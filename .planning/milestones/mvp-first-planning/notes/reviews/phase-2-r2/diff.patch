@@ -1,0 +1,1476 @@
+diff --git a/.planning/milestones/mvp-first-planning/notes/phase-2/r2-context.md b/.planning/milestones/mvp-first-planning/notes/phase-2/r2-context.md
+new file mode 100644
+index 00000000..ee54c673
+--- /dev/null
++++ b/.planning/milestones/mvp-first-planning/notes/phase-2/r2-context.md
+@@ -0,0 +1,77 @@
++# Scope of the phase 2 repair review
++
++The [first round](../reviews/phase-2-r1/FINDINGS.md) on 816fb60b found an empty frozen contract and an overly literal version check. Its packet included shared implementation, tests, pins, templates and documentation. The end of the generated copies was omitted. The focused diff includes every edited reader and both copies in both plugins. The executable parity and generated-file checks cover all installations. The owner limited this round to the repair.
++
++The expected contract is the project’s flat frontmatter and pipe-table syntax. Historical phases without an MVP binding keep the old parser. In a current phase, every required test in TESTS must be readable and covered. Rejection before freezing prevents a later deletion. The grader for the prototype is an explicitly executed locked pytest case. A guard may remain green without a task.
++
++## Reader context
++
++The following definitions from the shared phase_tool.py clarify unchanged calls around the repair.
++
++```python
++def split_frontmatter(text: str):
++    """Return (frontmatter lines, body) or (None, text) when there is no frontmatter."""
++    if not text.startswith("---\n"):
++        return None, text
++    end = text.find("\n---", 3)
++    if end < 0:
++        return None, text
++    block = text[4:end]
++    body = text[end + 4:]
++    return block.splitlines(), body
++
++def parse_frontmatter(text: str) -> dict:
++    lines, _ = split_frontmatter(text)
++    result = {}
++    for line in lines or []:
++        if not line.strip() or line.startswith((" ", "\t", "#")) or ":" not in line:
++            continue
++        key, _, value = line.partition(":")
++        result[key.strip()] = value.strip().strip('"').strip("'")
++    return result
++
++def dedup_require(test, message):
++    if not test:
++        raise ValueError(message)
++
++def scalar(text: str) -> str:
++    """One YAML-ish value: the text inside its quotes, or the text before a trailing comment."""
++    text = text.strip()
++    if text[:1] in ("'", '"'):
++        end = text.find(text[0], 1)
++        return text[1:end] if end > 0 else text[1:]
++    return re.sub(r"\s+#.*$", "", text).strip()
++
++def test_path(folder: str, name: str) -> str:
++    """A test id with its folder: one written as a bare file name is in the phase's test_dir."""
++    name = name[2:] if name.startswith("./") else name
++    return folder + "/" + name if folder and "/" not in name.split("::")[0] else name
++
++def prototype_lock(pl, nn, contract):
++    """Keep the test lock fixed from tests_approved through integration and replay."""
++    pdir = pl.phase_dir(nn)
++    dedup_require(pdir, "missing phase folder for prototype test lock")
++    lock = pdir / f"{nn}-TESTLOCK.json"
++    dedup_require(lock.is_file() and dedup_digest(lock.read_bytes()) == contract.get("lock_sha256"),
++                  "missing or changed prototype test lock")
++    errors = check_testlock(pl, nn)
++    dedup_require(not errors, "prototype test lock: " + ", ".join(i["message"] for i in errors))
++    return json.loads(lock.read_bytes())["files"]
++
++def markdown_tables(text: str) -> list:
++    """Return pipe tables as lists of (line number, cells), excluding separators."""
++    tables, current = [], []
++    for lineno, line in enumerate(text.splitlines(), 1):
++        if line.strip().startswith("|"):
++            cells = [c.strip() for c in line.strip().strip("|").split("|")]
++            current.append((lineno, cells))
++        elif current:
++            tables.append(current)
++            current = []
++    if current:
++        tables.append(current)
++    return [table[:1] + table[2:] for table in tables
++            if len(table) >= 2 and len(table[0][1]) == len(table[1][1])
++            and all(re.fullmatch(r":?-+:?", c) for c in table[1][1])]
++
++```
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index 68420160..16fececc 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -805,7 +805,8 @@ def roadmap_mvp(pl, nn):
+     context = folder / f"{nn}-CONTEXT.md" if folder else None
+     text = context.read_text() if context and context.is_file() else ""
+     lines, _ = split_frontmatter(text)
+-    versions = [line for line in lines or [] if re.match(r"^mvp_version\s*:", line)]
++    # Count malformed and quoted keys too, so neither can hide a duplicate or imply legacy.
++    versions = [line for line in lines or [] if re.match(r"""^\s*["']?mvp_version(?=[:\s"']|$)""", line)]
+     receipt = dedup_read(pl.root, dedup_locations(pl, nn)[1] / "mvp.json") if folder else None
+     if receipt is None and not versions and nn not in initialized:
+         # A slug change moves the receipt outside dedup_read's literal-path history.
+@@ -813,8 +814,11 @@ def roadmap_mvp(pl, nn):
+         prior = git(pl.root, "log", "--full-history", "-1", "--format=%H", "HEAD", "--", pattern)
+         dedup_require(not prior, "removed MVP initialization for phase " + nn)
+         return False
++    # scalar() alone accepts an unfinished quote or ignores text after a closing quote.
++    field = re.fullmatch(r"""mvp_version\s*:\s*("[^"]*"|'[^']*'|[^\s#'"]+)(?:\s+#.*)?""",
++                         versions[0].rstrip()) if len(versions) == 1 else None
+     dedup_require(receipt == dict(version=1, phase=nn, mvp_version=1)
+-                  and versions == ["mvp_version: 1"], "missing or changed MVP initialization or mvp_version")
++                  and field and scalar(field[1]) == "1", "missing or changed MVP initialization or mvp_version")
+     return True
+ 
+ 
+@@ -1274,7 +1278,10 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
+     if plan or base:
+         dedup_require(status == "gaps_found" and plan and base and not approved and
+                       re.fullmatch(re.escape(nn) + r"-\d+", plan), "gap registration needs a matching plan and base")
+-        dedup_require(dedup_read(pl.root, marker), "initialize the phase contract first")
++        contract = dedup_read(pl.root, marker)
++        dedup_require(contract, "initialize the phase contract first")
++        if roadmap_mvp(pl, nn):
++            prototype_inputs(pl, nn, contract)
+         path = marker.parent / (plan + "-PLAN.md")
+         identity = dedup_digest(path.read_bytes())
+         record = dict(version=1, phase=nn, plan=plan, plan_sha256=identity,
+@@ -1285,13 +1292,7 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
+     record = dict(version=1, phase=nn, base_commit=rev)
+     if roadmap_mvp(pl, nn):
+         dedup_require(not approved, "MVP phases cannot register legacy plans")
+-        lock = marker.parent / f"{nn}-TESTLOCK.json"
+-        dedup_require(lock.is_file(), "missing prototype test lock")
+-        record["lock_sha256"] = dedup_digest(lock.read_bytes())
+-        tests = marker.parent / f"{nn}-TESTS.md"
+-        folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
+-        record["contracts"] = sorted(test_path(folder, name) for _, names, guard in rows or []
+-                                     if not guard for name in names)
++        record.update(prototype_inputs(pl, nn))
+     if approved:
+         dedup_require(status in ("gaps_found","plan_approved"), "legacy registration requires prior approval")
+         paths = (git(pl.root, "ls-tree", "-rz", "--name-only", rev, "--", ":(literal)" + rel(pl.root, marker.parent)) or "").split("\0")
+@@ -1842,11 +1843,22 @@ def traceability(text: str, *, strict=False) -> tuple:
+         return folder, None
+     if strict:
+         tables = markdown_tables(table[1])
+-        if len(tables) != 1 or len(tables[0][0][1]) != 5:
++        if (len(tables) != 1 or len(tables[0][0][1]) != 5
++                or len(re.findall(r"^## Traceability[ \t]*$", text, re.M)) != 1):
+             return folder, None
++        # Don't let a blank line detach and silently discard subsequent rows.
++        header = tables[0][0][0]
++        for number, line in enumerate(table[1].splitlines(), 1):
++            if not header <= number <= header + len(tables[0]) and (line.lstrip().startswith("|") or ".py::" in line):
++                return folder, None
++        # Validate the whole cell before extracting IDs. A class or a comma in a
++        # parameter belongs to one node, each additional node needs its own quotes.
++        node = r"`[^`:]+\.py(?:::\w+)+(?:\[[^`]*\])?`"
++        separator = r"(?:\s*[,;]\s*|\s*<br\s*/?>\s*|\s+)"
+         rows = []
+         for number, cells in tables[0][1:]:
+-            if len(cells) != 5 or cells[-1] not in ("guard", "contract") or not TEST_ID.findall(cells[2]):
++            if (len(cells) != 5 or cells[-1] not in ("guard", "contract")
++                    or not re.fullmatch(rf"{node}(?:{separator}{node})*", cells[2])):
+                 return folder, None
+             rows.append((number + text[:table.start(1)].count("\n"), TEST_ID.findall(cells[2]), cells[-1] == "guard"))
+         return folder, rows
+@@ -1861,6 +1873,33 @@ def test_path(folder: str, name: str) -> str:
+     return folder + "/" + name if folder and "/" not in name.split("::")[0] else name
+ 
+ 
++def locked_contracts(folder, rows, files, approved=None):
++    """Read every declared contract before freezing or comparing the approved set."""
++    dedup_require(rows, "Traceability needs a readable, nonempty table of test IDs")
++    retained = sorted(test_path(folder, name) for _, names, guard in rows if not guard for name in names)
++    dedup_require(retained, "Traceability needs at least one contract test")
++    dedup_require(all(name.partition("::")[0] in files for name in retained),
++                  "Traceability must name locked contract files of this phase")
++    if approved is not None:
++        frozen = approved.get("contracts")
++        dedup_require(isinstance(frozen, list) and frozen and set(frozen) <= set(retained),
++                      "Traceability must retain every approved contract test")
++    return retained
++
++
++def prototype_inputs(pl, nn, approved=None):
++    """Validate the same inputs at the tests gate and immediately before publication."""
++    pdir = pl.phase_dir(nn)
++    lock = pdir / f"{nn}-TESTLOCK.json"
++    dedup_require(lock.is_file(), "missing prototype test lock")
++    binding = dict(lock_sha256=dedup_digest(lock.read_bytes()))
++    files = prototype_lock(pl, nn, binding if approved is None else approved)
++    tests = pdir / f"{nn}-TESTS.md"
++    folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
++    binding["contracts"] = locked_contracts(folder, rows, files, approved)
++    return binding
++
++
+ def prototype_lock(pl, nn, contract):
+     """Keep the test lock fixed from tests_approved through integration and replay."""
+     pdir = pl.phase_dir(nn)
+@@ -1887,11 +1926,7 @@ def check_prototype(pl, nn, plans, folder, rows):
+     contract = dedup_read(pl.root, marker)
+     dedup_require(contract and "legacy" not in contract, "missing MVP phase contract")
+     files = prototype_lock(pl, nn, contract)
+-    retained = {test_path(folder, name) for _, names, guard in rows or [] if not guard for name in names}
+-    dedup_require(retained and set(contract["contracts"]) <= retained,
+-                  "Traceability must retain every approved contract test")
+-    dedup_require(all(name.partition("::")[0] in files for name in retained),
+-                  "Traceability must name locked contract files of this phase")
++    retained = locked_contracts(folder, rows, files, contract)
+     first = marker.parent / f"{nn}-01-PLAN.md"
+     plan = plans.get(rel(pl.root, first))
+     dedup_require(plan and plan["wave"] == 1, f"prototype {nn}-01 must be in wave 1")
+@@ -4332,7 +4367,17 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
+             require_retained_adoption(pl, nn, pl.state())
+         except (OSError, ValueError, KeyError, TypeError) as exc:
+             problems.append("dedup: " + str(exc))
+-    if STATUSES.index(target) < STATUSES.index(GATED_FROM):
++    before_gate = STATUSES.index(target) < STATUSES.index(GATED_FROM)
++    if current and target == "tests_approved":
++        # prototype_inputs already checks the full test and fixture lock.
++        try:
++            prototype_inputs(pl, nn)
++        except (OSError, ValueError, KeyError, TypeError) as exc:
++            problems.append("prototype: " + str(exc))
++        problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
++                        if not before_gate or m.endswith("/prove.md"))
++        return problems
++    if before_gate:
+         if target == "tests_approved":
+             problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
+                             if m.endswith("/prove.md"))
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index 756ed4e7..cb4deb3a 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -9156,7 +9156,7 @@ START_FILTER = ("wave-start", "01", "2")
+ 
+ 
+ class RoadmapScan(MvpProject):
+-    def prepare_scan(self, *, single=False, mode=None):
++    def lock_scan(self, *, single=False, mode=None):
+         self.run("setup", "--base-branch", "main")
+         (self.planning / "ROADMAP.md").write_text(ROADMAP)
+         git_in(self.root, "switch", "-qc", "phase/01-scan")
+@@ -9199,6 +9199,9 @@ class RoadmapScan(MvpProject):
+         lock = self.run("testlock", "--phase", "01", "--write", "--fixture", "sample")
+         self.lock = self.root / lock["lock"]
+         commit(self.root)
++
++    def prepare_scan(self, *, single=False, mode=None):
++        self.lock_scan(single=single, mode=mode)
+         self.run("advance", "--to", "tests_approved")
+         self.first = self.folder / "01-01-PLAN.md"
+         self.second = self.folder / "01-02-PLAN.md"
+@@ -9250,6 +9253,63 @@ def roadmap_scan(tmp_path, request):
+     return p
+ 
+ 
++@pytest.mark.parametrize("direct", [False, True])
++def test_mvp_roadmap_freeze_traceability(roadmap_scan, direct):
++    p = roadmap_scan
++    p.lock_scan(single=True)
++    command = ("advance", "--to", "tests_approved", "--override", "DEC-099")
++    if direct:
++        # Direct initialization resumes at tests_approved before the contract exists.
++        state = p.planning / "STATE.md"
++        state.write_text(state.read_text().replace("phase_status: context_approved", "phase_status: tests_approved"))
++        command = ("dedup-init", "01")
++    marker = p.folder / "01-DEDUP-CONTRACT.json"
++    trace = p.trace.read_text()
++    hidden = "`test_scan.py::test_skips_hidden`"
++    for invalid in (
++        trace.replace("\n## Red run", "| 4 | | | | |\n"),
++        trace.replace("## Red run", "| 4 | | | | |"),
++        trace.split("| 1 |")[0],
++        trace.replace("contract |", "guard |"),
++        trace.replace("test_scan.py::test_skips_hidden", "other.py::test_skips_hidden"),
++        trace.replace(hidden, hidden + ", `broken`"),
++        trace.replace(hidden, hidden + ", test_scan.py::test_other"),
++        trace.replace(hidden, hidden + ", `test_scan.py::`"),
++        trace.replace(hidden, "`test_scan.py::test_skips_hidden, test_scan.py::test_other`"),
++        None,
++    ):
++        if invalid is None:
++            p.trace.unlink()
++        else:
++            p.trace.write_text(invalid)
++        p.blocked("Traceability", *command)
++        assert not marker.exists()
++    # Two IDs on the same row must both survive. The guard needs no claim.
++    paired = "`test_scan.py::test_lists_files`, " + hidden
++    p.trace.write_text("".join(line.replace(hidden, paired) for line in trace.splitlines(True)
++                               if not line.startswith("| 1 |")))
++    p.run(*command)
++    expected = [ROADMAP_NODE, ROADMAP_NODE.replace("lists_files", "skips_hidden")]
++    assert json.loads(marker.read_bytes())["contracts"] == expected
++
++
++def test_mvp_roadmap_version_scalar(roadmap_scan):
++    p = roadmap_scan
++    init = ("init", "--phase", "01")
++    context = p.root / p.run(*init)["phase_dir"] / "01-CONTEXT.md"
++    original = context.read_text()
++    for line in ('mvp_version: "1"', "mvp_version :  '1'  # phase", "mvp_version:1",
++                 "mvp_version:   1  ", "mvp_version: 1  # roadmap protocol"):
++        context.write_text(original.replace("mvp_version: 1", line))
++        before = progress_files(p.root)
++        assert p.run(*init)["mvp_version"] == 1
++        assert progress_files(p.root) == before
++    for line in ('mvp_version: "1', "mvp_version: 1'", 'mvp_version: "1" trailing', 'mvp_version: "1 # note"',
++                 "mvp_version: 1#note", "mvp_version: 1\nmvp_version : '1'", 'mvp_version: 1\n"mvp_version": 0'):
++        context.write_text(original.replace("mvp_version: 1", line))
++        p.blocked("mvp_version", *init)
++
++
+ def test_mvp_roadmap_coverage_unclaimed(roadmap_scan):
+     p = roadmap_scan
+     p.prepare_scan(single=True)
+@@ -9299,7 +9359,9 @@ def test_mvp_roadmap_coverage(roadmap_scan):
+     p.blocked("lock|mvp_case|prototype", *APPROVE_SCAN)
+     p.first.write_text(first)
+     p.trace.write_text(trace)
++    contract = p.folder / "01-DEDUP-CONTRACT.json"
+     for path, change, reason in [
++        (contract, json.dumps(dict(json.loads(contract.read_bytes()), contracts=[])), "Traceability"),
+         (p.trace, trace.split("## Traceability")[0], "Traceability"),
+         (p.trace, trace.split("| 1 |")[0], "Traceability|contract"),
+         (p.first, first.replace(case, ""), "mvp_case|prototype"),
+@@ -9402,6 +9464,7 @@ def test_mvp_roadmap_replay_gap(roadmap_scan):
+     p.blocked("test_filters_files", *APPROVE_SCAN, "--override", "DEC-099")
+     trace = p.trace.read_text()
+     p.trace.write_text("".join(line for line in trace.splitlines(True) if "test_filters_files" not in line))
++    p.blocked("Traceability", *register)
+     p.blocked("Traceability|retained|contract", *APPROVE_SCAN, "--override", "DEC-099")
+     p.trace.write_text(trace)
+     p.second.write_text(plan + "\nAlso check filtering with an empty suffix.\n")
+diff --git a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+index b724f9ab..7b545e54 100644
+--- a/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtm/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-507a19e7521895f8161301898dc2cc40b3e6e05cfd27cb263b72f9a68fe7ac7b
+\ No newline at end of file
++d5bbd9e6010827e45f1f79173cccd5110aba51db27bf15eb1691d6c82b185fb0
+\ No newline at end of file
+diff --git a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+index 68420160..16fececc 100644
+--- a/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-phase/scripts/phase_tool.py
+@@ -805,7 +805,8 @@ def roadmap_mvp(pl, nn):
+     context = folder / f"{nn}-CONTEXT.md" if folder else None
+     text = context.read_text() if context and context.is_file() else ""
+     lines, _ = split_frontmatter(text)
+-    versions = [line for line in lines or [] if re.match(r"^mvp_version\s*:", line)]
++    # Count malformed and quoted keys too, so neither can hide a duplicate or imply legacy.
++    versions = [line for line in lines or [] if re.match(r"""^\s*["']?mvp_version(?=[:\s"']|$)""", line)]
+     receipt = dedup_read(pl.root, dedup_locations(pl, nn)[1] / "mvp.json") if folder else None
+     if receipt is None and not versions and nn not in initialized:
+         # A slug change moves the receipt outside dedup_read's literal-path history.
+@@ -813,8 +814,11 @@ def roadmap_mvp(pl, nn):
+         prior = git(pl.root, "log", "--full-history", "-1", "--format=%H", "HEAD", "--", pattern)
+         dedup_require(not prior, "removed MVP initialization for phase " + nn)
+         return False
++    # scalar() alone accepts an unfinished quote or ignores text after a closing quote.
++    field = re.fullmatch(r"""mvp_version\s*:\s*("[^"]*"|'[^']*'|[^\s#'"]+)(?:\s+#.*)?""",
++                         versions[0].rstrip()) if len(versions) == 1 else None
+     dedup_require(receipt == dict(version=1, phase=nn, mvp_version=1)
+-                  and versions == ["mvp_version: 1"], "missing or changed MVP initialization or mvp_version")
++                  and field and scalar(field[1]) == "1", "missing or changed MVP initialization or mvp_version")
+     return True
+ 
+ 
+@@ -1274,7 +1278,10 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
+     if plan or base:
+         dedup_require(status == "gaps_found" and plan and base and not approved and
+                       re.fullmatch(re.escape(nn) + r"-\d+", plan), "gap registration needs a matching plan and base")
+-        dedup_require(dedup_read(pl.root, marker), "initialize the phase contract first")
++        contract = dedup_read(pl.root, marker)
++        dedup_require(contract, "initialize the phase contract first")
++        if roadmap_mvp(pl, nn):
++            prototype_inputs(pl, nn, contract)
+         path = marker.parent / (plan + "-PLAN.md")
+         identity = dedup_digest(path.read_bytes())
+         record = dict(version=1, phase=nn, plan=plan, plan_sha256=identity,
+@@ -1285,13 +1292,7 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
+     record = dict(version=1, phase=nn, base_commit=rev)
+     if roadmap_mvp(pl, nn):
+         dedup_require(not approved, "MVP phases cannot register legacy plans")
+-        lock = marker.parent / f"{nn}-TESTLOCK.json"
+-        dedup_require(lock.is_file(), "missing prototype test lock")
+-        record["lock_sha256"] = dedup_digest(lock.read_bytes())
+-        tests = marker.parent / f"{nn}-TESTS.md"
+-        folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
+-        record["contracts"] = sorted(test_path(folder, name) for _, names, guard in rows or []
+-                                     if not guard for name in names)
++        record.update(prototype_inputs(pl, nn))
+     if approved:
+         dedup_require(status in ("gaps_found","plan_approved"), "legacy registration requires prior approval")
+         paths = (git(pl.root, "ls-tree", "-rz", "--name-only", rev, "--", ":(literal)" + rel(pl.root, marker.parent)) or "").split("\0")
+@@ -1842,11 +1843,22 @@ def traceability(text: str, *, strict=False) -> tuple:
+         return folder, None
+     if strict:
+         tables = markdown_tables(table[1])
+-        if len(tables) != 1 or len(tables[0][0][1]) != 5:
++        if (len(tables) != 1 or len(tables[0][0][1]) != 5
++                or len(re.findall(r"^## Traceability[ \t]*$", text, re.M)) != 1):
+             return folder, None
++        # Don't let a blank line detach and silently discard subsequent rows.
++        header = tables[0][0][0]
++        for number, line in enumerate(table[1].splitlines(), 1):
++            if not header <= number <= header + len(tables[0]) and (line.lstrip().startswith("|") or ".py::" in line):
++                return folder, None
++        # Validate the whole cell before extracting IDs. A class or a comma in a
++        # parameter belongs to one node, each additional node needs its own quotes.
++        node = r"`[^`:]+\.py(?:::\w+)+(?:\[[^`]*\])?`"
++        separator = r"(?:\s*[,;]\s*|\s*<br\s*/?>\s*|\s+)"
+         rows = []
+         for number, cells in tables[0][1:]:
+-            if len(cells) != 5 or cells[-1] not in ("guard", "contract") or not TEST_ID.findall(cells[2]):
++            if (len(cells) != 5 or cells[-1] not in ("guard", "contract")
++                    or not re.fullmatch(rf"{node}(?:{separator}{node})*", cells[2])):
+                 return folder, None
+             rows.append((number + text[:table.start(1)].count("\n"), TEST_ID.findall(cells[2]), cells[-1] == "guard"))
+         return folder, rows
+@@ -1861,6 +1873,33 @@ def test_path(folder: str, name: str) -> str:
+     return folder + "/" + name if folder and "/" not in name.split("::")[0] else name
+ 
+ 
++def locked_contracts(folder, rows, files, approved=None):
++    """Read every declared contract before freezing or comparing the approved set."""
++    dedup_require(rows, "Traceability needs a readable, nonempty table of test IDs")
++    retained = sorted(test_path(folder, name) for _, names, guard in rows if not guard for name in names)
++    dedup_require(retained, "Traceability needs at least one contract test")
++    dedup_require(all(name.partition("::")[0] in files for name in retained),
++                  "Traceability must name locked contract files of this phase")
++    if approved is not None:
++        frozen = approved.get("contracts")
++        dedup_require(isinstance(frozen, list) and frozen and set(frozen) <= set(retained),
++                      "Traceability must retain every approved contract test")
++    return retained
++
++
++def prototype_inputs(pl, nn, approved=None):
++    """Validate the same inputs at the tests gate and immediately before publication."""
++    pdir = pl.phase_dir(nn)
++    lock = pdir / f"{nn}-TESTLOCK.json"
++    dedup_require(lock.is_file(), "missing prototype test lock")
++    binding = dict(lock_sha256=dedup_digest(lock.read_bytes()))
++    files = prototype_lock(pl, nn, binding if approved is None else approved)
++    tests = pdir / f"{nn}-TESTS.md"
++    folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
++    binding["contracts"] = locked_contracts(folder, rows, files, approved)
++    return binding
++
++
+ def prototype_lock(pl, nn, contract):
+     """Keep the test lock fixed from tests_approved through integration and replay."""
+     pdir = pl.phase_dir(nn)
+@@ -1887,11 +1926,7 @@ def check_prototype(pl, nn, plans, folder, rows):
+     contract = dedup_read(pl.root, marker)
+     dedup_require(contract and "legacy" not in contract, "missing MVP phase contract")
+     files = prototype_lock(pl, nn, contract)
+-    retained = {test_path(folder, name) for _, names, guard in rows or [] if not guard for name in names}
+-    dedup_require(retained and set(contract["contracts"]) <= retained,
+-                  "Traceability must retain every approved contract test")
+-    dedup_require(all(name.partition("::")[0] in files for name in retained),
+-                  "Traceability must name locked contract files of this phase")
++    retained = locked_contracts(folder, rows, files, contract)
+     first = marker.parent / f"{nn}-01-PLAN.md"
+     plan = plans.get(rel(pl.root, first))
+     dedup_require(plan and plan["wave"] == 1, f"prototype {nn}-01 must be in wave 1")
+@@ -4332,7 +4367,17 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
+             require_retained_adoption(pl, nn, pl.state())
+         except (OSError, ValueError, KeyError, TypeError) as exc:
+             problems.append("dedup: " + str(exc))
+-    if STATUSES.index(target) < STATUSES.index(GATED_FROM):
++    before_gate = STATUSES.index(target) < STATUSES.index(GATED_FROM)
++    if current and target == "tests_approved":
++        # prototype_inputs already checks the full test and fixture lock.
++        try:
++            prototype_inputs(pl, nn)
++        except (OSError, ValueError, KeyError, TypeError) as exc:
++            problems.append("prototype: " + str(exc))
++        problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
++                        if not before_gate or m.endswith("/prove.md"))
++        return problems
++    if before_gate:
+         if target == "tests_approved":
+             problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
+                             if m.endswith("/prove.md"))
+diff --git a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+index 68420160..16fececc 100644
+--- a/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -805,7 +805,8 @@ def roadmap_mvp(pl, nn):
+     context = folder / f"{nn}-CONTEXT.md" if folder else None
+     text = context.read_text() if context and context.is_file() else ""
+     lines, _ = split_frontmatter(text)
+-    versions = [line for line in lines or [] if re.match(r"^mvp_version\s*:", line)]
++    # Count malformed and quoted keys too, so neither can hide a duplicate or imply legacy.
++    versions = [line for line in lines or [] if re.match(r"""^\s*["']?mvp_version(?=[:\s"']|$)""", line)]
+     receipt = dedup_read(pl.root, dedup_locations(pl, nn)[1] / "mvp.json") if folder else None
+     if receipt is None and not versions and nn not in initialized:
+         # A slug change moves the receipt outside dedup_read's literal-path history.
+@@ -813,8 +814,11 @@ def roadmap_mvp(pl, nn):
+         prior = git(pl.root, "log", "--full-history", "-1", "--format=%H", "HEAD", "--", pattern)
+         dedup_require(not prior, "removed MVP initialization for phase " + nn)
+         return False
++    # scalar() alone accepts an unfinished quote or ignores text after a closing quote.
++    field = re.fullmatch(r"""mvp_version\s*:\s*("[^"]*"|'[^']*'|[^\s#'"]+)(?:\s+#.*)?""",
++                         versions[0].rstrip()) if len(versions) == 1 else None
+     dedup_require(receipt == dict(version=1, phase=nn, mvp_version=1)
+-                  and versions == ["mvp_version: 1"], "missing or changed MVP initialization or mvp_version")
++                  and field and scalar(field[1]) == "1", "missing or changed MVP initialization or mvp_version")
+     return True
+ 
+ 
+@@ -1274,7 +1278,10 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
+     if plan or base:
+         dedup_require(status == "gaps_found" and plan and base and not approved and
+                       re.fullmatch(re.escape(nn) + r"-\d+", plan), "gap registration needs a matching plan and base")
+-        dedup_require(dedup_read(pl.root, marker), "initialize the phase contract first")
++        contract = dedup_read(pl.root, marker)
++        dedup_require(contract, "initialize the phase contract first")
++        if roadmap_mvp(pl, nn):
++            prototype_inputs(pl, nn, contract)
+         path = marker.parent / (plan + "-PLAN.md")
+         identity = dedup_digest(path.read_bytes())
+         record = dict(version=1, phase=nn, plan=plan, plan_sha256=identity,
+@@ -1285,13 +1292,7 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
+     record = dict(version=1, phase=nn, base_commit=rev)
+     if roadmap_mvp(pl, nn):
+         dedup_require(not approved, "MVP phases cannot register legacy plans")
+-        lock = marker.parent / f"{nn}-TESTLOCK.json"
+-        dedup_require(lock.is_file(), "missing prototype test lock")
+-        record["lock_sha256"] = dedup_digest(lock.read_bytes())
+-        tests = marker.parent / f"{nn}-TESTS.md"
+-        folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
+-        record["contracts"] = sorted(test_path(folder, name) for _, names, guard in rows or []
+-                                     if not guard for name in names)
++        record.update(prototype_inputs(pl, nn))
+     if approved:
+         dedup_require(status in ("gaps_found","plan_approved"), "legacy registration requires prior approval")
+         paths = (git(pl.root, "ls-tree", "-rz", "--name-only", rev, "--", ":(literal)" + rel(pl.root, marker.parent)) or "").split("\0")
+@@ -1842,11 +1843,22 @@ def traceability(text: str, *, strict=False) -> tuple:
+         return folder, None
+     if strict:
+         tables = markdown_tables(table[1])
+-        if len(tables) != 1 or len(tables[0][0][1]) != 5:
++        if (len(tables) != 1 or len(tables[0][0][1]) != 5
++                or len(re.findall(r"^## Traceability[ \t]*$", text, re.M)) != 1):
+             return folder, None
++        # Don't let a blank line detach and silently discard subsequent rows.
++        header = tables[0][0][0]
++        for number, line in enumerate(table[1].splitlines(), 1):
++            if not header <= number <= header + len(tables[0]) and (line.lstrip().startswith("|") or ".py::" in line):
++                return folder, None
++        # Validate the whole cell before extracting IDs. A class or a comma in a
++        # parameter belongs to one node, each additional node needs its own quotes.
++        node = r"`[^`:]+\.py(?:::\w+)+(?:\[[^`]*\])?`"
++        separator = r"(?:\s*[,;]\s*|\s*<br\s*/?>\s*|\s+)"
+         rows = []
+         for number, cells in tables[0][1:]:
+-            if len(cells) != 5 or cells[-1] not in ("guard", "contract") or not TEST_ID.findall(cells[2]):
++            if (len(cells) != 5 or cells[-1] not in ("guard", "contract")
++                    or not re.fullmatch(rf"{node}(?:{separator}{node})*", cells[2])):
+                 return folder, None
+             rows.append((number + text[:table.start(1)].count("\n"), TEST_ID.findall(cells[2]), cells[-1] == "guard"))
+         return folder, rows
+@@ -1861,6 +1873,33 @@ def test_path(folder: str, name: str) -> str:
+     return folder + "/" + name if folder and "/" not in name.split("::")[0] else name
+ 
+ 
++def locked_contracts(folder, rows, files, approved=None):
++    """Read every declared contract before freezing or comparing the approved set."""
++    dedup_require(rows, "Traceability needs a readable, nonempty table of test IDs")
++    retained = sorted(test_path(folder, name) for _, names, guard in rows if not guard for name in names)
++    dedup_require(retained, "Traceability needs at least one contract test")
++    dedup_require(all(name.partition("::")[0] in files for name in retained),
++                  "Traceability must name locked contract files of this phase")
++    if approved is not None:
++        frozen = approved.get("contracts")
++        dedup_require(isinstance(frozen, list) and frozen and set(frozen) <= set(retained),
++                      "Traceability must retain every approved contract test")
++    return retained
++
++
++def prototype_inputs(pl, nn, approved=None):
++    """Validate the same inputs at the tests gate and immediately before publication."""
++    pdir = pl.phase_dir(nn)
++    lock = pdir / f"{nn}-TESTLOCK.json"
++    dedup_require(lock.is_file(), "missing prototype test lock")
++    binding = dict(lock_sha256=dedup_digest(lock.read_bytes()))
++    files = prototype_lock(pl, nn, binding if approved is None else approved)
++    tests = pdir / f"{nn}-TESTS.md"
++    folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
++    binding["contracts"] = locked_contracts(folder, rows, files, approved)
++    return binding
++
++
+ def prototype_lock(pl, nn, contract):
+     """Keep the test lock fixed from tests_approved through integration and replay."""
+     pdir = pl.phase_dir(nn)
+@@ -1887,11 +1926,7 @@ def check_prototype(pl, nn, plans, folder, rows):
+     contract = dedup_read(pl.root, marker)
+     dedup_require(contract and "legacy" not in contract, "missing MVP phase contract")
+     files = prototype_lock(pl, nn, contract)
+-    retained = {test_path(folder, name) for _, names, guard in rows or [] if not guard for name in names}
+-    dedup_require(retained and set(contract["contracts"]) <= retained,
+-                  "Traceability must retain every approved contract test")
+-    dedup_require(all(name.partition("::")[0] in files for name in retained),
+-                  "Traceability must name locked contract files of this phase")
++    retained = locked_contracts(folder, rows, files, contract)
+     first = marker.parent / f"{nn}-01-PLAN.md"
+     plan = plans.get(rel(pl.root, first))
+     dedup_require(plan and plan["wave"] == 1, f"prototype {nn}-01 must be in wave 1")
+@@ -4332,7 +4367,17 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
+             require_retained_adoption(pl, nn, pl.state())
+         except (OSError, ValueError, KeyError, TypeError) as exc:
+             problems.append("dedup: " + str(exc))
+-    if STATUSES.index(target) < STATUSES.index(GATED_FROM):
++    before_gate = STATUSES.index(target) < STATUSES.index(GATED_FROM)
++    if current and target == "tests_approved":
++        # prototype_inputs already checks the full test and fixture lock.
++        try:
++            prototype_inputs(pl, nn)
++        except (OSError, ValueError, KeyError, TypeError) as exc:
++            problems.append("prototype: " + str(exc))
++        problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
++                        if not before_gate or m.endswith("/prove.md"))
++        return problems
++    if before_gate:
+         if target == "tests_approved":
+             problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
+                             if m.endswith("/prove.md"))
+diff --git a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256 b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+index b724f9ab..7b545e54 100644
+--- a/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
++++ b/plugins/dvtp/skills/commit-checks/references/phase_tool.sha256
+@@ -1 +1 @@
+-507a19e7521895f8161301898dc2cc40b3e6e05cfd27cb263b72f9a68fe7ac7b
+\ No newline at end of file
++d5bbd9e6010827e45f1f79173cccd5110aba51db27bf15eb1691d6c82b185fb0
+\ No newline at end of file
+diff --git a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+index 68420160..16fececc 100644
+--- a/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/phase_tool.py
+@@ -805,7 +805,8 @@ def roadmap_mvp(pl, nn):
+     context = folder / f"{nn}-CONTEXT.md" if folder else None
+     text = context.read_text() if context and context.is_file() else ""
+     lines, _ = split_frontmatter(text)
+-    versions = [line for line in lines or [] if re.match(r"^mvp_version\s*:", line)]
++    # Count malformed and quoted keys too, so neither can hide a duplicate or imply legacy.
++    versions = [line for line in lines or [] if re.match(r"""^\s*["']?mvp_version(?=[:\s"']|$)""", line)]
+     receipt = dedup_read(pl.root, dedup_locations(pl, nn)[1] / "mvp.json") if folder else None
+     if receipt is None and not versions and nn not in initialized:
+         # A slug change moves the receipt outside dedup_read's literal-path history.
+@@ -813,8 +814,11 @@ def roadmap_mvp(pl, nn):
+         prior = git(pl.root, "log", "--full-history", "-1", "--format=%H", "HEAD", "--", pattern)
+         dedup_require(not prior, "removed MVP initialization for phase " + nn)
+         return False
++    # scalar() alone accepts an unfinished quote or ignores text after a closing quote.
++    field = re.fullmatch(r"""mvp_version\s*:\s*("[^"]*"|'[^']*'|[^\s#'"]+)(?:\s+#.*)?""",
++                         versions[0].rstrip()) if len(versions) == 1 else None
+     dedup_require(receipt == dict(version=1, phase=nn, mvp_version=1)
+-                  and versions == ["mvp_version: 1"], "missing or changed MVP initialization or mvp_version")
++                  and field and scalar(field[1]) == "1", "missing or changed MVP initialization or mvp_version")
+     return True
+ 
+ 
+@@ -1274,7 +1278,10 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
+     if plan or base:
+         dedup_require(status == "gaps_found" and plan and base and not approved and
+                       re.fullmatch(re.escape(nn) + r"-\d+", plan), "gap registration needs a matching plan and base")
+-        dedup_require(dedup_read(pl.root, marker), "initialize the phase contract first")
++        contract = dedup_read(pl.root, marker)
++        dedup_require(contract, "initialize the phase contract first")
++        if roadmap_mvp(pl, nn):
++            prototype_inputs(pl, nn, contract)
+         path = marker.parent / (plan + "-PLAN.md")
+         identity = dedup_digest(path.read_bytes())
+         record = dict(version=1, phase=nn, plan=plan, plan_sha256=identity,
+@@ -1285,13 +1292,7 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
+     record = dict(version=1, phase=nn, base_commit=rev)
+     if roadmap_mvp(pl, nn):
+         dedup_require(not approved, "MVP phases cannot register legacy plans")
+-        lock = marker.parent / f"{nn}-TESTLOCK.json"
+-        dedup_require(lock.is_file(), "missing prototype test lock")
+-        record["lock_sha256"] = dedup_digest(lock.read_bytes())
+-        tests = marker.parent / f"{nn}-TESTS.md"
+-        folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
+-        record["contracts"] = sorted(test_path(folder, name) for _, names, guard in rows or []
+-                                     if not guard for name in names)
++        record.update(prototype_inputs(pl, nn))
+     if approved:
+         dedup_require(status in ("gaps_found","plan_approved"), "legacy registration requires prior approval")
+         paths = (git(pl.root, "ls-tree", "-rz", "--name-only", rev, "--", ":(literal)" + rel(pl.root, marker.parent)) or "").split("\0")
+@@ -1842,11 +1843,22 @@ def traceability(text: str, *, strict=False) -> tuple:
+         return folder, None
+     if strict:
+         tables = markdown_tables(table[1])
+-        if len(tables) != 1 or len(tables[0][0][1]) != 5:
++        if (len(tables) != 1 or len(tables[0][0][1]) != 5
++                or len(re.findall(r"^## Traceability[ \t]*$", text, re.M)) != 1):
+             return folder, None
++        # Don't let a blank line detach and silently discard subsequent rows.
++        header = tables[0][0][0]
++        for number, line in enumerate(table[1].splitlines(), 1):
++            if not header <= number <= header + len(tables[0]) and (line.lstrip().startswith("|") or ".py::" in line):
++                return folder, None
++        # Validate the whole cell before extracting IDs. A class or a comma in a
++        # parameter belongs to one node, each additional node needs its own quotes.
++        node = r"`[^`:]+\.py(?:::\w+)+(?:\[[^`]*\])?`"
++        separator = r"(?:\s*[,;]\s*|\s*<br\s*/?>\s*|\s+)"
+         rows = []
+         for number, cells in tables[0][1:]:
+-            if len(cells) != 5 or cells[-1] not in ("guard", "contract") or not TEST_ID.findall(cells[2]):
++            if (len(cells) != 5 or cells[-1] not in ("guard", "contract")
++                    or not re.fullmatch(rf"{node}(?:{separator}{node})*", cells[2])):
+                 return folder, None
+             rows.append((number + text[:table.start(1)].count("\n"), TEST_ID.findall(cells[2]), cells[-1] == "guard"))
+         return folder, rows
+@@ -1861,6 +1873,33 @@ def test_path(folder: str, name: str) -> str:
+     return folder + "/" + name if folder and "/" not in name.split("::")[0] else name
+ 
+ 
++def locked_contracts(folder, rows, files, approved=None):
++    """Read every declared contract before freezing or comparing the approved set."""
++    dedup_require(rows, "Traceability needs a readable, nonempty table of test IDs")
++    retained = sorted(test_path(folder, name) for _, names, guard in rows if not guard for name in names)
++    dedup_require(retained, "Traceability needs at least one contract test")
++    dedup_require(all(name.partition("::")[0] in files for name in retained),
++                  "Traceability must name locked contract files of this phase")
++    if approved is not None:
++        frozen = approved.get("contracts")
++        dedup_require(isinstance(frozen, list) and frozen and set(frozen) <= set(retained),
++                      "Traceability must retain every approved contract test")
++    return retained
++
++
++def prototype_inputs(pl, nn, approved=None):
++    """Validate the same inputs at the tests gate and immediately before publication."""
++    pdir = pl.phase_dir(nn)
++    lock = pdir / f"{nn}-TESTLOCK.json"
++    dedup_require(lock.is_file(), "missing prototype test lock")
++    binding = dict(lock_sha256=dedup_digest(lock.read_bytes()))
++    files = prototype_lock(pl, nn, binding if approved is None else approved)
++    tests = pdir / f"{nn}-TESTS.md"
++    folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
++    binding["contracts"] = locked_contracts(folder, rows, files, approved)
++    return binding
++
++
+ def prototype_lock(pl, nn, contract):
+     """Keep the test lock fixed from tests_approved through integration and replay."""
+     pdir = pl.phase_dir(nn)
+@@ -1887,11 +1926,7 @@ def check_prototype(pl, nn, plans, folder, rows):
+     contract = dedup_read(pl.root, marker)
+     dedup_require(contract and "legacy" not in contract, "missing MVP phase contract")
+     files = prototype_lock(pl, nn, contract)
+-    retained = {test_path(folder, name) for _, names, guard in rows or [] if not guard for name in names}
+-    dedup_require(retained and set(contract["contracts"]) <= retained,
+-                  "Traceability must retain every approved contract test")
+-    dedup_require(all(name.partition("::")[0] in files for name in retained),
+-                  "Traceability must name locked contract files of this phase")
++    retained = locked_contracts(folder, rows, files, contract)
+     first = marker.parent / f"{nn}-01-PLAN.md"
+     plan = plans.get(rel(pl.root, first))
+     dedup_require(plan and plan["wave"] == 1, f"prototype {nn}-01 must be in wave 1")
+@@ -4332,7 +4367,17 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
+             require_retained_adoption(pl, nn, pl.state())
+         except (OSError, ValueError, KeyError, TypeError) as exc:
+             problems.append("dedup: " + str(exc))
+-    if STATUSES.index(target) < STATUSES.index(GATED_FROM):
++    before_gate = STATUSES.index(target) < STATUSES.index(GATED_FROM)
++    if current and target == "tests_approved":
++        # prototype_inputs already checks the full test and fixture lock.
++        try:
++            prototype_inputs(pl, nn)
++        except (OSError, ValueError, KeyError, TypeError) as exc:
++            problems.append("prototype: " + str(exc))
++        problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
++                        if not before_gate or m.endswith("/prove.md"))
++        return problems
++    if before_gate:
+         if target == "tests_approved":
+             problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
+                             if m.endswith("/prove.md"))
+diff --git a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+index 68420160..16fececc 100644
+--- a/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
++++ b/plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py
+@@ -805,7 +805,8 @@ def roadmap_mvp(pl, nn):
+     context = folder / f"{nn}-CONTEXT.md" if folder else None
+     text = context.read_text() if context and context.is_file() else ""
+     lines, _ = split_frontmatter(text)
+-    versions = [line for line in lines or [] if re.match(r"^mvp_version\s*:", line)]
++    # Count malformed and quoted keys too, so neither can hide a duplicate or imply legacy.
++    versions = [line for line in lines or [] if re.match(r"""^\s*["']?mvp_version(?=[:\s"']|$)""", line)]
+     receipt = dedup_read(pl.root, dedup_locations(pl, nn)[1] / "mvp.json") if folder else None
+     if receipt is None and not versions and nn not in initialized:
+         # A slug change moves the receipt outside dedup_read's literal-path history.
+@@ -813,8 +814,11 @@ def roadmap_mvp(pl, nn):
+         prior = git(pl.root, "log", "--full-history", "-1", "--format=%H", "HEAD", "--", pattern)
+         dedup_require(not prior, "removed MVP initialization for phase " + nn)
+         return False
++    # scalar() alone accepts an unfinished quote or ignores text after a closing quote.
++    field = re.fullmatch(r"""mvp_version\s*:\s*("[^"]*"|'[^']*'|[^\s#'"]+)(?:\s+#.*)?""",
++                         versions[0].rstrip()) if len(versions) == 1 else None
+     dedup_require(receipt == dict(version=1, phase=nn, mvp_version=1)
+-                  and versions == ["mvp_version: 1"], "missing or changed MVP initialization or mvp_version")
++                  and field and scalar(field[1]) == "1", "missing or changed MVP initialization or mvp_version")
+     return True
+ 
+ 
+@@ -1274,7 +1278,10 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
+     if plan or base:
+         dedup_require(status == "gaps_found" and plan and base and not approved and
+                       re.fullmatch(re.escape(nn) + r"-\d+", plan), "gap registration needs a matching plan and base")
+-        dedup_require(dedup_read(pl.root, marker), "initialize the phase contract first")
++        contract = dedup_read(pl.root, marker)
++        dedup_require(contract, "initialize the phase contract first")
++        if roadmap_mvp(pl, nn):
++            prototype_inputs(pl, nn, contract)
+         path = marker.parent / (plan + "-PLAN.md")
+         identity = dedup_digest(path.read_bytes())
+         record = dict(version=1, phase=nn, plan=plan, plan_sha256=identity,
+@@ -1285,13 +1292,7 @@ def dedup_init(pl, nn, approved=None, plan=None, base=None):
+     record = dict(version=1, phase=nn, base_commit=rev)
+     if roadmap_mvp(pl, nn):
+         dedup_require(not approved, "MVP phases cannot register legacy plans")
+-        lock = marker.parent / f"{nn}-TESTLOCK.json"
+-        dedup_require(lock.is_file(), "missing prototype test lock")
+-        record["lock_sha256"] = dedup_digest(lock.read_bytes())
+-        tests = marker.parent / f"{nn}-TESTS.md"
+-        folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
+-        record["contracts"] = sorted(test_path(folder, name) for _, names, guard in rows or []
+-                                     if not guard for name in names)
++        record.update(prototype_inputs(pl, nn))
+     if approved:
+         dedup_require(status in ("gaps_found","plan_approved"), "legacy registration requires prior approval")
+         paths = (git(pl.root, "ls-tree", "-rz", "--name-only", rev, "--", ":(literal)" + rel(pl.root, marker.parent)) or "").split("\0")
+@@ -1842,11 +1843,22 @@ def traceability(text: str, *, strict=False) -> tuple:
+         return folder, None
+     if strict:
+         tables = markdown_tables(table[1])
+-        if len(tables) != 1 or len(tables[0][0][1]) != 5:
++        if (len(tables) != 1 or len(tables[0][0][1]) != 5
++                or len(re.findall(r"^## Traceability[ \t]*$", text, re.M)) != 1):
+             return folder, None
++        # Don't let a blank line detach and silently discard subsequent rows.
++        header = tables[0][0][0]
++        for number, line in enumerate(table[1].splitlines(), 1):
++            if not header <= number <= header + len(tables[0]) and (line.lstrip().startswith("|") or ".py::" in line):
++                return folder, None
++        # Validate the whole cell before extracting IDs. A class or a comma in a
++        # parameter belongs to one node, each additional node needs its own quotes.
++        node = r"`[^`:]+\.py(?:::\w+)+(?:\[[^`]*\])?`"
++        separator = r"(?:\s*[,;]\s*|\s*<br\s*/?>\s*|\s+)"
+         rows = []
+         for number, cells in tables[0][1:]:
+-            if len(cells) != 5 or cells[-1] not in ("guard", "contract") or not TEST_ID.findall(cells[2]):
++            if (len(cells) != 5 or cells[-1] not in ("guard", "contract")
++                    or not re.fullmatch(rf"{node}(?:{separator}{node})*", cells[2])):
+                 return folder, None
+             rows.append((number + text[:table.start(1)].count("\n"), TEST_ID.findall(cells[2]), cells[-1] == "guard"))
+         return folder, rows
+@@ -1861,6 +1873,33 @@ def test_path(folder: str, name: str) -> str:
+     return folder + "/" + name if folder and "/" not in name.split("::")[0] else name
+ 
+ 
++def locked_contracts(folder, rows, files, approved=None):
++    """Read every declared contract before freezing or comparing the approved set."""
++    dedup_require(rows, "Traceability needs a readable, nonempty table of test IDs")
++    retained = sorted(test_path(folder, name) for _, names, guard in rows if not guard for name in names)
++    dedup_require(retained, "Traceability needs at least one contract test")
++    dedup_require(all(name.partition("::")[0] in files for name in retained),
++                  "Traceability must name locked contract files of this phase")
++    if approved is not None:
++        frozen = approved.get("contracts")
++        dedup_require(isinstance(frozen, list) and frozen and set(frozen) <= set(retained),
++                      "Traceability must retain every approved contract test")
++    return retained
++
++
++def prototype_inputs(pl, nn, approved=None):
++    """Validate the same inputs at the tests gate and immediately before publication."""
++    pdir = pl.phase_dir(nn)
++    lock = pdir / f"{nn}-TESTLOCK.json"
++    dedup_require(lock.is_file(), "missing prototype test lock")
++    binding = dict(lock_sha256=dedup_digest(lock.read_bytes()))
++    files = prototype_lock(pl, nn, binding if approved is None else approved)
++    tests = pdir / f"{nn}-TESTS.md"
++    folder, rows = traceability(tests.read_text() if tests.is_file() else "", strict=True)
++    binding["contracts"] = locked_contracts(folder, rows, files, approved)
++    return binding
++
++
+ def prototype_lock(pl, nn, contract):
+     """Keep the test lock fixed from tests_approved through integration and replay."""
+     pdir = pl.phase_dir(nn)
+@@ -1887,11 +1926,7 @@ def check_prototype(pl, nn, plans, folder, rows):
+     contract = dedup_read(pl.root, marker)
+     dedup_require(contract and "legacy" not in contract, "missing MVP phase contract")
+     files = prototype_lock(pl, nn, contract)
+-    retained = {test_path(folder, name) for _, names, guard in rows or [] if not guard for name in names}
+-    dedup_require(retained and set(contract["contracts"]) <= retained,
+-                  "Traceability must retain every approved contract test")
+-    dedup_require(all(name.partition("::")[0] in files for name in retained),
+-                  "Traceability must name locked contract files of this phase")
++    retained = locked_contracts(folder, rows, files, contract)
+     first = marker.parent / f"{nn}-01-PLAN.md"
+     plan = plans.get(rel(pl.root, first))
+     dedup_require(plan and plan["wave"] == 1, f"prototype {nn}-01 must be in wave 1")
+@@ -4332,7 +4367,17 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
+             require_retained_adoption(pl, nn, pl.state())
+         except (OSError, ValueError, KeyError, TypeError) as exc:
+             problems.append("dedup: " + str(exc))
+-    if STATUSES.index(target) < STATUSES.index(GATED_FROM):
++    before_gate = STATUSES.index(target) < STATUSES.index(GATED_FROM)
++    if current and target == "tests_approved":
++        # prototype_inputs already checks the full test and fixture lock.
++        try:
++            prototype_inputs(pl, nn)
++        except (OSError, ValueError, KeyError, TypeError) as exc:
++            problems.append("prototype: " + str(exc))
++        problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
++                        if not before_gate or m.endswith("/prove.md"))
++        return problems
++    if before_gate:
+         if target == "tests_approved":
+             problems.extend("missing artifact: " + m for m in missing_artifacts(pl, nn, target)
+                             if m.endswith("/prove.md"))
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 405664a6..4ff337a0 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -753,7 +753,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: coders.attribution, coders.capture, coders.usage, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
+ - tests: tests/test_tools.py, tests/test_phase_branches.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
+-- reread: 2026-12-14. Roadmap approval checks Traceability. Retries, gaps and adoption retain the candidate proof. Unmarked historical phases keep their original rules.
++- reread: 2026-12-14. Roadmap test approval and dedup-init require a readable set of locked contract tests. CONTEXT accepts a single plain or quoted MVP version with a trailing comment. Unmarked historical phases keep their original rules.
+ 
+ ### phase.coder_pool
+ - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
+@@ -813,7 +813,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: components.rules -> phase.state -> components.index
+ - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
+-- reread: 2026-12-14. Roadmap approval uses the whole plan check. The project rule checker still reads the same plan facts.
++- reread: 2026-12-14. Roadmap approval checks the test IDs before freezing them. The project rule checker still reads the same plan facts.
+ 
+ ### subsystem.phase_status
+ - does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer.
+@@ -823,4 +823,4 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: phase.state -> phase.coder_pool
+ - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
+-- reread: 2026-12-14. Roadmap admission now checks the first wave and prototype proof. The coder pool still supplies the track limit.
++- reread: 2026-12-14. Roadmap test approval requires locked contract tests. The phase tool still asks the coder pool for the track limit when checking waves.
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 92830b2a..76fe84cc 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -1202,204 +1202,206 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
+ | `require_ontology_start(pl, kind, target) -> None` | function | 747 | (no docstring) |
+ | `cmd_setup(pl, args) -> dict` | function | 753 | Create the planning files a new project needs; never overwrites an existing file. |
+ | `roadmap_mvp(pl, nn)` | function | 799 | Read the initialization receipt independently of the editable CONTEXT. |
+-| `cmd_init(pl, args) -> dict` | function | 821 | (no docstring) |
+-| `cmd_roadmap(pl, args) -> dict` | function | 875 | (no docstring) |
+-| `check_top_level(pl) -> list` | function | 893 | (no docstring) |
+-| `check_state(pl) -> list` | function | 898 | (no docstring) |
+-| `check_roadmap(pl) -> list` | function | 912 | (no docstring) |
+-| `coverage(pl) -> dict` | function | 963 | (no docstring) |
+-| `check_requirements(pl) -> list` | function | 977 | (no docstring) |
+-| `check_docs(pl) -> list` | function | 998 | (no docstring) |
+-| `check_ignored(pl) -> list` | function | 1013 | (no docstring) |
+-| `check_skill(root, skill_dir) -> list` | function | 1030 | (no docstring) |
+-| `check_skills(pl) -> list` | function | 1058 | (no docstring) |
+-| `hashable(path) -> bool` | function | 1081 | (no docstring) |
+-| `acceptance_files(root, nn) -> dict` | function | 1086 | Hash acceptance files belonging to this exact phase. |
+-| `fixture_files(root, declared) -> dict` | function | 1099 | sha256 of declared fixture files; a directory entry expands to every file under it. |
+-| `current_fixture_hashes(root, locked) -> dict` | function | 1120 | (no docstring) |
+-| `check_testlock(pl, nn) -> list` | function | 1124 | (no docstring) |
+-| `check_all_testlocks(pl) -> list` | function | 1174 | (no docstring) |
+-| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 1182 | (no docstring) |
+-| `dedup_require(test, message)` | function | 1198 | (no docstring) |
+-| `dedup_revision(root, value, explicit)` | function | 1203 | (no docstring) |
+-| `dedup_path(value)` | function | 1212 | (no docstring) |
+-| `dedup_digest(data)` | function | 1218 | (no docstring) |
+-| `dedup_bytes(data)` | function | 1222 | The exact bytes dedup_publish writes for a record. |
+-| `dedup_publish(root, path, data)` | function | 1227 | Link a complete temporary file into place. Existing identities can only be retried. |
+-| `dedup_read(root, path)` | function | 1244 | (no docstring) |
+-| `dedup_locations(pl, nn)` | function | 1264 | (no docstring) |
+-| `dedup_init(pl, nn, approved, plan, base)` | function | 1270 | (no docstring) |
+-| `dedup_lock(pl)` | function | 1309 | (no docstring) |
+-| `cmd_dedup_init(pl, args)` | function | 1316 | (no docstring) |
+-| `dedup_legacy(root, contract, path)` | function | 1325 | (no docstring) |
+-| `dedup_unit(row)` | function | 1332 | (no docstring) |
+-| `dedup_declarations(plan)` | function | 1339 | (no docstring) |
+-| `dedup_dependency(plans, consumer, producer)` | function | 1354 | (no docstring) |
+-| `dedup_entry(root, rev, path)` | function | 1369 | Read a Git entry without resolving link targets or opening a submodule. |
+-| `dedup_source(root, rev, path, entry)` | function | 1378 | (no docstring) |
+-| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 1388 | (no docstring) |
+-| `plan_index_settings(root, revision)` | function | 1481 | Read plugin or synced settings, including the delivery location at a historical revision. |
+-| `receipt_version_one(receipt) -> bool` | function | 1508 | A search receipt object at version 1; a JSON boolean is not an integer version. |
+-| `plan_reuse_fields(text, *, legacy) -> dict` | function | 1513 | The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section. |
+-| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 1547 | Require component search evidence only for an explicitly checked plan. |
+-| `plan_reuse_messages(root, text, filename, accepted, fields) -> list` | function | 1562 | The ## Reuse problems of one plan read with the given fields; appends accepted evidence. |
+-| `scalar(text) -> str` | function | 1610 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
+-| `frontmatter_list(text, key) -> list` | function | 1619 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
+-| `listed(value, pattern) -> list` | function | 1639 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
+-| `parse_plan(text) -> dict` | function | 1651 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
+-| `phase_plans(pl, nn) -> dict` | function | 1684 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
+-| `overlap(a, b) -> bool` | function | 1694 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
+-| `index_paths() -> tuple` | function | 1714 | The component index as (files, folders): the catalog and what is generated beside it. |
+-| `inside(entry, entries) -> bool` | function | 1721 | Whether everything an entry names is named by one of `entries` too. |
+-| `track_cap(root)` | function | 1727 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
+-| `plan_order(nn, plans) -> tuple` | function | 1742 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
+-| `wave_shared_paths()` | function | 1776 | Index outputs, the capabilities file and configured paths shared by plans. |
+-| `check_plan_order(pl, nn, plans) -> tuple` | function | 1782 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
+-| `traceability(text, *, strict) -> tuple` | function | 1835 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
+-| `test_path(folder, name) -> str` | function | 1858 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
+-| `prototype_lock(pl, nn, contract)` | function | 1864 | Keep the test lock fixed from tests_approved through integration and replay. |
+-| `prototype_node(first)` | function | 1876 | (no docstring) |
+-| `check_prototype(pl, nn, plans, folder, rows)` | function | 1884 | Bind the first wave to a locked contract task. Independent leaves can share it. |
+-| `check_plans(pl, nn) -> tuple` | function | 1908 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
+-| `check_scope(pl, nn, base) -> tuple` | function | 1975 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
+-| `check_capabilities(pl) -> list` | function | 2028 | Compare generated capability bytes without loading the product or writing files. |
+-| `heading_words(title) -> set` | function | 2059 | (no docstring) |
+-| `template_sections(path)` | function | 2063 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
+-| `citation_words(rest)` | function | 2074 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
+-| `check_template_citations(pl) -> list` | function | 2083 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
+-| `merge_base(pl)` | function | 2113 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
+-| `diff_entries(name_status)` | function | 2126 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
+-| `changed_paths(name_status)` | function | 2137 | Paths in a name-status diff, including each endpoint of a rename or copy. |
+-| `check_rule_decs(pl) -> list` | function | 2143 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
+-| `markdown_tables(text) -> list` | function | 2175 | Return pipe tables as lists of (line number, cells), excluding separators. |
+-| `trial_home(pl, nn)` | function | 2199 | (no docstring) |
+-| `read_trials(home)` | function | 2212 | (no docstring) |
+-| `trial_registration(pl, nn, trial_id)` | function | 2245 | (no docstring) |
+-| `trial_gnd(pl)` | function | 2253 | Use the same configured command for experiments, status and rule judgments. |
+-| `experiment_call(pl, *args)` | function | 2277 | (no docstring) |
+-| `experiment_list(pl, home)` | function | 2288 | (no docstring) |
+-| `experiment_outcomes(pl, folder)` | function | 2293 | Read individual experiment outcomes from GND's native schema. |
+-| `trial_directory(home, ident)` | function | 2323 | (no docstring) |
+-| `trial_folders(home)` | function | 2328 | Match GND's recursive experiment inventory, without descending directory links. |
+-| `conclusions_digest(folder)` | function | 2338 | (no docstring) |
+-| `is_trial_branch(name, nn)` | function | 2352 | (no docstring) |
+-| `trial_branches(pl, nn)` | function | 2356 | (no docstring) |
+-| `trial_branch(row, native, nn)` | function | 2363 | (no docstring) |
+-| `trial_metadata(home, row, native)` | function | 2368 | (no docstring) |
+-| `trial_status(pl, nn)` | function | 2382 | (no docstring) |
+-| `literal_cell(cell)` | function | 2418 | The literal value of a plain cell or a complete Markdown inline code span. |
+-| `trial_facts(pl, nn, methods)` | function | 2427 | (no docstring) |
+-| `registration_lock(lock, error)` | function | 2507 | Keep the lock stable across replacements of a registration file. |
+-| `save_trials(home, rows)` | function | 2523 | (no docstring) |
+-| `cmd_trial(pl, args)` | function | 2534 | (no docstring) |
+-| `method_table(text)` | function | 2620 | (no docstring) |
+-| `check_prove(pl, nn, notes) -> list` | function | 2626 | (no docstring) |
+-| `audit_scope(pl, scope)` | function | 2687 | (no docstring) |
+-| `audit_definitions(data)` | function | 2699 | All definitions, including private, nested and conditional functions, with qualified names. |
+-| `audit_commit(root, rev)` | function | 2713 | (no docstring) |
+-| `audit_source_roots(pl, revision)` | function | 2721 | (no docstring) |
+-| `audit_product(pl, roots, name)` | function | 2726 | Classify a committed path consistently for audit packets and wave boundaries. |
+-| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 2740 | (no docstring) |
+-| `audit_round(home, number)` | function | 2833 | (no docstring) |
+-| `audit_review_settings(helper, root)` | function | 2840 | (no docstring) |
+-| `cmd_dedup_audit(pl, args)` | function | 2847 | (no docstring) |
+-| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 2881 | (no docstring) |
+-| `audit_answer(raw, parse)` | function | 2904 | (no docstring) |
+-| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain)` | function | 2912 | (no docstring) |
+-| `wave_layout(pl, nn)` | function | 3005 | (no docstring) |
+-| `wave_home(home, plans, waves, w)` | function | 3057 | (no docstring) |
+-| `wave_attempt(home, restart)` | function | 3063 | (no docstring) |
+-| `wave_record(pl, folder, name)` | function | 3071 | (no docstring) |
+-| `wave_decision(pl, nn, base, tip, dec)` | function | 3077 | Verify the decision at the reviewed revision and permit only its own addition. |
+-| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 3095 | Allow an exact Markdown rename inside one other phase, away from evidence. |
+-| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 3115 | (no docstring) |
+-| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 3140 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
+-| `decision_cells(row)` | function | 3153 | Read the cells of a decision row, preserving escaped pipes inside cells. |
+-| `ApprovalText` | class(HTMLParser) | 3189 | Keep visible text and omit the contents of HTML strikethrough elements. |
+-| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 3197 | (no docstring) |
+-| `ApprovalText.handle_endtag(self, tag)` | method | 3204 | (no docstring) |
+-| `ApprovalText.handle_data(self, data)` | method | 3209 | (no docstring) |
+-| `ApprovalText.handle_comment(self, data)` | method | 3213 | (no docstring) |
+-| `approval_link_end(cell, start)` | function | 3219 | Return the end of a complete inline link target, including its optional title. |
+-| `approval_inline_text(cell, marker)` | function | 3253 | Protect literal code and omit Markdown link metadata before parsing HTML. |
+-| `approval_markers(cell, pattern)` | function | 3295 | Recognize complete markers in visible, uncrossed text. |
+-| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 3311 | (no docstring) |
+-| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy)` | function | 3325 | (no docstring) |
+-| `wave_registration_only(before, after, *, extra_fields)` | function | 3362 | (no docstring) |
+-| `wave_supervisor_locks(pl, nn, changed)` | function | 3373 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
+-| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 3384 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
+-| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 3443 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
+-| `wave_evidence_blob(root, revision, path)` | function | 3477 | (no docstring) |
+-| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 3485 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
+-| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 3521 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
+-| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 3555 | Plans of the approved inventory at old whose wave has admission evidence at current. |
+-| `wave_planning_appends(pl, nn, old, current, changed)` | function | 3586 | Admit append-only edits to the phase's own planning notes between waves (#134). |
+-| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 3599 | Recognize committed additions between accepted waves by their plan-set manifests. |
+-| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 3657 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
+-| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 3679 | (no docstring) |
+-| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 3683 | (no docstring) |
+-| `prototype_proof(pl, nn, tip, receipt, run_pytest)` | function | 3701 | Observe the exact prototype call once, then verify its saved inputs and reports. |
+-| `gap_prototype(pl, nn, plans, evidence)` | function | 3733 | A gap can change later plans, never the admitted prototype or its observation. |
+-| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 3753 | Re-derive waived findings and bind them to the integration's original result. |
+-| `WaveMoved` | class(ValueError) | 3768 | The phase branch moved after the last accepted integration; carries both commits. |
+-| `wave_moved_waivable(pl, nn, last, head)` | function | 3778 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
+-| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 3802 | (no docstring) |
+-| `wave_context(pl, nn)` | function | 3823 | (no docstring) |
+-| `wave_adoption(pl, nn, ref, tip, reviewed, decision, *, run_pytest)` | function | 3835 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
+-| `require_retained_adoption(pl, nn, state)` | function | 3866 | Require the committed adoption receipt retained by the implementation gate. |
+-| `cmd_wave_adopt(pl, args)` | function | 3884 | (no docstring) |
+-| `wave_producers(pl, names, plans, head)` | function | 3901 | (no docstring) |
+-| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 3937 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
+-| `cmd_wave(pl, args)` | function | 3966 | (no docstring) |
+-| `cmd_check(pl, args) -> dict` | function | 4095 | (no docstring) |
+-| `cmd_req_coverage(pl, args) -> dict` | function | 4164 | (no docstring) |
+-| `require_dec(pl, dec, *, hook_phase) -> str` | function | 4176 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
+-| `cmd_testlock(pl, args) -> dict` | function | 4196 | (no docstring) |
+-| `set_roadmap_status(pl, nn, status) -> bool` | function | 4238 | (no docstring) |
+-| `evidence_problems(pl, nn) -> list` | function | 4250 | (no docstring) |
+-| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 4258 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+-| `cmd_advance(pl, args) -> dict` | function | 4351 | (no docstring) |
+-| `advance_locked(pl, args) -> dict` | function | 4358 | (no docstring) |
+-| `phase_registrations(state)` | function | 4461 | Explicit local branches by phase, including the single name in older state files. |
+-| `switched_phase_branches(state, nn)` | function | 4481 | Save the departing phase's primary registration before an enabled project advances. |
+-| `local_branch_tips(pl, base)` | function | 4490 | (no docstring) |
+-| `branch_facts(pl, nn, state, trials)` | function | 4500 | Observe local commits relative to the base and the phase's other registered heads. |
+-| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 4541 | Observe the supplied unit's paths, independently of its planning format. |
+-| `check_phase_branches(pl, nn, state, trials)` | function | 4576 | (no docstring) |
+-| `require_phase_branches(pl, nn, state)` | function | 4582 | (no docstring) |
+-| `cmd_branch(pl, args) -> dict` | function | 4590 | Show the primary branch, set it, or register an existing local branch for the phase. |
+-| `phase_branch_command(pl, args)` | function | 4602 | (no docstring) |
+-| `validate_requirements(pl, completed) -> int` | function | 4637 | (no docstring) |
+-| `cmd_activate(pl, args) -> dict` | function | 4653 | (no docstring) |
+-| `protected_safety_tool(root, revision, directory)` | function | 4672 | Copy committed verifier modules before trusting code selected by a phase. |
+-| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 4693 | Use the shared comparison at regular phase entry and completion. |
+-| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 4730 | Capture the reach baseline on entry and verify it before marking completion. |
+-| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 4783 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
+-| `cmd_complete(pl, args) -> dict` | function | 4795 | (no docstring) |
+-| `module_name(token)` | function | 4851 | (no docstring) |
+-| `cmd_migration_check(pl, args) -> dict` | function | 4861 | (no docstring) |
+-| `golden_base(pl, state, explicit)` | function | 4890 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+-| `rehearsal_json(value) -> str` | function | 4904 | (no docstring) |
+-| `rehearsal_store(path, value) -> None` | function | 4908 | Publish a completed receipt or probe result without exposing a partial write. |
+-| `rehearsal_folder(pl, nn) -> Path` | function | 4921 | (no docstring) |
+-| `rehearsal_snapshot(root, paths) -> tuple` | function | 4931 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 4966 | Only committed, unmodified records for this exact launch are potential overrides. |
+-| `cmd_rehearsal(pl, args) -> dict` | function | 4991 | (no docstring) |
+-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 5070 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 5115 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+-| `probe_rehearsals(pl, nn) -> list` | function | 5166 | (no docstring) |
+-| `check_rehearsal_probes(pl, nn) -> list` | function | 5170 | (no docstring) |
+-| `cmd_golden_diff(pl, args) -> dict` | function | 5174 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+-| `cmd_evidence_check(pl, args) -> dict` | function | 5194 | (no docstring) |
+-| `trial_checker(pl) -> Path` | function | 5244 | (no docstring) |
+-| `judge_phase_facts(pl, facts, family) -> list` | function | 5261 | (no docstring) |
+-| `cmd_facts(pl, args) -> dict` | function | 5286 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+-| `native_adapter()` | function | 5343 | Keep partial syncs usable without the optional progress adapter. |
+-| `cmd_milestone(pl, args)` | function | 5351 | (no docstring) |
+-| `SingleValue` | class(argparse.Action) | 5355 | Reject conflicting unit selectors instead of silently using the last. |
+-| `build_parser() -> Parser` | function | 5374 | (no docstring) |
+-| `render_md(env) -> str` | function | 5509 | (no docstring) |
+-| `main(argv) -> int` | function | 5529 | (no docstring) |
++| `cmd_init(pl, args) -> dict` | function | 825 | (no docstring) |
++| `cmd_roadmap(pl, args) -> dict` | function | 879 | (no docstring) |
++| `check_top_level(pl) -> list` | function | 897 | (no docstring) |
++| `check_state(pl) -> list` | function | 902 | (no docstring) |
++| `check_roadmap(pl) -> list` | function | 916 | (no docstring) |
++| `coverage(pl) -> dict` | function | 967 | (no docstring) |
++| `check_requirements(pl) -> list` | function | 981 | (no docstring) |
++| `check_docs(pl) -> list` | function | 1002 | (no docstring) |
++| `check_ignored(pl) -> list` | function | 1017 | (no docstring) |
++| `check_skill(root, skill_dir) -> list` | function | 1034 | (no docstring) |
++| `check_skills(pl) -> list` | function | 1062 | (no docstring) |
++| `hashable(path) -> bool` | function | 1085 | (no docstring) |
++| `acceptance_files(root, nn) -> dict` | function | 1090 | Hash acceptance files belonging to this exact phase. |
++| `fixture_files(root, declared) -> dict` | function | 1103 | sha256 of declared fixture files; a directory entry expands to every file under it. |
++| `current_fixture_hashes(root, locked) -> dict` | function | 1124 | (no docstring) |
++| `check_testlock(pl, nn) -> list` | function | 1128 | (no docstring) |
++| `check_all_testlocks(pl) -> list` | function | 1178 | (no docstring) |
++| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 1186 | (no docstring) |
++| `dedup_require(test, message)` | function | 1202 | (no docstring) |
++| `dedup_revision(root, value, explicit)` | function | 1207 | (no docstring) |
++| `dedup_path(value)` | function | 1216 | (no docstring) |
++| `dedup_digest(data)` | function | 1222 | (no docstring) |
++| `dedup_bytes(data)` | function | 1226 | The exact bytes dedup_publish writes for a record. |
++| `dedup_publish(root, path, data)` | function | 1231 | Link a complete temporary file into place. Existing identities can only be retried. |
++| `dedup_read(root, path)` | function | 1248 | (no docstring) |
++| `dedup_locations(pl, nn)` | function | 1268 | (no docstring) |
++| `dedup_init(pl, nn, approved, plan, base)` | function | 1274 | (no docstring) |
++| `dedup_lock(pl)` | function | 1310 | (no docstring) |
++| `cmd_dedup_init(pl, args)` | function | 1317 | (no docstring) |
++| `dedup_legacy(root, contract, path)` | function | 1326 | (no docstring) |
++| `dedup_unit(row)` | function | 1333 | (no docstring) |
++| `dedup_declarations(plan)` | function | 1340 | (no docstring) |
++| `dedup_dependency(plans, consumer, producer)` | function | 1355 | (no docstring) |
++| `dedup_entry(root, rev, path)` | function | 1370 | Read a Git entry without resolving link targets or opening a submodule. |
++| `dedup_source(root, rev, path, entry)` | function | 1379 | (no docstring) |
++| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 1389 | (no docstring) |
++| `plan_index_settings(root, revision)` | function | 1482 | Read plugin or synced settings, including the delivery location at a historical revision. |
++| `receipt_version_one(receipt) -> bool` | function | 1509 | A search receipt object at version 1; a JSON boolean is not an integer version. |
++| `plan_reuse_fields(text, *, legacy) -> dict` | function | 1514 | The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section. |
++| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 1548 | Require component search evidence only for an explicitly checked plan. |
++| `plan_reuse_messages(root, text, filename, accepted, fields) -> list` | function | 1563 | The ## Reuse problems of one plan read with the given fields; appends accepted evidence. |
++| `scalar(text) -> str` | function | 1611 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
++| `frontmatter_list(text, key) -> list` | function | 1620 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
++| `listed(value, pattern) -> list` | function | 1640 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
++| `parse_plan(text) -> dict` | function | 1652 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
++| `phase_plans(pl, nn) -> dict` | function | 1685 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
++| `overlap(a, b) -> bool` | function | 1695 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
++| `index_paths() -> tuple` | function | 1715 | The component index as (files, folders): the catalog and what is generated beside it. |
++| `inside(entry, entries) -> bool` | function | 1722 | Whether everything an entry names is named by one of `entries` too. |
++| `track_cap(root)` | function | 1728 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
++| `plan_order(nn, plans) -> tuple` | function | 1743 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
++| `wave_shared_paths()` | function | 1777 | Index outputs, the capabilities file and configured paths shared by plans. |
++| `check_plan_order(pl, nn, plans) -> tuple` | function | 1783 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
++| `traceability(text, *, strict) -> tuple` | function | 1836 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
++| `test_path(folder, name) -> str` | function | 1870 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
++| `locked_contracts(folder, rows, files, approved)` | function | 1876 | Read every declared contract before freezing or comparing the approved set. |
++| `prototype_inputs(pl, nn, approved)` | function | 1890 | Validate the same inputs at the tests gate and immediately before publication. |
++| `prototype_lock(pl, nn, contract)` | function | 1903 | Keep the test lock fixed from tests_approved through integration and replay. |
++| `prototype_node(first)` | function | 1915 | (no docstring) |
++| `check_prototype(pl, nn, plans, folder, rows)` | function | 1923 | Bind the first wave to a locked contract task. Independent leaves can share it. |
++| `check_plans(pl, nn) -> tuple` | function | 1943 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
++| `check_scope(pl, nn, base) -> tuple` | function | 2010 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
++| `check_capabilities(pl) -> list` | function | 2063 | Compare generated capability bytes without loading the product or writing files. |
++| `heading_words(title) -> set` | function | 2094 | (no docstring) |
++| `template_sections(path)` | function | 2098 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
++| `citation_words(rest)` | function | 2109 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
++| `check_template_citations(pl) -> list` | function | 2118 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
++| `merge_base(pl)` | function | 2148 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
++| `diff_entries(name_status)` | function | 2161 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
++| `changed_paths(name_status)` | function | 2172 | Paths in a name-status diff, including each endpoint of a rename or copy. |
++| `check_rule_decs(pl) -> list` | function | 2178 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
++| `markdown_tables(text) -> list` | function | 2210 | Return pipe tables as lists of (line number, cells), excluding separators. |
++| `trial_home(pl, nn)` | function | 2234 | (no docstring) |
++| `read_trials(home)` | function | 2247 | (no docstring) |
++| `trial_registration(pl, nn, trial_id)` | function | 2280 | (no docstring) |
++| `trial_gnd(pl)` | function | 2288 | Use the same configured command for experiments, status and rule judgments. |
++| `experiment_call(pl, *args)` | function | 2312 | (no docstring) |
++| `experiment_list(pl, home)` | function | 2323 | (no docstring) |
++| `experiment_outcomes(pl, folder)` | function | 2328 | Read individual experiment outcomes from GND's native schema. |
++| `trial_directory(home, ident)` | function | 2358 | (no docstring) |
++| `trial_folders(home)` | function | 2363 | Match GND's recursive experiment inventory, without descending directory links. |
++| `conclusions_digest(folder)` | function | 2373 | (no docstring) |
++| `is_trial_branch(name, nn)` | function | 2387 | (no docstring) |
++| `trial_branches(pl, nn)` | function | 2391 | (no docstring) |
++| `trial_branch(row, native, nn)` | function | 2398 | (no docstring) |
++| `trial_metadata(home, row, native)` | function | 2403 | (no docstring) |
++| `trial_status(pl, nn)` | function | 2417 | (no docstring) |
++| `literal_cell(cell)` | function | 2453 | The literal value of a plain cell or a complete Markdown inline code span. |
++| `trial_facts(pl, nn, methods)` | function | 2462 | (no docstring) |
++| `registration_lock(lock, error)` | function | 2542 | Keep the lock stable across replacements of a registration file. |
++| `save_trials(home, rows)` | function | 2558 | (no docstring) |
++| `cmd_trial(pl, args)` | function | 2569 | (no docstring) |
++| `method_table(text)` | function | 2655 | (no docstring) |
++| `check_prove(pl, nn, notes) -> list` | function | 2661 | (no docstring) |
++| `audit_scope(pl, scope)` | function | 2722 | (no docstring) |
++| `audit_definitions(data)` | function | 2734 | All definitions, including private, nested and conditional functions, with qualified names. |
++| `audit_commit(root, rev)` | function | 2748 | (no docstring) |
++| `audit_source_roots(pl, revision)` | function | 2756 | (no docstring) |
++| `audit_product(pl, roots, name)` | function | 2761 | Classify a committed path consistently for audit packets and wave boundaries. |
++| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 2775 | (no docstring) |
++| `audit_round(home, number)` | function | 2868 | (no docstring) |
++| `audit_review_settings(helper, root)` | function | 2875 | (no docstring) |
++| `cmd_dedup_audit(pl, args)` | function | 2882 | (no docstring) |
++| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 2916 | (no docstring) |
++| `audit_answer(raw, parse)` | function | 2939 | (no docstring) |
++| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain)` | function | 2947 | (no docstring) |
++| `wave_layout(pl, nn)` | function | 3040 | (no docstring) |
++| `wave_home(home, plans, waves, w)` | function | 3092 | (no docstring) |
++| `wave_attempt(home, restart)` | function | 3098 | (no docstring) |
++| `wave_record(pl, folder, name)` | function | 3106 | (no docstring) |
++| `wave_decision(pl, nn, base, tip, dec)` | function | 3112 | Verify the decision at the reviewed revision and permit only its own addition. |
++| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 3130 | Allow an exact Markdown rename inside one other phase, away from evidence. |
++| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 3150 | (no docstring) |
++| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 3175 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
++| `decision_cells(row)` | function | 3188 | Read the cells of a decision row, preserving escaped pipes inside cells. |
++| `ApprovalText` | class(HTMLParser) | 3224 | Keep visible text and omit the contents of HTML strikethrough elements. |
++| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 3232 | (no docstring) |
++| `ApprovalText.handle_endtag(self, tag)` | method | 3239 | (no docstring) |
++| `ApprovalText.handle_data(self, data)` | method | 3244 | (no docstring) |
++| `ApprovalText.handle_comment(self, data)` | method | 3248 | (no docstring) |
++| `approval_link_end(cell, start)` | function | 3254 | Return the end of a complete inline link target, including its optional title. |
++| `approval_inline_text(cell, marker)` | function | 3288 | Protect literal code and omit Markdown link metadata before parsing HTML. |
++| `approval_markers(cell, pattern)` | function | 3330 | Recognize complete markers in visible, uncrossed text. |
++| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 3346 | (no docstring) |
++| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy)` | function | 3360 | (no docstring) |
++| `wave_registration_only(before, after, *, extra_fields)` | function | 3397 | (no docstring) |
++| `wave_supervisor_locks(pl, nn, changed)` | function | 3408 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
++| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 3419 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
++| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 3478 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
++| `wave_evidence_blob(root, revision, path)` | function | 3512 | (no docstring) |
++| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 3520 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
++| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 3556 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
++| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 3590 | Plans of the approved inventory at old whose wave has admission evidence at current. |
++| `wave_planning_appends(pl, nn, old, current, changed)` | function | 3621 | Admit append-only edits to the phase's own planning notes between waves (#134). |
++| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 3634 | Recognize committed additions between accepted waves by their plan-set manifests. |
++| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 3692 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
++| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 3714 | (no docstring) |
++| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 3718 | (no docstring) |
++| `prototype_proof(pl, nn, tip, receipt, run_pytest)` | function | 3736 | Observe the exact prototype call once, then verify its saved inputs and reports. |
++| `gap_prototype(pl, nn, plans, evidence)` | function | 3768 | A gap can change later plans, never the admitted prototype or its observation. |
++| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 3788 | Re-derive waived findings and bind them to the integration's original result. |
++| `WaveMoved` | class(ValueError) | 3803 | The phase branch moved after the last accepted integration; carries both commits. |
++| `wave_moved_waivable(pl, nn, last, head)` | function | 3813 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
++| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 3837 | (no docstring) |
++| `wave_context(pl, nn)` | function | 3858 | (no docstring) |
++| `wave_adoption(pl, nn, ref, tip, reviewed, decision, *, run_pytest)` | function | 3870 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
++| `require_retained_adoption(pl, nn, state)` | function | 3901 | Require the committed adoption receipt retained by the implementation gate. |
++| `cmd_wave_adopt(pl, args)` | function | 3919 | (no docstring) |
++| `wave_producers(pl, names, plans, head)` | function | 3936 | (no docstring) |
++| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 3972 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
++| `cmd_wave(pl, args)` | function | 4001 | (no docstring) |
++| `cmd_check(pl, args) -> dict` | function | 4130 | (no docstring) |
++| `cmd_req_coverage(pl, args) -> dict` | function | 4199 | (no docstring) |
++| `require_dec(pl, dec, *, hook_phase) -> str` | function | 4211 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
++| `cmd_testlock(pl, args) -> dict` | function | 4231 | (no docstring) |
++| `set_roadmap_status(pl, nn, status) -> bool` | function | 4273 | (no docstring) |
++| `evidence_problems(pl, nn) -> list` | function | 4285 | (no docstring) |
++| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 4293 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
++| `cmd_advance(pl, args) -> dict` | function | 4396 | (no docstring) |
++| `advance_locked(pl, args) -> dict` | function | 4403 | (no docstring) |
++| `phase_registrations(state)` | function | 4506 | Explicit local branches by phase, including the single name in older state files. |
++| `switched_phase_branches(state, nn)` | function | 4526 | Save the departing phase's primary registration before an enabled project advances. |
++| `local_branch_tips(pl, base)` | function | 4535 | (no docstring) |
++| `branch_facts(pl, nn, state, trials)` | function | 4545 | Observe local commits relative to the base and the phase's other registered heads. |
++| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 4586 | Observe the supplied unit's paths, independently of its planning format. |
++| `check_phase_branches(pl, nn, state, trials)` | function | 4621 | (no docstring) |
++| `require_phase_branches(pl, nn, state)` | function | 4627 | (no docstring) |
++| `cmd_branch(pl, args) -> dict` | function | 4635 | Show the primary branch, set it, or register an existing local branch for the phase. |
++| `phase_branch_command(pl, args)` | function | 4647 | (no docstring) |
++| `validate_requirements(pl, completed) -> int` | function | 4682 | (no docstring) |
++| `cmd_activate(pl, args) -> dict` | function | 4698 | (no docstring) |
++| `protected_safety_tool(root, revision, directory)` | function | 4717 | Copy committed verifier modules before trusting code selected by a phase. |
++| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 4738 | Use the shared comparison at regular phase entry and completion. |
++| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 4775 | Capture the reach baseline on entry and verify it before marking completion. |
++| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 4828 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
++| `cmd_complete(pl, args) -> dict` | function | 4840 | (no docstring) |
++| `module_name(token)` | function | 4896 | (no docstring) |
++| `cmd_migration_check(pl, args) -> dict` | function | 4906 | (no docstring) |
++| `golden_base(pl, state, explicit)` | function | 4935 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
++| `rehearsal_json(value) -> str` | function | 4949 | (no docstring) |
++| `rehearsal_store(path, value) -> None` | function | 4953 | Publish a completed receipt or probe result without exposing a partial write. |
++| `rehearsal_folder(pl, nn) -> Path` | function | 4966 | (no docstring) |
++| `rehearsal_snapshot(root, paths) -> tuple` | function | 4976 | Hash tracked and nonignored untracked files, including Git's executable mode. |
++| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 5011 | Only committed, unmodified records for this exact launch are potential overrides. |
++| `cmd_rehearsal(pl, args) -> dict` | function | 5036 | (no docstring) |
++| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 5115 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
++| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 5160 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
++| `probe_rehearsals(pl, nn) -> list` | function | 5211 | (no docstring) |
++| `check_rehearsal_probes(pl, nn) -> list` | function | 5215 | (no docstring) |
++| `cmd_golden_diff(pl, args) -> dict` | function | 5219 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
++| `cmd_evidence_check(pl, args) -> dict` | function | 5239 | (no docstring) |
++| `trial_checker(pl) -> Path` | function | 5289 | (no docstring) |
++| `judge_phase_facts(pl, facts, family) -> list` | function | 5306 | (no docstring) |
++| `cmd_facts(pl, args) -> dict` | function | 5331 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
++| `native_adapter()` | function | 5388 | Keep partial syncs usable without the optional progress adapter. |
++| `cmd_milestone(pl, args)` | function | 5396 | (no docstring) |
++| `SingleValue` | class(argparse.Action) | 5400 | Reject conflicting unit selectors instead of silently using the last. |
++| `build_parser() -> Parser` | function | 5419 | (no docstring) |
++| `render_md(env) -> str` | function | 5554 | (no docstring) |
++| `main(argv) -> int` | function | 5574 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.phase_verification — `skills/phase/process-phase/scripts/phase_verification.py`
+ Components: phase.state
+diff --git a/.planning/milestones/mvp-first-planning/notes/phase-2/repair-red.patch b/.planning/milestones/mvp-first-planning/notes/phase-2/repair-red.patch
+new file mode 100644
+index 00000000..c2eb1bed
+--- /dev/null
++++ b/.planning/milestones/mvp-first-planning/notes/phase-2/repair-red.patch
+@@ -0,0 +1,86 @@
++diff --git a/tests/test_tools.py b/tests/test_tools.py
++index 756ed4e7..3a31237f 100644
++--- a/tests/test_tools.py
+++++ b/tests/test_tools.py
++@@ -9156,7 +9156,7 @@ START_FILTER = ("wave-start", "01", "2")
++ 
++ 
++ class RoadmapScan(MvpProject):
++-    def prepare_scan(self, *, single=False, mode=None):
+++    def lock_scan(self, *, single=False, mode=None):
++         self.run("setup", "--base-branch", "main")
++         (self.planning / "ROADMAP.md").write_text(ROADMAP)
++         git_in(self.root, "switch", "-qc", "phase/01-scan")
++@@ -9199,6 +9199,9 @@ class RoadmapScan(MvpProject):
++         lock = self.run("testlock", "--phase", "01", "--write", "--fixture", "sample")
++         self.lock = self.root / lock["lock"]
++         commit(self.root)
+++
+++    def prepare_scan(self, *, single=False, mode=None):
+++        self.lock_scan(single=single, mode=mode)
++         self.run("advance", "--to", "tests_approved")
++         self.first = self.folder / "01-01-PLAN.md"
++         self.second = self.folder / "01-02-PLAN.md"
++@@ -9250,6 +9253,62 @@ def roadmap_scan(tmp_path, request):
++     return p
++ 
++ 
+++@pytest.mark.parametrize("direct", [False, True])
+++def test_mvp_roadmap_freeze_traceability(roadmap_scan, direct):
+++    p = roadmap_scan
+++    p.lock_scan(single=True)
+++    command = ("advance", "--to", "tests_approved", "--override", "DEC-099")
+++    if direct:
+++        # Direct initialization resumes at tests_approved before the contract exists.
+++        state = p.planning / "STATE.md"
+++        state.write_text(state.read_text().replace("phase_status: context_approved", "phase_status: tests_approved"))
+++        command = ("dedup-init", "01")
+++    marker = p.folder / "01-DEDUP-CONTRACT.json"
+++    trace = p.trace.read_text()
+++    hidden = "`test_scan.py::test_skips_hidden`"
+++    for invalid in (
+++        trace.replace("\n## Red run", "| 4 | | | | |\n"),
+++        trace.replace("## Red run", "| 4 | | | | |"),
+++        trace.split("| 1 |")[0],
+++        trace.replace("contract |", "guard |"),
+++        trace.replace("test_scan.py::test_skips_hidden", "other.py::test_skips_hidden"),
+++        trace.replace(hidden, hidden + ", `broken`"),
+++        trace.replace(hidden, hidden + ", test_scan.py::test_other"),
+++        trace.replace(hidden, hidden + ", `test_scan.py::`"),
+++        None,
+++    ):
+++        if invalid is None:
+++            p.trace.unlink()
+++        else:
+++            p.trace.write_text(invalid)
+++        p.blocked("Traceability", *command)
+++        assert not marker.exists()
+++    # Two IDs on the same row must both survive. The guard needs no claim.
+++    paired = "`test_scan.py::test_lists_files`, " + hidden
+++    p.trace.write_text("".join(line.replace(hidden, paired) for line in trace.splitlines(True)
+++                               if not line.startswith("| 1 |")))
+++    p.run(*command)
+++    expected = [ROADMAP_NODE, ROADMAP_NODE.replace("lists_files", "skips_hidden")]
+++    assert json.loads(marker.read_bytes())["contracts"] == expected
+++
+++
+++def test_mvp_roadmap_version_scalar(roadmap_scan):
+++    p = roadmap_scan
+++    init = ("init", "--phase", "01")
+++    context = p.root / p.run(*init)["phase_dir"] / "01-CONTEXT.md"
+++    original = context.read_text()
+++    for line in ('mvp_version: "1"', "mvp_version :  '1'  # phase", "mvp_version:1",
+++                 "mvp_version:   1  ", "mvp_version: 1  # roadmap protocol"):
+++        context.write_text(original.replace("mvp_version: 1", line))
+++        before = progress_files(p.root)
+++        assert p.run(*init)["mvp_version"] == 1
+++        assert progress_files(p.root) == before
+++    for line in ('mvp_version: "1', "mvp_version: 1'", 'mvp_version: "1" trailing', 'mvp_version: "1 # note"',
+++                 "mvp_version: 1#note", "mvp_version: 1\nmvp_version : '1'", 'mvp_version: 1\n"mvp_version": 0'):
+++        context.write_text(original.replace("mvp_version: 1", line))
+++        p.blocked("mvp_version", *init)
+++
+++
++ def test_mvp_roadmap_coverage_unclaimed(roadmap_scan):
++     p = roadmap_scan
++     p.prepare_scan(single=True)
+diff --git a/.planning/milestones/mvp-first-planning/notes/phase-2/reproduction.md b/.planning/milestones/mvp-first-planning/notes/phase-2/reproduction.md
+index d79bb02a..d02e46be 100644
+--- a/.planning/milestones/mvp-first-planning/notes/phase-2/reproduction.md
++++ b/.planning/milestones/mvp-first-planning/notes/phase-2/reproduction.md
+@@ -37,3 +37,11 @@ dvtm "1" MVP_VERSION
+ dvtm  1 MVP_VERSION
+ dvtm 1  # format MVP_VERSION
+ ```
++
++## Executable red controls
++
++On be216bc7, apply [the control patch](repair-red.patch). SHA-256 5af7b74aa04b137ea18f7edbfb690f271dd820e9b7609b432d531a49105ed0ff. It changes only tests. Run the following in Python 3.11.
++
++    uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k 'mvp_roadmap_freeze_traceability or mvp_roadmap_version_scalar'
++
++Exit 1, six failures. Both installations accepted the malformed table on advance and direct dedup-init. Both rejected the quoted version. The first control places a malformed row inside the table. A separate row after a blank line was ignored on the same revision but did not erase the first two valid claims. Keep both cases separate.

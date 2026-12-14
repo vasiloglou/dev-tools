@@ -4,8 +4,8 @@ Gemini 4 Neon requested changes on 816fb60b. The [reproduction](../../phase-2/re
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | An unreadable Traceability table freezes zero required tests | yes | blocking | open | — | A placeholder let test_skips_hidden disappear. Require a readable nonempty contract against locked files at the first write. |
-| F2 | Equivalent frontmatter scalars block initialized phases | yes | blocking | open | — | Quoted and spaced version 1 reproduced MVP_VERSION. Handle normal values while refusing malformed and duplicate declarations. |
+| F1 | An unreadable Traceability table freezes zero required tests | yes | blocking | fixed | ddf04934 | test_mvp_roadmap_freeze_traceability reproduced the invalid freeze at both entries. Require readable locked claims before publishing. Round 2 probes malformed parameter lists. |
+| F2 | Equivalent frontmatter scalars block initialized phases | yes | blocking | fixed | ddf04934 | test_mvp_roadmap_version_scalar distinguishes ordinary formatting from duplicate or malformed declarations. Confirmed in the focused review. |
 
 | Round | Seat | Findings | Self-inflicted / total | Blocking / total | Severity ceiling | Verdict |
 |---|---|---|---|---|---|---|
