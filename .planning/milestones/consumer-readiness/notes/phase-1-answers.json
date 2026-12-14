@@ -216,6 +216,66 @@
         "missing",
         "absent"
       ]
+    },
+    {
+      "id": "C34",
+      "exit": 1,
+      "feature": "capture",
+      "row": [
+        "selected",
+        "unknown",
+        "stale_reference"
+      ],
+      "action": "review_capture",
+      "verification": "unverified"
+    },
+    {
+      "id": "C35",
+      "exit": 1,
+      "feature": "capture",
+      "row": [
+        "selected",
+        "broken",
+        "observer_missing"
+      ],
+      "action": "review_capture",
+      "verification": "unverified"
+    },
+    {
+      "id": "C36",
+      "exit": 1,
+      "feature": "capture",
+      "row": [
+        "selected",
+        "broken",
+        "handlers_disabled"
+      ],
+      "action": "review_capture",
+      "verification": "unverified"
+    },
+    {
+      "id": "C37",
+      "exit": 0,
+      "feature": "capture",
+      "row": [
+        "selected",
+        "configured",
+        "handlers"
+      ],
+      "action": null,
+      "verification": "unverified"
+    },
+    {
+      "id": "C38",
+      "exit": 1,
+      "feature": "capture",
+      "row": [
+        "selected",
+        "broken",
+        "partial"
+      ],
+      "action": "review_capture",
+      "verification": "unverified"
     }
   ],
   "baseline": [

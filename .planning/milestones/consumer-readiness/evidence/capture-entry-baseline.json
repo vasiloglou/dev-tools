@@ -1,0 +1,55 @@
+{
+  "release": "0.2.14",
+  "source": "skills/coders/scripts/usage_capture.py",
+  "sha256": "80d7e0d5aea640c20cdae1c852f14dbb6173446c1c1a5669e6c1598bdeb8cb32",
+  "fixture": "Disposable Git repository, synthetic Codex lifecycle, no transcript or client invocation",
+  "observations": [
+    {
+      "observation": "arm",
+      "exit": 0
+    },
+    {
+      "observation": "before submit",
+      "exit": 1
+    },
+    {
+      "observation": "submit A",
+      "exit": 0
+    },
+    {
+      "observation": "entry A",
+      "exit": 0
+    },
+    {
+      "observation": "no stop A or submit B",
+      "exit": 0,
+      "returned_A": true
+    },
+    {
+      "observation": "other session",
+      "exit": 1
+    },
+    {
+      "observation": "rearm same phase",
+      "exit": 0
+    },
+    {
+      "observation": "after same-phase rearm",
+      "exit": 0,
+      "returned_A": true
+    },
+    {
+      "observation": "completion while A open",
+      "exit": 1
+    },
+    {
+      "observation": "submit C",
+      "exit": 0
+    },
+    {
+      "observation": "entry C",
+      "exit": 0,
+      "distinct_from_A": true
+    }
+  ]
+}

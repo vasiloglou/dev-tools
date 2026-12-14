@@ -1,6 +1,6 @@
 # Consumer readiness · [#142](https://github.com/vasiloglou/dev-tools/issues/142)
 
-**2026-12-13 · Delegated plan approval under auto=true.** See the [plan gate](001-plan.md) and [scope of authority](notes/auto-intake.md). The [phase 1 ruling](notes/phase-1-ruling.md) approves the 33-case corpus. Implementation awaits measured driver entry.
+**2026-12-13 · Delegated plan approval under auto=true.** See the [plan gate](001-plan.md) and [scope of authority](notes/auto-intake.md). The [phase 1 ruling](notes/phase-1-ruling.md) approves the 38-case corpus. Implementation awaits measured driver entry.
 
 [Milestone plan](notes/consumer-readiness-plan.md) · SHA-256 `c5986fa6389c8b32bf0274d3bcc4d4d175edf617ca10a3ddb10f99607d2a0a99`
 
@@ -10,4 +10,6 @@ Both independent reviews requested changes. The [first ledger](notes/reviews/pla
 
 The doctor precedes the real consumer audit, project choices, evidence enforcement, automatic setup and comparison work. The audit requires a confirmed roster. Phase execution requires fresh observed usage in this checkout.
 
-Phase 1 spec SHA-256 `88423b81c47d0ee3464c60344de27705f78cedb20ff69ac2ab159b6747738017`. The ruling lists the current corpus and evidence digests.
+Phase 1 spec SHA-256 `6b349ce24b3216e730161dc046973710e5abf913e4d4b8548f916b300e0a579d`. The ruling lists the current corpus and evidence digests.
+
+**Capture regressions.** Phase 1 covers stale plugin paths and disabled events in C34–C38. Phase 4 must harvest the [fresh-turn cases](notes/phase-4-capture-regressions.md) and [reproduced entry failure](evidence/capture-entry-baseline.json) under O5 and G4.

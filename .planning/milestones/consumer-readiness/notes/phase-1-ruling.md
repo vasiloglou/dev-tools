@@ -23,3 +23,19 @@ F1, F2 and F6 bind later phases in the approved plan. For F3 test linked evidenc
 The canonical target consumer-readiness/phase-01 was admitted under existing grace. An earlier admission using the unpadded phase-1 label is unused. The released installer --phase-readiness --root . --target origin/main exited 0. Its JSON is retained above. Reachability is enabled and the phase start is anchored at bb213bef. No Python safety policy was selected. The focused gate commands and approved corpus identifiers were checked before this ruling.
 
 Require a fresh measured driver prompt in this linked worktree before editing any test or product code. First commit the failing corpus harness. Completion requires observed usage, the selected checks, independent diff review, refactoring review and a record.
+
+## 2026-12-13 · Delegated approval (auto=true) of the capture amendment
+
+The owner replied “ok do that” to the proposed phase 1 upgrade detection and phase 4 fresh-turn enforcement. Under the existing delegation, approve the additive five cases and the phase 1 spec amendment. The first ruling above retains its original bytes at 5185bae6. Use these revised bindings for the changed artifacts. Other decisions, review budget, command selection and private access limits are unchanged. No reviewer opinion covers the amendment.
+
+| Input | SHA-256 |
+|---|---|
+| notes/phase-1-spec.md | `6b349ce24b3216e730161dc046973710e5abf913e4d4b8548f916b300e0a579d` |
+| notes/phase-1-corpus/README.md | `8b8ea207746ce188288cec976850c8a22a47f581daeba54388ce3c50aa5bac97` |
+| notes/phase-1-answers.json | `62d01b1c387e8786997abdbbb287139230d4933b03f57e2a375d85609a83cbfa` |
+| notes/phase-4-capture-regressions.md | `3b4ff730b9dc80deec507da6fae451f930939c173c2c26d7dd3e84e51508e263` |
+| evidence/capture-entry-baseline.json | `8f44892ec0f6d173978edc5e5c2109cf91228be6c9dcee907046a29e6c8ff220` |
+
+The 38 cases distinguish the selected delivery, unreadable outside paths, demonstrable version drift, incomplete wiring and effective disablement. No live capture claim follows. The phase 4 note is a required harvest input, with its own later spec gate. The plan's O5, G1 and G4 already cover these paths. No change to the plan gate.
+
+The real driver entry check exited 1 with zero matching runs. Product and test edits remain pending a fresh measured turn. No override or hook activation is authorized by this amendment.

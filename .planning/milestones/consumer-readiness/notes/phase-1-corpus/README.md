@@ -49,3 +49,15 @@ For each case record the exit, affected feature and setup, any action, verificat
 | C33 | In a sync-only checkout decline and omit the coders unit and remove all independent coder declarations and delivery |
 
 For the baseline declare component scope, graph generation, check unit and attribution settings explicitly. For C2 use project client flags as the only plugin enablement source. Use a trusted launcher with Python 3.11 or newer. For each invalid invocation distinguish parser refusal of the requested input from absence of the entire feature mode.
+
+## Upgrade and local enablement · 2026-12-13
+
+Use C1 with explicit inspection permission and trusted delivery evidence. For each input keep the other eight features configured. Use only synthetic client declarations.
+
+| ID | Change |
+|---|---|
+| C34 | Move from plugin 0.1.87 to 0.2.14. Both commands still name the previous version's coders observer. The trusted selected root has the new version. Deny all reads of the previous tree |
+| C35 | Leave both declarations pointing inside the selected delivery. Remove only its expected observer |
+| C36 | Keep both valid declarations. The trusted effective client view reports both handlers disabled for this active client |
+| C37 | Replace both stale references with the selected observer and supply a fresh effective view showing one enabled pair |
+| C38 | Update only the submit reference. Stop retains the old versioned target |
