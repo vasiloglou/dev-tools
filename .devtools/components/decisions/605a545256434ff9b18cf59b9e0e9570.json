@@ -1,0 +1,13 @@
+{
+  "action": "new",
+  "reason": "No existing public example creates disposable sibling Git histories from inert inputs and runs the installed comparison. Reuse the CLI for all analysis.",
+  "files": [
+    "examples/dependency-exposure/compare.py"
+  ],
+  "receipts": [
+    "6e51c176d895409bbc79fb17dc3d558d",
+    "88f240d57163414ea4f30f096e4fa861"
+  ],
+  "version": 1,
+  "id": "605a545256434ff9b18cf59b9e0e9570"
+}

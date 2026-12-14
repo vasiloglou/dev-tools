@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use frozen blob readers and report import sites separately from admission, wave replay and approvals.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "c656f8acc57442f6841fc97979aa10a4",
+    "ee5d8863fa3045b3b3118b5ad7403911"
+  ],
+  "version": 1,
+  "id": "42196bc233a946d6b2db281c4d27ee09"
+}
