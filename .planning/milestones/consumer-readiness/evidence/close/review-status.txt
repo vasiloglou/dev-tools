@@ -1,0 +1,14 @@
+.planning/milestones/consumer-readiness/notes/reviews/plan-r1: plan review by claude (claude-fable-5-2), done, 16 finding(s) in the ledger
+.planning/milestones/consumer-readiness/notes/reviews/plan-r2: plan review by claude (claude-fable-5-2), done, 9 finding(s) in the ledger
+.planning/milestones/consumer-readiness/notes/reviews/phase-1-r1: phase review by claude (claude-fable-5-2), done, 8 finding(s) in the ledger
+.planning/milestones/consumer-readiness/notes/reviews/phase-1-r2: phase review by claude (claude-fable-5-2), done, 8 finding(s) in the ledger
+.planning/milestones/consumer-readiness/notes/reviews/phase-2-r1: phase review by claude (claude-fable-5-2), failed, 0 finding(s) in the ledger
+  problem: the review failed (exit 143)
+.planning/milestones/consumer-readiness/notes/reviews/phase-2-r2: spec review by agy (gemini-4-neon-high), done, 1 finding(s) in the ledger
+.planning/milestones/consumer-readiness/notes/reviews/phase-2-r3: spec review by agy (gemini-4-neon-high), done, 6 finding(s) in the ledger
+.planning/milestones/consumer-readiness/notes/reviews/phase-3-r1: spec review by agy (gemini-4-neon-high), done, 14 finding(s) in the ledger
+.planning/milestones/consumer-readiness/notes/reviews/phase-3-r2: spec review by agy (gemini-4-neon-high), failed, 0 finding(s) in the ledger
+  problem: the review failed (agy did not return a usable single-review stream): see review.log
+.planning/milestones/consumer-readiness/notes/reviews/phase-4-r1: spec review by agy (gemini-4-neon-high), done, 16 finding(s) in the ledger
+.planning/milestones/consumer-readiness/notes/reviews/phase-5-r1: spec review by agy (gemini-4-neon-high), done, 10 finding(s) in the ledger
+.planning/milestones/consumer-readiness/notes/reviews/phase-6-r1: spec review by agy (gemini-4-neon-high), done, 7 finding(s) in the ledger

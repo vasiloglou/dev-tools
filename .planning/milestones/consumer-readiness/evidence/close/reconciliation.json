@@ -1,0 +1,190 @@
+{
+  "added_pairs": 0,
+  "changed_pairs": 0,
+  "duplicate_pairs": 0,
+  "exclusions_retained": 1,
+  "final": {
+    "rows": [
+      {
+        "action": "install_hook",
+        "checkout": 1,
+        "delivery": "source",
+        "doctor_exit": 1,
+        "harness": "codex",
+        "pr": {
+          "bypass_possible": true,
+          "wiring": "present"
+        },
+        "probes": {
+          "attribution": "untested",
+          "capture": "untested",
+          "comparison": "untested",
+          "graph": "working",
+          "hook": "failed",
+          "index": "working",
+          "ownership": "working",
+          "project_rules": "untested",
+          "reachability": "untested"
+        },
+        "recovery": "unassessed",
+        "repository": 1,
+        "reread_leads": 10,
+        "setup": {
+          "attribution": "configured",
+          "capture": "unknown",
+          "comparison": "unknown",
+          "graph": "configured",
+          "hook": "missing",
+          "index": "configured",
+          "ownership": "configured",
+          "project_rules": "missing",
+          "reachability": "configured"
+        }
+      },
+      {
+        "action": "install_hook",
+        "checkout": 1,
+        "delivery": "source",
+        "doctor_exit": 1,
+        "harness": "claude",
+        "pr": {
+          "bypass_possible": true,
+          "wiring": "present"
+        },
+        "probes": {
+          "attribution": "untested",
+          "capture": "untested",
+          "comparison": "untested",
+          "graph": "working",
+          "hook": "failed",
+          "index": "working",
+          "ownership": "working",
+          "project_rules": "untested",
+          "reachability": "untested"
+        },
+        "recovery": "unassessed",
+        "repository": 1,
+        "reread_leads": 10,
+        "setup": {
+          "attribution": "configured",
+          "capture": "unknown",
+          "comparison": "unknown",
+          "graph": "configured",
+          "hook": "missing",
+          "index": "configured",
+          "ownership": "configured",
+          "project_rules": "missing",
+          "reachability": "configured"
+        }
+      },
+      {
+        "action": "review_input",
+        "checkout": 1,
+        "delivery": "unknown",
+        "doctor_exit": 2,
+        "harness": "codex",
+        "pr": {
+          "bypass_possible": true,
+          "wiring": "absent"
+        },
+        "probes": {
+          "attribution": "untested",
+          "capture": "untested",
+          "comparison": "untested",
+          "graph": "working",
+          "hook": "untested",
+          "index": "working",
+          "ownership": "untested",
+          "project_rules": "untested",
+          "reachability": "untested"
+        },
+        "recovery": "unassessed",
+        "repository": 2,
+        "reread_leads": 0,
+        "setup": {}
+      },
+      {
+        "action": "review_input",
+        "checkout": 1,
+        "delivery": "unknown",
+        "doctor_exit": 2,
+        "harness": "claude",
+        "pr": {
+          "bypass_possible": true,
+          "wiring": "absent"
+        },
+        "probes": {
+          "attribution": "untested",
+          "capture": "untested",
+          "comparison": "untested",
+          "graph": "working",
+          "hook": "untested",
+          "index": "working",
+          "ownership": "untested",
+          "project_rules": "untested",
+          "reachability": "untested"
+        },
+        "recovery": "unassessed",
+        "repository": 2,
+        "reread_leads": 0,
+        "setup": {}
+      }
+    ],
+    "totals": {
+      "checkouts": 2,
+      "excluded": 1,
+      "pairs": 4,
+      "repositories": 3
+    },
+    "version": 1
+  },
+  "final_inspector": "0.2.28",
+  "matched_pairs": 4,
+  "missing_pairs": 0,
+  "original_inspector": "0.2.17",
+  "original_pairs": 4,
+  "pairs": [
+    {
+      "available_feature_rows": 9,
+      "changes": [],
+      "checkout": 1,
+      "consumer_version": "unknown",
+      "harness": "codex",
+      "probe_count": 9,
+      "repository": 1
+    },
+    {
+      "available_feature_rows": 9,
+      "changes": [],
+      "checkout": 1,
+      "consumer_version": "unknown",
+      "harness": "claude",
+      "probe_count": 9,
+      "repository": 1
+    },
+    {
+      "available_feature_rows": 0,
+      "changes": [],
+      "checkout": 1,
+      "consumer_version": "unknown",
+      "harness": "codex",
+      "probe_count": 9,
+      "repository": 2
+    },
+    {
+      "available_feature_rows": 0,
+      "changes": [],
+      "checkout": 1,
+      "consumer_version": "unknown",
+      "harness": "claude",
+      "probe_count": 9,
+      "repository": 2
+    }
+  ],
+  "totals": {
+    "checkouts": 2,
+    "excluded": 1,
+    "pairs": 4,
+    "repositories": 3
+  }
+}

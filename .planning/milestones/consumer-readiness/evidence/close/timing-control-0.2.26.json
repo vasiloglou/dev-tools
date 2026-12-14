@@ -1,0 +1,6497 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "live": "unverified",
+  "smoke": false,
+  "python": "3.11.15",
+  "model": "Apple M5 Max",
+  "macos": "26.6.2",
+  "arch": "arm64",
+  "reference": true,
+  "repetitions": 100,
+  "limit_ms": 300,
+  "statistic": "nearest-rank",
+  "paths": [
+    {
+      "client": "codex",
+      "workflow": "phase",
+      "provider": "dvtp",
+      "scenario": "healthy",
+      "cold": {
+        "ms": 209.862875,
+        "status": 0,
+        "lines": 0,
+        "valid": true
+      },
+      "warmups": [
+        {
+          "ms": 222.741916,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 225.663208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 224.238166,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 222.917167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 220.233166,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        }
+      ],
+      "samples": [
+        {
+          "ms": 220.917125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 221.04825,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 221.7085,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 220.051375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 212.805459,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 209.865417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 210.004041,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 209.883375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 214.151875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 213.867625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.996167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 215.95875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.993333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.629625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 207.822792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 201.13625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 214.677,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 215.360625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 215.993083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 214.610042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 222.820209,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 221.169167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 223.266375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 220.979125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 221.893917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 222.374791,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 215.505375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 209.4605,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 210.49025,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 212.897041,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 214.381,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 206.705541,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 214.067333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 209.527875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 209.660875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 209.004875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 206.244125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.453417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 205.567292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 204.019459,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 209.371125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 205.422,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 208.612,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 207.235458,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 208.900958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.145333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 206.954875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 213.996541,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 208.178667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 241.210667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 252.97025,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 237.689917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 232.268916,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 224.118,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 220.629333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 219.798584,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 212.079292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 214.499208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.803417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 212.161042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 220.127625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.486667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 214.550167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 212.9195,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 212.029125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 213.107083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 212.921542,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 215.761333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 208.373125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 214.177125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.01675,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 207.689791,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 207.8385,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 204.587833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 207.13025,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 208.410791,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 203.84575,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 208.169541,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 247.249958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 244.951667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 239.643792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 232.776833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 220.653125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 219.064333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 217.097958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 213.451708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 209.227167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 208.124,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 210.932417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.346875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 207.825084,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.843916,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.840875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 210.954708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 215.21925,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 213.238333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 208.711667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.458167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 209.558708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 211.358333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        }
+      ],
+      "p95_ms": 237.689917,
+      "ok": true
+    },
+    {
+      "client": "codex",
+      "workflow": "phase",
+      "provider": "dvtp",
+      "scenario": "drift",
+      "cold": {
+        "ms": 216.061875,
+        "status": 0,
+        "lines": 1,
+        "valid": true
+      },
+      "warmups": [
+        {
+          "ms": 215.127833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 206.020667,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 193.983459,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 190.742959,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.267833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        }
+      ],
+      "samples": [
+        {
+          "ms": 175.157041,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 174.711667,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.249834,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 176.761417,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.012,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 176.63,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 176.404333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.265875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 176.58525,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 176.209625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.681792,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 175.590125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 181.062875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.651084,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.531375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.583375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.609583,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 175.969292,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.080125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 174.108,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 176.13825,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.85775,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 176.878333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 176.246709,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.668666,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.866833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 182.493958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 181.756333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 188.033958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 194.748417,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 191.798708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 195.061625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 201.269041,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 201.05775,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 204.330917,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 206.352917,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 202.409541,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 202.851792,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 200.313667,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 201.606709,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 199.393,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 202.752791,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 209.97275,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 208.342666,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 210.447042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 209.664584,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 208.288458,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 210.409167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 214.041625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 209.826125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 211.084541,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 213.487292,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 211.700458,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 223.522792,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 244.0165,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 216.238083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 210.996625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 211.026167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 211.590375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 209.518625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 213.309958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 213.054708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 214.442208,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 215.614375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 211.450166,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 212.574208,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 211.182416,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 212.953083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 214.754542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 210.257041,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 207.778625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 206.583,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 211.464375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 210.741542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 208.766042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 212.307666,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 209.796167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 213.172584,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 210.993833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 210.387083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 212.519958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 209.67,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 213.640875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 211.971833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 209.128791,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 211.015667,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 210.933292,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 211.140167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 211.125458,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 213.124041,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 206.956958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 209.006583,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 210.317375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 208.460667,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 211.568958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 207.142417,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 209.780917,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 213.653459,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 214.686583,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 214.667042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        }
+      ],
+      "p95_ms": 214.686583,
+      "ok": true
+    },
+    {
+      "client": "codex",
+      "workflow": "phase",
+      "provider": "dvtp",
+      "scenario": "local-refusal",
+      "cold": {
+        "ms": 52.72525,
+        "status": 0,
+        "lines": 0,
+        "valid": true
+      },
+      "warmups": [
+        {
+          "ms": 52.182375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.873667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.441625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 52.200625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.628583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        }
+      ],
+      "samples": [
+        {
+          "ms": 51.075292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.426667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.063583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.516459,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.624709,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 52.231292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.916667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 56.750916,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 56.317667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 55.632417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.913666,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.084167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.840167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.423792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 52.26225,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.44325,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.8615,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.586875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.475666,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.17325,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.344666,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.601875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.292583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.979084,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.062416,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.169417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.826541,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 52.081125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.557416,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.54225,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.807834,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.536375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.660959,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.691792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.885042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.397208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.587375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.405833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 47.95475,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.23775,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.800292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.397084,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.897417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.050583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.089458,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.991292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.096917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.553166,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.609833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.308875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.6585,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.851792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.84125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.611625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.137083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.141208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.718875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.545208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.994333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.451708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.752584,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.05925,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.721083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 47.525833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.640208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.913375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.79375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.262,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.05625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.858541,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.666459,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.359875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.771291,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.286167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.027875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.15,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.014625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.479666,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.67425,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 53.117708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.725084,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.907959,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.94175,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.788167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.074583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.454042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.847417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 51.204584,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.959792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.34425,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.443542,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.426541,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.715875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.805292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.891667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.851417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 48.244667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 50.802209,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 47.732916,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 49.265166,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        }
+      ],
+      "p95_ms": 52.231292,
+      "ok": true
+    },
+    {
+      "client": "codex",
+      "workflow": "phase",
+      "provider": "dvtp",
+      "scenario": "linked-unresolved",
+      "cold": {
+        "ms": 113.070958,
+        "status": 0,
+        "lines": 1,
+        "valid": true
+      },
+      "warmups": [
+        {
+          "ms": 110.452,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.049916,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 111.143834,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.669459,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 111.093042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        }
+      ],
+      "samples": [
+        {
+          "ms": 112.645417,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.58,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 111.035375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.612583,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 113.745,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.30975,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.871958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.506875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.213667,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.185625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 108.991083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.386125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 108.49575,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 109.731791,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 113.145834,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 109.949834,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.724459,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 109.24225,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.156292,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 109.960042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 113.30975,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 113.660166,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 114.963167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.588458,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 111.710959,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 107.355833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 109.295959,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 111.086416,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.810792,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.049167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.028084,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 109.268083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.683708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.648042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.418042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 108.841334,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.248791,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 109.487042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.791042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 109.821875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.152541,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 114.118542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.206833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 109.801708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.96525,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 114.993583,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.933,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 104.375125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 108.89775,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 111.130167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 113.840875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.472709,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 108.804875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 109.936541,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 111.259792,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.656834,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 115.351375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 110.38375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 112.694375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 111.723125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 114.053792,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 115.170708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 115.747584,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 115.220542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 118.15575,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 109.817916,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 107.314333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 106.855458,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 106.428625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 102.401125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 101.254708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 97.944166,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 97.253166,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 96.6315,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 97.738584,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 95.378042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 94.686708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 96.346666,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 98.699916,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 97.041833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 95.129375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 96.885958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 94.290875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 96.422959,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 94.174166,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 95.98825,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 94.380125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 95.180167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 97.2435,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 93.707375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 95.199625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 94.277375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 94.808625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 95.744625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 95.380959,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 96.002333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 95.195708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 94.811833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 102.519875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 97.735084,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        }
+      ],
+      "p95_ms": 114.993583,
+      "ok": true
+    },
+    {
+      "client": "codex",
+      "workflow": "phase",
+      "provider": "dvtp",
+      "scenario": "linked-resolved",
+      "cold": {
+        "ms": 178.45775,
+        "status": 0,
+        "lines": 0,
+        "valid": true
+      },
+      "warmups": [
+        {
+          "ms": 177.756417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.019959,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 175.996042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.378875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.453875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        }
+      ],
+      "samples": [
+        {
+          "ms": 177.188833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.688625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.22275,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.4385,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.21925,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.342708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.837375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.777125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.965125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.512959,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.759833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.515917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.855,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.211208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 176.695417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.049334,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 176.137625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 176.679042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.362,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 176.122167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.010375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.627167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 176.273375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 175.922958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.63775,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.57,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.320625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.047625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.644833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.316541,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.190083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.129667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.465292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.84325,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.294416,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.533084,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.65925,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 176.82375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.213208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 176.893583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.68975,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.668167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.847792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.068875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.154,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.806,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.641875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.593167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.237625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.774333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.470375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 175.270792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.158042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.684583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.75625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.127625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.329541,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.338,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 176.645167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.86325,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.476416,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.739125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 176.7775,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.66175,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 176.88,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 183.87175,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 184.767083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.677875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.300583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.272333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.236667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.996208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.344291,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.908709,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.815917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.604875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.220083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.506708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.085125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.198917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.682417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.662583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.192333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.267042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.534209,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.519334,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.195416,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 177.092708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.509791,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.721125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 176.2475,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.9935,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.730291,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.016875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.315792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.748083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.372417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.840584,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.611709,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.031458,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        }
+      ],
+      "p95_ms": 182.315792,
+      "ok": true
+    },
+    {
+      "client": "claude",
+      "workflow": "milestone",
+      "provider": "dvtm",
+      "scenario": "healthy",
+      "cold": {
+        "ms": 186.72625,
+        "status": 0,
+        "lines": 0,
+        "valid": true
+      },
+      "warmups": [
+        {
+          "ms": 186.572,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.823458,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.742792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.666459,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.339459,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        }
+      ],
+      "samples": [
+        {
+          "ms": 186.634375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.287708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.989583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.285666,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.097792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.5145,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.776125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 190.268083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.796083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.589,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.521791,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.459916,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 190.59725,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.163291,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.542167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.968792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.337667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 192.03,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.348209,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.15825,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.979208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.624541,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 193.400292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 190.67025,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 190.799958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.107292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.980583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.490959,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.158708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.798542,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 190.945875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.333167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.94175,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.128334,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.478375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.084458,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.650875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.102292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.668,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.627834,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.754916,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.792667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.6455,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.145208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.530291,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.176291,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.409458,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.605333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.314875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.289875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.9205,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.205792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.922166,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.775916,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.790208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.926125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.641375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.494834,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.635667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.920041,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.722208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.272917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 196.525542,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 196.063583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 194.376916,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 196.387125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 194.206042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 194.047417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 192.396083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 193.062833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 201.408958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.852833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.725417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.7795,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 184.944459,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.239958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.643042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.654167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.056834,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.679083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.332125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.414333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.639042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.986667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.350166,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.712167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.978834,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.411625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 184.783667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.079042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.741708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.070125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.911125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.386917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.569542,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.973958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.777541,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.055125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.162625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.824833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        }
+      ],
+      "p95_ms": 194.206042,
+      "ok": true
+    },
+    {
+      "client": "claude",
+      "workflow": "milestone",
+      "provider": "dvtm",
+      "scenario": "drift",
+      "cold": {
+        "ms": 189.934708,
+        "status": 0,
+        "lines": 1,
+        "valid": true
+      },
+      "warmups": [
+        {
+          "ms": 185.730209,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 182.356083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 182.575542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.94675,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 183.26325,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        }
+      ],
+      "samples": [
+        {
+          "ms": 177.394916,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.307625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 181.9555,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.041917,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.008042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.647625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.180625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 182.17375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.063,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 181.512708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 185.5495,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.240542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.999084,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 181.174333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.784333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.218209,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.149,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.173042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.706667,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.126292,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.080375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.205541,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.91325,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.852208,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 182.950875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.110333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 184.548208,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 183.5025,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.241875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.451334,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.304083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.365917,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.748458,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.694333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 181.384417,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 183.233958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 183.138792,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 182.462833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 182.638541,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.314458,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.993291,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.147958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.844458,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 181.983708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 176.941333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.569708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.562667,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.484834,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.200792,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 181.326083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.065791,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.019584,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 187.948292,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 190.401417,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 188.037791,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.987125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 176.875958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 182.140083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.4755,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.133125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 181.650375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.01025,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.29125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.953958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.227416,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.383709,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.2955,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.924958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 183.071625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.75175,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 181.546042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.559041,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.504417,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.760333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 182.157958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 182.145542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.769916,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 184.64625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.293083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 181.892458,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.314541,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.439584,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.183708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.107083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.013875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 181.5255,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.625542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.626125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.522167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.455875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.538042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.772959,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.541334,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 182.7925,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.832708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 180.483375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 178.698417,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.036042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 177.826,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 179.7065,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        }
+      ],
+      "p95_ms": 184.548208,
+      "ok": true
+    },
+    {
+      "client": "claude",
+      "workflow": "milestone",
+      "provider": "dvtm",
+      "scenario": "local-refusal",
+      "cold": {
+        "ms": 42.256583,
+        "status": 0,
+        "lines": 0,
+        "valid": true
+      },
+      "warmups": [
+        {
+          "ms": 42.355208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.936833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.633959,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.800084,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.217458,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        }
+      ],
+      "samples": [
+        {
+          "ms": 42.544708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.922458,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.796292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.933792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.338375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.207333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.789458,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.122917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.423375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.370792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.738041,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.847291,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.624083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.850041,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.713709,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.060917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.467042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.956083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.191833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.678167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.788416,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.561417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.035667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.654416,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.288833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.432375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.613041,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.125042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.992125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.373042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.457083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.309417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.999,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.955459,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.556209,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.496,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.536625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.364667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.996167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.543375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.143708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.081917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.348459,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.215875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.800917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.395083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.188833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.052084,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.891375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.034,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.495708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.396417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.510625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.34675,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.925209,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 44.966,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.995667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.456125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.726,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.913291,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.422041,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.703917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.784916,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.7615,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.965083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.039,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.187,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.144042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.97125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.712792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.260375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.626416,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.808,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.407916,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.836333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.781292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 41.693666,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.817375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.512291,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.073125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 44.877583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.188625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.867209,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.657084,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 45.475042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 44.25525,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.329625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 44.55825,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.462125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.46375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.809708,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.214583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.606958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 44.9395,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 44.113,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 44.131167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.998667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 44.364542,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 43.147083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 42.996292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        }
+      ],
+      "p95_ms": 44.364542,
+      "ok": true
+    },
+    {
+      "client": "claude",
+      "workflow": "milestone",
+      "provider": "dvtm",
+      "scenario": "linked-unresolved",
+      "cold": {
+        "ms": 96.633375,
+        "status": 0,
+        "lines": 1,
+        "valid": true
+      },
+      "warmups": [
+        {
+          "ms": 96.400708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 95.207708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 95.034,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 94.228083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 93.38,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        }
+      ],
+      "samples": [
+        {
+          "ms": 93.681167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 100.124125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.744542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.756083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.132542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.698542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.850625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.8585,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.090791,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.985167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.509,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.459042,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.651333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.141,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.497292,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.05825,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.026792,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 93.149416,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.102084,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.858292,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.147458,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.416875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.838708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.880708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.333084,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.118208,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.721417,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.410167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.688125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.582167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.553792,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.342958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.022084,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.158917,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.420333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.903625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.646084,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.343625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.296,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 93.703375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.662625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.10675,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.855375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.097833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.5995,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.017167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.496166,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 89.517542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.066708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.69125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 94.73875,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 93.00725,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 93.962459,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.728292,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 94.287125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.990375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 95.054292,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.115542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.535209,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.789208,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 89.593833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.049375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.931167,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.955708,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.174709,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 93.8565,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 93.4855,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.669417,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.786084,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 88.937083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.738833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.827541,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 94.323125,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 89.459833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.169958,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.18275,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.626666,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.201625,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.703833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.736667,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.868666,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.199375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.095,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.362,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 89.869833,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.225333,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.743458,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.0595,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.507458,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.68325,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.996542,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.545666,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 94.17725,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.571959,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.39725,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.025917,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 90.3375,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 91.491667,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 92.104917,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        },
+        {
+          "ms": 93.838083,
+          "status": 0,
+          "lines": 1,
+          "valid": true
+        }
+      ],
+      "p95_ms": 94.17725,
+      "ok": true
+    },
+    {
+      "client": "claude",
+      "workflow": "milestone",
+      "provider": "dvtm",
+      "scenario": "linked-resolved",
+      "cold": {
+        "ms": 180.331417,
+        "status": 0,
+        "lines": 0,
+        "valid": true
+      },
+      "warmups": [
+        {
+          "ms": 181.768542,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.576583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.885709,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.4555,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 184.742667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        }
+      ],
+      "samples": [
+        {
+          "ms": 179.061875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.1455,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.938667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.496666,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 184.802,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.8745,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.836,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 183.669167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.646041,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 183.545875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.463542,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 183.338792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.416417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.93125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.311208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 183.932333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.698833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.844833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 183.730958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.90225,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.061,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 183.959625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.497958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.293083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 183.926333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.545,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.61275,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 183.725792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.708459,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.973667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.585833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.682625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.030417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.456833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.378292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.280084,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.225167,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.178833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 178.867542,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.084208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.428375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.255375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.882833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.879125,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 179.503875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.96675,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.094458,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.134208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 183.44,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.253667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.058417,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 182.225041,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.692084,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 183.006875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 196.563042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 191.184917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.737292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 180.140875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 181.052083,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.185958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.472041,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 193.975916,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.660792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.287292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 192.453458,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.483375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.306958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 192.599959,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.092209,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.051334,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 194.546958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 190.262875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.478583,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.500791,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.687834,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.406291,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.235375,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.557834,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.475333,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 195.264292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 198.0105,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 191.858667,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 191.286292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.132458,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 187.4905,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 189.024917,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 190.527291,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 190.733666,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 194.564292,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.5645,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.641792,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 186.861958,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 185.84175,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 190.745541,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 207.275625,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.84875,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.677833,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.643,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 184.853042,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        },
+        {
+          "ms": 188.250208,
+          "status": 0,
+          "lines": 0,
+          "valid": true
+        }
+      ],
+      "p95_ms": 194.546958,
+      "ok": true
+    }
+  ],
+  "meets_budget": true
+}

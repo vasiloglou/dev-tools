@@ -1,0 +1,7 @@
+001-plan.md bb213befe8ee 1 gates 12 evidence digests verified at original commit sha256=29e0a812bf8434a71b9639b8e292c98525d689e4eae7f8523b7564e423e14670
+002-phase-1.md 49d7b0c83acd 14 gates 52 evidence digests verified at original commit sha256=c4a287e2f8cf42e272741131ed4d985bc9ed1b9a67ef714b53facdbdc7ea24bc
+003-phase-2.md 715b1423fc7c 15 gates 52 evidence digests verified at original commit sha256=706121deb5f1454cc3755d3d757b000d9a7691153715fa7f36e0eab09603cf74
+004-phase-3.md b4525c700071 15 gates 53 evidence digests verified at original commit sha256=0c3d4da54df3ea978226096f2c8f4688d582df648cbadee7a7b00198620be1fd
+005-phase-4.md 2e8174a5aebf 15 gates 73 evidence digests verified at original commit sha256=412a31f04a8bac06f0a1209e112391baa3a0d0610ffdcca8b79e359d86f7c537
+006-phase-5.md 6abb8daab3e3 16 gates 72 evidence digests verified at original commit sha256=23ba448980d457e04869d854b401fac0482f91c6f49391a410b8210e738eabf2
+007-phase-6.md 8075f8e6f512 16 gates 51 evidence digests verified at original commit sha256=c4f332c8f0ca25d95c214f2e8fd7b31549b54236ebf53acca6b6f530e0d993bc

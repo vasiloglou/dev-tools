@@ -1,0 +1,142 @@
+{
+  "head": "8075f8e6f5122c2e5ced3394bc32d3c007edafda",
+  "version": "0.2.28",
+  "gates": [
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 181 paths, 46 executable pairs, 0 skipped, sha256=eefa77e9afd95566f327b335940953412c7f7fa48bd24dc7c0f1f88312229002",
+      "environment": "beast-3"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "WARN `--no-project` was provided, but no project was found",
+      "environment": "local"
+    },
+    {
+      "command": "python3 devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "",
+      "environment": "local"
+    }
+  ],
+  "original_timing_version": "0.2.26",
+  "timing_cases": [
+    {
+      "client": "codex",
+      "provider": "dvtp",
+      "workflow": "phase",
+      "scenario": "healthy",
+      "p95_ms": 148.441125,
+      "cold_ms": 144.373958,
+      "lines": 0,
+      "measured": 100
+    },
+    {
+      "client": "codex",
+      "provider": "dvtp",
+      "workflow": "phase",
+      "scenario": "drift",
+      "p95_ms": 159.150125,
+      "cold_ms": 149.323084,
+      "lines": 1,
+      "measured": 100
+    },
+    {
+      "client": "codex",
+      "provider": "dvtp",
+      "workflow": "phase",
+      "scenario": "local-refusal",
+      "p95_ms": 40.399625,
+      "cold_ms": 38.815459,
+      "lines": 0,
+      "measured": 100
+    },
+    {
+      "client": "codex",
+      "provider": "dvtp",
+      "workflow": "phase",
+      "scenario": "linked-unresolved",
+      "p95_ms": 82.3305,
+      "cold_ms": 80.637458,
+      "lines": 1,
+      "measured": 100
+    },
+    {
+      "client": "codex",
+      "provider": "dvtp",
+      "workflow": "phase",
+      "scenario": "linked-resolved",
+      "p95_ms": 151.943042,
+      "cold_ms": 148.145458,
+      "lines": 0,
+      "measured": 100
+    },
+    {
+      "client": "claude",
+      "provider": "dvtm",
+      "workflow": "milestone",
+      "scenario": "healthy",
+      "p95_ms": 158.268458,
+      "cold_ms": 160.271625,
+      "lines": 0,
+      "measured": 100
+    },
+    {
+      "client": "claude",
+      "provider": "dvtm",
+      "workflow": "milestone",
+      "scenario": "drift",
+      "p95_ms": 157.653416,
+      "cold_ms": 154.953834,
+      "lines": 1,
+      "measured": 100
+    },
+    {
+      "client": "claude",
+      "provider": "dvtm",
+      "workflow": "milestone",
+      "scenario": "local-refusal",
+      "p95_ms": 38.736333,
+      "cold_ms": 38.656875,
+      "lines": 0,
+      "measured": 100
+    },
+    {
+      "client": "claude",
+      "provider": "dvtm",
+      "workflow": "milestone",
+      "scenario": "linked-unresolved",
+      "p95_ms": 82.481167,
+      "cold_ms": 80.984958,
+      "lines": 1,
+      "measured": 100
+    },
+    {
+      "client": "claude",
+      "provider": "dvtm",
+      "workflow": "milestone",
+      "scenario": "linked-resolved",
+      "p95_ms": 162.906292,
+      "cold_ms": 156.986709,
+      "lines": 0,
+      "measured": 100
+    }
+  ],
+  "live": "unverified",
+  "audit": "same two retained public snapshots, 0.2.17 versus 0.2.28 inspector, four unchanged pairs",
+  "hashes": {
+    "notes/consumer-readiness-plan.md": "f85d1d6245edc70f8f6d9c8370cafb889f9de6ae5b7189493da29bdb92e4831a",
+    "notes/close-question-sweep.md": "bbdc3bcc9ccb163877bd9ff053181b0e6cf6aa22c99e3b81db7e546680495e5f",
+    "notes/phase-5-amendment.md": "855a5a476aca89a499aeb6ebf9ad68eab44ea5eb892b60874925a3f08a9498fa",
+    "evidence/phase-2/public.json": "dd275d35870a6ab5314a02249ee01291bc6985914a53133f936be8f3ad989984",
+    "evidence/phase-5/timing.json": "ee117133c90ce2e601efa038934a1cf9fbd31bd2fb88708d0a432e5cc4121437",
+    "evidence/phase-6/example.json": "67afe5b193b8a9478e4a3ca578f81fd7f787308a3b295b19fd99faa0878c3190",
+    "evidence/close/reconciliation.json": "8d36a25be008af08e5858bafa96677cdabcc8cfa33b9a1a5431e2985c6b71856",
+    "evidence/close/record-bodies.md": "74072096bd8bb5f110b9ca2e74dc555156af7d8344f4a02c9d202a55fe041773",
+    "evidence/close/record-verification.txt": "30efc1a76ae4b9f39029b8f997d9f5c029a0e7de3647cfe1d4c9d5809a5d877f",
+    "evidence/close/replay.txt": "6db83488cc10e23c7f3e617a62b4061e88302259bf340d63da89d86d043a77ca",
+    "evidence/close/review-status.txt": "5b389c373132e45cf178f03da1f63875b8fdcccab9c903c8dd1d218d5c1e37d5"
+  }
+}

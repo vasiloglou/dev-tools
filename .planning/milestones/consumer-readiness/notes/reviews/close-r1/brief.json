@@ -1,0 +1,63 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Procedural dvtm close only, no native progress adoption. The owner explicitly amended G5 and carried live qualification as a residual. Historical failed calls are disclosed and have separate substantive rounds. Full CI runs only after merge into main. The claim is bounded local completion, with no native activation, consumer enforcement, merge, approval of new spending or release claim."
+  ],
+  "created": "2026-12-14T16:31:45.188726+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/consumer-readiness-plan.md",
+      "sha256": "f85d1d6245edc70f8f6d9c8370cafb889f9de6ae5b7189493da29bdb92e4831a"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/phase-5-amendment.md",
+      "sha256": "855a5a476aca89a499aeb6ebf9ad68eab44ea5eb892b60874925a3f08a9498fa"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/notes/close-question-sweep.md",
+      "sha256": "bbdc3bcc9ccb163877bd9ff053181b0e6cf6aa22c99e3b81db7e546680495e5f"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/evidence/close/verification.json",
+      "sha256": "266e51e8cb1f4085c07d091b35d892525b9d44d71f881fbfc256a7de019f0ff2"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/evidence/close/record-verification.txt",
+      "sha256": "30efc1a76ae4b9f39029b8f997d9f5c029a0e7de3647cfe1d4c9d5809a5d877f"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/evidence/close/review-status.txt",
+      "sha256": "5b389c373132e45cf178f03da1f63875b8fdcccab9c903c8dd1d218d5c1e37d5"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/evidence/close/replay.txt",
+      "sha256": "6db83488cc10e23c7f3e617a62b4061e88302259bf340d63da89d86d043a77ca"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/evidence/close/record-bodies.md",
+      "sha256": "74072096bd8bb5f110b9ca2e74dc555156af7d8344f4a02c9d202a55fe041773"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/evidence/phase-2/public.json",
+      "sha256": "dd275d35870a6ab5314a02249ee01291bc6985914a53133f936be8f3ad989984"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/evidence/phase-6/example.json",
+      "sha256": "67afe5b193b8a9478e4a3ca578f81fd7f787308a3b295b19fd99faa0878c3190"
+    },
+    {
+      "path": ".planning/milestones/consumer-readiness/evidence/close/reconciliation.json",
+      "sha256": "8d36a25be008af08e5858bafa96677cdabcc8cfa33b9a1a5431e2985c6b71856"
+    }
+  ],
+  "head": "8075f8e6f5122c2e5ced3394bc32d3c007edafda",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently assess milestone close against the amended plan. Check all six record bodies, the question sweep, parity and index evidence, and specifically compare frozen public rows and final reconciliation, exclusions and unknowns. Confirm visibility with the final inspector version and per-pair availability counts. Report concrete outstanding blockers separately from evidence limits or hardening. State a verdict.",
+  "subject": "close",
+  "version": 1
+}

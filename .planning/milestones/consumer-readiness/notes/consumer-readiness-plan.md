@@ -190,3 +190,12 @@ All rows are proposals. The plan gate chooses direction. Each later owner gate b
 | Q5 · Phase 6. Which trial outcomes are comparable? | Compare matched implementations and report observed counts with coverage | Missing measurements reduce the denominator. No cross-provider cost verdict |
 
 **Does the frozen roster reconcile with the final candidate?** G7 owns the comparison and the owner rules on residuals at close.
+
+### Close amendment · 2026-12-14
+
+The text above preserves the prior plan at bb213bef, SHA-256 c5986fa6389c8b32bf0274d3bcc4d4d175edf617ca10a3ddb10f99607d2a0a99. This amendment supersedes the draft status, the live prerequisite in §§3–4 and G5, and the review route in §8 for the remaining work. The original scope, tests and limits otherwise stand.
+
+- [006-phase-5.md](../006-phase-5.md) and the [owner amendment](phase-5-amendment.md) record the owner's decision to carry native startup qualification for both clients. The completion predicate for setup covers isolated behavior and timing. T8 stays with the owner before any live support claim. Keep hooks disabled here.
+- The owner changed independent review to Gemini 4 Neon after the interrupted Phase 2 call. [Auto intake](auto-intake.md) retains the high-effort selection and the single replacement authorization. The original two-per-gate and sixteen aggregate limits still apply elsewhere.
+- [007-phase-6.md](../007-phase-6.md) qualifies comparisons by locked inputs and observed metric coverage. An actual failure with zero changed lines can be measured. Neither an omitted result nor an unconfirmed observation is a success.
+- The [question sweep](close-question-sweep.md) disposes of the other refuted premises without changing their acceptance criteria. The original independent plan rounds do not cover these amendments.

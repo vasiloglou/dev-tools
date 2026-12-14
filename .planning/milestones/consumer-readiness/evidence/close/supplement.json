@@ -1,0 +1,154 @@
+{
+  "candidate": "0.2.28",
+  "version": 1,
+  "synthetic": true,
+  "live": "unverified",
+  "case_definition": "Five scenarios per plugin and client combination. One cold process, five warmups, 100 measured processes. Nearest-rank p95, at most 300 ms. All outputs and exit codes correct.",
+  "runs": [
+    {
+      "version": "0.2.28",
+      "command": "uv run --no-project --python 3.11 --with pytest python -B -c 'import sys; sys.path.insert(0,\"tests\"); import test_consumer_startup as t; t.SCOPES=[(p,w,c) for p,w in [(\"dvtp\",\"phase\"),(\"dvtm\",\"milestone\")] for c in (\"codex\",\"claude\")]; sys.exit(t.timing())' --output \"$M/evidence/close/timing-0.2.28.json\"",
+      "exit": 1,
+      "output": "WARN `--no-project` was provided, but no project was found",
+      "file": "timing-0.2.28.json",
+      "sha256": "78020f21f8dc808bb55f083aaf0eadf9400c44d5660c47a59a6f713c0e976894",
+      "count": 20,
+      "measured": 2000,
+      "max_p95_ms": 671.078417,
+      "missing_target": [
+        {
+          "provider": "dvtp",
+          "client": "claude",
+          "workflow": "phase",
+          "scenario": "healthy",
+          "p95_ms": 518.608542,
+          "ok": false
+        },
+        {
+          "provider": "dvtp",
+          "client": "claude",
+          "workflow": "phase",
+          "scenario": "drift",
+          "p95_ms": 580.79375,
+          "ok": false
+        },
+        {
+          "provider": "dvtm",
+          "client": "codex",
+          "workflow": "milestone",
+          "scenario": "healthy",
+          "p95_ms": 554.857208,
+          "ok": false
+        },
+        {
+          "provider": "dvtm",
+          "client": "codex",
+          "workflow": "milestone",
+          "scenario": "drift",
+          "p95_ms": 528.237417,
+          "ok": false
+        },
+        {
+          "provider": "dvtm",
+          "client": "codex",
+          "workflow": "milestone",
+          "scenario": "linked-unresolved",
+          "p95_ms": 306.143667,
+          "ok": false
+        },
+        {
+          "provider": "dvtm",
+          "client": "codex",
+          "workflow": "milestone",
+          "scenario": "linked-resolved",
+          "p95_ms": 671.078417,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "version": "0.2.28",
+      "command": "uv run --no-project --python 3.11 --with pytest python -B -c 'import sys; sys.path.insert(0,\"tests\"); import test_consumer_startup as t; t.SCOPES=[(p,w,c) for p,w in [(\"dvtm\",\"milestone\"),(\"dvtp\",\"phase\")] for c in (\"codex\",\"claude\")]; sys.exit(t.timing())' --output \"$M/evidence/close/timing-0.2.28-repeat.json\"",
+      "exit": 1,
+      "output": "WARN `--no-project` was provided, but no project was found",
+      "file": "timing-0.2.28-repeat.json",
+      "sha256": "b9fe32331c01c75db385b2cc48708d0bce1bc242bc4159ed6a98e203353c2343",
+      "count": 20,
+      "measured": 2000,
+      "max_p95_ms": 642.097083,
+      "missing_target": [
+        {
+          "provider": "dvtp",
+          "client": "codex",
+          "workflow": "phase",
+          "scenario": "healthy",
+          "p95_ms": 366.989833,
+          "ok": false
+        },
+        {
+          "provider": "dvtp",
+          "client": "codex",
+          "workflow": "phase",
+          "scenario": "drift",
+          "p95_ms": 642.097083,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "version": "0.2.28",
+      "command": "uv run --no-project --python 3.11 --with pytest python tests/test_consumer_startup.py --output \"$M/evidence/close/timing-0.2.28-original.json\"",
+      "exit": 1,
+      "output": "WARN `--no-project` was provided, but no project was found",
+      "file": "timing-0.2.28-original.json",
+      "sha256": "a6a903988637557e051bba88e76b78d746dab2cf32bc9051552bc4e6e802f2bb",
+      "count": 10,
+      "measured": 1000,
+      "max_p95_ms": 435.791333,
+      "missing_target": [
+        {
+          "provider": "dvtp",
+          "client": "codex",
+          "workflow": "phase",
+          "scenario": "drift",
+          "p95_ms": 435.791333,
+          "ok": false
+        },
+        {
+          "provider": "dvtm",
+          "client": "claude",
+          "workflow": "milestone",
+          "scenario": "drift",
+          "p95_ms": 317.003458,
+          "ok": false
+        }
+      ]
+    },
+    {
+      "version": "0.2.26",
+      "command": "uv run --no-project --python 3.11 --with pytest python \"$control/tests/test_consumer_startup.py\" --output \"$M/evidence/close/timing-control-0.2.26.json\"",
+      "exit": 0,
+      "output": "WARN `--no-project` was provided, but no project was found",
+      "file": "timing-control-0.2.26.json",
+      "sha256": "2b0b59970a03865593e112818ee3f393c2f65e27b8e511962fa0ae69fe142c61",
+      "count": 10,
+      "measured": 1000,
+      "max_p95_ms": 237.689917,
+      "missing_target": []
+    },
+    {
+      "version": "0.2.28",
+      "command": "uv run --no-project --python 3.11 --with pytest python tests/test_consumer_startup.py --output \"$M/evidence/close/timing-0.2.28-paired.json\"",
+      "exit": 0,
+      "output": "WARN `--no-project` was provided, but no project was found",
+      "file": "timing-0.2.28-paired.json",
+      "sha256": "ce8af5e9e5c7fb494a7877f282c724c1b4da97604394a5b26eb863f95aa95a7a",
+      "count": 10,
+      "measured": 1000,
+      "max_p95_ms": 236.702209,
+      "missing_target": []
+    }
+  ],
+  "owner": "owner",
+  "limit": "Neither expanded run met the budget for every scenario. Recheck timing under documented machine load during T8. No universal timing guarantee."
+}
