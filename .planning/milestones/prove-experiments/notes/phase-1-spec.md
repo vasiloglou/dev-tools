@@ -111,3 +111,7 @@ Estimate 120 Python lines, 190 test lines and 60 guidance and fixture lines, exc
 ## 11. Approval instrument
 
 Delegated 2026-12-14. Use prose with the concrete file triplet and T1–T7. The change judges the binding between mutable trial directories, close records and byte digests. A static answer corpus alone cannot exercise that lifecycle. Generate each state with existing public trial fixtures in focused tests before changing the checker. No separate spec review requested. The independent phase diff review remains required.
+
+## 12. Implementation findings and amendment, 2026-12-14
+
+The installed phase probe lives in devtools/plugin_parity.py. T7 requires editing its case and runner pins in devtools/ci_local.sh and devtools/release_plugins.py and proving a mutation in tests/test_plugin_parity.py. Include devtools/PLUGIN_VERSION and the generated marketplace in the local bump. No export path changes. The existing four gates remain selected. Add focused mutation and synced-copy checks for T7. The installed native attestation selects Claude for Codex even when the review helper accepts Gemini. Retain the authorized Gemini evidence and leave completion pending until the instrument conflict is resolved.

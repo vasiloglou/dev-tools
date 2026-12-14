@@ -4,18 +4,18 @@
   "milestone": "prove-experiments",
   "phase": "phase-1",
   "plan_sha256": "3d43bdb5c656de4bf077a48c66147436d244dafacbd5b43c616c74b6c43bf1b7",
-  "spec_sha256": "6fc2f6e42a3220fe447216e8bc0e4a59d2145d8bb2826c4f5c03682d5931763b",
+  "spec_sha256": "0ae642001d80d6b3de43e38d34ec1b22d022752481840cf9d142446a9be91173",
   "decision": "delegated (auto=true) approved",
-  "delegation_sha256": "3096b8acadc76ce807aaf9da0dbc24fb2f70a8ea539c8624da45f9f210be5bbb",
+  "delegation_sha256": "907eef7956ca0ae2a86e0cc701f649eb1bf2d5d196626b918b26c0399200124a",
   "hook_exception": null,
   "format": "milestone-phase/2",
   "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
   "plan_record": "001-plan.md",
   "plan_record_sha256": "480f08f90cac9868831968cf5d870eb3e2b740d2c709b12237d08caa113fdc97",
-  "ruling_sha256": "7798a8ce704226674454927ce38bb81fcb89f55031b0ee2d9ea96839563e42af",
+  "ruling_sha256": "7a7a8552fa13bc00248ac94570f82d6486e1739130f5ae56d1f6806026435a0d",
   "branch": "codex/prove-experiments",
   "base_branch": "codex/prove-base-378d6ef2",
-  "previous": null,
+  "previous": "5bb561c9e2965ea2a33f321f3664229360f120fdc3df800e10b09ecb4f49a3ef",
   "dependencies": {},
   "paths": [
     "skills/phase/process-phase/scripts/phase_tool.py",
@@ -29,7 +29,13 @@
     "docs/phase.html",
     "plugins/dvtp",
     "plugins/dvtm",
-    ".devtools/components"
+    ".devtools/components",
+    "devtools/plugin_parity.py",
+    "devtools/ci_local.sh",
+    "devtools/release_plugins.py",
+    "devtools/PLUGIN_VERSION",
+    ".claude-plugin/marketplace.json",
+    "tests/test_plugin_parity.py"
   ],
   "obligations": {
     "C1": [
