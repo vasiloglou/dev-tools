@@ -1,0 +1,102 @@
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index 75fb86cf..2dc46c30 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -8813,6 +8813,24 @@ def test_mvp_first_physical_lines(native_progress):
+             parse((line + "\n" + wrong).encode(), "phase-1")
+ 
+ 
++def test_mvp_first_marker_text(native_progress):
++    import runpy
++    state = runpy.run_path(str(native_progress.plugin / "skills/process-phase/scripts/milestone_state.py"))
++    for field in ("mvp", "close", "legacy-base", "acceptance", "execution", "verification"):
++        label = "dvt-" + field
++        line = label + ' {"version":1}'
++        prose = (f"{label} is checked before phase-2.\n{label}d issues are tracked elsewhere.\r"
++                 f"See `{label}` [above](#core).\r\nSee {label} [section 3](#acc).\n")
++        parse = state["declaration"]
++        assert parse(prose.encode(), label, "INVALID", optional=True) is None
++        assert parse((prose + line).encode(), label, "INVALID") == {"version": 1}
++        for bad in (label, line + "\n" + line, " " + line, "- " + line, "> " + line, f"`{line}`",
++                    f"**{label}**: {{}}", "hidden\u2028" + line, label + " {broken", label + " []",
++                    label + " null", label + " true", label + ' "bad"', label + " -1.5"):
++            with pytest.raises(state["Refusal"], match="INVALID"):
++                parse(bad.encode(), label, "INVALID", optional=True)
++
++
+ @pytest.mark.parametrize("key,command", [("LIST", BOTH), ("OTHER", LIST)], ids=["wrong-command", "wrong-key"])
+ def test_mvp_first_milestone_selection(mvp, key, command):
+     mvp.declare(count=1)
+@@ -8909,6 +8927,30 @@ def test_mvp_first_resume_amended_command(mvp):
+     p.refuse("check", "core|LIST|command", "phase-2")
+ 
+ 
++def test_mvp_first_amendment_keeps_dependencies(mvp):
++    p = mvp
++    first = p.historical_listing(count=3)
++    p.approve("phase-2", "FILTER", BOTH, first)
++    approval = p.notes / "phase-2-approval.json"
++    row = json.loads(approval.read_bytes())
++    # The amended core can stand alone, so only approval history requires phase-1.
++    core = dict(MVP, core=["phase-2"], requirement="FILTER", command=BOTH)
++    close = dict(CLOSE, phases=["phase-2", "phase-3"], requirements={"exit": BOTH})
++    p.plan.write_text("dvt-mvp " + json.dumps(core) + "\ndvt-close " + json.dumps(close) + "\n")
++    p.rule(3)
++    row.update(previous=progress_digest(approval), plan_sha256=progress_digest(p.plan),
++               plan_record=p.gate.name, plan_record_sha256=progress_digest(p.gate))
++    p.decide(p.notes, row)
++    approval.write_text(json.dumps(dict(row, dependencies={})))
++    commit(p.root)
++    p.refuse("check", phase="phase-2", error="BAD_APPROVAL",
++             message="amendments must retain earlier obligations, gates, dependencies and paths")
++    git_in(p.root, "reset", "--soft", "HEAD~")
++    approval.write_text(json.dumps(row))
++    commit(p.root)
++    assert p.unit("check", phase="phase-2")["dependencies"] == {"phase-1": progress_digest(first)}
++
++
+ def test_mvp_first_resume(mvp):
+     p = mvp
+     first = p.historical_listing(count=3)
+@@ -8940,6 +8982,41 @@ def pin_legacy(p, base):
+     commit(p.root)
+ 
+ 
++def test_mvp_first_pin_separator(mvp):
++    p = mvp
++    project = p.planning / "PROJECT.md"
++    old = b"# Disposable project"
++    project.write_bytes(old)
++    p.historical_start(p.prepare(unmarked=True))
++    base = git_in(p.root, "rev-parse", "HEAD")
++    pin = f'dvt-legacy-base {{"commit":"{base}"}}'.encode()
++    for sep in (b"\n", b"\r", b"\r\n"):
++        for end in (sep, b""):
++            project.write_bytes(old + sep + pin + end)
++            commit(p.root)
++            assert p.unit("status")["status"] == "active"
++    for extra in (b"\n\n", b" \n", b"\nother\n"):
++        project.write_bytes(old + extra + pin + b"\n")
++        commit(p.root)
++        p.refuse("status", error="BAD_APPROVAL", message="only the legacy pin")
++
++
++def test_mvp_first_pin_prose(mvp):
++    p = mvp
++    project = p.planning / "PROJECT.md"
++    old = "dvt-legacy-base is not configured.\n"
++    project.write_text(old)
++    p.prepare(unmarked=True)
++    base = git_in(p.root, "rev-parse", "HEAD")
++    pin = "dvt-legacy-base " + json.dumps({"commit": base})
++    project.write_text(old + pin + "\n")
++    commit(p.root)
++    assert p.unit("check")["legacy"]
++    project.write_text(old + pin + " \n")
++    commit(p.root)
++    p.refuse("setup", error="LEGACY", message="original dvt-legacy-base pin changed")
++
++
+ def test_mvp_first_compatibility(mvp):
+     p = mvp
+     selection = dict(VERIFICATION, driver=p.harness)

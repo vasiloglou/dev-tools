@@ -1,0 +1,33 @@
+{
+  "A": {
+    "single": 0,
+    "unclaimed": 1,
+    "approval": 1,
+    "complete": 0,
+    "guard_without_task": 0,
+    "invalid_prototype": 1,
+    "permitted_leaf": 0
+  },
+  "B": {
+    "partial_stdout": "a.txt\n",
+    "accept_partial": 1,
+    "filter_before": 1,
+    "listing": "a.txt\nb.csv\n",
+    "accept": 0,
+    "filter": "a.txt\n",
+    "both": 0
+  },
+  "C": {
+    "valid": 0,
+    "unbound": 1,
+    "missing": 1,
+    "skipped": 1,
+    "refusal": "no advancement or accepted proof"
+  },
+  "D": {
+    "legacy": 0,
+    "downgrade": 1,
+    "drift": 1,
+    "restored": 0
+  }
+}

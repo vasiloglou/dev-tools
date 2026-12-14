@@ -1,0 +1,102 @@
+{
+  "query": "installed commands status",
+  "time": "2026-12-14T10:00:39.722070+00:00",
+  "head": "5e0fbe76e9b6b40b1eb08baac87f00a074a0c0e8",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "devtools/from_gsd.py",
+      "symbols": [
+        "devtools.from_gsd.hook_files",
+        "devtools.from_gsd.gsd_entries",
+        "devtools.from_gsd.installed"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/check.py",
+      "symbols": [
+        "skills.commit-checks.scripts.check.locations",
+        "skills.commit-checks.scripts.check.gnd_revision",
+        "skills.commit-checks.scripts.check.readiness",
+        "skills.commit-checks.scripts.check.reachability_status",
+        "skills.commit-checks.scripts.check.command_overrides"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/components_index.py",
+      "symbols": [
+        "skills.components.scripts.components_index.settings_error",
+        "skills.components.scripts.components_index.recorded_external",
+        "skills.components.scripts.components_index.git",
+        "skills.components.scripts.components_index.git_bytes",
+        "skills.components.scripts.components_index.git_paths"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/rules_check.py",
+      "symbols": [
+        "skills.components.scripts.rules_check.SearchFinding",
+        "skills.components.scripts.rules_check.settings_error",
+        "skills.components.scripts.rules_check.run",
+        "skills.components.scripts.rules_check.features",
+        "skills.components.scripts.rules_check.trial_gnd_command"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/dev-handoff/scripts/handoff.py",
+      "symbols": [
+        "skills.dev-handoff.scripts.handoff.settings_error",
+        "skills.dev-handoff.scripts.handoff._git",
+        "skills.dev-handoff.scripts.handoff.snapshot",
+        "skills.dev-handoff.scripts.handoff.HandoffError",
+        "skills.dev-handoff.scripts.handoff._commit_check_rows"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "bdce391763dc43caaa3ce22e3ff77689"
+}

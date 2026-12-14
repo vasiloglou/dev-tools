@@ -1,4 +1,4 @@
-"""Optional acceptance evidence for a native milestone. Loaded only by milestone_state.
+"""Acceptance evidence for native milestones and roadmap prototypes.
 
 Only --run-pytest executes project tests. Build each run from raw Git objects.
 Ordinary verification checks the recorded observations without executing them.
@@ -26,12 +26,20 @@ if TYPE_CHECKING:  # The installed sibling supplies these via run_path, without 
 class Outcomes:
     """Collect call exceptions after pytest's unittest adapter and the final reports for all stages."""
 
-    def __init__(self):
+    def __init__(self, roadmap=None):
+        self.roadmap = roadmap
         self.selected = []
         self.calls = {}
         self.reports = {}
         self.errors = []
         self.exceptions = {}
+
+    def pytest_configure(self, config):
+        """Do not let project addopts expand the authorized node before collection."""
+        if self.roadmap:
+            phase, node = self.roadmap
+            if config.getoption("--phase") != phase or config.args != [node]:
+                raise ValueError("expected only the authorized roadmap prototype case")
 
     def pytest_load_initial_conftests(self, early_config):
         root = Path.cwd()
@@ -41,6 +49,8 @@ class Outcomes:
 
     def pytest_collection_finish(self, session):
         self.selected = [item.nodeid for item in session.items]
+        if self.roadmap and self.selected and self.selected != [self.roadmap[1].removeprefix("./")]:
+            raise ValueError("select one exact roadmap prototype node, including its parameter")
         self.roots = [str(session.config.rootpath), session.config.getini("phase_planning_dir"),
                       session.config.getini("phase_acceptance_dir")]
 
@@ -94,7 +104,8 @@ import json, runpy, sys
 from pathlib import Path
 sys.path.extend(json.loads(sys.argv[1]))
 import pytest
-observer = runpy.run_path(sys.argv[2])["Outcomes"]()
+roadmap = sys.argv[-2:] if sys.argv[-3] == "--phase" else None
+observer = runpy.run_path(sys.argv[2])["Outcomes"](roadmap)
 pytest.hookimpl(hookwrapper=True)(type(observer).pytest_runtest_makereport)
 pytest.hookimpl(tryfirst=True)(type(observer).pytest_load_initial_conftests)
 root = Path.cwd()
@@ -161,14 +172,21 @@ def interpreter_libraries(root):
 
 
 def execute(root, rev, unit, contract, directory):
+    return observe_pytest(root, rev, unit["planning_dir"], contract["acceptance_dir"],
+                          "--milestone", unit["milestone"] + "/" + unit["phase"], "./" + directory)
+
+
+def observe_pytest(root, rev, planning, acceptance, *selection, check_snapshot=None):
+    """Run the explicit selection in a temporary copy of the committed candidate."""
     libraries = interpreter_libraries(root)
     command = [sys.executable, "-I", "-S", "-B", "-c", RUNNER, json.dumps(libraries), __file__,
-               "-p", "no:cacheprovider", "--confcutdir=.", "--milestone",
-               unit["milestone"] + "/" + unit["phase"], "./" + directory]
+               "-p", "no:cacheprovider", "--confcutdir=.", *selection]
     with tempfile.TemporaryDirectory(prefix="dvt-pytest-") as scratch:
         project = Path(scratch).resolve() / "project"
         project.mkdir()
         materialize(root, rev, project)
+        if check_snapshot:
+            check_snapshot(project)
         env = dict(PATH=os.defpath, HOME=scratch, TMPDIR=scratch, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
         done = subprocess.run(command, cwd=project, env=env, capture_output=True)
     reason = f"pytest exited {done.returncode}. Need the exact selected calls and expected outcomes"
@@ -176,7 +194,7 @@ def execute(root, rev, unit, contract, directory):
     require(output, "TEST_OUTCOME", reason)
     observed = document(output, "TEST_OUTCOME")
     require(not observed.get("errors")
-            and observed.get("roots") == [str(project), unit["planning_dir"], contract["acceptance_dir"]],
+            and observed.get("roots") == [str(project), planning, acceptance],
             "TEST_OUTCOME", reason + ". " + ", ".join(sorted(set(observed.get("errors", [])))))
     return dict(exit=done.returncode, selected=observed["selected"], calls=observed["calls"],
                 execution={k: observed[k] for k in ("python", "pytest", "reports", "imports")})

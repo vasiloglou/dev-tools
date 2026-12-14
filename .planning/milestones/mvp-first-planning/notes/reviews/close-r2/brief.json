@@ -1,0 +1,89 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "F1. Both remaining records 005 and 006 are provided in full with the C7\u2013C8 and Q3 observations.",
+    "F2. The latest intake entries and all ten phase ledgers substantiate scope and dispositions. Status concerns the reviewed inputs at 54d34557, before the two close rounds.",
+    "F3. The supplement gives the exact original command gates, base, candidate, exits and verbatim output excerpts."
+  ],
+  "created": "2026-12-14T10:56:26.427379+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/close/review-supplement.md",
+      "sha256": "85cd352ddca8acc306229bd183f7f778a36f95ebfc656fc2f9548fe70c41bcd6"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/close-r1/FINDINGS.md",
+      "sha256": "3f893225d16ced3031a6b560e6f4a2d30a37a51aa1d8bc11c85d5be8549a0d0f"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/close/verification.md",
+      "sha256": "ac10494cb226cc9d4b64be18b3a92ea3f35abea00643c9947ae35dc5d00d4858"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/auto-intake.md",
+      "sha256": "54b85358b2eb7a1b2d41b90bcb444322c3f889bc827e575fc169fc3fa995c052"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/005-phase-4.md",
+      "sha256": "df8d6a81319c9e577830263eebb1624e26f7367d08b10ad2a50780b9d8ae0b5a"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/006-phase-5.md",
+      "sha256": "d9a93cf9d4afe46e275aceb7c71f55e39aba7bb10bd25a187921125786574b84"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "459972551f4da25721f73e57a5ca1d1033b9e17f89dcd7872bd1beccffd83002"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-1-r2/FINDINGS.md",
+      "sha256": "752c02c0fdf9b00550e9d43fb83b1eaa09d0a7ec501d8c7b543915b46e7b579e"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "a78619df06b2d62183612848b1ff4addb82360f0c512fba3676e6c658c8a59da"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-2-r2/FINDINGS.md",
+      "sha256": "149c3d02c1f7f83fd4d708396316a20139302fceb97fcdd32ab146bf5df30a0f"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-3-r1/FINDINGS.md",
+      "sha256": "68fc787fddee74a082835877c37a902ba0c786d33d841269532e3addeb7d8b76"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-3-r2/FINDINGS.md",
+      "sha256": "f9e91e2b9e289bd99bc5faed4e192b6e759b564064ebdbcbf2b9d07cf35004fb"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-4-r1/FINDINGS.md",
+      "sha256": "5a68336847e3204bd2c85385c17836c23a8fb9370b83c10a88a707eedc536fa1"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-4-r2/FINDINGS.md",
+      "sha256": "a8bb1fa21a66a9b6f1c2b5ec1949fb91680a86407e473397a1d38e344420441c"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-5-r1/FINDINGS.md",
+      "sha256": "d7daf0b569b9dc202d252ff75b59dab21dea9c06bbf56989cb635332b5d9dd82"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/reviews/phase-5-r2/FINDINGS.md",
+      "sha256": "2921f5ce9e7652a5cab882b12bcfbb65553330d9e9e4d8da81116c87e122ba2e"
+    },
+    {
+      "path": ".planning/milestones/mvp-first-planning/notes/close/review-status.txt",
+      "sha256": "6bb69eff4a920a7c02a714bcadccd5d36a8365b71031c782d450c4350297bd1d"
+    }
+  ],
+  "head": "a2657e7311689f3401ab072df409797368e8a90e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Final focused close repair review. Recheck only close-r1 F1\u2013F3. The first round verified 001\u2013004, the plan, \u00a79 exits, fixture check and first result. This smaller packet supplies the omitted evidence for those three findings. Report any remaining concrete deficiency in those repairs, or approve if resolved. This is a prose milestone with delegated approval after review. Limit 300 words. Read only. Do not invoke external tools or other reviewers. Report each finding with a distinct F-number and concrete counterexample. Do not access .codex, credentials or personal files.",
+  "subject": "close",
+  "version": 1
+}

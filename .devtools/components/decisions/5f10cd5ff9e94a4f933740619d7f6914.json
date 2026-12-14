@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Consume the same review evidence at milestone binding and new roadmap approval without changing legacy replay.",
+  "files": [
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "d4edcd43833b4c7cb5247ef122e3ff7a",
+    "4f922674d70249c99793fc56b1a004f6"
+  ],
+  "version": 1,
+  "id": "5f10cd5ff9e94a4f933740619d7f6914"
+}

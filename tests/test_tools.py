@@ -4,10 +4,13 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
 import tomllib
+from contextlib import contextmanager
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -376,11 +379,32 @@ test_dir: tests/acceptance/p01_scan/
 """
 
 
+@cache
+def pre_mvp_bytes(name):
+    return subprocess.check_output([GIT, "show", "f1b498de:skills/phase/process-phase/" + name], cwd=ROOT)
+
+
+@contextmanager
+def pre_mvp_writer(skill):
+    """Initialize historical fixtures with the pre-upgrade writer in their disposable copy."""
+    originals = {}
+    try:
+        for name in ("scripts/phase_tool.py", "templates/CONTEXT.md"):
+            path = skill / name
+            originals[path] = path.read_bytes()
+            path.write_bytes(pre_mvp_bytes(name))
+        yield
+    finally:
+        for path, data in originals.items():
+            path.write_bytes(data)
+
+
 def planned(project):
-    """Phase 1 with one plan and its test list; returns the plan's path."""
+    """Pre-upgrade phase 1 with one plan and its test list."""
     phase(project, "setup")
     (project / ".planning/ROADMAP.md").write_text(ROADMAP)
-    phase(project, "init", "--phase", "1")
+    with pre_mvp_writer(project / ".claude/skills/process-phase"):
+        assert phase(project, "init", "--phase", "1")[0] == 0
     folder = project / ".planning/phases/01-scan"
     (folder / "01-TESTS.md").write_text(TESTS)
     (folder / "01-01-PLAN.md").write_text(PLAN)
@@ -4282,7 +4306,8 @@ def test_pinned_excerpt_and_required_search_receipt(project):
 
 def test_out_of_order_phase_pins_its_own_base(project):
     planned(project)
-    phase(project, "init", "--phase", "3")
+    with pre_mvp_writer(project / ".claude/skills/process-phase"):
+        assert phase(project, "init", "--phase", "3")[0] == 0
     state(project, current_phase='"03"', completed_phases='"01"', phase_status="context_approved")
     (project / ".planning/DECISIONS.md").write_text("| DEC-001 | Fixture waiver |\n")
     commit(project)
@@ -4924,7 +4949,8 @@ def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
     planning = project / ".planning"
     roadmap = ROADMAP.split("## Phase 2:")[0]
     (planning / "ROADMAP.md").write_text(roadmap.replace("Phase 1: Scan", "Phase 13.5: Scan"))
-    code, result = phase(project, "init", "--phase", nn)
+    with pre_mvp_writer(project / ".claude/skills/process-phase"):
+        code, result = phase(project, "init", "--phase", nn)
     assert code == 0, result
     folder = planning / "phases/13.5-scan"
     sources = []
@@ -5974,7 +6000,10 @@ class ProgressProject:
         reply = json.loads(result.stdout)
         if error:
             assert result.returncode == code and not reply["ok"], reply
-            assert reply["error"]["code"] == error, reply
+            if isinstance(error, re.Pattern):
+                assert error.search(reply["error"]["message"]), reply
+            else:
+                assert reply["error"]["code"] == error, reply
             assert progress_files(self.root) == before
             if message:
                 assert message in reply["error"]["message"], reply
@@ -5997,11 +6026,14 @@ class ProgressProject:
         """Seed a historical /1 checkpoint for tests of its consumers. New starts require /2."""
         status = self.unit("status", name, phase)
         assert status["status"] == "ready" and "verification" not in status
+        self.seed_start(status)
+        return self.unit("status", name, phase)
+
+    def seed_start(self, status):
         fields = ("project", "planning_dir", "milestone", "phase", "head", "approval_sha256")
         checkpoint = dict({k: status[k] for k in fields}, action="start", previous=None)
         (self.root / status["checkpoint"]).write_text(json.dumps(checkpoint, sort_keys=True, indent=2) + "\n")
         commit(self.root)
-        return self.unit("status", name, phase)
 
     def record(self, name, scope, number, command, files, exit_code="0", output=None):
         home = self.planning / "milestones" / name
@@ -6061,13 +6093,34 @@ None needed for a Git observation.
         ruling.write_text("Spec ruling.\n\ndvt-decision " + json.dumps(decision) + "\n")
         receipt["ruling_sha256"] = progress_digest(ruling)
 
-    def prepare(self, name="reader", delegated=False, acceptance=None, execution=None, verification=None, close=None):
+    def review_plan(self, plan, driver):
+        """Commit the draft, then retain a real installed brief and an offline answer."""
+        from test_review_tool import fixture_round, plan_selection
+        plan.write_text(plan.read_text() + plan_selection(driver))
+        commit(self.root)
+        fixture_round(self, plan.parent / "reviews/plan-r1", files=[plan], driver=driver, subject="plan")
+
+    def amendment(self, plan, gate):
+        reviewed = json.loads((plan.parent / "reviews/plan-r1/brief.json").read_bytes())["files"][0]["sha256"]
+        delta = dict(reviewed=reviewed, ruled=progress_digest(plan), reason="Retain the first check under revised scope")
+        gate.write_text(gate.read_text() + "dvt-plan-delta " + json.dumps(delta) + "\n")
+
+    def prepare(self, name="reader", delegated=False, acceptance=None, execution=None, verification=None, close=None,
+                *, unmarked=False):
         notes = self.planning / "milestones" / name / "notes"
         notes.mkdir(parents=True)
         plan = notes / f"{name}-plan.md"
         plan.write_text("# Plan\n## 4. Phase 1\nO1 Read Git state\n### Phase 2\nO2 Report changes\n")
-        if close:
+        if not unmarked:
+            core = dict(version=1, outcome="Read Git state", core=["phase-1"], requirement="REQ-1",
+                        command=FOCUSED, expected="true", checkpoint="first focused run")
+            plan.write_text(plan.read_text() + "dvt-mvp " + json.dumps(core) + "\n")
+            if close is None:
+                close = dict(CLOSE, phases=["phase-1", "phase-2"])
+        if close is not None:
             plan.write_text(plan.read_text() + "dvt-close " + json.dumps(close) + "\n")
+        if not unmarked:
+            self.review_plan(plan, (verification or {}).get("driver", "codex"))
         command = f"ruling: owner approved {plan.relative_to(self.root)} sha256 {progress_digest(plan)}"
         gate = self.record(name, "plan", 1, command, [plan], '"n/a -- ruling"')
         spec = notes / "phase-1-spec.md"
@@ -6138,7 +6191,8 @@ def test_progress_roadmap_restart_and_complete(tmp_path, side):
     (p.planning / "ROADMAP.md").write_text(ROADMAP)
     git_in(root, "switch", "-qc", "phase/01-scan")
     run("branch", "--set", "phase/01-scan")
-    folder = root / run("init", "--phase", "1")["phase_dir"]
+    with pre_mvp_writer(p.plugin / "skills/process-phase"):
+        folder = root / run("init", "--phase", "1")["phase_dir"]
     register = p.planning / "DECISIONS.md"
     register.write_text("| DEC-099 | 2026-01-01 | Proceed without a hook (`hook-exception 01`). | Fixture | Owner |\n")
     commit(root)
@@ -6447,6 +6501,7 @@ def test_progress_cross_project_and_plan_gate(native_progress, tmp_path):
     p.unit("setup", error="PLAN_GATE")
     git_in(p.root, "reset", "--soft", "HEAD~")
     gate.write_text(gate.read_text().replace("owner refused", "owner amended"))
+    p.amendment(plan, gate)
     commit(p.root)
     assert p.unit("setup")["plan_record"] == gate.name
     p.unit("status", error="BAD_APPROVAL")
@@ -6539,7 +6594,7 @@ def test_progress_r1_predecessor(native_progress, defect):
 
 def test_progress_r1_transitive(native_progress):
     p = native_progress
-    notes = p.prepare()
+    notes = p.prepare(close=dict(CLOSE, phases=["phase-1", "phase-2", "phase-3"]))
     p.legacy_start()
     first = p.finish(notes)
     commit(p.root)
@@ -6641,7 +6696,8 @@ def test_progress_r1_amended_plan(native_progress):
     plan = notes / "reader-plan.md"
     plan.write_text(plan.read_text() + "New obligations for phase 2.\n")
     command = f"ruling: owner amended {plan.relative_to(p.root)} sha256 {progress_digest(plan)}"
-    p.record("reader", "plan", 3, command, [plan], '"n/a -- ruling"')
+    gate = p.record("reader", "plan", 3, command, [plan], '"n/a -- ruling"')
+    p.amendment(plan, gate)
     commit(p.root)
     assert p.unit("complete")["plan_record"] == original["plan_record"] == "001-plan.md"
     (p.planning / "PROJECT.md").write_text("Updated project\n")
@@ -6662,6 +6718,8 @@ def test_progress_r1_amended_plan(native_progress):
 def test_progress_r1_merge(native_progress, merge):
     p = native_progress
     notes = p.prepare()
+    # Squash the phase only. Its independent plan review must retain the draft commit.
+    git_in(p.root, "branch", "-f", "main", "HEAD")
     p.legacy_start()
     record = p.finish(notes)
     commit(p.root)
@@ -6699,6 +6757,8 @@ def test_progress_r1_merge(native_progress, merge):
 def test_progress_r1_squash_integrity(native_progress):
     p = native_progress
     notes = p.prepare()
+    # Squash the phase only. Its independent plan review must retain the draft commit.
+    git_in(p.root, "branch", "-f", "main", "HEAD")
     p.legacy_start()
     record = p.finish(notes)
     commit(p.root)
@@ -6825,7 +6885,7 @@ def test_progress_r1_crlf(native_progress):
     git_in(p.root, "config", "core.autocrlf", "false")
     p.unit("setup", error="UNCOMMITTED")
     attributes = p.root / ".gitattributes"
-    attributes.write_text("*.md text eol=crlf\n")
+    attributes.write_text("*.md text eol=crlf\n*.json text eol=crlf\n")
     assert p.unit("setup")["status"] == "plan_approved"
     attributes.write_text("*.md text eol=crlf filter=sentinel\n")
     git_in(p.root, "config", "filter.sentinel.clean", "touch RAN; cat")
@@ -8588,9 +8648,9 @@ def verification_fixture(project, approval, path, commands=(FOCUSED,), **extra):
     path.write_text(json.dumps(doc | extra))
 
 
-def verified_candidate(p, *, review=True, change=None, selection=VERIFICATION):
+def verified_candidate(p, *, review=True, change=None, selection=VERIFICATION, notes=None):
     from test_review_tool import fixture_round
-    notes = p.prepare(verification=selection, close=CLOSE)
+    notes = notes or p.prepare(verification=selection, close=CLOSE)
     base = git_in(p.root, "rev-parse", "HEAD")
     p.move("start")
     (p.root / "src").mkdir(exist_ok=True)
@@ -8623,6 +8683,1521 @@ def verified_record(p, notes, path, result, extra=()):
                                      if f.name != "review.log")], output="true")
     record.write_text(record.read_text().replace("None.\n\n## Refactoring", "Keep the fixture?\n\n## Refactoring"))
     return record
+
+
+# The plan locks the command. The test judges stdout.
+LIST = "python -m pytest -q tests/test_scan.py::test_lists_files"
+BOTH = "python -m pytest -q tests/test_scan.py"
+MVP = dict(version=1, outcome="List all files", core=["phase-1"], requirement="LIST", command=LIST,
+           expected="a.txt and b.csv in order", checkpoint="first focused run")
+READ_FILES = """from pathlib import Path
+def files(folder):
+    return sorted(p.name for p in Path(folder).iterdir() if p.is_file())
+"""
+SCAN = READ_FILES + "import sys\nnames = files(sys.argv[1])\n"
+PRINT_NAMES = 'print(*names, sep="\\n")\n'
+FILTER = "names = [n for n in names if n.endswith(sys.argv[3])] if sys.argv[2:3] == ['--suffix'] else names\n"
+LIST_TEST = r"""import subprocess
+
+def test_lists_files():
+    assert subprocess.check_output(['python', 'scan.py', 'sample']) == b'a.txt\nb.csv\n'
+"""
+FILTER_TEST = r"""
+def test_filters_files():
+    assert subprocess.check_output(['python', 'scan.py', 'sample', '--suffix', '.txt']) == b'a.txt\n'
+"""
+
+
+class MvpProject(ProgressProject):
+    def unit(self, *args, **options):
+        return super().unit(*args, harness=self.harness, **options)
+
+    def refuse(self, action, reason=None, phase="phase-1", **options):
+        before = git_in(self.root, "status", "--porcelain=v2", "--branch")
+        if reason:
+            options["error"] = re.compile(reason, re.I)
+        self.unit(action, phase=phase, **options)
+        assert git_in(self.root, "status", "--porcelain=v2", "--branch") == before
+
+    def transition(self, action, phase="phase-1", name="reader", token=None):
+        token = token or self.unit("check" if action == "start" else "status", name, phase)["token"]
+        result = self.unit(action, name, phase, expect=token)
+        assert result["status"] == ("paused" if action == "pause" else "active")
+        if action == "start":
+            self.review_base = result["head"]  # A later pause or resume replaces the checkpoint.
+        commit(self.root)
+
+    def historical_start(self, notes):
+        approval = notes / "phase-1-approval.json"
+        self.seed_start(dict(json.loads(approval.read_bytes()), approval_sha256=progress_digest(approval),
+                             head=git_in(self.root, "rev-parse", "HEAD"), checkpoint=notes / "phase-1-progress.json"))
+
+    def rule(self, number=1, *, delta=None):
+        verb = "approved" if number == 1 else "amended"
+        command = f"ruling: owner {verb} {self.plan.relative_to(self.root)} sha256 {progress_digest(self.plan)}"
+        self.gate = self.record("reader", "plan", number, command, [self.plan], '"n/a -- ruling"')
+        if delta is not None:
+            with self.gate.open("a") as record:
+                record.write("\ndvt-plan-delta " + json.dumps(delta) + "\n")
+        commit(self.root)
+
+    def amend(self):
+        from test_review_tool import plan_selection
+        if not (self.notes / "reviews/plan-r1").exists():
+            self.review_plan(self.plan, self.harness)
+            self.rule(3)
+            return
+        if "dvt-plan-review " not in self.plan.read_text():
+            self.plan.write_text(self.plan.read_text() + plan_selection(self.harness))
+        source = json.loads((self.notes / "reviews/plan-r1/brief.json").read_bytes())
+        self.rule(3, delta=dict(reviewed=source["files"][0]["sha256"], ruled=progress_digest(self.plan),
+                                reason="Bind the amended core and its acceptance command"))
+
+    def declare(self, declaration=MVP, count=2):
+        self.notes.mkdir(parents=True)
+        close = dict(CLOSE, phases=[f"phase-{n}" for n in range(1, count + 1)], requirements={"exit": BOTH})
+        line = "" if declaration is None else "dvt-mvp " + json.dumps(declaration) + "\n"
+        self.plan.write_text("# Scan\nOptional phase-4 CSV export deferred.\n" + line +
+                             "dvt-close " + json.dumps(close) + "\n")
+        if declaration is not None:
+            self.review_plan(self.plan, self.harness)
+        self.rule()
+
+    def approve(self, phase="phase-1", key="LIST", command=LIST, prior=None, *, legacy=False, delegated=False):
+        spec = self.notes / f"{phase}-spec.md"
+        selection = dict(VERIFICATION, driver=self.harness)
+        spec.write_text(f"# {phase}\nO1 covers {key}\n{command}\n" +
+                        ("" if legacy else "dvt-verification " + json.dumps(selection) + "\n"))
+        row = dict(project=self.project, planning_dir="my plans", milestone="reader", phase=phase,
+                   project_sha256=progress_digest(self.planning / "PROJECT.md"), plan_sha256=progress_digest(self.plan),
+                   plan_record=self.gate.name, plan_record_sha256=progress_digest(self.gate),
+                   spec_sha256=progress_digest(spec), branch="topic/work", base_branch="main", previous=None,
+                   paths=["reader.py" if key == "READ" else "scan.py", "tests/test_scan.py"],
+                   dependencies={prior.stem[4:]: progress_digest(prior)} if prior else {},
+                   decision="delegated (auto=true) approved" if delegated else "owner approved",
+                   hook_exception="owner approved", delegation_sha256=None,
+                   obligations={"O1": [key]}, requirements={key: command})
+        row.update(dict(format="milestone-phase/1") if legacy else dict(format="milestone-phase/2", verification=selection))
+        self.decide(self.notes, row)
+        (self.notes / f"{phase}-approval.json").write_text(json.dumps(row))
+        commit(self.root)
+
+    def sample(self):
+        corpus = ROOT / ".planning/milestones/mvp-first-planning/notes/phase-1-corpus/sample"
+        shutil.copytree(corpus, self.root / "sample")
+        self.tests.parent.mkdir()
+        self.tests.write_text(LIST_TEST)
+
+    def historical_listing(self, count=2, *, broken=False):
+        self.declare(count=count)
+        self.approve(legacy=True)
+        self.historical_start(self.notes)
+        self.sample()
+        self.scanner.write_text(SCAN + ("print(names[0])\n" if broken else PRINT_NAMES))
+        self.observe("python scan.py sample", output="a.txt\n" if broken else "a.txt\nb.csv\n")
+        return self.prove(legacy=True, code=int(broken))
+
+    def observe(self, command, code=0, output=None):
+        done = subprocess.run(command.split(), cwd=self.root, env=self.env, text=True, capture_output=True, timeout=30)
+        assert done.returncode == code, (command, done.stdout, done.stderr)
+        if output is not None:
+            assert done.stdout == output
+        return done.stdout.strip()
+
+    def prove(self, phase="phase-1", command=LIST, *, legacy=False, code=0):
+        from test_review_tool import fixture_round
+        from test_usage_capture import fixture_driver
+
+        commit(self.root)
+        output = self.observe(command, code)
+        files = [self.notes / f"{phase}-{suffix}" for suffix in ("spec.md", "approval.json", "progress.json")]
+        folder = self.notes.parent / "evidence" / phase
+        if legacy:
+            folder.mkdir(parents=True)
+            files.append(folder / "result.txt")
+            files[-1].write_text(output + "\n")
+        else:
+            review = self.notes / f"reviews/{phase}-r1"
+            fixture_round(self, review, self.review_base, files[:1], driver=self.harness)
+            path = folder / "verification.json"
+            verification_fixture(self, files[1], path, (), gates=[dict(command=command, exit=0, output=output)])
+            commit(self.root)
+            token = self.unit("status", phase=phase)["token"]
+            result = self.run("milestone", "attest", "--name", "reader", "--phase", phase, "--harness", self.harness,
+                              "--expect", token, "--usage-stdin",
+                              private=fixture_driver(self, phase=phase, harness=self.harness))
+            files.extend([path, self.root / result["attestation"], *sorted(review.iterdir())])
+        record = self.record("reader", phase, int(phase.removeprefix("phase-")) + 1, command, files, code, output)
+        commit(self.root)
+        return record
+
+
+@pytest.fixture(params=["dvtp-claude", "dvtp-codex", "dvtm-claude", "dvtm-codex"])
+def mvp(tmp_path, request):
+    side, harness = request.param.split("-")
+    p = MvpProject(tmp_path, side, "milestone")
+    p.harness = harness
+    p.env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="-p no:cacheprovider")
+    p.notes = p.planning / "milestones/reader/notes"
+    p.plan = p.notes / "reader-plan.md"
+    p.tests = p.root / "tests/test_scan.py"
+    p.scanner = p.root / "scan.py"
+    return p
+
+
+@pytest.mark.parametrize("declaration", [
+    None, dict(MVP, core=[]), dict(MVP, core=["phase-1", "phase-1"]), dict(MVP, core=["phase-2"]),
+    dict(MVP, core=["phase-1", "phase-4"]), dict(MVP, version=2), dict(MVP, expected=""), dict(MVP, command=""),
+], ids=["omitted", "empty", "duplicate", "later", "optional", "version", "expected", "command"])
+def test_mvp_first_milestone_declaration(mvp, declaration):
+    mvp.declare(declaration)
+    mvp.refuse("setup", "dvt-mvp|core|expected|command")
+
+
+def test_mvp_first_physical_lines(native_progress):
+    import runpy
+    state = runpy.run_path(str(native_progress.plugin / "skills/process-phase/scripts/milestone_state.py"))
+    parse = state["core_contract"]
+    example = dict(MVP, expected="a\u0085b\u2028c\u2029d")
+    line = "dvt-mvp " + json.dumps(example, ensure_ascii=False)
+    close = "dvt-close " + json.dumps(CLOSE)
+    for sep in ("\r", "\r\n", "\n"):
+        assert parse((line + sep + close).encode(), "phase-1") == example
+    invalid = [line + "\n" + line, "dvt-mvp", "dvt-mvp {}", line.replace("{", '{"version":1,', 1)]
+    for edit in (dict(version=True), dict(core="phase-1"), dict(outcome=[]), dict(checkpoint=0),
+                 dict(requirement=None), dict(command="pytest --collect-only")):
+        invalid.append("dvt-mvp " + json.dumps(MVP | edit))
+    for wrong in invalid:
+        with pytest.raises(state["Refusal"], match="BAD_PLAN"):
+            parse((wrong + "\n" + close).encode(), "phase-1")
+    for wrong in ("", close + "\n" + close, "dvt-close {}", 'dvt-close {"phases":[1]}',
+                  'dvt-close {"phases":["phase-1","phase-1"]}'):
+        with pytest.raises(state["Refusal"], match="BAD_PLAN"):
+            parse((line + "\n" + wrong).encode(), "phase-1")
+
+
+def test_mvp_first_marker_text(native_progress):
+    import runpy
+    state = runpy.run_path(str(native_progress.plugin / "skills/process-phase/scripts/milestone_state.py"))
+    for field in ("mvp", "close", "legacy-base", "acceptance", "execution", "verification"):
+        label = "dvt-" + field
+        line = label + ' {"version":1}'
+        prose = (f"{label} is checked before phase-2.\n{label}d issues are tracked elsewhere.\r"
+                 f"See `{label}` [above](#core).\r\nSee {label} [section 3](#acc).\n")
+        parse = state["declaration"]
+        assert parse(prose.encode(), label, "INVALID", optional=True) is None
+        assert parse((prose + line).encode(), label, "INVALID") == {"version": 1}
+        for bad in (label, line + "\n" + line, " " + line, "- " + line, "> " + line, f"`{line}`",
+                    f"**{label}**: {{}}", "hidden\u2028" + line, label + " {broken", label + " []",
+                    label + " null", label + " true", label + ' "bad"', label + " -1.5",
+                    label + ' "unfinished', label + " 'unfinished", label + " -2.5e+3",
+                    f"Given this object: {label} {{}}"):
+            with pytest.raises(state["Refusal"], match="INVALID"):
+                parse(bad.encode(), label, "INVALID", optional=True)
+
+
+@pytest.fixture(scope="module", params=["dvtp", "dvtm"])
+def mvp_reader(request):
+    """Exercise the installed readers without creating a Git history for every input."""
+    import runpy
+    return runpy.run_path(str(ROOT / "plugins" / request.param / "skills/process-phase/scripts/milestone_state.py"))
+
+
+@pytest.mark.parametrize("note", [
+    "See dvt-mvp [above][core].", "See dvt-mvp [^1].", "See dvt-mvp [`core[0]`](#core).",
+    'dvt-mvp "core" names the required prefix phases.', "dvt-mvp 0.2.14 migration note.",
+    "dvt-mvp contract\n----------------",
+])
+def test_mvp_first_marker_prose(mvp_reader, note):
+    parse = mvp_reader["declaration"]
+    project = note.replace("dvt-mvp", "dvt-legacy-base").encode()
+    assert parse(project, "dvt-legacy-base", "INVALID", optional=True) is None
+    assert parse(note.encode() + b'\r\ndvt-mvp {"version":1}', "dvt-mvp", "INVALID") == {"version": 1}
+
+
+@pytest.mark.parametrize("bad", [
+    'dvt-mvp ["see x](y)"]', "dvt-mvp 'bad'", '~~dvt-mvp~~ {"version":1}', "- dvt-mvp null",
+])
+def test_mvp_first_marker_value(mvp_reader, bad):
+    for suffix in (b"", b'\ndvt-mvp {"version":1}'):
+        with pytest.raises(mvp_reader["Refusal"], match="INVALID"):
+            mvp_reader["declaration"](bad.encode() + suffix, "dvt-mvp", "INVALID", optional=True)
+
+
+@pytest.mark.parametrize("old,before,after", [(b"a\r\nb\r\n", b"a\r", b"\nb\r\n"), (b"", b"\n", b"")])
+def test_mvp_first_pin_boundaries(mvp_reader, old, before, after):
+    pin = b'dvt-legacy-base {"commit":"' + b"a" * 40 + b'"}\n'
+    only = mvp_reader["_pin_only"]
+    assert only(old, pin + old)
+    assert only(old, old + pin)
+    for sep in (b"\r", b"\n", b"\r\n"):
+        assert only(b"title", b"title" + sep + pin)
+        assert not only(old, old + sep + pin)
+    assert not only(old, before + pin + after)
+
+
+@pytest.mark.parametrize("key,command", [("LIST", BOTH), ("OTHER", LIST)], ids=["wrong-command", "wrong-key"])
+def test_mvp_first_milestone_selection(mvp, key, command):
+    mvp.declare(count=1)
+    mvp.approve(key=key, command=command)
+    mvp.refuse("check", "LIST|dvt-mvp|core")
+
+
+@pytest.mark.parametrize("reader", [False, True])
+def test_mvp_first_milestone_path(mvp, reader):
+    p = mvp
+    core = ["phase-1", "phase-2"] if reader else ["phase-1"]
+    p.declare(dict(MVP, core=core), len(core))
+    assert p.unit("setup")["status"] == "plan_approved"
+    prior = None
+    if reader:
+        p.approve(key="READ", command=BOTH, legacy=True)
+        p.historical_start(p.notes)
+        p.sample()
+        (p.root / "reader.py").write_text(READ_FILES)
+        p.tests.write_text("from reader import files\n\ndef test_read():\n    assert files('sample') == ['a.txt', 'b.csv']\n")
+        prior = p.prove(command=BOTH, legacy=True)
+    p.approve(core[-1], prior=prior)
+    p.transition("start", core[-1])
+    if reader:
+        p.tests.write_text(p.tests.read_text() + "\n" + LIST_TEST)
+    else:
+        p.sample()
+    p.scanner.write_text((SCAN.replace(READ_FILES, "from reader import files\n") if reader else SCAN) + PRINT_NAMES)
+    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
+    p.observe(LIST)
+
+
+def test_mvp_first_milestone(mvp):
+    p = mvp
+    failed = p.historical_listing(broken=True)
+    assert "b.csv" in failed.read_text()
+    p.refuse("complete", "latest exit 0|successful LIST")
+    p.approve("phase-2", "FILTER", BOTH)
+    p.refuse("check", "LIST|core|phase-1", "phase-2")
+    # Replay the same candidate with only the scanner repaired.
+    git_in(p.root, "reset", "--hard", "HEAD~2")
+    assert p.tests.read_text() == LIST_TEST
+    p.scanner.write_text(SCAN + PRINT_NAMES)
+    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
+    p.approve("phase-2", "FILTER", BOTH, p.prove(legacy=True))
+    p.transition("start", "phase-2")
+
+
+def test_mvp_first_increment(mvp):
+    p = mvp
+    p.declare()
+    original = p.plan.read_bytes()
+    p.approve(delegated=p.harness == "claude")
+    p.transition("start")
+    p.sample()
+    p.scanner.write_text(SCAN + PRINT_NAMES)
+    first = p.prove()
+    done = p.unit("complete")
+    assert done["record_sha256"] == progress_digest(first)
+    p.refuse("attest-close", "terminal phase|complete every approved", expect=done["token"])
+    p.approve("phase-2", "FILTER", BOTH, first)
+    p.transition("start", "phase-2")
+    assert p.tests.read_text() == LIST_TEST
+    p.tests.write_text(LIST_TEST + FILTER_TEST)
+    p.scanner.write_text(SCAN + FILTER + PRINT_NAMES)
+    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
+    p.observe("python scan.py sample --suffix .txt", output="a.txt\n")
+    assert "2 passed" in p.observe(BOTH)
+    p.scanner.write_text(SCAN + "names = [n for n in names if n.endswith('.txt')]\n" + PRINT_NAMES)
+    assert "b.csv" in p.observe(LIST, code=1)
+    assert p.plan.read_bytes() == original and b"CSV export deferred" in original
+    p.refuse("check", "phase-4|not selected", "phase-4")
+
+
+@pytest.mark.parametrize("core", [["phase-1"], ["phase-1", "phase-2"], ["phase-1", "phase-2", "phase-3"]],
+                         ids=["filter", "reader", "missing-middle"])
+def test_mvp_first_resume_unfinished(mvp, core):
+    mvp.declare(dict(MVP, core=core), max(2, len(core)))
+    phase = core[-1] if len(core) > 1 else "phase-2"
+    key, command = ("LIST", LIST) if len(core) > 1 else ("FILTER", BOTH)
+    mvp.approve(phase, key, command, delegated=mvp.harness == "codex")
+    for action in ("check", "start"):
+        mvp.refuse(action, error="DEPENDENCY", phase=phase, message="phase-2" if len(core) == 3 else "phase-1",
+                   expect="unused" if action == "start" else None)
+
+
+def test_mvp_first_resume_amended_command(mvp):
+    p = mvp
+    prior = p.historical_listing()
+    p.plan.write_text(p.plan.read_text().replace(LIST, BOTH))
+    p.amend()
+    assert p.unit("complete")["record_sha256"] == progress_digest(prior)
+    p.approve("phase-2", "FILTER", BOTH, prior)
+    p.refuse("check", "core|LIST|command", "phase-2")
+
+
+def test_mvp_first_amendment_keeps_dependencies(mvp):
+    p = mvp
+    first = p.historical_listing(count=3)
+    p.approve("phase-2", "FILTER", BOTH, first)
+    approval = p.notes / "phase-2-approval.json"
+    row = json.loads(approval.read_bytes())
+    # The amended core can stand alone, so only approval history requires phase-1.
+    core = dict(MVP, core=["phase-2"], requirement="FILTER", command=BOTH)
+    close = dict(CLOSE, phases=["phase-2", "phase-3"], requirements={"exit": BOTH})
+    p.plan.write_text("dvt-mvp " + json.dumps(core) + "\ndvt-close " + json.dumps(close) + "\n")
+    p.amend()
+    row.update(previous=progress_digest(approval), plan_sha256=progress_digest(p.plan),
+               plan_record=p.gate.name, plan_record_sha256=progress_digest(p.gate))
+    p.decide(p.notes, row)
+    approval.write_text(json.dumps(dict(row, dependencies={})))
+    commit(p.root)
+    p.refuse("check", phase="phase-2", error="BAD_APPROVAL",
+             message="amendments must retain earlier obligations, gates, dependencies and paths")
+    git_in(p.root, "reset", "--soft", "HEAD~")
+    approval.write_text(json.dumps(row))
+    commit(p.root)
+    assert p.unit("check", phase="phase-2")["dependencies"] == {"phase-1": progress_digest(first)}
+
+
+def test_mvp_first_resume(mvp):
+    p = mvp
+    first = p.historical_listing(count=3)
+    p.approve("phase-2", "FILTER", BOTH, first)
+    evidence = p.notes.parent / "evidence/phase-1/result.txt"
+    spec = p.notes / "phase-2-spec.md"
+    for action in ("start", "resume"):
+        token = p.unit("status", phase="phase-2")["token"]
+        stale = (p.notes / "phase-1-spec.md", "changed phase evidence") if action == "start" else (spec, "stale.*spec")
+        for path, reason in ((evidence, "changed phase evidence"), stale):
+            path.write_bytes(path.read_bytes() + b"changed\n")
+            commit(p.root)
+            p.refuse(action, reason, "phase-2", expect=token)
+            git_in(p.root, "reset", "--hard", "HEAD~")
+        p.transition(action, "phase-2", token=token)
+        if action == "start":
+            p.transition("pause", "phase-2")
+    p.tests.write_text(LIST_TEST + FILTER_TEST)
+    p.scanner.write_text(SCAN + FILTER + PRINT_NAMES)
+    second = p.prove("phase-2", BOTH)
+    p.approve("phase-3", "KEEP", BOTH, second)
+    p.transition("start", "phase-3")
+    assert list(p.notes.parent.glob("???-plan.md")) == [p.gate]
+
+
+def pin_legacy(p, base):
+    project = p.planning / "PROJECT.md"
+    project.write_text("# Example project\ndvt-legacy-base " + json.dumps({"commit": base}) + "\n")
+    commit(p.root)
+
+
+def test_mvp_first_pin_separator(mvp):
+    p = mvp
+    project = p.planning / "PROJECT.md"
+    old = b"# Disposable project"
+    project.write_bytes(old)
+    p.historical_start(p.prepare(unmarked=True))
+    base = git_in(p.root, "rev-parse", "HEAD")
+    pin = f'dvt-legacy-base {{"commit":"{base}"}}'.encode()
+    for sep in (b"\n", b"\r", b"\r\n"):
+        for end in (sep, b""):
+            project.write_bytes(old + sep + pin + end)
+            commit(p.root)
+            assert p.unit("status")["status"] == "active"
+    for extra in (b"\n\n", b" \n", b"\nother\n"):
+        project.write_bytes(old + extra + pin + b"\n")
+        commit(p.root)
+        p.refuse("status", error="BAD_APPROVAL", message="only the legacy pin")
+
+
+def test_mvp_first_pin_prose(mvp):
+    p = mvp
+    project = p.planning / "PROJECT.md"
+    old = "dvt-legacy-base is not configured.\n"
+    project.write_text(old)
+    p.prepare(unmarked=True)
+    base = git_in(p.root, "rev-parse", "HEAD")
+    pin = "dvt-legacy-base " + json.dumps({"commit": base})
+    project.write_text(old + pin + "\n")
+    commit(p.root)
+    assert p.unit("check")["legacy"]
+    project.write_text(old + pin + " \n")
+    commit(p.root)
+    p.refuse("setup", error="LEGACY", message="original dvt-legacy-base pin changed")
+
+
+def test_mvp_first_compatibility(mvp):
+    p = mvp
+    selection = dict(VERIFICATION, driver=p.harness)
+    p.prepare("pending", verification=selection, unmarked=True)
+    active = p.prepare("active", delegated=True, verification=selection, unmarked=True)
+    p.prepare(unmarked=True)
+    # Populate pre-upgrade history without invoking today's admission on an unmarked plan.
+    for notes in (active, p.notes):
+        p.historical_start(notes)
+    record = p.finish(p.notes)
+    commit(p.root)
+    base = git_in(p.root, "rev-parse", "HEAD")
+    pin_legacy(p, base)
+    project = p.planning / "PROJECT.md"
+    project.write_bytes(project.read_bytes() + b"Unrelated change\n")
+    commit(p.root)
+    p.refuse("check", name="pending", error="BAD_APPROVAL")
+    git_in(p.root, "reset", "--hard", "HEAD~")
+    before = progress_files(p.root)
+    done = p.unit("complete")
+    assert done["record_revision"] == base and done["record_sha256"] == progress_digest(record)
+    assert progress_files(p.root) == before
+    p.transition("start", name="pending")
+    p.transition("pause", name="active")
+    p.transition("resume", name="active")
+    assert p.unit("setup", "pending")["legacy"] is True
+    p.plan.write_text("Revised\n" + "dvt-mvp " + json.dumps(MVP) + "\ndvt-close " + json.dumps(CLOSE) + "\n")
+    p.amend()
+    assert p.unit("complete")["record_revision"] == base
+
+
+@pytest.mark.parametrize("defect", ["fresh", "edit", "ruling", "nonancestor", "pin", "downgrade"])
+def test_mvp_first_compatibility_refusal(mvp, defect):
+    p = mvp
+    p.declare(MVP if defect == "downgrade" else None)
+    base = git_in(p.root, "rev-parse", "HEAD")
+    if defect == "nonancestor":
+        base = git_in(p.root, "commit-tree", "HEAD^{tree}", "-m", "Same files, unrelated history")
+    pin_legacy(p, base)
+    if defect == "fresh":
+        p.prepare("fresh", close=CLOSE, unmarked=True)
+        p.refuse("setup", "legacy|dvt-mvp|pin", name="fresh")
+        return
+    if defect == "pin":
+        pin_legacy(p, git_in(p.root, "rev-parse", "HEAD"))
+    if defect in ("edit", "ruling", "downgrade"):
+        if defect == "edit":
+            p.plan.write_text(p.plan.read_text() + "Amended scope.\n")
+        if defect == "downgrade":
+            p.plan.write_text(p.plan.read_text().replace("dvt-mvp " + json.dumps(MVP) + "\n", ""))
+        p.rule(2)
+    p.refuse("setup", "legacy|dvt-mvp|pin|ancestor")
+
+
+def triage_draft(tmp_path, side="dvtm", *, marker=True, **grant):
+    from test_review_tool import plan_selection
+
+    p = MvpProject(tmp_path, side, "milestone")
+    p.harness = "codex" if side == "dvtm" else "claude"
+    p.notes = p.planning / "milestones/reader/notes"
+    p.notes.mkdir(parents=True)
+    p.plan = p.notes / "reader-plan.md"
+    selection = plan_selection(p.harness, **grant) if marker else ""
+    p.plan.write_text("# Scan\nO1 List all files.\n" + selection
+                      + "dvt-mvp " + json.dumps(MVP) + "\ndvt-close " + json.dumps(CLOSE) + "\n")
+    commit(p.root)
+    return p
+
+
+def triage_round(p, number=1, *, driver=None):
+    from test_review_tool import fixture_round
+
+    out = p.notes / f"reviews/plan-r{number}"
+    fixture_round(p, out, files=[p.plan], driver=driver or p.harness, subject="plan")
+    return out
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("marker", [False, True])
+def test_plan_triage_milestone_required(tmp_path, side, marker):
+    p = triage_draft(tmp_path, side, marker=marker)
+    p.rule()
+    p.refuse("setup", "plan review|plan-r1")
+    # Evidence produced after the owner ruling cannot backfill that ruling.
+    triage_round(p)
+    commit(p.root)
+    p.refuse("setup", "plan review|plan-r1")
+
+
+@pytest.mark.parametrize("case", ["unfinished", "same driver", "brief", "answer", "open", "deferred",
+                                  "repeat", "gap", "after stop", "resolved stop", "authorized"])
+def test_plan_triage_binding(tmp_path, case):
+    from test_review_tool import DEFECT, PLAN_GRANT, fixture_answer, plan_ledger, plan_row
+
+    grant = PLAN_GRANT if case in ("authorized", "after stop") else {}
+    if case == "gap":
+        grant = dict(PLAN_GRANT, rounds=[1, 2, 3], budget=3)
+    p = triage_draft(tmp_path, **grant)
+    out = triage_round(p, driver="claude" if case == "same driver" else p.harness)
+    run = out / "run.json"
+    if case == "unfinished":
+        run.write_text(json.dumps(dict(json.loads(run.read_bytes()), state="running")))
+    elif case in ("brief", "answer"):
+        path = out / ("BRIEF.md" if case == "brief" else "review.md")
+        path.write_bytes(path.read_bytes() + b"\n")
+    elif case in ("open", "deferred", "after stop", "resolved stop"):
+        # Two completeness rows stop dispatch but cannot resolve the third report.
+        answer = "F2. Spelling.\nF3. Capitalization.\n"
+        rows = [plan_row("claude", fid, Class="completeness") for fid in ("F2", "F3")]
+        if case in ("open", "deferred"):
+            rows.append(plan_row("claude", Class="blocking", Disposition=case))
+            answer += DEFECT
+        else:
+            answer += "VERDICT: CHANGES_REQUESTED\n"
+        fixture_answer(out, answer, plan_ledger(*rows))
+    commit(p.root)
+    if case in ("repeat", "gap", "after stop", "authorized"):
+        triage_round(p, 3 if case == "gap" else 2)
+    p.rule()
+    if case in ("resolved stop", "authorized"):
+        approved = p.unit("setup")
+        assert approved["status"] == "plan_approved"
+        measure = approved["plan_review"]
+        assert measure["stop"] is (case == "resolved stop")
+        if measure["stop"]:
+            assert measure["seats"] == [{"claude": dict(count=2, highest="completeness")}]
+    else:
+        p.refuse("setup", "plan review|plan-r|blocking|stop|round")
+
+
+@pytest.mark.parametrize("damage", ["premature", "reclassified", "unreproduced", "wrong commit",
+                                    "unaccounted", "wrong draft", "wrong ruling", "no reason", "intact"])
+def test_plan_triage_repair(tmp_path, damage):
+    from test_review_tool import DEFECT, fixture_answer, plan_ledger, plan_row
+
+    p = triage_draft(tmp_path)
+    reviewed = progress_digest(p.plan)
+    out = triage_round(p)
+    row = plan_row("claude", Class="blocking", Action="add", Obligation="O1", Target="", Disposition="open")
+    fixture_answer(out, DEFECT, plan_ledger(row))
+    if damage != "premature":
+        commit(p.root)
+    classified = git_in(p.root, "rev-parse", "HEAD")
+    p.plan.write_text(p.plan.read_text() + "List both sample files in sorted order.\n")
+    commit(p.root)
+    repair = git_in(p.root, "rev-parse", "HEAD")
+    if damage == "reclassified":
+        row["Class"] = "hardening"
+    if damage == "unreproduced":
+        row["Reproduced"] = "no"
+    row.update(Disposition="fixed", Notes="test_lists_files")
+    row["Repaired at"] = classified if damage == "wrong commit" else repair
+    (out / "FINDINGS.md").write_text(plan_ledger(row))
+    delta = dict(reviewed=reviewed, ruled=progress_digest(p.plan), reason="F1 specifies the listing order under O1")
+    if damage in ("wrong draft", "wrong ruling"):
+        delta["reviewed" if damage == "wrong draft" else "ruled"] = "0" * 64
+    if damage == "no reason":
+        delta["reason"] = ""
+    p.rule(delta=None if damage == "unaccounted" else delta)
+    if damage != "intact":
+        p.refuse("setup", "plan review|classif|repair|delta|reproduc|plan-r1")
+        return
+    assert p.unit("setup")["plan_sha256"] == delta["ruled"] != reviewed
+    p.approve()
+    for action in ("start", "pause", "resume", "pause"):
+        p.transition(action)
+    token = p.unit("status")["token"]
+    (out / "review.md").write_text("No findings.\nVERDICT: APPROVE\n")
+    p.refuse("resume", "review|plan-r1", expect=token)
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_plan_triage_amendment_and_pin(tmp_path, side):
+    p = triage_draft(tmp_path, side)
+    p.rule()
+    pin_legacy(p, git_in(p.root, "rev-parse", "HEAD"))
+    assert p.unit("setup")["status"] == "plan_approved"  # An MVP declaration can predate plan review.
+    p.plan.write_text(p.plan.read_text() + "Keep the listing as a regression.\n")
+    commit(p.root)
+    out = triage_round(p)
+    p.rule(2)
+    assert p.unit("setup")["status"] == "plan_approved"
+    # A replacement r1 over an amendment would silently refresh the default budget.
+    shutil.rmtree(out)
+    p.plan.write_text(p.plan.read_text() + "Include hidden files.\n")
+    commit(p.root)
+    triage_round(p)
+    p.rule(3)
+    p.refuse("setup", "plan review|history|reset|round|plan-r1")
+
+
+ROADMAP_NODE = "tests/acceptance/p01_scan/test_scan.py::test_lists_files"
+ROADMAP_SCAN = SCAN.replace("if p.is_file()", "if p.is_file() and not p.name.startswith('.')")
+ROADMAP_TESTS = r"""
+def test_skips_hidden(tmp_path):
+    (tmp_path / ".hidden").touch()
+    (tmp_path / "visible").touch()
+    assert subprocess.check_output([sys.executable, 'scan.py', tmp_path]) == b'visible\n'
+
+def test_sample():
+    from pathlib import Path
+    assert sorted(p.name for p in Path('sample').iterdir()) == ['a.txt', 'b.csv']
+"""
+APPROVE_SCAN = ("advance", "--to", "plan_approved")
+START_FILTER = ("wave-start", "01", "2")
+
+
+class RoadmapScan(MvpProject):
+    def lock_scan(self, *, single=False, mode=None):
+        self.run("setup", "--base-branch", "main")
+        (self.planning / "ROADMAP.md").write_text(ROADMAP)
+        git_in(self.root, "switch", "-qc", "phase/01-scan")
+        self.run("branch", "--set", "phase/01-scan")
+        self.folder = self.root / self.run("init", "--phase", "01")["phase_dir"]
+        self.context = self.folder / "01-CONTEXT.md"
+        self.register = self.planning / "DECISIONS.md"
+        self.register.write_text("| DEC-099 | 2026-01-01 | Fixture (`hook-exception 01`). | Tests | Owner |\n")
+        commit(self.root)
+        self.run("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
+        self.tests = self.root / ROADMAP_NODE.split("::")[0]
+        self.tests.parent.parent.mkdir(parents=True)
+        self.sample()
+        self.scanner = self.root / "scan.py"
+        self.scanner.write_text(SCAN + "print('pending')\n")
+        catalog = self.root / "docs/components/COMPONENTS.md"
+        catalog.parent.mkdir(parents=True)
+        catalog.write_text("# Components\n")
+        skill = self.plugin / "skills/process-phase"
+        shutil.copyfile(skill / "pytest/phase_selection.py", self.root / "conftest.py")
+        options = {"collect": "--collect-only", "missing": "-k test_filters_files"}.get(mode, "")
+        (self.root / "pytest.ini").write_text(f"[pytest]\nphase_planning_dir = my plans\naddopts = {options}\n")
+        source = LIST_TEST + ROADMAP_TESTS + ("" if single else FILTER_TEST)
+        body = '    assert request.config.getoption("--phase") in ("1", "01")\n'
+        if mode == "skip":
+            body += '    import pytest\n    pytest.skip("scanner unavailable")\n'
+        source = source.replace("test_lists_files():\n", "test_lists_files(request):\n" + body)
+        self.tests.write_text("import sys\n" + source.replace("'python'", "sys.executable"))
+        self.trace = self.folder / "01-TESTS.md"
+        table = TESTS.replace("Still prints sizes", "Frozen input").replace("test_sizes[kb, mb]", "test_sample")
+        if not single:
+            row = "| 4 | Filter | `test_scan.py::test_filters_files` | AssertionError | contract |\n"
+            table = table.replace("\n## Red run", row + "\n## Red run")
+        self.trace.write_text(table.replace("ImportError", "AssertionError"))
+        self.evidence = self.folder / "01-EVIDENCE"
+        red = self.observe("python -m pytest -q --phase 01 -o addopts=", code=1)
+        (self.evidence / "red.txt").write_text(red + "\n")
+        proof = (skill / "templates/PROVE.md").read_text()
+        (self.evidence / "prove.md").write_text(proof.split("| G1 | | | | | | | | | | | |")[0])
+        lock = self.run("testlock", "--phase", "01", "--write", "--fixture", "sample")
+        self.lock = self.root / lock["lock"]
+        commit(self.root)
+
+    def prepare_scan(self, *, single=False, mode=None):
+        self.lock_scan(single=single, mode=mode)
+        self.plan_scan(single=single)
+
+    def plan_scan(self, *, single=False):
+        self.run("advance", "--to", "tests_approved")
+        self.first = self.folder / "01-01-PLAN.md"
+        self.second = self.folder / "01-02-PLAN.md"
+        check = "python -m pytest -q --phase 01"
+        plan = plan_text("01", files="`scan.py`", test="test_lists_files")
+        plan = plan.replace("pytest tests/unit -q", check + " " + ROADMAP_NODE)
+        if not single:
+            hidden = ROADMAP_NODE.replace("lists_files", "skips_hidden")
+            plan = plan.replace(ROADMAP_NODE + "]", f"{ROADMAP_NODE}, {hidden}]")
+            plan = plan.replace(ROADMAP_NODE + "`", f"{ROADMAP_NODE}`, `{hidden}`", 1)
+            second = plan_text("02", 2, "[01-01]", "`scan.py`", "test_filters_files")
+            self.second.write_text(second.replace("pytest tests/unit -q", check))
+        self.first.write_text(plan.replace("wave: 1", f"wave: 1\nmvp_case: {ROADMAP_NODE}"))
+
+    def blocked(self, reason, *args, entry="process-phase"):
+        before = git_in(self.root, "show-ref", "--head", "--heads")
+        if args[0] == "advance":
+            data = self.run(*args, error="GATE_BLOCKED", entry=entry)
+            assert re.search(reason, "\n".join(data["hard"]), re.I), data
+        else:
+            self.run(*args, error=re.compile(reason, re.I), entry=entry)
+        assert git_in(self.root, "show-ref", "--head", "--heads") == before
+
+    def approve_scan(self, entry="process-phase"):
+        self.run(*APPROVE_SCAN, entry=entry)
+        commit(self.root)
+
+    def candidate(self, wave="1", *, broken=False, retry=False):
+        start = self.run("wave-start", "01", wave, *(["--restart"] if retry else []))
+        git_in(self.root, "switch", "-q", start["integration_branch"])
+        suffix = FILTER if wave == "2" else ""
+        self.scanner.write_text(ROADMAP_SCAN + suffix + ("print(names[0])\n" if broken else PRINT_NAMES))
+        git_in(self.root, "commit", "-qm", "Scanner", "--only", "scan.py")
+        tip = git_in(self.root, "rev-parse", "HEAD")
+        self.observe("python scan.py sample", output="a.txt\n" if broken else "a.txt\nb.csv\n")
+        if broken:
+            assert "b.csv" in self.observe("python -m pytest -q --phase 01 " + ROADMAP_NODE, code=1)
+        git_in(self.root, "switch", "-q", "phase/01-scan")
+        audit = self.run("dedup-audit", "01-0" + wave, "--base", start["base"], "--candidate", tip,
+                         "--driver", "codex", "--round", "2" if retry else "1")
+        assert audit["inventory"] == []
+        return "wave-accept", "01", wave, "--candidate", tip
+
+
+@pytest.fixture(params=["dvtp", "dvtm"])
+def roadmap_scan(tmp_path, request):
+    p = RoadmapScan(tmp_path, request.param, "phase")
+    p.env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="-p no:cacheprovider")
+    return p
+
+
+PREMISE_ERROR = "premise|observation|hidden|listing[.]txt"
+HIDDEN = dict(kind="assumption", statement="The existing scanner omits hidden files.")
+
+
+def gate_premise_scan(p, *, revision=False):
+    """Measure once. Any later launch by a reader recreates the marker."""
+    shutil.copytree(p.root / "sample", p.root / "frozen")
+    (p.root / "frozen/.hidden").touch()
+    source = p.root / "baseline.py"
+    source.write_text(ROADMAP_SCAN + PRINT_NAMES + "Path('probe-ran').touch()\n")
+    commit(p.root)
+    asset = (dict(revision=git_in(p.root, "rev-parse", "HEAD")) if revision else
+             dict(path=source.name, sha256=progress_digest(source)))
+    command, expected = "python baseline.py frozen", "a.txt\nb.csv\n"
+    output = p.observe(command, output=expected)
+    (p.root / "probe-ran").unlink()
+    artifact = p.root / "listing.txt"
+    artifact.write_text(output + "\n")
+    commit(p.root)
+    common = dict(statement=HIDDEN["statement"], command=command, input=asset)
+    claim = dict(common, kind="measured", observation="visible", expected=expected)
+    observed = dict(common, claim="hidden", actual=artifact.read_text(), authorized=True,
+                    artifact=dict(path=artifact.name, sha256=progress_digest(artifact)))
+    return claim, observed
+
+
+def gate_premise_notes(claim, observed=None, *, depends=("hidden",)):
+    # Exact strings, including the final LF. Only "hidden" supports this decision.
+    claims = dict(hidden=claim, csv=dict(kind="assumption", statement="CSV may need quoting."))
+    decision = ("Reuse the existing scanner.\n" if depends else "Filter dot names ourselves.\n")
+    premises = "dvt-premises " + json.dumps(dict(claims=claims, depends=depends)) + "\n"
+    proof = "" if observed is None else "dvt-observations " + json.dumps(dict(visible=observed)) + "\n"
+    return decision + premises, proof
+
+
+def gate_premise_misses(claim, observed):
+    yield gate_premise_notes(HIDDEN)
+    yield gate_premise_notes(claim)
+    for change in (dict(claim="csv"), dict(statement="The scanner includes dot files."),
+                   dict(command="python baseline.py sample"), dict(actual="a.txt\n"),
+                   dict(input=dict(path="baseline.py", sha256="0" * 64)), dict(authorized=False),
+                   dict(artifact=dict(observed["artifact"], path="missing.txt"))):
+        yield gate_premise_notes(claim, dict(observed, **change))
+    yield gate_premise_notes(claim, {k: v for k, v in observed.items() if k != "authorized"})
+    # Matching declarations alone cannot make a nonexistent revision or stale input real.
+    for asset in (dict(revision="0" * 40), dict(path="baseline.py", sha256="0" * 64)):
+        yield gate_premise_notes(dict(claim, input=asset), dict(observed, input=asset))
+
+
+def gate_premise_approval(p, *, revision=False):
+    p.declare()
+    p.sample()
+    pair = gate_premise_scan(p, revision=revision)
+    p.approve(delegated=p.harness == "claude")
+    spec = p.notes / "phase-1-spec.md"
+    approval = p.notes / "phase-1-approval.json"
+    original = spec.read_text()
+
+    def bind(notes, *, amend=False):
+        # Reissue the ruling on the exact test bytes. A stale receipt would mask the defect.
+        spec.write_text(original + "".join(notes))
+        receipt = dict(json.loads(approval.read_bytes()), spec_sha256=progress_digest(spec))
+        if amend:
+            receipt["previous"] = progress_digest(approval)
+        p.decide(p.notes, receipt)
+        approval.write_text(json.dumps(receipt))
+        if amend:
+            commit(p.root)
+        else:
+            git_in(p.root, "commit", "-qa", "--amend", "--no-edit")
+
+    return pair, bind
+
+
+def test_gate_premise_milestone(mvp):
+    p = mvp
+    pair, bind = gate_premise_approval(p, revision=p.harness == "claude")
+    for notes in (gate_premise_notes(HIDDEN, depends=[]), gate_premise_notes(*pair)):
+        bind(notes)
+        assert p.unit("check")["status"] == "ready"
+        assert not (p.root / "probe-ran").exists()
+    for notes in gate_premise_misses(*pair):
+        bind(notes)
+        p.refuse("check", PREMISE_ERROR, entry="process-roadmap-phase")
+    bind(gate_premise_notes(*pair))
+    p.transition("start")
+    assert not (p.root / "probe-ran").exists()
+
+
+def test_gate_premise_milestone_replay(mvp):
+    p = mvp
+    pair, bind = gate_premise_approval(p)
+    bind(gate_premise_notes(*pair))
+    token = p.unit("check")["token"]
+    listing = p.root / "listing.txt"
+    original = listing.read_bytes()
+    listing.write_text("a.txt\n")
+    p.refuse("start", PREMISE_ERROR, expect=token)
+    # Today's independent design no longer needs this file. Replay the old approval
+    # against the committed observation at its own revision.
+    bind(gate_premise_notes(HIDDEN, depends=[]), amend=True)
+    assert p.unit("status")["status"] == "ready"
+    # The converse matters too. Restoring the result today cannot repair a bad ruling.
+    bind(gate_premise_notes(*pair), amend=True)
+    listing.write_bytes(original)
+    commit(p.root)
+    p.refuse("status", PREMISE_ERROR)
+
+
+def gate_premise_roadmap(p, *, revision=False):
+    p.lock_scan()
+    p.lock.unlink()
+    pair = gate_premise_scan(p, revision=revision)
+    context = p.context.read_text()
+    proof = p.evidence / "prove.md"
+    before, after = proof.read_text().split("## 5. Smallest")
+    table = (before.rstrip() + "\n| visible | Hidden files | frozen (good) | a.txt, b.csv | a.txt, b.csv | listing.txt |"
+             "\n\n## 5. Smallest" + after)
+
+    def write(notes):
+        decision, observation = notes
+        p.context.write_text(context + "\n" + decision)
+        proof.write_text(table + "\n" + observation)
+
+    return pair, write
+
+
+PREMISE_LOCK = ("testlock", "--phase", "01", "--write", "--fixture", "sample")
+
+
+@pytest.fixture(params=["dvtp", "dvtm"])
+def gate_premise_project(tmp_path, request):
+    import runpy
+    skill = ROOT / "plugins" / request.param / "skills/process-phase"
+    script = skill / "scripts/phase_tool.py"
+    root = tmp_path / "project"
+    folder = root / ".planning/phases/01-scan"
+    proof = folder / "01-EVIDENCE/prove.md"
+    proof.parent.mkdir(parents=True)
+    context = folder / "01-CONTEXT.md"
+    shutil.copyfile(skill / "templates/CONTEXT.md", context)
+    proof.write_text("dvt-observations {draft\n")
+    return runpy.run_path(str(script)), root, context, proof
+
+
+def test_gate_premise_r1_regression_partial_sync(gate_premise_project, tmp_path):
+    import runpy
+    installed, root, context, _ = gate_premise_project
+    reader = runpy.run_path(str(shutil.copy(installed["__file__"], tmp_path)))
+    pl = reader["Planning"](root)
+    read = reader["roadmap_premises"]
+    template = context.read_text()
+    assert read(pl, "01") is None
+    context.write_text(template + '\nSee `dvt-premises` [above](#claims).\ndvt-premises "hidden" names a claim.\n')
+    assert read(pl, "01") is None
+    with pytest.raises(ValueError, match="locked premise"):
+        read(pl, "01", {"premises_sha256": "a" * 64})
+    for attempt in ("dvt-premises", "- dvt-premises null", "~~dvt-premises~~ {", gate_premise_notes(HIDDEN)[0]):
+        context.write_text(template + "\n" + attempt)
+        with pytest.raises(reader["ToolError"], match="milestone_state.py") as error:
+            read(pl, "01")
+        assert error.value.code == "MISSING_HELPER"
+
+
+@pytest.mark.parametrize("decision", ["", gate_premise_notes(HIDDEN, depends=[])[0]], ids=["template", "independent"])
+def test_gate_premise_r1_regression_draft(gate_premise_project, decision):
+    reader, root, context, _ = gate_premise_project
+    pl = reader["Planning"](root)
+    context.write_text(context.read_text() + "\n" + decision)
+    assert reader["roadmap_premises"](pl, "01") is None
+    for attempt in ('prose dvt-premises {"claims":', "dvt-premises []", "- dvt-premises null"):
+        context.write_text(attempt)
+        with pytest.raises(ValueError, match="dvt-premises"):
+            reader["roadmap_premises"](pl, "01")
+
+
+def test_gate_premise_r1_regression_root(gate_premise_project, tmp_path, monkeypatch):
+    reader, root, context, proof = gate_premise_project
+    listing = root / "listing.txt"
+    listing.write_text("a.txt\n")
+    asset = dict(path=listing.name, sha256=progress_digest(listing))
+    common = dict(statement="The list contains a.txt.", input=asset, command="cat listing.txt")
+    claim = dict(common, kind="measured", observation="visible", expected=listing.read_text())
+    observed = dict(common, claim="hidden", authorized=True, actual=listing.read_text(), artifact=asset)
+    decision, evidence = gate_premise_notes(claim, observed)
+    context.write_text(decision)
+    proof.write_text(evidence)
+    read, planning = reader["roadmap_premises"], reader["Planning"]
+    binding = read(planning(root.resolve()), "01")
+    assert binding
+    parent = tmp_path / "alias"
+    parent.symlink_to(tmp_path, target_is_directory=True)
+    monkeypatch.chdir(root)
+    for path in (parent / root.name, Path(".")):
+        assert read(planning(path), "01", {"premises_sha256": binding}) == binding
+    proof.write_text(gate_premise_notes(claim, dict(observed, authorized=False))[1])
+    with pytest.raises(ValueError, match="authorized observation"):
+        read(planning(parent / root.name), "01")
+
+
+def guard_premise_redirect(path, tmp_path, monkeypatch):
+    target = path.rename(tmp_path / path.name)
+    path.symlink_to(target, target_is_directory=target.is_dir())
+    original = Path.open
+
+    def guarded_open(self, *args, **kwargs):
+        assert not self.resolve().is_relative_to(target), "read a redirected note"
+        return original(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "open", guarded_open)
+
+
+@pytest.mark.parametrize("redirect", ["context", "evidence"])
+def test_gate_premise_r1_regression_redirect(gate_premise_project, tmp_path, monkeypatch, redirect):
+    reader, root, context, proof = gate_premise_project
+    pl = reader["Planning"](root)
+    context.write_text(context.read_text() + "\n" + gate_premise_notes(HIDDEN)[0])
+    guard_premise_redirect(context if redirect == "context" else proof.parent, tmp_path, monkeypatch)
+    with pytest.raises(ValueError, match="unsafe premise notes"):
+        reader["roadmap_premises"](pl, "01")
+    assert any("unsafe premise notes" in i["message"] for i in reader["check_prove"](pl, "01"))
+    assert any("unsafe premise notes" in p for p in reader["gate_problems"](pl, "01", "tests_approved"))
+
+
+@pytest.mark.parametrize("target", ["context_approved", "plan_approved", "implemented", "verified", "gaps_found"])
+def test_gate_premise_r2_regression_redirect(gate_premise_project, tmp_path, monkeypatch, target):
+    reader, root, context, _ = gate_premise_project
+    context.write_text("# Scan\n")  # No evidence gate or premise declaration.
+    guard_premise_redirect(context, tmp_path, monkeypatch)
+    assert reader["gate_problems"](reader["Planning"](root), "01", target) == ["premise: unsafe premise notes"]
+
+
+def test_gate_premise_roadmap_revision(roadmap_scan):
+    """A materialized candidate has project bytes but no Git directory of its own."""
+    p = roadmap_scan
+    pair, write = gate_premise_roadmap(p, revision=True)
+    write(gate_premise_notes(*pair))
+    p.run(*PREMISE_LOCK)
+    p.plan_scan()
+    p.approve_scan()
+    attempt = p.candidate()
+    result = p.run(*attempt, "--run-pytest")
+    assert p.run(*attempt) == result
+
+
+def test_gate_premise_roadmap_binding(roadmap_scan):
+    """Agreement on paper cannot replace the recorded bytes, including the last LF."""
+    p = roadmap_scan
+    (claim, observed), write = gate_premise_roadmap(p)
+    for value in ("a.txt\nb.csv", "", " "):
+        write(gate_premise_notes(dict(claim, expected=value), dict(observed, actual=value)))
+        p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    for field in ("command", "statement"):
+        write(gate_premise_notes(dict(claim, **{field: " "}), dict(observed, **{field: " "})))
+        p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    for ids in (("hidden", "hidden"), ("",), ("unknown",)):
+        write(gate_premise_notes(claim, observed, depends=ids))
+        p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    (p.root / "link").symlink_to("listing.txt")
+    for path in ("frozen/../listing.txt", "link", str(p.root / "listing.txt")):
+        write(gate_premise_notes(claim, dict(observed, artifact=dict(observed["artifact"], path=path))))
+        p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    write(gate_premise_notes(claim, dict(observed, authorized=1)))
+    p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    write(gate_premise_notes(claim, observed))
+    p.run(*PREMISE_LOCK)
+    (p.root / "listing.txt").write_text("a.txt\n")
+    p.blocked(PREMISE_ERROR, "advance", "--to", "tests_approved", "--override", "DEC-099")
+    assert not (p.root / "probe-ran").exists()
+
+
+def test_gate_premise_roadmap_lock(roadmap_scan):
+    p = roadmap_scan
+    pair, write = gate_premise_roadmap(p)
+    write(gate_premise_notes(HIDDEN, depends=[]))
+    p.run(*PREMISE_LOCK)
+    p.run("check", "--testlock", "01")
+    p.lock.unlink()
+    for notes in gate_premise_misses(*pair):
+        write(notes)
+        p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    valid = gate_premise_notes(*pair)
+    decision, observation = valid
+    for bad in ((decision + decision, observation), (decision, observation + observation),
+                (decision.replace('"hidden":', '"hidden": {}, "hidden":'), observation),
+                (decision, observation.replace('"visible":', '"visible": {}, "visible":'))):
+        write(bad)
+        p.blocked(PREMISE_ERROR, *PREMISE_LOCK)
+    write(valid)
+    p.run("check", "--prove", "01")
+    p.run(*PREMISE_LOCK, entry="process-roadmap-phase")
+    p.run("advance", "--to", "tests_approved")
+    assert not (p.root / "probe-ran").exists()
+
+
+def test_gate_premise_roadmap_replay(roadmap_scan):
+    p = roadmap_scan
+    (claim, observed), write = gate_premise_roadmap(p)
+    valid = gate_premise_notes(claim, observed)
+    write(valid)
+    p.run(*PREMISE_LOCK)
+    advance = ("advance", "--to", "tests_approved")
+    relock = (*PREMISE_LOCK, "--relock", "--dec", "DEC-100")
+    with p.register.open("a") as decisions:
+        decisions.write("| DEC-100 | 2026-01-02 | Re-lock phase 01. | Tests | Owner |\n")
+    write(gate_premise_notes(claim, dict(observed, actual="a.txt\n")))
+    for flag in ("--prove", "--testlock"):
+        issues = p.run("check", flag, "01", error="CHECK_FAILED")["issues"]
+        assert any(re.search(PREMISE_ERROR, row["message"], re.I) for row in issues), issues
+    p.blocked(PREMISE_ERROR, *relock)
+    p.blocked(PREMISE_ERROR, *advance)
+    # Even a separately valid replacement must not silently change the frozen decision.
+    shutil.copyfile(p.root / "listing.txt", p.root / "other.txt")
+    other = dict(observed, artifact=dict(observed["artifact"], path="other.txt"))
+    for changed in (gate_premise_notes(claim, other), gate_premise_notes(HIDDEN, depends=[]), ("", "")):
+        write(changed)
+        p.blocked(PREMISE_ERROR, *advance, "--override", "DEC-100", entry="process-roadmap-phase")
+        p.blocked(PREMISE_ERROR, *relock)
+        issues = p.run("check", "--prove", "01", error="CHECK_FAILED")["issues"]
+        assert any(re.search(PREMISE_ERROR, row["message"], re.I) for row in issues), issues
+    write(valid)
+    with (p.evidence / "prove.md").open("a") as proof:
+        proof.write("\nA separate note about future CSV export.\n")
+    p.run("check", "--testlock", "01")
+    p.run(*relock)
+    assert p.run(*advance)["to"] == "tests_approved"
+    assert not (p.root / "probe-ran").exists()
+
+
+def test_plan_triage_roadmap(roadmap_scan):
+    from test_review_tool import fixture_round, plan_selection
+
+    p = roadmap_scan
+    p.prepare_scan()
+    p.first.write_text(p.first.read_text() + "\n" + plan_selection("codex", decision="owner selected", rounds=[1]))
+    commit(p.root)
+    reason = "plan review|plan-r1"
+    p.blocked(reason, *APPROVE_SCAN, "--override", "DEC-099", entry="process-roadmap-phase")
+    out = p.evidence / "reviews/plan-r1"
+    fixture_round(p, out, files=[p.first, p.second], subject="plan")
+    commit(p.root)
+    original = p.second.read_bytes()
+    p.second.write_bytes(original + b"\nUse another suffix.\n")
+    p.blocked(reason, *APPROVE_SCAN)
+    p.second.write_bytes(original)
+    p.approve_scan(entry="process-roadmap-phase")
+    p.run("advance", "--to", "gaps_found")
+    (out / "review.md").unlink()
+    p.blocked(reason, *APPROVE_SCAN)
+
+
+def test_plan_triage_roadmap_optional(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    assert not (p.evidence / "reviews").exists()
+
+
+def test_plan_triage_r1_regression_roadmap_ruling(roadmap_scan):
+    from test_review_tool import DEFECT, fixture_answer, fixture_round, plan_ledger, plan_row, plan_selection
+
+    p = roadmap_scan
+    p.prepare_scan()
+    plans = [p.first, p.second]
+
+    def digest():
+        files = {plan.name: progress_digest(plan) for plan in plans}
+        return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+    p.first.write_text(p.first.read_text() + "\n" + plan_selection("codex", decision="owner selected", rounds=[1]))
+    commit(p.root)
+    reviewed = digest()
+    out = p.evidence / "reviews/plan-r1"
+    fixture_round(p, out, files=plans, subject="plan")
+    row = plan_row("claude", Class="blocking", Action="add", Obligation="REQ-CORE-001", Disposition="open")
+    fixture_answer(out, DEFECT, plan_ledger(row))
+    commit(p.root)
+    p.second.write_text(p.second.read_text() + "\nMatch suffixes exactly.\n")
+    commit(p.root)
+    row.update(Disposition="fixed", Notes="test_filters_files", **{"Repaired at": git_in(p.root, "rev-parse", "HEAD")})
+    (out / "FINDINGS.md").write_text(plan_ledger(row))
+    commit(p.root)
+    ruling = p.evidence / "plan-ruling.md"
+    delta = dict(reviewed=reviewed, ruled=digest(), reason="F1 clarifies matching")
+    data = "dvt-plan-delta " + json.dumps(delta) + "\n"
+    p.blocked("dvt-plan-delta", *APPROVE_SCAN)
+    ruling.write_text(data)
+    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
+    target = ruling.rename(p.evidence / "other.md")
+    ruling.symlink_to(target.name)
+    commit(p.root)
+    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
+    ruling.unlink()
+    target.rename(ruling)
+    commit(p.root)
+    p.approve_scan(entry="process-roadmap-phase")
+    p.run("advance", "--to", "gaps_found")
+    ruling.write_text(data + "\n")
+    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
+    git_in(p.root, "add", "--", str(ruling))
+    ruling.write_text(data)
+    p.blocked("plan review|plan-ruling", *APPROVE_SCAN)
+    git_in(p.root, "add", "--", str(ruling))
+    assert p.run(*APPROVE_SCAN)["to"] == "plan_approved"
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_mvp_roadmap_traceability_cells(side):
+    import runpy
+    reader = runpy.run_path(str(ROOT / "plugins" / side / "skills/process-phase/scripts/phase_tool.py"))
+    directory = "tests/acceptance/p01_scan/"
+    scan = "test_scan.py::test_lists_files"
+    hidden = "test_scan.py::test_skips_hidden"
+
+    def contracts(cell, filename="test_scan.py"):
+        text = TESTS.replace(f"`{scan}`", cell)
+        folder, rows = reader["traceability"](text, strict=True)
+        return reader["locked_contracts"](folder, rows, {directory + filename, directory + "test_scan.py"})
+
+    # A comma in a locked filename or a parameter is data. Only separate quoted IDs add cases.
+    filename = "test scan, v2[old].py"
+    first = filename + "::TestScan::test_names[a, [b, c]]"
+    for separator in (", ", "; ", " ", "<br />"):
+        assert contracts(f"`{first}`{separator}`{scan}[a, b]`", filename) == [
+            directory + first, ROADMAP_NODE + "[a, b]", directory + hidden]
+    for prefix in ("broken, ", "other.py, "):
+        with pytest.raises(ValueError, match="locked contract files"):
+            contracts(f"`{prefix}{scan}`")
+    for invalid in (f"`{scan}[a], broken[b]`", f"`{scan}[a], {hidden}[b]`", f"`{scan}[a][b]`",
+                    f"`{scan}[a[b]`", f"`{scan}[a]]`", f"`{scan}[a]``{hidden}[b]`", f"`{scan}[a]`,"):
+        with pytest.raises(ValueError, match="Traceability needs a readable"):
+            contracts(invalid)
+
+
+@pytest.mark.parametrize("direct", [False, True])
+def test_mvp_roadmap_freeze_traceability(roadmap_scan, direct):
+    p = roadmap_scan
+    p.lock_scan(single=True)
+    command = ("advance", "--to", "tests_approved", "--override", "DEC-099")
+    if direct:
+        # Direct initialization resumes at tests_approved before the contract exists.
+        state = p.planning / "STATE.md"
+        state.write_text(state.read_text().replace("phase_status: context_approved", "phase_status: tests_approved"))
+        command = ("dedup-init", "01")
+    marker = p.folder / "01-DEDUP-CONTRACT.json"
+    trace = p.trace.read_text()
+    hidden = "`test_scan.py::test_skips_hidden`"
+    for invalid in (
+        trace.replace("\n## Red run", "| 4 | | | | |\n"),
+        trace.replace("## Red run", "| 4 | | | | |"),
+        trace.split("| 1 |")[0],
+        trace.replace("contract |", "guard |"),
+        trace.replace("test_scan.py::test_skips_hidden", "other.py::test_skips_hidden"),
+        trace.replace(hidden, hidden + ", `broken`"),
+        trace.replace(hidden, hidden + ", test_scan.py::test_other"),
+        trace.replace(hidden, hidden + ", `test_scan.py::`"),
+        trace.replace(hidden, "`test_scan.py::test_skips_hidden, test_scan.py::test_other`"),
+        trace.replace(hidden, "`test_scan.py::test_skips_hidden[a], test_scan.py::test_other[b]`"),
+        None,
+    ):
+        if invalid is None:
+            p.trace.unlink()
+        else:
+            p.trace.write_text(invalid)
+        p.blocked("Traceability", *command)
+        assert not marker.exists()
+    # Two IDs on the same row must both survive. The guard needs no claim.
+    paired = "`test_scan.py::test_lists_files`, " + hidden
+    p.trace.write_text("".join(line.replace(hidden, paired) for line in trace.splitlines(True)
+                               if not line.startswith("| 1 |")))
+    p.run(*command)
+    expected = [ROADMAP_NODE, ROADMAP_NODE.replace("lists_files", "skips_hidden")]
+    assert json.loads(marker.read_bytes())["contracts"] == expected
+
+
+def test_mvp_roadmap_version_scalar(roadmap_scan):
+    p = roadmap_scan
+    init = ("init", "--phase", "01")
+    context = p.root / p.run(*init)["phase_dir"] / "01-CONTEXT.md"
+    original = context.read_text()
+    for line in ('mvp_version: "1"', "mvp_version :  '1'  # phase", "mvp_version:1",
+                 "mvp_version:   1  ", "mvp_version: 1  # roadmap protocol"):
+        context.write_text(original.replace("mvp_version: 1", line))
+        before = progress_files(p.root)
+        assert p.run(*init)["mvp_version"] == 1
+        assert progress_files(p.root) == before
+    for line in ('mvp_version: "1', "mvp_version: 1'", 'mvp_version: "1" trailing', 'mvp_version: "1 # note"',
+                 "mvp_version: 1#note", "mvp_version: 1\nmvp_version : '1'", 'mvp_version: 1\n"mvp_version": 0'):
+        context.write_text(original.replace("mvp_version: 1", line))
+        p.blocked("mvp_version", *init)
+
+
+def test_mvp_roadmap_coverage_unclaimed(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan(single=True)
+    p.run("check", "--plan", p.first)
+    issues = p.run("check", "--plans", "01", error="CHECK_FAILED")["issues"]
+    assert [row["message"] for row in issues] == ["no plan task turns this test green: test_scan.py::test_skips_hidden"]
+    p.blocked("test_skips_hidden", *APPROVE_SCAN)
+    p.blocked("test_skips_hidden", *APPROVE_SCAN, "--override", "DEC-099", entry="process-roadmap-phase")
+
+
+def test_mvp_roadmap_only_authorized_node(roadmap_scan):
+    """A project addopts path must not even import an unrelated test module."""
+    import runpy
+    p = roadmap_scan
+    skill = p.plugin / "skills/process-phase"
+    reader = runpy.run_path(str(skill / "scripts/milestone_state.py"))
+    observe = reader["Milestone"].companion("milestone_tests.py")["observe_pytest"]
+    shutil.copyfile(skill / "pytest/phase_selection.py", p.root / "conftest.py")
+    target = p.root / ROADMAP_NODE.partition("::")[0]
+    target.parent.mkdir(parents=True)
+    target.write_text("def test_lists_files(): pass\n")
+    marker = p.root.parent / "collected"
+    (p.root / "test_other.py").write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
+    config = p.root / "pytest.ini"
+    config.write_text("[pytest]\nphase_planning_dir = my plans\naddopts = test_other.py\n")
+    commit(p.root)
+    args = ("my plans", "tests/acceptance", "--phase", "01", "./" + ROADMAP_NODE)
+    with pytest.raises(ValueError, match="pytest exited"):
+        observe(p.root, "HEAD", *args)
+    assert not marker.exists()
+    config.write_text("[pytest]\nphase_planning_dir = my plans\n")
+    commit(p.root)
+    result = observe(p.root, "HEAD", *args)
+    assert result["exit"] == 0 and result["selected"] == [ROADMAP_NODE] and not marker.exists()
+
+
+def test_mvp_roadmap_coverage(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.run("check", "--plans", "01")
+    first, trace = p.first.read_text(), p.trace.read_text()
+    case = "mvp_case: " + ROADMAP_NODE
+    # The plan and table agree, but this path is outside the locked phase.
+    foreign = ROADMAP_NODE.replace("p01_scan", "p02_dupes")
+    p.first.write_text(first.replace(ROADMAP_NODE, foreign))
+    p.trace.write_text(trace.replace("test_scan.py::test_lists_files", foreign))
+    p.blocked("lock|mvp_case|prototype", *APPROVE_SCAN)
+    p.first.write_text(first)
+    p.trace.write_text(trace)
+    contract = p.folder / "01-DEDUP-CONTRACT.json"
+    for path, change, reason in [
+        (contract, json.dumps(dict(json.loads(contract.read_bytes()), contracts=[])), "Traceability"),
+        (p.trace, trace.split("## Traceability")[0], "Traceability"),
+        (p.trace, trace.split("| 1 |")[0], "Traceability|contract"),
+        (p.first, first.replace(case, ""), "mvp_case|prototype"),
+        (p.first, first.replace(case, case.replace("lists_files", "sample")), "guard|contract|mvp_case"),
+        (p.first, first.replace(case, case.replace("lists_files", "filters_files")), "claim|01-01|mvp_case"),
+        (p.first, first.replace("wave: 1", "wave: 2"), "first wave|wave 1|prototype"),
+        (p.second, plan_text("02", files="`filter.py`", test="test_filters_files"), "wave|leaf|prototype"),
+        (p.lock, json.dumps(dict(json.loads(p.lock.read_bytes()), files={})), "lock"),
+    ]:
+        original = path.read_bytes()
+        path.write_text(change)
+        p.blocked(reason, *APPROVE_SCAN, "--override", "DEC-099")
+        path.write_bytes(original)
+    # The filter waits. An independent documentation plan with no contract claim can start now.
+    leaf = plan_text("03", files="`docs/usage.md`", test="test_lists_files")
+    (p.folder / "01-03-PLAN.md").write_text(leaf.replace(f"`{ROADMAP_NODE}`", "none").replace(ROADMAP_NODE, ""))
+    p.run("check", "--plans", "01")
+    p.approve_scan(entry="process-roadmap-phase")
+    assert set(p.run("wave-start", "01", "1")["plans"]) == {"01-01", "01-03"}
+
+
+def test_mvp_roadmap_listing(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    partial = p.candidate(broken=True)
+    p.blocked("--run-pytest", *partial)
+    p.blocked("pytest exited 1|test_lists_files|failed", *partial, "--run-pytest")
+    p.blocked("missing wave accepted|prototype", *START_FILTER)
+    assert not list(p.evidence.rglob("accepted.json"))
+    complete = p.candidate(retry=True)
+    p.blocked("--run-pytest", *complete)
+    result = p.run(*complete, "--run-pytest")
+    assert result["candidate"] == git_in(p.root, "rev-parse", "HEAD") == complete[-1]
+    assert p.run(*complete) == result
+    filtering = p.candidate("2")
+    filtered = p.run(*filtering)
+    assert p.run(*filtering) == filtered
+    assert p.run(*complete) == result  # A later accepted wave is a valid fast-forward.
+    p.observe("python scan.py sample --suffix .txt", output="a.txt\n")
+    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
+    assert "4 passed" in p.observe("python -m pytest -q --phase 01")
+    p.run("check", "--testlock", "01")
+    for plan in ("01-01", "01-02"):
+        (p.folder / f"{plan}-SUMMARY.md").write_text("Scanner checks exited 0.\n")
+    p.run("advance", "--to", "implemented")
+
+
+@pytest.mark.parametrize("mode,exit_code,signal", [
+    ("skip", 0, "1 skipped"), ("collect", 0, "1 test collected"), ("missing", 5, "1 deselected"),
+])
+def test_mvp_roadmap_replay_no_call(roadmap_scan, mode, exit_code, signal):
+    p = roadmap_scan
+    p.prepare_scan(mode=mode)
+    p.approve_scan()
+    attempt = p.candidate()
+    assert signal in p.observe("python -m pytest -q --phase 01 " + ROADMAP_NODE, code=exit_code)
+    p.blocked("pytest exited|call|skipped|test_lists_files", *attempt, "--run-pytest")
+    p.blocked("missing wave accepted|prototype", *START_FILTER)
+
+
+def test_mvp_roadmap_replay_gap(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    attempt = p.candidate()
+    result = p.run(*attempt, "--run-pytest")
+    accepted, = p.evidence.glob("dedup/waves/1/*/accepted.json")
+    pending = accepted.parent / "integrations" / (attempt[-1] + ".json")
+    original = accepted.read_bytes()
+    assert json.loads(original) == result == json.loads(pending.read_bytes())
+    # Vary only the observation. Keep the outer wave and both copies consistent.
+    key, = [k for k, value in result.items() if ROADMAP_NODE in json.dumps(value)]
+    proof = json.dumps(result[key])
+    reason = "mvp|prototype|proof|pytest|observation"
+    for old, new in [(attempt[-1], result["base"]), (progress_digest(p.first), progress_digest(p.second)),
+                     (progress_digest(p.lock), progress_digest(p.trace)),
+                     (ROADMAP_NODE, ROADMAP_NODE.replace("lists_files", "skips_hidden")),
+                     ('"passed"', '"skipped"'), (None, None)]:
+        changed = result.copy()
+        if old:
+            assert old in proof
+            changed[key] = json.loads(proof.replace(old, new))
+        else:
+            del changed[key]
+        for path in (accepted, pending):
+            path.write_text(json.dumps(changed, indent=2, sort_keys=True) + "\n")
+        p.blocked(reason, *START_FILTER)
+    p.blocked(reason, *attempt)
+    p.blocked(reason, "advance", "--to", "implemented", "--override", "DEC-099")
+    accepted.unlink()
+    p.blocked(reason, *attempt)
+    pending.write_bytes(original)
+    assert p.run(*attempt) == result and accepted.read_bytes() == original
+    p.run("advance", "--to", "gaps_found")
+    register = ("dedup-init", "01", "--gap-plan", "01-02", "--base", result["base"])
+    plan = p.second.read_text()
+    p.second.write_text(plan.replace("test_filters_files", "test_skips_hidden"))
+    p.run(*register)
+    p.blocked("test_filters_files", *APPROVE_SCAN, "--override", "DEC-099")
+    trace = p.trace.read_text()
+    p.trace.write_text("".join(line for line in trace.splitlines(True) if "test_filters_files" not in line))
+    p.blocked("Traceability", *register)
+    p.blocked("Traceability|retained|contract", *APPROVE_SCAN, "--override", "DEC-099")
+    p.trace.write_text(trace)
+    p.second.write_text(plan + "\nAlso check filtering with an empty suffix.\n")
+    p.run(*register)
+    accepted.write_text(json.dumps({k: v for k, v in result.items() if k != key}))
+    p.blocked(reason, *APPROVE_SCAN)
+    accepted.write_bytes(original)
+    p.approve_scan()
+    lock = p.lock.read_bytes()
+    p.lock.write_bytes(lock + b"\n")
+    p.blocked("lock", *START_FILTER)
+    p.lock.write_bytes(lock)
+    p.run(*START_FILTER)
+
+
+def test_gate_premise_mvp_roadmap_gap_survivors(roadmap_scan):
+    """003 Q2. Missing admission cannot erase a retained first-wave observation."""
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    register = ("dedup-init", "01", "--gap-plan", "01-01", "--base")
+    # No wave has started. A genuine amendment is still possible.
+    p.run("advance", "--to", "gaps_found")
+    plan = p.first.read_text() + "\nCheck both visible names.\n"
+    p.first.write_text(plan)
+    p.run(*register, git_in(p.root, "rev-parse", "HEAD"))
+    p.approve_scan()
+    attempt = p.candidate()
+    result = p.run(*attempt, "--run-pytest")
+    accepted, = p.evidence.glob("dedup/waves/1/*/accepted.json")
+    integration = accepted.parent / "integrations" / (attempt[-1] + ".json")
+    admitted = accepted.parent / "admitted.json"
+    assert json.loads(accepted.read_bytes()) == result == json.loads(integration.read_bytes())
+    p.run("advance", "--to", "gaps_found")
+    p.first.write_text(plan + "\nUse another prototype.\n")
+    p.run(*register, result["base"])
+    reason = "prototype|first wave|wave 1"
+    p.blocked(reason, *APPROVE_SCAN)
+    for missing in ((admitted,), (admitted, accepted), (admitted, integration), (accepted, integration)):
+        saved = {path: path.read_bytes() for path in missing}
+        for path in missing:
+            path.unlink()
+        override = ("--override", "DEC-099") if len(missing) == 2 else ()
+        p.blocked(reason, *APPROVE_SCAN, *override)
+        for path, data in saved.items():
+            path.write_bytes(data)
+    p.first.write_text(plan)
+    p.approve_scan()
+    assert p.run(*attempt) == result
+
+
+def test_mvp_roadmap_replay_adoption(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    p.scanner.write_text(ROADMAP_SCAN + FILTER + PRINT_NAMES)
+    commit(p.root)
+    proposal = p.run("wave-adopt", "01", "--propose")
+    p.register.write_text(p.register.read_text() + f"| DEC-100 | Adopt scan | {proposal['marker']} |\n")
+    commit(p.root)
+    adopt = ("wave-adopt", "01", "--head", proposal["head"], "--dec", "DEC-100")
+    p.blocked("--run-pytest", *adopt)
+    result = p.run(*adopt, "--run-pytest")
+    assert result["head"] == proposal["head"] and p.run(*adopt) == result
+    receipt, = p.evidence.glob("dedup/adoptions/*.json")
+    original = receipt.read_bytes()
+    assert ROADMAP_NODE.encode() in original
+    receipt.write_bytes(original.replace(ROADMAP_NODE.encode(), b"test_scan.py::test_sample"))
+    implement = ("advance", "--to", "implemented", "--override", "DEC-099")
+    p.blocked("mvp|prototype|proof|adoption|pytest", *implement)
+    receipt.write_bytes(original)
+    p.run(*implement)
+
+
+def test_mvp_roadmap_compatibility_downgrade(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    original = p.context.read_text()
+    marker = "mvp_version: 1\n"
+    assert marker in original.split("\n---\n")[0] + "\n"
+    assert not p.run("init", "--phase", "01", entry="process-roadmap-phase")["created"]
+    assert p.context.read_text() == original
+    for replacement in ("", "mvp_version: 0\n", marker * 2):
+        p.context.write_text(original.replace(marker, replacement))
+        p.blocked("mvp|version|downgrade", "init", "--phase", "01")
+        p.blocked("mvp|version|downgrade", *APPROVE_SCAN)
+    p.context.write_text(original)
+    (p.plugin / "skills/process-phase/templates/CONTEXT.md").unlink()
+    other = p.root / p.run("init", "--phase", "02")["phase_dir"]
+    second = other / "02-CONTEXT.md"
+    assert marker in second.read_text().split("\n---\n")[0] + "\n"
+    # Neither file has reached Git yet. A line in the notes cannot replace the frontmatter.
+    second.write_text(second.read_text().replace(marker, "") + marker)
+    (other / "02-EVIDENCE/dedup/mvp.json").unlink()
+    p.blocked("mvp|version", "init", "--phase", "02")
+    p.approve_scan()
+    p.context.write_text(original.replace(marker, "") + marker)
+    (p.evidence / "dedup/mvp.json").unlink()
+    state = p.planning / "STATE.md"
+    state.write_text("".join(line for line in state.read_text().splitlines(True) if not line.startswith("mvp_phases:")))
+    commit(p.root)
+    p.blocked("mvp|version", "init", "--phase", "01")
+    p.blocked("mvp|version", "wave-start", "01", "1")
+    p.folder.rename(p.folder.with_name("01-renamed"))
+    commit(p.root)
+    p.blocked("mvp|version", "init", "--phase", "01")
+
+
+def test_mvp_roadmap_compatibility_legacy(roadmap_scan):
+    p = roadmap_scan
+    # Let the pre-upgrade writer initialize and approve the unmarked phase.
+    skill = p.plugin / "skills/process-phase"
+    with pre_mvp_writer(skill):
+        p.prepare_scan(single=True)
+        p.first.write_text(p.first.read_text().replace("mvp_case: " + ROADMAP_NODE + "\n", ""))
+        p.run(*APPROVE_SCAN)
+        commit(p.root)
+    before = progress_files(p.root)
+    assert "legacy" in json.dumps(p.run("init", "--phase", "01")).lower()
+    assert progress_files(p.root) == before and "mvp_version" not in p.context.read_text()
+    p.run(*p.candidate())
 
 
 def test_verified_native_floor(native_progress):
@@ -8999,3 +10574,516 @@ def test_verified_native_roadmap_historical_findings(tmp_path, side):
     p.run("evidence-check", "--phase", "1", error="FINDINGS")
     git_in(p.root, "reset", "--hard", good)
     assert p.run("evidence-check", "--phase", "1")["verification"]["revision"] == parent
+
+
+def planning_observation(p, *, milestone=False, base=None, candidate=None):
+    """Read the installed status envelope. Even a status usage error exits 0."""
+    selector = ("--milestone", "reader", "--phase", "phase-1") if milestone else ("--phase", "01")
+    bounds = ("--base", base, "--candidate", candidate) if base else ()
+    field = "estimate_actual" if bounds else "planning_growth"
+    before = progress_files(p.root)
+    state = git_in(p.root, "status", "--porcelain=v2", "--branch")
+    result = subprocess.run([p.plugin / "bin/dvt-python", p.plugin / "skills/process-phase/scripts/phase_tool.py",
+                             "--format", "json", "status", "--planning", *selector, *bounds],
+                            cwd=p.root, env=p.env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    reply = json.loads(result.stdout)
+    assert progress_files(p.root) == before
+    assert git_in(p.root, "status", "--porcelain=v2", "--branch") == state
+    error = reply.get("error", {})
+    if not milestone and error.get("code") == "USAGE" and "unrecognized arguments: --planning" in error["message"]:
+        # RED witness only. Ordinary status must succeed, and can never satisfy the opt-in contract.
+        ordinary = p.run("status", *selector)
+        assert field in ordinary, f"successful ordinary status lacks {field} for {ordinary['current_phase']}"
+        pytest.fail("ordinary status exposed planning data without --planning")
+    assert reply["ok"] and reply["tool"] == "phase_tool.status", reply
+    assert field in reply["data"], reply
+    return reply["data"][field]
+
+
+def planning_words(prefix, count):
+    """Count whitespace-separated words, including the heading and table cells."""
+    assert len(prefix.split()) < count
+    return prefix + "detail " * (count - len(prefix.split()) - 1) + "end\n"
+
+
+def plan_set_digest(*plans):
+    files = {path.name: progress_digest(path) for path in plans}
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+
+VERIFICATION_ROWS = ("## Verification\n| Gate | Command | Exit |\n|---|---|---|\n"
+                     "| G1 | `pytest -q` | 0 |\n")
+SECOND_GATE = "| G2 | `python scan.py` | 0 |\n"
+
+
+@pytest.fixture(params=["phase", "milestone"])
+def planning_draft(tmp_path, side, request):
+    p = ProgressProject(tmp_path, side, request.param)
+    milestone = request.param == "milestone"
+    if milestone:
+        folder = p.planning / "milestones/reader/notes"
+    else:
+        p.run("setup", "--base-branch", "main")
+        (p.planning / "ROADMAP.md").write_text(ROADMAP)
+        folder = p.planning / "phases/01-scan"
+    folder.mkdir(parents=True, exist_ok=True)
+    return p, milestone, folder
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_planning_growth_retained_drafts(planning_draft):
+    p, milestone, folder = planning_draft
+    plan, spec = folder / "reader-plan.md", folder / "phase-1-spec.md"
+    first, later = ("phase-1", "phase-2") if milestone else ("01-01-PLAN.md", "01-02-PLAN.md")
+    header = "# Reader\n## 4. Phases\n" if milestone else ""
+    expected = {}
+    for label, total, local, gates in (("initial", 6600, 330, 1), ("previous", 9600, 840, 1),
+                                       ("current", 12000, 1186, 2)):
+        rows = VERIFICATION_ROWS + SECOND_GATE * (gates - 1)
+        core = planning_words('### Phase 1 · List\ndvt-obligation {"id":"list","producer":"phase-1",'
+                              '"consumer":"phase-1"}\n' + rows, local)
+        rest = planning_words('### Phase 2 · Filter\ndvt-obligation {"id":"filter","producer":"phase-2",'
+                              '"consumer":"phase-2"}\n', total - local - len(header.split()))
+        if milestone:
+            plan.write_text(header + core + rest)
+            spec.write_text(planning_words("# Spec\n" + rows, local // 2))
+            digest = progress_digest(plan)
+            expected[spec.name, label] = (progress_digest(spec), local // 2, gates)
+        else:
+            (folder / first).write_text(core)
+            (folder / later).write_text(rest)
+            digest = plan_set_digest(folder / first, folder / later)
+        expected["plan", label] = (digest, total, gates)
+        expected[first, label] = (hashlib.sha256(core.encode()).hexdigest(), local, gates)
+        expected[later, label] = (hashlib.sha256(rest.encode()).hexdigest(), len(rest.split()), 0)
+        if label != "current":
+            commit(p.root)
+    view = planning_observation(p, milestone=milestone)
+    for (item, label), counts in expected.items():
+        row = view["items"][item][label]
+        assert (row["sha256"], row["words"], row["gates"]) == counts, (item, label, row)
+        assert row["obligations"] == (2 if item == "plan" else 0 if item == spec.name else 1)
+    assert view["owner_required"] is False
+    if not milestone:
+        plain = p.run("status", "--phase", "01")
+        brief = p.run("status", "--brief", "--phase", "01")
+        assert set(brief) == {"current_phase", "phase_status", "active_step", "next_step"}
+        assert brief.items() <= plain.items() and not {"planning_growth", "estimate_actual"} & plain.keys()
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_planning_growth_transfers_and_reversion(planning_draft):
+    p, milestone, folder = planning_draft
+    plan = folder / ("reader-plan.md" if milestone else "01-01-PLAN.md")
+
+    def draft(moved, words, *, outside=False):
+        rows = [dict(id=f"O{i}", producer="phase-1" if i <= moved else "phase-2", consumer="phase-2")
+                for i in range(1, 4)]
+        if moved < 3:
+            rows.extend(dict(id=key, producer="phase-2", consumer="phase-2") for key in ("cut", "wait"))
+        else:
+            rows.extend([dict(id="wait", defer="export"), dict(id="new", producer="phase-1", consumer="phase-1")])
+        if outside:
+            rows.append(dict(id="CSV", producer="phase-1", consumer="phase-2", scope="outside"))
+        markers = "".join("dvt-obligation " + json.dumps(row) + "\n" for row in rows)
+        plan.write_text(planning_words("# Plan\n## 4. Phases\nO99 in prose only.\n" + markers + VERIFICATION_ROWS
+                                       + SECOND_GATE * (moved == 3), words))
+        commit(p.root)
+        return progress_digest(plan) if milestone else plan_set_digest(plan)
+
+    initial = draft(0, 200)
+    draft(1, 225)
+    second = draft(2, 250)
+    view = planning_observation(p, milestone=milestone)
+    assert view["items"]["plan"]["growth_warnings"] == []  # exactly 25%
+    assert not view["transfer_warnings"] and view["owner_required"] is False
+    assert set(view["early"]) == {"O1", "O2"}
+    third = draft(3, 251)
+    view = planning_observation(p, milestone=milestone)
+    item = view["items"]["plan"]
+    assert item["growth_warnings"] == ["initial"] and item["previous"]["sha256"] == second
+    assert item["initial"]["obligations"] == item["current"]["obligations"] == 5
+    assert item["current"]["gates"] == 2
+    changes = view["changes"]["initial"]
+    assert changes["added"] == ["new"] and changes["removed"] == ["cut"]
+    assert changes["deferred"] == {"wait": "export"}
+    assert changes["transfers"] == {f"O{i}": {"producer": "phase-1", "consumer": "phase-2"} for i in range(1, 4)}
+    assert set(view["changes"]["previous"]["transfers"]) == {"O3"}
+    assert view["transfer_warnings"] == ["phase-1"] and view["owner_required"] is False
+    assert draft(0, 200) == initial
+    item = planning_observation(p, milestone=milestone)["items"]["plan"]
+    assert item["current"]["sha256"] == item["initial"]["sha256"] == initial
+    assert item["previous"]["sha256"] == third
+    draft(0, 201, outside=True)
+    if milestone:
+        plan.write_text(plan.read_text() + "### Phase 3 · Export\n")
+    else:
+        (folder / "01-02-PLAN.md").write_text("# Export\n")
+    view = planning_observation(p, milestone=milestone)
+    assert view["owner_required"] is True and "CSV" in view["changes"]["initial"]["added"]
+    new = view["items"]["phase-3" if milestone else "01-02-PLAN.md"]
+    assert new["initial"] is None and new["previous"] is None and not new["growth_warnings"]
+
+
+def test_planning_growth_advisory_dispatch(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    commit(p.root)
+    p.second.write_text(p.second.read_text() + "More detail.\n" * 150)
+    view = planning_observation(p)
+    assert "initial" in view["items"][p.second.name]["growth_warnings"]
+    assert view["owner_required"] is False
+    assert p.run("status", "--brief")["phase_status"] == "tests_approved"
+    p.approve_scan()
+    assert p.run("wave-start", "01", "1")["plans"] == ["01-01"]
+    p.blocked("missing wave accepted|prototype", *START_FILTER)
+
+
+def estimate_line(low, high, source=2):
+    return "dvt-estimate " + json.dumps(dict(fixtures=[low, high], source=[1, source], tests=[0, 0])) + "\n"
+
+
+def cost_commit(p):
+    commit(p.root)
+    return git_in(p.root, "rev-parse", "HEAD")
+
+
+def check_cost_history(p, frozen, edited, *, milestone=False, original=None):
+    """Use actual retained endpoints, including candidates older than the checkout."""
+    source = p.root / "src"
+    source.mkdir(exist_ok=True)
+    old = source / "original.py"
+    old.write_text("unchanged = True\n" * 20)
+    deleted = source / "obsolete.py"
+    deleted.write_text("obsolete = True\n" * 8)
+    base = cost_commit(p)
+    old.rename(source / "renamed.py")
+    deleted.unlink()
+    fixture = p.root / "tests/fixtures/space and\ttab\nδ.txt"
+    fixture.parent.mkdir(parents=True)
+    (source / "reader.py").write_text("x = 1\n" * 4)
+    (p.root / "tests/test_reader.py").write_text("def test_read(): assert True\n")
+    generated = p.root / "generated/reader.py"
+    generated.parent.mkdir()
+    generated.write_text("# generated\n" * 2)
+    candidates = {0: cost_commit(p)}
+    for size in (5400, 8100, 9500):
+        fixture.write_text("entry\n" * size)
+        candidates[size] = cost_commit(p)
+    approved = edited.read_text()
+    edited.write_text(approved.replace("2700" if milestone else "1700", "9999"))
+    stale = cost_commit(p)
+    assert candidates[9500] != stale
+    for size, candidate in candidates.items():
+        cost = planning_observation(p, milestone=milestone, base=base, candidate=candidate)
+        assert (cost["base"], cost["candidate"], cost["estimate_sha256"]) == (base, candidate, frozen)
+        if original:
+            assert cost["original_sha256"] == original
+        rows = cost["categories"]
+        for name, added, estimate, ratio in (("fixtures", size, [2000, 2700], size / 2700),
+                                             ("source", 4, [1 if milestone else 2, 2], 2),
+                                             ("tests", 1, [0, 0], None), ("generated", 2, None, None)):
+            row = rows[name]
+            assert (row["added"], row["estimate"]) == (added, estimate), (name, row)
+            if ratio is None:
+                assert row["ratio"] is None
+            else:
+                assert row["ratio"] == pytest.approx(ratio, abs=0.005)
+        if size:
+            assert fixture.relative_to(p.root).as_posix() in rows["fixtures"]["paths"]
+        if size <= 5400:
+            assert cost["questions"] == []
+        else:
+            question, = cost["questions"]
+            assert question["category"] == "fixtures" and question["id"]
+            assert re.search("next planning|close", question["consumer"], re.I)
+            assert str(size) in question["question"] and "2700" in question["question"]
+    # Even an edit inside the measured range cannot change the denominator.
+    cost = planning_observation(p, milestone=milestone, base=base, candidate=stale)
+    assert cost["estimate_sha256"] == frozen and cost["categories"]["fixtures"]["estimate"] == [2000, 2700]
+    assert [q["category"] for q in cost["questions"]] == ["fixtures"]
+    # With the edit as the base the estimate no longer has a binding.
+    fixture.write_text(fixture.read_text() + "more\n")
+    cost = planning_observation(p, milestone=milestone, base=stale, candidate=cost_commit(p))
+    assert cost["reason"] and cost["categories"]["fixtures"]["added"] == 1
+    assert cost["original_sha256"] == (original or frozen)
+    assert cost["categories"]["fixtures"]["ratio"] is None and not cost["questions"]
+    # Conversely, matching input bytes alone cannot replace the ruling or plan-set manifest.
+    edited.write_text(approved)
+    binding = edited.parent / ("phase-1-ruling.md" if milestone else f"01-EVIDENCE/dedup/plan-sets/{frozen}.json")
+    binding.unlink()
+    unbound = cost_commit(p)
+    fixture.write_text(fixture.read_text() + "again\n")
+    cost = planning_observation(p, milestone=milestone, base=unbound, candidate=cost_commit(p))
+    assert cost["reason"] and cost["categories"]["fixtures"]["ratio"] is None and not cost["questions"]
+
+
+def test_estimate_actual_roadmap(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    for plan, upper in ((p.first, 1000), (p.second, 1700)):
+        plan.write_text(plan.read_text() + "\n" + estimate_line(1000, upper, source=1))
+    p.approve_scan()
+    frozen = plan_set_digest(p.first, p.second)
+    assert frozen in (p.planning / "STATE.md").read_text()
+    check_cost_history(p, frozen, p.second)
+
+
+def test_estimate_actual_milestone(native_progress):
+    p = native_progress
+    notes = p.prepare(verification=VERIFICATION)
+    spec, approval = notes / "phase-1-spec.md", notes / "phase-1-approval.json"
+    text = spec.read_text() + "\n## 10. Size\n"
+    receipt = json.loads(approval.read_bytes())
+    for upper in (2200, 2700):
+        spec.write_text(text + estimate_line(2000, upper))
+        receipt.update(spec_sha256=progress_digest(spec), previous=progress_digest(approval))
+        p.decide(notes, receipt)
+        approval.write_text(json.dumps(receipt))
+        commit(p.root)
+        if upper == 2200:
+            original = progress_digest(spec)
+    assert p.unit("check")["spec_sha256"] == progress_digest(spec)
+    check_cost_history(p, progress_digest(spec), spec, milestone=True, original=original)
+
+
+def check_unestimated(p, *, milestone):
+    base = git_in(p.root, "rev-parse", "HEAD")
+    (p.root / "reader.py").write_text("x = 1\n")
+    (p.root / "binary.dat").write_bytes(b"\x00\x01")
+    candidate = cost_commit(p)
+    cost = planning_observation(p, milestone=milestone, base=base, candidate=candidate)
+    assert re.search("missing|no estimate|unestimated", cost["reason"], re.I)
+    assert cost["categories"]["source"]["added"] == 1 and not cost["questions"]
+    assert all(row["estimate"] is None and row["ratio"] is None for row in cost["categories"].values())
+    assert "binary.dat" in cost["unknown"]
+    selector = ("--milestone", "reader", "--phase", "phase-1") if milestone else ("--phase", "01")
+    for args, reason in ((("--base", base), "candidate|together"),
+                         (("--candidate", candidate), "base|together"),
+                         (("--base", base, "--candidate", "HEAD"), "full|commit ID"),
+                         (("--base", candidate, "--candidate", base), "ancestor|descend")):
+        p.run("status", "--planning", *selector, *args, error=re.compile(reason, re.I), code=0)
+
+
+def test_estimate_actual_missing_roadmap(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    check_unestimated(p, milestone=False)
+
+
+def test_estimate_actual_missing_milestone(native_progress):
+    p = native_progress
+    p.prepare()
+    check_unestimated(p, milestone=True)
+
+
+def test_estimate_actual_retained_prose(native_progress):
+    p = native_progress
+    notes = p.planning / "milestones/reader/notes"
+    notes.mkdir(parents=True)
+    plan, spec = notes / "reader-plan.md", notes / "phase-1-spec.md"
+    plan.write_text("# Reader\n### Phase 1 · Read\n")
+    command = f"ruling: owner approved {plan.relative_to(p.root)} sha256 {progress_digest(plan)}"
+    p.record("reader", "plan", 1, command, [plan], '"n/a -- ruling"')
+    spec.write_text("# Read\n## 10. Size\n" + estimate_line(2000, 2700))
+    draft = cost_commit(p)
+    gate = notes / "phase-1-gate.md"
+    gate.write_text("# Phase 1 owner gate\n\nOwner approved the spec and estimates on these bytes.\n\n"
+                    "## Bound inputs (SHA-256)\n\n"
+                    f"    {progress_digest(plan)}  {plan.name}\n    {progress_digest(spec)}  {spec.name}\n")
+    approved = cost_commit(p)
+    (p.root / "reader.py").write_text("x = 1\n" * 6)
+    end = cost_commit(p)
+    for start in (draft, approved):
+        cost = planning_observation(p, milestone=True, base=start, candidate=end)
+        row = cost["categories"]["source"]
+        assert row["added"] == 6
+        if start == draft:
+            assert row["ratio"] is None and cost["reason"] and not cost["questions"]
+        else:
+            assert cost["estimate_sha256"] == progress_digest(spec) and row["ratio"] == 3
+            assert [q["category"] for q in cost["questions"]] == ["source"]
+
+
+def test_planning_growth_empty_and_removed(tmp_path):
+    p = ProgressProject(tmp_path, "dvtm", "milestone")
+    folder = p.planning / "milestones/reader/notes"
+    folder.mkdir(parents=True)
+    plan, spec = folder / "reader-plan.md", folder / "phase-1-spec.md"
+    plan.write_bytes(b"")
+    spec.write_text("# Spec\n" + VERIFICATION_ROWS)
+    commit(p.root)
+    spec.unlink()
+    plan.write_text("# Reader\n## 4. Phases\n### Phase 1\n" + VERIFICATION_ROWS
+                    + "## 5. Later\n## 9. Verification story\n| Phase | Selection |\n|---|---|\n| 1 | pytest |\n")
+    items = planning_observation(p, milestone=True)["items"]
+    assert items["plan"]["initial"]["words"] == 0 and items["plan"]["growth_warnings"] == []
+    assert items["plan"]["current"]["gates"] == 2 and items["phase-1"]["current"]["gates"] == 1
+    assert items[spec.name]["current"] is None and items[spec.name]["previous"]["gates"] == 1
+
+
+def test_estimate_actual_partial_set_and_pointer(tmp_path):
+    p = RoadmapScan(tmp_path, "dvtp", "phase")
+    p.prepare_scan()
+    p.first.write_text(p.first.read_text() + "\n" + estimate_line(1, 2))
+    p.second.write_text(p.second.read_text() + '\ndvt-estimate {"source":[1,1]}\n')
+    p.approve_scan()
+    original = plan_set_digest(p.first, p.second)
+    p.run("advance", "--to", "gaps_found")
+    p.second.write_text(p.second.read_text().replace("[1,1]", "[1,2]"))
+    p.run("dedup-init", "01", "--gap-plan", "01-02", "--base", git_in(p.root, "rev-parse", "HEAD"))
+    p.approve_scan()
+    base = git_in(p.root, "rev-parse", "HEAD")
+    frozen = plan_set_digest(p.first, p.second)
+    state = p.planning / "STATE.md"
+    state.write_text(state.read_text().replace(frozen, original))
+    stale = cost_commit(p)
+    (p.root / "added.py").write_text("return_value = 1\n" * 9)
+    candidate = cost_commit(p)
+    p.first.unlink()  # the selected set lives at the base, independent of the worktree
+    cost = planning_observation(p, base=base, candidate=candidate)
+    assert cost["original_sha256"] == original and cost["estimate_sha256"] == frozen
+    assert cost["categories"]["source"]["original"] == [2, 3]
+    assert cost["categories"]["source"]["estimate"] == [2, 4]
+    assert cost["categories"]["fixtures"]["estimate"] is None
+    assert [q["category"] for q in cost["questions"]] == ["source"]
+    cost = planning_observation(p, base=stale, candidate=candidate)
+    assert cost["reason"] and cost["categories"]["source"]["ratio"] is None
+
+
+def test_estimate_actual_prose_revisions(tmp_path):
+    p = ProgressProject(tmp_path, "dvtm", "milestone")
+    notes = p.planning / "milestones/reader/notes"
+    notes.mkdir(parents=True)
+    plan, spec, gate = notes / "reader-plan.md", notes / "phase-1-spec.md", notes / "phase-1-gate.md"
+    plan.write_text("# Reader\n### Phase 1 · Read\n")
+    command = f"ruling: owner approved {plan.relative_to(p.root)} sha256 {progress_digest(plan)}"
+    p.record("reader", "plan", 1, command, [plan], '"n/a -- ruling"')
+    ruling = "Owner approved the spec and estimates on these bytes."
+    example = "Owner refused.\n\nExample\n~~~\n" + ruling + "\n~~~"
+    revisions = []
+    delegated = ("2026-12-14 · delegated approval (auto=true), under 001-plan.md and auto-intake.md.\n\n"
+                 "Adopt §7, the verification scope and estimates on these bytes. Continue with the failing cases.")
+    for upper, decision in ((1, ruling), (2, delegated), (1, ruling), (1, example)):
+        spec.write_text("# Read\n## 10. Size\n" + estimate_line(1, 2, source=upper)
+                        + "## 11. Approval\n" + estimate_line(1, 2, source=100))
+        gate.write_text("# Phase 1 owner gate\n\n" + decision + "\n\n## Bound inputs (SHA-256)\n\n"
+                        f"    {progress_digest(plan)}  {plan.name}\n    {progress_digest(spec)}  {spec.name}\n")
+        revisions.append(cost_commit(p))
+    (p.root / "reader.py").write_text("value = 1\n" * 3)
+    candidate = cost_commit(p)
+    cost = planning_observation(p, milestone=True, base=revisions[2], candidate=candidate)
+    assert [row["estimates"]["source"][1] for row in cost["approvals"]] == [1, 2, 1]
+    assert cost["categories"]["source"]["ratio"] == 3
+    cost = planning_observation(p, milestone=True, base=revisions[3], candidate=candidate)
+    assert cost["reason"] and cost["categories"]["source"]["ratio"] is None and not cost["questions"]
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_planning_growth_r1_regression_reactivated(planning_draft):
+    p, milestone, folder = planning_draft
+    plan = folder / ("reader-plan.md" if milestone else "01-01-PLAN.md")
+    producer, consumer = ("phase-1", "phase-2") if milestone else ("01", "02")
+    active = dict(producer=producer, consumer=consumer)
+    for count in (0, 2, 3):
+        rows = [dict(id=key, **(active if i < count else {"defer": "export"}))
+                for i, key in enumerate(("csv", "pdf", "txt"))]
+        plan.write_text("".join("dvt-obligation " + json.dumps(row) + "\n" for row in rows))
+        if count < 3:
+            commit(p.root)
+    view = planning_observation(p, milestone=milestone)
+    assert view["changes"]["initial"]["transfers"] == dict(csv=active, pdf=active, txt=active)
+    assert view["changes"]["previous"]["transfers"] == dict(txt=active)
+    assert view["transfer_warnings"] == [producer] and not view["owner_required"]
+
+
+@pytest.mark.parametrize("case", ["rejected", "retained", "fenced", "example", "subsection", "appendix", "misplaced"])
+def test_estimate_actual_r1_regression_prose(native_progress, case):
+    p = native_progress
+    notes = p.planning / "milestones/reader/notes"
+    notes.mkdir(parents=True)
+    plan, spec = notes / "reader-plan.md", notes / "phase-1-spec.md"
+    plan.write_text("# Reader\n")
+    decision = "Adopt §7, the verification scope and estimates on these bytes."
+    if case == "rejected":
+        decision += " REJECTED"
+    elif case == "retained":
+        decision += " Continue with the failing cases after measured entry."
+    detail = {"fenced": "  ~~~~text\n~~~\n# 11 items\n  ~~~~~\n",
+              "example": "```text\n" + estimate_line(1, 100, source=50) + "```\n",
+              "subsection": "### 1. Detail\n", "appendix": "## Appendix\n"}.get(case, "")
+    heading = "## 9. Scope\n### 10. Detail\n" if case == "misplaced" else "## 10. Size\n"
+    spec.write_text("# Read\n" + heading + detail + estimate_line(1, 2))
+    (notes / "phase-1-gate.md").write_text(
+        "2026-12-14 · delegated approval (auto=true), under 001-plan.md and auto-intake.md.\n\n"
+        f"{decision}\n\n## Bound inputs (SHA-256)\n\n"
+        f"    {progress_digest(plan)}  {plan.name}\n    {progress_digest(spec)}  {spec.name}\n")
+    base = cost_commit(p)
+    (p.root / "reader.py").write_text("x = 1\n" * 6)
+    cost = planning_observation(p, milestone=True, base=base, candidate=cost_commit(p))
+    row = cost["categories"]["source"]
+    assert row["added"] == 6
+    if case in ("rejected", "appendix", "misplaced"):
+        assert row["ratio"] is None and cost["reason"] and not cost["questions"]
+    else:
+        assert cost["estimate_sha256"] == progress_digest(spec) and row["ratio"] == 3
+
+
+def test_planning_growth_r1_regression_sections(native_progress):
+    p = native_progress
+    notes = p.planning / "milestones/reader/notes"
+    notes.mkdir(parents=True)
+    section = ("### Phase 1 · Read\r\n### 1. Detail\r\n## Verification\r\n"
+               "   ````md\r\n```\r\n### Phase 9\r\n- **Verify:** example\r\n"
+               'dvt-obligation {"id":"example","defer":"later"}\r\n# comment\r\n  `````\r\n'
+               "| Case |\r\n|---|\r\n| Read |\r\n| List |\r\n").encode()
+    plan = notes / "reader-plan.md"
+    plan.write_bytes(b"## 4. Phases\r\n" + section + b"## Appendix\r\nExtra\r\n")
+    items = planning_observation(p, milestone=True)["items"]
+    assert "phase-9" not in items
+    first = items["phase-1"]["current"]
+    assert first["sha256"] == hashlib.sha256(section).hexdigest() and first["words"] == len(section.split())
+    for row in (first, items["plan"]["current"]):
+        assert (row["gates"], row["obligations"]) == (2, 0)
+
+
+@pytest.mark.parametrize("ending", ["## Verification\n", " ~~~md\ndvt-obligation example only\n"],
+                         ids=["verification", "open-fence"])
+def test_planning_growth_r1_regression_roadmap_files(roadmap_scan, ending):
+    p = roadmap_scan
+    folder = p.planning / "phases/01-scan"
+    folder.mkdir(parents=True, exist_ok=True)
+    first, second = folder / "01-01-PLAN.md", folder / "01-02-PLAN.md"
+    first.write_text(ending)
+    second.write_text('| Name |\n|---|\n| Reader |\ndvt-obligation {"id":"csv","defer":"later"}\n')
+    total = planning_observation(p)["items"]["plan"]["current"]
+    assert (total["sha256"], total["obligations"], total["gates"]) == (plan_set_digest(first, second), 1, 0)
+    first.write_text('dvt-obligation {"id":"csv","defer":"elsewhere"}\n')
+    p.run("status", "--planning", "--phase", "01", error="PLANNING", code=0, message="distinct obligation")
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_estimate_actual_r2_regression_numbered_title(side):
+    import runpy
+    reader = runpy.run_path(str(ROOT / "plugins" / side / "skills/process-phase/scripts/phase_tool.py"))
+    ranges = reader["estimate_ranges"]
+    estimate = b'dvt-estimate {"source":[1,2]}\n'
+    title = "# 01 — Reader Spec\n\n".encode()
+    assert ranges(title + b"## 10. Size\n" + estimate, spec=True) == {"source": [1, 2]}
+    assert ranges("# 10 — Reader Spec\n".encode() + estimate, spec=True) == {}
+    assert ranges(title + b"## 9. Scope\n### 10. Detail\n" + estimate, spec=True) == {}
+    assert ranges(b"# 9. Scope\n## 10. Detail\n" + estimate, spec=True) == {}
+    assert ranges(b"# 10) Size\n## 1. Detail\n" + estimate, spec=True) == {"source": [1, 2]}
+
+
+def test_planning_growth_r2_regression_closing_hashes(native_progress):
+    p = native_progress
+    notes = p.planning / "milestones/reader/notes"
+    notes.mkdir(parents=True)
+    section = b"### Phase 1\n## Verification ##\n| Case |\n|---|\n| Read |\n"
+    (notes / "reader-plan.md").write_bytes(b"## 4. Phases\n" + section + b"## Verification##\n")
+    row = planning_observation(p, milestone=True)["items"]["phase-1"]["current"]
+    assert row["gates"] == 1
+    assert row["sha256"] == hashlib.sha256(section).hexdigest() and row["words"] == len(section.split())

@@ -1,0 +1,32 @@
+diff --git a/skills/phase/process-phase/scripts/milestone_state.py b/skills/phase/process-phase/scripts/milestone_state.py
+index 98bca395..2267664a 100644
+--- a/skills/phase/process-phase/scripts/milestone_state.py
++++ b/skills/phase/process-phase/scripts/milestone_state.py
+@@ -86,6 +86,16 @@ def document(data, code):
+     return value
+ 
+ 
++def declaration(data, label, code, *, optional=False):
++    """Only physical Markdown line endings delimit JSON, even inside a Unicode document."""
++    lines = [line for line in re.split(r"\r\n?|\n", data.decode())
++             if line.lstrip().startswith(label) or re.search(rf"(?<![\w-]){label}\b[\s*_:\"'\x60=]*[\[{{]", line)]
++    if optional and not lines:
++        return None
++    require(len(lines) == 1 and lines[0].startswith(label + " "), code, f"bind exactly one {label} line")
++    return document(lines[0][len(label)+1:].encode(), code)
++
++
+ def literal_path(root, name):
+     require(isinstance(name, str) and not re.search(r"[\x00-\x1f\\]", name) and not PureWindowsPath(name).drive
+             and all(p.casefold() not in ("", ".", "..", ".git") for p in name.split("/")),
+@@ -702,6 +712,10 @@ class Milestone:
+                 safe(self.git.root, path)
+         deps = receipt["dependencies"]
+         require(isinstance(deps, dict), "DEPENDENCY", "expected phase to record digest mapping")
++        plan = self.read(rev, self.plan, "NO_PLAN")
++        core = declaration(plan, "dvt-mvp", "BAD_PLAN")["core"]
++        if self.phase not in core:
++            require(core[-1] in deps, "DEPENDENCY", f"need verified core proof for {core[-1]}")
+         for phase, sha in deps.items():
+             require(re.fullmatch(PHASE, phase) and phase != self.phase,
+                     "DEPENDENCY", f"invalid or cyclic dependency: {phase}")

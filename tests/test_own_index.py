@@ -228,7 +228,8 @@ def test_the_index_shows_which_script_runs_which():
         f"plugins.parity: also_runs {target}" for target in installed_targets if target != "routing.setup"]
     assert [row for row in review.splitlines() if row.startswith("plugins.release: also_runs ")] == [
         "plugins.release: also_runs plugins.parity"]
-    assert "## Run-time loads the script cannot read (a setting, a computed path) (29)\n" in review
+    # Milestone and roadmap plan approval each load review_tool.py from a computed path.
+    assert "## Run-time loads the script cannot read (a setting, a computed path) (31)\n" in review
     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
     rules_script = "skills/components/scripts/rules_check.py"
     parity_script = "devtools/plugin_parity.py"
@@ -268,8 +269,8 @@ def test_the_index_shows_which_script_runs_which():
                                     (rules_script, "(components.rules)", "loads", True, False)]
                                    + [(rules_script, "(components.rules)", "runs", False, True)] * 2
                                    + [(execution_script, "(phase.state)", "runs", False, True)] * 2
-                                   + [(milestone_script, "(phase.state)", "runs", False, True)] * 2
-                                   + [(phase_script, "(phase.state)", "runs", False, True)] * 5
+                                   + [(milestone_script, "(phase.state)", "runs", False, True)] * 3
+                                   + [(phase_script, "(phase.state)", "runs", False, True)] * 6
                                    + [(verification_script, "(phase.state)", "runs", False, True)] * 2
                                    + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, False)] * 2
                                    + [("skills/commit-checks/scripts/check.py", "(commits.check)", "runs", False, True),

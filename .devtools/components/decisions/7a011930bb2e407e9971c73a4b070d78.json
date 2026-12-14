@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "For the merge of main at 75f7b338 into PR 148, reuse its coders.controller byte for byte. The first parent 8617e568 already has coders.capture and phase.state for usage and admissions. Neither coordinates unattended progress. The original controller search and implementation remain on the second parent.",
+  "files": [
+    "skills/coders/scripts/usage_controller.py"
+  ],
+  "receipts": [
+    "56cf4fde534b4a878c4b20f6a8c2f0ef"
+  ],
+  "version": 1,
+  "id": "7a011930bb2e407e9971c73a4b070d78"
+}

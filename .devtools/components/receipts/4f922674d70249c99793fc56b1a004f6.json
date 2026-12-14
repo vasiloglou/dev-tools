@@ -1,0 +1,87 @@
+{
+  "query": "roadmap plan approval dedup",
+  "time": "2026-12-14T07:45:18.053509+00:00",
+  "head": "43dcc37d4adef5c25ed7675eff97edb304ec822e",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "phase.state"
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.dedup_init",
+        "skills.phase.process-phase.scripts.phase_tool.dedup_declarations",
+        "skills.phase.process-phase.scripts.phase_tool.dedup_dependency",
+        "skills.phase.process-phase.scripts.phase_tool.dedup_plan",
+        "skills.phase.process-phase.scripts.phase_tool.plan_reuse_fields"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "routing.prompt"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/plugin_parity.py",
+      "symbols": [
+        "devtools.plugin_parity.Probes.roadmap_approval",
+        "devtools.plugin_parity.milestone_setup"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/milestone_state.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.milestone_state.Milestone.approval_at",
+        "skills.phase.process-phase.scripts.milestone_state.State.keeps",
+        "skills.phase.process-phase.scripts.milestone_state.close_selection",
+        "skills.phase.process-phase.scripts.milestone_state.core_contract",
+        "skills.phase.process-phase.scripts.milestone_state.verify_core"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "4f922674d70249c99793fc56b1a004f6"
+}

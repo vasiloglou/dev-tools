@@ -46,6 +46,11 @@ Scope follows the MVP direction.
 
 ## 5. Goals, prototype and scope gate
 
+Name the first result the owner can try. Record the input, public action,
+expected output, cheap check, time to the first checkpoint and smallest
+recovery in CONTEXT. Give each remaining obligation a destination. Keep
+required outcomes unless the owner changes the scope.
+
 Phases are prototype-first: goals with measurable targets, a prototype on a real
 asset, then straight to locked tests. When `NN-CONTEXT.md` has
 `evidence_gate: required` (the template default), this gate is mandatory, not
@@ -91,6 +96,38 @@ the artifact check.
 Reuse the baseline on the frozen asset. Keep full replays and review rounds on
 `prove.md` outside the trial loop. Promote the positive and negative controls
 that held into Specify and TDD. A changed product contract needs an owner decision.
+
+### Which existing facts matter
+
+Identify claims that would change the test contract if false. Put the first
+line in `NN-CONTEXT.md` and the second in `NN-EVIDENCE/prove.md` beside
+the baseline or oracle it reuses. Replace both commit placeholders and
+the output digest. A Go verdict alone cannot establish the dependency.
+
+```text
+dvt-premises {"claims":{"hidden":{"kind":"measured","statement":"The scanner skips dot files.","observation":"visible","input":{"revision":"<commit>"},"command":"scan frozen","expected":"a.txt\nb.csv\n"},"csv":{"kind":"assumption","statement":"CSV may need quoting."}},"depends":["hidden"]}
+dvt-observations {"visible":{"claim":"hidden","statement":"The scanner skips dot files.","input":{"revision":"<commit>"},"command":"scan frozen","actual":"a.txt\nb.csv\n","authorized":true,"artifact":{"path":"listing.txt","sha256":"<digest>"}}}
+```
+
+Use one physical line per declaration and exactly these fields. IDs match
+`[A-Za-z0-9][A-Za-z0-9_-]{0,63}`, case-sensitive. Use unique JSON keys.
+List each needed claim once in `depends`. Only measured claims qualify.
+Use a full lowercase Git commit ID in project history or replace both input
+objects with `{"path":"scanner.py","sha256":"<digest>"}`. Use literal
+repository-relative paths to regular files and lowercase 64-digit SHA-256 hex.
+Keep the input and result available in the candidate.
+
+Require an authorized observation. Match the claim ID, statement, input
+and command exactly. Use nonblank strings. Compare the expected result
+to the actual result and its retained UTF-8 bytes, including the final
+newline. A predicted negative result can qualify. Never execute a command
+from a note. The owner judges relevance and authorization.
+
+If the result differs or the probe is unavailable, retain the evidence and
+name the smallest recovery. Only the dependent lock waits. If the design
+filters names independently, explain why and keep the prediction as an
+assumption with `"depends":[]`. Independent decisions may omit these
+declarations. Put future outcomes in the acceptance tests.
 
 ## 6. Write the artifacts
 

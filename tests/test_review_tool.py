@@ -67,7 +67,7 @@ def project(tmp_path):
     (root / "notes/plan.md").write_text("# Plan\n\nPhase 1 adds totals.\n")
     (root / ".devtools.toml").write_text((ROOT / "examples/milestone-project.devtools.toml").read_text())
     subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
-    assert sync.main(["apply", "--project", str(root)]) == 0
+    assert sync.main(["apply", "--as-is", "--project", str(root)]) == 0
     with (root / "docs/components/COMPONENTS.md").open("a") as catalog:
         catalog.write("\n### app.total\n- does: Compute the total\n- verbs: total\n"
                       "- status: canonical\n- modules: src/app.py\n")
@@ -1434,6 +1434,8 @@ def test_panel_freezes_named_document_and_refuses_stale_bytes(panel, tmp_path):
     document.write_text("# Revised\n")
     with pytest.raises(m["PanelRefusal"], match="stale_subject"):
         packet.verify()
+    with pytest.raises(m["PanelRefusal"], match="stale_subject"):
+        packet.verify(superseded={"spec.md": b"# Spec\nPrice: $5 and caf\xc3\xa9\n"})
     assert not seen
 
 
@@ -2385,11 +2387,12 @@ def test_panel_wire_gateway_closes_admission_on_shutdown(panel):
         admission.send(path, raw, forward)
 
 
-def fixture_round(project, out, base=None, files=(), driver="codex", answer="No findings.\nVERDICT: APPROVE\n"):
+def fixture_round(project, out, base=None, files=(), driver="codex", answer="No findings.\nVERDICT: APPROVE\n",
+                  *, subject="close"):
     """Render a real installed brief, then supply only local fixture data, never dispatch."""
     import runpy
     helper = project.plugin / "skills/process-phase/scripts/review_tool.py"
-    args = ["brief", str(out.relative_to(project.root)), "--subject", "phase" if base else "close",
+    args = ["brief", str(out.relative_to(project.root)), "--subject", "phase" if base else subject,
             "--question", "Try to refute the approved requirements."]
     if base:
         args.extend(["--base", base])
@@ -2464,16 +2467,18 @@ def test_verified_native_review(tmp_path, side):
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
 def test_verified_native_required_panel(panel, tmp_path, side):
     """Read existing synthetic outcomes. Neither a consent record nor a transport gets called."""
-    from test_tools import ProgressProject, verified_candidate, attest, commit, git_in
+    from test_tools import CLOSE, VERIFICATION, ProgressProject, verified_candidate, attest, commit, git_in
     from test_usage_capture import fixture_driver
 
     p = ProgressProject(tmp_path, side, "milestone")
     m, settings, seen, *_ = panel
     coordinator = settings["coordinator"]
+    # Enable the phase policy after the independent plan ruling, before the phase base.
+    notes = p.prepare(verification=VERIFICATION, close=CLOSE)
     configure_panel(p.root, coordinator)
     commit(p.root)
     git_in(p.root, "branch", "-f", "main", "HEAD")
-    _, _, out = verified_candidate(p)
+    _, _, out = verified_candidate(p, notes=notes)
     private = fixture_driver(p)
     attest(p, private, error="BAD_REVIEW")
     brief = json.loads((out / "brief.json").read_bytes())
@@ -2516,6 +2521,426 @@ def fixture_answer(out, answer, ledger="No findings.\n"):
 
 
 DEFECT = "**F1. Wrong answer** in reader.py:1\nVERDICT: CHANGES_REQUESTED\n"
+
+
+# Plan rows extend the existing ledger. The key is (Seat, Id) even for grouped
+# reports. Commit the classification on the draft before closing a repair.
+PLAN_COLUMNS = ("Id", "Finding", "Reproduced", "Class", "Disposition", "Repaired at", "Notes",
+                "Seat", "Action", "Obligation", "Target", "Why now", "Prior repair")
+PLAN_GRANT = dict(decision="owner selected", rounds=[1, 2], budget=2, stop="Stop on majority completeness")
+
+
+def plan_selection(driver, **grant):
+    return "dvt-plan-review " + json.dumps(dict(driver=driver, **grant)) + "\n"
+
+
+def plan_row(seat="codex", fid="F1", **changes):
+    return {"Id": fid, "Finding": "Wrong answer", "Reproduced": "yes", "Class": "hardening",
+            "Disposition": "deferred", "Notes": "Boundary case reproduced in the listing example",
+            "Seat": seat, "Action": "defer", "Target": "phase-2", "Prior repair": "none", **changes}
+
+
+def plan_ledger(*rows):
+    lines = [PLAN_COLUMNS, ["---"] * len(PLAN_COLUMNS), *[[r.get(c, "") for c in PLAN_COLUMNS] for r in rows]]
+    return "".join("| " + " | ".join(line) + " |\n" for line in lines)
+
+
+def test_plan_triage_ledger(project):
+    from test_tools import progress_files
+
+    folder = "notes/reviews/plan-r1"
+    assert plan_brief(project, folder)[0] == 0
+    answer = "F2. Missing case in the example.\n" + DEFECT
+    assert review(project, "run", folder, "--wait", FAKE_REVIEW=answer)[0] == 0
+    ledger = project / folder / "FINDINGS.md"
+    complete = plan_row(), plan_row(fid="F2")
+    unclassified = (complete[0], dict(complete[1], Action=""))
+    for rows, expected in ((complete, 0), (complete[:1], 1), (unclassified, 1)):
+        ledger.write_text(plan_ledger(*rows))
+        before = progress_files(project)
+        code, output = review(project, "status", folder, "--format", "json")
+        assert progress_files(project) == before
+        assert code == expected, output
+        problems = json.loads(output)["rounds"][0]["problems"]
+        if expected:
+            assert "F2" in str(problems), problems
+
+
+def test_plan_triage_seats_and_actions(panel, tmp_path):
+    check = panel[0]["check_ledger"]
+    answers = {"codex": DEFECT, "claude": DEFECT}
+    first, peer = plan_row(), plan_row("claude")
+
+    def problems(*rows, replies=answers, finished=True):
+        return check(tmp_path, plan_ledger(*rows), finished, plan_answers=replies, obligations={"O1"})[1]
+
+    assert not problems(first, peer)
+    assert not check(tmp_path, "No findings.", True,
+                     plan_answers={"codex": "No findings.\nVERDICT: APPROVE\n"})[1]
+    for rows in ((first,), (first, first, peer), (first, dict(peer, Id="F9")), (first, dict(peer, Seat="kimi"))):
+        assert problems(*rows)
+    for reply in ("F1. Missing verdict", "VERDICT: APPROVE\n" + DEFECT, "F1. Duplicate\n" + DEFECT):
+        assert problems(first, peer, replies=dict(answers, claude=reply))
+    assert check(tmp_path, "No findings.", True, plan_answers={"codex": DEFECT})[1]
+    assert check(tmp_path, "No findings.", True, plan_answers={"codex": "VERDICT: CHANGES_REQUESTED"})[1]
+    for change in (dict(Action=""), dict(Action="expand"), dict(Class=""), dict(Target=""),
+                   dict(Class="blocking"), dict(Disposition="open"), dict(Reproduced="no"), {"Prior repair": ""},
+                   dict(Action="reject", Disposition="rejected", Reproduced="no", Notes="")):
+        assert problems(first, peer | change), change
+    assert not problems(first, dict(peer, Action="reject", Disposition="rejected", Reproduced="no",
+                                    Notes="The sample already includes the boundary case"))
+    # Open is legitimate only in the retained pre-repair classification.
+    addition = dict(peer, Action="add", Obligation="O1", Target="", Disposition="open")
+    for action in ("add", "cut", "simplify"):
+        assert not problems(first, dict(addition, Action=action), finished=False)
+    for change in (dict(Obligation=""), dict(Obligation="O99"), dict(Class="completeness"),
+                   dict(Reproduced="no")):
+        assert problems(first, addition | change, finished=False), change
+    assert not problems(first, dict(addition, Class="completeness", **{"Why now": "The example needs units"}),
+                        finished=False)
+
+
+def test_plan_triage_accounting(panel):
+    measure = panel[0]["plan_convergence"]
+
+    def rows(*classes, seat="codex"):
+        return [plan_row(seat, f"F{i}", Class=kind) for i, kind in enumerate(classes, 1)]
+
+    # Counts alone cannot authorize another round. None denotes missing evidence.
+    unknown = measure([{"codex": [{}] * n} for n in (15, 13, 14)])
+    assert unknown["reports"] == 42 and unknown["stop"] is None
+    b, h, c = "blocking", "hardening", "completeness"
+    for count in (2, 3):
+        current = rows(*([c] * count + [h] * (4 - count)))
+        assert measure([{"codex": current}])["stop"] is (count > 2)
+        previous = plan_row("claude", Disposition="fixed", Action="cut", **{"Repaired at": "a" * 40})
+        current = rows(h, h, h, h)
+        history = [{"claude": [previous]}, {"codex": current}]
+        for row in current[:count]:
+            row["Prior repair"] = "plan-r1/claude/F1"
+        assert measure(history)["stop"] is (count > 2)
+        assert measure([{"claude": [plan_row("claude")]}, history[1]])["stop"] is None
+        for invalid in ("", "plan-r1/codex/F1", "plan-r1/claude/F9", "plan-r2/claude/F1"):
+            current[0]["Prior repair"] = invalid
+            assert measure(history)["stop"] is None
+    # The second seat keeps completeness at exactly half even in the last round.
+    series = [dict(codex=items, claude=rows(h, h, seat="claude"))
+              for items in (rows(b), rows(c, h), rows(c, c))]
+    assert measure(series[:2])["stop"] is False
+    assert measure(series)["stop"] is True
+    for alternative in (dict(kimi=rows(c, c, seat="kimi")), dict(codex=rows(c, h)), dict(codex=rows(c))):
+        assert measure([*series[:2], dict(claude=series[2]["claude"], **alternative)])["stop"] is False
+
+
+def test_plan_triage_authorized_requirements(panel):
+    obligations = panel[0]["plan_obligations"]
+    plans = {"01-01-PLAN.md": b"---\nrequirements:\n  - REQ-CORE-001\n---\nrequirements: [REQ-EXTRA-999]\n",
+             "01-02-PLAN.md": b"---\nrequirements: [REQ-CORE-002] # REQ-EXTRA-998\n---\nO1 Example only\n"}
+    assert obligations(plans) == {"REQ-CORE-001", "REQ-CORE-002"}
+
+
+@pytest.mark.parametrize("item", ["### F1 — Missing check", "- F1 – Missing check", "1. F1 - Missing check",
+                                  "- **F1.** Missing check\n| F1 | blocking |\n`F1` also fails here."])
+def test_plan_triage_r1_regression_declarations(tmp_path, item):
+    import runpy
+    check = runpy.run_path(str(ROOT / "plugins/dvtm/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
+    answer = item + "\nVERDICT: APPROVE\n"
+    ledger = plan_ledger(plan_row())
+    assert "codex: missing F1" in check(tmp_path, "No findings.", True, plan_answers={"codex": answer})[1]
+    assert not check(tmp_path, ledger, True, plan_answers={"codex": answer})[1]
+    for duplicate in ("- **F1** Another issue", "### F1 — Second issue", "| F1 | Another issue |"):
+        problems = check(tmp_path, ledger, True, plan_answers={"codex": duplicate + "\n" + answer})[1]
+        assert any("unique finding IDs" in problem for problem in problems)
+
+
+@pytest.mark.parametrize("item", ["| F1 | blocking |\n- **F1.** Missing check",
+                                  "- **F1.** Missing check\n| F1 | blocking |",
+                                  "- **F1.** Missing check\n`F1` (see above) fails.",
+                                  "| F1 | blocking |"])
+def test_plan_triage_r2_regression_mentions(tmp_path, item):
+    import runpy
+    check = runpy.run_path(str(ROOT / "plugins/dvtm/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
+    answers = {"codex": item + "\nVERDICT: CHANGES_REQUESTED\n"}
+    assert not check(tmp_path, plan_ledger(plan_row()), True, plan_answers=answers)[1]
+    assert "codex: missing F1" in check(tmp_path, "No findings.", True, plan_answers=answers)[1]
+
+
+@pytest.mark.parametrize("field", [
+    """['REQ-CORE-001-EXTRA', XREQ-CORE-002, "REQ-CORE-003", 'REQ-CORE-004'] # REQ-NO-005""",
+    """# core\n  - REQ-CORE-001-EXTRA\n  - XREQ-CORE-002\n  - 'REQ-CORE-003' # REQ-NO-005\n  - "REQ-CORE-004" """,
+])
+def test_plan_triage_r2_regression_obligations(tmp_path, field):
+    import runpy
+    review = runpy.run_path(str(ROOT / "plugins/dvtp/skills/process-phase/scripts/review_tool.py"))
+    ids = review["plan_obligations"]({"01-01-PLAN.md": f"---\nrequirements: {field}\n---\n".encode()})
+    row = plan_row(Action="add", Obligation="REQ-CORE-001", Disposition="open")
+    problems = review["check_ledger"](tmp_path, plan_ledger(row), False, plan_answers={"codex": DEFECT},
+                                      obligations=ids)[1]
+    assert "codex/F1: cite an authorized obligation" in problems
+    assert ids == {"REQ-CORE-003", "REQ-CORE-004"}
+
+
+def test_plan_triage_r1_regression_requirements(tmp_path):
+    import runpy
+    scripts = ROOT / "plugins/dvtp/skills/process-phase/scripts"
+    phase = runpy.run_path(str(scripts / "phase_tool.py"))
+    review = runpy.run_path(str(scripts / "review_tool.py"))
+    text = ("---\nrequirements: # core\n  - 'REQ-CORE-001'\n\n  - REQ-CORE-002  # REQ-NO-003\n"
+            "turns_green:\n  - REQ-NO-004\n---\n- REQ-NO-005\n")
+    expected = {"REQ-CORE-001", "REQ-CORE-002"}
+    assert set(phase["parse_plan"](text)["requirements"]) == expected
+    ids = review["plan_obligations"]({"01-01-PLAN.md": text.encode()})
+    row = plan_row(Action="add", Obligation="REQ-CORE-002", Disposition="open")
+    assert not review["check_ledger"](tmp_path, plan_ledger(row), False, plan_answers={"codex": DEFECT},
+                                      obligations=ids)[1]
+    assert ids == expected
+    for field in ("[REQ-V2-01, REQ-1]", "[\n  REQ-CORE-003\n]", "\n  # comment\n  - REQ-CORE-003"):
+        text = f"---\nrequirements: {field}\n---\n"
+        assert not phase["parse_plan"](text)["requirements"]
+        assert not review["plan_obligations"]({"01-01-PLAN.md": text.encode()})
+
+
+def test_plan_triage_r1_regression_sync_policy(project):
+    import runpy
+    script = project / SCRIPT
+    local = script.with_suffix(".settings.json")
+    local.write_text(json.dumps(dict(codex_model="project-model")))
+    overlay = project / ".devtools/review_tool.settings.json"
+    overlay.parent.mkdir(exist_ok=True)
+    coordinator = dict(database="/example/state", witness="/example/witness", project="fixture")
+    overlay.write_text(json.dumps(dict(panel_policy="required", panel_coordinator=coordinator, codex_model="other")))
+    path = project / "notes/plan.md"
+    path.write_text(plan_selection("claude"))
+    head = commit(project, "require Full over synced defaults")
+    helper = runpy.run_path(str(script))
+    policy = helper["load_runtime_settings"](project)
+    assert policy["panel_policy"] == "required" and policy["codex_model"] == "project-model"
+    assert policy["panel_coordinator"] == coordinator
+    out = project / "notes/reviews/plan-r1"
+    assert plan_brief(project, out.relative_to(project))[0] == 0
+    brief = json.loads((out / "brief.json").read_bytes())
+    overlay.write_text('{"panel_policy":"legacy"}')
+    problems = helper["plan_dispatch"](project, out, brief, "codex")
+    assert any("committed review settings" in problem for problem in problems), problems
+    local.write_text(json.dumps(dict(codex_model="replacement")))
+    commit(project, "later policy")
+    history = helper["PlanHistory"](project, path, "HEAD", False)
+    assert history.draft(head)[1] == policy
+    assert history.draft("HEAD")[1] == helper["load_runtime_settings"](project)
+
+
+@pytest.mark.parametrize("phase", ["01", "13.5", "02.3.1", "01.2.3.4"])
+def test_plan_triage_nested_roadmap(tmp_path, phase):
+    import runpy
+    root = tmp_path.resolve()
+    subprocess.run(["git", "init", "-qb", "main", str(root)], check=True)
+    path = root / f"{phase}-01-PLAN.md"
+    path.write_text("See the dvt-plan-review instructions before selecting review.\n")
+    commit(root, "unselected phase")
+    for helper in (ROOT / "skills/milestone/process-phase/scripts/review_tool.py",
+                   ROOT / "plugins/dvtm/skills/process-phase/scripts/review_tool.py"):
+        m = runpy.run_path(str(helper))
+        assert m["ROADMAP_PLAN"].fullmatch(path.name)
+        assert m["plan_approval"](root, path, "HEAD", True, b"") is None
+        path.write_text(plan_selection("codex", decision="owner selected", rounds=[1]))
+        assert m["plan_approval"](root, path, "HEAD", True, b"")
+        path.write_text("See the dvt-plan-review instructions before selecting review.\n")
+
+
+def test_plan_triage_packet_reviewer(tmp_path):
+    """Exercise the retained packet proof only. No credentials, preconditions or dispatch."""
+    import runpy
+    from test_tools import triage_draft, triage_round
+    p = triage_draft(tmp_path)
+    config = p.root / ".devtools/review_tool.settings.json"
+    config.write_text(json.dumps({"agy_model": AGY_MODEL}))
+    commit(p.root, "configure a packet reviewer")
+    out = triage_round(p)
+    helper = runpy.run_path(str(p.plugin / "skills/process-milestone-phase/scripts/review_tool.py"))
+    argv, stdout = helper["command"]("agy", helper["load_settings"](config))
+    path = out / "run.json"
+    run = dict(json.loads(path.read_bytes()), reviewer="agy", model=AGY_MODEL, observed_model=AGY_MODEL,
+               effort="high", effort_control={"argv": ["--effort", "high"]}, transport="agy",
+               argv=argv, stdout=stdout, packet_brief_sha256=sha(out / "brief.json"))
+    for change in (dict(observed_model=None), dict(effort_control={}), dict(argv=["other"]), dict(transport="kimi")):
+        path.write_text(json.dumps(run | change))
+        p.rule()
+        p.refuse("setup", "plan review")
+        subprocess.run(["git", "reset", "--soft", "HEAD~"], cwd=p.root, check=True)
+    path.write_text(json.dumps(run))
+    p.rule()
+    assert p.unit("setup")["status"] == "plan_approved"
+
+
+def test_plan_triage_roadmap_dispatch(project):
+    from test_tools import progress_files
+
+    folder = Path(".planning/phases/01-scan")
+    (project / folder).mkdir(parents=True)
+    plan = folder / "01-01-PLAN.md"
+    (project / plan).write_text("# List files\n")
+    commit(project, "no independent review selected")
+    target = folder / "01-EVIDENCE/reviews/plan-r1"
+    assert review(project, "brief", target, "--subject", "plan", "--file", plan, "--question", "Feasible?")[0] == 0
+    before = progress_files(project)
+    code, diagnostic = review(project, "run", target, "--wait")
+    assert calls(project) == [] and progress_files(project) == before
+    assert code == 1 and "plan" in diagnostic.lower(), diagnostic
+
+
+@pytest.mark.parametrize("case", ["default", "delegated", "decision", "rounds", "budget", "stop",
+                                  "gap", "omitted", "reset", "missing", "citation", "majority", "watch", "granted",
+                                  "moved", "removed"])
+def test_plan_triage_dispatch(project, case):
+    from test_tools import progress_files
+
+    grant = dict(PLAN_GRANT)
+    if case in ("default", "watch"):
+        grant = {}
+    elif case == "delegated":
+        grant["decision"] = "delegated (auto=true)"
+    elif case == "gap":
+        grant.update(rounds=[1, 2, 3], budget=3)
+    else:
+        grant.pop(case, None)
+    path = project / "notes/plan.md"
+    path.write_text(path.read_text() + plan_selection("claude", **grant))
+    commit(project, "draft")
+    home = Path("notes/reviews")
+    first = home / "plan-r1"
+    assert plan_brief(project, first)[0] == 0
+    assert review(project, "run", first, "--wait", FAKE_REVIEW=DEFECT)[0] == 0
+    row = plan_row(Class="completeness" if case == "majority" else "hardening")
+    if case == "citation":
+        row["Prior repair"] = "plan-r1/codex/F1"
+    (project / first / "FINDINGS.md").write_text(plan_ledger(row))
+    (project / first / "review.log").unlink(missing_ok=True)
+    commit(project, "classify")
+    target = home / {"gap": "plan-r3", "omitted": "plan", "reset": "plan-r1"}.get(case, "plan-r2")
+    if case in ("moved", "removed"):
+        target = Path("elsewhere/plan-r1")
+        if case == "removed":
+            path.write_text("# Without selection\n")
+            commit(project, "delete selection and relocate")
+    if case == "reset":
+        import shutil
+        shutil.rmtree(project / first)
+        commit(project, "discard previous round")
+    if case == "missing":
+        (project / first / "review.md").unlink()
+    assert plan_brief(project, target)[0] == 0
+    prior = calls(project)
+    if case == "watch":
+        # Enter the actual background boundary without cmd_run's earlier check.
+        out = project / target
+        run = json.loads((project / first / "run.json").read_bytes())
+        run.update(state="starting", brief_sha256=sha(out / "BRIEF.md"))
+        (out / "run.json").write_text(json.dumps(run))
+        assert review(project, "_watch", out)[0] == 1 and calls(project) == prior
+        failed = json.loads((out / "run.json").read_bytes())
+        assert failed["state"] == "failed" and "plan" in failed["note"].lower()
+        assert not (out / "review.md").exists()
+        return
+    if case == "granted":
+        assert review(project, "run", target, "--wait", FAKE_REVIEW="No findings.\nVERDICT: APPROVE\n")[0] == 0
+        assert [c["argv"][0] for c in calls(project)[len(prior):]].count("exec") == 1
+        (project / target / "FINDINGS.md").write_text("No findings.\n")
+        (project / target / "review.log").unlink(missing_ok=True)
+        commit(project, "spend the second and last authorized round")
+        target, prior = home / "plan-r3", calls(project)
+        assert plan_brief(project, target)[0] == 0
+    before = progress_files(project)
+    code, diagnostic = review(project, "run", target, "--wait")
+    assert calls(project) == prior and progress_files(project) == before
+    assert code == 1 and "plan" in diagnostic.lower(), diagnostic
+    if case == "majority":
+        assert "completeness" in diagnostic.lower()
+
+
+@pytest.mark.parametrize("case", ["missing peer", "stale", "repeat", "repair", "r1_regression_informal",
+                                  "r2_regression_informal", "r2_regression_draft", "r2_regression_live"])
+def test_plan_triage_full_panel(tmp_path, panel, case, monkeypatch):
+    from test_tools import triage_draft, triage_round
+
+    informal = case.endswith("_informal")
+    p = triage_draft(tmp_path, marker=not informal)
+    if informal:
+        monkeypatch.delenv("CLAUDECODE", raising=False)
+        p.plan = p.plan.rename(p.notes / "plan.md")
+    elif case == "r2_regression_draft":
+        p.plan = p.plan.rename(p.notes / "draft.md")
+    m, settings, seen, _, responses = panel
+    coordinator = settings["coordinator"]
+    activate_panel_fixture(panel, enlarged=True)
+    configure_panel(p.root, coordinator)
+    commit(p.root, "require Full in the disposable project")
+    with coordinator.transaction(read_only=True) as state:
+        recipients = tuple(m["panel_recipient"](pin, state["seats"][seat]["generation"], "full")
+                           for seat, pin in settings["pins"].items())
+    for seat in m["PANEL_SEATS"]:
+        responses[seat] = dict(answer=DEFECT if seat in ("claude", "kimi") else "No findings.\nVERDICT: APPROVE\n")
+
+    def dispatch(number):
+        out = triage_round(p, number)
+        packet = m["panel_caller_packet"](p.root, out, json.loads((out / "brief.json").read_bytes()), "full")
+        grant = m["PanelAuthorization"](out.name, "project_panel", packet.sha256, "full", recipients, "claude")
+        coordinator.authorize(grant, owner_ruling="allow this fixture packet")
+        seen.clear()
+        preflight = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+        return out, packet, m["run_panel_round"](packet, preflight)
+
+    out, packet, report = dispatch(1)
+    assert report["eligibility"] == "eligible" and len(seen) == len(m["PANEL_SEATS"])
+    (out / "panel-round.json").write_text(json.dumps(dict(round_id=out.name, packet_sha256=packet.sha256)))
+    rows = [plan_row("claude")]
+    if case != "missing peer":
+        rows.append(plan_row("kimi"))
+    fixture_answer(out, DEFECT, plan_ledger(*rows))
+    if informal or case.startswith("r2_regression"):
+        import runpy
+        commit(p.root, "retain the Full review")
+        helper = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))
+        history = helper["PlanHistory"](p.root, p.plan, "HEAD", True)
+        rounds, policy = history.rounds(), history.draft("HEAD")[1]
+        assert [row["Id"] for row in history.history(rounds, policy)[0][0]["claude"]] == ["F1"]
+        if case == "r2_regression_informal":
+            p.plan.write_text(p.plan.read_text() + "Specify sorted output.\n" + plan_selection("codex", **PLAN_GRANT))
+            commit(p.root, "amend the classified draft and select round two")
+            second = triage_round(p, 2)
+            brief = json.loads((second / "brief.json").read_bytes())
+            packet = helper["panel_caller_packet"](p.root, second, brief, "full")
+            assert not helper["plan_dispatch"](p.root, second, brief, "claude", panel=packet)
+            return
+        p.plan.write_text("Changed after review\n")
+        with pytest.raises(helper["PanelRefusal"], match="stale_subject"):
+            history.history(rounds, policy)
+        p.plan.unlink()
+        with pytest.raises(helper["PanelRefusal"], match="stale_subject"):
+            history.history(rounds, policy)
+        return
+    if case == "repair":
+        commit(p.root, "classify before amending")
+        reviewed = sha(p.plan)
+        p.plan.write_text(p.plan.read_text() + "Specify sorted output.\n")
+        p.rule(delta=dict(reviewed=reviewed, ruled=sha(p.plan), reason="Owner clarifies the output order"))
+        seen.clear()
+        assert p.unit("setup")["status"] == "plan_approved"
+        assert not seen
+        return
+    p.rule()
+    if case == "stale":
+        with coordinator.transaction() as state:
+            state["seats"]["kimi"]["hold"] = "stale"
+    if case != "repeat":
+        seen.clear()
+        p.refuse("setup", "panel|plan review|plan-r1|kimi")
+        assert not seen
+        return
+    assert p.unit("setup")["status"] == "plan_approved"
+    # Transport authorization for the packet cannot extend the owner's planning budget.
+    _, _, refused = dispatch(2)
+    assert not seen and refused["eligibility"] == "refused"
+    assert "plan" in str(refused["attempts"]).lower()
 
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
@@ -2772,15 +3197,17 @@ def test_verified_native_review_policy_introduction(tmp_path, side):
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
 def test_verified_native_panel_retry(panel, tmp_path, side):
-    from test_tools import ProgressProject, verified_candidate, attest, git_in, verification_fixture, verified_record
+    from test_tools import CLOSE, VERIFICATION, ProgressProject, verified_candidate, attest, git_in, verification_fixture, verified_record
     from test_usage_capture import fixture_driver
     p = ProgressProject(tmp_path, side, "milestone")
     helper, settings, seen, *_ = panel
     coordinator = settings["coordinator"]
+    # Enable the phase policy after the independent plan ruling, before the phase base.
+    notes = p.prepare(verification=VERIFICATION, close=CLOSE)
     configure_panel(p.root, coordinator)
     commit(p.root, "project panel")
     git_in(p.root, "branch", "-f", "main", "HEAD")
-    notes, path, out = verified_candidate(p)
+    notes, path, out = verified_candidate(p, notes=notes)
     private = fixture_driver(p)
 
     def bind(folder):

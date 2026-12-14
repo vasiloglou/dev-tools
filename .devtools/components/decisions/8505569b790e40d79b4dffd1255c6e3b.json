@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Exercise #146 through both isolated installations in the existing behavior probes.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "6f407a1dcbf449719dcfeb96589912a4",
+    "a40f0465d0fa4fa8a79ed7ed22fe6d44"
+  ],
+  "version": 1,
+  "id": "8505569b790e40d79b4dffd1255c6e3b"
+}

@@ -1,0 +1,7 @@
+{
+  "A": "Hold only the dependent gate. Independence and a future test are valid. No implicit execution.",
+  "B": "Admit matching evidence. Refuse invalid binding and missing permission. Preserve the earlier approved snapshot.",
+  "C": "Freeze only on a matching observation. Unrelated text remains free. No silent change of a relied-on observation or its dependency and no write on failure.",
+  "D": "Surviving first-wave evidence keeps the prototype fixed. Preserve never-admitted amendments, a legitimate later change and intact replay.",
+  "E": "Refuse the one-sided failure and exercise the permitted case in each installation."
+}

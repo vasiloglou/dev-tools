@@ -4,6 +4,10 @@ Steps 4, 5 and 6 of the protocol.
 
 When a project uses coders, a commit fixing a reproduced review finding carries the trailer from `stamp --repairs ROUND/FN` alongside its coder trailer. Repeat the option for each finding repaired in the commit.
 
+For the earlier plan gate, [retain each seat's findings](review-convergence.md#plan-rounds-and-approval)
+against the reviewed draft before editing. Keep plan actions and convergence
+separate from the phase diff and refactoring reviews below.
+
 ## Step 4 — Adversarial review of the diff
 
 ### Invocation
@@ -120,6 +124,39 @@ The record follows the milestone-record contract in
 directory, `NNN-<scope>.md`, claim in the gate's vocabulary, verbatim gate output,
 mandatory boundary section, open questions, refuted premises, digests computed
 from bytes on disk with `shasum -a 256`.
+
+### Measured cost
+
+From the project root select the full commit IDs for the approved inputs
+before implementation and the tested descendant. For example,
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" status --planning --milestone NAME --phase phase-1 --base BASE --candidate TIP --format json
+```
+
+Check `ok` then cite `data.estimate_actual` in the phase record. Give
+`base`, `candidate`, `original_sha256`, `estimate_sha256` and any revisions
+from `approvals`. For each category report `original`, applicable `estimate`,
+`added`, `ratio` and the paths or a citation. Preserve missing estimates,
+unknown paths and `reason`. A draft, stale ruling or missing category
+cannot supply a denominator. Never revise an estimate to fit a result.
+
+If a sync lacks the reader, check the approval and spec bytes at BASE
+manually. Count additions with `git diff --numstat -z --find-renames=50% BASE TIP --`.
+Use each destination once. Deletions and pure renames add zero. Separate
+the planning folder. Classify generated, build, dist and plugins folders
+and filenames containing `.generated.` first, then fixture or fixtures
+folders, then test or tests folders and `test_` files. Other paths count
+as source. Inspect the paths for project-specific exceptions. Keep
+non-text paths unknown and withhold ratios for incomplete categories.
+
+Copy each `questions` entry with its ID and consumer onto one line in
+`## Open questions`. For example, 9,500 fixture lines against 2,700
+raise `cost-fixtures`. Exactly 5,400 do not. Explain how the next planning
+decision can reduce the cost, for example by reusing one representative
+fixture. Carry unresolved questions to close. No numeric result changes
+a gate or a commitment. Keep measurements outside their inputs and never
+rewrite a numbered record.
 
 ### The phase extensions
 

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Check the core demonstration against existing plan bindings and prerequisite completion for #146.",
+  "files": [
+    "skills/phase/process-phase/scripts/milestone_state.py"
+  ],
+  "receipts": [
+    "774fd4b578314939aa4aa517168eb47b",
+    "c765a5f3043249d9942a6080c8e5e383"
+  ],
+  "version": 1,
+  "id": "b3aea122bf954303ab3aa3b688908ed7"
+}

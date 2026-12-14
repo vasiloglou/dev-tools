@@ -1,0 +1,96 @@
+--- mvp-first-planning-plan.md
++++ reviewed-plan.md
+@@ -3 +3 @@
+-**Revised draft · December 13, 2026 · auto=false.** Claude Code (`claude-fable-5-2`, high effort) [requested changes](reviews/plan-r1/review.md) on SHA-256 `2252a0ee5f13fe66794539d3638a243959c80f11634113a2bbf02433fd501dc2`. The [findings ledger](reviews/plan-r1/FINDINGS.md) explains the revisions. These bytes have no independent review opinion. Awaiting the owner's plan ruling.
++**Draft · December 13, 2026 · auto=false.** One read-only Claude Code review authorized. No opinion yet because this is the input for that review. Plan gate pending.
+@@ -7 +7 @@
+-**First demonstration.** Give each installed plugin a small project with a request to list files, then filter them, with CSV export suggested for later. List the files of one frozen directory through the public command. Compare the output with the expected list. A broken listing must hold back filtering. A working listing must let the approved filter proceed without another planning cycle. Keep the original example green alongside the new one. CSV stays out. Phase 1 shows this sequence using milestones in both plugins. The first addition repeats it using roadmaps in both plugins. At the first focused run after the minimal change, show whether the blocked and allowed paths differ. If they do not, hold further additions.
++**First demonstration.** Give each installed plugin a small project with a request to list files, then filter them, with CSV export suggested for later. List the files of one frozen directory through the public command. Compare the output with the expected list. A broken listing must hold back filtering. A working listing must let the approved filter proceed without another planning cycle. Keep the original example green alongside the new one. CSV stays out. Phase 1 alone must show this sequence in both workflows.
+@@ -9 +9 @@
+-**Complete when** the demonstration works, all five phases meet §9, and the close review and question sweep account for all required outcomes. A working MVP establishes the first claim. Completion still requires the remaining approved work.
++**Complete when** the demonstration works, all four phases meet §9, and the close review and question sweep account for all required outcomes. A working MVP establishes the first claim. Completion still requires the remaining approved work.
+@@ -28,4 +28,4 @@
+-| O1 · Owner direction and #146 proposal 4 | Roadmap [Discuss §5](../../../../skills/phase/process-phase/references/discuss.md) already narrows goals. [Plan §3.2](../../../../skills/phase/process-phase/references/plan.md) already puts the prototype first. Extend `phase.state`. | Phase 1, C1–C2 and phase 2, C3 |
+-| O2 · #146 proposals 1 and 5 | [Planning](../../../../skills/milestone/start-milestone/SKILL.md) cites [convergence](../../../../skills/milestone/process-phase/references/review-convergence.md). `review.rounds` validates ledger cells. `phase.state` binds the owner ruling. | Phase 3, C4–C5 |
+-| O3 · #146 proposal 6 | [Spec design and tests](../../../../skills/milestone/process-phase/references/spec-note-contract.md), roadmap prove and test lock. Reuse `phase.state`. | Phase 4, C6 |
+-| O4 · #146 proposals 2, 3 and 7 | Spec §10 estimates, phase summaries, plan sets, existing `phase.codex_gate` line accounting and `phase.state` history. | Phase 5, C7–C8 |
++| O1 · Owner direction and #146 proposal 4 | Roadmap [Discuss §5](../../../../skills/phase/process-phase/references/discuss.md) already narrows goals. [Plan §3.2](../../../../skills/phase/process-phase/references/plan.md) already puts the prototype first. Extend `phase.state`. | Phase 1, C1–C3 |
++| O2 · #146 proposals 1 and 5 | [Planning](../../../../skills/milestone/start-milestone/SKILL.md) cites [convergence](../../../../skills/milestone/process-phase/references/review-convergence.md). `review.rounds` validates ledger cells. `phase.state` binds the owner ruling. | Phase 2, C4–C5 |
++| O3 · #146 proposal 6 | [Spec design and tests](../../../../skills/milestone/process-phase/references/spec-note-contract.md), roadmap prove and test lock. Reuse `phase.state`. | Phase 3, C6 |
++| O4 · #146 proposals 2, 3 and 7 | Spec §10 estimates, phase summaries, plan sets, existing `phase.codex_gate` line accounting and `phase.state` history. | Phase 4, C7–C8 |
+@@ -52 +52 @@
+-Phase 1 is the whole core path. Required additions follow in order, 2 → 3 → 4 → 5, retaining the earlier examples as regression cases. Both plugins ship each addition together (r1 F4). Each phase owns its tests and fixtures when first needed. Canonical inputs remain the milestone plan, spec, findings ledger and numbered records, or the roadmap's CONTEXT, prove, TESTS, plans and summaries. Store measurements beside the digest they describe, outside the bytes being hashed. Keep historical evidence reproducible.
++Phase 1 is the whole core path. Required additions follow in order, 2 → 3 → 4, each using the preceding demonstration. Each phase owns its tests and fixtures when first needed. Canonical inputs remain the milestone plan, spec, findings ledger and numbered records, or the roadmap's CONTEXT, prove, TESTS, plans and summaries. Store measurements beside the digest they describe, outside the bytes being hashed. Keep historical evidence reproducible.
+@@ -56 +56 @@
+-### Phase 1 · Prove the milestone workflow in both plugins
++### Phase 1 · Reach the first result
+@@ -58 +58 @@
+-**C1.** Require an ordered, dependency-complete core path with a named check and expected result. Refuse empty paths and optional prerequisites. Apply the compatibility rule in §5.
++**C1.** Require an ordered, dependency-complete core path with a named check and expected result. Refuse empty paths and optional prerequisites. Reuse the existing roadmap prototype and require coverage of retained contract tests at plan approval.
+@@ -60 +60 @@
+-**C2.** Use the opening example and §2 to block expansion on failure and admit the filter after success. Direct entry and resume respect the same boundary. Teach both clients the checkpoint, recovery and delayed specification. Preserve final verification.
++**C2.** In both workflows exercise the first demonstration, including a failed result, a successful result and one allowed addition. A direct start or resume must respect the same boundary. Preserve ordinary final verification.
+@@ -62 +62 @@
+-### Phase 2 · Add the roadmap workflow in both plugins
++**C3.** Teach both clients the strategy in §2, including budget recovery, explicit deferral and delayed detailed specification. Show that historical approvals still replay. Limit this phase to demonstrating and protecting the first result.
+@@ -64 +64 @@
+-**C3.** Reuse the same example and the existing prototype. Require coverage of all retained contract tests at plan approval. Tie the first plan to a locked example. Require its observed success before the next product wave, including retries, adoption and gaps. Bind the result to candidate, first plan, test lock and case. Reuse the approved plan and wave evidence. Preserve guard cases, permitted independent leaf work and optional roadmap reviews. Keep phase 1 working.
++### Phase 2 · Bound plan review
+@@ -66 +66 @@
+-### Phase 3 · Bound plan review
++**C4.** For plans and amendments, pin the reviewed draft and classify every finding before editing. Extend the existing ledger with a planning action (add, simplify, cut, defer or reject) separate from disposition. Tie additions to an authorized obligation. Require reproduction, a reason for immediate completeness work and named deferral targets. Preserve every seat's IDs when grouping duplicates. Refuse missing rows, unresolved blockers and required reviews without evidence. An owner may approve repaired bytes with an explicit account of the difference from reviewed bytes.
+@@ -68 +68 @@
+-**C4.** For new plans and amendments under §5, pin the reviewed draft and classify every finding before editing. Extend the existing ledger with a planning action (add, simplify, cut, defer or reject) separate from disposition. Tie additions to an authorized obligation. Require reproduction, a reason for immediate completeness work and named deferral targets. Preserve every seat's IDs when grouping duplicates. Refuse missing rows, unresolved blockers and required reviews without evidence. An owner may approve repaired bytes with an explicit account of the difference from reviewed bytes.
++**C5.** Default to one independent milestone plan review and zero independent roadmap plan reviews. Count one Full panel as one round. Additional rounds require explicit owner selection for the subject, budget and predeclared stop rule, even with `auto=true`. Apply the existing majority-completeness, repair-ratio and severity/trend stops before dispatch and verify the history at approval. Retain counters across amendments and resumptions of the same subject. A stop ends review, leaving blockers for repair, scope decisions or focused probes. Exercise the issue's 42 findings and attempted repeat rounds without live reviewers.
+@@ -70,3 +70 @@
+-**C5.** Default to one independent milestone plan review and zero roadmap reviews. One Full panel is one round. Keep history across amendments and resumes. Before any additional round require explicit owner selection, budget and stop criterion even under `auto=true`. Stop on majority completeness. For repeated reviews retain per-seat counts and severity plus citations to previous repairs for attributed findings. Compute the existing ratio and trend stops only with sufficient history. Missing inputs cannot establish convergence or justify another round. Check before dispatch and at approval. A stopped review leaves blockers open. Test 15 + 13 + 14 findings for accounting only. Use separate labeled fixtures for the stops (r1 F2).
+-
+-### Phase 4 · Test premises that can change a gate
++### Phase 3 · Test premises that can change a gate
+@@ -76 +74 @@
+-### Phase 5 · Learn from growth and actual cost
++### Phase 4 · Learn from growth and actual cost
+@@ -80 +78 @@
+-**C8.** Freeze added-line estimates by category in milestone spec §10 and the approved roadmap plan, separate from time budgets and per-round caps. Compare actual Git changes for source, tests, fixtures and generated files in the record or summary. Report missing estimates and unestimated work without inventing ratios. Above 2× a positive upper estimate, raise an open question for the next planning decision or close sweep. This includes the spec guidance's 3× example. Use observed costs to narrow the next addition (r1 F3).
++**C8.** Compare approved estimates with actual Git changes by source, tests, fixtures and generated output in the existing record or summary. Keep estimates frozen. Report unestimated work and missing measurements separately. Above 2× the upper estimate, raise a question for the next planning decision or close sweep. Use observed costs to narrow the next addition. All numerical thresholds are provisional and advisory.
+@@ -86,5 +84,4 @@
+-| 1 | Milestone start, coordinator, direct phase, record reference, `milestone_state.py` and `docs/milestone.html`. |
+-| 2 | Roadmap protocol, phase-tests, affected templates and references, `phase_tool.py` and `docs/phase.html`. |
+-| 3 | Shared `review_tool.py`, review and record references, both plan gates and their callers, review-panel guidance where affected. Update both workflow pages. |
+-| 4 | Spec, verification selection, Discuss, Specify and proof readers. Both workflow pages. |
+-| 5 | Record and summary writers, existing status and planning readers, both workflow pages. |
++| 1 | Milestone start, coordinator and direct phase, roadmap phase and phase-tests, their affected templates and references, `milestone_state.py`, `phase_tool.py`. Update `docs/milestone.html` and `docs/phase.html`. |
++| 2 | Shared `review_tool.py`, review and record references, both plan gates and their callers, review-panel guidance where affected. Update both workflow pages. |
++| 3 | Spec, verification selection, Discuss, Specify and proof readers. Both workflow pages. |
++| 4 | Record and summary writers, existing status and planning readers, both workflow pages. |
+@@ -92,3 +89 @@
+-Every phase checks `devtools/plugin_inventory.json`, paired installed expectations in `tests/fixtures/plugin-parity/cells.json`, `devtools/plugin_parity.py` and its pins in `ci_local.sh` and `release_plugins.py`. Preserve aliases, invocation controls, project settings and sync independence. No hand edits to generated plugins.
+-
+-**Upgrade rule (r1 F1).** New milestone plans require a versioned core declaration. Omission never proves age. For an existing installation, the owner can pin the last pre-upgrade Git commit once in the project’s `PROJECT.md`. Grandfather only unchanged plan and ruling pairs verified in that history. An amended plan needs the current contract. Use the same boundary for new review requirements. Roadmaps bind the format at initialization. Preserve historical replay, disclose legacy status and refuse a downgrade. No automatic rewriting of old plans.
++Every phase checks `devtools/plugin_inventory.json`, paired installed expectations in `tests/fixtures/plugin-parity/cells.json`, `devtools/plugin_parity.py` and its pins in `ci_local.sh` and `release_plugins.py`. Preserve aliases, invocation controls, project settings and sync independence. No hand edits to generated plugins. New contracts apply prospectively. Historical approvals keep their original semantics. Reopening a prior unit requires explicit adoption.
+@@ -110 +105 @@
+-Use released `dvtm` with manual gates. The owner authorized one independent plan review through the project helper on December 13. All four findings were classified before revision. No further round is authorized. Keep reviewed and ruled digests separate. Record the plan gate only on a ruling. This release still calls for a [first draft spec](phase-1-spec.md) during planning.
++Use released `dvtm` with manual gates. Budget one independent plan review through the project helper, authorized by the owner on December 13. Classify findings before revising. Stop after that round. Keep reviewed and ruled digests separate. Record the plan gate only on a ruling. This release still calls for a [first draft spec](phase-1-spec.md) during planning.
+@@ -120,5 +115,4 @@
+-| 1 | `tests/test_tools.py -k mvp_first` must show a failed milestone demonstration blocking expansion, a successful demonstration admitting one addition, unchanged legacy replay and refusal of a fresh omission in both plugins. |
+-| 2 | `tests/test_tools.py -k mvp_roadmap` must exercise the roadmap equivalent in both plugins, including the unclaimed test, failed first proof, filter, retry, adoption and gap cases. |
+-| 3 | `tests/test_review_tool.py tests/test_tools.py -k plan_triage` must refuse missing evidence, unclassified findings and unauthorized rounds and continuation after a measured stop, while accepting an optional-review roadmap and a properly repaired plan. |
+-| 4 | `tests/test_tools.py -k gate_premise` must reject unmeasured dependencies and accept a matching probe or an independent design. |
+-| 5 | `tests/test_tools.py -k planning_growth` must reproduce the reported growth, catch cumulative moves across small drafts and keep harmless expansion advisory. `tests/test_tools.py -k estimate_actual` must raise a question at 9,500 versus 2,700 fixture lines, none at exactly 2×, and report a missing estimate in both workflows. |
++| 1 | `tests/test_tools.py -k mvp_first` must show a failed demonstration blocking expansion, a successful demonstration admitting one addition and unchanged legacy replay in both workflows and both plugins. |
++| 2 | `tests/test_review_tool.py tests/test_tools.py -k plan_triage` must refuse missing evidence, unclassified findings and unauthorized rounds, while accepting an optional-review roadmap and a properly repaired plan. |
++| 3 | `tests/test_tools.py -k gate_premise` must reject unmeasured dependencies and accept a matching probe or an independent design. |
++| 4 | `tests/test_tools.py -k planning_growth` must reproduce the reported growth, catch cumulative moves across small drafts and keep harmless expansion advisory. |
+@@ -128 +122 @@
+-dvt-close {"phases":["phase-1","phase-2","phase-3","phase-4","phase-5"],"questions":[],"requirements":{"journeys":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py tests/test_review_tool.py -k 'mvp_first or mvp_roadmap or plan_triage or gate_premise or planning_growth'","parity":"bash devtools/ci_local.sh parity","estimates":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k estimate_actual"},"slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"numbered close reaches main","reason":"project close matrix"}}
++dvt-close {"phases":["phase-1","phase-2","phase-3","phase-4"],"questions":[],"requirements":{"journeys":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py tests/test_review_tool.py -k 'mvp_first or plan_triage or gate_premise or planning_growth'","parity":"bash devtools/ci_local.sh parity"},"slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"numbered close reaches main","reason":"project close matrix"}}
+@@ -135,3 +129,3 @@
+-| D2 | Demonstrate milestones first, then roadmaps. Require both in both plugins. Protect unchanged old rulings using §5's owner-pinned baseline. | Plan and phase 1 |
+-| D3 | Apply the review limits to plan review only. Additional rounds and scope expansion outside the grant require the owner. | Plan and phase 3 |
+-| D4 | Probe gate-critical dependencies only. Use the provisional thresholds as warnings and assess false positives at close. | Plan and phases 4–5 |
++| D2 | Deliver the example in phase 1. Require ordered proof before expansion, with existing approvals preserved. | Plan and phase 1 |
++| D3 | Apply the review limits to plan review only. Additional rounds and scope expansion outside the grant require the owner. | Plan and phase 2 |
++| D4 | Probe gate-critical dependencies only. Use the provisional thresholds as warnings and assess false positives at close. | Plan and phases 3–4 |
+@@ -139 +133 @@
+-All proposed rulings remain open. The owner can approve or amend this revised plan. Phase 1 still needs a separate spec ruling.
++All proposed rulings remain open. The next decision is the plan gate after independent review.

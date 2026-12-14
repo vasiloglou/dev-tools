@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing paired public status observations to include planning growth and cost examples.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "924c13d3213643639764e92e4a74fd9c",
+    "bdce391763dc43caaa3ce22e3ff77689"
+  ],
+  "version": 1,
+  "id": "c68e3f963a694c50b99e283fd62e3e7d"
+}

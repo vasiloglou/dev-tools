@@ -13,6 +13,7 @@ Written in Step 2 (Specify) before any implementation, run red, then locked.
 Changing a locked test needs a DEC entry and a human re-lock.
 
 ## Traceability
+<!-- Keep one row per criterion. Include the exact prototype case as a contract and remove unused example rows. -->
 
 | # | Criterion (ROADMAP bullet / exit criterion / CX) | Test ids | Red reason | Kind |
 |---|---|---|---|---|
@@ -29,6 +30,7 @@ Kinds: `contract` (must go red → green) · `guard` (pins existing behaviour; g
 - Collection errors: none (required)
 
 ## Fixtures and providers
+<!-- Cite the observation IDs supporting the lock. Keep future behavior in the contract tests and reuse existing oracle cases. -->
 
 | Fixture / provider | Path | Deterministic how |
 |---|---|---|

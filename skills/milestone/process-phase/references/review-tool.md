@@ -66,7 +66,22 @@ afterwards rewrites the brief: a second round is a second folder.
 | `phase` | `--base`, the commit the phase began from | `diff.patch` (base to the working tree) and every changed or new file |
 | `pr` | `--pr N`; `gh` logged in | `diff.patch`, the PR's diff, and its head SHA |
 
-Any subject also takes `--file` for context (the spec beside a phase diff, say)
+For a managed plan follow [plan rounds and approval](review-convergence.md#plan-rounds-and-approval).
+Use the exact committed plan inputs. For example, from the project root with
+`NOTES` set to the milestone notes folder and `HELPER` to the installed script,
+
+```sh
+.devtools/bin/dvt-python "$HELPER" brief "$NOTES/reviews/plan-r1" --subject plan --file "$NOTES/reader-plan.md" --question "Can the listing check fail on an omitted file?"
+```
+
+Keep the configured read-only command and model. For a packet reviewer
+retain the transport, packet brief digest, observed model and effort control.
+For a required panel use Full with the default verdicts and the committed
+plan inputs. Store `round_id` and `packet_sha256` in `panel-round.json` and
+the gate seat's exact answer in `review.md`. The helper reads the other
+completed seats from the coordinator.
+
+Other subjects also take `--file` for context (the spec beside a phase diff, say)
 and `--claim` once per claim the reviewer should try to refute: a phase's
 criteria, the plan's completion predicates.
 
@@ -173,6 +188,8 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
 | Repaired at | for `fixed`: the commit or tag that holds the repaired bytes |
 | Notes | the regression test (`fixed`), the target (`deferred`), the reason (`rejected`) |
 
+Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+and Prior repair. Commit these classifications against the unchanged draft.
 A review that found nothing gets the line `No findings.` in place of the table.
 The ledger is per round; across rounds over one artifact the convergence ledger
 of `review-convergence.md` still decides whether another round pays.

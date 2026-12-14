@@ -20,7 +20,8 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/workflow-routi
 ```
 
 - For `phase`, the execution skill is `dvtm:process-roadmap-phase`. Roadmap
-  execution always requires explicit owner invocation.
+  execution always requires explicit owner invocation. Keep the prototype
+  gate on direct entry and resume. This alias cannot authorize `--run-pytest`.
 - For `milestone`, the execution skill is `dvtm:process-milestone-phase`.
 
 Only if the result is `milestone`, read the corresponding installed skill and follow

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use the roadmap proof, task coverage and wave admission readers to protect the first demonstration in #146.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "d053a830fcf74c619d35db120b332f68",
+    "b3e2a7b200c24f868e4ab11c35c73a22"
+  ],
+  "version": 1,
+  "id": "94456ef724544be99e47df23dafc4826"
+}

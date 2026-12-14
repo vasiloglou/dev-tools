@@ -1105,7 +1105,7 @@ def test_paired_catalog(installed, side):
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 179 and len(inventory["executable"]) == 7
+    assert len(inventory["shared"]) == 180 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5
@@ -1147,12 +1147,39 @@ def test_paired_invocation(installed, side):
         path = PHASE.replace("process-phase", entry)
         data = (plugin / path).read_bytes()
         original = guarded_file(f"plugins/{origin}/{PHASE}")
-        _, original_header, protocol = build_plugins.skill_parts(original, origin, PHASE)
+        _, original_header, _ = build_plugins.skill_parts(original, origin, PHASE)
         fields, header, body = build_plugins.skill_parts(data, side, path)
         assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
+        assert b"dvt-premises" in body and b"dvt-observations" in body
+        assert b"Never run commands" in body
+        assert b"dvt-obligation" in body and b"dvt-estimate" in body
+        assert b"--base BASE --candidate TIP" in body
         if origin == "dvtm":
-            protocol = protocol.replace(b"process-phase PHASE MILESTONE", b"process-milestone-phase PHASE MILESTONE")
-        assert body.endswith(protocol)
+            # Retain the canonical call and the plan review boundary in the migrated suffix.
+            boundary = b"\n# Process Phase\n\n"
+            assert body.count(boundary) == 1
+            suffix = body[body.index(boundary):]
+            assert b"process-milestone-phase PHASE MILESTONE" in suffix
+            assert b"status --planning --milestone NAME --phase phase-N" in suffix
+            assert b"plan-rK" in suffix and b"cannot discharge a blocker" in suffix
+            assert b"For manual native capture, begin the fresh turn in the armed checkout." in suffix
+            assert b"For supervised progress, return control to the authorized supervisor." in suffix
+            assert hashlib.sha256(suffix).hexdigest() == (
+                "7ac4f9f64fb9265f0641823d8c460d481771ef206935acbd1ff0dfecb1edcf28"
+            )
+        else:
+            # Keep the historical first transition above intact. Specify now binds
+            # measurements before the test lock, alongside the earlier plan checks.
+            boundary = b"\n# process-phase\n\n"
+            assert body.count(boundary) == 1
+            suffix = body[body.index(boundary):]
+            assert b"mvp_case" in suffix and b"wave-accept NN 1 --candidate FULL_SHA --run-pytest" in suffix
+            assert b"only with permission to execute project tests" in suffix
+            assert b"dvt-plan-review" in suffix and b"defaults to zero rounds" in suffix
+            assert b"status --planning --phase NN" in suffix
+            assert hashlib.sha256(suffix).hexdigest() == (
+                "40bcd8af264a049ccf74027a3996e54c9fc1ca8d42eadeaee6d4a6e518451b7a"
+            )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)
         assert (not policy.exists() or build_plugins.implicit_invocation(policy.read_bytes())) == (origin == "dvtm")

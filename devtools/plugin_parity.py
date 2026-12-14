@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "622f675f51b3f742c8e653d4b7129d7285f920587ebfc102ec4491f2d687e4ff"
+CASE_SHA256 = "64917e6c1a9577b52d3e5b01379b377cfad7ab62b9a1184a53ddc54e42aa12be"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -483,16 +483,49 @@ def exercise_route(project, plugins, provider, mode, client):
     return normalized, effects
 
 
-def milestone_setup(project, plugin, client):
-    """Read a native plan gate, then request an unapproved unit in the same checkout."""
+SAMPLE_PLAN = """# Plan
+## 4. Phase 1
+O1 List tracked sources
+dvt-mvp {"version":1,"outcome":"List sources","core":["phase-1"],"requirement":"LIST","command":"git ls-files src/sample.py","expected":"src/sample.py","checkpoint":"first run"}
+dvt-close {"phases":["phase-1","phase-2"],"questions":[],"requirements":{"exit":"git ls-files"},"slow":{"command":"pytest tests"}}
+"""
+
+
+def build_offline_plan_review(project, plugin, client, plan, question):
+    """Use the installed brief command and simulate a no-findings reply for a committed plan."""
+    helper = plugin / "skills/process-milestone-phase/scripts/review_tool.py"
+    folder = plan.parent / "reviews/plan-r1"
+    invoke(project, sys.executable, "-I", "-S", "-B", helper, "brief", folder, "--subject", "plan",
+           "--question", question, "--file", plan.relative_to(project), env=environment(project.parent))
+    review = load(helper)
+    reviewer = "claude" if client == "codex" else "codex"
+    settings = review["load_settings"](project / ".devtools/review_tool.settings.json")
+    argv, stdout = review["command"](reviewer, settings)
+    (folder / "review.md").write_text("No findings.\nVERDICT: APPROVE\n")
+    (folder / "FINDINGS.md").write_text("No findings.\n")
+    run = dict(state="done", exit=0, reviewer=reviewer, argv=argv, stdout=stdout,
+               model=settings[reviewer + "_model"] or "codex default",
+               effort=settings["codex_effort"] if reviewer == "codex" else settings["max_review_effort"],
+               brief_sha256=digest((folder / "BRIEF.md").read_bytes()),
+               review_sha256=digest((folder / "review.md").read_bytes()))
+    (folder / "run.json").write_text(json.dumps(run))
+    return folder
+
+
+def milestone_plan(project, plugin, client):
+    """Prepare a reviewed native plan in a disposable checkout."""
     env = environment(project.parent)
     home = project / ".planning/milestones/sample"
     (home / "notes").mkdir(parents=True)
     (project / ".planning/PROJECT.md").write_text("# Disposable project\n")
     plan = home / "notes/sample-plan.md"
-    plan.write_text("# Plan\n## 4. Phase 1\nO1 Read Git state\n")
+    plan.write_text(SAMPLE_PLAN + "dvt-plan-review " + json.dumps(dict(driver=client)) + "\n")
     name = plan.relative_to(project)
     checksum = digest(plan.read_bytes())
+    invoke(project, "git", "add", ".planning", env=env)
+    invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+           "commit", "-qm", "Commit draft", env=env)
+    folder = build_offline_plan_review(project, plugin, client, plan, "Can the first listing be demonstrated?")
     (home / "001-plan.md").write_text(f"""---
 milestone: sample
 station: plan
@@ -518,21 +551,53 @@ None
     invoke(project, "git", "add", ".planning", env=env)
     invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
            "commit", "-qm", "Record fixture plan", env=env)
+    return folder, checksum
+
+
+def milestone_setup(project, plugin, client):
+    """Read a native plan gate, then request an unapproved unit in the same checkout."""
+    env = environment(project.parent)
+    folder, checksum = milestone_plan(project, plugin, client)
     before = _snapshot(project.parent)
     answers = []
-    for unit, code in (("sample", 0), ("missing", 1)):
+    for unit, phase, refusal in (("sample", "phase-1", None), ("missing", "phase-1", "NO_PLAN"),
+                                 ("sample", "phase-3", "BAD_PLAN")):
         tool = plugin / "skills/process-phase/scripts/phase_tool.py"
         out, _ = invoke(project, sys.executable, "-I", "-S", "-B", tool, "milestone", "setup", "--name", unit,
-                        "--phase", "phase-1", "--harness", client, "--format", "json", env=env, code=code)
+                        "--phase", phase, "--harness", client, "--format", "json", env=env, code=int(bool(refusal)))
         require(_snapshot(project.parent) == before, "milestone setup changed project files")
         reply = json.loads(out)
-        if code:
-            answers.append(observed(reply["error"]["code"], "NO_PLAN"))
+        if refusal:
+            answers.append(observed(reply["error"]["code"], refusal))
         else:
             data = reply["data"]
+            observed(data["legacy"], False)
             answers.append(observed([data["target"], data["status"], data["plan_sha256"]],
                                     ["sample/phase-01", "plan_approved", checksum]))
+    (folder / "review.md").unlink()
+    before = _snapshot(project.parent)
+    out, _ = invoke(project, sys.executable, "-I", "-S", "-B", tool, "milestone", "setup", "--name", "sample",
+                    "--phase", "phase-1", "--harness", client, "--format", "json", env=env, code=1)
+    require(_snapshot(project.parent) == before, "missing plan review changed project files")
+    answers.append(observed(json.loads(out)["error"]["code"], "PLAN_REVIEW"))
     return {"milestone": answers}
+
+
+def premise_example(project):
+    """Observe once in the fixture. Both decisions rely on the same existing behavior."""
+    command = "git rev-parse --is-inside-work-tree"
+    actual = observed(invoke(project, *command.split())[0], "true\n")
+    artifact = project / "inside.txt"
+    artifact.write_bytes(actual.encode())
+    revision = invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+    assumption = dict(kind="assumption", statement="Git recognizes the worktree.")
+    shared = dict(statement=assumption["statement"], command=command, input=dict(revision=revision))
+    claim = dict(shared, kind="measured", observation="inside", expected="true\n")
+    row = dict(shared, claim="git", authorized=True, actual=actual,
+               artifact=dict(path=artifact.name, sha256=digest(artifact.read_bytes())))
+    assumed, measured = ["dvt-premises " + json.dumps(dict(claims=dict(git=c), depends=["git"])) + "\n"
+                         for c in (assumption, claim)]
+    return assumed, measured, "dvt-observations " + json.dumps(dict(inside=row)) + "\n"
 
 
 def observed(value, expected):
@@ -1025,11 +1090,105 @@ class Probes:
         before = _snapshot(self.root)
         denied = json.loads(command(path, "roadmap", "get", "2", "--format", "json", code=1)[0])
         require(_snapshot(self.root) == before, "missing phase changed files")
-        (planning / "ROADMAP.md").unlink()
-        planning.rmdir()
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as scratch:
+            project = project_at(Path(scratch))
+            shutil.copyfile(self.root / CONFIG, project / CONFIG)
+            planning.rename(project / ".planning")
+            with chdir(project):
+                approved, refusal = self.roadmap_approval(path, project)
         with tempfile.TemporaryDirectory() as temp:
             found, refused = self._exposure(path, project_at(Path(temp)))
-        return [entry["id"], found], [denied["error"]["code"], refused]
+        return [entry["id"], *approved, found], [denied["error"]["code"], *refusal, refused]
+
+    def planning_probe(self, path, project, plan):
+        """Keep approval separate from both advisory thresholds and outside scope."""
+        def retain(name, *files):
+            invoke(project, "git", "add", "--", *files)
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", name)
+            return invoke(project, "git", "rev-parse", "HEAD")[0].strip()
+
+        def report(*bounds):
+            before = _snapshot(project)
+            result = json.loads(command(path, "status", "--planning", "--phase", "01",
+                                        "--format", "json", *bounds)[0])
+            require(before == _snapshot(project) and result["ok"], "planning status wrote files or failed")
+            return result["data"]
+
+        base = retain("Approved plan", ".planning")
+        original = plan.read_text()
+        plan.write_text(original + "detail " * len(original.split()) + "\n")
+        growth = report()["planning_growth"]
+        require(growth["owner_required"] is False, "growth alone exceeded authority")
+        warning = observed(growth["items"]["plan"]["growth_warnings"], ["initial", "previous"])
+        plan.write_text(original + 'dvt-obligation {"id":"CSV","scope":"outside","producer":"01","consumer":"02"}\n')
+        outside = report()["planning_growth"]
+        require(outside.get("owner_required") is True and outside["outside"] == ["CSV"],
+                "missing owner_required for outside scope")
+        stale = retain("Unapproved draft", plan)
+        (project / "scan.py").write_text("a = 1\nb = 2\nc = 3\n")
+        end = retain("Measure source", "scan.py")
+        cost = report("--base", base, "--candidate", end)["estimate_actual"]
+        question, = cost["questions"]
+        ratio = observed(cost["categories"]["source"]["ratio"], 3.0)
+        observed(question["category"], "source")
+        unbound = report("--base", stale, "--candidate", end)["estimate_actual"]
+        require(unbound["reason"] and unbound["categories"]["source"]["ratio"] is None
+                and not unbound["questions"], "unapproved estimate supplied a ratio")
+        return [warning, ratio], {"owner_required": outside["owner_required"], "ratio": None}
+
+    def roadmap_approval(self, path, project):
+        """Remove only one task claim, then restore it under the same test lock."""
+        invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+               "commit", "-qm", "Before planning", "--allow-empty")
+        state = project / ".planning/STATE.md"
+        state.write_text('---\ncurrent_phase: "01"\nphase_status: tests_approved\nbase_branch: main\n---\n')
+        folder = project / json.loads(command(path, "init", "--phase", "01", "--format", "json")[0])["data"]["phase_dir"]
+        tests = project / "tests/acceptance/p01_scan/test_scan.py"
+        tests.parent.mkdir(parents=True)
+        cases = ["test_lists_files", "test_skips_hidden"]
+        tests.write_text("".join(f"def {name}(): assert False\n" for name in cases))
+        nodes = [tests.relative_to(project).as_posix() + "::" + name for name in cases]
+        (folder / "01-TESTS.md").write_text(
+            "## Traceability\n| # | Criterion | Test ids | Red reason | Kind |\n|---|---|---|---|---|\n"
+            + "".join(f"| {i} | Scan | `{node}` | AssertionError | contract |\n" for i, node in enumerate(nodes, 1)))
+        (folder / "01-EVIDENCE/red.txt").write_text("Fixture failures\n")
+        assumption, measured, proof = premise_example(project)
+        context = folder / "01-CONTEXT.md"
+        original = context.read_text()
+        template = (path.parents[1] / "templates/PROVE.md").read_text()
+        (folder / "01-EVIDENCE/prove.md").write_text(template.split("| G1 | | | | | | | | | | | |")[0] + proof)
+        lock = ("testlock", "--phase", "01", "--write", "--format", "json")
+        context.write_text(original + "\n" + assumption)
+        before = _snapshot(project)
+        refused_lock = json.loads(command(path, *lock, code=1)[0])
+        require(before == _snapshot(project), "unsupported premise changed test lock")
+        context.write_text(original + "\n" + measured)
+        command(path, *lock)
+        binding = json.loads((folder / "01-TESTLOCK.json").read_bytes())["premises_sha256"]
+        require(re.fullmatch("[0-9a-f]{64}", binding), "missing premise binding")
+        command(path, "dedup-init", "01")
+        plan = folder / "01-01-PLAN.md"
+        approve = ("advance", "--to", "plan_approved", "--format", "json")
+        for count in (1, 2):
+            claims = nodes[:count]
+            plan.write_text(
+                f"---\nwave: 1\nmvp_case: {nodes[0]}\nrequirements: [REQ-CORE-001]\nturns_green: {json.dumps(claims)}\n---\n"
+                "## Reuse\nsearched: list files\nexternal: none\nnew_component: fs.scan because none exists\n"
+                'dvt-estimate {"source":[1,1]}\n'
+                "<tasks>\n### 01-01-T1\n- **files:** `scan.py`\n- **turns_green:** "
+                + ", ".join(f"`{node}`" for node in claims) + "\n- **verify:** `pytest --phase 01`\n</tasks>\n")
+            if count == 1:
+                before = _snapshot(project)
+                denied = json.loads(command(path, *approve, code=1)[0])
+                require(before == _snapshot(project), "unclaimed test changed approval state")
+                reason, = denied["data"]["hard"]
+        approved = json.loads(command(path, *approve)[0])
+        receipt = folder / "01-EVIDENCE/dedup/accepted/01-01" / (digest(plan.read_bytes()) + ".json")
+        require(receipt.is_file() and "phase_status: plan_approved" in state.read_text(), "missing plan approval")
+        refusal = observed(refused_lock["error"]["code"], "BAD_PREMISE")
+        measured, unbound = self.planning_probe(path, project, plan)
+        return [approved["data"]["to"], *measured], [denied["error"]["code"], reason, refusal, unbound]
 
     def _exposure(self, path, project):
         """Exercise preview and comparison in both clients on separate sibling histories."""
@@ -1195,10 +1354,76 @@ class Probes:
                           run("packet", dict(request, answer=[]), "missing or unexpected fields"), refusal]
 
     def milestone_state(self, path):
-        read = load(path)["record_header"]
+        state = load(path)
+        read = state["record_header"]
         header = "---\nstation: phase-1\ngates:\n  - command: check\n    exit: 0\n"
-        return (observed(read(header), {"station": "phase-1", "gates": [{"command": "check", "exit": "0"}]}),
-                refused("duplicate or misplaced", read, header + "station: phase-2\n"))
+        good = observed(read(header), {"station": "phase-1", "gates": [{"command": "check", "exit": "0"}]})
+        duplicate = refused("duplicate or misplaced", read, header + "station: phase-2\n")
+        db = state["Checkout"](self.root, None)
+        receipt = dict(obligations={"O1": ["LIST"]}, requirements={"LIST": "git ls-files src/sample.py"},
+                       dependencies={}, paths=["src/sample.py"])
+        spec = "O1 LIST\ngit ls-files src/sample.py\n"
+        first, later = [state["Milestone"](db, ".planning", "sample", p) for p in ("phase-1", "phase-2")]
+        for unit in (first, later):
+            unit.contracts[db.head] = state["core_contract"](SAMPLE_PLAN.encode(), unit.phase)
+        observed(first.coverage(db.head, receipt, spec), None)
+        try:
+            later.coverage(db.head, receipt, spec)
+        except state["Refusal"] as exc:
+            missing = observed(exc.args[0], "DEPENDENCY")
+        else:
+            raise ValueError("missing refusal: DEPENDENCY")
+        with tempfile.TemporaryDirectory(dir=self.root.parent) as scratch:
+            project = project_at(Path(scratch))
+            client = "codex" if path.parents[1].name == "process-phase" else "claude"
+            route = dict(version=1, workflow="milestone", providers={client: self.plugin.name},
+                         delivery=dict.fromkeys(CLIENTS, "disabled") | {client: "plugin"})
+            (project / CONFIG).write_text(json.dumps(route))
+            with chdir(project):
+                ready, refusal = self.premise_approval(path.with_name("phase_tool.py"), project, client, receipt, spec)
+        return [good, first.contracts[db.head]["requirement"], ready], [duplicate, missing, refusal]
+
+    def premise_approval(self, tool, project, client, receipt, spec):
+        # Background packing after a fixture commit can change .git/objects
+        # during the read. Keep the full snapshot stable in this disposable repo.
+        invoke(project, "git", "config", "--local", "maintenance.auto", "false")
+        invoke(project, "git", "config", "--local", "gc.auto", "0")
+        folder, plan = milestone_plan(project, self.plugin, client)
+        notes = folder.parent.parent
+        record = notes.parent / "001-plan.md"
+        invoke(project, "git", "branch", "base")
+        root = invoke(project, "git", "rev-list", "--max-parents=0", "HEAD")[0].strip()
+        assumption, measured, proof = premise_example(project)
+        selection = dict(driver=client, slow=dict(command="pytest tests"))
+        spec += "dvt-verification " + json.dumps(selection) + "\n"
+        results = []
+        for decision, code in ((assumption, 1), (measured, 0)):
+            body = spec + decision + proof
+            (notes / "phase-1-spec.md").write_text(body)
+            scope = dict(project=root, planning_dir=".planning", milestone="sample", phase="phase-1",
+                         decision="owner approved", plan_sha256=plan, spec_sha256=digest(body.encode()),
+                         hook_exception=None, delegation_sha256=None)
+            ruling = "dvt-decision " + json.dumps(dict(scope, scope="spec")) + "\n"
+            (notes / "phase-1-ruling.md").write_text(ruling)
+            row = dict(receipt, **scope, format="milestone-phase/2", verification=selection,
+                       previous=None, branch="main", base_branch="base",
+                       project_sha256=digest((project / ".planning/PROJECT.md").read_bytes()),
+                       plan_record=record.name, plan_record_sha256=digest(record.read_bytes()),
+                       ruling_sha256=digest(ruling.encode()))
+            (notes / "phase-1-approval.json").write_text(json.dumps(row))
+            invoke(project, "git", "add", ".planning", "inside.txt")
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", "Fixture ruling", *([] if code else ["--amend"]))
+            before = _snapshot(project)
+            reply = json.loads(command(tool, "milestone", "check", "--name", "sample", "--phase", "phase-1",
+                                       "--harness", client, "--format", "json", code=code)[0])
+            after = _snapshot(project)
+            if before != after:
+                changed = sorted(str(p) for p in before.keys() | after.keys() if before.get(p) != after.get(p))
+                raise ValueError(f"reading the spec changed the project: {changed}")
+            results.append(observed(reply["error"]["code"], "BAD_PREMISE") if code
+                           else observed(reply["data"]["status"], "ready"))
+        return results[1], results[0]
 
     def coder_pool(self, path):
         tool = load(path)
@@ -1286,7 +1511,16 @@ class Probes:
         observed(check(self.root, "No findings.", True), ([], []))
         ledger = "| Id | Finding | Reproduced | Class | Disposition |\n| F1 | defect | yes | blocking | open |"
         observed(check(self.root, ledger, True)[1], ["F1: still open"])
-        return observed(choices, ["claude", "codex"]), err
+        header = ("| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes | Seat | Action |"
+                  " Obligation | Target | Why now | Prior repair |\n")
+        first = "| F1 | Missing case | yes | hardening | deferred | | sample | codex | defer | | phase-2 | | none |\n"
+        replies = {"codex": "F1. Missing case\nF2. Missing flag\nVERDICT: CHANGES_REQUESTED\n"}
+        complete = header + first + first.replace("F1", "F2").replace("case", "flag")
+        rows, problems = check(self.root, complete, True, plan_answers=replies)
+        observed(problems, [])
+        ids = observed([r["Id"] for r in rows], ["F1", "F2"])
+        missing = check(self.root, header + first, True, plan_answers=replies)[1]
+        return [observed(choices, ["claude", "codex"]), ids], [err, observed(missing, ["codex: missing F2"])]
 
     def phase_verification(self, path):
         state = load(path.with_name("milestone_state.py"))
@@ -1328,7 +1562,10 @@ def worker():
                 (probes.root / CONFIG).unlink()
             outcomes[name] = pair
         except (Exception, SystemExit) as exc:
-            raise ValueError(f"{name}: {exc}") from exc
+            # The parent reads the final line. Keep the owning script and exit
+            # mismatch visible even when the CLI printed indented JSON.
+            detail = " ".join(str(exc).splitlines())
+            raise ValueError(f"{name}: {detail}") from exc
     identity = json.loads((plugin / ".claude-plugin/plugin.json").read_bytes())["name"]
     print(json.dumps({"provider": identity, "results": outcomes}, sort_keys=True))
 
@@ -1376,8 +1613,8 @@ def route_observations(lane, cell, result):
     for event in events:
         if isinstance(event, dict):
             if "milestone" in event:
-                positive, negative = event["milestone"]
-                require(positive[:2] == ["sample/phase-01", "plan_approved"] and negative == "NO_PLAN",
+                positive, *negative = event["milestone"]
+                require(positive[:2] == ["sample/phase-01", "plan_approved"] and negative == ["NO_PLAN", "BAD_PLAN", "PLAN_REVIEW"],
                         "missing native setup controls")
                 actual.append(("milestone", 0))
             else:

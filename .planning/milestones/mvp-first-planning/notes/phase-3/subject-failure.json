@@ -1,0 +1,43 @@
+{
+  "argv": [
+    "agy",
+    "--agent",
+    "dvt-review",
+    "--model",
+    "gemini-4-neon-high",
+    "--effort",
+    "high",
+    "--sandbox",
+    "--disable-slash-commands",
+    "--settings",
+    "{\"permissions\":{\"deny\":[\"read_file(*)\",\"write_file(*)\",\"command(*)\",\"read_url(*)\",\"execute_url(*)\",\"download_url(*)\",\"mcp(*)\"]}}",
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    "--print-timeout",
+    "8m"
+  ],
+  "brief_sha256": "1e485d639fe1c7086a45d8b366570b02da353bc1adfd55179918365df577dfc5",
+  "effort": "high",
+  "effort_control": {
+    "argv": [
+      "--effort",
+      "high"
+    ]
+  },
+  "exit": 1,
+  "finished": "2026-12-14T08:34:58+00:00",
+  "model": "gemini-4-neon-high",
+  "note": "the review subject changed during the run",
+  "observed_model": "gemini-4-neon-high",
+  "packet_brief_sha256": "4b62113754f63e7639602e473df3ce7f206241a93d502d857dd1074cc8b20c25",
+  "pid": 48363,
+  "review_sha256": null,
+  "reviewer": "agy",
+  "started": "2026-12-14T08:28:54+00:00",
+  "state": "failed",
+  "stdout": "review.md",
+  "timeout_minutes": 60,
+  "transport": "agy"
+}

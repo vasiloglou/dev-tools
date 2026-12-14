@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Compare approval and refusal through the existing installed roadmap probe.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "a1ec0a00ae784d8ea98361adfb12b6c7",
+    "ecb1f25603dd46a8af6e0bba0e2c3c4b"
+  ],
+  "version": 1,
+  "id": "0ca5364f7c684247ac4bbc71bee52710"
+}

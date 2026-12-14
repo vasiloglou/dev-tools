@@ -25,8 +25,8 @@
 <main>
 <div class="page-head"><div class="wrap">
   <p class="eyebrow">Milestone workflow</p>
-  <h1>Plan the milestone once. Let the agent walk it, with a record of every step.</h1>
-  <p class="lede">For work that is specified up front and has to be defensible afterwards. You approve a spec before any code exists, an independent reviewer attacks the result, and every finished phase leaves a record that is never edited again.</p>
+  <h1>Try one useful result first.</h1>
+  <p class="lede">Agree on an example you can try, how to check it and when to see it. Prove that it works before adding the next outcome. Keep the example working as the milestone grows.</p>
 </div></div>
 
 <section><div class="wrap">
@@ -36,7 +36,7 @@
   <div class="grid">
     <div class="card">
       <h3><code>start-milestone</code></h3>
-      <p>Turns requirements and carryovers into a plan with stable phase IDs and drafts the first phase spec. On resumption, checks the recorded plan gate first. A request to stop there leaves the existing plan and specs intact.</p>
+      <p>Names the shortest path to the example, assigns each obligation and outlines later additions. Plan review and your ruling come before the first detailed spec. A request to stop at the plan gate keeps existing drafts intact.</p>
     </div>
     <div class="card">
       <h3><code>process-phase</code></h3>
@@ -56,20 +56,20 @@
 <section class="band"><div class="wrap">
   <div class="two">
     <div>
-      <h2>What you type</h2>
+      <h2>Example conversation</h2>
       <div class="chat">
         <div class="turn you"><div class="who">You</div><div><p class="say">start-milestone v2-search</p></div></div>
         <div class="turn"><div class="who">Agent</div><div>
-          <p>Plan written with four phases. Phase 1 has a draft spec. Two clauses in the requirements conflict; I recorded both with a proposed resolution and need your ruling on one of them.</p>
+          <p>The reviewed plan starts with a search for “oak” in two files. The first focused check must return both names in order. Filtering waits for that result. Do you approve the plan?</p>
           <p><span class="stop">waits for you</span></p>
         </div></div>
-        <div class="turn you"><div class="who">You</div><div><p class="say">process-milestone v2-search</p></div></div>
+        <div class="turn you"><div class="who">You</div><div><p class="say">Approved. Run process-milestone v2-search.</p></div></div>
         <div class="turn"><div class="who">Agent</div><div>
-          <p>Phase 1 spec is ready: nine named tests with expected results, three decisions for you. No implementation file has been created.</p>
+          <p>The phase 1 spec includes the two files and a check that fails if either name is missing. Do you approve this spec?</p>
           <p><span class="stop">waits for you</span></p>
         </div></div>
       </div>
-      <p class="caption">Illustration of how a milestone starts.</p>
+      <p class="caption">Illustrative exchange showing the plan ruling before the first detailed spec.</p>
     </div>
     <div>
       <h2>Hands-off, when you say so</h2>
@@ -101,7 +101,7 @@
 <section><div class="wrap">
   <div class="section-head">
     <h2>One phase, start to finish</h2>
-    <p>The order is fixed. The one hard rule: nothing is implemented before the spec is approved.</p>
+    <p>At the first checkpoint you see the command, expected and actual output, evidence, time if measured and outstanding work. If the check fails or the budget runs out without proof, additions wait. The agent shows the blocker and smallest repair. Only you can narrow the remaining commitments.</p>
   </div>
   <ol class="steps narrow">
     <li>
@@ -118,7 +118,7 @@
     </li>
     <li>
       <h3>Implement and verify</h3>
-      <p>Built in slices that each end with passing tests. The tests run are the ones the change can affect, chosen by what changed and who depends on it, not the whole history of the project. One rule has no exception: <strong>a declared behaviour with no test that can fail it does not ship.</strong></p>
+      <p>Run focused tests for the change and its affected consumers. <strong>A declared behaviour needs a test that can fail it.</strong> After the example works, choose the smallest ready addition within the approved scope. Check its effect and rerun the original example. Optional additions need your selection. Keep all required verification, review and close gates, even when a single phase delivers everything.</p>
     </li>
     <li>
       <h3>Adversarial review</h3>
@@ -147,6 +147,31 @@
   <pre class="code">"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" \
   "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" \
   milestone status --name reader --phase phase-1 --harness claude --format json</pre>
+  <p>New plans put one <code>dvt-mvp</code> declaration on its own line.
+    In native progress its core phases come first in <code>dvt-close</code> order.
+    Each depends on its predecessor. The last core phase binds the exact requirement
+    and command. Direct entry and resume require verified proof through the chain
+    before an addition can start. The test judges the output. In a sync-only
+    workflow the driver checks the ruling, command, exit and actual output manually.</p>
+  <p id="plan-review">New native plans include <code>dvt-plan-review {"driver":"codex"}</code>
+    or the equivalent for Claude Code. Commit the draft and any review settings
+    for one independent review. Retain <code>notes/reviews/plan-r1</code> with the brief, completed
+    review and findings ledger. One Full panel counts as one round. Keep each
+    seat’s original finding IDs, including duplicates across seats.</p>
+  <p>A synced helper uses its own review settings. The project can also
+    require a panel and select its coordinator. The review history uses the
+    settings committed with each draft.</p>
+  <p>Before editing, reproduce and classify the findings. Record whether to
+    add, simplify, cut, defer or reject each proposal. Cite an existing obligation
+    for additions and a destination for deferrals. Commit the classification,
+    then the repair. If you approve different bytes, record both SHA-256 values
+    and why in <code>dvt-plan-delta</code>. The opinion covers the original draft.</p>
+  <p>To keep a native approval from before these checks, even one that already
+    declared an MVP, the owner can commit one
+    <code>dvt-legacy-base {"commit":"&lt;full pre-upgrade Git ID&gt;"}</code>
+    line in the planning folder’s <code>PROJECT.md</code>. Keep that change
+    separate and preserve the original pin. Only the unchanged plan and ruling
+    at that ancestor qualify as legacy. Amendments need the current contract.</p>
   <p>Use <code>milestone setup</code> to check the latest committed plan ruling.
     The phase protocol gives the fields for <code>notes/phase-1-approval.json</code>.
     Commit that receipt only after the owner or authorized delegate has approved
@@ -154,6 +179,49 @@
     <code>dvt-decision</code> line. Prose alone cannot establish an approval.
     Adoption of earlier notes needs an explicit ruling. Existing
     workflows, including synced copies, can continue without conversion.</p>
+  <h3 id="planning-growth">What grew between drafts?</h3>
+  <p>At each retained draft, review and amendment, run
+    <code>phase_tool.py status --planning --milestone reader --phase phase-1 --format json</code>.
+    Check <code>ok</code> even on exit 0. In <code>data.planning_growth.items</code>,
+    compare the plan, each phase section and each spec by SHA-256.
+    The first retained version and the last distinct version show different
+    risks. At 200, 225 and 250 words there is no warning. One more word
+    triggers a warning against the initial draft alone.</p>
+  <p>Start each phase with <code>### Phase N</code>. Numbered details at
+    that level and <code>## Verification</code> stay in the phase.
+    A new phase or a section such as <code>## Appendix</code> ends it.
+    Fenced examples count toward words and digests only. Put declarations
+    outside the fences.</p>
+  <p>Use one line such as
+    <code>dvt-obligation {"id":"list","producer":"phase-1","consumer":"phase-2"}</code>.
+    Keep that ID through moves and deferrals. Assigning a deferred ID to a
+    producer counts as a transfer. Explain early work and inspect
+    three transfers into one phase. Mark work beyond the grant with
+    <code>"scope":"outside"</code> and seek an owner ruling even for a small
+    addition. The reader reports declared scope. A warning changes no gate.</p>
+  <p>Before approval put a line such as
+    <code>dvt-estimate {"source":[20,40],"tests":[10,30],"fixtures":[2000,2700],"generated":[0,0]}</code>
+    in spec §10. Bind the spec in the native approval or, for prose cost
+    reporting, retain the standalone decision and lowercase plan and spec digests in
+    <code>notes/phase-1-gate.md</code> as the spec guide describes.</p>
+  <p>For the phase record add <code>--base BASE --candidate TIP</code>
+    using the full approved and tested commit IDs. In <code>data.estimate_actual</code>
+    cite the original and applicable digests and ranges, added lines by
+    category and any unknowns. At 9,500 fixture lines against 2,700, carry
+    <code>cost-fixtures</code> to the next planning decision or close.
+    Exactly 5,400 raises no question. Consider reusing a smaller fixture
+    while preserving coverage. If a sync lacks the reader, follow the same
+    comparison by hand. Keep the results outside the measured inputs.</p>
+  <p id="premises">If the design relies on an existing scanner skipping hidden files,
+    check that claim before approving the spec. List it in <code>dvt-premises</code>
+    and cite an authorized result in <code>dvt-observations</code>. Reuse a
+    measurement on the same commit or hashed input. The command, expected
+    result, actual result and retained output must agree. Native checks read
+    the evidence without running the command and replay earlier rulings at
+    their own commits. In a synced workflow, check those links manually.</p>
+  <p>If the measurement is unavailable, hold the affected decision. A design
+    that filters names itself can explain that choice and leave the scanner
+    claim as an assumption. Describe the new behavior in a test.</p>
   <p>Use <code>check</code> for obligations and requirements and <code>branch</code>
     for local ownership. Run <code>status</code> before each transition. Supply
     its token as <code>--expect TOKEN</code> to <code>start</code>, <code>pause</code>,
@@ -304,7 +372,7 @@
   <div class="section-head">
     <h2>Records that cannot be quietly rewritten</h2>
     <p>Records are numbered and append-only. A correction is a new record that cites the one it corrects. What a milestone claimed, and on which exact files, stays readable long after the session that produced it.</p>
-    <p>These two excerpts come from a trial run of the three skills on an existing project, with a deliberately tiny milestone: one function that formats a byte count. The project's name is replaced with <code>app</code> and the planning folder is shown as <code>.planning</code>; nothing else is changed.</p>
+    <p>These historical excerpts predate native progress. The trial delivered one function that formats a byte count. The project's name is replaced with <code>app</code> and the planning folder is shown as <code>.planning</code>. The original record names are preserved.</p>
   </div>
   <div class="two">
     <div>
@@ -405,8 +473,8 @@ review_tool.py status notes/reviews</pre>
         <li>the share of findings that attack text the <em>previous repair</em> wrote;</li>
         <li>one reviewer's count of findings from round to round.</li>
       </ul>
-      <p>When more than half of the findings are about the previous repair, or when the count stays flat for two rounds while the findings get less serious, review stops. The next step is to build it: an implementation answers in seconds the questions that reading argues about for days.</p>
-      <p>The number of rounds allowed is written down before round two, so the stopping point is not chosen after seeing the results.</p>
+      <p>Stop if more than half the findings concern completeness or more than half cite the previous round’s repairs. Also stop when the same reviewer’s count holds or rises while the highest class falls twice in succession. That takes three rounds of evidence. Resolve blockers before approval even after a stop.</p>
+      <p>Before any additional plan round, the owner must select it and specify the total budget and stop criterion. Keep prior rounds through amendments. Missing history prevents another round.</p>
     </div>
     <div>
       <div class="callout">
