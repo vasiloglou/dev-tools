@@ -30,3 +30,5 @@ The three operational issues are [outside this milestone](notes/mvp-first-planni
 [Phase 3 spec](notes/phase-3-spec.md) · [Delegated ruling](notes/phase-3-gate.md) · [Verification](notes/phase-3/verification.md) · [Record](004-phase-3.md)
 
 [Phase 4 spec](notes/phase-4-spec.md) · [Delegated ruling](notes/phase-4-gate.md) · [Verification](notes/phase-4/verification.md) · [Record](005-phase-4.md)
+
+[Phase 5 spec](notes/phase-5-spec.md) · [Delegated ruling](notes/phase-5-gate.md) · [Verification](notes/phase-5/verification.md) · [Record](006-phase-5.md)

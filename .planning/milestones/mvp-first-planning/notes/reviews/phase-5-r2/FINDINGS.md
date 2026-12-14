@@ -4,8 +4,8 @@ Gemini 4 Neon requested changes on 414cc110. The response labels the two finding
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | A numbered title hides §10 | yes | blocking | open | — | With a plain title the installed reader returned source [1,2]. Replacing it with 01 — Reader Spec produced an empty estimate. Attributed to round 1 F5. |
-| F2 | Closing hash marks on Verification truncate the phase | yes | blocking | open | — | The installed reader counted one verification row before appending a space and two hash marks. With that legal closing sequence it counted zero and dropped the subsection. Attributed to round 1 F5. |
+| F1 | A numbered title hides §10 | yes | blocking | fixed | e80dbef8 | test_estimate_actual_r2_regression_numbered_title covers a document ID, a heading under §9 and a numbered top-level section. The spec reference gives the convention. |
+| F2 | Closing hash marks on Verification truncate the phase | yes | blocking | fixed | e80dbef8 | test_planning_growth_r2_regression_closing_hashes retains the verification gate and original digest and words. Closing marks need a space. |
 
 | Round | Seat | Findings | Self-inflicted / total | Blocking / total | Severity ceiling | Verdict |
 |---|---|---|---|---|---|---|

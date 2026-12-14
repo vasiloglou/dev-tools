@@ -1636,6 +1636,23 @@
         "stdout": ""
       }
     },
+    "04f94de98b4a6b9cbd4f3b7b2c1943d8bbc560431fc2a5b6e3344975a3a7d4d6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py check_plans at base line 1841. The checks for plan and task claims, requirements and ordering remain. Validate the prototype first on current input. The unclaimed, historical and guard controls exercise both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "05010eb76746e7c37fa2a1973de469dffac9d103f7a61f40b8b27871d72d7177": {
       "base": {
         "argv": [
@@ -3428,6 +3445,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0b5c9ea1cc7a016a79418ff5dbb029fa35f3330f943ee937b4228fa2496bd3cc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py review_frozen_packet at base line 1948. Preserve per-seat transport, health checks, final verification and outcome accounting. Check plan dispatch before sending. Synthetic panel tests cover approved and denied dispatch and stale evidence. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -5669,6 +5703,23 @@
         "stdout": ""
       }
     },
+    "155ff547df5c144070069cd90212d602940b926ab13396d27054de3531c19e8f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py observe at base line 950. The shared probe preserves existing assertions and adds review evidence and refusal examples. The installation check separately executes every required pair. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1568d4241673b823ed75b512ce724cd17689ef617260c65dd0d42392acf11255": {
       "base": {
         "argv": [],
@@ -5841,6 +5892,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "1672784ec1206ccfa788aa2547fce1d796f41426a14bf75e2ad5eab07fc7e8fb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2674. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -6581,6 +6649,23 @@
         "stdout": ""
       }
     },
+    "18aae8f5b342f28bab483a7b756170c9f1d58688c0477d26f261109c165a0cb4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1475. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "18d08517275aad7f8ac60c4f6158aff7cc64dacdeb161097161dccb761f02d4c": {
       "base": {
         "argv": [
@@ -6651,6 +6736,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_gate:pinned_locations directly. Sync, installer, handoff and workflow fixtures cover these operations separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "18f65d525aaa9b7dd27419e2ad4b69a152b51b10c6fb365e12d54b5a3d39dee9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 797. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -7002,6 +7104,23 @@
         "stdout": ""
       }
     },
+    "1a0d4f2bab4e57e1378f6cd8494eff924b7c841a60a41833e64f89877618b56d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4126. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1a10b3251110734172c6fdd0f2b222223624480e0eb3498cffa7b393ed49b668": {
       "base": {
         "argv": [
@@ -7225,6 +7344,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1adfcaaabe8d49acb5f2d71013ecdd052916ce838b8d4731833e33856802569f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py review_frozen_packet at base line 1927. Preserve per-seat transport, health checks, final verification and outcome accounting. Check plan dispatch before sending. Synthetic panel tests cover approved and denied dispatch and stale evidence. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -8006,6 +8142,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "1d5ce235023d5daf8db25e088973304b1d8558b6e25ee4eb10eb1d6fe38a8c59": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 802. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -9838,6 +9991,23 @@
         "stdout": ""
       }
     },
+    "251fa41dc5c4e5cec0b9303279166e0877e2b5878e8c2bd33b203a0b4b093ac8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2686. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2525939fd69b8ea64318315377a1cf4fc6a9f6c181186ecefda93d6c2eda2d82": {
       "disposition": "The builder packages handoff.py without executing main. Exercise the CLI rejection of an unpinned context request and check generated bytes. Direct pilot tests cover unresolved:arg.partition at line 1783.",
       "focus": {
@@ -10729,6 +10899,23 @@
         "stdout": ""
       }
     },
+    "2861ee173e594cb4c1998d61b10b995c4e6ffddff993072e9997fc152885b748": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2680. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2862012b2304c2c60ebf05ac4f49d76bb4b9ff9ece395a24b20d9400ba563392": {
       "base": {
         "argv": [
@@ -10940,6 +11127,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "292ff0eeb35371169da469e0488cf094431338af15134170f3b8ade3ea85a268": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.inventory at base line 569. Live approval still verifies the staged and working inventory against retained records. Historical cost observations use only the selected Git tree, so current records cannot change earlier approval results. Native journey and estimate_actual cases exercise these paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -12407,6 +12611,23 @@
         "stdout": ""
       }
     },
+    "2e270bb8d5a45825810ac95785bbd46c232957ed96f975f137d1da74c3ce8697": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4100. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2e30da92b67f9e4de72bd9445647215e35d05bccaacf5bf9b8c56dc0b75f5e00": {
       "base": {
         "argv": [
@@ -13381,6 +13602,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "31b9a52970891beb42fc6cabd1174384f4772935142da39e57f2197448ffb823": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py load_runtime_settings at base line 259. Keep the external defaults, plugin settings and project overlay. Reconstruct the latter from the retained Git blobs in a synced project. Compare a required policy with an uncommitted local relaxation in the dispatch regression. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -14521,6 +14759,23 @@
         "stdout": ""
       }
     },
+    "3536d8ce8059dd6f24dd9696d25c9ab2ffbb3dc4ab8f21dda9d9e1b833747c51": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py observe at base line 1013. The shared probe preserves existing assertions and adds review evidence and refusal examples. The installation check separately executes every required pair. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "353a1dfac30f80230430567ef065910a78539ae01f50fd4a39f84feabddb7796": {
       "base": {
         "argv": [
@@ -15197,6 +15452,23 @@
         "stdout": ""
       }
     },
+    "37f878c8ff1fc46027dc0e8039231dcfdd18a1a79f50d05141fba23d505ed203": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.inventory at base line 563. Live approval still verifies the staged and working inventory against retained records. Historical cost observations use only the selected Git tree, so current records cannot change earlier approval results. Native journey and estimate_actual cases exercise these paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "38002e7cfb458ba0b4a0d514ceb918b8c4770e63fa6dc817347fb1dda583d3bc": {
       "base": {
         "argv": [
@@ -15240,6 +15512,23 @@
         "stdout": ""
       },
       "disposition": "Phase 3. skills/phase/process-phase/scripts/milestone_state.py observe at base line 1173. The shared probe preserves existing assertions and adds review evidence and refusal examples. The installation check separately executes every required pair. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "383907145e09a15354878f0de3e28aab25b935004487e61e5735526e913989a3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 1053. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -15377,6 +15666,23 @@
         "stdout": ""
       }
     },
+    "38ae4c540369615a426971c96a909c736477f78b8671487794a5710e8fb758d1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4079. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "38b4c5b2ea8574e854aca150ed68fd4b42c0328e07c6d4dc567cd257cf42c32e": {
       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 246). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -15396,6 +15702,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "38d3ded6a0cd470d8f74085938c52224d670e67cd5076d7655d4ac16e9caa8d4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 791. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -18533,6 +18856,23 @@
         "stdout": ""
       }
     },
+    "44ca21cb0637ffd2d1f0b404f529bba51fe261de052b1f164bbbab3edc9296a4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py review_frozen_packet at base line 1981. Preserve per-seat transport, health checks, final verification and outcome accounting. Check plan dispatch before sending. Synthetic panel tests cover approved and denied dispatch and stale evidence. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "44ce037095a763d72e9e8eb2086f86fe0d4720429cb3a54e49fe09228338e128": {
       "base": {
         "argv": [
@@ -18661,6 +19001,23 @@
         "stdout": ""
       },
       "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4570590098bce4d29dac32a493ec894376d150f287a681998194decce72adc16": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1482. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -19605,6 +19962,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "48283831425c6f21f906c0b944733a76cb59b04d0a4d8f619e5fbeb3e17e49dc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py load_runtime_settings at base line 261. Keep the external defaults, plugin settings and project overlay. Reconstruct the latter from the retained Git blobs in a synced project. Compare a required policy with an uncommitted local relaxation in the dispatch regression. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -21999,6 +22373,23 @@
         "stdout": ""
       }
     },
+    "50babbf9fcd2e8ac728e5f95f827d880e59db0616e7986852ec2e992d403dd5b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4103. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "50cc86b3bca9472d46021bdcc8ef52c52ebb9d897a0874d1c79ed08ea269b1a1": {
       "disposition": "Phase 9. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 239). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -22074,6 +22465,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "51697786a4b9375347531d0a67c9d7e731804a7578a192de43e701df74b67f1a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4116. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -24024,6 +24432,23 @@
         "stdout": ""
       }
     },
+    "577937f781e1371e6e294bb8cf12a379d14407734746fa9d2415c7ff6faeb73d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py cmd_testlock at base line 4023. Use the common testlock_payload reader on relock so invalid evidence cannot be replaced by an empty inventory. Check the same decision binding before publishing a new or replacement lock. Exercise both successful and refused relocks. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5787a9ce25519e220893cad9d5c49fbe8310ce846320642d658159c2856c09d4": {
       "base": {
         "argv": [
@@ -25045,6 +25470,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "5bcbf23db97f83de90223a3763487050e7a1d824d6befbbf2d1146ab01194976": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 1037. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -27254,6 +27696,23 @@
         "stdout": ""
       }
     },
+    "62d4d48c937a5536ca212ee605871876a0ee186266fc5fcbe97b2ebbe1cbfa8c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_verification.py declarations at base line 139. Move finding declaration recognition to the shared review helper so both plan and verification readers compare the same IDs. Verify replay and the old declaration examples in the native and plan triage controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "62ed39191b1a846c4337709100df0ea79ba5e091a40d5778c1a0809ca8dfd96c": {
       "base": {
         "argv": [
@@ -27448,6 +27907,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6381c3e489566b1493be9ac2e226b2b1c38688efe92456eed43403a8857def43": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1613. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -29070,6 +29546,23 @@
         "stdout": ""
       }
     },
+    "68b92658355488beb687bd4070694d2c64725855f701781e253c64f387cbf210": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py review_frozen_packet at base line 1973. Preserve per-seat transport, health checks, final verification and outcome accounting. Check plan dispatch before sending. Synthetic panel tests cover approved and denied dispatch and stale evidence. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "68bfc5ce0eab1629b361ca61a870b6be8907ee18d6add1271c786505d71058a7": {
       "base": {
         "argv": [
@@ -29539,6 +30032,23 @@
         "stdout": ""
       }
     },
+    "6a0c7450c0d88dd71b6c30ce1710e6ff1bff20309de1fb10940f819df7467bea": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1480. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6a0d02dd46cad57ff959f38a0c0c619f4d518419612555b5f8ba66a46a9e54e4": {
       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 239). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -29580,6 +30090,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6a769bdf515de320465da9589195bc0342dd42fe9a180403304fc9f3146ed46a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4096. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -30027,6 +30554,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6c09991174769e09872bebb62de28cf90cf2d0722f7ae97b2d07e9a8091bce8f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4076. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -30524,6 +31068,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6e24a1fc379986de98a92dd4355de98091b4b71c0a4831f1c2a4df6888d37d60": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. devtools/plugin_parity.py worker at base line 1066. The mode-dependent route, snapshot, and cleanup remain. Preserve the original exception type and flatten only the multiline error detail so the caller retains the program name and exit mismatch. Exercise the one-sided mutation. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -31461,6 +32022,23 @@
         "stdout": ""
       }
     },
+    "721c19bab91161f6706404cb844b278f0a12abafa2ef5f80fea0462f5d09b5cb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2685. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "723b7f65dfc08beccfe1a75157f753b9368f8a1749606c86847afa90b7f5b33f": {
       "base": {
         "argv": [
@@ -31587,6 +32165,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "7298a0f3ae2c26123c4a3af848fe22f9e7510e2e4531564454e8ea339d198c45": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.inventory at base line 802. Live approval still verifies the staged and working inventory against retained records. Historical cost observations use only the selected Git tree, so current records cannot change earlier approval results. Native journey and estimate_actual cases exercise these paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -33065,6 +33660,23 @@
         "stdout": ""
       }
     },
+    "771cb595a52139a5824862d0c2a06ebd22a6b8e211810323071bf9abc5def988": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 1051. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "77201a0c505d8a774f46081f2f25b66366a370adaf91136fccf618671db8c288": {
       "base": {
         "argv": [
@@ -34210,6 +34822,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "7ae5cee8d1ab2635fc929391ea72b2b793d3af090a2005eb79245a90a3a482e4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 1040. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -35626,6 +36255,23 @@
         "stdout": ""
       }
     },
+    "7f40dc33f92079cbb36d8acc615be6ea96884ff3b94e28d6e16ccc1b067cbc0c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1617. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7f4744f4fbc93b925230ec2bf69129b5d820b3ef9c87a76d465482cef8c960a8": {
       "base": {
         "argv": [
@@ -35803,6 +36449,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8068da54f0252e77c4781ec95ce917f562f3a7274ffc8a9e5b9085a2a59024cf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. devtools/plugin_parity.py worker at base line 1063. The mode-dependent route, snapshot, and cleanup remain. Preserve the original exception type and flatten only the multiline error detail so the caller retains the program name and exit mismatch. Exercise the one-sided mutation. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -38222,6 +38885,23 @@
         "stdout": ""
       }
     },
+    "8851af27d993d86a1ac684572c9939a97dae5fecb4aba57ab1c3d34de1f0a2ed": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py observe at base line 978. The shared probe preserves existing assertions and adds review evidence and refusal examples. The installation check separately executes every required pair. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "886a05ad6a76e3e571f32c9b2b42ada34ca124ef4412107fb43bfe88cb5ac007": {
       "base": {
         "argv": [
@@ -40294,6 +40974,23 @@
         "stdout": ""
       }
     },
+    "8f786a64faad3699f3bd0a30abf7b204230506f5d9861e271843760ccee6d384": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 779. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8f889984ffc957fc586e685c33478a73da6ecc9d205250a67061819483fe6668": {
       "base": {
         "argv": [
@@ -41357,6 +42054,23 @@
         "stdout": ""
       }
     },
+    "92abba0e782afcc8a9fc49e4a0a00f3feef300667d1e190411e4096d56191ea5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 804. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "92b44bafc9ad78bf058fefe292e3e82f633173b0f07c09086a31d279d7c99404": {
       "base": {
         "argv": [
@@ -42275,6 +42989,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "958d8792da0693d856aa5e91b8536f012942f5a5c762c380e3b63db2482a2b07": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2675. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -43242,6 +43973,23 @@
         "stdout": ""
       }
     },
+    "990a435283e9138bd72727fd7cbb0866bb96d716dcff4c9572b55ddd1fafffcb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.approval_at at base line 746. Retain legacy pin and spec checks. Check each premise against the appropriate historical or open revision. Replay the earlier approval after the decision becomes independent. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "992dac7580c770fbefe7032e341bd65b68563aa25db9643dac83bc71f068ebff": {
       "base": {
         "argv": [
@@ -43660,6 +44408,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9ab7aeb0cf97eacea3d9a89a681daae5cdeaddbb3a529e25238572a5ea3575f9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py check_testlock at base line 1093. Use one duplicate-aware testlock_payload reader for the same phase and lock inventory validation. Keep unreadable-lock diagnostics. Verify the premise digest too. Exercise existing lock and changed asset controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -44370,6 +45135,23 @@
         "stdout": ""
       }
     },
+    "9c77a7b33282db46e63c4f5b4106401a083e463d982e32aa5ed164e67b11ae32": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py observe at base line 1022. The shared probe preserves existing assertions and adds review evidence and refusal examples. The installation check separately executes every required pair. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9c8333365c4e62744703214004f373cacf5c12252ebd0693258f19e0bdcce45b": {
       "base": {
         "argv": [
@@ -44379,6 +45161,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9c887238afafc0499a540111020cbb8f1cd2cea872da5c1996eba7f892c723a0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2676. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -44683,6 +45482,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9dd0bcbfb3b6654eb6e29c4b3ab478e7cbac411fe62cc663d1a526e6752e0471": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 1035. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -46067,6 +46883,23 @@
         "stdout": ""
       },
       "disposition": "Phase 3. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2685. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a2f609ae7be47eddd1904b641bb1808fc899bb1214f8b690dbf79e59e930fd6a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 1028. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -47542,6 +48375,23 @@
         "stdout": ""
       }
     },
+    "a700d4fe513f69e375d6b9de1398a1427daa82c0821f542ff456b1421678625d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2681. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a70abd36c1b4416d2f7df0b798a8f14fbd62723bf978096f5217ff0f3e90b7a6": {
       "base": {
         "argv": [
@@ -48269,6 +49119,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a9c72206d643eeb9052f07176c098b280dbe9bd2e41577648cdb1115917e6322": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1612. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -49857,6 +50724,23 @@
         "stdout": ""
       }
     },
+    "b07fdd0db7bd223b03eb2059865b99b1ca7c1dbcd3d35c711dd82631e3098e7a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2677. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b0c33d7ae22c4f845f8c8f10877ac0a2498bfdfdbd97ea6f79ae99b40b59c4e3": {
       "base": {
         "argv": [
@@ -50786,6 +51670,23 @@
         "stdout": ""
       }
     },
+    "b42414b0494bb3d384b7aeddb95f2ed6d5c3e887d31d958bb734f027c6f729b4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4069. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b43acc0d5c68f183edb557d7da810b8b456db67890803ba482c8a9366b7faf4b": {
       "base": {
         "argv": [
@@ -51186,6 +52087,23 @@
         "stdout": ""
       },
       "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b5702f1eac52ebfeecdb69ad6190e668325a311d53b8080968cb9df09aa65a7c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 786. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -52927,6 +53845,23 @@
         "stdout": ""
       }
     },
+    "bbc8ffcd6e8720d40277ba95076259693a3b036e4c2795fa49604edf3f70165f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1478. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bbd1d2516293039aca537299b7ac5d029550454016762dfa25b9daf59d6b1888": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -52978,6 +53913,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "bc1ddcc4d6bac71b9d43b7edbf307ae1ba6038d54d64fb46f255f88f5ba95167": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.inventory at base line 796. Live approval still verifies the staged and working inventory against retained records. Historical cost observations use only the selected Git tree, so current records cannot change earlier approval results. Native journey and estimate_actual cases exercise these paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -53735,6 +54687,23 @@
         "stdout": ""
       }
     },
+    "beb0ea1812940bbc191fba02fc41c74340103abe1c112bc39191d3af927d3059": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. devtools/plugin_parity.py milestone_setup at base line 529. Extract milestone_plan to reuse the reviewed project, retaining setup, missing plan, unapproved phase and missing reply. Exercise the setup and premise probes on both installations. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "beb2559fe1eb9366748ec1732805bed4208b9b90bf26f47d8c5b76d4817626a2": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 234). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -54039,6 +55008,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c014141f3015fd98e37f3124e25dbae3bbfbda07096f0e450a30c74e13050160": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py observe at base line 946. The shared probe preserves existing assertions and adds review evidence and refusal examples. The installation check separately executes every required pair. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -55523,6 +56509,23 @@
         "stdout": ""
       }
     },
+    "c5935fafde76777a8110b0af3c3b32270e510d8c9359e451db175a472de23668": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2683. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c5b1548f965efe9b38feb85fc95cf95402fdfe73ac75250ce497f381220d1013": {
       "base": {
         "argv": [
@@ -55676,6 +56679,23 @@
         "stdout": ""
       }
     },
+    "c615f5e94698aa47317d11a839a1b5f84465e569ec45a2221fcdfa8839115dad": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1610. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c62f7819a1ccb57627a75cf593745b87f21e13d6f14933f883d3b2fd6af57eb7": {
       "base": {
         "argv": [
@@ -55753,6 +56773,40 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c67328f28bfecbc920293a58a9b32b4841688276aba33e480251286c12c2cdeb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 788. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c68281f15844dbc200a024c8a5aebf5f4ba87188fcc06551a7d003deec17e9d0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. devtools/plugin_parity.py worker at base line 1074. The mode-dependent route, snapshot, and cleanup remain. Preserve the original exception type and flatten only the multiline error detail so the caller retains the program name and exit mismatch. Exercise the one-sided mutation. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -56222,6 +57276,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c80594ffcb21fceaf302c8da8c78ebe5a52672ebac505ef804daa0ae8559eee1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1477. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -57202,6 +58273,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "cb089933ac27ef6459a8dbf06b02ae031885439a46c89db4ec476f8ad97fc807": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4093. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -59541,6 +60629,23 @@
         "stdout": ""
       }
     },
+    "d2cab8020fd2c567476fdbd129650a62f608475d58d4bbfe8cf6e655750fe13b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4132. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d2caf6735d62dde4a799b5befb5fa3581b1e69f75315242be48736aeb2588b3f": {
       "base": {
         "argv": [
@@ -59925,6 +61030,23 @@
         "stdout": ""
       }
     },
+    "d41735b23f51b66284e4d18b4e2a331598b3f356c80b7abc68eec50d4080725d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4072. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d42c56ef264ad9d8bddbda465f3f73a84224cb1c3c033ad1925dad90cd5f9934": {
       "base": {
         "argv": [
@@ -60262,6 +61384,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d5a72ff86c1588a4dfd759dbf220ffd4a817b5e45f307e5624246543c8094013": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1614. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -61519,6 +62658,23 @@
         "stdout": ""
       }
     },
+    "da99fdcae0cc6c790f8f3c98cdae0644c79b36d68bea6783ec97003f42f93743": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1615. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "daad22915844047bae4c62967f5ae397c5b7bfe19351255b2cd19523128cf467": {
       "base": {
         "argv": [
@@ -62151,6 +63307,23 @@
         "stdout": ""
       }
     },
+    "dd5470a03eceb6ce0740ff10492711ad18ddc3587d82058846b6fb15b6031905": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4142. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dd5b99caf246f0f1efaf7efdb372fcad99938e2663ee452cea5e3824c1a90f63": {
       "base": {
         "argv": [
@@ -62518,6 +63691,23 @@
         "stdout": ""
       }
     },
+    "de6e1487ce4dffaf9d9362411f9e0d55140d502f9ee602d225afe2abb3c5c0a4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. devtools/plugin_parity.py milestone_setup at base line 521. Extract milestone_plan to reuse the reviewed project, retaining setup, missing plan, unapproved phase and missing reply. Exercise the setup and premise probes on both installations. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "de71b83f9aaba0a591d0e2f07fb8710e3630ba924d30201e6a24ca48688a4e20": {
       "base": {
         "argv": [
@@ -62661,6 +63851,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "df3433ac1d9f69ad8a1408fce930b63d68c06684008c6cbe649f20904815c288": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py check_plans at base line 1852. The checks for plan and task claims, requirements and ordering remain. Validate the prototype first on current input. The unclaimed, historical and guard controls exercise both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -62863,6 +64070,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e03bc043e694146088916274365c0a370ed2feda90a278b7423f9919b006ec7e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2687. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -63286,6 +64510,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e1ab76ae9e0c21240f8d7d28d1364dd2fe0baea4b4b6fcbfc3c8de9b06677d7e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py observe at base line 990. The shared probe preserves existing assertions and adds review evidence and refusal examples. The installation check separately executes every required pair. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -64547,6 +65788,23 @@
         "stdout": ""
       }
     },
+    "e5e97ad63d94a2c819611eb1cbe1af9a174d98cca1e7a49378372e212f5d0b96": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4131. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e5f2cf338f19d55bcaaa90e38738036f909cada12d9a3a92a22d92a0792453ef": {
       "base": {
         "argv": [
@@ -65107,6 +66365,23 @@
         "stdout": ""
       }
     },
+    "e79326d0bf6fbebc3bb2290163895f7bb1b9515ff3bd3219c42236016b8847ba": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4083. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e79bace05c3844cd4ef441cc62c4ed60d0d0b95cc72dd4e9029ac233a6ede64e": {
       "base": {
         "argv": [
@@ -65620,6 +66895,23 @@
         "stdout": ""
       }
     },
+    "e97ea546586b5b342cac643bee3b07445b2b199984ea80a8a696db83f82de93a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4136. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e97f0f03fd370b33f484e8030ead09721c7b81d11e5364fe57bf300ab723fcff": {
       "base": {
         "argv": [
@@ -66011,6 +67303,23 @@
         "stdout": ""
       }
     },
+    "eb4f13a91868296a44db133f7dd7fef8dc101378e807458e5906bc93de2439ec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4105. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "eb6ed0eea0cd3c3f9cda088063febb1dd532440bf62b0a794aac68234e98a0c2": {
       "base": {
         "argv": [
@@ -66122,6 +67431,23 @@
         "stdout": ""
       },
       "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4100. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ebaeeb5d3b7adc7f3b7f54df97a3bff6d8e42ce8d864f9fd26643999cefbde18": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. devtools/plugin_parity.py milestone_setup at base line 527. Extract milestone_plan to reuse the reviewed project, retaining setup, missing plan, unapproved phase and missing reply. Exercise the setup and premise probes on both installations. Replay both build roots. The focused controls check behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -66864,6 +68190,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ee5905a9599ecdb6b7ad599c2092bfba7799c7e512c3c3299bfa234d9d2d501d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1479. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -68871,6 +70214,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f60f5dd0761122518da8451713c3545ed54ceb51f55bb4bd4784c3b3c1e2cfb9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 1046. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
