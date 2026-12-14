@@ -638,6 +638,23 @@
         "stdout": ""
       }
     },
+    "022dcdf9c84470e93094507300f56f349252179a57cc8da381caf639e48bc9a5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 2. Local base removed_arm at devtools/release_plugins.py:check_behavior line 222. The failure arm still refuses incomplete evidence and now requires a pinned catalog and runner with 180 paths, 46 probes and no skips. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "024500304c22210679f27ba78d34c76683772d491b2163ca34f837623f1d1c02": {
       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -23265,6 +23282,23 @@
         "stdout": ""
       }
     },
+    "59606ae57e6f50d61faf12130ff57c4af6ff3a0a4fe6b4d308473f58056a3c8d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 2. Local base removed_arm at devtools/plugin_parity.py:check line 1199. The original routing loop, pair comparison and omitted-cell increment remain intact. A grant probe joined the executable set on both paths. The count is now 46. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5973cde32d46d5b09e83ac640420ad52bd92fe82939656dccf80d16258da7766": {
       "base": {
         "argv": [
@@ -23731,6 +23765,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5b5fe19be68efc009ed18ce5c19512afe164112ee39f94d1a8e0951815dbf693": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 2. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The failure arm still refuses incomplete evidence and now requires a pinned catalog and runner with 180 paths, 46 probes and no skips. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -45797,6 +45848,23 @@
         "stdout": ""
       }
     },
+    "a8da14e35daab7441a30541313dbe80758de21baae01c2b9439daee0e4a8c5f6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 2. Local base removed_arm at devtools/plugin_parity.py:check line 1212. The original routing loop, pair comparison and omitted-cell increment remain intact. A grant probe joined the executable set on both paths. The count is now 46. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a8dbb9ceee86d84b0c2c89dda2fcb1498fb3c2c42c306dc50ea7e68b23fa4eb0": {
       "base": {
         "argv": [
@@ -49904,6 +49972,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged phase driver at both snapshots. The phase-entry and wave fixtures separately exercise scoped exceptions and exact markers in Markdown.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b8e9ac0302ade042ce36bd9d91eb56681b012a64c1fc839714f8fc2cf2bce61f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 2. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1157. The original routing loop, pair comparison and omitted-cell increment remain intact. A grant probe joined the executable set on both paths. The count is now 46. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
@@ -65813,6 +65898,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute sync:cmd_apply directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f5b3ba66c0a49d7e97ceb66187195d7c1f82e51bf929ba24b222b762310b10ec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Milestone permissions phase 2. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1170. The original routing loop, pair comparison and omitted-cell increment remain intact. A grant probe joined the executable set on both paths. The count is now 46. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
       "head": {
         "argv": [
           "--check"
