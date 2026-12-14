@@ -1,6 +1,6 @@
 # Prove experiments that challenge a claim
 
-Draft · 2026-12-14 · Plan review has not run. This request covers planning only. The independent Claude review through review_tool.py and the owner ruling are pending. No phase has started.
+Amended draft · 2026-12-14 · Gemini 4 Neon High requested changes on bb91ab08fef0f24ffbfe172172b23598519d9ba5c0c9f72954ea4c19b65ee269. The [round 1 ledger](reviews/plan-r1/FINDINGS.md) identifies the repairs. That opinion covers only the original. See the latest numbered plan record for the ruling. No phase has started.
 
 **Goal.** Before a project relies on a successful prototype, give it a way to ask which observations would overturn the conclusion. Keep the real baseline. Turn useful counterexamples into reproducible acceptance tests.
 
@@ -38,7 +38,7 @@ A counterexample is a successful discovery. Keep its evidence even when it leads
 
 ## 3. Dependencies and artifact homes
 
-Linear sequence 1 → 2 → 3 → 4 → 5 → 6. Use the GND revision and synth extra in CONTRIBUTING.md. Verify supported generation and transition features against that pin in phase 2. Keep authored finite fixtures for cases outside synthesis support and identify their origin. Never label an authored case as generated.
+Linear sequence 1 → 2 → 3 → 4 → 5 → 6. Use the GND revision and synth extra in CONTRIBUTING.md. (r1) Consume existing GND only. The 391db8de pin provides exp, synth with explicit seeds, measure and gnd.api.transition. GND labels concern its checker. The project adapter owns event permutations, coverage and application comparisons. Require at least one genuinely generated conforming and one generated violating population from a supported constraint plus a replay with identical hashes of canonical facts and IDs. If unavailable, C2 remains blocked. Use separate fixed fixtures for partial data, empty sets, transitions and unsupported boundaries. Count these separately. An authored case cannot discharge a synthesis requirement. Keep authored finite fixtures for cases outside synthesis support and identify their origin. Never label an authored case as generated.
 
 Keep protocol text in the shared phase sources, reports in the registered trial folder, summaries in prove.md and promoted fixtures under the project's acceptance lock. Keep example inputs separate from answers. Use temporary exports with local synthetic fixtures for installation checks. No project checkout, credentials or network service is required by the example.
 
@@ -46,10 +46,19 @@ Keep protocol text in the shared phase sources, reports in the registered trial 
 
 1. **Claim and controls (C1).** [Draft spec](phase-1-spec.md). Validate a bounded claim with paired controls linked to a kept trial. Exercise legacy behavior. This establishes structural validity only.
 2. **Worlds and constraints (C2).** Build small, versioned lending models with distinct relationships and cardinalities. Synthesize populations with GND and verify labels against independently written controls. Cover conforming, violating, boundary, empty and undecidable cases. Report unreachable requirements. Freeze the case manifest before evaluating the subject.
-3. **Variation and transitions (C3).** Render cases through a project adapter. Vary identifiers, representation, ownership and event order. Check predicted preservation or reversal at each decision. Compare expected and observed outcomes per case. Keep the smallest replay that retains each failure. Preserve original input and lineage.
-4. **Measurement validation (C4).** Substitute faulty subjects in an isolated fixture, including always allow, always deny, ignore branch and read future events. Require the correct reference to agree and every designated fault to be detected by a relevant control. Record surviving faults individually. Do not modify user code.
+3. **Variation and transitions (C3).** (r1) Supply the working lending reference and the ignore-branch defect here to exercise reduction before phase 4. Render cases through a project adapter. Vary identifiers, representation, ownership and event order. Check predicted preservation or reversal at each decision. Compare expected and observed outcomes per case. Keep the smallest replay that retains each failure. Preserve original input and lineage.
+4. **Measurement validation (C4).** Substitute faulty subjects in an isolated fixture, covering always allow, always deny, ignore branch, read future events, ignore copy availability, depend on literal patron name and coerce unknown to deny. Require the correct reference to agree and every designated fault to be detected by a relevant control. Record surviving faults individually. Do not modify user code.
 5. **Promotion (C5).** Propose stable regression tests with source trial, rule, expected outcome and replay inputs. Demonstrate red on the faulty subject and green on the reference. Require normal approval and lock integrity. Detect changed labels and helpers. An existing lock cannot be silently rewritten.
 6. **Inheritance and integration (C6).** Import evidence by digest, scope and revision. Distinguish covered, changed, unknown and untested assumptions. Reuse matching evidence. A new branch policy requires focused evidence for the new scope only. Deliver the end-to-end example, upgrade guidance and disposable offline installation recipe.
+
+### Review amendments to C1–C6 (r1)
+
+- C1 keeps separate input, expectation and observation files. The structural check verifies binding, not authorship or order. A trial keeps all exploration in its conclusions and raw results. Only promoted Go and measured Pivot controls enter the summary. A mixed Go/Kill example must retain the failed evidence outside that projection.
+- C2 adds a separate challenge manifest. Each obligation carries a stable ID, rule digest, scope dimensions, required variants and dependency digests. The independently authored decision table maps availability, branch match and membership at checkout to the decision. An established disqualifier means deny, all three confirmed means allow, otherwise unknown. Freeze inputs and expected case IDs and labels before invoking any subject. The subject receives only inputs and implements its own state updates without importing the answer table. Include a deliberately wrong label against a hand-judged anchor. Neither GND's checker verdict nor the subject supplies application labels.
+- C3 records each output against its manifest digest. Every reduction retains the original ID, original input digest, transformation list, reduced input and independently recomputed expectation. Check that the same discrepancy persists. C4 pairs the seven faults in listed order with inactive, eligible, wrong branch, late activation, unavailable copy, renamed eligible patron and incomplete membership. Remove all cross-branch cases and confirm that ignore-branch survives. An unrelated failure earns no credit.
+- C2–C6 extend phase_tool.py check --prove. A separate challenge setting is advisory by default for supplied reports and required only by selection. Absent reports on legacy projects leave existing exits unchanged. Malformed selected evidence exits 1. For well-formed reports, classify missing coverage, missing execution or surviving required faults as inadequate_measurement before comparing the product. Otherwise report product_defect for any mismatch or supported for full agreement. Report observations even when credit is withheld. Expected unknown matching observed unknown tests uncertainty handling only. Missing execution never counts as unknown. Advisory findings do not change an otherwise successful exit. Required reports exit 1 for any outstanding obligation and 0 only for supported results with all prior gates satisfied.
+- C5 additionally requires check --testlock to reject altered promoted bytes. Bind the replay, expectation, generator and adapter digests to the original manifest in the locked fixture. C6 imports earlier evidence into a new local registered trial, checking the source digest per obligation before reuse. Reject foreign method IDs. Compare structured dimensions only. Preserve ordinary unselected inheritance. Unknown or changed obligations receive no credit until measured.
+- Each seed gets its own registered trial and measurement within the combined example budget. Problems with a generated case may be explored without changing the mandatory real baseline.
 
 ## 5. Documentation and compatibility
 
@@ -65,7 +74,7 @@ No arbitrary code generation or execution from model text, external applications
 
 ## 8. Execution, approval and review
 
-Use released dvtm. Plan review through review_tool.py with the other tool, then owner plan gate. Each numbered phase requires harvest, private token capture, spec and owner ruling, focused red and green, independent diff review, refactoring review, record and commit. Use the project's applicable readiness, reachability and safety gates. No delegation assumed. Close separately with independent review and a question sweep. Tagging, posting and merging require owner authority.
+Use released dvtm. Plan review through review_tool.py with agy and gemini-4-neon-high, then owner plan gate. Each numbered phase requires harvest, private token capture, spec and owner ruling, focused red and green, independent diff review, refactoring review, record and commit. Use the project's applicable readiness, reachability and safety gates. No delegation assumed. Close separately with independent review and a question sweep. Tagging, posting and merging require owner authority.
 
 ## 9. Verification and affected consumers
 
@@ -74,11 +83,11 @@ Use released dvtm. Plan review through review_tool.py with the other tool, then 
 | C1 | Valid controls exit 0, missing or contradictory controls exit 1, existing trials unchanged | Phase authors |
 | C2 | Same seed reproduces case IDs and labels. Empty coverage and swapped labels cannot earn Go | Generator authors |
 | C3 | Renaming preserves the decision, late activation changes it. A dropped required variation is visible | Adapter authors |
-| C4 | Detect 4/4 named faults and zero disagreements on supported reference cases. Report undecided separately | Reviewers |
+| C4 | Detect 7/7 faults on designated controls. Withhold branch controls and require inadequate measurement. Require zero reference mismatches | Reviewers |
 | C5 | Minimal replay fails on the faulty subject, succeeds on reference and detects fixture edits | Test authors |
 | C6 | Matching evidence reused, expanded scope flagged, offline example reproduces C1–C5 in both plugins | Adopters |
 
-Use focused pytest, strict index, plugin rebuild check, installed parity and staged checks from .devtools/project.md. Later case names await their phase specs. Full matrix once at close. Retain command, exit, revision, covered cases and residuals.
+Run local CI on the designated remote build host. Use focused pytest, strict index, plugin rebuild check, installed parity and staged checks from .devtools/project.md. Later case names await their phase specs. Full matrix once at close. Retain command, exit, revision, covered cases and residuals.
 
 ```text
 dvt-close {"phases":["phase-1","phase-2","phase-3","phase-4","phase-5","phase-6"],"questions":["Which claims require enforcement?","What evidence can a later phase reuse?"],"requirements":{"exit":"bash devtools/ci_local.sh parity","build":"uv run --no-project --python 3.11 python devtools/build_plugins.py --check"},"slow":{"command":"devtools/ci_local.sh","trigger":"milestone close","reason":"full platform matrix once at close"}}
