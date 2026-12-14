@@ -259,6 +259,15 @@ def test_feature_install_preview(repo, provider, monkeypatch):
      "except FeatureError:\n        return 0", "expected exit 2"),
     ('"stale_reference" if stale_observer(target, context)', '"unsupported" if stale_observer(target, context)',
      "feature rows"),
+    pytest.param('for row in report["features"]:', 'for row in report["features"][:-1]:',
+                 None, id="r1-text-row"),
+    pytest.param('".claude/settings.local.json"', '".claude/settings.json"',
+                 None, id="r1-claude-local"),
+    pytest.param('return int(bool(report["action"]) or any(', 'return int(any(',
+                 None, id="r1-route-action"),
+    pytest.param('verification="unverified", evidence=evidence',
+                 'verification="verified" if context["harness"] == "claude" else "unverified", evidence=evidence',
+                 None, id="r1-claude-verification"),
 ])
 def test_feature_mutations(repo, old, new, reason):
     # The two renderings agree, so each must also be judged against independent evidence.
@@ -273,7 +282,9 @@ def test_feature_mutations(repo, old, new, reason):
     before = output_state(repo)
     done = gate(repo)
     assert done.returncode == 1 and not done.stdout, done.stderr
-    assert "install.py:" in done.stderr and reason in done.stderr, done.stderr
+    assert "install.py:" in done.stderr, done.stderr
+    if reason is not None:
+        assert reason in done.stderr, done.stderr
     assert output_state(repo) == before
 
 

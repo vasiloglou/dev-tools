@@ -848,3 +848,355 @@ def test_feature_corpus(tmp_path, monkeypatch, request, feature_releases, featur
         pytest.fail("installer rejected feature options in " + " and ".join(unsupported), pytrace=False)
     for as_json, result in results.items():
         check_feature_result(result, case, expected, as_json, sensitive)
+
+
+# Review cases use the C1 builders and answer key without changing the frozen matrix.
+@pytest.fixture
+def review_project(tmp_path, monkeypatch, feature_releases, feature_key):
+    from types import SimpleNamespace
+
+    sandbox = tmp_path.resolve()
+    home, private, root = sandbox / "home", sandbox / "fixture-secret-private", sandbox / "repo"
+    for directory in (home, private, root):
+        directory.mkdir()
+    put_json(private / "journal.json", {"marker": "fixture-secret-journal"})
+    for key, value in {"HOME": str(home), "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1",
+                       "GIT_OPTIONAL_LOCKS": "0"}.items():
+        monkeypatch.setenv(key, value)
+
+    def build(provider="dvtm", harness="claude", workflow="phase"):
+        project, head, skills = feature_project(root, 1, workflow, harness, provider, feature_releases)
+        if provider:
+            inspector = feature_releases / provider
+            version = json.loads((inspector / FEATURE_MANIFEST).read_bytes())["version"]
+            delivery = shutil.copytree(inspector, home / "cache" / provider / version)
+            skills = delivery / "skills"
+            launcher, script = inspector / "bin/dvt-python", inspector / FEATURE_COMMAND
+        else:
+            version = delivery = None
+            inspector = sandbox / "trusted"
+            shutil.copytree(skills, inspector / "moved")
+            launcher = shutil.copy2(project / ".devtools/bin/dvt-python", inspector / "dvt-python")
+            script = inspector / "moved/commit-checks/scripts/install.py"
+        feature_handlers(project, 1, harness, provider, skills, private)
+        expected = expected_features(feature_key, feature_key["cases"][0], harness, workflow,
+                                     provider, version, version, head)
+        env = dict(HOME=str(home), PATH=os.environ["PATH"], DVT_PYTHON=sys.executable,
+                   GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull, GIT_OPTIONAL_LOCKS="0")
+        other = ".codex" if harness == "claude" else ".claude"
+        return SimpleNamespace(root=project, home=home, skills=skills, delivery=delivery, harness=harness,
+                               launcher=launcher, script=script, env=env, expected=expected,
+                               denied=[private, home / ".claude", home / ".codex", project / other / "settings.json",
+                                       project / other / "settings.local.json", project / other / "hooks.json",
+                                       project / other / "config.toml"])
+    return build
+
+
+# The normal file-open trap cannot see Git reading ambient configuration in a child.
+ISOLATED_FEATURE_GIT = """
+import os, sys
+def require_isolated_git(event, args):
+    if event == "subprocess.Popen" and os.fsdecode(args[0]) in ("git", git):
+        env = args[3] or os.environ
+        if env.get("GIT_CONFIG_GLOBAL") != os.devnull or env.get("GIT_CONFIG_NOSYSTEM") != "1":
+            refuse("ambient Git configuration")
+sys.addaudithook(require_isolated_git)
+"""
+
+
+def review_cli(project, *args, script=None, guard=True):
+    command = [project.launcher, "-I", "-B"]
+    env = project.env.copy()
+    if guard:
+        command.extend(["-c", ISOLATED_FEATURE_GIT + FEATURE_BOOTSTRAP])
+        env.update(FIXTURE_DENIED=json.dumps(list(map(str, project.denied))), FIXTURE_GIT=shutil.which("git"))
+    before = feature_snapshot(project.root.parent)
+    done = subprocess.run([*command, script or project.script, *args], cwd=project.root,
+                          env=env, capture_output=True, text=True, timeout=20)
+    assert feature_snapshot(project.root.parent) == before
+    if guard:
+        assert done.returncode != 97, "prohibited read or subprocess"
+        assert all(token not in done.stdout + done.stderr for token in
+                   (str(project.root.parent), "fixture-secret", "fixture-a", "fixture-b", "$HOME", "Traceback"))
+    return done
+
+
+def review_report(project, feature, *, gap=None, unsafe=False, literal_variant=False):
+    args = ["--doctor", "--features", "--root", project.root, "--target", "HEAD",
+            "--harness", project.harness, "--inspect-local"]
+    if project.delivery:
+        args.extend(["--delivery-root", project.delivery])
+    report = review_cli(project, *args, "--json")
+    text = review_cli(project, *args)
+    assert report.returncode == text.returncode
+    if unsafe:
+        for done in (report, text):
+            assert done.returncode == 2 and not done.stdout
+            assert re.search(r"^commit checks: .*(unsafe|invalid|path)", done.stderr, re.I)
+        return
+    assert report.returncode in (0, 1), report.stderr
+    assert not report.stderr and not text.stderr
+    expected = dict(project.expected, features=[r.copy() for r in project.expected["features"]])
+    row, = [r for r in expected["features"] if r["feature"] == feature]
+    # Equivalent literal arguments may be recognized. Unsupported forms must stay unknown.
+    if literal_variant and report.returncode == 0:
+        gap = None
+    if gap:
+        setup, evidence, intent = gap
+        row.update(setup=setup, evidence=evidence, intent=intent, action=FEATURE_ACTIONS[feature])
+    actual = json.loads(report.stdout)
+    observed, = [r for r in actual["features"] if r["feature"] == feature]
+    assert (report.returncode, observed["setup"], observed["evidence"]) == (
+        int(bool(gap or expected["action"])), row["setup"], row["evidence"])
+    assert actual == expected
+    check_feature_text(text.stdout, expected)
+    if feature == "capture" and gap:
+        guidance, = [line for line in text.stdout.splitlines() if line.startswith("review_capture ")]
+        assert not re.search(r"(?<!never )(?<!not )\b(add|install|enable|create|register)\b", guidance, re.I)
+
+
+@pytest.mark.parametrize("binding", ["implicit", "local-default", "local-custom"])
+def test_r1_effective_hook(review_project, binding):
+    p = review_project(None, "codex")
+    git(p.root, "config", "--local", "--unset", "core.hooksPath")
+    hook = p.root / ("custom/pre-commit" if binding == "local-custom" else ".git/hooks/pre-commit")
+    hook.parent.mkdir(exist_ok=True)
+    unit = ".agents/skills/moved/commit-checks"
+    hook.write_text(f"#!/bin/sh\n./{unit}/hooks/dvt-python {unit}/scripts/check.py --root . --staged || exit $?\n")
+    hook.chmod(0o755)
+    elsewhere = p.home / "fixture-secret-hooks"
+    elsewhere.mkdir()
+    config = p.home / ".gitconfig"
+    config.write_text(f'[core]\n    hooksPath = "{elsewhere}"\n')
+    p.env["GIT_CONFIG_GLOBAL"] = str(config)
+    p.denied.extend([config, elsewhere])
+    if binding != "implicit":
+        git(p.root, "config", "--local", "core.hooksPath", str(hook.parent.relative_to(p.root)))
+    effective = subprocess.check_output(["git", "rev-parse", "--path-format=absolute", "--git-path", "hooks"],
+                                        cwd=p.root, env=p.env, text=True).strip()
+    assert Path(effective) == (elsewhere if binding == "implicit" else hook.parent)
+    legacy = review_cli(p, "--doctor", "--passive", guard=False)
+    assert legacy.returncode == 0
+    assert json.loads(legacy.stdout)[0]["ok"] is (binding != "implicit")
+    if binding != "implicit":
+        p.expected["features"][3]["evidence"] = "manual"
+        review_report(p, "hook")
+    else:
+        review_report(p, "hook", gap=("unknown", "unsupported", "selected"))
+
+
+@pytest.mark.parametrize("case", ["complete", "root", "package", "extra", "unlinked", "relative-link", "url"])
+def test_r1_module_pages(review_project, case):
+    p = review_project()
+    docs = p.root / "guide/catalog"
+    catalog = docs / "COMPONENTS.md"
+    if case in ("relative-link", "url"):
+        link = "../modules/notes.md" if case == "relative-link" else "https://example.com/modules/readme.md"
+        catalog.write_text(catalog.read_text() + f"\nSee [design notes]({link}).\n")
+        review_report(p, "index")
+        return
+    catalog.write_text(catalog.read_text().replace("[Modules](modules/_root.md)\n", ""))
+    if case == "unlinked":
+        (docs / "modules/pkg.md").write_text("# Another inventory\n")
+    else:
+        # The shipped generator groups package roots, subpackages and extra source directories separately.
+        settings = p.root / ".devtools/components_index.settings.json"
+        put_json(settings, dict(json.loads(settings.read_bytes()), extra_source_dirs=["tools"]))
+        for name in ("src/pkg/reader.py", "tools/helper.py"):
+            path = p.root / name
+            path.parent.mkdir()
+            path.write_text('"""Reader."""\n')
+        catalog.write_text(catalog.read_text().replace("src/reader.py", "src/reader.py, src/pkg/reader.py, tools/helper.py"))
+        generator = p.skills / "components/scripts/components_index.py"
+        done = subprocess.run([p.launcher, "-I", "-B", generator, "--root", p.root, "write"],
+                              cwd=p.root, env=p.env, capture_output=True, text=True)
+        assert done.returncode == 0, done.stderr
+        assert {page.name for page in (docs / "modules").glob("*.md")} == {"_root.md", "pkg.md", "tools.md"}
+        assert "](modules/" not in catalog.read_text()
+        review_report(p, "index")
+        if case == "complete":
+            return
+    page = {"root": "_root", "package": "pkg", "extra": "tools", "unlinked": "_root"}[case]
+    (docs / "modules" / f"{page}.md").unlink()
+    review_report(p, "index", gap=("broken", "partial", "selected"))
+
+
+@pytest.mark.parametrize("delivery", ["source", "plugin"])
+@pytest.mark.parametrize("mode", ["doctor", "readiness", "gnd", "abbreviated"])
+def test_r1_legacy(review_project, delivery, mode):
+    p = review_project()
+    if mode != "abbreviated":
+        (p.root / ".devtools/components_index.settings.json").unlink()
+        outside = p.home / "external-docs"
+        outside.mkdir()
+        (p.root / "docs").symlink_to(outside, target_is_directory=True)
+    script = UNIT / "scripts/install.py" if delivery == "source" else p.script
+    options = {"doctor": ["--doctor", "--passive"], "abbreviated": ["--d", "--passive"],
+               "readiness": ["--phase-readiness", "--target", "HEAD"], "gnd": ["--doctor-gnd", "--passive"]}
+    if mode == "gnd":
+        script = script.with_name("check.py")
+    done = review_cli(p, *options[mode], "--root", p.root, script=script, guard=False)
+    assert done.returncode == 0 and not done.stderr, done.stderr
+    value = json.loads(done.stdout)
+    if mode == "readiness":
+        assert value["hook"]["state"] == "managed"
+    elif mode == "gnd":
+        assert isinstance(value["required"], bool)
+    else:
+        assert value[0]["name"] == "commit hook" and value[0]["ok"] is True
+
+
+@pytest.mark.parametrize("kind", ["custom-hook", "skills-inside", "skills-escape", "delivery-alias"])
+def test_r1_paths(review_project, kind):
+    p = review_project()
+    if kind == "custom-hook":
+        git(p.root, "config", "--local", "--unset", "core.hooksPath")
+        target = p.root / "scripts/pre-commit"
+        target.parent.mkdir()
+        target.write_text("#!/bin/sh\nexit 90\n")
+        target.chmod(0o755)
+        (p.root / ".git/hooks/pre-commit").symlink_to(target)
+        review_report(p, "hook", gap=("unknown", "unsupported", "selected"))
+    elif kind == "delivery-alias":
+        review_report(p, "capture")
+        alias = p.home / "fixture-secret-alias"
+        alias.symlink_to(p.delivery.parent, target_is_directory=True)
+        p.delivery = alias / p.delivery.name
+        review_report(p, "capture", unsafe=True)
+    else:
+        inside = kind == "skills-inside"
+        target = p.root / ".agents/skills" if inside else p.home / "fixture-secret-skills"
+        target.mkdir(parents=True)
+        (p.root / ".claude/skills").symlink_to(os.path.relpath(target, p.root / ".claude"), target_is_directory=True)
+        if not inside:
+            p.denied.append(target)
+        review_report(p, "index", unsafe=not inside)
+
+
+@pytest.mark.parametrize("scope", ["roles", "trials"])
+def test_r1_pool_choices(review_project, scope):
+    p = review_project()
+    if scope == "roles":
+        team = p.root / ".devtools/coders.toml"
+        team.write_text(team.read_text().replace('"qwen/fixture-b"]', '"qwen/fixture-b","gemini"]'))
+    else:
+        (p.root / ".devtools/coders.local.toml").write_text('[trials]\ncoders=["gemini"]\n')
+    pool = p.skills / "process-phase/scripts/coder_pool.py"
+    # The pool checks the local file with Git. Exclude all client binaries from discovery.
+    (p.home / "git").symlink_to(shutil.which("git"))
+    p.env["PATH"] = str(p.home)
+    done = review_cli(p, "--root", p.root, "show", "--json", script=pool, guard=False)
+    if scope == "roles":
+        assert done.returncode == 0
+        value = json.loads(done.stdout)
+        assert [c["tool"] for c in value["configured_coders"]] == ["codex", "qwen"]
+        assert any("gemini" in line and "dropped" in line for line in value["warnings"])
+    else:
+        assert done.returncode != 0 and "invalid trials tool" in done.stderr
+    p.env["PATH"] = os.environ["PATH"]
+    review_report(p, "comparison", unsafe=scope == "trials")
+
+
+@pytest.mark.parametrize("spelling", ["equals", "unbuffered", "exec", "redirect", "unquoted", "braces",
+                                      "sync-journal", "quoted", "wrong-harness", "mismatch", "one-event"])
+def test_r1_capture_commands(review_project, spelling):
+    p = review_project(None if spelling == "sync-journal" else "dvtm")
+    settings = p.root / ".claude/settings.local.json"
+    data = json.loads(settings.read_bytes())
+    hooks = data["hooks"]
+    for event, groups in hooks.items():
+        handler = groups[0]["hooks"][0]
+        words = shlex.split(handler["command"])
+        python, observer, hook, *flags = words
+        if spelling == "equals":
+            handler["command"] = shlex.join([python, observer, hook, *(
+                f"{key}={value}" for key, value in zip(flags[::2], flags[1::2]))])
+        elif spelling == "unbuffered":
+            handler["command"] = shlex.join([python, "-u", *words[1:]])
+        elif spelling == "exec":
+            handler["command"] = "exec " + handler["command"]
+        elif spelling == "redirect":
+            handler["command"] += " 2>/dev/null || true"
+        elif spelling in ("quoted", "unquoted", "braces"):
+            suffix = Path(observer).relative_to(p.home)
+            prefix = "$" + "{HOME}" if spelling == "braces" else "$HOME"
+            target = f"{prefix}/{suffix}"
+            if spelling != "unquoted":
+                target = f'"{target}"'
+            handler["command"] = f"{shlex.quote(python)} {target} " + shlex.join(words[2:])
+        elif spelling == "sync-journal":
+            journal = words[words.index("--journal") + 1]
+            handler["command"] = handler["command"].replace(shlex.quote(journal), '"$HOME/journal.json"')
+            p.denied.append(p.home / "journal.json")
+        elif spelling == "wrong-harness":
+            words[words.index("--harness") + 1] = "codex"
+            handler["command"] = shlex.join(words)
+        elif spelling == "mismatch" and event == "Stop":
+            handler["command"] = handler["command"].replace("journal.json", "other.json")
+    if spelling == "one-event":
+        del hooks["Stop"]
+    put_json(settings, data)
+    if spelling in ("wrong-harness", "mismatch", "one-event"):
+        review_report(p, "capture", gap=("broken", "partial", "selected"))
+    elif spelling == "quoted":
+        review_report(p, "capture")
+    else:
+        review_report(p, "capture", gap=("unknown", "unsupported", "selected"),
+                      literal_variant=spelling in ("equals", "unbuffered"))
+
+
+@pytest.mark.parametrize("scope", ["project", "split", "duplicate", "no-consent"])
+def test_r1_capture_sources(review_project, scope):
+    p = review_project()
+    local = p.root / ".claude/settings.local.json"
+    shared = p.root / ".claude/settings.json"
+    pair = json.loads(local.read_bytes())["hooks"]
+    if scope == "split":
+        put_json(local, {"hooks": {"Stop": pair.pop("Stop")}})
+    elif scope != "duplicate":
+        local.unlink()
+    put_json(shared, dict(json.loads(shared.read_bytes()), hooks=pair))
+    if scope == "no-consent":
+        p.denied.extend([shared, local])
+        done = review_cli(p, "--doctor", "--features", "--target", "HEAD", "--harness", "claude", "--json")
+        assert done.returncode == 1 and not done.stderr
+        row = json.loads(done.stdout)["features"][6]
+        assert row["setup"] == "unknown" and row["evidence"] == "unread"
+    else:
+        gap = ("broken", "partial", "selected") if scope == "duplicate" else None
+        review_report(p, "capture", gap=gap)
+
+
+@pytest.mark.parametrize("flags", [
+    pytest.param(["--features", "--harness", "fixture-secret-value"], id="exact"),
+    pytest.param(["--feat", "--harn", "fixture-secret-value"], id="abbreviated"),
+    pytest.param(["--feat", "--harn=fixture-secret-value"], id="attached"),
+    pytest.param(["--feat", "--harn", "claude", "--js=fixture-secret-value"], id="json-value"),
+])
+def test_r1_private_arguments(review_project, flags):
+    p = review_project()
+    done = review_cli(p, "--doctor", "--root", p.root, "--target", "HEAD", *flags)
+    assert done.returncode == 2 and not done.stdout
+    assert done.stderr == "commit checks: invalid feature arguments\n"
+
+
+@pytest.mark.parametrize("filename", ["only-decoy", "extra-decoy"])
+def test_r1_progress_filename(review_project, filename):
+    p = review_project(workflow="milestone")
+    notes = p.root / ".planning/milestones/reader/notes"
+    exact = notes / "phase-1-progress.json"
+    decoy = notes / "phase-1-progressXjson"
+    shutil.copyfile(exact, decoy)
+    if filename == "only-decoy":
+        exact.unlink()
+    head = feature_commit(p.root)
+    p.expected.update(head=head, target=head)
+    gap = ("unknown", "unsupported", "undecided") if filename == "only-decoy" else None
+    review_report(p, "comparison", gap=gap)
+
+
+def test_r1_route_action_alone(review_project):
+    p = review_project(None, "codex")
+    (p.skills / "process-phase/SKILL.md").unlink()
+    p.expected["action"] = "select_workflow"
+    review_report(p, "comparison")
