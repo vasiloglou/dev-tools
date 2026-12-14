@@ -1,6 +1,6 @@
 # Unattended progress through measured phases
 
-[Issue #145](https://github.com/vasiloglou/dev-tools/issues/145) · December 13, 2026 · **[Plan approved by delegation](001-plan.md)** · 1 of 4 phases recorded
+[Issue #145](https://github.com/vasiloglou/dev-tools/issues/145) · December 13, 2026 · **[Plan approved by delegation](001-plan.md)** · 2 of 4 phases recorded
 
 The owner should be able to authorize a run once, leave the chat and return to verified work or a specific decision. A chat rooted in checkout A must never supply implementation usage for checkout B. The same contract applies to `dvtm` and `dvtp`.
 
@@ -15,11 +15,11 @@ The owner should be able to authorize a run once, leave the chat and return to v
 | Phase | Outcome | Prerequisite |
 |---|---|---|
 | 1 | Explain why the submit reached another checkout | Recorded after the paired and native checks exited 0 |
-| 2 | Start and finish a real measured turn | Phase 1, verified controller boundaries and an authorized pilot |
+| 2 | Start and finish a real measured turn | [Recorded](003-phase-2.md) after the repaired controller qualified and completed a measured edit in B |
 | 3 | Advance milestones and finish one authorized roadmap phase | Phase 2 and workflow-specific evidence |
 | 4 | Demonstrate both isolated installations | Phase 3 and scoped live run and review budgets |
 | Close | Reconcile all predicates, questions and residuals | Four records, independent close review and owner ruling |
 
-**Next action.** Qualify the phase 2 edit boundary under the [bounded authorization](notes/auto-intake.md).
+**Next action.** Connect the supervisor to the milestone and roadmap boundaries. The [owner’s reviewer change](notes/reviewer-selection.md) applies to all remaining reviews.
 
 The planning probe reproduced the misleading prompt with synthetic submits for both harnesses. An isolated read-only Codex qualification in this linked worktree produced one observation. This establishes the local supervisor route only. The isolated GND installation matches the project's pin.
