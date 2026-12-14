@@ -54,3 +54,9 @@ The owner's [current instruction](reviewer-selection.md) replaces Claude Code wi
 Existing delegation confirmed for the named unit. No expansion of the bounded authorization.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"unattended-phase-progress","phase":"phase-3","scope":"spec","plan_sha256":"bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234","spec_sha256":"812097a7cdcaf5409b8a8dff9ea8769b8508fb87ae0c601c2d69fe41fd9c7713","decision":"owner delegated (auto=true)"}
+
+### 2026-12-14 · phase-4
+
+Existing delegation confirmed for the named unit. No expansion of the bounded authorization.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"unattended-phase-progress","phase":"phase-4","scope":"spec","plan_sha256":"bc83a15fa300bef494bc3bb1456b34fcc16ce750ab68b84e171b02b9fa21c234","spec_sha256":"6e9ea76afc6942620afe6eaca7f17cc2a65a5b1be1bf805688d88fc9a1c8d0d4","decision":"owner delegated (auto=true)"}
