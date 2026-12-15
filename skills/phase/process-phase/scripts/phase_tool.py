@@ -3078,6 +3078,13 @@ def _pin_digest(value):
     return _prove_hex(value, (64,))
 
 
+def _prove_phase(value):
+    """Keep generic phase normalization but require ASCII on Prove entry."""
+    if not str(value).isascii():
+        raise ToolError("BAD_PHASE", "Prove phase identifiers require ASCII digits", exit_code=2)
+    return norm_phase(value)
+
+
 def _prior_phase(previous, current):
     """Only canonical stored identifiers can name an earlier phase."""
     if not isinstance(previous, str) or not previous.isascii():
@@ -3095,7 +3102,7 @@ def _trial_decision(value):
 
 def _trial_decisions(text):
     decisions = set()
-    for line in text.splitlines():
+    for line in text.split("\n"):
         if line.startswith("|"):
             cell, separator, _ = line[1:].partition("|")
             if separator and _trial_decision(cell.strip()):
@@ -3511,7 +3518,7 @@ def save_trials(home, rows):
 
 def cmd_trial(pl, args):
     pl.require()
-    nn = norm_phase(args.phase)
+    nn = _prove_phase(args.phase)
     home = trial_home(pl, nn)
     if home is None:
         raise ToolError("TRIAL_HOME", f"phase {nn} CONTEXT needs a project-relative trial_home")
@@ -3532,7 +3539,7 @@ def cmd_trial(pl, args):
             branch = f"trial/{nn}/{seq:03d}" if args.branch else None
             if branch:
                 state = pl.state()
-                if norm_phase(state.get("current_phase", "00")) != nn:
+                if _prove_phase(state.get("current_phase", "00")) != nn:
                     raise ToolError("TRIAL_BRANCH", f"the registered phase branch is for phase {state.get('current_phase')}, not {nn}")
                 base = state.get("phase_branch") or state.get("base_branch")
                 if not base or git(pl.root, "show-ref", "--verify", "refs/heads/" + base) is None:
@@ -3940,7 +3947,7 @@ def _replay_deletions(value, steps):
         else:
             _execution_require(isinstance(step, str) and step.startswith("remove-event-"))
             digits = step.removeprefix("remove-event-")
-            events = result["events"]
+            events = result.get("events")
             _execution_require(isinstance(events, list) and len(digits) <= len(str(len(events)))
                                and digits.isascii() and digits.isdigit()
                                and (digits == "0" or not digits.startswith("0")))
@@ -6922,7 +6929,7 @@ def cmd_check(pl: Planning, args) -> dict:
     if args.context:
         run("context", lambda: check_doc_file(pl.root, Path(args.context).resolve(), "context", False))
     if args.prove:
-        run("prove", lambda: check_prove(pl, norm_phase(args.prove), notes))
+        run("prove", lambda: check_prove(pl, _prove_phase(args.prove), notes))
     if args.plan:
         run("plan", lambda: check_doc_file(pl.root, Path(args.plan).resolve(), "plan", True))
     if getattr(args, "probe", None):
@@ -8134,7 +8141,7 @@ def cmd_facts(pl: Planning, args) -> dict:
     `task_names_file` holds `files` and `unit_tests` as written: a path, a folder ending in /,
     or a pattern with *. The plan file behind each plan is under `evidence`, for printing."""
     pl.require()
-    nn = norm_phase(args.phase)
+    nn = _prove_phase(args.phase) if getattr(args, "trials", False) else norm_phase(args.phase)
     if getattr(args, "branches", False):
         return {"phase": nn, "facts": branch_facts(pl, nn, pl.state())}
     if getattr(args, "trials", False):

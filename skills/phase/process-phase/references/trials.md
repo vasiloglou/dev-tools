@@ -442,7 +442,7 @@ given to `rules_check.py check --trials FILE --format json`. Run
 
 ## Identifier and replay syntax
 
-Use ASCII digits for trial numbers, branch counters and decision identifiers.
+Use ASCII digits for Prove phase identifiers, trial numbers, branch counters and decision identifiers.
 For example, a register row beginning with `| DEC-００７ |` previously looked like
 a decision to the facts reader. Use `| DEC-007 |` to name the decision.
 Use a canonical earlier phase such as `03.1` for inheritance. Pins have

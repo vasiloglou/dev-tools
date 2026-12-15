@@ -2151,6 +2151,21 @@ def test_prove_parser_contract(project, monkeypatch, capsys, tmp_path):
         with pytest.raises(AssertionError):
             command("check", "--prove", "04")
 
+    engines = {"re", "regex", "fnmatch", "glob"}
+
+    def check_import(node):
+        if isinstance(node, ast.Import):
+            assert all(item.name.split(".")[0] not in engines for item in node.names)
+        if isinstance(node, ast.ImportFrom):
+            assert (node.module or "").split(".")[0] not in engines
+
+    def globals_used(scope):
+        names = set(scope.get_globals())
+        for child in scope.get_children():
+            if child.get_type() == "function":
+                names.update(globals_used(child))
+        return names
+
     def audit(source):
         tree = ast.parse(source)
         functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
@@ -2169,24 +2184,26 @@ def test_prove_parser_contract(project, monkeypatch, capsys, tmp_path):
                 for item in node.names:
                     if (getattr(node, "module", None) or item.name).split(".")[0] in forbidden:
                         forbidden.add(item.asname or item.name)
-            if isinstance(node, ast.Assign) and any(isinstance(x, ast.Name) and x.id in forbidden
-                                                    for x in ast.walk(node.value)):
-                forbidden.update(t.id for t in node.targets if isinstance(t, ast.Name))
+            if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value and any(
+                    isinstance(x, ast.Name) and x.id in forbidden for x in ast.walk(node.value)):
+                forbidden.update(t.id for t in ast.walk(node) if isinstance(t, ast.Name)
+                                 and isinstance(t.ctx, ast.Store))
         visited = set()
         while pending:
             name = pending.pop()
             if name in visited:
                 continue
             visited.add(name)
-            for node in ast.walk(functions[name]):
+            fn = functions[name]
+            dependencies = globals_used(scopes[name])
+            # Default expressions are evaluated in the enclosing module.
+            dependencies.update(t.id for t in ast.walk(fn.args) if isinstance(t, ast.Name))
+            for node in ast.walk(fn):
+                check_import(node)
                 if isinstance(node, ast.Name):
                     assert node.id not in forbidden, (name, node.id)
-                    if node.id in functions and node.id not in external and node.id in scopes[name].get_globals():
+                    if node.id in functions and node.id not in external and node.id in dependencies:
                         pending.append(node.id)
-                if isinstance(node, ast.Import):
-                    assert all(alias.name not in forbidden for alias in node.names)
-                if isinstance(node, ast.ImportFrom):
-                    assert node.module not in forbidden
         assert {"_front_tokens", "_quoted_scalar", "_front_entry", "_pin_prefix"} <= visited
 
     source = TOOL.read_text()
@@ -2196,12 +2213,20 @@ def test_prove_parser_contract(project, monkeypatch, capsys, tmp_path):
                               ("compiled = re.compile('')", "compiled.search(value)")):
         with pytest.raises(AssertionError):
             audit(source.replace("def _trial_id(value):", declaration + "\ndef _trial_id(value):\n    " + call))
+    for declaration, call in (
+        ("def helper(value): return re.search('', value)", "any(helper(x) for x in value)"),
+        ("def helper(value): return re.search('', value)", "def nested(arg=helper(value)): return arg"),
+        ("compiled: object = re.compile('')", "compiled.search(value)"),
+        ("compiled, _unused = re.compile(''), 1", "compiled.search(value)"),
+        ("", "import re._parser as engine"),
+    ):
+        with pytest.raises(AssertionError):
+            audit(source.replace("def _trial_id(value):", declaration + "\ndef _trial_id(value):\n    " + call))
     adapter = ast.parse((LENDING / "experiment.py").read_text())
     for node in ast.walk(adapter):
-        if isinstance(node, ast.Import):
-            assert not {"re", "regex", "fnmatch", "glob"}.intersection(x.name for x in node.names)
-        if isinstance(node, ast.ImportFrom):
-            assert node.module not in {"re", "regex", "fnmatch", "glob"}
+        check_import(node)
+    with pytest.raises(AssertionError):
+        check_import(ast.parse("from re._parser import parse").body[0])
     for call in ("markdown_tables(text)", "re.match('', text)"):
         with pytest.raises(AssertionError):
             audit(source.replace("    doc = ProveBlocks(", "    " + call + "\n    doc = ProveBlocks("))
@@ -2515,3 +2540,24 @@ def test_prove_parser_contract_scalars():
         else:
             with pytest.raises(ValueError):
                 oracle(data)
+
+
+def test_prove_parser_contract_decision_lines():
+    import runpy
+    api = runpy.run_path(str(TOOL))
+    for sep in ("\u2028", "\u2029", "\v", "\f", "\x85"):
+        assert api["_trial_decisions"]("prose" + sep + "| DEC-123 |") == set()
+    assert api["_trial_decisions"]("prose\r\n| DEC-123 |") == {"DEC-123"}
+
+
+def test_prove_parser_contract_missing_events():
+    import runpy
+    with pytest.raises(ValueError):
+        runpy.run_path(str(TOOL))["_replay_deletions"]({}, ["remove-event-"])
+
+
+@pytest.mark.parametrize("args", [("facts", "--phase", "０４", "--trials"), ("check", "--prove", "０４")])
+def test_prove_parser_contract_phase(project, args):
+    repo, run = project
+    method(repo, register(run, plain=True))
+    assert "BAD_PHASE" in str(run(*args, plain=True, code=2))
