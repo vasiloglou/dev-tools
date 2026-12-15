@@ -17,7 +17,7 @@ out=$(mktemp -d)
 DVT_ADOPTION_EXPORT="$out/library.json" uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_application_adoption.py -q --junitxml="$out/library.xml"
 ```
 
-Require exit 0 and compare JUnit case names with the 30 names in
+Require exit 0 and compare JUnit case names with the 73 names in
 [case-results.json](case-results.json). Require zero skips, failures or errors.
 The JSON includes inputs, before and after triples (exit, stdout, stderr),
 actual transition requests and reports, effective renewal rows, population
@@ -148,3 +148,7 @@ stdout through the relay. The probes are absent from the gate.
 The retained selection omits machine paths, repeated digests and most
 report detail. It is a capture from the export probe. The ordinary gate
 recomputes its results on new copies.
+
+## Gemini repair controls
+
+The [pre-repair run](review-controls.md) reproduced all three findings. The repaired gate checks report content and identity, observed requirement coverage and the fresh destination before invoking either copy. The contrary control edits parsed YAML. The checker control injects a stale digest at the actual transition boundary. The first repaired run executed 73 cases. A subsequent assertion requiring a nonempty verdict list caused 61 setup errors. The pin emits an empty list on acceptance. After correcting the assertion, all 73 cases ran again with no skips. Compare [executed IDs](executed.txt) with the retained results.
