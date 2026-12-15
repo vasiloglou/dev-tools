@@ -3069,6 +3069,10 @@ def _prove_settings(text, *, role):
     return ProveSettings(role, tuple(occurrences), MappingProxyType(fields), tuple(errors), body)
 
 
+def _pin_digest(value):
+    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+
 def _resolve_pins(settings, *, trials):
     faults, imports, invalid, errors = {}, {}, set(), []
     for key, scalar in settings.occurrences:
@@ -3079,7 +3083,7 @@ def _resolve_pins(settings, *, trials):
         target = faults if prefix == "fault_plan_" else imports
         digest = scalar.text
         if (not _trial_id(trial) or trial not in trials or trial in target
-                or scalar.kind == "error" or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest)):
+                or scalar.kind == "error" or not _pin_digest(digest)):
             invalid.add(trial)
             faults.pop(trial, None)
             imports.pop(trial, None)
@@ -3332,10 +3336,10 @@ def trial_status(pl, nn):
 
 def literal_cell(cell):
     """The literal value of a plain cell or a complete Markdown inline code span."""
-    match = re.fullmatch(r"(`+)(?!`)(.+?)(?<!`)\1", cell)
-    if not match:
+    if not cell.startswith("`") or _tick_pairs(cell).get(0) != len(cell):
         return cell
-    value = match[2]
+    width = len(cell) - len(cell.lstrip("`"))
+    value = cell[width:-width]
     return value[1:-1] if value.startswith(" ") and value.endswith(" ") and value.strip() else value
 
 
@@ -3402,9 +3406,22 @@ def trial_facts(pl, nn, methods=None):
             add("kept_trial", trial=ident)
     if methods is None:
         path = (pl.phase_dir(nn) or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
-        text = path.read_text(encoding="utf-8") if path.is_file() else ""
-        _, tables = method_table(text)
-        methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == PROVE_HEADER + ["Trial id"] else []
+        if not path.is_file():
+            return facts
+        text, proof = _prove_document(pl, path, "proof")
+        _, context, _ = _premise_notes(pl, pl.phase_dir(nn), nn)
+        _, settings = _prove_document(pl, context, "context")
+        if proof.errors:
+            raise ToolError("PROVE", f"prove.md line {proof.errors[0].line}: {proof.errors[0].message}")
+        doc = _prove_blocks(text, proof)
+        methods, errors, ambiguous, _, explicit = _method_selection(doc, settings, proof)
+        if ambiguous and explicit:
+            raise ToolError("PROVE", f"prove.md line {ambiguous}: ambiguous method record")
+        if errors:
+            line, message = errors[0]
+            raise ToolError("PROVE", f"prove.md line {line}: {message}")
+        if proof.fields.get("prove_format") != "2":
+            return facts
     for index, cells in enumerate(methods, 1):
         if len(cells) != len(PROVE_HEADER) + 1:
             continue
@@ -3532,66 +3549,186 @@ def cmd_trial(pl, args):
         return {"id": ident, "disposition": disposition, "sha256": close["sha256"]}
 
 
-def method_table(text):
-    heading = re.search(r"^### Method record(?:[ \t].*)?$", text, re.M)
-    section = re.split(r"^#{1,3} ", text[heading.end():], maxsplit=1, flags=re.M)[0] if heading else ""
-    return heading, markdown_tables(section)
+class ProveBlocks(NamedTuple):
+    methods: list
+    controls: list
+    goals: list
+    errors: list
 
 
-def _claim_comment(line):
-    """Find a comment opener outside a literal span on a heading or table line."""
-    # Pair maximal runs of equal length as in workflow routing's claude_imports.
-    following, pairs = {}, {}
-    for mark in reversed(list(re.finditer(r"`+", line))):
-        width = len(mark[0])
-        if width in following:
-            pairs[mark.start()] = following[width]
-        following[width] = mark.end()
-    end = 0
-    for token in re.finditer(r"\\.|<!--|`+", line):
-        if token.start() < end:
+def _tick_pairs(line):
+    """Link each maximal backtick run to its next equal-width run."""
+    pairs, previous = {}, {}
+    pos = 0
+    while pos < len(line):
+        if line[pos] != "`":
+            pos += 1
             continue
-        if token[0] == "<!--":
-            return token.start()
-        end = pairs.get(token.start(), token.end())
-    return -1
+        begin = pos
+        while pos < len(line) and line[pos] == "`":
+            pos += 1
+        width = pos - begin
+        if width in previous:
+            pairs[previous[width]] = pos
+        previous[width] = begin
+    return pairs
 
 
-def _claim_markdown(text):
-    """Keep line positions while excluding fenced examples and HTML comments."""
-    lines, fence, comment = [], None, False
-    for line in text.split("\n"):
-        # Follow plan_reuse_fields for fence length, indentation and info strings.
-        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+def _inline_row(line, number, comment):
+    """Return visible text and pipe cells without interpreting code payloads."""
+    pairs = _tick_pairs(line)
+    visible, cells, cell = [], [], []
+    pos, unmatched = 0, False
+    row = line.startswith("|") and not comment
+    block = comment or line.startswith("<!--")
+    while pos < len(line):
+        if comment or line.startswith("<!--", pos):
+            end = line.find("-->", pos if comment else pos + 2)
+            if end == -1:
+                comment = comment or number
+                break
+            comment, pos = 0, end + 3
+            continue
+        start = pos
+        char = line[pos]
+        pos += 1
+        if char == "\\" and pos < len(line) and line[pos] in "\\|<`":
+            pos += 1
+            cell.append(line[pos-1] if line[pos-1] == "|" else line[start:pos])
+        elif char == "`":
+            if start in pairs:
+                pos = pairs[start]
+            else:
+                while pos < len(line) and line[pos] == "`":
+                    pos += 1
+                unmatched = True
+            cell.append(line[start:pos])
+        elif row and char == "|":
+            if start:
+                cells.append("".join(cell).strip())
+            cell = []
+        else:
+            cell.append(char)
+        visible.append(line[start:pos])
+    if row and "".join(cell).strip():
+        cells.append("".join(cell).strip())
+    return "" if block else "".join(visible).rstrip(), cells if row else None, comment, unmatched
+
+
+def _prove_lines(text, body_line):
+    """Preserve physical line numbers and never promote hidden text to a block."""
+    fence, comment = None, 0
+    for number, raw in enumerate(text.split("\n"), 1):
+        if number < body_line:
+            continue
+        line = raw.lstrip(" \t")
+        indent = len(raw[:len(raw)-len(line)].expandtabs(4))
         if fence:
-            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
+            marker, width, _ = fence
+            tail = line.lstrip(marker)
+            if indent <= 3 and len(line) - len(tail) >= width and not tail.strip():
                 fence = None
-            lines.append("")
             continue
-        if not comment and marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
-            fence = marker[1]
-            lines.append("")
+        if not comment and indent > 3:
+            yield number, "", None, False
             continue
-        if not comment and line.expandtabs(4).startswith("    "):
-            lines.append("")
+        if not comment and line and line[0] in ("~", "`"):
+            marker = line[0]
+            tail = line.lstrip(marker)
+            width = len(line) - len(tail)
+            if width >= 3 and (marker == "~" or marker not in tail):
+                fence = marker, width, number
+                yield number, "", None, False
+                continue
+        visible, cells, comment, unmatched = _inline_row(line, number, comment)
+        yield number, visible, cells, unmatched
+    if fence or comment:
+        yield fence[2] if fence else comment, "", None, True
+
+
+def _prove_blocks(text, settings, *, required=False):
+    """Attach each table to its enclosing section in one forward walk."""
+    doc = ProveBlocks([], [], [], [])
+    section = table = None
+    depth, parent = 0, ""
+    for number, line, cells, unmatched in _prove_lines(text, settings.body_line):
+        if cells is None:
+            table = None
+            if unmatched and not line:
+                doc.errors.append((number, "unclosed code fence or comment"))
+            title = line.lstrip("#")
+            level = len(line) - len(title)
+            if not 1 <= level <= 6 or not title.startswith((" ", "\t")):
+                continue
+            title = title.strip()
+            if level <= depth or (settings.role == "context" and not required):
+                section = None
+            if level <= 2:
+                parent = title if level == 2 else ""
+            if settings.role == "context":
+                prefix, dot, rest = title.partition(".")
+                if dot and prefix.isascii() and prefix.isdigit():
+                    title = rest.lstrip()
+                if title == "Goals and targets" or title.startswith("Goals and targets "):
+                    section, depth = doc.goals, level
+            elif level == 3:
+                if title == "Method record" or title.startswith(("Method record ", "Method record\t")):
+                    section, depth = [], level
+                    doc.methods.append((number, section))
+                elif title == "Claim controls":
+                    section, depth = [], level
+                    doc.controls.append((number, parent.startswith("4. "), section))
             continue
-        # An HTML block owns the entire closing line. Never shift a suffix
-        # into column zero where it could become a new heading or table.
-        block = comment or line.lstrip().startswith("<!--")
-        visible = []
-        while line:
-            start = 0 if comment else _claim_comment(line)
-            if start < 0:
-                visible.append(line)
-                break
-            visible.append(line[:start])
-            end = line.find("-->", start if comment else start + 2)
-            comment = end < 0
-            if comment:
-                break
-            line = line[end + 3:]
-        lines.append("" if block else "".join(visible))
-    return "\n".join(lines)
+        if section is None:
+            continue
+        if table is None:
+            table = []
+            section.append(table)
+        if unmatched:
+            doc.errors.append((number, "unmatched code delimiter in table"))
+        table.append((number, cells))
+    return doc
+
+
+def _prove_table(rows, errors, label):
+    """Keep row locations while validating the separator and every cell count."""
+    first, names = rows[0]
+    if len(rows) < 2 or not names:
+        errors.append((first, label + " needs a header and delimiter"))
+        return []
+    lineno, separator = rows[1]
+    if len(separator) != len(names) or any(set(c.removeprefix(":").removesuffix(":")) != {"-"} for c in separator):
+        errors.append((lineno, label + " has an invalid delimiter"))
+        return []
+    for n, cells in rows[2:]:
+        if cells == names:
+            errors.append((n, label + " has a repeated header"))
+            return []
+        if len(cells) != len(names):
+            errors.append((n, label + " row has missing or extra cells"))
+            return []
+    return rows[:1] + rows[2:]
+
+
+def _method_selection(doc, settings, proof):
+    """Share method identity and ambiguity policy between checking and facts."""
+    errors = list(doc.errors)
+    first, tables = doc.methods[0] if doc.methods else (proof.body_line, [])
+    ambiguous = doc.methods[1][0] if len(doc.methods) > 1 else 0
+    if len(tables) > 1:
+        ambiguous = tables[1][0][0]
+    fields = settings.fields
+    required = fields.get("challenge") == "required" or fields.get("claim_controls") == "required"
+    explicit = any(k.text != "trial_home" for k, _ in settings.occurrences)
+    expected = PROVE_HEADER + (["Trial id"] if proof.fields.get("prove_format") == "2" else [])
+    table = _prove_table(tables[0], errors, "Method record") if tables else []
+    if not errors and (not table or table[0][1] != expected):
+        errors.append((table[0][0] if table else first,
+                       "Method record requires the template's %d-column table" % len(expected)))
+    for number, cells in table[1:]:
+        if any(not c or "to fill" in c.lower() for c in cells):
+            errors.append((number, "method record row has empty, To fill or missing cells"))
+    return [cells for _, cells in table[1:]], errors, ambiguous, required, explicit
 
 
 _REPORT_ROOT = object()
@@ -3664,23 +3801,20 @@ def _claim_cases(folder, digest, goals):
 
 def _claim_bindings(text, methods, retained):
     """Join methods to a single controls table under section 4."""
-    headings = list(re.finditer(r"^### Claim controls[ \t]*$", text, re.M))
-    if len(headings) != 1:
+    if len(text.controls) != 1:
         raise ValueError
-    heading = headings[0]
-    parents = re.findall(r"^#{1,2} .*$", text[:heading.start()], re.M)
-    if not parents or not parents[-1].startswith("## 4. "):
+    _, parent, tables = text.controls[0]
+    if not parent or len(tables) != 1:
         raise ValueError
-    body = re.split(r"^#{1,3} ", text[heading.end():], maxsplit=1, flags=re.M)[0]
-    tables = markdown_tables(body)
-    if len(tables) != 1 or tables[0][0][1] != ["Goal", "Trial id", "SHA256"]:
+    table = _prove_table(tables[0], [], "Claim controls")
+    if not table or table[0][1] != ["Goal", "Trial id", "SHA256"]:
         raise ValueError
     wanted = {row[0]: literal_cell(row[-1]) for row in methods}
     if len(wanted) != len(methods) or wanted.keys() != retained:
         raise ValueError
     bindings = {}
-    for _, (goal, trial, digest) in tables[0][1:]:
-        if wanted.pop(goal, None) != trial or not re.fullmatch(r"[0-9a-f]{64}", digest):
+    for _, (goal, trial, digest) in table[1:]:
+        if wanted.pop(goal, None) != trial or not _pin_digest(digest):
             raise ValueError
         first, goals = bindings.setdefault(trial, (digest, set()))
         if first != digest:
@@ -3694,7 +3828,7 @@ def _claim_bindings(text, methods, retained):
 def check_claim_controls(pl: Planning, nn: str, methods: list, *, facts, retained, text, path) -> list:
     """Use the same trial facts even when the plain-folder rule judge is unavailable."""
     def problem(message):
-        return issue(rel(pl.root, path), 0, "prove", "Claim controls: " + message)
+        return issue(rel(pl.root, path), text.controls[0][0] if text.controls else 1, "prove", "Claim controls: " + message)
 
     home = trial_home(pl, nn)
     try:
@@ -4294,15 +4428,6 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
     return []
 
 
-def _goal_section(text: str, *, include_subsections: bool) -> str:
-    """Keep nested targets for required controls and preserve the legacy section boundary."""
-    heading = re.search(r"^(#{1,6}) (?:[0-9]+\. )?Goals and targets[^\n]*$", text, re.M)
-    if not heading:
-        return ""
-    depth = len(heading[1]) if include_subsections else 6
-    return re.split(rf"^#{{1,{depth}}} ", text[heading.end():], maxsplit=1, flags=re.M)[0]
-
-
 def _measured_verdict(value):
     if value.startswith("Pivot:"):
         return bool(value[len("Pivot:"):].strip())
@@ -4313,21 +4438,95 @@ def _measured_verdict(value):
 
 def _selected_goals(context_text, goals, location, issues, *, required):
     """Check target coverage and return measured verdicts for required controls."""
-    goal_section = _goal_section(context_text, include_subsections=required)
     selected = {}
-    for table in markdown_tables(goal_section):
+    errors = list(context_text.errors)
+    for rows in context_text.goals:
+        if "Verdict" not in rows[0][1]:
+            continue
+        table = _prove_table(rows, errors, "Goals and targets")
         if not table or "Verdict" not in table[0][1]:
             continue
         verdict = table[0][1].index("Verdict")
-        for _, cells in table[1:]:
+        for number, cells in table[1:]:
             if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
-                issues.append(issue(location, 0, "prove", "missing method record for " + cells[0]))
+                issues.append(issue(location, number, "prove", "missing method record for " + cells[0]))
             if required:
                 value = cells[verdict] if len(cells) > verdict else ""
                 if not cells[0] or cells[0] in selected or not _measured_verdict(value):
-                    issues.append(issue(location, 0, "prove", "expected a unique goal and measured verdict"))
+                    issues.append(issue(location, number, "prove", "expected a unique goal and measured verdict"))
                 selected[cells[0]] = value
+    issues.extend(issue(location, n, "prove", message) for n, message in errors)
     return selected
+
+
+def _check_trial_evidence(pl, nn, methods, *, mode, selected, doc, path, ambiguous, notes):
+    """Evaluate format 2 only after method and goal selection."""
+    issues = []
+    facts = trial_facts(pl, nn, methods)
+    if not ambiguous:
+        issues.extend(check_challenge(pl, nn, methods, facts=facts, notes=notes))
+    if mode == "required":
+        if not facts.get("trial_log"):
+            return issues + [issue(rel(pl.root, path), 0, "prove", "Claim controls require a trial home and log")]
+        if not selected:
+            issues.append(issue(rel(pl.root, path), 0, "prove", "expected goal verdicts and one method table"))
+        retained = {goal for goal, value in selected.items() if value.startswith(("Go", "Pivot"))}
+        issues.extend(check_claim_controls(pl, nn, methods, facts=facts, retained=retained, text=doc, path=path))
+    # Plain, unpaid registrations keep the original structural prove gate on a machine
+    # without GND. An enabled requirement or native experiment still needs its judge.
+    if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
+            or not facts.get("trial_home") or not facts.get("trial_log")):
+        issues.extend(judge_phase_facts(pl, facts))
+    elif notes is not None:
+        notes.append("GND is unavailable. The method table was checked. The trial rules were not judged.")
+    return issues
+
+
+class ProveSelection(NamedTuple):
+    settings: ProveSettings
+    version: str | None
+    doc: ProveBlocks
+    methods: list
+    selected: dict
+    ambiguous: int
+
+
+def _select_prove_evidence(pl, nn, context, path, notes, *, has_phase):
+    """Return a complete selection or stop before consulting trial results."""
+    text, proof = _prove_document(pl, path, "proof")
+    context_text, settings = _prove_document(pl, context if has_phase else None, "context")
+    errors = [issue(rel(pl.root, source), e.line, "prove", e.message)
+              for source, doc in ((context, settings), (path, proof)) for e in doc.errors]
+    if errors:
+        return None, errors
+    mode = settings.fields.get("claim_controls")
+    version = proof.fields.get("prove_format")
+    doc = _prove_blocks(text, proof)
+    targets = _prove_blocks(context_text, settings, required=mode == "required")
+    methods, errors, ambiguous, required, explicit = _method_selection(doc, settings, proof)
+    location = rel(pl.root, path)
+    issues = premise_issues(pl, nn)
+    if version is None and trial_home(pl, nn) is not None:
+        issues.append(issue(location, 1, "prove", "a phase with a trial home requires prove_format: 2"))
+    issues.extend(issue(location, n, "prove", message) for n, message in errors)
+    if errors:
+        return None, issues
+    goals = {row[0] for row in methods}
+    selected = _selected_goals(targets, goals, rel(pl.root, context), issues, required=mode == "required")
+    if targets.errors:
+        return None, issues
+    if ambiguous:
+        message = "ambiguous method record"
+        if required:
+            issues.append(issue(location, ambiguous, "prove", message))
+        elif notes is not None:
+            notes.append(f"{message} at line {ambiguous}")
+        if explicit:
+            return None, issues
+    if mode is not None and (mode != "required" or version != "2"):
+        issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
+        return None, issues
+    return ProveSelection(settings, version, doc, methods, selected, ambiguous), issues
 
 
 def check_prove(pl: Planning, nn: str, notes=None) -> list:
@@ -4337,55 +4536,16 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
         _, context, path = _premise_notes(pl, folder, nn)
     except (OSError, ValueError, RuntimeError) as exc:
         return [issue(rel(pl.root, folder), 0, "premise", f"premise: {exc}")]
-    text, proof = _prove_document(pl, path, "proof")
-    context_text, settings = _prove_document(pl, context if pdir else None, "context")
-    errors = [issue(rel(pl.root, source), e.line, "prove", e.message)
-              for source, doc in ((context, settings), (path, proof)) for e in doc.errors]
-    if errors:
-        return errors
-    mode = settings.fields.get("claim_controls")
-    version = proof.fields.get("prove_format")
-    if mode == "required":
-        text = _claim_markdown(text)
-        context_text = _claim_markdown(context_text)
-    heading, tables = method_table(text)
-    expected = PROVE_HEADER + (["Trial id"] if version == "2" else [])
-    issues, goals = premise_issues(pl, nn), set()
-    if version not in (None, "2") or (version is None and trial_home(pl, nn) is not None):
-        issues.append(issue(rel(pl.root, path), 0, "prove", "a phase with a trial home requires prove_format: 2"))
-    if not heading or not tables or not tables[0] or tables[0][0][1] != expected:
-        issues.append(issue(rel(pl.root, path), 0, "prove", "Method record requires the template's %d-column table" % len(expected)))
-    else:
-        offset = text[:heading.end()].count("\n")
-        for lineno, cells in tables[0][1:]:
-            goals.add(cells[0])
-            if len(cells) != len(expected) or any(not c or "to fill" in c.lower() for c in cells):
-                issues.append(issue(rel(pl.root, path), offset + lineno, "prove",
-                                    "method record row has empty, To fill or missing cells"))
-    selected = _selected_goals(context_text, goals, rel(pl.root, path), issues, required=mode == "required")
-    if mode is not None and (mode != "required" or version != "2"):
-        issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
+    selection, issues = _select_prove_evidence(pl, nn, context, path, notes, has_phase=bool(pdir))
+    if selection is None:
         return issues
+    settings, version, doc, methods, selected, ambiguous = selection
+    mode = settings.fields.get("claim_controls")
     if version != "2" and any(key.text != "trial_home" for key, _ in settings.occurrences):
         issues.extend(check_challenge(pl, nn, [], facts={}, notes=notes))
     if version == "2":
-        methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []
-        facts = trial_facts(pl, nn, methods)
-        issues.extend(check_challenge(pl, nn, methods, facts=facts, notes=notes))
-        if mode == "required":
-            if not facts.get("trial_log"):
-                return issues + [issue(rel(pl.root, path), 0, "prove", "Claim controls require a trial home and log")]
-            if not selected or len(tables) != 1 or len(re.findall(r"^### Method record\b", text, re.M)) != 1:
-                issues.append(issue(rel(pl.root, path), 0, "prove", "expected goal verdicts and one method table"))
-            retained = {goal for goal, value in selected.items() if value.startswith(("Go", "Pivot"))}
-            issues.extend(check_claim_controls(pl, nn, methods, facts=facts, retained=retained, text=text, path=path))
-        # Plain, unpaid registrations keep the original structural prove gate on a machine
-        # without GND. An enabled requirement or native experiment still needs its judge.
-        if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
-                or not facts.get("trial_home") or not facts.get("trial_log")):
-            issues.extend(judge_phase_facts(pl, facts))
-        elif notes is not None:
-            notes.append("GND is unavailable. The method table was checked. The trial rules were not judged.")
+        issues.extend(_check_trial_evidence(pl, nn, methods, mode=mode, selected=selected,
+                                            doc=doc, path=path, ambiguous=ambiguous, notes=notes))
     return issues
 
 

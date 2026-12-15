@@ -34,6 +34,15 @@ A kept method cites that trial id and an evidence folder inside the home.
 `status --phase 04` lists trials and branches. `check --prove 04` checks
 the method record against registration and close evidence.
 
+Keep one visible `### Method record` with one pipe table. For example, a
+sample inside a tilde fence used to hide a later failed method. Now both
+checking and trial facts select the visible method. Fences, HTML comments
+and four-column indentation keep examples out of the record. Escape a
+literal pipe with a backslash or put it inside a matched code span. Keep
+each row on one line with exactly the header's number of cells. Required
+controls reject competing records. Put claim controls under section 4 and
+keep nested goal tables within Goals and targets.
+
 Native experiments and the rule judge use the components checker's
 `gnd_command` setting. Install the pinned GND release for these checks.
 Without GND, a trial

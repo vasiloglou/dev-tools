@@ -2122,12 +2122,21 @@ def test_prove_parser_contract(project, monkeypatch, capsys, tmp_path):
 
     monkeypatch.setitem(namespace, "parse_frontmatter", guard)
 
+    blocks = []
+    def observe_blocks(text, settings, **kwargs):
+        blocks.append(settings.role)
+        return api["_prove_blocks"](text, settings, **kwargs)
+
+    monkeypatch.setitem(namespace, "_prove_blocks", observe_blocks)
+
     def command(*args):
         calls.clear()
+        blocks.clear()
         code = api["main"](["--root", str(repo), "--format", "json", *args])
         response = json.loads(capsys.readouterr().out)
         assert code == 0 or "--all" in args and response["error"]["code"] == "CHECK_FAILED", response
-        assert sorted(calls) == (["context", "proof"] if "--prove" in args else ["context"])
+        assert sorted(calls) == (["context"] if args[0] == "trial" else ["context", "proof"])
+        assert sorted(blocks) == {"trial": [], "facts": ["proof"], "check": ["context", "proof"]}[args[0]]
         return response["data"]
 
     trial = command("trial", "--phase", "04", "--new", "--question", "Demo?", "--asset", "copy",
@@ -2146,7 +2155,8 @@ def test_prove_parser_contract(project, monkeypatch, capsys, tmp_path):
         tree = ast.parse(source)
         functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
         scopes = {child.get_name(): child for child in symtable.symtable(source, str(TOOL), "exec").get_children()}
-        pending = ["_prove_settings", "_resolve_pins", "_prove_document", "_trial_id"]
+        pending = ["_prove_settings", "_resolve_pins", "_prove_document", "_trial_id",
+                   "_prove_blocks", "_method_selection", "_selected_goals", "_claim_bindings", "literal_cell"]
         visited = set()
         while pending:
             name = pending.pop()
@@ -2155,7 +2165,7 @@ def test_prove_parser_contract(project, monkeypatch, capsys, tmp_path):
             visited.add(name)
             for node in ast.walk(functions[name]):
                 if isinstance(node, ast.Name):
-                    assert node.id not in {"re", "parse_frontmatter", "split_frontmatter"}
+                    assert node.id not in {"re", "parse_frontmatter", "split_frontmatter", "markdown_tables"}
                     if node.id in functions and node.id in scopes[name].get_globals():
                         pending.append(node.id)
                 if isinstance(node, ast.Import):
@@ -2166,6 +2176,9 @@ def test_prove_parser_contract(project, monkeypatch, capsys, tmp_path):
 
     source = TOOL.read_text()
     audit(source)
+    for call in ("markdown_tables(text)", "re.match('', text)"):
+        with pytest.raises(AssertionError):
+            audit(source.replace("    doc = ProveBlocks(", "    " + call + "\n    doc = ProveBlocks("))
     for extra in ("re.match('', value)", "import re as engine\n    engine.match('', value)", "helper(value)"):
         changed = source.replace("def _trial_id(value):", "def _trial_id(value):\n    " + extra)
         with pytest.raises(AssertionError):
@@ -2178,6 +2191,11 @@ def test_prove_parser_contract(project, monkeypatch, capsys, tmp_path):
     previous = sys.getprofile()
     try:
         sys.setprofile(profile)
+        doc = api["_prove_settings"]("", role="proof")
+        for width in (1, 2, 5000):
+            example = "`" * width + "a|b" + "`" * width
+            assert api["literal_cell"](example) == "a|b"
+            api["_prove_blocks"]("### Method record\n| " + example + " |", doc)
         for value in ("'a''b'", '"a\\\\b"', '"a\\"b"', "Ω", "-" * 5000):
             document = "---\ntrial_home\t:\t" + value + "\n---\n"
             assert not api["_prove_settings"](document, role="context").errors
@@ -2289,3 +2307,79 @@ def test_prove_space_in_reserved_key():
     doc = api["_prove_settings"](f"---\n{line} note: draft\n{line}: " + "b" * 64 + "\n---", role="context")
     pins = api["_resolve_pins"](doc, trials={trial})
     assert pins.errors[0].trial is None and trial in pins.faults
+
+
+@pytest.mark.parametrize("client", ["source", "codex", "claude"])
+def test_visible_methods(project, client, monkeypatch):
+    repo, run = project
+    if client != "source":
+        from test_sync import mixed_example
+        skills = mixed_example(repo, "phase", client)
+        monkeypatch.setattr(sys.modules[__name__], "TOOL", skills / "process-phase/scripts/phase_tool.py")
+    corpus = ROOT / ".planning/milestones/structured-prove-parsing/notes/phase-2-corpus"
+    cases = json.loads((corpus / "inputs.json").read_bytes())
+    answers = json.loads((corpus / "answers.json").read_bytes())
+    assert len(cases) == len(answers) == len({i["id"] for i in cases}) == 40
+    phase = repo / ".planning/phases/04-local"
+    context, proof = phase / "04-CONTEXT.md", phase / "04-EVIDENCE/prove.md"
+    ids, pins, blocks = {}, {}, {}
+    for label, kind in [("A", "ok"), ("B", "defect")]:
+        ids[label], pins[label] = fault_fixture(project, kind)
+        blocks[label] = proof.read_text().partition("### Method record")[2].strip()
+    def snapshot():
+        return {p: hashlib.sha256(p.read_bytes()).digest() for p in (repo / "trials").rglob("*") if p.is_file()}
+    frozen = snapshot()
+    heading = "### Method record (required)\n"
+    for case in cases:
+        name, order, shape, mode = (case[k] for k in ("id", "order", "shape", "mode"))
+        expected = answers[name]
+        if client != "source" and name not in ("fence-required-B", "table-advisory-AB", "single-required-A"):
+            continue
+        visible = order[-1]
+        pin = f"fault_plan_{ids[visible]}: {pins[visible]}"
+        selector = {"required": "challenge: required", "advisory": "challenge: advisory",
+                    "claim": "claim_controls: required", "none": "", "replay": "challenge_replays: propose",
+                    "pin": pin}[mode]
+        if not expected["withhold"]:
+            selector += "\n" + pin
+        context.write_text(f"---\ntrial_home: trials/04\n{selector}\n---\n")
+        first = heading + blocks[order[0]]
+        prior = {"single": "", "table": first, "heading": first, "comment": "<!--\n" + first + "\n-->",
+                 "indent": "\n".join("    " + row for row in first.splitlines()),
+                 "fence": "````md\n```\n" + first + "\n````"}[shape]
+        doc = "---\nprove_format: 2\n---\n" + prior + "\n\n" + ("" if shape == "table" else heading) + blocks[visible]
+        proof.write_bytes(doc.replace("\n", "\r\n").encode())
+        before = context.read_bytes(), proof.read_bytes()
+        response = run("check", "--prove", "04", plain=True, code=expected["check"])
+        result = str(response["data"])
+        if expected["withhold"]:
+            assert "ambiguous" in result and " supported," not in result and "replay proposal " not in result, name
+        else:
+            status = "supported" if visible == "A" else "product_defect"
+            assert f"challenge {ids[visible]} {status}," in result, name
+        facts = run("facts", "--phase", "04", "--trials", plain=True, code=expected["facts"])
+        if expected["facts"]:
+            assert "ambiguous" in str(facts["error"]) and "method_trial" not in str(facts)
+        else:
+            rows = facts["data"]["facts"]["method_trial"]
+            assert [row["trial"] for row in rows] == [ids[k] for k in expected["methods"]], name
+        assert before == (context.read_bytes(), proof.read_bytes())
+    assert frozen == snapshot()
+
+
+def test_prove_literal_rows(project):
+    repo, run = project
+    trial = register(run, plain=True)
+    method(repo, trial)
+    proof = repo / ".planning/phases/04-local/04-EVIDENCE/prove.md"
+    original = proof.read_text()
+    for cell in ("Ω\\|π", "`a|b`", "``a`|<!--|b``", "x <!-- | --> y"):
+        proof.write_text(original.replace("none", cell, 1))
+        run("check", "--prove", "04", plain=True)
+        assert trial in str(run("facts", "--phase", "04", "--trials", plain=True))
+    for bad in (original + original[original.index("|"):], original.replace("--- |", "--x |", 1), original.replace("none", "a|b", 1),
+                original + "\n~~~md\n", original + "\n<!--\n", original.replace("none", "`broken", 1)):
+        proof.write_text(bad)
+        result = run("check", "--prove", "04", plain=True, code=1)
+        assert result["data"]["issues"][0]["line"] > 0
+        run("facts", "--phase", "04", "--trials", plain=True, code=1)
