@@ -13124,6 +13124,23 @@
         "stdout": ""
       }
     },
+    "1e8e672626de951b3b1967a49b7f2afc28558d7cb5b8f8b542b6b62ff1879c7b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Integration against 29d98faf, unchanged base reader. Prove configuration, cmd_trial line 3231 (cumulative). Validate generated IDs with _trial_id. Retain the three-digit sequence limit and registration failure. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1e9c64bdcb401f8056d7e5f28d8a01c2457d5324104e139b32aff367ded76bef": {
       "base": {
         "argv": [
@@ -17389,6 +17406,23 @@
         "stdout": ""
       },
       "disposition": "Replay the configured builder check on both revisions to verify generated files. The ontology fixtures exercise unsigned admission and refusal of stale or unauthorized rulings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "28e8148924a3eb66a143c48fbf9d49721b5d6b0419d71d7131dfc7af335d5870": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Integration against 29d98faf, unchanged base reader. Prove configuration, trial_folders line 3012 (cumulative). Use the same ASCII ID grammar when enumerating trial folders for registration and facts. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -38030,6 +38064,23 @@
         "stdout": ""
       }
     },
+    "579c4666c7ac7bc7ef92f93dc396fe3ab760b5fc7f2ebc05d4aedb1e1f8a4a13": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Integration against 29d98faf, unchanged base reader. Prove configuration, read_trials line 2905 (cumulative). Use _trial_id on log entries. Preserve refusal of invalid IDs and duplicates before accepting a registration. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "57a36ed3ba346092d9343104711cbec39987ba8366a0df7b5890faf8c6966f84": {
       "base": {
         "argv": [
@@ -40641,6 +40692,23 @@
     },
     "5e3e133c27592d2641b188de8e5dff659799284c443733ce0296e1def97b1174": {
       "disposition": "locations at 370, locate. Validate the conventional Claude index path only after the unselected primary candidate is missing. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5e40f6a2f08ddc845fbf44ddbc751b450e8629259b14e020aacb9bbe2475eb80": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Integration against 29d98faf, unchanged base reader. Prove configuration, check_prove line 3335 (cumulative). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -78093,6 +78161,23 @@
         "stdout": ""
       }
     },
+    "b24c476716e2fb94521bf692e2229d6858d01c24965189cd1ac1675f87ee98e3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Integration against 29d98faf, unchanged base reader. Prove configuration, check_prove line 3331 (cumulative). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b258b0258ae46d86d9f97f525c9b968783cd0694ca039a0452a77794b43918af": {
       "base": {
         "argv": [
@@ -79193,6 +79278,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b509721d0d43ea984b57164ec5fa6457ebf1f43aa464cdcd40286eebe312a0a4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Integration against 29d98faf, unchanged base reader. Prove configuration, check_prove line 3336 (cumulative). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -80857,6 +80959,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 2. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1157. The original routing loop, pair comparison and omitted-cell increment remain intact. A grant probe joined the executable set on both paths. The count is now 46. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b8fe7b9a8132e33eb6dad9125671fde9b4413f7db963bc6140d88d08180eb5c1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Integration against 29d98faf, unchanged base reader. Prove configuration, check_prove line 3332 (cumulative). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -104963,6 +105082,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f05517f7f89361d9368386bc66b0f38fa9b21af19b4aaeec05d0e1341c6e7b36": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Integration against 29d98faf, unchanged base reader. Prove configuration, branch_facts line 6098 (cumulative). Read the sequence from the validated ASCII trial ID. Existing branch ownership checks still reject a mismatch. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
