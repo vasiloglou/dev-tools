@@ -1,0 +1,46 @@
+{
+  "head": "7d9bbe98c58a3f223ed268683ee3a2f1db0cb896",
+  "approval_sha256": "3c25771b262ccf347947b9373808b02ca47e2ae47ac92d620ccd045c07972534",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q",
+      "exit": 0,
+      "output": "387 passed in 181.04s (0:03:01)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 194 paths, 56 executable pairs, 0 skipped, sha256=45b89d2437273a4fe503d5eef5e390c2ae36636c4bd20f351dd3c8d6bf6c292b"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_release_plugins.py -q",
+      "exit": 0,
+      "output": "316 passed in 936.05s (0:15:36)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py -k prove_parser_contract -q",
+      "exit": 0,
+      "output": "1 passed, 380 deselected in 0.67s"
+    }
+  ],
+  "slow": {
+    "command": "devtools/ci_local.sh",
+    "trigger": "milestone close",
+    "reason": "full platform matrix once at close"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Replace separate setting readers with one command-scoped view. Extract measured verdict and goal selection from check_prove. Keep pin resolution independent of tokenization."
+  },
+  "round": 2
+}
