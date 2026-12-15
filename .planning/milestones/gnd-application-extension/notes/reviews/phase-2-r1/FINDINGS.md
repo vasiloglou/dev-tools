@@ -6,9 +6,9 @@ Gemini read all 40 changed files in the diff through tests/test_sync.py. It chec
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Unavailable check-out and re-parsing accepted input | yes | blocking | open | — | Missing and malformed populations exit 1. Duplicate entries and YAML expose the second parser. Reordered JSON already works. Check each input with test_checkout_population. |
-| F2 | Hardcoded caller mode | yes | hardening | open | — | test_model_change_caller_mode uses a real 0664 copy. Compare the source mode and digest. |
-| F3 | Authored contract counted as generated | yes | completeness | open | — | Check the six changes against the manifest and correct trials.md. |
+| F1 | Unavailable check-out and re-parsing accepted input | yes | blocking | fixed | 542d9656b7cb92d1aaed638cfdbe655c201e1086 | Missing and malformed populations exit 1. Duplicate entries and YAML expose the second parser. Reordered JSON already works. Check each input with test_checkout_population. |
+| F2 | Hardcoded caller mode | yes | hardening | fixed | 542d9656b7cb92d1aaed638cfdbe655c201e1086 | test_model_change_caller_mode uses a real 0664 copy. Compare the source mode and digest. |
+| F3 | Authored contract counted as generated | yes | completeness | fixed | 542d9656b7cb92d1aaed638cfdbe655c201e1086 | Check the six changes against the manifest and correct trials.md. |
 
 The unnumbered style observations concern redundant substring checks behind exact digests, pinned fixture formatting, and JSON decoding at the beginning of a pinned output. The installed artifacts and builder have separate parser and mutation checks. No general YAML editing or arbitrary GND output formats are claimed.
 

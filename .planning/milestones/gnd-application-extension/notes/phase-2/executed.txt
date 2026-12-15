@@ -40,6 +40,14 @@ tests.test_gnd_existing_applications::test_extension_refusal[link]
 tests.test_gnd_existing_applications::test_extension_refusal[hardlink]
 tests.test_gnd_existing_applications::test_extension_refusal[stale]
 tests.test_gnd_existing_applications::test_extension_coverage
+tests.test_gnd_existing_applications::test_checkout_population[present]
+tests.test_gnd_existing_applications::test_checkout_population[absent]
+tests.test_gnd_existing_applications::test_checkout_population[missing]
+tests.test_gnd_existing_applications::test_checkout_population[corrupt]
+tests.test_gnd_existing_applications::test_checkout_population[reordered]
+tests.test_gnd_existing_applications::test_checkout_population[duplicate]
+tests.test_gnd_existing_applications::test_checkout_population[yaml]
+tests.test_gnd_existing_applications::test_model_change_caller_mode
 tests.test_gnd_existing_applications::test_installed_extension
 tests.test_gnd_application::test_selection[17-True]
 tests.test_gnd_application::test_selection[15-False]
