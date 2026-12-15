@@ -1,0 +1,133 @@
+{
+  "base": "9c0e1d973e9367502ee36050f6fb6b6f687cb582",
+  "base_commit": "9c0e1d973e9367502ee36050f6fb6b6f687cb582",
+  "claims": [],
+  "created": "2026-12-15T04:38:47.960832+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/reviews/phase-1-r3/diff.patch",
+      "sha256": "0e5afd45ec5d6b6185b5a1cdf0a8210800decc3aa7c12ba252c81bb0d5211a19"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/reviews/phase-1-r2/FINDINGS.md",
+      "sha256": "75db986798daa15918cf805dbefbb8b04567427bb29057b2d995ea6a69733a6b"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/gnd-application-adoption-plan.md",
+      "sha256": "e1c9253947aabd1cd0a7a2fbc74cb701cedb7d6c037580876d36594e0fa85cc7"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1-spec.md",
+      "sha256": "1d8e84b14deae11193a5bfe9a9164a265d0725ec5f93add0b286ac81b4acdef5"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/README.md",
+      "sha256": "622faef4d0a6b32024e2ef56d166f3de8bd2befec60e04558a25e2c87ccbc8fa"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/admission.json",
+      "sha256": "a4573ecdb95e8fc7d09c84e0effcb1eb2e1cdad2ab5b9add881dff3537590258"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/baseline.json",
+      "sha256": "8f5ef88b34c2eddeac80125b60669591ed082d759b62a45e1083bf571eab942a"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/case-results.json",
+      "sha256": "363181c2fa470369b2950472c4d4bd209c7209681d0a68bd797a2bef82d424ba"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/executed.txt",
+      "sha256": "5dadf87f66b5a950c9d966109bea74d24a984c2dba4679ff279cba64dd433dc2"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/hook.json",
+      "sha256": "0f93c58f7997347aa38b3e5cc782127edbd3a5ae31bbd7fd156c349fc6fd4b0f"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/pytest.txt",
+      "sha256": "8be9d9916931a2fc17eb6725f244e819887759f2d0fe2787d7ba9e07c55ef8c9"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/reach-result.json",
+      "sha256": "fd75ceae2acff5d95faa2625cfc2f703495ed7125201de00e1ca4cc0c3239537"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/reach-start.json",
+      "sha256": "ad148dfc64b5c7822e30ea9cf4ca548cca6bec2bf8cb388bb5c5a0b874c98a36"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.orm.yaml",
+      "sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.recovery.json",
+      "sha256": "3e01d268ae0ee38ddcdc0b879de0133f76bff8eefb5e3667af0d29539093a920"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.verbalization.txt",
+      "sha256": "4ecb0f89830ca96aa1f99bae9b9a982c4f15c799beac94cd3e6b3810ecb2d6f1"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/repair.patch",
+      "sha256": "6474bc8d3cf4a9e0504d5bad5c6a9487d0be5642b6ce8b9200fe2eef9c141254"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/review-controls.md",
+      "sha256": "4d6b5597f3d7aa909240c55780b71618a53f3905d74e829d975c4dd92a9ffda9"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/verification.md",
+      "sha256": "192fabaf53e671bc53440e020dea1ee57fa79ab812232971e870e9316d9b406a"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "e215adc453ab8d63b0338a071fb3d07a282e37954876a95e38cb41be6852fb25"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/reviews/phase-1-r1/review.md",
+      "sha256": "1cb34d6fdd40ae223aef3ef0b42fea5073bb73cd0b92e8d4755748f0eb6f74a3"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/adoption/renewal_gnd/model.orm.yaml",
+      "sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/adoption/src/renewal.py",
+      "sha256": "492662fa6d9f56a2de2747204f6e39ae2a0d5326aea650758e14555bdac85816"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/original/docs/behavior.md",
+      "sha256": "6facc349d3b54b94c9295e2a57c973b933a32d3c9263596081dcd26c51b1b299"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/original/src/library.py",
+      "sha256": "81d0c4c6a9e4b030b34d226466cc5dbed20f8d7ede8386416adb8d3d92da4cea"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/original/src/renewal.py",
+      "sha256": "14df20bb542480ce1e8fa392a962b878029aeac844941a4745726befd673261d"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/original/src/summary.py",
+      "sha256": "441d532f714a544ff573c7095ff7ccdd67c2f638ecf347266d3d87ce87b13bad"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/original/tests/test_library.py",
+      "sha256": "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
+    },
+    {
+      "path": "tests/test_gnd_application_adoption.py",
+      "sha256": "534a33d33f91788ead2dc5a369562aff8c509dadc6b66a137405e1c1bb47d308"
+    }
+  ],
+  "head": "ccb27679fef616bb582f44eca649a6ff509ead8e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently recheck the three Gemini findings F1-F3 and phase 1 T1-T6 in the approved adoption plan. The previous delivery was truncated and is replaced here. The automatically attached diff records the packet fix. The complete product repair diff from the previously reviewed head e53e4e9f is phase-1/repair.patch. All current code and fixtures are included. Review those current files, not historical observations. Read-only, no commands or edits. Return only concrete remaining material counterexamples with F1. etc, otherwise No findings. End VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "phase",
+  "version": 1
+}
