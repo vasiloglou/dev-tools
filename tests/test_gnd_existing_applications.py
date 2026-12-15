@@ -784,7 +784,7 @@ def model_change(directory, target, baseline, run):
 
 
 PLUGINS = ("dvtp", "dvtm")
-NOTES = ROOT / ".planning/milestones/gnd-application-extension/notes/phase-2"
+NOTES = ROOT / ".planning/milestones/gnd-application-adoption/notes/phase-2/extension"
 
 
 def installed_skills(directory, plugin):

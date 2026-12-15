@@ -9,9 +9,12 @@ import shutil
 import stat
 import subprocess
 import sys
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
+
+import test_gnd_existing_applications as extension
+from test_gnd_existing_applications import run
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -104,7 +107,7 @@ def pristine(files):
         for name, (mode, digest) in FROZEN["files"].items())
 
 
-def baseline(root):
+def baseline(root, log=None):
     assert sha256(BASELINE.read_bytes()).hexdigest() == (
         "8f5ef88b34c2eddeac80125b60669591ed082d759b62a45e1083bf571eab942a"
     )
@@ -115,6 +118,9 @@ def baseline(root):
     )
     assert proc.returncode == 0, proc.stderr
     assert "Ran 3 tests" in proc.stderr and proc.stderr.endswith("OK\n")
+    if log is not None:
+        log["tests"] = dict(argv=["python", *proc.args[1:]], exit=proc.returncode,
+                            stdout=proc.stdout, verdict=proc.stderr.splitlines()[-1])
     assert snapshot(root) == before
     assert pristine(before)
     results = {}
@@ -146,7 +152,8 @@ def evidence(request):
 
 @pytest.fixture(autouse=True)
 def executed(request, evidence):
-    evidence.setdefault("executed", []).append(request.node.name)
+    if request.node.originalname.startswith(("test_adoption_", "test_required_baseline")):
+        evidence.setdefault("executed", []).append(request.node.name)
 
 
 @pytest.fixture(scope="module")
@@ -173,11 +180,15 @@ def test_required_baseline(tmp_path, failure):
         baseline(root)
 
 
-def gnd(root, command, code=0):
+def gnd(root, command, code=0, log=None):
     proc = subprocess.run(["gnd", *command.split()], cwd=root, capture_output=True,
                           text=True, timeout=60)
     assert proc.returncode == code, (command, proc.stdout[:1200], proc.stderr[:500])
-    return proc.stdout.replace(str(root.resolve()), ".")
+    output = proc.stdout.replace(str(root.resolve()), ".")
+    if log is not None:
+        log.append(dict(cwd=root.name, argv=proc.args, exit=proc.returncode, stdout=output,
+                        stderr=proc.stderr.replace(str(root.resolve()), ".")))
+    return output
 
 
 def recovery_ok(verified):
@@ -201,6 +212,10 @@ def recovery_ok(verified):
 
 @pytest.fixture(scope="module")
 def recovery(original, evidence):
+    return recover_library(original, evidence)
+
+
+def recover_library(original, evidence):
     root = host(original.parent / "recovery")
     pin = subprocess.check_output([python_for_gnd(), "-I", "-c", """
 from importlib.metadata import distribution
@@ -210,14 +225,14 @@ print(distribution('get-nick-done').read_text('direct_url.json'))
     assert source["url"] == SOURCE
     assert source["vcs_info"]["commit_id"] == PIN and source["vcs_info"]["vcs"] == "git"
     evidence["pin"] = {"url": source["url"], "commit": source["vcs_info"]["commit_id"]}
-    evidence["inventory"] = gnd(root, INVENTORY)
+    evidence["inventory"] = gnd(root, INVENTORY, log=evidence.get("commands"))
     inventory = json.loads((root / "recovery-inventory.json").read_text())
     inventory["scope"]["repository_root"] = "."
     shutil.copytree(NOTES / "recovery", root, dirs_exist_ok=True)
     report = json.loads((root / "model.recovery.json").read_text())
     assert same(inventory, report["inventory"])
     (root / "recovery-inventory.json").unlink()
-    verified = json.loads(gnd(root, VERIFY))
+    verified = json.loads(gnd(root, VERIFY, log=evidence.get("commands")))
     assert recovery_ok(verified)
     assert len(report["modeled_elements"]) == 5
     for claim in report["modeled_elements"] + report["proposals"]:
@@ -247,18 +262,18 @@ def validation_ok(report):
                   counts=dict.fromkeys(("pass", "fail", "warning", "unchecked", "vacuous"), 0))
 
 
-def validate(root):
-    report = json.loads(gnd(root, "validate model.orm.yaml --format json"))
+def validate(root, log=None):
+    report = json.loads(gnd(root, "validate model.orm.yaml --format json", log=log))
     assert validation_ok(report), report
     return report
 
 
-def conforms(report, digest):
-    model = dict(id="model.orm.yaml", fact_types=2, actual_sha256=digest, recorded_sha256=digest)
+def conforms(report, digest, names=("current", "renewed")):
+    model = dict(id="model.orm.yaml", fact_types=len(names), actual_sha256=digest, recorded_sha256=digest)
     assertions = [dict(id=name, ran=True, findings=0)
                   for name in ("integrity", "currency", "structural", "architecture")]
     facts = [dict(fact_type_id=name, ownership="derived", relpath="model/tools.py", symbol=name)
-             for name in ("current", "renewed")]
+             for name in names]
     return (fields(report, model=model, findings=[], error=None)
             and exact_rows(report.get("assertions"), assertions)
             and exact_rows(report.get("satisfied"), facts))
@@ -266,6 +281,10 @@ def conforms(report, digest):
 
 @pytest.fixture(scope="module")
 def candidate(original, recovery, evidence):
+    return integrate_library(original, recovery, evidence)
+
+
+def integrate_library(original, recovery, evidence):
     root = shutil.copytree(original, original.parent / "candidate")
     overlay = LIBRARY / "adoption"
     assert (overlay / MODEL).read_bytes() == (recovery / "model.orm.yaml").read_bytes()
@@ -273,9 +292,10 @@ def candidate(original, recovery, evidence):
     dest = root / "renewal_gnd"
     dest.mkdir()
     shutil.copyfile(overlay / MODEL, root / MODEL)
-    evidence["validation"] = validate(dest)
-    evidence["generation"] = gnd(dest, "codegen model.orm.yaml --out generated")
-    report = json.loads(gnd(dest, "conformance model.orm.yaml generated --format json"))
+    log = evidence.get("commands")
+    evidence["validation"] = validate(dest, log)
+    evidence["generation"] = gnd(dest, "codegen model.orm.yaml --out generated", log=log)
+    report = json.loads(gnd(dest, "conformance model.orm.yaml generated --format json", log=log))
     assert conforms(report, evidence["recovery"]["model_sha256"]), report
     evidence["conformance"] = report
     evidence["candidate_files"] = snapshot(root)
@@ -288,13 +308,20 @@ OBSERVE = """
 import json, sys
 from pathlib import Path
 from gnd import api
+from gnd.model import load_model
+from gnd.transition import model_digest, operations_digest
 sys.path.insert(0, "src")
 import library
+expected = load_model(Path("renewal_gnd/model.orm.yaml"))
 real = api.transition
 def observe(model, pre, steps):
+    assert steps["model_digest"] == model_digest(expected)
+    assert steps["operations_digest"] == operations_digest(expected.operations)
     if sys.argv[3] == "stale":
         steps = dict(steps, model_digest="sha256:" + "0" * 64)
     report = real(model, pre, steps)
+    if sys.argv[3] == "reverse":
+        report["transition"]["steps"][0]["verdicts"].reverse()
     header = {k: getattr(pre, k) for k in ("model", "model_id", "source", "covers")}
     with Path(sys.argv[1]).open("x") as out:
         json.dump([{"population": header, "facts": pre.facts}, steps, report], out)
@@ -304,13 +331,13 @@ raise SystemExit(library.main(["renew", sys.argv[2]]))
 """
 
 
-def observe_transition(root, folder, loan, answer, *, stale=False):
+def observe_transition(root, folder, loan, answer, *, stale=False, policy=False, reverse=False):
     folder.mkdir()
     trace = folder / "trace.json"
     path = folder / "loan.json"
     path.write_text(json.dumps(loan))
     before = snapshot(root)
-    mode = "stale" if stale else "normal"
+    mode = "stale" if stale else "reverse" if reverse else "normal"
     proc = subprocess.run([python_for_gnd(), "-I", "-B", "-c", OBSERVE, trace, path, mode],
                           cwd=root, capture_output=True, text=True, timeout=30)
     actual = [proc.returncode, proc.stdout, proc.stderr]
@@ -326,19 +353,27 @@ def observe_transition(root, folder, loan, answer, *, stale=False):
     post = report["transition"]["computed_post"] if answer[0] == 0 else pre
     shutil.copyfile(root / MODEL, folder / "model.orm.yaml")
     (folder / "population.json").write_text(json.dumps(post))
-    verified = json.loads(gnd(folder, "verify model.orm.yaml population.json --no-extraction --format json"))
+    verify = "verify model.orm.yaml population.json --no-extraction --format json"
+    verified = json.loads(gnd(folder, verify))
     result = dict(input=pre, request=request, report=report, verify=verified,
+                  observe=mode, result=actual, verify_argv=["gnd", *verify.split()],
                   effects=post["facts"]["renewed"])
-    assert transition_ok(result, loan, answer[0]), result
+    assert transition_ok(result, loan, answer[0], policy=policy), result
     return result
 
 
-def transition_ok(result, loan, code):
+def transition_ok(result, loan, code, *, policy=False):
     row = {"loan": loan["id"]}
     current = [] if loan["overdue"] else [row]
     accepted = code == 0
     effects = [row] if accepted else []
     facts = {"current": current, "renewed": effects}
+    op = "renew_available" if policy else "renew_loan"
+    expected = [] if current else [("requires_current" if policy else "current_only", "current")]
+    if policy:
+        facts["unreserved"] = [] if loan["reserved"] else [row]
+        if loan["reserved"]:
+            expected.append(("requires_unreserved", "unreserved"))
     coverage = {key: dict(declared="declared", facts=len(rows)) for key, rows in facts.items()}
     try:
         pre, request, report = result["input"], result["request"], result["report"]
@@ -347,20 +382,22 @@ def transition_ok(result, loan, code):
         verdicts = step["verdicts"]
         if type(verdicts) is not list:
             return False
-        failures = [v["obligation"] for v in verdicts if v["verdict"] == "fail"]
+        failures = [(v["obligation"], v["fact_type"]) for v in verdicts
+                    if v["verdict"] == "fail" and v["kind"] == "precondition"]
         model, operations = request["model_digest"], request["operations_digest"]
         post = walk["computed_post"] if accepted else pre
-        return (fields(pre, facts=dict(current=current, renewed=[]))
-                and fields(pre["population"], covers=["current", "renewed"])
+        return (fields(pre, facts=dict(facts, renewed=[]))
+                and fields(pre["population"], covers=list(facts))
                 and fields(request, steps_schema=1, model="model.orm.yaml",
-                           steps=[dict(op="renew_loan", bindings=row)])
+                           steps=[dict(op=op, bindings=row)])
                 and all(type(d) is str and d.startswith("sha256:") and len(d) == 71
                         for d in (model, operations))
                 and fields(report, acceptance_ready=accepted, error=None, exit_code=code,
                            outcome="accepted" if accepted else "violated", model_digest=model)
                 and fields(walk, evaluated=True, model_digest=model, operations_digest=operations)
-                and fields(step, operation="renew_loan", bindings=row)
-                and failures == ([] if accepted else ["current_only"])
+                and fields(step, operation=op, bindings=row)
+                and accepted == (not expected) and len(verdicts) == len(expected)
+                and sorted(failures) == expected
                 and fields(post, facts=facts) and fields(result, effects=effects)
                 and fields(result["verify"], acceptance_ready=True, outcome="accepted",
                            exit_code=0, error=None, model_digest=model, coverage=coverage))
@@ -374,7 +411,9 @@ def compare_library(original, candidate, *, cases):
         before = run_library(original, command=command, loan=loan)
         after = run_library(candidate, command=command, loan=loan)
         assert before == expected and after == before, name
-        results[name] = dict(requirement=req, command=command, loan=loan.copy(), before=before, after=after)
+        argv = ["-B", "-E", "src/library.py", command, "loan.json"]
+        results[name] = dict(requirement=req, command=command, loan=loan.copy(), before=before, after=after,
+                             original_argv=["python", "-S", *argv], candidate_argv=["python", *argv])
     assert allowed_changes(snapshot(original), snapshot(candidate))
     return results
 
@@ -387,6 +426,10 @@ def comparison_inputs(before, after, evidence):
 
 @pytest.fixture(scope="module")
 def comparisons(original, candidate, evidence):
+    return compare_recovery(original, candidate, evidence)
+
+
+def compare_recovery(original, candidate, evidence):
     evidence["comparison_inputs_sha256"] = comparison_inputs(
         snapshot(original), snapshot(candidate), evidence)
     results = compare_library(original, candidate, cases=TRIALS)
@@ -642,3 +685,330 @@ def test_adoption_coverage(requirements):
     assert not complete([*rows[:-1], dict(rows[-1], id="L6")])
     assert not complete([dict(rows[0], binding="external predicate"), *rows[1:]])
     assert not complete([dict(rows[0], verified=False), *rows[1:]])
+
+
+@pytest.mark.parametrize("plugin", extension.PLUGINS)
+def test_installed_adoption_policy(tmp_path, plugin):
+    package, _ = extension.installed_skills(tmp_path, plugin)
+    skill = (package / "skills/gnd-existing-applications/SKILL.md").read_text()
+    for check in ("first adoption", "gnd recovery verify", "extension applies", "no fallback"):
+        assert check in skill
+
+
+def test_policy_change(tmp_path, candidate):
+    root = shutil.copytree(candidate, tmp_path / "policy")
+    shutil.copyfile(LIBRARY / "policy" / ADAPTER, root / ADAPTER)
+    assert run_library(root, command="renew", loan=LOAN) == UNAVAILABLE
+
+
+BEFORE = "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b"
+PROPOSAL = "27d3b04d1ebcab05d544c853e053b02e4e3f25653e3ea9a37ab6bef421a3029a"
+PREVIEW = "ad2fcdeb3be6de57dbce2502faf756809718a640b4703cfb7ce9c09a2976ffbd"
+AFTER = "6947f804cbce4257bb5100e82f3760865f0386de67fddf5abed2f7f34cb4b1d0"
+POLICY_ADAPTER = "ef187046e7634e8d6731d367587f8dfc4fdc3e44bc9b97812d7c9e3d15f1652b"
+EVOLVE = [*extension.EVOLVE, "--populated", "current", "--populated", "renewed"]
+
+
+def renewal_proposal():
+    original = (LIBRARY / "adoption" / MODEL).read_text()
+    assert sha256(original.encode()).hexdigest() == BEFORE
+    fact = dict(id="unreserved", reading="{LoanId} is unreserved",
+                roles=[dict(object_type="loan_id", role_name="loan")])
+    rule = "Add a new operation requiring positive facts for a current loan and an unreserved loan."
+    source = dict(source="explicit", status="confirmed", provenance=dict(user_quote=rule))
+    conditions = [dict(id="requires_" + name, modality="alethic", **source,
+                       require=[dict(fact_type=name, bind=dict(loan="$loan"))])
+                  for name in ("current", "unreserved")]
+    op = dict(id="renew_available", reading="Renew available {LoanId}", **source,
+              parameters=[dict(name="loan", object_type="loan_id")], preconditions=conditions,
+              effects=[{"assert": dict(fact_type="renewed", bind=dict(loan="$loan"))}],
+              frame=dict(modality="alethic"))
+    text = original.replace("operations:\n", "  - " + json.dumps(fact) + "\noperations:\n")
+    text += "  - " + json.dumps(op) + "\n"
+    candidate = dict(text=text, sha256=sha256(text.encode()).hexdigest(),
+                     encoding="utf-8", media_type="application/yaml")
+    adds = [dict(operation_id=item["id"], kind="add", after=item,
+                 locator=dict(locator_kind="element", collection=group, element_id=item["id"]))
+            for group, item in (("fact_types", fact), ("operations", op))]
+    return dict(schema_version=3, proposal_id="reservation", expected_model_sha256=BEFORE,
+                candidate_model=candidate, operations=adds, rationale=rule, linked_projects=[], artifacts=[],
+                audit=dict(actor_id="fixture", origin="library-plan", requested_at="2026-12-15T00:00:00Z"))
+
+
+def preview_renewal(work, source, run):
+    work.mkdir()
+    shutil.copyfile(source, work / "model.orm.yaml")
+    assert extension.digest(work / "model.orm.yaml") == BEFORE
+    proposal = renewal_proposal()
+    (work / "proposal.json").write_text(json.dumps(proposal))
+    inputs = snapshot(work)
+    assert inputs["proposal.json"][1] == PROPOSAL
+    result = run(work, "gnd", "evolve", "preview", *EVOLVE, "--out", "preview.json")
+    assert result["exit"] == 0, result["stderr"] + result["stdout"][:1200]
+    reviewed = snapshot(work)
+    assert all(reviewed[k] == v for k, v in inputs.items())
+    review_renewal(work)
+    return reviewed, result | dict(inputs=inputs, preview_sha256=PREVIEW)
+
+
+def review_renewal(work):
+    preview = json.loads((work / "preview.json").read_bytes())
+    assert extension.digest(work / "model.orm.yaml") == BEFORE
+    assert extension.digest(work / "proposal.json") == PROPOSAL
+    proposal = renewal_proposal()
+    for add in proposal["operations"]:
+        add.update(before=None, before_sha256=None, after_sha256=extension.identity(add["after"]))
+    assert same(preview["proposal"], proposal) and preview["proposal_sha256"] == extension.identity(proposal)
+    added, operation = [item["after"] for item in proposal["operations"]]
+    assert added["roles"] == [{"object_type": "loan_id", "role_name": "loan"}]
+    assert operation["id"] == "renew_available"
+    assert operation["parameters"] == [{"name": "loan", "object_type": "loan_id"}]
+    assert [(p["id"], p["require"]) for p in operation["preconditions"]] == [
+        ("requires_current", [{"fact_type": "current", "bind": {"loan": "$loan"}}]),
+        ("requires_unreserved", [{"fact_type": "unreserved", "bind": {"loan": "$loan"}}])]
+    assert operation["effects"] == [{"assert": {"fact_type": "renewed", "bind": {"loan": "$loan"}}}]
+    original = preview["before_model"]["text"]
+    assert original.encode() == (work / "model.orm.yaml").read_bytes()
+    assert preview["candidate_model"] == proposal["candidate_model"]
+    candidate = preview["candidate_model"]["text"]
+    assert sha256(candidate.encode()).hexdigest() == AFTER
+    # Dropping exactly the two declared additions recovers every original byte.
+    assert candidate.removesuffix("  - " + json.dumps(operation) + "\n").replace(
+        "  - " + json.dumps(added) + "\n", "", 1) == original
+    fact, op = "fact_types[unreserved]", "operations[renew_available]"
+    assert fields(preview, policy="additive", policy_issues=[], breaking=False,
+                  affected_references=[fact, op], validation=dict(valid=True, warnings=[], model_sha256=AFTER))
+    reading = "abb25b17bc3feb822b9b2f7f7f4904213b09acccc4073a8f0707cfd208bd50de"
+    assert [(e["reference"], e["change"]) for e in preview["blast_radius"]["entries"]] == [
+        (fact, "added"), (f"{fact}.reading[{reading}:0]", "added"), (fact + ".roles[loan]", "added"),
+        ("model", "modified"), ("model.verbalization", "modified"),
+        (op, "added"), (op + ".provenance", "added")]
+    assert preview["preview_sha256"] == PREVIEW == extension.identity(
+        {k: v for k, v in preview.items() if k != "preview_sha256"})
+    return preview
+
+
+def apply_renewal(work, reviewed, run):
+    if snapshot(work) != reviewed:
+        raise ValueError("stale preview inputs")
+    preview = review_renewal(work)
+    result = run(work, "gnd", "evolve", "apply", *EVOLVE, "--preview", "preview.json")
+    assert result["exit"] == 0, result["stderr"]
+    state, end = json.JSONDecoder().raw_decode(result["stdout"])
+    record = json.loads(result["stdout"][end:])
+    for item in (state, record):
+        assert fields(item, old_model_sha256=BEFORE, new_model_sha256=AFTER,
+                      preview_sha256=PREVIEW, proposal_sha256=preview["proposal_sha256"])
+    assert fields(record, published_with_drift=False, validation=preview["validation"],
+                  operations=preview["proposal"]["operations"],
+                  blast_radius_sha256=preview["blast_radius"]["report_sha256"])
+    assert extension.digest(work / "model.orm.yaml") == AFTER
+    return result | dict(inputs=reviewed, files=snapshot(work))
+
+
+def test_evolution_preview(tmp_path, run, requirements, candidate):
+    work = tmp_path / "evolve"
+    reviewed, _ = preview_renewal(work, candidate / MODEL, run)
+    for name in ("model.orm.yaml", "proposal.json", "preview.json"):
+        path = work / name
+        saved = path.read_bytes()
+        path.write_bytes(saved + b"\n")
+        before = snapshot(work)
+        with pytest.raises(ValueError, match="stale preview inputs"):
+            apply_renewal(work, reviewed, pytest.fail)
+        assert snapshot(work) == before
+        path.write_bytes(saved)
+
+
+def evolve_policy(directory, original, equivalent, run):
+    work = directory / "evolve"
+    reviewed, preview = preview_renewal(work, equivalent / MODEL, run)
+    applied = apply_renewal(work, reviewed, run)
+    root = shutil.copytree(original, directory / "policy")
+    dest = root / "renewal_gnd"
+    dest.mkdir()
+    shutil.copyfile(work / "model.orm.yaml", root / MODEL)
+    shutil.copyfile(LIBRARY / "policy" / ADAPTER, root / ADAPTER)
+    generated = run(dest, "gnd", "codegen", "model.orm.yaml", "--out", "generated")
+    assert generated["exit"] == 0, generated
+    files = snapshot(root)
+    assert allowed_changes(snapshot(original), files)
+    assert files[MODEL][1] == AFTER and files[ADAPTER][1] == POLICY_ADAPTER
+    tree = "".join(f"{path} {digest or ''}\n" for path, (_, digest) in files.items()
+                   if path.startswith("renewal_gnd/"))
+    assert sha256(tree.encode()).hexdigest() == "f1d1a47c12b7f500b39aac0783a8ceb395d90cd1ff3d332d1024f5a66acc852a"
+    return root, dict(preview=preview, apply=applied, generation=generated, files=files)
+
+
+def check_policy(root, traces):
+    traces.mkdir()
+    before = snapshot(root)
+    dest = root / "renewal_gnd"
+    log = []
+    validation = validate(dest, log)
+    report = json.loads(gnd(dest, "conformance model.orm.yaml generated --format json", log=log))
+    assert conforms(report, AFTER, ("current", "renewed", "unreserved")), report
+    cases = {}
+    for name, (req, command, loan, *_) in CASES.items():
+        result = run_library(root, command=command, loan=loan)
+        case = dict(requirement=req, argv=["python", "-B", "-E", "src/library.py", command, "loan.json"],
+                    loan=loan, result=result)
+        if name in RENEWALS:
+            case["transition"] = observe_transition(root, traces / name, loan, result, policy=True)
+        if name == "overdue-reserved":
+            case["reversed"] = observe_transition(root, traces / "reverse", loan, result,
+                                                  policy=True, reverse=True)
+            step = case["transition"]["report"]["transition"]["steps"][0]
+            flipped = case["reversed"]["report"]["transition"]["steps"][0]
+            assert flipped["verdicts"] == step["verdicts"][::-1]
+        cases[name] = case
+    assert snapshot(root) == before
+    return dict(cases=cases, validation=validation, conformance=report, commands=log,
+                tree=extension.identity(before))
+
+
+POLICY_PLAN = {
+    "L1": "src/renewal.py:4 → renew_available asserts renewed for current and unreserved",
+    "L2": "src/renewal.py:2-3 → requires_current, overdue has priority",
+    "L3": "src/summary.py → preserve summary",
+    "L4": "src/library.py → preserve invalid loan rejection",
+    "L5": "frozen inventory → only src/renewal.py and fresh renewal_gnd/",
+    "reservation": "approved change → requires_unreserved changes only current-reserved",
+}
+
+
+def publish_policy(target, policy):
+    shutil.copytree(policy / "renewal_gnd", target / "renewal_gnd")
+    shutil.copyfile(policy / ADAPTER, target / ADAPTER)
+
+
+def policy_problem(checks, reviewed):
+    cases = checks["cases"]
+    if cases.keys() != CASES.keys() or not validation_ok(checks["validation"]) or not conforms(
+            checks["conformance"], AFTER, ("current", "renewed", "unreserved")):
+        return "incomplete evidence"
+    for name, (req, _, loan, *old) in CASES.items():
+        answer = [1, "denied reserved\n", ""] if name == "current-reserved" else old
+        if not fields(cases[name], result=answer, loan=loan, requirement=req):
+            return "regression " + name
+        if name in RENEWALS and not transition_ok(cases[name].get("transition"), loan, answer[0], policy=True):
+            return "unverified " + name
+    if checks["tree"] != extension.identity(reviewed):
+        return "stale evidence"
+
+
+def first_adoption(target, policy, before, reviewed, checks, plan, write):
+    """Route a request for this fixture before allowing either target write."""
+    files = snapshot(target)
+    if files == reviewed:
+        return policy_problem(checks, files) or "extension applies"
+    if MODEL in files or files.get(ADAPTER) == reviewed[ADAPTER]:
+        return "partial integration"
+    if "renewal_gnd" in files:
+        return "collision"
+    if "tests/test_library.py" not in files:
+        return "missing baseline"
+    if files != before or not pristine(files) or (target / ADAPTER).stat().st_nlink != 1:
+        return "stale target"
+    if plan != POLICY_PLAN:
+        return "incomplete requirements"
+    if problem := policy_problem(checks, reviewed):
+        return problem
+    if snapshot(policy) != reviewed or not allowed_changes(files, reviewed):
+        return "stale candidate"
+    write(target, policy)
+    assert snapshot(target) == reviewed
+    return "adopted"
+
+
+def adoption_trial(directory, plugin, run):
+    _, skills = extension.installed_skills(directory, plugin)
+    original = host(directory / "original")
+    frozen = snapshot(original)
+    history = dict(original_files=frozen, commands=[], baseline_sha256=extension.digest(BASELINE))
+    history["baseline"] = baseline(original, history)
+    recovered = recover_library(original, history)
+    equivalent = integrate_library(original, recovered, history)
+    comparisons = compare_recovery(original, equivalent, history)
+    history["requirements"] = requirement_rows(frozen, snapshot(equivalent), comparisons)
+    assert complete(history["requirements"])
+    assert history["candidate_files"][ADAPTER][1] == "492662fa6d9f56a2de2747204f6e39ae2a0d5326aea650758e14555bdac85816"
+    policy, change = evolve_policy(directory, original, equivalent, run)
+    reviewed = change["files"]
+    # Replay the former caller against the evolved model before checking the new public binding.
+    legacy = shutil.copytree(policy, directory / "legacy")
+    shutil.copyfile(equivalent / ADAPTER, legacy / ADAPTER)
+    change["legacy"] = compare_library(original, legacy, cases=CASES)
+    change["legacy_files"] = snapshot(legacy)
+    tested = check_policy(policy, directory / "tested")
+    assert policy_problem(tested, reviewed) is None
+    assert [name for name, case in tested["cases"].items()
+            if case["result"] != comparisons[name]["after"]] == ["current-reserved"]
+    cases = {}
+    target = host(directory / "target")
+
+    def request(name, root, expected, *, candidate=policy, checks=tested, plan=POLICY_PLAN):
+        inputs = snapshot(root)
+        writer = Mock(wraps=publish_policy)
+        outcome = first_adoption(root, candidate, frozen, reviewed, checks, plan, writer)
+        assert outcome == expected
+        if expected == "adopted":
+            writer.assert_called_once_with(root, policy)
+        else:
+            writer.assert_not_called()
+            assert snapshot(root) == inputs
+        cases[name] = dict(invocation="first_adoption", inputs=inputs, plan=plan,
+                           candidate=extension.identity(snapshot(candidate)), checks=extension.identity(checks),
+                           outcome=outcome, writes=writer.call_count,
+                           changes={k: v for k, v in snapshot(root).items() if inputs.get(k) != v})
+
+    collision = host(directory / "collision")
+    (collision / "renewal_gnd").mkdir()
+    request("collision", collision, "collision")
+    shutil.copyfile(policy / MODEL, collision / MODEL)
+    request("partial", collision, "partial integration")
+    stale = host(directory / "stale")
+    (stale / ".local").touch()
+    request("stale", stale, "stale target")
+    missing = host(directory / "missing")
+    (missing / "tests/test_library.py").unlink()
+    request("missing", missing, "missing baseline")
+    request("unsupported", target, "incomplete requirements",
+            plan=POLICY_PLAN | {"U1": "Name the person holding the reservation"})
+    cases["unsupported"]["unresolved"] = sorted(cases["unsupported"]["plan"].keys() - POLICY_PLAN.keys())
+    assert cases["unsupported"]["unresolved"] == ["U1"]
+    cases["unsupported"]["reason"] = "The loan supplies only a reservation flag and no holder identity."
+    broken = shutil.copytree(policy, directory / "broken")
+    (broken / "src/summary.py").write_text('def summary(loan): return "wrong"\n')
+    regression = check_policy(broken, directory / "regression")
+    assert regression["cases"]["summary"]["result"] == [0, "wrong\n", ""]
+    request("regression", target, "regression summary", candidate=broken, checks=regression)
+    cases["regression"]["summary"] = regression["cases"]["summary"]
+    cases["regression"]["unresolved"] = ["L3", "L5"]
+    assert not allowed_changes(frozen, snapshot(broken))
+    request("adopt", target, "adopted")
+    applied = check_policy(target, directory / "applied")
+    assert same(applied, tested) and snapshot(target) == reviewed
+    request("repeat", target, "extension applies", checks=applied)
+    assert set(cases) == {"collision", "partial", "stale", "missing", "unsupported", "regression", "adopt", "repeat"}
+    assert snapshot(original) == frozen and snapshot(equivalent) == history["candidate_files"]
+    return dict(plugin=plugin, skills=skills, revision=PIN, driver=extension.digest(Path(__file__)),
+                recovery=history, change=change, verified=applied, cases=cases)
+
+
+def test_installed_adoption(tmp_path, run):
+    results = list(extension.run_installations(tmp_path, run, NOTES.parent / "phase-2", adoption_trial))
+    if len(results) == 2:
+        first, second = results
+        assert first["skills"] != second["skills"]
+        assert same(first | dict(plugin=second["plugin"], skills=second["skills"]), second)
+    trial = results[0]
+    path = tmp_path / "damaged.json"
+    with pytest.raises(AssertionError, match="missing trial"):
+        extension.verify_evidence(path, trial)
+    for change in (dict(plugin="other"), dict(skills={}), dict(revision="stale"), dict(cases={}),
+                   dict(cases=trial["cases"] | {"repeat": "skipped"}), dict(verified={}),
+                   dict(change=trial["change"] | {"apply": {"exit": False}})):
+        path.write_bytes(extension.trial_bytes(trial | change))
+        with pytest.raises(AssertionError, match="trial differs"):
+            extension.verify_evidence(path, trial)

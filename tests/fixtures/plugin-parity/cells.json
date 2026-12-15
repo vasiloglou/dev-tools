@@ -269,8 +269,8 @@
     },
     "existing-applications": {
       "mode": "both",
-      "positive": "Require explicit selection, a clean baseline, reviewed evolution and replay of old and new public cases",
-      "negative": "Refuse implicit invocation, ambiguous writes and stale previews. Keep unsupported IDs incomplete",
+      "positive": "Require explicit adoption or extension, verified recovery before policy changes, reviewed evolution and replay of old and new public cases",
+      "negative": "Refuse implicit invocation, partial adoption, ambiguous writes and stale previews. Stop on repeat adoption and keep unsupported IDs incomplete",
       "owners": {
         "skills/gnd-existing-applications/SKILL.md": "Review the preview",
         "skills/gnd-existing-applications/agents/openai.yaml": "allow_implicit_invocation: false"
@@ -446,8 +446,8 @@
       "dvtm": "1c99182376a02c56a043aafdc60345f4898aace722d6ed2554a6b35bd7d3d2de"
     },
     "skills/gnd-existing-applications/SKILL.md": {
-      "dvtp": "c82583c565e2f99f81e2bed23e65bc9d32a7cc516db15dac8ba44341e71a1302",
-      "dvtm": "f7d0fc018b41f070c91d78c0502453ab2c486839ef505014aafe9cafb17fdd85"
+      "dvtp": "71764c6dc07788ffcc4dfc286bd610c39a84f9ea61faa84ff820b72af67672c8",
+      "dvtm": "de05ad3f53f855397c9f85bef7447f048ca1154973b4671ca4f63a70888e1d8e"
     },
     "skills/gnd-existing-applications/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/handle-issue/SKILL.md": {

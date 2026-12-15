@@ -141,6 +141,7 @@ def test_parity_selection_cannot_substitute_results(repo, original, replacement,
 
 
 @pytest.mark.parametrize("path,old,new,reason", [
+    ("skills/gnd-existing-applications/SKILL.md", "gnd recovery verify", "skip verification", "gnd-existing-applications"),
     ("skills/gnd-existing-applications/SKILL.md", "Review the preview", "Skip the preview", "gnd-existing-applications"),
     ("skills/gnd-existing-applications/agents/openai.yaml", "false", "false # changed", "gnd-existing-applications"),
     ("skills/coders/scripts/coders_tool.py", None, "", "coders_tool.py"),
