@@ -290,9 +290,10 @@ def today() -> str:
 def norm_phase(value) -> str:
     """Normalise up to four numeric segments, padding the first to at least two digits."""
     text = str(value).strip().strip('"').strip("'")
-    if not re.fullmatch(PHASE_ID, text):
+    parts = text.split(".")
+    if len(parts) > 4 or not all(part.isdecimal() for part in parts):
         raise ToolError("BAD_PHASE", "invalid phase id %r" % value, "use one to four numeric segments, e.g. 12.5.5", 2)
-    major, *rest = text.split(".")
+    major, *rest = parts
     return ".".join(["%02d" % int(major)] + [str(int(part)) for part in rest])
 
 
@@ -3069,8 +3070,47 @@ def _prove_settings(text, *, role):
     return ProveSettings(role, tuple(occurrences), MappingProxyType(fields), tuple(errors), body)
 
 
+def _prove_hex(value, sizes):
+    return isinstance(value, str) and len(value) in sizes and all(c in "0123456789abcdef" for c in value)
+
+
 def _pin_digest(value):
-    return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+    return _prove_hex(value, (64,))
+
+
+def _prior_phase(previous, current):
+    """Only canonical stored identifiers can name an earlier phase."""
+    if not isinstance(previous, str) or not previous.isascii():
+        return False
+    try:
+        return norm_phase(previous) == previous and phase_key(previous) < phase_key(current)
+    except (ToolError, ValueError):
+        return False
+
+
+def _trial_decision(value):
+    return (isinstance(value, str) and len(value) == 7 and value.startswith("DEC-")
+            and value.isascii() and value[4:].isdigit())
+
+
+def _trial_decisions(text):
+    decisions = set()
+    for line in text.splitlines():
+        if line.startswith("|"):
+            cell, separator, _ = line[1:].partition("|")
+            if separator and _trial_decision(cell.strip()):
+                decisions.add(cell.strip())
+    return decisions
+
+
+def _require_trial_decision(pl, value):
+    decision = (value or "").strip()
+    if not _trial_decision(decision):
+        raise ToolError("NEEDS_DEC", "a DEC-NNN id is required", "add the DEC row to DECISIONS.md first", 2)
+    path = pl.dir / "DECISIONS.md"
+    if not path.is_file() or decision not in _trial_decisions(path.read_text(encoding="utf-8")):
+        raise ToolError("UNKNOWN_DEC", "%s is not a row in %s/DECISIONS.md" % (decision, PLANNING),
+                        "write the DEC row (reason, human approval) before using it")
 
 
 def _resolve_pins(settings, *, trials):
@@ -3146,8 +3186,7 @@ def read_trials(home):
                         raise ValueError("invalid or repeated registration")
                     if "close" in row:
                         close = row["close"]
-                        if (not isinstance(close, dict) or not isinstance(close.get("sha256"), str)
-                                or not re.fullmatch(r"[0-9a-f]{64}", close["sha256"])):
+                        if (not isinstance(close, dict) or not _pin_digest(close.get("sha256"))):
                             raise ValueError("close must contain a SHA-256 digest")
                         if "result" in close and not isinstance(close["result"], str):
                             raise ValueError("close result must be text")
@@ -3269,7 +3308,11 @@ def conclusions_digest(folder):
 
 
 def is_trial_branch(name, nn):
-    return isinstance(name, str) and re.fullmatch(r"trial/" + re.escape(nn) + r"/[0-9]{3}", name) is not None
+    if not isinstance(name, str):
+        return False
+    parts = name.split("/")
+    return (len(parts) == 3 and parts[:2] == ["trial", nn] and len(parts[2]) == 3
+            and parts[2].isascii() and parts[2].isdigit())
 
 
 def trial_branches(pl, nn):
@@ -3362,7 +3405,7 @@ def trial_facts(pl, nn, methods=None):
     for branch in sorted(trial_branches(pl, nn)):
         add("local_branch", branch=branch)
     register = pl.dir / "DECISIONS.md"
-    for decision in sorted(set(DEC_ROW.findall(register.read_text(encoding="utf-8") if register.is_file() else ""))):
+    for decision in sorted(_trial_decisions(register.read_text(encoding="utf-8") if register.is_file() else "")):
         add("known_decision", decision=decision)
     native = experiment_list(pl, home) if any(r["experiment"] for r in own) else {}
     for row in own:
@@ -3479,7 +3522,7 @@ def cmd_trial(pl, args):
                 if not (getattr(args, name) or "").strip():
                     raise ToolError("TRIAL_INPUT", f"trial --new requires --{name}", exit_code=2)
             if args.paid:
-                require_dec(pl, args.decision)
+                _require_trial_decision(pl, args.decision)
             folders = trial_folders(home)
             ids = folders | rows.keys()
             seq = max((int(Path(i).name[4:7]) for i in ids), default=0) + 1
@@ -3895,10 +3938,13 @@ def _replay_deletions(value, steps):
         if step == "remove-note":
             del result["note"]
         else:
-            match = re.fullmatch(r"remove-event-(0|[1-9][0-9]*)", step)
-            _execution_require(match and isinstance(result["events"], list))
-            index = int(match[1])
+            _execution_require(isinstance(step, str) and step.startswith("remove-event-"))
+            digits = step.removeprefix("remove-event-")
             events = result["events"]
+            _execution_require(isinstance(events, list) and len(digits) <= len(str(len(events)))
+                               and digits.isascii() and digits.isdigit()
+                               and (digits == "0" or not digits.startswith("0")))
+            index = int(digits)
             _execution_require(index < len(events))
             result["events"] = events[:index] + events[index + 1:]
     return result
@@ -4169,7 +4215,7 @@ def _obligations(rows):
         _execution_require(isinstance(scope, dict) and scope and all(k.strip() for k in scope))
         _challenge_digest(scope)
         _execution_fields(deps, "model generator adapter decisions gnd")
-        _execution_require(all(isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v)
+        _execution_require(all(_pin_digest(v)
                                for v in [row["rule_sha256"], *deps.values()]))
         _execution_require(isinstance(variants, list) and variants
                            and all(isinstance(v, str) and v.strip() for v in variants)
@@ -4224,9 +4270,8 @@ def _challenge_inheritance(folder: Path, *, phase: str, pin: str, local_pin: str
     meta = report["source"]
     _execution_fields(meta, "phase trial revision challenge_sha256 validation_sha256 plan_sha256")
     previous, trial = meta["phase"], meta["trial"]
-    _execution_require(isinstance(previous, str) and re.fullmatch(PHASE_ID, previous)
-                       and norm_phase(previous) == previous and phase_key(previous) < phase_key(phase))
-    _execution_require(_trial_id(trial) and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", meta["revision"]))
+    _execution_require(_prior_phase(previous, phase))
+    _execution_require(_trial_id(trial) and _prove_hex(meta["revision"], (40, 64)))
     home = folder / "inherited"
     _execution_require(trial_directory(folder, "inherited") and trial_directory(home, trial))
     snapshot = home / trial
@@ -4290,9 +4335,6 @@ def _challenge_manifest(folder, trial, pin=None, *, proposals=None, details=None
     def name(value):
         return isinstance(value, str) and value.strip()
 
-    def digest(value):
-        return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value)
-
     report = _control_file(folder, "challenge.json")
     fields(report, "version trial manifest_sha256 inputs_sha256 expectations_sha256")
     require(report["trial"] == trial)
@@ -4336,7 +4378,7 @@ def _challenge_manifest(folder, trial, pin=None, *, proposals=None, details=None
             require(case["origin"] == "authored")
         fields(case, keys)
         ident, pair = case["id"], (case["obligation"], case["variant"])
-        require(pair in required and digest(ident) and ident not in seen)
+        require(pair in required and _pin_digest(ident) and ident not in seen)
         require(isinstance(inputs[ident], dict) and inputs[ident]
                 and case["input_sha256"] == _challenge_digest(inputs[ident]))
         require(labels[ident] in ("allow", "deny", "unknown"))

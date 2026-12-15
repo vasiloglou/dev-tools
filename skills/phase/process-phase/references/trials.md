@@ -439,3 +439,15 @@ in `data.facts`. To inspect a paid request, use `rehearsal --facts` with
 the same entry, request and mode as the launcher. The `data` object can be
 given to `rules_check.py check --trials FILE --format json`. Run
 `rules_check.py test --trials --require` to judge every shipped example.
+
+## Identifier and replay syntax
+
+Use ASCII digits for trial numbers, branch counters and decision identifiers.
+For example, a register row beginning with `| DEC-００７ |` previously looked like
+a decision to the facts reader. Use `| DEC-007 |` to name the decision.
+Use a canonical earlier phase such as `03.1` for inheritance. Pins have
+64 lowercase hexadecimal characters. Revision identifiers have 40 or 64.
+A replay deletion such as `remove-event-0` addresses the current list
+after earlier deletions. A leading zero in a longer index is invalid.
+The installed checks compare the reported detection count and exercise
+both advisory and required inheritance.

@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "cce6ccd1867da03846d2e404556d8362f88706ec157835e5afa7d846f26a926b"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "7f5daae87278b0bcdc5eac74faae954c7f97cda4ffd2962d384c7e34b9849dca"
+CASE_SHA256 = "e3fee799e8d8882c2adc921a8a8bb2da8c6cdbf5574bbe1949c15e57e0be7507"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1950,7 +1950,9 @@ print(sys.argv[1])
                 except ValueError as exc:
                     raise ValueError(f"challenge validation: {str(exc).splitlines()[0]}") from exc
                 messages = [r["message"] for r in data["issues"]] if refusal else data["notes"]
-                require(any(m.startswith(f"challenge {trial} {status},") for m in messages),
+                expected = "0/1 detected" if status == "inadequate_measurement" else "1/1 detected"
+                require(any(m.startswith(f"challenge {trial} {status},") and expected in m.split(", ")
+                            for m in messages),
                         "challenge validation: wrong score or priority")
             if status == "supported":
                 conflict = f'"fault_plan_{trial}: "{pin}"\n'
@@ -1980,14 +1982,16 @@ print(sys.argv[1])
                                        (dict(row, scope={"desk": 2}), "checkout=changed", 1),
                                        (dict(row, source_sha256="0" * 64), "invalid evidence", 1)):
             root = save("inheritance.json", dict(version=1, trial=trial, source=source, obligations=[request]))
-            binding = f"inheritance_{trial}: {root}\nchallenge: required\ntrial_home:"
-            context.write_text(original.replace("trial_home:", binding))
-            try:
-                data = run("check", "--prove", "04", code=code)["data"]
-            except ValueError as exc:
-                raise ValueError(f"inheritance: {str(exc).splitlines()[0]}") from exc
-            messages = [r["message"] for r in data["issues"]] if code else data["notes"]
-            require(any(outcome in m for m in messages), "inheritance: missing " + outcome)
+            for mode in ("required", "advisory"):
+                binding = f"inheritance_{trial}: {root}\nchallenge: {mode}\ntrial_home:"
+                context.write_text(original.replace("trial_home:", binding))
+                expected = code if mode == "required" else 0
+                try:
+                    data = run("check", "--prove", "04", code=expected)["data"]
+                except ValueError as exc:
+                    raise ValueError(f"inheritance: {str(exc).splitlines()[0]}") from exc
+                messages = [r["message"] for r in data["issues"]] if expected else data["notes"]
+                require(any(outcome in m for m in messages), f"inheritance: missing {mode} {outcome}")
         (folder / "inheritance.json").unlink()
         for path in snapshot.iterdir():
             path.rename(folder / path.name)

@@ -4,7 +4,6 @@ from copy import deepcopy
 from itertools import combinations
 import json
 from pathlib import Path
-import re
 import runpy
 import sys
 import time
@@ -63,7 +62,8 @@ def oracle(payload):
     def identifier(raw):
         if type(raw) is int:
             return raw
-        if isinstance(raw, str) and re.fullmatch(r"0|[1-9][0-9]*", raw):
+        if (isinstance(raw, str) and raw.isascii() and raw.isdigit()
+                and (raw == "0" or not raw.startswith("0"))):
             return int(raw)
         raise ValueError("invalid identifier")
 

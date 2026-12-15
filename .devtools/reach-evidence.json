@@ -3830,6 +3830,23 @@
         "stdout": ""
       }
     },
+    "083013b23329ac0e27012418f4636eb08ae50980b45c6edfdd7507f6c8f5318e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "literal_cell at 3100. Visible sections and cell validation replace separate scans. See test_visible_methods and test_prove_literal_rows.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "083811a04712db7394546a61f2040d920f283337f2e7d5e4b705a8ee89b1a718": {
       "base": {
         "argv": [
@@ -6774,6 +6791,23 @@
         "stdout": ""
       }
     },
+    "0f612fd9a42980e526a82229280652f1794885f4f0c528e507ea17296b4da344": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3325. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0f6c12bb05453bdf32dd055a1448f64e78558babc6c919db89a35e349b8e06c6": {
       "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -7587,6 +7621,23 @@
         "stdout": ""
       }
     },
+    "10f87ac2bb71232046580666337041c8a38a9b7402f1540441fc4036fe1d6641": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3332. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "10fe476417794dbc3587a2d93b7a76e1c7780e9c4bc5d45e38b9d7b7383988b7": {
       "disposition": "Probes.install at 911, dict. Replace only the selected row's intent, setup, evidence and action while retaining its feature and verification state. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -8020,6 +8071,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "12071ef5180f91875322f0cb7936ab9a5240245a3687b1e76fd4871f7f2cc533": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "norm_phase at 292. Shared scalar validators replace pattern checks for phases, decisions and digests. See test_prove_parser_contract_scalars and trial round trips.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -20212,6 +20280,40 @@
         "stdout": ""
       }
     },
+    "2e34cd5a5c187dbcc3b32487e69526ae403f52206d36c73dc402d2a15caa692c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3321. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2e49491315c86850379d1a0bf280eb9571856d7e6a92692ccba6ff1df1c834c5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "_challenge_manifest.digest at 4293. Shared scalar validators replace pattern checks for phases, decisions and digests. See test_prove_parser_contract_scalars and trial round trips.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2e5657dcaa05391d5b086755a2d91667b3d71271fe66580c5ce3159934742bdc": {
       "base": {
         "argv": [
@@ -27644,6 +27746,23 @@
         "stdout": ""
       }
     },
+    "3f022b9bf2ae157b0161938a798fbede67a87979cdb68ac6c05ed14512afa54c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Probes._inheritance_probe at 1988. Run all inherited cases for required and advisory modes. test_parity_prove_numeric_and_advisory detects missing advisory output.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3f0a6686c8e70e86e75700d0681fe14e258775788f59125a55612198a95f1fd0": {
       "base": {
         "argv": [
@@ -33772,6 +33891,23 @@
         "stdout": ""
       }
     },
+    "4ba01e4a98737fee5e4a58bdfce63aefff20495c6bcc5e0f8d8cd5b0eac997de": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3346. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4ba97f9f0d37154f40aac9b5e4819788f266bf5e2749e209fcc5eab3378b28ff": {
       "base": {
         "argv": [
@@ -35356,6 +35492,23 @@
         "stdout": ""
       }
     },
+    "4f9e0c620e5a382f4a8f501e38a2282d39cf2c7480a9e7423e1f533bfe047dc2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3331. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4fb07dbd6dad728ef71838bc33db13d6845ae0363719099c02a6780736a53957": {
       "base": {
         "argv": [
@@ -36024,6 +36177,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "51574cf2adb949bc0c229def64d0af010ceddfd1a90910ada9c53ed8fdba0578": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "trial_facts at 3125. Shared scalar validators replace pattern checks for phases, decisions and digests. See test_prove_parser_contract_scalars and trial round trips.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -40345,6 +40515,23 @@
       "head": {
         "argv": [],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "5abb0637287a7c0f6a1f90bc2ec30fe37865b45dffbe707464b7895cad4dae11": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3344. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -44701,6 +44888,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "64172a71975ccc3b8e021a73e6ca4a1e1b42e2f7926efd48b324dc7094876671": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "trial_folders at 3012. Use the shared trial path and parsed settings. See test_prove_parser_contract and the trial registration and close cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -49543,6 +49747,23 @@
     },
     "6ecac654c5b8c13f60b7e01eb2a8e91815021b0c9effe0b53478cd01e0612f3b": {
       "disposition": "Probes.install at 939, json.dumps. Serialize both Codex event groups as one project hooks document. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6eccecc6d089c51c0cfbb42c66382a150fa0fc62870bd9c1ff12ffc9c0ad5999": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Probes._inheritance_probe at 1986. Run all inherited cases for required and advisory modes. test_parity_prove_numeric_and_advisory detects missing advisory output.",
       "head": {
         "argv": [
           "--check"
@@ -55722,6 +55943,23 @@
         "stdout": ""
       }
     },
+    "7c7220e7c0e36ed74aabe876ffe9b29e7828761211d0d88db5bc3f010d6bc664": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "norm_phase at 294. Shared scalar validators replace pattern checks for phases, decisions and digests. See test_prove_parser_contract_scalars and trial round trips.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7c7cb3ef0f4e39a3128cdc25b5a72119e125a414c657b79aaf841a935dcbb61a": {
       "base": {
         "argv": [
@@ -57627,6 +57865,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "80db9112c49321218b20edea0311e980cf7008c48f5088b650f173ac3a90332e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3317. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -67948,6 +68203,23 @@
         "stdout": ""
       }
     },
+    "97850331834ff1690a1a4ab6d8e792e6f721e0ce5bc46b3df92e16d43576289a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3323. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "979c48aaa5132e044eb4d3651dd915d4f7200dc98b9065b28eeb7eba059227f9": {
       "base": {
         "argv": [
@@ -77467,6 +77739,23 @@
         "stdout": ""
       }
     },
+    "abe0cf8dc642e63146361122b9dbfafe2796ceb27ad608a84def0abd564e2c33": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3345. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "abe4c5af09e717ed627da53c06f131af9b44031ae36e29db405abbb89f19a012": {
       "base": {
         "argv": [
@@ -79677,6 +79966,23 @@
         "stdout": ""
       },
       "disposition": "locations at base 140-143. When the native phase script is absent and unselected, the resolved workflow still takes precedence over the provider default. Only phase mode selects the bundled phase tool. Both build replays check packaging without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b1c21c527c415e9baa37a160148e60df551b39b63ff5cf937c15566dcb296e1a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3304. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
       "head": {
         "argv": [
           "--check"
@@ -84930,6 +85236,23 @@
         "stdout": ""
       }
     },
+    "bd1913eb1366178c1e70f228997c33b53b99d02e48bb02c2a6e59204779cec66": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3319. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bd226ef6ee9ecb9e92a6e02c66951306066561a840d9f96d63e9d63d2b326184": {
       "base": {
         "argv": [
@@ -86718,6 +87041,23 @@
         "stdout": ""
       }
     },
+    "c1a8e3975096d7469913ff911311c721d7ceb02bf56b0b4176ff550ce3c49d15": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "branch_facts at 6098. Use the shared trial path and parsed settings. See test_prove_parser_contract and the trial registration and close cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c1ac27f121e3a5e1a56c392c5e78357ecff4c357150ff44c9154cbc5fd3d93d4": {
       "base": {
         "argv": [
@@ -87728,6 +88068,23 @@
         "stdout": ""
       }
     },
+    "c3e66a20c92153b2d19459137d1a3e59c4d2b7603688f258154cd6b5c2eb8746": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3335. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c3e74b5af63b6299ea8f106b39667ad11fa8108917dc5ad0751a8aed656ca17b": {
       "disposition": "Probes.install at 1057, (claude / 'settings.json').write_text. Write project plugin enablement and a true disableAllHooks value for the local false override control. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -88569,6 +88926,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5. skills/phase/process-phase/scripts/phase_tool.py plan_reuse_fields at base line 1610. Extract the fence scanner as unfenced_lines for declarations, headings and reuse. Keep the current reader's line filtering and retain the unfiltered historical path. The CommonMark fence cases and replay of an earlier plan cover both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c61c71eb9fc030c85814a1641f1239e49aa1d5be0305044b8f2eb2cc3dce314a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "read_trials at 3151. Shared scalar validators replace pattern checks for phases, decisions and digests. See test_prove_parser_contract_scalars and trial round trips.",
       "head": {
         "argv": [
           "--check"
@@ -95985,6 +96359,23 @@
         "stdout": ""
       }
     },
+    "d68424c10511e64698c673bdfb32b2182a8e365b1877ad02442478a7a595d2c9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "read_trials at 2905. Shared scalar validators replace pattern checks for phases, decisions and digests. See test_prove_parser_contract_scalars and trial round trips.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d6967e882442a10215cd905f802a132faa81c4983180c553bfa62188064f7377": {
       "base": {
         "argv": [
@@ -96633,6 +97024,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "d7ffbecbf73dd3f285557be6c71c91e6be55cd93128d789e67157be7ee1843f9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "cmd_trial at 3231. Use the shared trial path and parsed settings. See test_prove_parser_contract and the trial registration and close cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -103178,6 +103586,23 @@
         "stdout": ""
       }
     },
+    "e6b12a629b0a6a5273ebffb8b285a793713267239bc47df7793869652bf61e44": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "trial_facts at 3366. Shared scalar validators replace pattern checks for phases, decisions and digests. See test_prove_parser_contract_scalars and trial round trips.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e6b2e1dc4fd444b054b4b244c3a7c139da35513e9a5b3f6d6ca63db8b1178cd3": {
       "base": {
         "argv": [
@@ -108857,6 +109282,23 @@
         "stdout": ""
       }
     },
+    "f3671226db2e221c9b41096c16d5a0be30219c4218efe74397751e34f2fb1942": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "method_table at 3298. Visible sections and cell validation replace separate scans. See test_visible_methods and test_prove_literal_rows.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f36913e92191893d076fa45c4d3f564775c173d1063319aa703ea54f604171b7": {
       "disposition": "Probes.install at 1114, invoke. Restore the fixture's local managed hooks path before testing duplicates and remaining cases. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -108954,6 +109396,23 @@
         "stdout": ""
       },
       "disposition": "skills/dev-handoff/scripts/handoff.py main at origin/main 1605-1609, now at 1640-1644. The optional safety summary still renders a one-line reason or status and the next command or action if supplied. An unsuccessful requested entry exits before rendering. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f3a29b26c4b9a22e7fbea5191819de73cb17cad3cb59de1ed7fc027a96f24f7e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_prove at 3336. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
       "head": {
         "argv": [
           "--check"
@@ -114306,6 +114765,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1075. The public operation still selects its original lock and calls _restrict inside it. Authenticated record now persists selected scope exclusions under the same decision lock. Fresh empty selection cannot open a standing scope. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fe0f964c2319a53fb0e5dbe1abe0b3d2873831ad905e7a0278fa6626b06d67d8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "read_trials at 2910. Shared scalar validators replace pattern checks for phases, decisions and digests. See test_prove_parser_contract_scalars and trial round trips.",
       "head": {
         "argv": [
           "--check"

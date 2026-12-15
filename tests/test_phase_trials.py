@@ -2155,8 +2155,23 @@ def test_prove_parser_contract(project, monkeypatch, capsys, tmp_path):
         tree = ast.parse(source)
         functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
         scopes = {child.get_name(): child for child in symtable.symtable(source, str(TOOL), "exec").get_children()}
-        pending = ["_prove_settings", "_resolve_pins", "_prove_document", "_trial_id",
-                   "_prove_blocks", "_method_selection", "_selected_goals", "_claim_bindings", "literal_cell"]
+        # The standalone Prove section includes registration, facts, inheritance,
+        # promotion and dispatch. Also follow every local syntax helper it calls.
+        pending = [name for name, fn in functions.items()
+                   if functions["_trial_id"].lineno <= fn.lineno <= functions["check_prove"].lineno]
+        assert {"cmd_trial", "trial_facts", "check_challenge", "_challenge_inheritance",
+                "_replay_proposal", "_replay_deletions", "_claim_bindings"} <= set(pending)
+        external = {"rel", "issue", "git", "trial_checker", "_premise_notes", "premise_issues", "judge_phase_facts"}
+        forbidden = {"re", "regex", "fnmatch", "glob", "parse_frontmatter", "split_frontmatter",
+                     "markdown_tables", "eval", "exec", "__import__", "DEC_ROW", "DEC_ID", "PHASE_ID"}
+        for node in tree.body:
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
+                for item in node.names:
+                    if (getattr(node, "module", None) or item.name).split(".")[0] in forbidden:
+                        forbidden.add(item.asname or item.name)
+            if isinstance(node, ast.Assign) and any(isinstance(x, ast.Name) and x.id in forbidden
+                                                    for x in ast.walk(node.value)):
+                forbidden.update(t.id for t in node.targets if isinstance(t, ast.Name))
         visited = set()
         while pending:
             name = pending.pop()
@@ -2165,17 +2180,28 @@ def test_prove_parser_contract(project, monkeypatch, capsys, tmp_path):
             visited.add(name)
             for node in ast.walk(functions[name]):
                 if isinstance(node, ast.Name):
-                    assert node.id not in {"re", "parse_frontmatter", "split_frontmatter", "markdown_tables"}
-                    if node.id in functions and node.id in scopes[name].get_globals():
+                    assert node.id not in forbidden, (name, node.id)
+                    if node.id in functions and node.id not in external and node.id in scopes[name].get_globals():
                         pending.append(node.id)
                 if isinstance(node, ast.Import):
-                    assert all(alias.name != "re" for alias in node.names)
+                    assert all(alias.name not in forbidden for alias in node.names)
                 if isinstance(node, ast.ImportFrom):
-                    assert node.module != "re"
+                    assert node.module not in forbidden
         assert {"_front_tokens", "_quoted_scalar", "_front_entry", "_pin_prefix"} <= visited
 
     source = TOOL.read_text()
     audit(source)
+    for declaration, call in (("import re as engine", "engine.match('', value)"),
+                              ("from re import fullmatch as compare", "compare('', value)"),
+                              ("compiled = re.compile('')", "compiled.search(value)")):
+        with pytest.raises(AssertionError):
+            audit(source.replace("def _trial_id(value):", declaration + "\ndef _trial_id(value):\n    " + call))
+    adapter = ast.parse((LENDING / "experiment.py").read_text())
+    for node in ast.walk(adapter):
+        if isinstance(node, ast.Import):
+            assert not {"re", "regex", "fnmatch", "glob"}.intersection(x.name for x in node.names)
+        if isinstance(node, ast.ImportFrom):
+            assert node.module not in {"re", "regex", "fnmatch", "glob"}
     for call in ("markdown_tables(text)", "re.match('', text)"):
         with pytest.raises(AssertionError):
             audit(source.replace("    doc = ProveBlocks(", "    " + call + "\n    doc = ProveBlocks("))
@@ -2191,6 +2217,10 @@ def test_prove_parser_contract(project, monkeypatch, capsys, tmp_path):
     previous = sys.getprofile()
     try:
         sys.setprofile(profile)
+        assert api["_prior_phase"]("03", "04")
+        assert api["is_trial_branch"]("trial/04/001", "04")
+        assert api["_trial_decisions"]("| DEC-001 |") == {"DEC-001"}
+        assert api["_replay_deletions"]({"events": [1]}, ["remove-event-0"]) == {"events": []}
         doc = api["_prove_settings"]("", role="proof")
         for width in (1, 2, 5000):
             example = "`" * width + "a|b" + "`" * width
@@ -2450,3 +2480,38 @@ def test_prove_heading_marker(project, prefix):
     proof.write_text(proof.read_text() + "\n" + prefix + " Method record\n")
     assert " supported," in str(run("check", "--prove", "04", plain=True))
     assert trial in str(run("facts", "--phase", "04", "--trials", plain=True)["data"]["facts"]["method_trial"])
+
+
+def test_prove_parser_contract_scalars():
+    import runpy
+    api = runpy.run_path(str(TOOL))
+    assert api["_trial_id"]("EXP-001-a")
+    for name in ("EXP-٠٠١-a", "EXP-001--a"):
+        assert not api["_trial_id"](name)
+    assert api["is_trial_branch"]("trial/04/007", "04")
+    for branch in ("trial/04/７７７", "trial/04/007/", "trial/4/007"):
+        assert not api["is_trial_branch"](branch, "04")
+    assert api["_trial_decisions"]("| DEC-007 |\n| DEC-07 |\n|DEC-００７|\n|DEC-008") == {"DEC-007"}
+    for size in (40, 41, 63, 64, 65):
+        assert api["_pin_digest"]("a" * size) == (size == 64)
+        assert api["_prove_hex"]("f" * size, (40, 64)) == (size in (40, 64))
+    for value in (None, 123, "F" * 64, "０" * 64):
+        assert not api["_pin_digest"](value)
+    for phase in ("03", "03.1"):
+        assert api["_prior_phase"](phase, "04")
+    for phase in ("3", "03.01", "03.", "04", "03.1.2.3.4", None):
+        assert not api["_prior_phase"](phase, "04")
+    events = {"events": ["a", "b"]}
+    for i in (0, 1):
+        assert api["_replay_deletions"](events, [f"remove-event-{i}"])["events"] == [events["events"][1-i]]
+    for step in [None, 1] + ["remove-event-" + s for s in ("2", "00", "-1", "１", "", "9" * 5000)]:
+        with pytest.raises(ValueError):
+            api["_replay_deletions"](events, [step])
+    oracle = runpy.run_path(str(LENDING / "experiment.py"))["oracle"]
+    for desk in ("0", "12", "00", "+1", "１"):
+        data = dict(desk=desk, local=1, checkout=1, events=[])
+        if desk in ("0", "12"):
+            oracle(data)
+        else:
+            with pytest.raises(ValueError):
+                oracle(data)
