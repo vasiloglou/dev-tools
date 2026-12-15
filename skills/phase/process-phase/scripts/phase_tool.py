@@ -2964,12 +2964,19 @@ def _front_entry(line, start, number):
     if colon < 0:
         colon = line.find(":", start)
         key = line[start:colon if colon >= 0 else len(line)].rstrip(" \t")
-        if decoded is not None and end <= colon:
+        if decoded and (colon < 0 or end <= colon):
             key = decoded
             valid = False
-        elif key.startswith(("'", '"')) or key.endswith(("'", '"')):
-            key = key.strip("'\"")
-            valid = False
+        else:
+            # Only a complete quoted key can contain spaces. Recover the
+            # first name from a damaged entry without accepting its value.
+            stop = 0
+            while stop < len(key) and key[stop] not in " \t":
+                stop += 1
+            recovered = key[:stop].strip("'\"")
+            if recovered != key:
+                key = recovered
+                valid = False
     yield FrontToken("key", key, number, start + 1)
     if colon < 0:
         yield FrontToken("error", "", number, len(line) + 1)
@@ -3014,7 +3021,7 @@ def _front_tokens(text, *, role):
 def _prove_settings(text, *, role):
     modes = {"claim_controls": ("required",), "challenge": ("advisory", "required"),
              "challenge_replays": ("propose",), "prove_format": ("2",), "trial_home": None}
-    occurrences, errors, fields = [], [], {}
+    occurrences, errors, fields, seen = [], [], {}, set()
     parent = None
     body = 1
     for token in _front_tokens(text, role=role):
@@ -3043,12 +3050,19 @@ def _prove_settings(text, *, role):
                 parent = False
                 errors.append(SettingError(key.line, key.column, "setting belongs in the other document"))
                 continue
-            bad = key.column != 1 or token.kind == "error" or name in fields
-            if not pin and (bad or (modes[name] and token.text not in modes[name])):
+            bad = key.column != 1 or token.kind == "error" or name in seen
+            seen.add(name)
+            if not pin and modes[name] and token.text not in modes[name]:
+                bad = True
+            if bad and not pin:
                 errors.append(SettingError(key.line, key.column, name + " needs one valid setting"))
             occurrences.append((key, token._replace(kind="error") if bad else token))
-            if not bad:
+            if bad:
+                fields.pop(name, None)
+            else:
                 fields[name] = token.text
+    if errors:
+        fields.clear()
     return ProveSettings(role, tuple(occurrences), MappingProxyType(fields), tuple(errors), body)
 
 
@@ -3061,7 +3075,7 @@ def _resolve_pins(settings, *, trials):
         trial = key.text[len(prefix):]
         target = faults if prefix == "fault_plan_" else imports
         digest = scalar.text
-        if (not _trial_id(trial) or trial not in trials or trial in invalid or trial in target
+        if (not _trial_id(trial) or trial not in trials or trial in target
                 or scalar.kind == "error" or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest)):
             invalid.add(trial)
             faults.pop(trial, None)
@@ -3069,7 +3083,7 @@ def _resolve_pins(settings, *, trials):
             label = "fault plan" if target is faults else "inheritance"
             errors.append(SettingError(key.line, key.column, f"challenge invalid evidence for {label} bindings",
                                        trial if _trial_id(trial) else None))
-        else:
+        elif trial not in invalid:
             target[trial] = digest
     return TrialPins(MappingProxyType(faults), MappingProxyType(imports), frozenset(invalid), tuple(errors))
 
@@ -4217,6 +4231,8 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
         return []
     _, settings = _prove_document(pl, context, "context")
     location = rel(pl.root, context)
+    if settings.errors:
+        return [issue(location, e.line, "prove", e.message) for e in settings.errors]
     replay_settings = settings.fields.get("challenge_replays")
     mode = settings.fields.get("challenge", "advisory")
     home = trial_home(pl, nn)

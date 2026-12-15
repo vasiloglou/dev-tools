@@ -2218,3 +2218,54 @@ def test_prove_configuration_bad_pins(project):
             assert "invalid evidence for fault plan" in str(result)
             assert " supported," not in str(result) and "replay proposal " not in str(result)
             assert wrong not in str(result)
+
+
+@pytest.mark.parametrize("key", ['"claim_controls" required', '""claim_controls": required',
+                                 "''claim_controls': required", "claim_controls required"])
+def test_prove_damaged_selector(project, key):
+    repo, run = project
+    claim_fixture(project, "wrong allow")
+    path = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    path.write_text(path.read_text().replace("claim_controls: required", key))
+    result = run("check", "--prove", "04", plain=True, code=1)
+    assert any(i["line"] == 3 and "claim_controls" in i["message"] for i in result["data"]["issues"])
+
+
+@pytest.mark.parametrize("key", ['"fault_plan_{trial}" {pin}', '""fault_plan_{trial}": {pin}'])
+def test_prove_damaged_pin(project, key):
+    repo, run = project
+    trial, pin = fault_fixture(project, "ok")
+    context = fault_context(repo, trial, pin, mode="advisory")
+    extra = key.format(trial=trial, pin=pin)
+    context.write_text(context.read_text().replace("trial_home:", extra + "\ntrial_home:"))
+    result = run("check", "--prove", "04", plain=True)
+    assert "invalid evidence" in str(result) and " supported," not in str(result)
+
+
+@pytest.mark.parametrize("body,lines", [('challenge: ""\nchallenge: required\n---', [2, 3]),
+                                         ("challenge: bogus\n---", [2]), ("claim_controls: required", [1])])
+def test_prove_invalid_field_view(body, lines):
+    import runpy
+    doc = runpy.run_path(str(TOOL))["_prove_settings"]("---\n" + body, role="context")
+    assert [e.line for e in doc.errors] == lines
+    assert not doc.fields
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_prove_distinct_pin_errors(reverse):
+    import runpy
+    api = runpy.run_path(str(TOOL))
+    lines = ["inheritance_EXP-001-a: bad", "fault_plan_EXP-001-a: " + "0" * 64]
+    doc = api["_prove_settings"]("\n".join(["---", *lines[::-1 if reverse else 1], "---"]), role="context")
+    pins = api["_resolve_pins"](doc, trials={"EXP-001-a"})
+    assert not pins.faults and not pins.imports and pins.invalid == {"EXP-001-a"}
+    assert len(pins.errors) == 1 and "inheritance" in pins.errors[0].message
+
+
+def test_prove_challenge_direct(project):
+    import runpy
+    api = runpy.run_path(str(TOOL))
+    path = project[0] / ".planning/phases/04-local/04-CONTEXT.md"
+    path.write_text("---\ntrial_home: trials/04\nchallenge: bogus\n---\n")
+    issues = api["check_challenge"](api["Planning"](project[0]), "04", [], facts={}, notes=[])
+    assert issues[0]["line"] == 3 and issues[0]["rule"] == "prove"
