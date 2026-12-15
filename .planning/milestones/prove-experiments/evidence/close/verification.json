@@ -18,7 +18,7 @@
     "trigger": "milestone close",
     "reason": "full platform matrix once at close"
   },
-  "round": 1,
+  "round": 2,
   "refactoring": {
     "decision": "none needed",
     "reason": "Records 002–007 retain phase decisions. Close adds no product behavior."
@@ -35,7 +35,7 @@
     },
     "At close, how will the milestone report the absence of native replay for phase 1 and its dependent phases?": {
       "owner": "dev-tools owner",
-      "residual": "Record 002 preserves the explicit Gemini override. Released 0.2.14 refused native attestation and phase 6 status reports MISSING_APPROVAL. Only the evidence lane can close. No native receipt or automatic replay is claimed."
+      "residual": "Record 002 authorizes manual evidence sequencing only. Phase 1 attestation failed BAD_REVIEW. Its verification JSON covers 0a316d6c only. The phase-1-r2 ledger and 002 document the checks after f649e09f. All five status checks in 003–007 exited 1 with MISSING_APPROVAL. No native completion, attestation or replay for this milestone. The original plan received changes requested. The amended plan received delegated approval at 001 without a second plan opinion. The five-column plan ledger has six manual dispositions that the released status reader cannot count. Record 001 binds the intake prefix at 1a3b3238 (SHA256 74d90aab7354f987db8c25ef561a61272c52344a85fc9dcb97762cb0c342d1de). Two phase decisions were appended, resulting in SHA256 907eef7956ca0ae2a86e0cc701f649eb1bf2d5d196626b918b26c0399200124a. Verify immutable records against their introduction commits. All 161 cited digests matched there. Phase 1 and 5 second reviews requested changes. Phase 3 second review had no findings. The two-round budgets left f649e09f, e6328345 and 87cc55e6 without subsequent phase review. Retain that limitation. Phase 3 and 5 verification files bind their final repairs. Close review round 2 separately examines all three diffs. No retrospective phase approval is inferred."
     },
     "How should phase 3 preserve a branch-specific discrepancy while shrinking the input? Carry the missing native replay question from record 002 to close.": {
       "answer": "Record 004 retains the original case, transformations and reduced input. Removing an annotation and unrelated grant preserves the branch mismatch on both seeds. The native limitation applies throughout as in 002."
@@ -44,7 +44,7 @@
       "answer": "Record 005 binds detection to designated pairs. Withholding branch controls leaves ignore-branch alive at 6/7 and yields inadequate_measurement on both seeds. Native limitation per 002."
     },
     "Which exact bytes must the approved lock protect so a later replay cannot silently change its expectation or helper? Carry the missing native replay question to close.": {
-      "answer": "Record 006 binds checkout.json, p04_helpers.py and test_checkout.py under the ordinary approved lock. The changed fixture is refused. Native limitation per 002."
+      "answer": "Record 006 binds checkout.json, p04_helpers.py and test_checkout.py under the ordinary approved lock. The changed fixture is refused. Native limitation per 002. Phase 5 used a fresh project per seed. Both first registrations are EXP-001-trial. Close rechecked both original inventories and two-trial layouts on both installations. Seed 29 becomes EXP-002-trial with only the trial field changed. Both subjects and tamper refusals reproduce. See close-r1/FINDINGS.md F2."
     },
     "How will a later phase reuse verified obligations without extending them to a new branch policy? Carry the missing native replay question in 002 to close.": {
       "answer": "Record 007 and the 12 frozen cases retain demo credit while reciprocal is untested. A separate local measurement can complete it. Native limitation per 002."
