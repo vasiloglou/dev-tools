@@ -3651,6 +3651,9 @@ def _prove_lines(text, body_line):
                 yield number, "", None, False
                 continue
         visible, cells, comment, unmatched = _inline_row(line, number, comment)
+        # Inline comments cannot create a heading marker or its separator.
+        if visible.startswith("#") and not line.lstrip("#").startswith((" ", "\t")):
+            visible = ""
         yield number, visible, cells, unmatched
     if fence or comment:
         yield fence[2] if fence else comment, "", None, True
@@ -3680,7 +3683,8 @@ def _prove_blocks(text, settings, *, required=False):
                 if dot and prefix.isascii() and prefix.isdigit():
                     title = rest.lstrip()
                 if title == "Goals and targets" or title.startswith(("Goals and targets ", "Goals and targets\t")):
-                    section, depth = doc.goals, level
+                    if section is not doc.goals:
+                        section, depth = doc.goals, level
             elif level == 3:
                 if title == "Method record" or title.startswith(("Method record ", "Method record\t")):
                     section, depth = [], level

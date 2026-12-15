@@ -2428,3 +2428,25 @@ def test_prove_document_edges(project, case):
         assert "missing method record for G9" in str(data)
     else:
         assert " supported," in str(data)
+
+
+def test_prove_nested_goal_sibling(project):
+    repo, run = project
+    claim_fixture(project, "plain")
+    context = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    context.write_text(context.read_text() + "\n### Goals and targets (detail)\n### More\n"
+                       "| Goal id | Verdict |\n|---|---|\n| G2 | Go |\n")
+    assert "missing method record for G2" in str(run("check", "--prove", "04", plain=True, code=1))
+
+
+@pytest.mark.parametrize("prefix", ["###<!--x-->", "##<!--x-->#"])
+def test_prove_heading_marker(project, prefix):
+    repo, run = project
+    trial, pin = fault_fixture(project, "ok")
+    phase = repo / ".planning/phases/04-local"
+    proof = phase / "04-EVIDENCE/prove.md"
+    (phase / "04-CONTEXT.md").write_text(
+        f"---\ntrial_home: trials/04\nchallenge: required\nfault_plan_{trial}: {pin}\n---\n")
+    proof.write_text(proof.read_text() + "\n" + prefix + " Method record\n")
+    assert " supported," in str(run("check", "--prove", "04", plain=True))
+    assert trial in str(run("facts", "--phase", "04", "--trials", plain=True)["data"]["facts"]["method_trial"])
