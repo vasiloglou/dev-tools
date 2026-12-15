@@ -3139,6 +3139,11 @@ def _challenge_manifest(folder, trial, pin=None, *, proposals=None):
     return status, counts
 
 
+def _replay_settings(front):
+    """Recognize only the flat setting itself, including malformed quoting for validation."""
+    return [line for line in front or [] if re.match(r"""^['"]?challenge_replays['"]?\s*(?::|$)""", line)]
+
+
 def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:
     """Report supplied evidence by default. A frozen corpus has no subject observations."""
     phase = pl.phase_dir(nn)
@@ -3150,7 +3155,7 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
     settings = [line for line in front or [] if re.match(r"^challenge\s*:", line)]
     mode = parse_frontmatter(text).get("challenge", "advisory")
     location = rel(pl.root, context)
-    replay_settings = [line for line in front or [] if re.match(r"""^['"]?challenge_replays\b""", line)]
+    replay_settings = _replay_settings(front)
     if replay_settings and (len(replay_settings) != 1 or not re.fullmatch(
             r"""(['"]?)challenge_replays\1\s*:\s*(['"]?)propose\2(?:\s+#.*)?\s*""", replay_settings[0])):
         return [issue(location, 0, "prove", "challenge_replays needs one propose setting")]
@@ -3245,7 +3250,8 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
     if mode is not None and (mode != "required" or version != "2"):
         issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
         return issues
-    if version != "2" and {"challenge", "challenge_replays"}.intersection(parse_frontmatter(context_text)):
+    if version != "2" and ("challenge" in parse_frontmatter(context_text)
+                           or _replay_settings(split_frontmatter(context_text)[0])):
         issues.extend(check_challenge(pl, nn, [], facts={}, notes=notes))
     if version == "2":
         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []

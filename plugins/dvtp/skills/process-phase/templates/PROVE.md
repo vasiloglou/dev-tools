@@ -42,7 +42,8 @@ Keep gaps and observed mismatches visible even when measurement is inadequate. -
 
 <!-- For a proposed regression, cite trial, rule and variation ID.
 Check the replay against the independent expectation. Trace the selected
-fixture to its acceptance test in NN-TESTS.md before approval. -->
+fixture to its acceptance test in NN-TESTS.md before approval. Follow
+references/specify.md for review and lock order. -->
 
 <!-- For measurement validation, cite fault-plan.json and validation.json.
 Report designated detections, individual survivors, missing observations,

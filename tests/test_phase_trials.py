@@ -1429,7 +1429,7 @@ def promotion_notes(run, code=0):
 
 
 def promotion_hash(value):
-    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
 @pytest.mark.skipif(not GND, reason="requires pinned GND synthesis")
@@ -1645,7 +1645,10 @@ def test_promotion_controls(project, executions, monkeypatch, case):
 
 
 @pytest.mark.parametrize("setting, code", [("challenge_replays: propose", 0),
-                                           ("challenge_replays: replace", 1)])
+                                           ("challenge_replays: replace", 1),
+                                           ("'challenge_replays': write", 1),
+                                           ('"challenge_replays": propose\nchallenge_replays: propose', 1),
+                                           ("challenge_replays-note: reviewed", 0)])
 def test_promotion_legacy(project, setting, code):
     repo, run = project
     method(repo, version=False)
@@ -1653,3 +1656,31 @@ def test_promotion_legacy(project, setting, code):
     context.write_text(f"---\n{setting}\n---\n")
     assert not promotion_notes(run, code)
     assert not list(repo.rglob("*TESTLOCK.json"))
+
+
+@pytest.mark.parametrize("extra, selected", [
+    ("challenge_replays-note: reviewed", False),
+    ("'challenge_replays-note': reviewed", True),
+    ('"challenge_replays.meta": reviewed', True),
+    ("challenge_replays/other: reviewed", False),
+])
+def test_promotion_other_keys(project, executions, extra, selected):
+    repo, run = project
+    trial = register(run, plain=True)
+    shutil.copytree(executions[17], repo / "trials/04" / trial, dirs_exist_ok=True)
+    run("trial", "--phase", "04", "--close", trial, "--result", "measured", "--disposition", "kept", plain=True)
+    method(repo, trial)
+    context = fault_context(repo, trial, None, "advisory")
+    setting = "'challenge_replays': \"propose\" # selected\n" if selected else ""
+    context.write_text(context.read_text().replace("trial_home:", extra + "\n" + setting + "trial_home:"))
+    assert len(promotion_notes(run)) == (2 if selected else 0)
+
+
+def test_promotion_guidance():
+    roots = [ROOT / "skills/phase/process-phase"]
+    roots.extend(ROOT / "plugins" / provider / "skills" / skill
+                 for provider in ("dvtm", "dvtp") for skill in ("process-phase", "process-roadmap-phase"))
+    for root in roots:
+        template = root / "templates/PROVE.md"
+        text = template.read_text()
+        assert "references/trials.md" in text and "references/specify.md" in text, template
