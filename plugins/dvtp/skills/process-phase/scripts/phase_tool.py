@@ -4422,7 +4422,178 @@ def audit_answer(raw, parse=json.loads):
     return answer
 
 
-def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=None, retain=()):
+def audit_answer_rows(raw, packet, packet_file_sha256, helper=None, *, substitute=False):
+    """Decode a reviewer answer, validate packet/candidate binding and coverage, and return rows by id."""
+    if substitute:
+        try:
+            answer = audit_answer(raw.decode(), parse=helper["plan_object"])
+        except helper["Stop"] as exc:
+            raise ValueError(f"malformed alternate review answer: {exc}") from exc
+    else:
+        answer = audit_answer(raw.decode())
+    # The brief names the packet file's SHA-256 for the reviewer to verify; either that or the
+    # packet's own id identifies the validated packet (#125).
+    dedup_require(answer.get("packet_sha256") in (packet["packet_sha256"], packet_file_sha256),
+                  "review is for a different packet")
+    if substitute:
+        dedup_require(answer.get("candidate") == packet["candidate"],
+                      "alternate review is for a different candidate")
+    rows = answer.get("rows")
+    dedup_require(isinstance(rows, list) and all(isinstance(r, dict) and isinstance(r.get("id"), str) for r in rows)
+                  and len(rows) == len(packet["inventory"]) and {r["id"] for r in rows} ==
+                  {r["id"] for r in packet["inventory"]}, "missing or repeated review coverage")
+    return {r["id"]: r for r in rows}
+
+
+def audit_ordinary_file(root, base_dir, path, label):
+    dedup_require(not path.is_symlink() and path.is_file() and path.resolve() == path
+                  and path.is_relative_to(base_dir) and path.is_relative_to(root),
+                  f"invalid alternate review file: {label}")
+    return path.read_bytes()
+
+
+def audit_decision_reuse(pl, nn, original_candidate, candidate, decision, decision_path):
+    """Reuse an audited packet only when candidate is its direct child adding one validated DEC."""
+    if not (decision and decision_path):
+        return False
+    parents = (git(pl.root, "rev-list", "--parents", "-n", "1", candidate) or "").split()
+    if len(parents) != 2 or parents[0] != candidate or parents[1] != original_candidate:
+        return False
+    changed = git(pl.root, "diff", "--name-only", "-z", original_candidate, candidate)
+    if changed is None or [p for p in changed.split("\0") if p] != [decision_path]:
+        return False
+    try:
+        _, added = wave_decision(pl, nn, original_candidate, candidate, decision)
+    except ValueError:
+        return False
+    return added == decision_path
+
+
+def audit_receipt_inputs(pl, evidence_root, packet, packet_bytes, alt_brief, helper):
+    brief_files = alt_brief.get("files")
+    dedup_require(isinstance(brief_files, list) and brief_files, "alternate review brief has no files")
+    blobs = {}
+    for entry in brief_files:
+        dedup_require(isinstance(entry, dict) and isinstance(entry.get("path"), str)
+                      and isinstance(entry.get("sha256"), str) and "git_mode" not in entry,
+                      "invalid file entry in alternate review brief")
+        label = dedup_path(entry["path"])
+        dedup_require(label not in blobs, f"duplicate file in alternate review brief: {label}")
+        git_entry = dedup_entry(pl.root, packet["candidate"], label)
+        if git_entry is not None:
+            blobs[label] = dedup_source(pl.root, packet["candidate"], label, entry=git_entry)[1]
+        else:
+            blobs[label] = audit_ordinary_file(pl.root, evidence_root, pl.root / label, label)
+    helper["review_packet"](pl.root, alt_brief, blobs=blobs)
+    expected_projection = json.dumps(
+        {key: packet[key] for key in ("base", "candidate", "scope", "packet_sha256", "inventory", "files")},
+        sort_keys=True, separators=(",", ":"))
+    diff_bytes = packet["diff"].encode("utf-8")
+    has_packet = False
+    has_projection = False
+    has_diff = False
+    for data in blobs.values():
+        if data == packet_bytes:
+            has_packet = True
+        if data == diff_bytes:
+            has_diff = True
+        if not has_projection:
+            stripped = data.strip()
+            if stripped.startswith(b"{") and stripped.endswith(b"}"):
+                try:
+                    parsed = helper["plan_object"](data)
+                except (helper["Stop"], ValueError):
+                    parsed = None
+                if (parsed is not None
+                        and json.dumps(parsed, sort_keys=True, separators=(",", ":")) == expected_projection):
+                    has_projection = True
+    dedup_require(has_packet or (has_projection and has_diff),
+                  "alternate review inputs must include the exact packet or its projection and product diff")
+
+
+def audit_review_receipt(pl, nn, scope, packet, packet_bytes, review, expected_reviewer,
+                         helper, settings, receipt_rel):
+    dedup_require(isinstance(receipt_rel, str) and "\\" not in receipt_rel,
+                  f"invalid review receipt path: {receipt_rel!r}")
+    dedup_path(receipt_rel)
+    evidence_root = pl.phase_dir(nn) / (nn + "-EVIDENCE")
+    receipt_dir = pl.root / receipt_rel
+    dedup_require(not receipt_dir.is_symlink() and receipt_dir.is_dir()
+                  and receipt_dir.resolve() == receipt_dir
+                  and receipt_dir.is_relative_to(evidence_root)
+                  and receipt_dir != evidence_root
+                  and receipt_dir != review,
+                  f"review receipt must be a directory inside {rel(pl.root, evidence_root)}: {receipt_rel}")
+    canonical_run = review / "run.json"
+    if canonical_run.exists() or canonical_run.is_symlink():
+        try:
+            existing = helper["plan_object"](
+                audit_ordinary_file(pl.root, review, canonical_run, "run.json"))
+        except (helper["Stop"], OSError, ValueError) as exc:
+            raise ValueError(f"cannot substitute reviewer for {scope}: unreadable canonical run.json") from exc
+        exit_code = existing.get("exit")
+        failed = (existing.get("state") == "failed"
+                  or (existing.get("state") == "done" and type(exit_code) is int and exit_code != 0))
+        dedup_require(failed, f"cannot substitute reviewer for {scope}: canonical review is not failed")
+    try:
+        alt_brief_bytes = audit_ordinary_file(pl.root, receipt_dir, receipt_dir / "brief.json", "brief.json")
+        alt_brief_md_bytes = audit_ordinary_file(pl.root, receipt_dir, receipt_dir / "BRIEF.md", "BRIEF.md")
+        alt_run_bytes = audit_ordinary_file(pl.root, receipt_dir, receipt_dir / "run.json", "run.json")
+        alt_review_bytes = audit_ordinary_file(pl.root, receipt_dir, receipt_dir / "review.md", "review.md")
+        alt_brief = helper["plan_object"](alt_brief_bytes)
+        alt_run = helper["plan_object"](alt_run_bytes)
+        dedup_require(alt_brief.get("subject") == "spec" and not alt_brief.get("pr"),
+                      "alternate review must be a standalone spec review")
+        dedup_require(alt_brief.get("head") == packet["candidate"] and alt_brief.get("dirty") is False,
+                      "alternate review brief must match the clean audited candidate")
+        rendered = helper["brief_text"](pl.root, receipt_dir, alt_brief)
+        dedup_require(alt_brief_md_bytes.decode("utf-8") == rendered,
+                      "alternate BRIEF.md does not match brief.json")
+        models = helper["MODELS"]
+        actual_reviewer = alt_run.get("reviewer")
+        dedup_require(isinstance(actual_reviewer, str) and actual_reviewer in models,
+                      "alternate review must use a packet reviewer in MODELS")
+        dedup_require(alt_run.get("state") == "done" and type(alt_run.get("exit")) is int
+                      and alt_run.get("exit") == 0
+                      and alt_run.get("brief_sha256") == dedup_digest(alt_brief_md_bytes)
+                      and alt_run.get("packet_brief_sha256") == dedup_digest(alt_brief_bytes)
+                      and alt_run.get("review_sha256") == dedup_digest(alt_review_bytes),
+                      "alternate review run is incomplete or modified")
+        effective_settings = dict(settings)
+        model_key = actual_reviewer + "_model"
+        if not effective_settings.get(model_key):
+            effective_settings[model_key] = models[actual_reviewer]
+        helper["plan_run"](alt_run, expected_reviewer, effective_settings)
+        audit_receipt_inputs(pl, evidence_root, packet, packet_bytes, alt_brief, helper)
+        raw_text = alt_review_bytes.decode("utf-8")
+        dedup_require(helper["terminal_verdict"](raw_text) == "VERDICT: APPROVE",
+                      "alternate review did not end with VERDICT: APPROVE")
+    except (helper["Stop"], KeyError, TypeError, AttributeError, IndexError, OSError) as exc:
+        raise ValueError(f"alternate review receipt: {exc}") from exc
+    receipt_fp = dedup_digest(json.dumps({
+        "brief_json": dedup_digest(alt_brief_bytes),
+        "brief_md": dedup_digest(alt_brief_md_bytes),
+        "run_json": dedup_digest(alt_run_bytes),
+        "review_md": dedup_digest(alt_review_bytes),
+    }, sort_keys=True).encode())
+    finding = dict(
+        kind="reviewer",
+        scope=scope,
+        requested=expected_reviewer,
+        actual=actual_reviewer,
+        packet_sha256=packet["packet_sha256"],
+        directory=receipt_rel,
+        receipt_sha256=receipt_fp,
+        refusal=f"missing independent reviewer {expected_reviewer} for {scope}; "
+                f"substituted {actual_reviewer} from {receipt_rel}",
+    )
+    metadata = dict(kind="reviewer_receipt", reviewer=actual_reviewer,
+                    directory=receipt_rel, receipt_sha256=receipt_fp)
+    return alt_review_bytes, metadata, receipt_fp, finding
+
+
+def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=None, retain=(),
+                review_receipt=None, decision=None, decision_path=None):
     nn, plans, home = audit_scope(pl, scope)
     folder = audit_round(home)
     path = folder / "packet.json"
@@ -4434,7 +4605,13 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
     if not candidate and tracking.get("ref"):
         tracked_candidate = (git(pl.root, "rev-parse", "--verify", tracking["ref"]) or "").strip()
         dedup_require(tracked_candidate, "candidate branch is unavailable; supply the reviewed commit")
-    packet = audit_packet(pl, scope, base or saved["base"], candidate or saved["candidate"], saved["driver"],frozen)
+    effective_candidate = candidate or saved["candidate"]
+    if review_receipt is not None:
+        dedup_require(findings is not None, "review receipt requires an override or override proposal")
+        if (candidate and candidate != saved["candidate"]
+                and audit_decision_reuse(pl, nn, saved["candidate"], candidate, decision, decision_path)):
+            effective_candidate = saved["candidate"]
+    packet = audit_packet(pl, scope, base or saved["base"], effective_candidate, saved["driver"],frozen)
     if tracked_candidate and tracked_candidate != packet["candidate"]:
         latest = audit_packet(pl, scope, packet["base"], tracked_candidate, saved["driver"])
         dedup_require(git(pl.root, "merge-base", "--is-ancestor", packet["candidate"], tracked_candidate) is not None
@@ -4447,6 +4624,7 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
     dedup_require(packet_bytes == dedup_bytes(packet), "packet file differs from its published form")
     packet_file_sha256 = dedup_digest(packet_bytes)
     if not packet["inventory"]:
+        dedup_require(review_receipt is None, f"review receipt is not allowed for empty inventory: {scope}")
         return dict(scope=scope, base=packet["base"], candidate=packet["candidate"], audit=ident, rows=0)
     review = folder / "review"
     brief = json.loads((review / "brief.json").read_bytes())
@@ -4460,7 +4638,9 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
     dedup_require((review / "BRIEF.md").read_text() == rendered, "brief does not bind these reviewer inputs")
     settings = audit_review_settings(helper, pl.root)
     evidence_metadata = {"kind": "legacy"}
+    reviewer_finding = None
     if settings["panel_policy"] == "required":
+        dedup_require(review_receipt is None, "reviewer substitution is not allowed when panel_policy is required")
         binding = json.loads((review / "panel-round.json").read_bytes())
         dedup_require(isinstance(binding, dict) and set(binding) == {"round_id", "packet_sha256"},
                       "invalid panel round binding")
@@ -4474,6 +4654,10 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
         evidence_metadata = {key: evidence[key] for key in ("round_id", "packet_sha256", "gate_seat")}
         evidence_metadata["kind"] = evidence["purpose"]
         evidence_sha256 = dedup_digest(json.dumps(evidence_metadata, sort_keys=True).encode() + b"\0" + raw)
+    elif review_receipt is not None:
+        expected_reviewer = "claude" if saved["driver"] == "codex" else "codex"
+        raw, evidence_metadata, evidence_sha256, reviewer_finding = audit_review_receipt(
+            pl, nn, scope, packet, packet_bytes, review, expected_reviewer, helper, settings, review_receipt)
     else:
         run = json.loads((review / "run.json").read_bytes())
         raw = (review / "review.md").read_bytes()
@@ -4483,15 +4667,8 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
                       run.get("brief_sha256") == dedup_digest((review/"BRIEF.md").read_bytes()) and
                       run.get("review_sha256") == dedup_digest(raw), "missing or changed independent review")
         evidence_sha256 = run["review_sha256"]
-    answer = audit_answer(raw.decode())
-    # The brief names the packet file's SHA-256 for the reviewer to verify; either that or the
-    # packet's own id identifies the validated packet (#125).
-    dedup_require(answer.get("packet_sha256") in (ident, packet_file_sha256),
-                  "review is for a different packet")
-    rows = answer.get("rows")
-    dedup_require(isinstance(rows,list) and len(rows) == len(packet["inventory"]) and {r["id"] for r in rows} ==
-                  {r["id"] for r in packet["inventory"]}, "missing or repeated review coverage")
-    by_id = {r["id"]: r for r in rows}
+    by_id = audit_answer_rows(raw, packet, packet_file_sha256, helper,
+                              substitute=reviewer_finding is not None)
     unresolved = []
     for unit in packet["inventory"]:
         key = unit["id"]
@@ -4502,16 +4679,19 @@ def audit_check(pl, scope, base=None, candidate=None, frozen=False, *, findings=
             dedup_require(isinstance(definitions, list), "non-Python file needs explicit definitions")
             src = dedup_source(pl.root, packet["candidate"], unit["path"]) if definitions else None
             for pos, entry in enumerate(definitions):
-                n = entry["line"]
-                dedup_require(isinstance(entry["symbol"], str) and entry["symbol"].strip() and type(n) is int and
+                dedup_require(isinstance(entry, dict), "invalid non-Python definition")
+                n = entry.get("line")
+                dedup_require(isinstance(entry.get("symbol"), str) and entry["symbol"].strip() and type(n) is int and
                               src and 0 < n <= len(src[1].splitlines()), "invalid non-Python definition")
                 audit_verdict(pl, packet, dict(unit,line=n), entry, key + "." + str(pos+1), plans, unresolved, retain)
     refusal = "unresolved duplicate or parallel path: " + ", ".join(row["id"] for row in unresolved)
     if findings is None:
         dedup_require(not unresolved, refusal)
     else:
+        if reviewer_finding is not None:
+            findings.append(reviewer_finding)
         findings.extend(dict(kind="audit", scope=scope, refusal=refusal, **row) for row in unresolved)
-    return dict(scope=scope, base=packet["base"], candidate=packet["candidate"], rows=len(rows),
+    return dict(scope=scope, base=packet["base"], candidate=packet["candidate"], rows=len(by_id),
                 evidence=evidence_metadata, audit=dedup_digest((ident + evidence_sha256).encode()))
 
 
@@ -5471,15 +5651,24 @@ def wave_override_result(pl, nn, w, base, tip, findings, decision, row):
 
 
 def wave_audits(pl, nn, w, names, base, tip, tracks, frozen=False, *,
-                decision=None, retained=(), propose=False, legacy=False):
+                decision=None, retained=(), propose=False, legacy=False, review_receipts=None):
     audit_commit(pl.root,tip)
     row, register = wave_decision(pl, nn, base, tip, decision) if decision else (None, None)
     findings = [] if decision or propose else None
+    receipts = dict(review_receipts or {})
+    if receipts:
+        dedup_require(findings is not None,
+                      "use --review-receipt only with --propose-override or --override --dec DEC-NNN")
+        valid_scopes = set(names) if len(names) == 1 else set(names) | {nn + "-wave-" + str(w)}
+        unknown = sorted(set(receipts) - valid_scopes)
+        dedup_require(not unknown, f"unknown --review-receipt scope: {', '.join(unknown)}")
     wave_planning_changes(pl, nn, base, tip, register, findings, legacy=legacy)
 
     def checked(scope, candidate):
         keep = {row["id"] for row in retained if row["kind"] == "audit" and row["scope"] == scope}
-        return audit_check(pl, scope, base, candidate, frozen, findings=findings, retain=keep)["audit"]
+        return audit_check(pl, scope, base, candidate, frozen, findings=findings, retain=keep,
+                           review_receipt=receipts.get(scope), decision=decision,
+                           decision_path=register)["audit"]
 
     expected = set(names)
     if len(names) == 1:
@@ -5902,6 +6091,18 @@ def gap_prototype(pl, nn, plans, evidence):
     require_retained_adoption(pl, nn, pl.state())
 
 
+def wave_recorded_receipts(findings):
+    receipts = {}
+    for item in findings or ():
+        if isinstance(item, dict) and item.get("kind") == "reviewer":
+            scope = item.get("scope")
+            directory = item.get("directory")
+            dedup_require(isinstance(scope, str) and isinstance(directory, str) and scope not in receipts,
+                          "invalid recorded reviewer receipt override")
+            receipts[scope] = directory
+    return receipts
+
+
 def wave_replay(pl, nn, w, names, accepted, folder):
     """Re-derive waived findings and bind them to the integration's original result."""
     saved = accepted.get("override")
@@ -5912,9 +6113,10 @@ def wave_replay(pl, nn, w, names, accepted, folder):
         prototype_proof(pl, nn, tip, accepted)
     if saved is not None or original and original.get("override") is not None:
         dedup_require(original == accepted, "accepted override evidence changed")
+    receipts = wave_recorded_receipts(saved["findings"]) if saved else None
     return wave_audits(pl, nn, w, names, accepted["base"], tip, accepted["tracks"], True,
                        decision=saved["decision"] if saved else None, retained=saved["findings"] if saved else (),
-                       legacy="planning_policy" not in accepted and saved is None)
+                       legacy="planning_policy" not in accepted and saved is None, review_receipts=receipts)
 
 
 class WaveMoved(ValueError):
@@ -6192,6 +6394,15 @@ def cmd_wave(pl, args):
                 tracks[name] = sha
             dedup_require(args.override == bool(args.dec), "use --override together with --dec DEC-NNN")
             dedup_require(not (args.propose_override and args.override), "choose proposal or acceptance")
+            receipts = {}
+            for item in args.review_receipt:
+                scope_name, sep, receipt_dir = item.partition("=")
+                dedup_require(sep and scope_name and receipt_dir and scope_name not in receipts,
+                              "use one --review-receipt SCOPE=DIR per substituted scope")
+                receipts[scope_name] = receipt_dir
+            if receipts:
+                dedup_require(args.propose_override or args.override,
+                              "use --review-receipt only with --propose-override or --override --dec DEC-NNN")
             pending_path = folder/"integrations"/(tip+".json")
             pending = dedup_read(pl.root,pending_path)
             done = dedup_read(pl.root,folder/"accepted.json")
@@ -6200,7 +6411,8 @@ def cmd_wave(pl, args):
             legacy = bool(prior) and "planning_policy" not in prior and earlier is None and not args.propose_override
             retained = earlier["findings"] if earlier and earlier["decision"] == args.dec else ()
             tracks, audits, override = wave_audits(pl, nn, w, names, base, tip, tracks, decision=args.dec,
-                                                  retained=retained, propose=args.propose_override, legacy=legacy)
+                                                  retained=retained, propose=args.propose_override,
+                                                  legacy=legacy, review_receipts=receipts)
             result = dict(version=1, phase=nn, wave=w, ref=ref, base=base, candidate=tip, tracks=tracks, audits=audits)
             if not legacy:
                 result["planning_policy"] = "both_endpoints"
@@ -7745,6 +7957,8 @@ def build_parser() -> Parser:
             p.add_argument("--dec")
             p.add_argument("--propose-override", action="store_true",
                            help="return the exact decision marker for verified refusals without accepting")
+            p.add_argument("--review-receipt", action="append", default=[],
+                           help="supply an alternate standalone review receipt directory as SCOPE=DIR")
     p = sub.add_parser("wave-adopt", parents=[common])
     p.add_argument("phase")
     mode = p.add_mutually_exclusive_group(required=True)
