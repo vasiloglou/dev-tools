@@ -2199,26 +2199,30 @@ Read worktree-bound context and guard supported native write requests.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `bounded_file(root, relative)` | function | 32 | (no docstring) |
-| `unique_object(pairs)` | function | 43 | (no docstring) |
-| `git(cwd, *args)` | function | 50 | (no docstring) |
-| `frontmatter(content, fields)` | function | 59 | Extract unambiguous flat fields from an existing workflow artifact. |
-| `phase_number(value)` | function | 102 | (no docstring) |
-| `roadmap_facts(root, planning, read, *, check_branch)` | function | 109 | (no docstring) |
-| `milestone_facts(root, planning)` | function | 152 | (no docstring) |
-| `provider_active(root, harness, config)` | function | 190 | Recheck project enablement locally, without loading a plugin or executing project code. |
-| `opt_in(root, harness, script, guard)` | function | 234 | (no docstring) |
-| `event_root(event, script, name)` | function | 273 | (no docstring) |
-| `context(event, harness, script)` | function | 285 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 304 | Read bounded regular blob bytes from a Git revision. |
-| `plan_approval_revision(root, planning, head, phase)` | function | 317 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
-| `roadmap_gate(root, planning, head)` | function | 353 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 417 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 470 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 502 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 538 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 583 | (no docstring) |
-| `main()` | function | 587 | (no docstring) |
+| `file_limit(path)` | function | 36 | (no docstring) |
+| `bounded_file(root, relative)` | function | 40 | (no docstring) |
+| `unique_object(pairs)` | function | 52 | (no docstring) |
+| `git(cwd, *args)` | function | 59 | (no docstring) |
+| `frontmatter(content, fields)` | function | 68 | Extract unambiguous flat fields from an existing workflow artifact. |
+| `phase_number(value)` | function | 113 | (no docstring) |
+| `branch_prefix(root, read)` | function | 120 | (no docstring) |
+| `phase_branch_owner(branch, prefix)` | function | 140 | (no docstring) |
+| `phase_registrations(state, phase, prefix)` | function | 156 | (no docstring) |
+| `roadmap_facts(root, planning, read, *, check_branch)` | function | 185 | (no docstring) |
+| `milestone_facts(root, planning)` | function | 231 | (no docstring) |
+| `provider_active(root, harness, config)` | function | 269 | Recheck project enablement locally, without loading a plugin or executing project code. |
+| `opt_in(root, harness, script, guard)` | function | 313 | (no docstring) |
+| `event_root(event, script, name)` | function | 352 | (no docstring) |
+| `context(event, harness, script)` | function | 364 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 383 | Read bounded regular blob bytes from a Git revision. |
+| `plan_approval_revision(root, planning, head, phase)` | function | 396 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
+| `roadmap_gate(root, planning, head)` | function | 432 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 496 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 549 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 581 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 617 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 662 | (no docstring) |
+| `main()` | function | 666 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup
