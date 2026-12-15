@@ -63,6 +63,14 @@ of the committed candidate. It needs exit 0 and a successful call. A skip,
 collection alone or a missing case blocks the fast-forward. Approval, a
 review, delegation and an override each leave execution permissions unchanged.
 
+The wave snapshot copies regular tracked files. It omits inherited symbolic
+links without reading their targets. Adding, removing or changing a link blocks
+the run. Links in tests, the acceptance tree, the current phase or locked inputs
+also block it, as do linked Python modules and pytest configuration files.
+A project-owned `--phase` selector can use the default planning and acceptance
+directories without registering the two plugin settings. The snapshot exposes
+its own project root and `src` directory for imports.
+
 At the first checkpoint show the input, action, expected and observed result,
 elapsed time, evidence and outstanding obligations. On failure or a missed
 checkpoint stop expansion, report the blocker and try the smallest authorized
