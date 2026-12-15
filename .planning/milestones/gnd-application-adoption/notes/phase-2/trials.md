@@ -5,7 +5,7 @@ I checked the installed procedures and policy in each plugin. On fresh copies I 
 The recovered model matched the original outputs and effects before the policy change. The new operation requires the same loan to be current and unreserved. The prior operation remains usable by the former caller. The final model and adapter are bound separately below.
 
     6947f804cbce4257bb5100e82f3760865f0386de67fddf5abed2f7f34cb4b1d0  renewal_gnd/model.orm.yaml
-    ef187046e7634e8d6731d367587f8dfc4fdc3e44bc9b97812d7c9e3d15f1652b  src/renewal.py
+    df0a08fd2fc64851efe70ccf60e507dec836dddd191afe97a9348acf56f506c8  src/renewal.py
 
 | Public case | Exit | Observation |
 |---|---|---|
@@ -22,9 +22,11 @@ I compared the new badge case objects in both packages with their counterparts a
 
 The capture digests below bind the four files staged with the record. The full reach diagnostic and JUnit report remain private. Only holders can verify those two hashes.
 
-    37f988917c23289451d9d940036f664499dcd4ee98bacd438ff512ec60057336  dvtm.json
-    108e6bf9bdc7d0bc6dbfbd455cd2d02f8b4ec2afd58dfb0f1bebba8bdb6b5be2  dvtp.json
+After repair the complete recovery, preview, verified public cases and both badge recordings matched their first delivery runs. A connected target now receives a fresh check on an isolated copy. The focused controls cover the equivalent model, changed policy, an unrelated addition, a missing model after adapter installation and link conflicts. The denial test distinguishes the hypothetical post-state that GND computes on failure from the effects the caller publishes.
+
+    63b036931074f67edf0aeb37c1c7f3d6a7995abd512ab15f6fadeb2422adbc1c  dvtm.json
+    fbb7cdced870b23333dfe570a2aaec3e5b1a84495d9e7588808ad38b4717866b  dvtp.json
     85d860f7c695575b3daa3a94e478173eea640ec482e1c4bb7888c383289e9999  extension/dvtm.json
     264b673281b22b8761fdece33dcdce2278421e3a701de24052034900e6fe9c77  extension/dvtp.json
-    c22a6c051ccfa69335c918a6c8da6f421f57fab167a12cbf25d27ff14d4cae22  reach-final.json
-    8385a6401b0ad0d91e8b453b18f399311a5c8bf6dbed20ab70414f969a173eb2  app.xml
+    433afbddf6001eb154df7723a6f1c3de5bb7c3c7637142c6c8ceb0f5bbdb0086  reach-final.json
+    2efa2a1bc57c55b19330445f6899d4146b9b18907789de5e768ca959b5585247  app.xml

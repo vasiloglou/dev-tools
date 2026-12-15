@@ -6,8 +6,8 @@ Gemini reviewed all 32 changes in the phase diff including the spec. It checked 
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Adapter accepts inconsistent reports and lacks final ownership controls | yes | blocking | open | — | Test malformed type and verdict cases and model mutation directly. Denied hypothetical facts are real GND output. Verify that no effect is published. |
-| F2 | Existing connections classified by a single exact snapshot and reverse evidence unchecked | yes | blocking | open | — | Exercise both connected models, a benign addition, partial integration, alias and damaged reverse evidence. Require fresh validation and public observations before routing. |
+| F1 | Adapter accepts inconsistent reports and lacks final ownership controls | yes | blocking | fixed | 613b31db9fb852ad99ff4779c788e311da7da807 | Test malformed type and verdict cases and model mutation directly. Denied hypothetical facts are real GND output. Verify that no effect is published. |
+| F2 | Existing connections classified by a single exact snapshot and reverse evidence unchecked | yes | blocking | fixed | 613b31db9fb852ad99ff4779c788e311da7da807 | Exercise both connected models, a benign addition, partial integration, alias and damaged reverse evidence. Require fresh validation and public observations before routing. |
 
 The review also identified style limits of pinned YAML edits, redundant policy checks behind byte comparison and fixed fixture commands. The trial scope does not include arbitrary YAML formatting, edited package headers or arbitrary command arguments.
 
