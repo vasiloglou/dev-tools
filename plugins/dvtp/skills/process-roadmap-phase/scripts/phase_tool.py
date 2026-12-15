@@ -6468,7 +6468,7 @@ def wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later):
     return wave_unchanged(pl,nn,old,head,permitted, allow_approved_additions=True)
 
 
-def prototype_proof(pl, nn, tip, receipt, run_pytest=False):
+def prototype_proof(pl, nn, tip, receipt, run_pytest=False, *, prototype_base=None):
     """Observe the exact prototype call once, then verify its saved inputs and reports."""
     pdir = pl.phase_dir(nn)
     first = pdir / f"{nn}-01-PLAN.md"
@@ -6488,8 +6488,12 @@ def prototype_proof(pl, nn, tip, receipt, run_pytest=False):
             dedup_require(dedup_digest((project / first.relative_to(pl.root)).read_bytes()) == binding["plan_sha256"],
                           "candidate changed the approved prototype plan")
 
+        inputs = json.loads(lock.read_bytes())
+        protected = [pdir.relative_to(pl.root), *inputs["files"], *inputs.get("fixtures", {}),
+                     *inputs.get("fixture_sources", [])]
         proof = tests["observe_pytest"](pl.root, tip, PLANNING, SETTINGS["acceptance_dir"],
-                                        "--phase", nn, "./" + node, check_snapshot=check_snapshot)
+                                        "--phase", nn, "./" + node, check_snapshot=check_snapshot,
+                                        prototype_base=prototype_base, protected=protected)
         proof["execution"]["tree"] = tree
         proof.update(binding)
     else:
@@ -6858,7 +6862,8 @@ def cmd_wave(pl, args):
                 if w == 1:
                     dedup_require(not done or done == pending, "prototype integration proof changed")
                     dedup_require(head == base or pending, "missing installed prototype proof")
-                    result["prototype"] = prototype_proof(pl, nn, tip, done or pending, args.run_pytest)
+                    result["prototype"] = prototype_proof(pl, nn, tip, done or pending, args.run_pytest,
+                                                          prototype_base=base)
                 elif head != base and (not done or head == tip):
                     ids = wave_previous(pl, nn, plans, waves, home, w, base)
                     dedup_require(ids == row["prerequisites"], "prerequisite audits changed")

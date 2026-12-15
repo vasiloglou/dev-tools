@@ -10006,6 +10006,67 @@ def test_mvp_roadmap_coverage(roadmap_scan):
     assert set(p.run("wave-start", "01", "1")["plans"]) == {"01-01", "01-03"}
 
 
+def test_mvp_roadmap_inherited_link(roadmap_scan):
+    """An unrelated inherited link is absent, even when the link destination exists."""
+    p = roadmap_scan
+    marker = p.root.parent / "outside.txt"
+    marker.write_text("outside")
+    (p.root / "archived").symlink_to(marker)
+    p.prepare_scan()
+    p.approve_scan()
+    attempt = p.candidate()
+    assert p.run(*attempt, "--run-pytest")["candidate"] == attempt[-1]
+
+
+def test_mvp_roadmap_snapshot_links_and_legacy_layout(roadmap_scan):
+    import runpy
+    p = roadmap_scan
+    scripts = p.plugin / "skills/process-phase/scripts"
+    reader = runpy.run_path(str(scripts / "milestone_state.py"))
+    tests = reader["Milestone"].companion("milestone_tests.py")
+    observe = tests["observe_pytest"]
+    target = p.root / ROADMAP_NODE.partition("::")[0]
+    target.parent.mkdir(parents=True)
+    (p.root / "tests/conftest.py").write_text(
+        'def pytest_addoption(parser): parser.addoption("--phase", action="store")\n')
+    (p.root / "src").mkdir()
+    (p.root / "src/sample_entry.py").write_text("value = 42\n")
+    target.write_text("def test_lists_files():\n    from sample_entry import value\n    assert value == 42\n")
+    commit(p.root)
+    args = (".planning", "tests/acceptance", "--phase", "01", "./" + ROADMAP_NODE)
+    assert observe(p.root, "HEAD", *args)["exit"] == 0
+    with pytest.raises(ValueError, match="TEST_OUTCOME"):
+        observe(p.root, "HEAD", "unexpected", *args[1:])
+    original = git_in(p.root, "rev-parse", "HEAD")
+    link = p.root / "old-data"
+    link.symlink_to("missing")
+    commit(p.root)
+    base = git_in(p.root, "rev-parse", "HEAD")
+    with pytest.raises(ValueError, match="UNSAFE_PATH"):
+        observe(p.root, base, *args)
+    with pytest.raises(ValueError, match="UNSAFE_PATH"):
+        observe(p.root, base, *args, prototype_base=original)
+    opts = dict(prototype_base=base)
+
+    def absent(tree):
+        assert not (tree / "old-data").is_symlink() and not (tree / "old-data").exists()
+
+    assert observe(p.root, base, *args, **opts, check_snapshot=absent)["exit"] == 0
+    with pytest.raises(ValueError, match="UNSAFE_PATH"):
+        observe(p.root, base, *args, **opts, protected={"old-data"})
+    for destination in ("changed", None):
+        link.unlink()
+        if destination:
+            link.symlink_to(destination)
+        commit(p.root)
+        with pytest.raises(ValueError, match="UNSAFE_PATH"):
+            observe(p.root, "HEAD", *args, **opts)
+    (target.parent / "helper.py").symlink_to("missing.py")
+    commit(p.root)
+    with pytest.raises(ValueError, match="UNSAFE_PATH"):
+        observe(p.root, "HEAD", *args, prototype_base=git_in(p.root, "rev-parse", "HEAD"))
+
+
 def test_mvp_roadmap_listing(roadmap_scan):
     p = roadmap_scan
     p.prepare_scan()
