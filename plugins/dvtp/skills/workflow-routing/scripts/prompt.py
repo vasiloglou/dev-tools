@@ -75,13 +75,14 @@ def frontmatter(content, fields):
                 if key in values:
                     raise ValueError("conflicting front matter")
                 # Keep quoted hashes in scalar values. Comments follow a complete scalar.
-                scalar = value.strip()
+                value = value.removesuffix("\r")
+                scalar = value.strip(" \t")
                 if key in {"gate", "gates"} and scalar.startswith(("'", '"')):
                     # A quoted scalar is never a block mapping or a flow list.
                     # Keep its quotes so even an empty string stays distinct.
                     values[key] = scalar
                     continue
-                single = re.fullmatch(r"'((?:[^']|'')*)'(?:\s+#.*)?", scalar)
+                single = re.fullmatch(r"'((?:[^']|'')*)'(?:[ \t]+#.*)?", scalar)
                 if single:
                     scalar = single[1].replace("''", "'")
                     if key == "registered_branches":
@@ -89,10 +90,10 @@ def frontmatter(content, fields):
                         scalar = json.dumps(scalar)
                 elif key == "registered_branches":
                     # The branch decoder consumes its own JSON and trailing comment.
-                    if not re.sub(r"\s+#.*$", "", value).strip():
+                    if not re.sub(r"[ \t]+#.*$", "", value).strip(" \t"):
                         scalar = ""
                 elif scalar.startswith('"'):
-                    quoted = re.fullmatch(r'"((?:[^"\\]|\\.)*)"(?:\s+#.*)?', scalar)
+                    quoted = re.fullmatch(r'"((?:[^"\\]|\\.)*)"(?:[ \t]+#.*)?', scalar)
                     if quoted:
                         scalar = json.loads('"' + quoted[1] + '"')
                 elif key == "gates" and scalar.startswith("["):
@@ -104,7 +105,7 @@ def frontmatter(content, fields):
                         scalar = ""
                 elif not scalar.startswith("'"):
                     # Retain the separator in "gate: # note" until stripping comments.
-                    scalar = re.sub(r"\s+#.*$", "", value).strip()
+                    scalar = re.sub(r"[ \t]+#.*$", "", value).strip(" \t")
                 values[key] = scalar
     return values
 
@@ -196,7 +197,7 @@ def roadmap_facts(root, planning, read=bounded_file, *, check_branch=True):
     primary = state.get("phase_branch")
     if primary and check_branch:
         try:
-            branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD").decode().strip()
+            branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD").decode().removesuffix("\n")
         except subprocess.CalledProcessError as error:
             if error.returncode == 1:  # Detached HEAD has no branch-scoped authority.
                 return UNKNOWN

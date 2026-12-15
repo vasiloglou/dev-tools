@@ -793,7 +793,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - used_by: (none)
 - run_by: plugins.parity
 - tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py
-- reread: 2026-12-14. Mirror phase.state phase_registrations for named and legacy branches, using the configured branch prefix. Empty legacy registrations preserve primary ownership without adding aliases. The standalone hook cannot import phase_tool. It reads bounded files from the worktree or a commit, accepts qualified statuses and allows 2 MiB for ROADMAP.md while retaining 256 KiB for other inputs.
+- reread: 2026-12-15. Preserve Unicode whitespace in Git and state branch names. Match primary phase ownership and explicit aliases using the configured prefix. The standalone hook reads bounded worktree files and committed blobs without importing phase_tool.
 
 ## The component index
 
