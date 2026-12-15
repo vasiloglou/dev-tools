@@ -15349,6 +15349,23 @@
         "stdout": ""
       }
     },
+    "24fead85136ccd41df1490377374ce6b2f75cb82736d6c51639e25383d87b2be": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 66. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2506ba4ef16f5fc4b7b6b865c9f49f187e29818371c13e8c12bd8b56a88152dc": {
       "base": {
         "argv": [
@@ -21495,6 +21512,23 @@
         "stdout": ""
       }
     },
+    "3366b59bc4d10ca08381b70caebe644a406c952c28b602bfe6d6672422d90af1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 95. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "33717f86185511615aa62b9a468d3c6b246366f0422c9961b5f37f64c3594f1f": {
       "base": {
         "argv": [
@@ -24052,6 +24086,23 @@
         "stdout": ""
       },
       "disposition": "The build root copies the affected scripts into both plugins and does not invoke their runtime branches. The synthetic watcher tests verify both journal capture on supported Python and fallback to the plain reviewer on older Python.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3969e019aa5fbc9109d82fce84fec764b63b6c6610ccad63cf3f44f2e3c5548d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 83. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -30368,6 +30419,23 @@
         "stdout": ""
       }
     },
+    "476fcea4d1904f5f6d40c7332d224e6e5c9ec02c70526af3f1b09ff50871e309": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, bounded_file at base line 39. The local reader now selects a size bound by filename before reading one extra byte to detect overflow. test_roadmap_file_limits exercises both bounds. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4771c3fe28f513dc1f1c25587ed25b97717b2363db44e3e3276218b814a8e474": {
       "base": {
         "argv": [
@@ -33293,6 +33361,23 @@
         "stdout": ""
       },
       "disposition": "PR 147 integration with main after PR 148. Cumulative base removed_arm at skills/phase/process-phase/scripts/phase_tool.py:gate_problems line 4743. The incoming initialization and prototype requirements precede transition checks. Current wave proof remains mandatory alongside the existing reuse, gap, verification and lock checks. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4e3c79aa3fb57f6dda932e6af59145d11445356c46d626cd1e62a13acf49bf20": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 88. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -45137,6 +45222,23 @@
         "stdout": ""
       }
     },
+    "6904f1370084d745e2a9ab2c192d6ae7debb02eb0172c1f94105f38f9674b936": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 80. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "69113d26c93c0296c5ff1add215219245ab26490d7e026e5e30a939fa7019455": {
       "base": {
         "argv": [
@@ -48554,6 +48656,23 @@
         "stdout": ""
       },
       "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "71a9a707173978787659a9ccd490aa821ef148dd27d1a7dbb4a8f79d150a6758": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 92. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -52053,6 +52172,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, installer, handoff and workflow fixtures cover these operations separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7906d8521548a5c125d87a16c17b9df29595c46c5987b9bca39fd6b790dacce0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 87. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -58558,6 +58694,23 @@
         "stdout": ""
       }
     },
+    "87c5e6f4b0c538347f72b8ca6e2cdf24f17d487483c254ea48f9a8349c707fc2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 84. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "87db0fd4396c918bf4fd2e774aa74f0b9e58cb5a25266c2e1888f091bbd93505": {
       "disposition": "locations at 370, column 80, locate. Validate the conventional Claude index path only after the unselected primary candidate is missing. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -61736,6 +61889,23 @@
         "stdout": ""
       }
     },
+    "8f78e9d9b948054b515f46b3564b0df008b4098b0e8d15c3f70ee63e9d5f1214": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 94. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8f889984ffc957fc586e685c33478a73da6ecc9d205250a67061819483fe6668": {
       "base": {
         "argv": [
@@ -63108,6 +63278,23 @@
     },
     "91fa6d3f57566662e2128ad73f14322368529f69a15f9ddec2e80119ad2940e5": {
       "disposition": "locations at 329, manifest.relative_to. Express the checked manifest candidate relative to the project for validation after excluding out-of-root and discovery parents. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "91fe3648ffb33e14ddcdcd4ddbbd3490d15b95785f15a2d084ae9abd990d00e3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 73. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -81686,6 +81873,23 @@
         "stdout": ""
       }
     },
+    "bd30bdae22c60480c8cb7e70c416d3cff37ff7c9f71acb6eb40186939dd8a059": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 65. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bd316ce16a17a7eb341a2ce711764a7707c7ed83dba667a0d6a763666296cee3": {
       "base": {
         "argv": [
@@ -81885,6 +82089,23 @@
     },
     "bd9a144965ece0a9acdfc63f7c99a7bfca81698659a9d60295b6f7d967e2975b": {
       "disposition": "Phase 5. Probes.install line 1179, column 46, json.dumps. Vary the selected workflow and literal Codex handler definitions in the disposable project. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bd9e7682896022778555c83e4dfbf6d596863a9bc64388064c44f6f6da9197d0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, commit_file at base line 313. The blob size check now applies the same per-file limits as local reads. test_roadmap_file_limits covers accepted and oversized committed files. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -89088,6 +89309,23 @@
         "stdout": ""
       }
     },
+    "cef56abe2366f4cbfa83d0d0542dd422552c43694b6a6ec4ef90079d6b86f28a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, roadmap_facts at base line 126. The status scan accepts qualified labels and still requires one matching status. test_roadmap_syntax_and_ambiguity covers duplicate and malformed labels. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cf0f1084e5b2a6e4f6825ce07890bf7fbc6b76b97171f5d170b36f6789087c5b": {
       "base": {
         "argv": [
@@ -90195,6 +90433,23 @@
         "stdout": ""
       },
       "disposition": "PR 148 integration with 378d6ef2. skills/milestone/process-phase/scripts/review_tool.py review_frozen_packet at base line 1948. Preserve per-seat transport, health checks, final verification and outcome accounting. Check plan dispatch before sending. Synthetic panel tests cover approved and denied dispatch and stale evidence. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d10ee73bf91d9594f317c3ad7093ac3483196e75990dc0801c3ac168354dd300": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 85. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -94774,6 +95029,23 @@
     },
     "dcc371ed8d405e40f8a0bdb63ec05c0bad2f890653f20bb3a70c560d7384b86b": {
       "disposition": "Phase 6. Probes.install line 1551, column 28, diagnose. Require healthy Claude JSON, the expected provider and the same configured features. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dcc9608f573ba006ff557bc1c59c32f64458c1e4dd4c3133ebcceb76b39d40f5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 67. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -101090,6 +101362,23 @@
         "stdout": ""
       }
     },
+    "eb44eb0f56166c75c4fe46fdfd8592da968322f50b319b8bc0b45ae6e9657c75": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 81. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "eb453ba3773cca0e234267ce4811adf5691b0da649a42637c2ee0425b3ae8504": {
       "base": {
         "argv": [
@@ -106288,6 +106577,23 @@
         "stdout": ""
       }
     },
+    "f7579448be2ca9fa28abca22128536d190900f5a0b21924e7a027537c5733698": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 77. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f75c66579a9d61857685fb384cb852eb84eea6a5238acac74996128c946f2596": {
       "base": {
         "argv": [
@@ -106757,6 +107063,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged hand-off inspector in both snapshots. The hand-off fixtures exercise hook discovery separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f8568a7114b5a4b93b1130896694fd74e497977742b3e8aa0863b09a5cddf5f5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 97. The key matcher now accepts horizontal whitespace before the colon. The loop body and its value checks are unchanged. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
