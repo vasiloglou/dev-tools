@@ -2025,6 +2025,23 @@
         "stdout": ""
       }
     },
+    "043b460b74d44119d1ad03cd8d075cd620f08f6501b55e3b9c2b8087495a257c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, roadmap_facts at base line 145. Validate the registration mapping, comment suffix and every branch list before use. Replay the build for packaging at both endpoints. test_primary_phase_ownership_and_registrations and test_branch_prefix_settings_worktree_and_committed exercise the reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "043ff5c23a0762ed02655c663fb83b5de1e8b839b2dacb1004eb53ddd60f244d": {
       "base": {
         "argv": [
@@ -12290,6 +12307,23 @@
         "stdout": ""
       }
     },
+    "1ca5ac3d585177b7eecfcc04efbaa5e4108f0bf652f84abc5ffe2644512849d0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, roadmap_facts at base line 143. Malformed registration JSON still returns unknown. Primary names now undergo the same check. Replay the build for packaging at both endpoints. test_primary_phase_ownership_and_registrations and test_branch_prefix_settings_worktree_and_committed exercise the reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1caf4d20104c49428f8599496e2cb0548fdbc606a85a813ddaf906670899522c": {
       "disposition": "Phase 6. Probes.install line 1243, column 20, file.write_bytes. Restore the exact local settings, trials and generated page. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -13304,6 +13338,23 @@
     },
     "1f95b71d7821b44b3c8b5ce6609096e16e286d59243091098d5423610f24751c": {
       "disposition": "Probes.install at 989, json.dumps. Serialize the local hook pair with the explicit false override as a JSON boolean. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1fac469de1f2bbbaf614131523dc1c0a118ad3edf7a7016e09555ed0c8f0c4d1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, roadmap_facts at base line 137. Treat empty legacy lists and null as no additional names. Read explicit registrations even when the checked out branch is primary. A named primary may identify a different phase. Replay the build for packaging at both endpoints. test_primary_phase_ownership_and_registrations and test_branch_prefix_settings_worktree_and_committed exercise the reader.",
       "head": {
         "argv": [
           "--check"
@@ -14980,6 +15031,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "23f110dc5acd90dc34f65d59da0819beda6c39439b62546d749ca91aa8b6f4e2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 97. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -21096,6 +21164,23 @@
         "stdout": ""
       }
     },
+    "3257b7a422ed62db2f134d150da12f892fb27dab8a761b495061e14210e1200b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, bounded_file at base line 39. The local reader now selects a size bound by filename before reading one extra byte to detect overflow. test_roadmap_file_limits exercises both bounds. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "326e158ab2f17b04e411c673dd552d30a717da593f00a6258c301573f0c95512": {
       "base": {
         "argv": [
@@ -21461,6 +21546,23 @@
         "stdout": ""
       }
     },
+    "333b9eaa695ab03551fff8f18c955e7fc7e7b25e0e8fb65268eabde6020bfe86": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, roadmap_facts at base line 133. Return unknown for a detached HEAD whenever phase registrations restrict the checkout. Replay both build checks for packaging. The hook tests exercise branch registration and checkout selection.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "33406de879a22deb1d11c9f5156e8afd0763b51a1c82fcac9188370e859160af": {
       "base": {
         "argv": [
@@ -21790,6 +21892,23 @@
         "stdout": ""
       },
       "disposition": "PR 148 integration with 75f7b338. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2680. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "33dbaf7755119b30ad4b8f61d96de333b611a0983e5e7e0e7283d44df7750bb7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 94. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -23280,6 +23399,23 @@
         "stdout": ""
       },
       "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3784b6fbac3204d09b8dc8aaf4276f62312f6dcd019355f92367a8e397f00220": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, roadmap_facts at base line 141. Preserve decoding of double-quoted registration maps in phase_registrations. Replay the build for packaging at both endpoints. test_primary_phase_ownership_and_registrations and test_branch_prefix_settings_worktree_and_committed exercise the reader.",
       "head": {
         "argv": [
           "--check"
@@ -28429,6 +28565,23 @@
     },
     "433aff03a42d3b1876d4a5bd2d61141accbdd359a31d4009b7a72a0947e30a29": {
       "disposition": "locations at 329, manifest.relative_to. Express the checked manifest candidate relative to the project for validation after excluding out-of-root and discovery parents. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4342a15040bc45635152303412fe0d27c57b5d0dd6c57da8ca843035bb69b961": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 66. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -35273,6 +35426,23 @@
     },
     "52fd39bb4e6e7f573c499ffb5e097a29256a943c77f3e768cc5404d6dab72ac0": {
       "disposition": "Phase 5. Probes.install line 1231, column 22, diagnose. Exercise the refusal for an absent revision. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "52fdd9ffffb2e1cd3d842133d760abc5269cf94b19f9af2c5aa6ccf7a82fe036": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, roadmap_facts at base line 129. Read the checked-out name for any populated registration map, including when the primary is absent. Replay both build checks for packaging. The hook tests exercise branch registration and checkout selection.",
       "head": {
         "argv": [
           "--check"
@@ -44536,6 +44706,23 @@
         "stdout": ""
       }
     },
+    "674269a0340dbbedf29952ad3502d6d36a995716999f43e0cd048aabfa944318": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 67. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6745f847e46fcce807a0464b358144f66d32b24260603b9ce50b1895f288b5cf": {
       "base": {
         "argv": [
@@ -46903,6 +47090,23 @@
         "stdout": ""
       }
     },
+    "6cf2876d9ec51cc3d5f7a972e155860775699501bc9d61582873e33753930e9b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, roadmap_facts at base line 130. Keep the Git branch lookup and detached HEAD check. Remove only the final Git newline to preserve exact branch identity. Resolve the primary name against its owning phase. Replay the build for packaging at both endpoints. test_primary_phase_ownership_and_registrations and test_branch_prefix_settings_worktree_and_committed exercise the reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6cf4a119160c10517db12f292abd0d5bb345fd3bc32efe8c5bee5a5018f51e0d": {
       "disposition": "Phase 6. Probes.install line 1242, column 24, columns.split. Require the six named columns in order. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -48690,6 +48894,23 @@
     },
     "719a1f96374dd8005d2a7e7c000e59d797799c1c45382837d2aed4599a89ebfb": {
       "disposition": "Probes.install at 917, trials.write_text. Put invalid TOML in local trial settings so an unauthorized parse would turn an unresolved report into a refusal. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "71a294c3a97b5c57353a62f478602e507a478a466654b388c836e52730c3ab9a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 88. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -55934,6 +56155,23 @@
         "stdout": ""
       }
     },
+    "817825ce6631b187afa935aa0b66806abf6de05b74886d2b588a47b9f5872943": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 95. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8178f280584a04f65020d9e25bae63c971794f0a0e9a23e84b42520783d82b0b": {
       "disposition": "Probes.install at 1174, (claude / 'settings.json').write_text. Add the same pair to the project file while retaining local declarations to create duplicates across visible sources. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -56915,6 +57153,23 @@
         "stdout": ""
       },
       "disposition": "Phase 4. skills/phase/process-phase/scripts/milestone_state.py observe at base line 1013. The shared probe preserves existing assertions and adds review evidence and refusal examples. The installation check separately executes every required pair. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "83b355f9d81d3b598a6806f4e62f2711f56a6175ce6b6d7ddf2dac6204da4bb5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, commit_file at base line 313. The blob size check now applies the same per-file limits as local reads. test_roadmap_file_limits covers accepted and oversized committed files. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -57933,6 +58188,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5, phase start skills/commit-checks/scripts/install.py feature_report line 859. Retained. Refuse a top-level mismatch or invalid absolute Git paths with an invalid project root error before interpreting hook ownership. Compare build --check at both endpoints for package consistency. Branch execution remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8592f457ae7bc5e3f1eaf4e265de2b4dd5b7a19ba1f4f149c4e8891208ee94fa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, roadmap_facts at base line 139. Move JSON and duplicate key validation to phase_registrations for all primary and alias comparisons. Replay the build for packaging at both endpoints. test_primary_phase_ownership_and_registrations and test_branch_prefix_settings_worktree_and_committed exercise the reader.",
       "head": {
         "argv": [
           "--check"
@@ -60446,6 +60718,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8bd6e5da2235b49eb244a4000e43b554f1ab3e76dc1e7e34accbac96fe7534c0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 87. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -66168,6 +66457,23 @@
         "stdout": ""
       }
     },
+    "989fc26733b3b4d3b12ab5cd0adec59097a1cd75aed0d73a1aa8cec06334acfe": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 80. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "98a471b2a45b55f7675ec69b092347adc61980683ad0ff55794077ece9c4f813": {
       "base": {
         "argv": [
@@ -67975,6 +68281,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9c71dcaf06b0d56fb6fa277de3d63d97cc3692ca5b854f01875030867e22a147": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, roadmap_facts at base line 148. Match the checked out branch against the current phase after combining explicit and inferred registrations. Replay the build for packaging at both endpoints. test_primary_phase_ownership_and_registrations and test_branch_prefix_settings_worktree_and_committed exercise the reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -73398,6 +73721,23 @@
         "stdout": ""
       }
     },
+    "a881b7642a6473a0872800c31c67062326681a59099b79d2284ddbaabe2d2b63": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 84. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a882afb24f68529980121ba0dc04f1b8d1b607ef6ce1a0f2b7d52792b32d3b0f": {
       "base": {
         "argv": [
@@ -77339,6 +77679,23 @@
         "stdout": ""
       }
     },
+    "b292f34b821a14eca5f7f88dad1470c42e560084ebee52082a35ff2592cffa14": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 73. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b293831dc40eea9bb14db14411047c60051852589eb98900627b1f52afd91208": {
       "base": {
         "argv": [
@@ -77551,6 +77908,23 @@
     },
     "b2f52ddb9a1d9a3f88d86f1289aad237c419e17b40c49070da63d10ab3ec3135": {
       "disposition": "locations line 353, Path.is_file. Look for the conventional Claude index only after the selected and existing paths are exhausted. Shared client skills must remain in the project. The build verifies packaging. The dvtm preview exercises locations without proving each branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b319328ea45fedec0cd770b94f7b1ac8bd61c8528184a8bf51d991e2c0c66980": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 85. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -79542,6 +79916,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 3. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The failure arm still refuses incomplete evidence and now requires a pinned catalog and runner with 180 paths, 46 probes and no skips. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b80085027ce1b9378ca4ecf795d374aa82392b27525619e02c79fc69f03735a4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 81. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -82652,6 +83043,23 @@
         "stdout": ""
       }
     },
+    "bf055b15b0ae24cca0f9568217ee3251064c52111d6fb2285e995973863e03f0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 77. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bf08908413ae4c984d9d4906b4a0167df0f13022938bc88de5a98ba4f96f6408": {
       "disposition": "Probes.install at 835, trials.write_text. Put invalid TOML in local trial settings so an unauthorized parse would turn an unresolved report into a refusal. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -84775,6 +85183,23 @@
         "stdout": ""
       },
       "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py main lines 1235\u20131255. Extended. Each action still requires a project. The parser now includes permission and disables abbreviated subcommand options. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c462cef4f2e8f88eb5a98e39e1bcbb5fcbefc452f8088c5b7cf4abf93e1a2543": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, roadmap_facts at base line 126. The status scan accepts qualified labels and still requires one matching status. test_roadmap_syntax_and_ambiguity covers duplicate and malformed labels. Replay the build check on both revisions to verify packaging of the hook.",
       "head": {
         "argv": [
           "--check"
@@ -99787,6 +100212,23 @@
         "stdout": ""
       }
     },
+    "e74e227b82f8e61755763ec04a7c450576307a42950d36e8d3614df21450eb32": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 83. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e755d101570b77558df48b9971a976a3beaf8f383558c474377442e10f326cb7": {
       "base": {
         "argv": [
@@ -101422,6 +101864,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build itself does not execute commit-checks.scripts.reach_gate:pinned_locations. Sync, installer, handoff and workflow fixtures exercise their behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "eb3e56ca0f17a1e745896e5618684d45d33fdd79968f468af972e48f72b15fc6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, roadmap_facts at base line 132. Preserve the distinction between a detached HEAD and other Git errors when checking registered branches. Replay both build checks for packaging. The hook tests exercise branch registration and checkout selection.",
       "head": {
         "argv": [
           "--check"
@@ -103451,6 +103910,23 @@
         "stdout": ""
       }
     },
+    "efa89ff99c5ada5e8789f5753c4971a60c121b667b8d6ab7c2ce9153539db939": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 65. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "efaa38dab4a2fd2f7f13f15cb23aa275ce4bbeb770b62d3af60a8ce5a5d79f70": {
       "disposition": "locations line 299, manifest.relative_to. Validate a project-relative manifest path and require the file before accepting plugin equipment. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
       "head": {
@@ -105198,6 +105674,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f40ccfe8b07e8abea0953271f8a7c729438f5d148eb4205dad2c559dff3f9551": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Workflow routing, frontmatter at base line 92. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
