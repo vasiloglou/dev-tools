@@ -51,8 +51,16 @@ class Outcomes:
         self.selected = [item.nodeid for item in session.items]
         if self.roadmap and self.selected and self.selected != [self.roadmap[1].removeprefix("./")]:
             raise ValueError("select one exact roadmap prototype node, including its parameter")
-        self.roots = [str(session.config.rootpath), session.config.getini("phase_planning_dir"),
-                      session.config.getini("phase_acceptance_dir")]
+        self.roots = [str(session.config.rootpath)]
+        for key, default in (("phase_planning_dir", ".planning"), ("phase_acceptance_dir", "tests/acceptance")):
+            try:
+                value = session.config.getini(key)
+            except ValueError:
+                # Project-owned --phase selectors may not register the plugin's ini keys.
+                if not self.roadmap or key in session.config.inicfg:
+                    raise
+                value = default
+            self.roots.append(value)
 
     def pytest_deselected(self, items):
         if items:
@@ -109,6 +117,8 @@ observer = runpy.run_path(sys.argv[2])["Outcomes"](roadmap)
 pytest.hookimpl(hookwrapper=True)(type(observer).pytest_runtest_makereport)
 pytest.hookimpl(tryfirst=True)(type(observer).pytest_load_initial_conftests)
 root = Path.cwd()
+if roadmap and (root / "src").is_dir():
+    sys.path.insert(0, str(root / "src"))
 sys.path.insert(0, str(root))
 exit_code = pytest.main(sys.argv[3:], plugins=[observer])
 sources = set()
@@ -122,16 +132,32 @@ sys.exit(exit_code)
 """
 
 
-def materialize(root, rev, target):
+def materialize(root, rev, target, *, prototype_base=None, protected=()):
     """Copy regular blobs only. Never invoke checkout filters, export substitutions or symlinks."""
     rows = git(root, "ls-tree", "-rz", rev).split(b"\0")
+    # Only a roadmap wave with a pinned base may omit inherited links. Compare
+    # complete records (mode, object id and path) before writing any files.
+    inherited = set()
+    if prototype_base:
+        base = git(root, "ls-tree", "-rz", prototype_base).split(b"\0")
+        inherited = {r for r in base if r.startswith(b"120000 ")}
+        require(inherited == {r for r in rows if r.startswith(b"120000 ")},
+                "UNSAFE_PATH", "prototype changed tracked links")
     pending = []
     for row in filter(None, rows):
         meta, name = row.split(b"\t", 1)
         mode, kind, oid = meta.split()
+        path = safe(target, os.fsdecode(name))
+        if row in inherited:
+            rel = path.relative_to(target)
+            require(rel.suffix.lower() not in {".py", ".pyc", ".pyd", ".so"}
+                    and rel.name not in {"pytest.ini", ".pytest.ini", "pyproject.toml", "tox.ini", "setup.cfg"}
+                    and not any(rel.is_relative_to(p) or Path(p).is_relative_to(rel) for p in protected),
+                    "UNSAFE_PATH", f"linked prototype input: {rel}")
+            continue
         require(kind == b"blob" and mode in (b"100644", b"100755"),
                 "UNSAFE_PATH", "pytest snapshot requires regular tracked files")
-        pending.append((safe(target, os.fsdecode(name)), mode, oid))
+        pending.append((path, mode, oid))
     for start in range(0, len(pending), 128):
         batch = pending[start:start + 128]
         data = git(root, "cat-file", "--batch", data=b"".join(oid + b"\n" for _, _, oid in batch))
@@ -176,7 +202,8 @@ def execute(root, rev, unit, contract, directory):
                           "--milestone", unit["milestone"] + "/" + unit["phase"], "./" + directory)
 
 
-def observe_pytest(root, rev, planning, acceptance, *selection, check_snapshot=None):
+def observe_pytest(root, rev, planning, acceptance, *selection, check_snapshot=None,
+                   prototype_base=None, protected=()):
     """Run the explicit selection in a temporary copy of the committed candidate."""
     libraries = interpreter_libraries(root)
     command = [sys.executable, "-I", "-S", "-B", "-c", RUNNER, json.dumps(libraries), __file__,
@@ -184,7 +211,9 @@ def observe_pytest(root, rev, planning, acceptance, *selection, check_snapshot=N
     with tempfile.TemporaryDirectory(prefix="dvt-pytest-") as scratch:
         project = Path(scratch).resolve() / "project"
         project.mkdir()
-        materialize(root, rev, project)
+        if prototype_base:
+            require(selection[:1] == ("--phase",), "UNSAFE_PATH", "expected a roadmap prototype")
+        materialize(root, rev, project, prototype_base=prototype_base, protected=("tests", acceptance, *protected))
         if check_snapshot:
             check_snapshot(project)
         env = dict(PATH=os.defpath, HOME=scratch, TMPDIR=scratch, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
