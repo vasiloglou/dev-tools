@@ -1,0 +1,58 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Issue #160 requires a separate explicitly invoked gnd-existing-applications workflow while preserving the existing gnd-application empty destination safeguard. Start with an approved change plan, inventory the application, tests, interfaces, model and bindings, and record results before edits.",
+    "Every requirement maps to observed behavior to preserve or an approved change. Reuse existing code and GND artifacts, explain Python predicates and identify unresolved requirements.",
+    "Demonstrate one working incremental change, unchanged behavior outside scope and intact unrelated files. A regression prevents complete and an ambiguous overwrite stops before writes. Show success and refusal in both dvtp and dvtm.",
+    "E1 through E4 have attainable prerequisites and distinguish a provider change from model evolution with observable effects."
+  ],
+  "created": "2026-12-15T03:02:13.633747+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/gnd-application-extension-plan.md",
+      "sha256": "1b41c30776021a628cd8d7ece5744027b83eaf51e041cb05115b750fa7068a10"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1-spec.md",
+      "sha256": "8f4e5972b5a07be96bab21be8e43ce5af9507f0ea240a5350e6e66a05943db9e"
+    },
+    {
+      "path": ".devtools/project.md",
+      "sha256": "3e95c740006fba2940bc7ee5daa4744d3cee355565032ea95a0148b36ed2f241"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "3130e5ed9135aac0270bc038e76d4a7f0a3d4446ebdd164cfc5de0d066c0f5f7"
+    },
+    {
+      "path": "skills/gnd-application/SKILL.md",
+      "sha256": "fe0269a7b6a67505d0951e45e33100cbcaaa76de6a4620c65a154eb96471d4e9"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/phase-2/trial/badge-plan.md",
+      "sha256": "33d5de30673f820167bfb45a4851b043007d7390d5aeae3bc1f451d63d866818"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/phase-2/trial/app/service/roster.py",
+      "sha256": "023b43d268500da660dcad35a83e8ab0b3f7e52253af7b0abfd466192e28bd4a"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/phase-2/trial/app/model.orm.yaml",
+      "sha256": "1ff3649bc46306b3d8f44f46c361561c5b59afa338c01c61b5ba358070ca8eeb"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-skill/notes/phase-2/trial/evidence/replay.py",
+      "sha256": "606ecba525e3dd0e634458d34f4abd13b4a63e13ba8585decdd4ca2c73a1b129"
+    }
+  ],
+  "head": "22393e38ce3c0a0ff29056044267eb6a15f54b12",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the extension milestone be implemented and verified as written for issue #160? Judge the first file as the plan. The phase 1 draft and other files are context. The owner chose both milestones, extension first and adoption second. Distinguish plan blockers from details properly left to later spec gates. Use read-only inspection only, no CI or tests, no edits, no delegation and no posting. Review only the supplied text. State any limits regarding external GND behavior. Give concise numbered findings with file, line, consequence and how to reproduce.",
+  "subject": "plan",
+  "version": 1
+}
