@@ -1,0 +1,103 @@
+{
+  "format": "milestone-phase/2",
+  "branch": "codex/prove-experiments",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "structured-prove-parsing",
+  "phase": "phase-1",
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "plan_sha256": "39ece888c937e9a3ed93caf806715a8c1947a8422f186dd9e2f8e75f1b495b6b",
+  "plan_record": "001-plan.md",
+  "plan_record_sha256": "237c276ea65397e5d31042efb5b948904a85371367020ed9bd9db636a894ac0e",
+  "base_branch": "codex/prove-base-abfbdc00",
+  "paths": [
+    ".devtools/components/COMPONENTS.md",
+    ".devtools/components/modules/_root.md",
+    ".devtools/components/modules/skills.md",
+    ".devtools/reach-evidence.json",
+    "devtools/PLUGIN_VERSION",
+    "devtools/ci_local.sh",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "docs/phase.html",
+    "plugins/dvtm/.claude-plugin/plugin.json",
+    "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+    "plugins/dvtm/skills/process-phase/references/trials.md",
+    "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+    "plugins/dvtm/skills/process-roadmap-phase/references/trials.md",
+    "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+    "plugins/dvtp/.claude-plugin/plugin.json",
+    "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+    "plugins/dvtp/skills/process-phase/references/trials.md",
+    "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+    "plugins/dvtp/skills/process-roadmap-phase/references/trials.md",
+    "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/references/trials.md",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "tests/fixtures/plugin-parity/cells.json",
+    "tests/test_phase_trial_rules.py",
+    "tests/test_phase_trials.py",
+    "tests/test_plugin_parity.py",
+    "tests/test_plugins.py",
+    "tests/test_reach_upgrade.py"
+  ],
+  "spec_sha256": "892bac873e0ed85acdd278d1608f2daeb1bbbe0d3070cff88d1bac6cbd331dd7",
+  "ruling_sha256": "9f61f9599b20ed09d5e43edd589b784ec5bed5d79273409e047c6a061fac6bca",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "11709b945d19fa465d39b0675e88ec6ffa90ba44aa6945e0671a3f666b643ad2",
+  "hook_exception": null,
+  "previous": null,
+  "dependencies": {},
+  "obligations": {
+    "C1": [
+      "FOCUS",
+      "BUILD",
+      "INDEX",
+      "PARITY",
+      "MUTATIONS",
+      "AUDIT"
+    ],
+    "T1": [
+      "FOCUS"
+    ],
+    "T2": [
+      "FOCUS"
+    ],
+    "T3": [
+      "FOCUS"
+    ],
+    "T4": [
+      "FOCUS"
+    ],
+    "T5": [
+      "FOCUS"
+    ],
+    "T6": [
+      "FOCUS"
+    ],
+    "T7": [
+      "BUILD",
+      "PARITY",
+      "MUTATIONS"
+    ],
+    "T8": [
+      "AUDIT"
+    ]
+  },
+  "requirements": {
+    "FOCUS": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q",
+    "BUILD": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+    "INDEX": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+    "PARITY": "bash devtools/ci_local.sh parity",
+    "MUTATIONS": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_release_plugins.py -q",
+    "AUDIT": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py -k prove_parser_contract -q"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "devtools/ci_local.sh",
+      "trigger": "milestone close",
+      "reason": "full platform matrix once at close"
+    }
+  }
+}

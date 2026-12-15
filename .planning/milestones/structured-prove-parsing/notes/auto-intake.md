@@ -7,3 +7,7 @@ Use released dvtm 0.2.14. Use agy with Gemini 4 Neon High on the existing subscr
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"structured-prove-parsing","scope":"plan","plan_sha256":"39ece888c937e9a3ed93caf806715a8c1947a8422f186dd9e2f8e75f1b495b6b","decision":"owner approved"}
 
 2026-12-15. Phase 1 armed in the linked checkout. The entry check exited 1 because the current prompt preceded arming. The native driver requires a new submit event before numbered implementation and a completed usage check after that turn. The separate plan gate and integration prerequisite can proceed.
+
+2026-12-15. The owner's existing auto=true instruction covers the phase 1 spec, D1 through D3, corpus-first tests and the verification selection. Keep the original review and capture boundaries.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"structured-prove-parsing","phase":"phase-1","scope":"spec","plan_sha256":"39ece888c937e9a3ed93caf806715a8c1947a8422f186dd9e2f8e75f1b495b6b","spec_sha256":"892bac873e0ed85acdd278d1608f2daeb1bbbe0d3070cff88d1bac6cbd331dd7","decision":"owner delegated (auto=true)"}

@@ -2,7 +2,7 @@
 
 ## 1. Status
 
-Awaiting owner review. Draft only. Implementation requires the plan gate and this phase's own gate.
+Approved under the owner's auto=true delegation on 2026-12-15. Entry still requires the branch and usage gates.
 
 ## 2. Provenance
 
@@ -73,9 +73,9 @@ Route check_prove, check_challenge, check_claim_controls, trial_home and the rel
 
 | ID | Proposed ruling | Alternative and cost | Status |
 |---|---|---|---|
-| D1 | Document the flat scalar grammar and reject unsupported controlled syntax | General YAML requires another runtime contract and more features | Open |
-| D2 | Duplicate global selectors always fail. A trial-local pin error preserves advisory exit and prevents that trial's proposal | Failing every advisory check changes the opt-in contract | Open |
-| D3 | Reserve only the trial-shaped names in §6.4 | Reserving every inheritance key breaks notes. Ignoring malformed IDs can bypass a binding | Open |
+| D1 | Document the flat scalar grammar and reject unsupported controlled syntax | General YAML requires another runtime contract and more features | Approved |
+| D2 | Duplicate global selectors always fail. A trial-local pin error preserves advisory exit and prevents that trial's proposal | Failing every advisory check changes the opt-in contract | Approved |
+| D3 | Reserve only the trial-shaped names in §6.4 | Reserving every inheritance key breaks notes. Ignoring malformed IDs can bypass a binding | Approved |
 
 ## 8. Tests
 
@@ -104,4 +104,23 @@ Estimate 220–320 source lines, 220–340 test lines and 30–60 documentation 
 
 ## 11. Approval instrument
 
-(r1) Propose corpus-first approval. At phase preparation use the table above to author the inputs under notes/phase-1-corpus/ with README.md as the entry and separate answers.json for expected exits and diagnostic locations. Gate the committed failing examples before production code. These are proposed files, not current evidence. No separate acceptance lock requested. Before implementation bind the approved plan and spec digests, driver, verification selection, slow cadence, private capture readiness and owner ruling through the released phase protocol. No approval or implementation is recorded here.
+Use the committed [corpus](phase-1-corpus/README.md) at a1c795b8. Its 320 inputs and separate answer key precede implementation. The [baseline](phase-1-corpus/baseline.md) exited 1 with 91 disagreements in a 109-case subset. Run the public command tests before changing the reader. No separate acceptance lock or optional spec review. Keep the required independent diff and refactoring reviews.
+
+## 12. Integration and verification selection
+
+The two parents shared 16d5a48372b2d1d5569fec7b9225b547750ab3cf. Merge 39f4a6dde1ee911a0e95a59c5c98cf7b42fd78ca integrated main abfbdc00c8c7b30c7f401717b1b2732e758838ed, preserving alternate wave approvals and Prove. The release tool generated 0.2.34. The remote main tip was reconfirmed before this ruling.
+
+On the integrated revision, FOCUS with four xdist workers exited 0 for 358 tests. BUILD and INDEX exited 0. WAVE exited 0 for one test. PARITY exited 0 for 8 solo and 12 dual cases, 194 paths, 56 executable pairs and zero skips. The cumulative reach check exited 0 with zero obligations. MUTATIONS with ten xdist workers exited 1 with 308 successes and eight failures. Subprocesses reported 240-second timeouts. Retrying all eight using --lf --lfnf=none with two workers exited 0 for eight tests on the same revision. All 316 cases succeeded across the two runs. The ten-worker invocation remains a failed run. GitHub phase checks and grants succeeded on the corpus commit.
+
+For C1, run these commands in order on the designated remote machine. Each must exit 0 with no skipped required cases. FOCUS covers T1 through T6 and command regressions. BUILD and INDEX check distribution and discoverability. PARITY and MUTATIONS cover T7 across the changed probes. AUDIT covers T8 including the injected failures. Record the actual counts and negative controls. Repeat all six after the change. Reserve the full platform matrix for close.
+
+```sh
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q
+uv run --no-project --python 3.11 python devtools/build_plugins.py --check
+uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict
+bash devtools/ci_local.sh parity
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_release_plugins.py -q
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py -k prove_parser_contract -q
+```
+
+dvt-verification {"driver":"codex","slow":{"command":"devtools/ci_local.sh","trigger":"milestone close","reason":"full platform matrix once at close"}}
