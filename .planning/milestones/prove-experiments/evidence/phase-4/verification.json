@@ -1,0 +1,55 @@
+{
+  "head": "c98e0cc0327b8fcf664460f096a14dce75d1ecbd",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q",
+      "exit": 0,
+      "output": "........................................................................ [ 30%]\n........................................................................ [ 61%]\n........................................................................ [ 91%]\n....................                                                     [100%]\n236 passed in 107.16s (0:01:47)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 181 paths, 44 executable pairs, 0 skipped, sha256=355890eaac9a9c9c7f2c9dd4b66bbc757b1d9b5c29e3eb906190eab17574daf2"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py -k challenge -q",
+      "exit": 0,
+      "output": "..................                                                       [100%]\n18 passed, 145 deselected in 88.71s (0:01:28)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base 378d6ef2",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "python ../reach_gate.py phase --target codex/prove-base-378d6ef2 --state .planning/milestones/prove-experiments/notes/phase-4-REACH-START.json --output ../p4reach.json --summary",
+      "exit": 0,
+      "output": "enforced cumulative: 0 obligations, 0 missing\nenforced local: 2 obligations, 0 missing"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/release_plugins.py status",
+      "exit": 1,
+      "output": "version in the tree: 0.2.26\nreleased: none yet\na release is due: run `release_plugins.py tag` on main"
+    }
+  ],
+  "slow": {
+    "command": "devtools/ci_local.sh",
+    "trigger": "milestone close",
+    "reason": "full platform matrix once at close"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Reuse the frozen execution matrix and independently bind the control plan. Separate the installed verdict probe from the earlier execution probe. The existing release inventory check remains unchanged."
+  },
+  "round": 2
+}

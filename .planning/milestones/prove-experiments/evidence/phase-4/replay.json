@@ -1,0 +1,162 @@
+[
+  {
+    "trial": "EXP-001-trial",
+    "seed": 17,
+    "seconds": 0.5150274587795138,
+    "truncated": false,
+    "validation_sha256": "2390ae29c1ce8b5f715a52162dcc3069a5342270e6ff57aec6e99ee271eda90c",
+    "validation": {
+      "execution_sha256": "cf42d8c6b2d45871cd36ffb5d122a81d2affab4c669ecb03c544a436e0632bab",
+      "observations_sha256": "c008243c2c57dedd04619a6eeb8fd6c7c8e2800bab7d56044c367052d9a9eb92",
+      "plan_sha256": "f9772f196ab7d01b4d3f202b9360fdb6b308578fda5379066af03a775068427b",
+      "trial": "EXP-001-trial",
+      "version": 1,
+      "withheld": [
+        "d7167cc7226ed13a3df99f711c27f78510900bb44726c856ae01ab8d0e70dac4",
+        "e2069d6cf1af1e3ff56a632d4e69c1922ec17a5821ffec1c035f7357fa783961"
+      ]
+    },
+    "controls": [
+      {
+        "case": "cc9dfdc1478ae81ce2f4ff135cbff55505046eb91685179db38858edf76c2830",
+        "expected": "deny",
+        "fault": "always-allow",
+        "faulty": "allow",
+        "observed": "allow",
+        "withheld": false
+      },
+      {
+        "case": "6a0bbbbd1452a411dbb6f93eee645cba7b3716eafcb4899ece0b5f3f9c8e5b62",
+        "expected": "allow",
+        "fault": "always-deny",
+        "faulty": "deny",
+        "observed": "deny",
+        "withheld": false
+      },
+      {
+        "case": "d7167cc7226ed13a3df99f711c27f78510900bb44726c856ae01ab8d0e70dac4",
+        "expected": "deny",
+        "fault": "ignore-branch",
+        "faulty": "allow",
+        "observed": "allow",
+        "withheld": true
+      },
+      {
+        "case": "2355111d839c109291d0958587a7e17c10fecf3f160f70ff669845cdf396d2e6",
+        "expected": "deny",
+        "fault": "read-future",
+        "faulty": "allow",
+        "observed": "allow",
+        "withheld": false
+      },
+      {
+        "case": "daf4268d7c2bfa4c7378eabea731c3608b6df0fb0d5b98d9adac73fdb4b5648e",
+        "expected": "deny",
+        "fault": "ignore-availability",
+        "faulty": "allow",
+        "observed": "allow",
+        "withheld": false
+      },
+      {
+        "case": "5bcaf3e077904ea7404766bc580f5dcaf4e41bdb21f93d815ded98c7d6d1362c",
+        "expected": "allow",
+        "fault": "literal-patron",
+        "faulty": "deny",
+        "observed": "deny",
+        "withheld": false
+      },
+      {
+        "case": "8944d645c2297f6200ffef2e672835a36b98e5fc4ee715dd453823c916bd82b9",
+        "expected": "unknown",
+        "fault": "unknown-as-deny",
+        "faulty": "deny",
+        "observed": "deny",
+        "withheld": false
+      }
+    ],
+    "observations": 152,
+    "reference_mismatches": 0,
+    "detected": 7,
+    "retained_detections": 6
+  },
+  {
+    "trial": "EXP-002-trial",
+    "seed": 29,
+    "seconds": 0.5176198743283749,
+    "truncated": false,
+    "validation_sha256": "abd1d19d33f910678f2484f5c3b91df0513dc7fe8e61dcfbf90825919a0ca68d",
+    "validation": {
+      "execution_sha256": "da861b83f22876605a017f39b8da070806e52522d12a56b26b7a082c74601f6b",
+      "observations_sha256": "1a1d1e6ca7402d077272b6b6baa1dfd7d527aa5ddb6be4d12d7d8011045768d8",
+      "plan_sha256": "9dc2c9ccfa4b99b90fbe52834e21eb5d0462f7a16c45698abef5df6b314f6877",
+      "trial": "EXP-002-trial",
+      "version": 1,
+      "withheld": [
+        "a1c0d2095c96fb726af745eb6039cfd192365a15737fb83fecbd5952e2599063",
+        "d61621d0ce2a30051c108a62f065c59bf049d5bc95dff4cc3712b5421c66b1df"
+      ]
+    },
+    "controls": [
+      {
+        "case": "b8ab9bfb9d4a66d377ee3a26c450fbf0c89317b399ae09df21de59674e8988d7",
+        "expected": "deny",
+        "fault": "always-allow",
+        "faulty": "allow",
+        "observed": "allow",
+        "withheld": false
+      },
+      {
+        "case": "0f75e6ba875c3614b0fa7f69b6ae14aa393b35fd593c33c8d43475f51b1e19c7",
+        "expected": "allow",
+        "fault": "always-deny",
+        "faulty": "deny",
+        "observed": "deny",
+        "withheld": false
+      },
+      {
+        "case": "d61621d0ce2a30051c108a62f065c59bf049d5bc95dff4cc3712b5421c66b1df",
+        "expected": "deny",
+        "fault": "ignore-branch",
+        "faulty": "allow",
+        "observed": "allow",
+        "withheld": true
+      },
+      {
+        "case": "1aa8eee635770902af1e1a624758fcdae3ae2c5389b988d11b435c6bce4407ba",
+        "expected": "deny",
+        "fault": "read-future",
+        "faulty": "allow",
+        "observed": "allow",
+        "withheld": false
+      },
+      {
+        "case": "17c5d0a0f3a2731357b581592b55c32028b7bc21b34831136f442db96b19849e",
+        "expected": "deny",
+        "fault": "ignore-availability",
+        "faulty": "allow",
+        "observed": "allow",
+        "withheld": false
+      },
+      {
+        "case": "c556b6590cdf08f62457a6f232902e2431c60e14a70b8aa7bd5cf07c235e5d57",
+        "expected": "allow",
+        "fault": "literal-patron",
+        "faulty": "deny",
+        "observed": "deny",
+        "withheld": false
+      },
+      {
+        "case": "71f35d6a3188171f97e536de41ba8a8c50257465704008a6b11e7c3f24406fcf",
+        "expected": "unknown",
+        "fault": "unknown-as-deny",
+        "faulty": "deny",
+        "observed": "deny",
+        "withheld": false
+      }
+    ],
+    "observations": 152,
+    "reference_mismatches": 0,
+    "detected": 7,
+    "retained_detections": 6
+  }
+]
