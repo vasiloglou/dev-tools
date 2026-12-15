@@ -4099,6 +4099,15 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
     return []
 
 
+def _goal_section(text: str, *, include_subsections: bool) -> str:
+    """Keep nested targets for required controls and preserve the legacy section boundary."""
+    heading = re.search(r"^(#{1,6}) (?:[0-9]+\. )?Goals and targets[^\n]*$", text, re.M)
+    if not heading:
+        return ""
+    depth = len(heading[1]) if include_subsections else 6
+    return re.split(rf"^#{{1,{depth}}} ", text[heading.end():], maxsplit=1, flags=re.M)[0]
+
+
 def check_prove(pl: Planning, nn: str, notes=None) -> list:
     pdir = pl.phase_dir(nn)
     folder = pdir or pl.dir / "phases" / nn
@@ -4127,11 +4136,7 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
             if len(cells) != len(expected) or any(not c or "to fill" in c.lower() for c in cells):
                 issues.append(issue(rel(pl.root, path), offset + lineno, "prove",
                                     "method record row has empty, To fill or missing cells"))
-    goal_heading = re.search(r"^(#{1,6}) (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
-    goal_section = ""
-    if goal_heading:
-        depth = len(goal_heading[1]) if mode == "required" else 6
-        goal_section = re.split(rf"^#{{1,{depth}}} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0]
+    goal_section = _goal_section(context_text, include_subsections=mode == "required")
     selected = {}
     for table in markdown_tables(goal_section):
         if not table or "Verdict" not in table[0][1]:
