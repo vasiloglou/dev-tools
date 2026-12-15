@@ -3141,7 +3141,16 @@ def _challenge_manifest(folder, trial, pin=None, *, proposals=None):
 
 def _replay_settings(front):
     """Recognize only the flat setting itself, including malformed quoting for validation."""
-    return [line for line in front or [] if re.match(r"""^['"]?challenge_replays['"]?\s*(?::|$)""", line)]
+    settings = []
+    for line in front or []:
+        # A colon inside a quoted key belongs to its name.
+        quoted = re.match(r"""^("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')\s*(?::|$)""", line)
+        if quoted:
+            if quoted[1][1:-1] == "challenge_replays":
+                settings.append(line)
+        elif re.match(r"""^['"]?challenge_replays['"]?\s*(?::|$)""", line):
+            settings.append(line)
+    return settings
 
 
 def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:

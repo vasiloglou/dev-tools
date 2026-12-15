@@ -37005,6 +37005,23 @@
         "stdout": ""
       }
     },
+    "876357dd74d978960b4967ccf6d1694ea95ca371ac493061bccab726cfb673c0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Preserve legacy challenge checks and also validate an explicitly selected proposal setting in legacy records. test_promotion_legacy checks both valid and invalid settings, with no trial or lock.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "878580cbefa444b4cf1917ec666e8f31e55ad69413080989330db33aca03bbb9": {
       "base": {
         "argv": [

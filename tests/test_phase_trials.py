@@ -1648,6 +1648,10 @@ def test_promotion_controls(project, executions, monkeypatch, case):
                                            ("challenge_replays: replace", 1),
                                            ("'challenge_replays': write", 1),
                                            ('"challenge_replays": propose\nchallenge_replays: propose', 1),
+                                           ('"challenge_replays:note": reviewed', 0),
+                                           ("'challenge_replays:note': reviewed", 0),
+                                           ('"challenge_replays :note": reviewed', 0),
+                                           ("'challenge_replays\": propose", 1),
                                            ("challenge_replays-note: reviewed", 0)])
 def test_promotion_legacy(project, setting, code):
     repo, run = project
@@ -1663,6 +1667,9 @@ def test_promotion_legacy(project, setting, code):
     ("'challenge_replays-note': reviewed", True),
     ('"challenge_replays.meta": reviewed', True),
     ("challenge_replays/other: reviewed", False),
+    ('"challenge_replays:note": reviewed', False),
+    ("'challenge_replays:note': reviewed", True),
+    ('"challenge_replays :note": reviewed', True),
 ])
 def test_promotion_other_keys(project, executions, extra, selected):
     repo, run = project
