@@ -9,6 +9,7 @@ import sys
 import pytest
 
 
+GND_REVISION = json.loads((Path(__file__).resolve().parents[1] / "devtools/toolchain.json").read_bytes())["gnd-revision"]
 CHECKER = Path(__file__).resolve().parents[1] / "skills/components/scripts/rules_check.py"
 needs_gnd = pytest.mark.skipif(not shutil.which("gnd"), reason="requires GND")
 
@@ -82,7 +83,7 @@ def test_trial_check_fails_closed_without_a_judge(tmp_path):
     result = check(tmp_path, {"launch": [{"entry": "batch", "mode": "resume", "step": "verify"}]},
                    env=dict(os.environ, PATH=str(tmp_path)))
     assert result.returncode == 2
-    assert "install" in result.stderr and "391db8de" in result.stderr
+    assert "install" in result.stderr and GND_REVISION[:8] in result.stderr
 
 
 def test_trial_commands_share_the_configured_judge_argv(tmp_path):
