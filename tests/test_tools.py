@@ -11098,3 +11098,180 @@ def test_planning_growth_r2_regression_closing_hashes(native_progress):
     row = planning_observation(p, milestone=True)["items"]["phase-1"]["current"]
     assert row["gates"] == 1
     assert row["sha256"] == hashlib.sha256(section).hexdigest() and row["words"] == len(section.split())
+
+
+def test_wave_accept_alternate_review_receipt_override_and_replay(project):
+    import runpy
+
+    def ok(*args):
+        code, res = phase(project, *args)
+        assert code == 0, res
+        return res
+
+    def commit_file(path, text, msg):
+        path.write_text(text)
+        git_in(project, "add", str(path))
+        git_in(project, "commit", "-qm", msg)
+        return git_in(project, "rev-parse", "HEAD")
+
+    cfg = project / ".devtools/components_index.settings.json"
+    cfg.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(project / "scripts/components_index.settings.json", cfg)
+    first, module = admitted_project(project)
+    base = git_in(project, "rev-parse", "HEAD")
+    integration = ok("wave-start", "01", "1")["data"]["integration_branch"]
+    git_in(project, "switch", "-q", integration)
+    candidate = commit_file(module, "def run():\n    return 1\n\ndef extra_job():\n    return 2\n", "candidate")
+    audit = ok("dedup-audit", "01-01", "--base", base, "--candidate", candidate, "--driver", "codex")
+    packet = json.loads((project / audit["data"]["folder"] / "packet.json").read_text())
+    assert packet["inventory"]
+
+    evidence_rel = (first.parent / "01-EVIDENCE").relative_to(project).as_posix()
+    proj_rel, diff_rel = f"{evidence_rel}/alt-inputs/projection.json", f"{evidence_rel}/alt-inputs/diff.patch"
+    proj_path, diff_path = project / proj_rel, project / diff_rel
+    proj_path.parent.mkdir(parents=True, exist_ok=True)
+    proj_keys = ("base", "candidate", "scope", "packet_sha256", "inventory", "files")
+    proj_text = json.dumps({k: packet[k] for k in proj_keys}, sort_keys=True)
+    proj_path.write_text(proj_text)
+    diff_path.write_text(packet["diff"])
+
+    receipt_rel = f"{evidence_rel}/alt-review"
+    receipt_dir = project / receipt_rel
+    review_tool = ".claude/skills/process-phase/scripts/review_tool.py"
+    code, out = tool(
+        project, "brief", receipt_rel, "--subject", "spec", "--question",
+        "Audit dedup packet projection and product diff", "--file", proj_rel, "--file", diff_rel, script=review_tool,
+    )
+    assert code == 0, out
+
+    helper = runpy.run_path(str(project / review_tool))
+    agy_model = helper["AGY_MODEL"]
+    agy_argv, agy_stdout = helper["command"]("agy", {"agy_model": agy_model})
+    brief_sha = hashlib.sha256((receipt_dir / "BRIEF.md").read_bytes()).hexdigest()
+    packet_brief_sha = hashlib.sha256((receipt_dir / "brief.json").read_bytes()).hexdigest()
+    rows = [{"id": r["id"], "verdict": "ok", "counterpart": None, "search": "jobs", "reason": "no duplicate"}
+            for r in packet["inventory"]]
+
+    def write_receipt(run_overrides=None, review_rows=None, verdict="APPROVE"):
+        body = {"packet_sha256": packet["packet_sha256"], "candidate": candidate,
+                "rows": rows if review_rows is None else review_rows}
+        raw = f"```json\n{json.dumps(body)}\n```\n\nVERDICT: {verdict}\n".encode()
+        (receipt_dir / "review.md").write_bytes(raw)
+        run_data = {
+            "state": "done", "exit": 0, "reviewer": "agy", "model": agy_model, "observed_model": agy_model,
+            "effort": "high", "effort_control": {"argv": ["--effort", "high"]}, "transport": "agy",
+            "argv": agy_argv, "stdout": agy_stdout, "brief_sha256": brief_sha,
+            "packet_brief_sha256": packet_brief_sha, "review_sha256": hashlib.sha256(raw).hexdigest(),
+        }
+        if run_overrides:
+            run_data.update(run_overrides)
+        run_bytes = json.dumps(run_data).encode()
+        (receipt_dir / "run.json").write_bytes(run_bytes)
+        return raw, run_bytes
+
+    def restore_receipt():
+        (receipt_dir / "review.md").write_bytes(valid_review)
+        (receipt_dir / "run.json").write_bytes(valid_run)
+
+    def refuse(*args, expected_ref=base):
+        assert phase(project, *args)[0] == 1
+        assert git_in(project, "rev-parse", "main") == expected_ref
+
+    valid_review, valid_run = write_receipt()
+    git_in(project, "switch", "-q", "main")
+    accept = ("wave-accept", "01", "1", "--candidate", candidate)
+    receipt_flag = ("--review-receipt", f"01-01={receipt_rel}")
+    propose = (*accept, "--propose-override")
+
+    for args in (accept, (*accept, *receipt_flag), (*propose, "--review-receipt", "01-01=../alt-review"),
+                 (*propose, "--review-receipt", f"01-02={receipt_rel}")):
+        refuse(*args)
+    outside = project.parent / "outside-alt-review"
+    shutil.copytree(receipt_dir, outside)
+    escape_rel = f"{evidence_rel}/alt-escape"
+    escape_link = project / escape_rel
+    escape_link.symlink_to(outside)
+    try:
+        refuse(*propose, "--review-receipt", f"01-01={escape_rel}")
+    finally:
+        escape_link.unlink(missing_ok=True)
+        shutil.rmtree(outside, ignore_errors=True)
+
+    for kwargs in (
+        {"run_overrides": {"model": "wrong-model", "observed_model": "wrong-model"}},
+        {"run_overrides": {"exit": False}},
+        {"run_overrides": {"review_sha256": "0" * 64}}, {"review_rows": []}, {"verdict": "CHANGES_REQUESTED"},
+    ):
+        write_receipt(**kwargs)
+        refuse(*propose, *receipt_flag)
+    (receipt_dir / "run.json").write_bytes(valid_run[:-1] + b', "exit": 0}')
+    refuse(*propose, *receipt_flag)
+    restore_receipt()
+
+    proj_path.write_text("{}")
+    refuse(*propose, *receipt_flag)
+    proj_path.write_text(proj_text)
+    diff_path.unlink()
+    refuse(*propose, *receipt_flag)
+    diff_path.write_text(packet["diff"])
+
+    review_dir = project / audit["data"]["folder"] / "review"
+    record_clean_fixture_review(project, audit["data"])
+    try:
+        refuse(*propose, *receipt_flag)
+    finally:
+        (review_dir / "review.md").unlink(missing_ok=True)
+        (review_dir / "run.json").unlink(missing_ok=True)
+
+    settings = project / ".devtools/review_tool.settings.json"
+    settings.parent.mkdir(exist_ok=True)
+    orig_settings = settings.read_text() if settings.exists() else None
+    settings.write_text('{"panel_policy":"required"}')
+    try:
+        refuse(*propose, *receipt_flag)
+    finally:
+        if orig_settings is None:
+            settings.unlink(missing_ok=True)
+        else:
+            settings.write_text(orig_settings)
+
+    proposal = ok(*propose, *receipt_flag)
+    findings = proposal["data"]["proposal"]["findings"]
+    assert any(f.get("kind") == "reviewer" and f.get("scope") == "01-01" for f in findings), findings
+    marker = proposal["data"]["proposal"]["scope"]
+
+    for side in ("dvtp", "dvtm"):
+        plugin = str(ROOT / "plugins" / side / "skills/process-phase/scripts/phase_tool.py")
+        code, out = tool(project, "--format", "json", *propose, *receipt_flag, script=plugin)
+        assert code == 0, out
+        assert json.loads(out)["data"]["proposal"]["scope"] == marker
+        assert tool(project, "--format", "json", *accept, *receipt_flag, script=plugin)[0] == 1
+        assert git_in(project, "rev-parse", "main") == base
+
+    refuse(*accept, "--override", "--dec", "DEC-001", *receipt_flag)
+    refuse(*accept, "--override", "--dec", "DEC-999", *receipt_flag)
+
+    git_in(project, "switch", "-q", integration)
+    register = project / ".planning/DECISIONS.md"
+    dec_line = f"| DEC-002 | Owner approves alternate review | {marker} |\n"
+    decided = commit_file(register, register.read_text() + dec_line, "record alternate review override")
+    changed_src = "def run():\n    return 1\n\ndef extra_job():\n    return 3\n"
+    changed = commit_file(module, changed_src, "changed candidate after decision")
+    git_in(project, "switch", "-q", "main")
+
+    override = ("--override", "--dec", "DEC-002", *receipt_flag)
+    refuse("wave-accept", "01", "1", "--candidate", changed, *override)
+    git_in(project, "branch", "-f", integration, decided)
+
+    tampered_rows = [{**r, "reason": "tampered after proposal"} for r in rows]
+    write_receipt(review_rows=tampered_rows)
+    refuse("wave-accept", "01", "1", "--candidate", decided, *override)
+
+    restore_receipt()
+    ok("wave-accept", "01", "1", "--candidate", decided, *override)
+    assert git_in(project, "rev-parse", "main") == decided
+
+    write_receipt(review_rows=tampered_rows)
+    refuse("wave-start", "01", "2", expected_ref=decided)
+    restore_receipt()
+    ok("wave-start", "01", "2")
