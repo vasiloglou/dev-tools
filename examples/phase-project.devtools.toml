@@ -108,7 +108,7 @@ exclude = ["scripts/components_index.py", "scripts/python_reach.py", "scripts/py
 # skill). The check needs GND; without it the check prints `skip:` and passes.
 # [sync.settings."scripts/rules_check.settings.json"]
 # index_script = "scripts/components_index.py"
-# gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd"
+# gnd_command = "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' gnd"
 # Where the phase tool is, for rules about the plans of a phase (`check --phase NN`).
 # phase_script = ".claude/skills/process-phase/scripts/phase_tool.py"
 

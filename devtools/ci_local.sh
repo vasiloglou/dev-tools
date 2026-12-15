@@ -17,7 +17,7 @@
 # Keep the gate commands below in step with gates.yml; tests/test_ci_local.py checks it.
 set -uo pipefail
 
-GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52'
+GND_PIN='get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf'
 GATES='set -e
 python3 devtools/build_plugins.py --check
 bash devtools/ci_local.sh parity
@@ -40,8 +40,8 @@ from pathlib import Path
 import sys
 
 for name, expected in {
-    "devtools/plugin_parity.py": "1ee2e64eae59460a9d40141c2dea3a8e48bd1d93a59e9e1edf98031df7ef52e1",
-    "tests/fixtures/plugin-parity/cells.json": "fe2fff0caf2ce576fbdfc59a1d06005d3740ab24e4421f7d884ec628b97b84f0",
+    "devtools/plugin_parity.py": "cf2f318d138554d06a6cef7e46e50d607049e5b71871beae0ed357f81715bdbf",
+    "tests/fixtures/plugin-parity/cells.json": "f95162bd426d9576a54a4cac9121d626e2a0a61dfa76fc842ce4dc1cf6334309",
 }.items():
     path = Path(name)
     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:

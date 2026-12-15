@@ -10,7 +10,7 @@ import pytest
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "gnd-application"
 GND_REPO = "https://github.com/vasiloglou/gnd-public"
-GND_COMMIT = "391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+GND_COMMIT = json.loads((EXAMPLE.parents[1] / "devtools/toolchain.json").read_bytes())["gnd-revision"]
 INSTALL = f'uv tool install --python 3.11 "get-nick-done[synth] @ git+{GND_REPO}@{GND_COMMIT}"'
 
 
@@ -447,3 +447,10 @@ def test_reject_unpinned_distribution(tmp_path, monkeypatch, url, revision):
     monkeypatch.setenv("PATH", str(env / "bin"))
     with pytest.raises(pytest.fail.Exception, match="Install the pinned GND"):
         find_pinned_python()
+
+
+def test_install_examples_use_the_toolchain_revision():
+    readme = (EXAMPLE / "README.md").read_text(encoding="utf-8")
+    guide = (EXAMPLE.parents[1] / "docs/gnd-application.html").read_text(encoding="utf-8")
+    assert f"git+{GND_REPO}@{GND_COMMIT}" in readme
+    assert f"{GND_REPO} at commit {GND_COMMIT}" in guide

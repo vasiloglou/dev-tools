@@ -1,6 +1,6 @@
 # Python reachability
 
-Use Python 3.11+ for the command and an interpreter with the GND Python API for inference. The tested GND revision is 391db8dea8f0fd488d1e07fce7fae34d3579bb52. The worker parses checkout source without importing it. A catalog is optional.
+Use Python 3.11+ for the command and an interpreter with the GND Python API for inference. The tested GND revision is a3d23770ee9cff395b18614345e26040d0ffb7bf. The worker parses checkout source without importing it. A catalog is optional.
 
 ```sh
 .devtools/bin/dvt-python scripts/components_index.py --root . reach forward --entry package.worker:main --gnd-python /path/to/gnd-env/bin/python
