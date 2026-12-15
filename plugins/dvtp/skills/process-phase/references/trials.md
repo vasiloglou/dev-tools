@@ -158,6 +158,10 @@ isolated fixtures. Never change a user's application to simulate a fault.
    Retain the plan's raw digest outside the run before using results.
    In CONTEXT front matter bind it under `fault_plan_<trial-id>`, for
    example `fault_plan_EXP-001-trial: <lowercase SHA-256>`.
+   Use a flat key and digest. Either may have matching single or double
+   quotes. Separate a trailing comment from the digest with whitespace.
+   A conflicting binding invalidates its own trial. Other trials retain
+   their own bindings. Required mode still refuses the phase.
 2. Keep the execution and reductions intact. Supply `fault-observations.json`
    with a rows list of id, subject and observed for each additional
    subject and case. Reuse the original reference and ignore-branch rows.

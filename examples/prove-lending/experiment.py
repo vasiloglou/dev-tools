@@ -171,7 +171,9 @@ def freeze_faults(trial, manifest, digest, frozen, subjects, cases, values, answ
     """Resolve independently authored controls before any subject sees an input."""
     selectors = json.loads((HERE / "fault-controls.json").read_bytes())
     key = json.loads((HERE / "fault-answers.json").read_bytes())
-    if len(selectors) != 7 or len(key) != 7 or {s["fault"] for s in selectors} != set(key):
+    names = {"always-allow", "always-deny", "ignore-branch", "read-future", "ignore-availability",
+             "literal-patron", "unknown-as-deny"}
+    if len(selectors) != len(names) or set(key) != names or {s["fault"] for s in selectors} != names:
         raise ValueError("expected seven distinct faults")
     sources = {r["id"]: r["variant"] for r in manifest["cases"] if r["obligation"] == "checkout"}
     controls = []
@@ -179,7 +181,8 @@ def freeze_faults(trial, manifest, digest, frozen, subjects, cases, values, answ
         matches = [r["id"] for r in cases if sources.get(r["source"]) == item["source"]
                    and r["variant"] == item["variation"]]
         expected, faulty = key[item["fault"]]
-        if len(matches) != 1 or answers[matches[0]] != expected or expected == faulty:
+        if (len(matches) != 1 or answers[matches[0]] != expected or expected == faulty
+                or faulty not in ("allow", "deny", "unknown")):
             raise ValueError("invalid fault designation")
         controls.append(dict(fault=item["fault"], case=matches[0], expected=expected, faulty=faulty))
     plan = dict(version=1, trial=trial.name, manifest_sha256=digest, variations_sha256=frozen,

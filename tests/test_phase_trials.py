@@ -1218,28 +1218,34 @@ def fault_fixture(project, case):
          expectations_sha256=save("challenge-expectations.json", {source: "allow"})))
     adapter = save("experiment.py", {})
     inputs, cases = {}, []
-    for name, local in (("base", 1), ("rename", 2)):
+    additional = case in ("retained", "retained error", "neutral reference")
+    for name, local in [("base", 1), ("rename", 2)] + ([("third", 3)] if additional else []):
         payload = dict(local=local)
         variant = dict(source=source, variant=name, relation="identity" if local == 1 else "preserve",
                        input_sha256=save(None, payload))
         key = save(None, dict(**variant, adapter_sha256=adapter, manifest_sha256=digest))
         inputs[key] = payload
         cases.append(dict(**variant, id=key))
-    a, b = inputs
+    a, b, *rest = inputs
     variants = dict(version=1, manifest_sha256=digest, adapter_sha256=adapter, cases=cases,
-                    required=["rename", "absent"] if case == "gap" else ["rename"],
+                    required=["rename", "absent"] if case == "gap" else ["rename"] + (["third"] if additional else []),
                     inputs_sha256=save("variation-inputs.json", inputs),
                     expectations_sha256=save("variation-expectations.json", dict.fromkeys(inputs, "allow")))
     observations, reductions = [], []
     for i, key in enumerate(inputs):
         for name in ("reference", "ignore-branch"):
             wrong = (name == "reference" and case == "reference" and key == b)
+            wrong |= name == "reference" and case == "neutral reference" and key in rest
             wrong |= name == "ignore-branch" and (key == b if case == "unrelated" else key == a)
             observed = "deny" if wrong else "allow"
             observations.append(dict(id=key, subject=name, observed=observed, manifest_sha256=digest))
             if wrong:
                 reductions.append(dict(id=key, subject=name, observed=observed, expected="allow", source=source,
                                   original_input_sha256=cases[i]["input_sha256"], transformations=[], reduced=inputs[key]))
+    if case == "no reduction":
+        reductions.clear()
+    if case == "no execution":
+        observations.pop()
     execution = dict(version=1, trial=trial, manifest_sha256=digest, variations_sha256=save("variations.json", variants),
                      subjects_sha256=save("subjects.py", {}), truncated=case == "truncated", seconds=1,
                      observations_sha256=save("observations.json", dict(rows=observations)),
@@ -1257,6 +1263,8 @@ def fault_fixture(project, case):
         rows.pop()
     if case == "repeat":
         rows.append(rows[0])
+    if case in ("no fault", "retained error"):
+        rows.pop(0)
     if case == "duplicate":
         controls.append(controls[0])
     if case == "overlap":
@@ -1281,6 +1289,10 @@ def fault_fixture(project, case):
         report["execution_sha256"] = "a" * 64
     if case == "all":
         report["withheld"] = [a, b]
+    if additional:
+        report["withheld"] = rest
+    if case == "null":
+        report["execution_sha256"] = None
     save("validation.json", report)
     path = folder / "validation.json"
     if case == "partial":
@@ -1297,7 +1309,8 @@ def fault_fixture(project, case):
 
 @pytest.mark.parametrize("case", ["ok", "defect", "reference", "unrelated", "survives", "missing", "gap",
     "truncated", "unbound", "all", "repeat", "cross", "foreign", "duplicate", "overlap", "same", "answer",
-    "field", "stale", "shorter", "partial", "link", "encoding", "nan", "prior", "codex", "claude"])
+    "field", "stale", "shorter", "partial", "link", "encoding", "nan", "prior", "codex", "claude",
+    "retained", "retained error", "null", "neutral reference", "no fault", "no execution", "no reduction"])
 def test_fault_status(project, case, monkeypatch):
     repo, run = project
     if case in ("codex", "claude"):
@@ -1309,24 +1322,29 @@ def test_fault_status(project, case, monkeypatch):
         context = fault_context(repo, trial, pin, mode)
         if case == "prior":
             context.write_text(context.read_text().replace("challenge:", "claim_controls: required\nchallenge:"))
-        good = case in ("ok", "codex", "claude", "all")
+        good = case in ("ok", "codex", "claude", "all", "retained")
         result = str(run("check", "--prove", "04", plain=True,
                          code=int(case == "prior" or (mode == "required" and not good))))
         if good:
             assert " supported," in result and "2/2 detected" in result
             if case == "all":
                 assert "untested" in result
+            if case == "retained":
+                assert "withheld 2/2 supported" in result
         elif case == "defect":
             assert "product_defect" in result
-        elif case in ("reference", "unrelated", "survives", "missing", "gap", "truncated", "unbound"):
+        elif case in ("reference", "unrelated", "survives", "missing", "gap", "truncated", "unbound",
+                      "retained error", "no fault", "no execution", "neutral reference"):
             assert "inadequate_measurement" in result and "detected" in result
+            if case == "retained error":
+                assert "withheld 2/2 inadequate_measurement" in result
             if case in ("survives", "unrelated"):
                 assert "1/2 detected" in result and "survived" in result
         elif case != "prior":
             assert "invalid evidence" in result
 
 
-@pytest.mark.parametrize("binding", ["both", "absent", "duplicate", "foreign", "stale"])
+@pytest.mark.parametrize("binding", ["both", "absent", "duplicate", "foreign", "stale", "malformed"])
 def test_fault_multiple_trials(project, binding):
     repo, run = project
     first, one = fault_fixture(project, "ok")
@@ -1339,6 +1357,7 @@ def test_fault_multiple_trials(project, binding):
     extra = {"both": f"fault_plan_{second}: {two}", "absent": "",
              "duplicate": f"fault_plan_{first}: {one}\nfault_plan_{second}: {two}",
              "foreign": f"fault_plan_EXP-099-trial: {two}\nfault_plan_{second}: {two}",
+             "malformed": f"fault_plan_{second}: not-hex",
              "stale": f"fault_plan_{second}: {one}"}[binding]
     context.write_text(context.read_text().replace("trial_home:", extra + "\ntrial_home:"))
     response = str(run("check", "--prove", "04", plain=True, code=int(binding != "both")))
@@ -1348,3 +1367,56 @@ def test_fault_multiple_trials(project, binding):
         assert f"challenge {second} inadequate_measurement" in response
     else:
         assert "invalid evidence" in response
+        unaffected = second if binding == "duplicate" else first
+        assert f"challenge {unaffected} supported," in response
+        if binding == "foreign":
+            assert f"challenge {second} supported," in response
+
+
+@pytest.mark.parametrize("pattern", [
+    'fault_plan_{trial}: "{pin}"', "fault_plan_{trial}: '{pin}'", '"fault_plan_{trial}": {pin}',
+    "fault_plan_{trial}: {pin} # measured", "'fault_plan_{trial}': '{pin}' # measured",
+])
+def test_fault_frontmatter(project, pattern):
+    repo, run = project
+    trial, pin = fault_fixture(project, "ok")
+    context = fault_context(repo, trial, pin)
+    context.write_text(context.read_text().replace(f"fault_plan_{trial}: {pin}", pattern.format(trial=trial, pin=pin)))
+    assert " supported," in str(run("check", "--prove", "04", plain=True))
+
+
+@pytest.mark.parametrize("name,expected", [
+    ("read-future", "deny"), ("ignore-availability", "deny"), ("literal-patron", "deny"),
+    ("unknown-as-deny", "deny"), ("ignore-branch", "deny"), ("always-deny", "deny"), ("always-allow", "allow"),
+])
+def test_fault_contrast(name, expected):
+    data = dict(desk=1, local=7, checkout=10, events=[])
+    assert experiment()["faulty_checkout"](data, fault=name) == expected
+
+
+@pytest.mark.parametrize("case", ["bogus", "duplicate", "reference", "same", "wrong"])
+def test_fault_freeze(tmp_path, case, monkeypatch):
+    api = experiment()
+    freeze = api["freeze_faults"]
+    controls, answers = (json.loads((LENDING / f"fault-{name}.json").read_text()) for name in ("controls", "answers"))
+    manifest = {"cases": []}
+    cases, labels = [], {}
+    for i, control in enumerate(controls):
+        key = str(i)
+        manifest["cases"].append(dict(id=key, obligation="checkout", variant=control["source"]))
+        cases.append(dict(id=key, source=key, variant=control["variation"]))
+        labels[key] = answers[control["fault"]][0]
+    if case == "duplicate":
+        controls[0] = controls[1]
+    elif case == "reference":
+        controls[0]["fault"] = "reference"
+        answers["reference"] = answers.pop("always-allow")
+    else:
+        answers["always-allow"] = {"bogus": ["deny", "bogus"], "same": ["deny", "deny"],
+                                   "wrong": ["allow", "deny"]}[case]
+    (tmp_path / "fault-controls.json").write_text(json.dumps(controls))
+    (tmp_path / "fault-answers.json").write_text(json.dumps(answers))
+    monkeypatch.setitem(freeze.__globals__, "HERE", tmp_path)
+    with pytest.raises(ValueError):
+        freeze(tmp_path, manifest, "a" * 64, "b" * 64, "c" * 64, cases, {}, labels)
+    assert not (tmp_path / "fault-plan.json").exists()

@@ -17904,6 +17904,23 @@
         "stdout": ""
       }
     },
+    "443b61df9863d7886fe40c079b0651e80f1611cd5b914dd84827cc90450b8128": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Advisory selection now recognizes a partial validation or plan binding. test_fault_status exercises trial-specific measurement verdicts and prior refusals.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "443c61f92aacbcc3066dc84600f71ba39f9e4d82f26c49f44c49d56c3484a308": {
       "base": {
         "argv": [
@@ -20350,6 +20367,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "4cff2a2606f08e2067fcf8c1c75107f4f46b1cb569e4f383b300152472735040": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Recognize validation.json as a root and keep all child hashes mandatory. test_fault_status covers stale execution, links and malformed evidence.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

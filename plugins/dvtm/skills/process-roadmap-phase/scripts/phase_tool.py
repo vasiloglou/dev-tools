@@ -2600,7 +2600,10 @@ def _claim_markdown(text):
     return "\n".join(lines)
 
 
-def _control_file(folder, name, expected):
+_REPORT_ROOT = object()
+
+
+def _control_file(folder, name, expected=_REPORT_ROOT):
     """Read exactly the bytes bound by the parent document."""
     def unique(pairs):
         result = dict(pairs)
@@ -2612,7 +2615,7 @@ def _control_file(folder, name, expected):
     if path.is_symlink() or not path.is_file():
         raise ValueError
     raw = path.read_bytes()
-    if not (name in ("challenge.json", "execution.json", "validation.json") and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
+    if not (name in ("challenge.json", "execution.json", "validation.json") and expected is _REPORT_ROOT) and hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError
     obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
     json.dumps(obj, allow_nan=False, ensure_ascii=False).encode()
@@ -2843,7 +2846,7 @@ def _fault_score(controls, keys, observations, answers):
 
 def _challenge_validation(folder: Path, *, execution: dict, cases: dict, answers: dict, observations: dict) -> dict:
     """Verify the score from saved observations, never from subject code or submitted totals."""
-    report = _control_file(folder, "validation.json", None)
+    report = _control_file(folder, "validation.json")
     _execution_fields(report, "version trial execution_sha256 plan_sha256 observations_sha256 withheld")
     plan = _control_file(folder, "fault-plan.json", report["plan_sha256"])
     _execution_fields(plan, "version trial manifest_sha256 variations_sha256 subjects_sha256 candidate controls")
@@ -2880,19 +2883,31 @@ def _challenge_validation(folder: Path, *, execution: dict, cases: dict, answers
         observations[pair] = row["observed"]
     keys = cases.keys()
     missing = [(key, subject) for key in keys for subject in sorted(required) if (key, subject) not in observations]
-    def errors(subject):
-        return sum(observations[k, subject] != answers[k] for k in keys if (k, subject) in observations)
-    reference, product = errors("reference"), errors(candidate)
+    def errors(subject, selected):
+        return sum(observations[k, subject] != answers[k] for k in selected if (k, subject) in observations)
+
+    reference, product = errors("reference", keys), errors(candidate, keys)
     score, details = _fault_score(controls, keys, observations, answers)
     total = len(controls)
     counts = [f"{score}/{total} detected", details, f"{reference} reference mismatches",
               f"{product} candidate mismatches", f"{len(missing)} missing results"]
     counts.extend(f"{key}/{subject} untested" for key, subject in missing)
+    result = dict(pin=report["plan_sha256"], adequate=bool(keys) and score == total and not reference and not missing,
+                  product=product, summary=", ".join(counts))
     if withheld:
-        subset, outcomes = _fault_score(controls, keys - set(withheld), observations, answers)
-        counts.extend([f"withheld {subset}/{total} inadequate_measurement", outcomes])
-    return dict(pin=report["plan_sha256"], adequate=bool(keys) and score == total and not reference and not missing,
-                product=product, summary=", ".join(counts))
+        retained = keys - set(withheld)
+        subset, outcomes = _fault_score(controls, retained, observations, answers)
+        sufficient = (bool(retained) and subset == total and not errors("reference", retained)
+                      and not any(key in retained for key, _ in missing))
+        result["withheld"] = dict(summary=f"withheld {subset}/{total}", details=outcomes,
+                                  adequate=sufficient, product=errors(candidate, retained))
+    return result
+
+
+def _measurement_verdict(adequate, mismatches):
+    if not adequate:  # validation priority
+        return "inadequate_measurement"
+    return "product_defect" if mismatches else "supported"
 
 
 def _validation_status(execution, pin, gaps):
@@ -2901,23 +2916,32 @@ def _validation_status(execution, pin, gaps):
         _execution_require(pin is None)
         return "inadequate_measurement"
     _execution_require(pin is None or pin == validation["pin"])
-    adequate = pin and validation["adequate"] and execution["complete"] and not gaps
-    if not adequate:  # validation priority
-        return "inadequate_measurement"
-    return "product_defect" if validation["product"] else "supported"
+    eligible = pin and execution["complete"] and not gaps
+    if "withheld" in validation:
+        view = validation["withheld"]
+        status = _measurement_verdict(eligible and view["adequate"], view["product"])
+        execution["summary"] += f", {view['summary']} {status}, {view['details']}"
+    return _measurement_verdict(eligible and validation["adequate"], validation["product"])
 
 
 def _fault_bindings(front, trials):
-    pins = {}
+    """Parse plain or quoted flat scalars and isolate conflicts to the named trial."""
+    pins, invalid = {}, set()
     for line in front or []:
-        if not line.startswith("fault_plan_"):
+        if not re.match(r"""^['"]?fault_plan_""", line):
             continue
-        key, separator, digest = line.partition(":")
-        trial = key.strip().removeprefix("fault_plan_")
-        digest = digest.strip()
-        _execution_require(separator and trial in trials and trial not in pins and re.fullmatch("[a-f0-9]{64}", digest))
-        pins[trial] = digest
-    return pins
+        raw_key, separator, value = line.partition(":")
+        key = raw_key.rstrip()
+        if len(key) >= 2 and key[0] in ("'", '"') and key[0] == key[-1]:
+            key = key[1:-1]
+        trial = key.removeprefix("fault_plan_")
+        match = re.fullmatch(r"""\s*(['"]?)([a-f0-9]{64})\1(?:\s+#.*)?\s*""", value)
+        if not separator or not match or trial not in trials or trial in pins or trial in invalid:
+            invalid.add(trial)
+            pins.pop(trial, None)
+        else:
+            pins[trial] = match[2]
+    return pins, invalid
 
 
 def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> dict:
@@ -2927,7 +2951,7 @@ def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dic
     if not any((folder / n).exists() or (folder / n).is_symlink() for n in artifacts):
         _execution_require(not _has_validation(folder))
         return dict(summary="0 executed")
-    report = _control_file(folder, "execution.json", None)
+    report = _control_file(folder, "execution.json")
     _execution_fields(report, "version trial manifest_sha256 variations_sha256 subjects_sha256 "
                               "observations_sha256 reductions_sha256 truncated seconds")
     _execution_require(type(report["version"]) is int and report["version"] == 1
@@ -3007,7 +3031,7 @@ def _challenge_manifest(folder, trial, pin=None):
     def digest(value):
         return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value)
 
-    report = _control_file(folder, "challenge.json", None)
+    report = _control_file(folder, "challenge.json")
     fields(report, "version trial manifest_sha256 inputs_sha256 expectations_sha256")
     require(report["trial"] == trial)
     manifest = _control_file(folder, "manifest.json", report["manifest_sha256"])
@@ -3113,10 +3137,8 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
     if mode == "required" and (not home or not methods or len(inside) != len(methods)):
         messages.append("challenge needs a registered method inside the trial home")
     trials = {row["trial"] for row in facts.get("method_trial", []) if row["method"] in inside}
-    try:
-        pins = _fault_bindings(front, trials)
-    except ValueError:
-        pins = {}
+    pins, invalid = _fault_bindings(front, trials)
+    if invalid:
         messages.append("challenge invalid evidence for fault plan bindings")
     if home:
         for trial in sorted(trials):
