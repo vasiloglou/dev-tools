@@ -7,7 +7,7 @@ out=$(mktemp -d)
 GND_EXTENSION_EVIDENCE="$out/extension.json" uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_existing_applications.py tests/test_gnd_application.py -q --junitxml="$out/gate.xml"
 ```
 
-Omit `GND_EXTENSION_EVIDENCE` for an ordinary run. Export requires a new filename outside the repository in an existing directory. Inspect the exit and JUnit together. For this file require 31 cases across T1–T7 (1 baseline, 8 membership, 14 boundaries, 1 scope, 2 regression, 4 refusal, 1 coverage) with no skips, errors or failures. A partial run can also produce JSON.
+Omit `GND_EXTENSION_EVIDENCE` for an ordinary run. Export requires a new filename outside the repository in an existing directory. Inspect the exit and JUnit together. For this file require 42 cases across T1–T7 (1 baseline, 8 membership, 1 literal UTF-8, 14 boundaries, 1 scope, 1 equivalent replacement, 2 regression, 13 refusal, 1 coverage) with no skips, errors or failures. A partial run can also produce JSON.
 
 The [test](../../../../../tests/test_gnd_existing_applications.py) copies the [whole historical trial](../../../gnd-application-skill/notes/phase-2/trial/) and adds two sentinels before freezing the baseline. It runs `python evidence/replay.py ../replay` there. Regeneration in temporary storage must reproduce the manifest. The trial's model and native fixtures are inputs. The service manifest identifies derived code and artifacts, and extension files including the authored architecture contract. The contract identifies the authored caller and provider. Only `app/service/roster.py` may receive the [replacement](../../../../../tests/fixtures/gnd-existing-applications/extension/roster.py).
 
@@ -29,3 +29,5 @@ In each copied `app/`, the test runs `gnd conformance model.orm.yaml service --f
 | U1 · Enumerate people | Separate `evidence/control/extension.json` request | Incomplete. The membership service requires a bound person and returns only Boolean. |
 
 The export maps each supported ID to its case names under `plan`. Compare `original` with `candidate`, then inspect `arrays` and `sentinel` for independent regressions. The refusal controls count attempted writes and compare snapshots. Staging here is a single-file experiment on isolated copies with no concurrent writers.
+
+The [pre-repair controls](review-controls.md) isolate the intended replacement digest, exercise a literal UTF-8 name under an ASCII default and freeze nine manifest conflicts before the baseline comparison. Only exact, distinct regular file claims are accepted. See [executed IDs](executed.txt) for the repaired run.

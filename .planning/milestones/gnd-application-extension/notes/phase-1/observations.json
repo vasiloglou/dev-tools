@@ -1,27 +1,184 @@
 {
   "cases": {
-    "absent": [2, 2, null, "missing_source", null],
-    "array-off": [1, 1, false, "violated", null, "requires_current_membership"],
-    "array-on": [0, 0, true, "accepted", { "entry": { "person": "Ada" } }],
-    "array-restored": [0, 0, true, "accepted", { "entry": { "person": "Ada" } }],
-    "array-unenrolled": [1, 1, true, "violated", null, "requires_enrollment"],
-    "duplicate": [2, 2, null, "provider_exception", null],
-    "exception": [2, 2, null, "provider_exception", null],
-    "extra": [2, 2, null, "provider_exception", null],
-    "integer": [2, 2, null, "non_boolean", null],
-    "malformed": [2, 2, null, "provider_exception", null],
-    "missing-person": [2, 2, null, "missing_or_invalid_role_binding", null],
-    "missing-provider": [2, 2, null, "missing_provider", null],
-    "mixed": [2, 2, null, "provider_exception", null],
-    "non-list": [2, 2, null, "provider_exception", null],
-    "off": [2, 1, false, "violated", null, "requires_current_membership"],
-    "on": [2, 0, true, "accepted", { "entry": { "person": "Ada" } }],
-    "other": [2, 1, false, "violated", null, "requires_current_membership"],
-    "restored": [2, 0, true, "accepted", { "entry": { "person": "Ada" } }],
-    "unenrolled": [2, 1, true, "violated", null, "requires_enrollment"],
-    "unicode": [2, 0, true, "accepted", { "entry": { "person": "Zoë" } }],
-    "unreadable": [2, 2, null, "provider_exception", null],
-    "wrong": [2, 2, null, "provider_exception", null]
+    "absent": [
+      2,
+      2,
+      null,
+      "missing_source",
+      null
+    ],
+    "array-off": [
+      1,
+      1,
+      false,
+      "violated",
+      null,
+      "requires_current_membership"
+    ],
+    "array-on": [
+      0,
+      0,
+      true,
+      "accepted",
+      {
+        "entry": {
+          "person": "Ada"
+        }
+      }
+    ],
+    "array-restored": [
+      0,
+      0,
+      true,
+      "accepted",
+      {
+        "entry": {
+          "person": "Ada"
+        }
+      }
+    ],
+    "array-unenrolled": [
+      1,
+      1,
+      true,
+      "violated",
+      null,
+      "requires_enrollment"
+    ],
+    "duplicate": [
+      2,
+      2,
+      null,
+      "provider_exception",
+      null
+    ],
+    "exception": [
+      2,
+      2,
+      null,
+      "provider_exception",
+      null
+    ],
+    "extra": [
+      2,
+      2,
+      null,
+      "provider_exception",
+      null
+    ],
+    "integer": [
+      2,
+      2,
+      null,
+      "non_boolean",
+      null
+    ],
+    "malformed": [
+      2,
+      2,
+      null,
+      "provider_exception",
+      null
+    ],
+    "missing-person": [
+      2,
+      2,
+      null,
+      "missing_or_invalid_role_binding",
+      null
+    ],
+    "missing-provider": [
+      2,
+      2,
+      null,
+      "missing_provider",
+      null
+    ],
+    "mixed": [
+      2,
+      2,
+      null,
+      "provider_exception",
+      null
+    ],
+    "non-list": [
+      2,
+      2,
+      null,
+      "provider_exception",
+      null
+    ],
+    "off": [
+      2,
+      1,
+      false,
+      "violated",
+      null,
+      "requires_current_membership"
+    ],
+    "on": [
+      2,
+      0,
+      true,
+      "accepted",
+      {
+        "entry": {
+          "person": "Ada"
+        }
+      }
+    ],
+    "other": [
+      2,
+      1,
+      false,
+      "violated",
+      null,
+      "requires_current_membership"
+    ],
+    "restored": [
+      2,
+      0,
+      true,
+      "accepted",
+      {
+        "entry": {
+          "person": "Ada"
+        }
+      }
+    ],
+    "unenrolled": [
+      2,
+      1,
+      true,
+      "violated",
+      null,
+      "requires_enrollment"
+    ],
+    "unicode": [
+      2,
+      0,
+      true,
+      "accepted",
+      {
+        "entry": {
+          "person": "Zoë"
+        }
+      }
+    ],
+    "unreadable": [
+      2,
+      2,
+      null,
+      "provider_exception",
+      null
+    ],
+    "wrong": [
+      2,
+      2,
+      null,
+      "provider_exception",
+      null
+    ]
   },
   "controls": {
     "U1": {
@@ -52,6 +209,42 @@
     },
     "link": {
       "reason": "link",
+      "writes": 0
+    },
+    "manifest-../notes.txt": {
+      "reason": "ownership",
+      "writes": 0
+    },
+    "manifest-./SKILL.md": {
+      "reason": "ownership",
+      "writes": 0
+    },
+    "manifest-ROSTER.py": {
+      "reason": "ownership",
+      "writes": 0
+    },
+    "manifest-SKILL.md": {
+      "reason": "ownership",
+      "writes": 0
+    },
+    "manifest-absolute": {
+      "reason": "ownership",
+      "writes": 0
+    },
+    "manifest-alias.py": {
+      "reason": "ownership",
+      "writes": 0
+    },
+    "manifest-artifacts//model.applicable.json": {
+      "reason": "ownership",
+      "writes": 0
+    },
+    "manifest-sub/../roster.py": {
+      "reason": "ownership",
+      "writes": 0
+    },
+    "manifest-sub\\..\\roster.py": {
+      "reason": "ownership",
       "writes": 0
     },
     "missing_case": {
@@ -101,8 +294,7 @@
         "array-off",
         "array-on",
         "array-restored",
-        "array-unenrolled",
-        "unexpected tree"
+        "array-unenrolled"
       ],
       "status": "incomplete"
     },
@@ -115,7 +307,7 @@
   },
   "provider": [
     "023b43d268500da660dcad35a83e8ab0b3f7e52253af7b0abfd466192e28bd4a",
-    "b7ffff5eace69551535cda19042eec8a04fd0b92b678ac7318a794aadf3eb069"
+    "8cf94d01192571694a341f387b51a5df88a36824928b607a565946381a5fe8cc"
   ],
   "changed": [
     "app/service/roster.py"
@@ -195,8 +387,13 @@
       },
       "output": "Boolean"
     },
-    "issues": ["unbound required input: String person", "requested all String person, service returns Boolean"],
-    "unresolved": ["U1"],
+    "issues": [
+      "unbound required input: String person",
+      "requested all String person, service returns Boolean"
+    ],
+    "unresolved": [
+      "U1"
+    ],
     "verdict": "incomplete"
   },
   "checked_calls": [
@@ -205,5 +402,5 @@
     "off",
     "on"
   ],
-  "bytes_exported": 431920
+  "bytes_exported": 433417
 }
