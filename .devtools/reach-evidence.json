@@ -15410,6 +15410,23 @@
         "stdout": ""
       }
     },
+    "25183f418be9cff24f456e12426c67d4ac22f57343dddf39f9cc4694b831524b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 614. Both entries use the same front matter parser and explicit client settings. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "251fa41dc5c4e5cec0b9303279166e0877e2b5878e8c2bd33b203a0b4b093ac8": {
       "base": {
         "argv": [
@@ -37876,6 +37893,23 @@
     },
     "58aa1630f978574126002f5664243669777a5e2b4ac16b2dd2e48622a6cdcbe5": {
       "disposition": "Probes.install at 947, args.extend. Supply the isolated versioned delivery only for an authorized plugin check. Sync and withheld-consent invocations omit it. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "58c27e02e500130f3f34e55a3af47989157a10a3fdcf11aa0c00bae3dccde5d5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. check_behavior at original line 222. The release check now requires 196 paths. Both policy and skill were added without changing the executable pair count. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
       "head": {
         "argv": [
           "--check"
@@ -68102,6 +68136,23 @@
         "stdout": ""
       }
     },
+    "9d5b21520c5f64109d96c520c9451f9f64615d51ac3dde2d238372adfcab9f10": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 621. The incomplete forecast refusal remains specific to dependency exposure. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9d68cdb1ba3cfb6049488e6ecd0c996fdd2ef1a3d2d6106e495e7e41007491c5": {
       "disposition": "Probes.install at 964, json.dumps. Serialize project enablement and the project-wide disable flag before writing Claude settings. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -69621,6 +69672,23 @@
     },
     "a0d0bbea0bd9b45ead3e0532b4e15a5d7d0c8dea00115ab07bf1bdde3f6138b0": {
       "disposition": "Probes.install line 843, all. Check each envelope field against the fixture workflow, client, provider, delivery, versions, checkout and target, with no route action. The build verifies packaging. The dvtp preview runs this probe separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a0dcf1599edd33f68d3d313565950dfe07968bc51118385070089bacec2fe146": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 617. Invalid metadata still refuses the build. The loop also checks the GND extension. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
       "head": {
         "argv": [
           "--check"
@@ -76437,6 +76505,23 @@
         "stdout": ""
       },
       "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main. Rebind the same subject and scenarios after regenerating the plugin with pytest replay fixes.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b13212f93d7c48a777983e256eb28e1f9f826d1a7b96019d32fb3a0d40a07ac7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 619. Only dependency exposure requires the forecast helper and reference. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
       "head": {
         "argv": [
           "--check"
@@ -88300,6 +88385,23 @@
         "stdout": ""
       }
     },
+    "ccd53d8836aa45999a22bc9745589b10eb83e52f707a6b702d40edd2e39709ce": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 613. The per-skill loop now validates explicit invocation in both shared entries. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ccec77d37c3bda6a83e0ea4501c3e83c3be83d9421d687dc22eee21c5435842e": {
       "disposition": "Probes.install at 870, (project / CONFIG).write_text. Write the current Codex route to the disposable project before setting up its lifecycle handlers. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -93728,6 +93830,23 @@
     },
     "d9d243fead58259a4002fc7c3941e148b425863c467efd3a3a97249fc072e9ac": {
       "disposition": "Probes.install line 774, _snapshot. Compare checkout and delivery bytes and modes after each invocation, including refusal. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d9dee5c15a9a882cd5ed052f9dae3f8dd69e883ab9530046f4bdbd4df371301c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 623. The same exception handling reports missing or invalid policies per skill. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
       "head": {
         "argv": [
           "--check"
