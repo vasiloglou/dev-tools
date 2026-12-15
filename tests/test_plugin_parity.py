@@ -747,3 +747,18 @@ def test_parity_challenge_validation(repo, provider, anchor):
     rebuild(repo)
     done = run_probe(repo, "phase_tool", provider)
     assert done.returncode == 1 and "challenge" in done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("anchor, change", [
+    ('expected_sha256=_challenge_digest(reduction["expected"])', 'expected_sha256="0" * 64'),
+    ('elif locked_fx[path] != current_fx[path]:', 'elif False:'),
+])
+def test_parity_challenge_promotion(repo, provider, anchor, change):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    text = script.read_text()
+    assert text.count(anchor) == 1
+    script.write_text(text.replace(anchor, change))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "promotion" in done.stderr

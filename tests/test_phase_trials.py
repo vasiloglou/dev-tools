@@ -1420,3 +1420,236 @@ def test_fault_freeze(tmp_path, case, monkeypatch):
     with pytest.raises(ValueError):
         freeze(tmp_path, manifest, "a" * 64, "b" * 64, "c" * 64, cases, {}, labels)
     assert not (tmp_path / "fault-plan.json").exists()
+
+
+def promotion_notes(run, code=0):
+    result = run("check", "--prove", "04", plain=True, code=code)
+    return [json.loads(n.removeprefix("replay proposal ")) for n in result["data"].get("notes", [])
+            if n.startswith("replay proposal ")]
+
+
+def promotion_hash(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+@pytest.mark.skipif(not GND, reason="requires pinned GND synthesis")
+@pytest.mark.parametrize("seed", [17, 29])
+def test_promotion_replay(project, seed):
+    repo, run = project
+    corpus = ROOT / ".planning/milestones/prove-experiments/notes/phase-5-corpus"
+    controls = json.loads((corpus / "controls.json").read_text())
+    answers = json.loads((corpus / "answers.json").read_text())
+    trial = register(run, plain=True)
+    folder = repo / "trials/04" / trial
+    lending()["generate"](LENDING / "model.json", folder, seed=seed)
+    experiment()["measure"](folder, validate_faults=True)
+    run("trial", "--phase", "04", "--close", trial, "--result", "measured", "--disposition", "kept", plain=True)
+    method(repo, trial)
+
+    def read(name):
+        return json.loads((folder / (name + ".json")).read_bytes())
+
+    def snapshot():
+        return {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.iterdir() if p.is_file()}
+
+    hashes = snapshot()
+    context = fault_context(repo, trial, read("validation")["plan_sha256"])
+    assert not promotion_notes(run, 1)
+    context.write_text(context.read_text().replace("trial_home:", "challenge_replays: propose\ntrial_home:"))
+    proposals = promotion_notes(run, 1)
+    assert len(proposals) == 2
+    context.write_text(context.read_text().replace("required", "advisory"))
+    assert proposals == promotion_notes(run) == promotion_notes(run)
+    assert hashes == snapshot()
+    m = read("manifest")
+    ob, = [o for o in m["obligations"] if o["id"] == controls["rule"]]
+    expected = []
+    for selector, steps in zip(controls["sources"], answers["transformations"], strict=True):
+        source, = [c for c in m["cases"] if c["obligation"] == ob["id"] and c["variant"] == selector["source"]]
+        case, = [c for c in read("variations")["cases"] if c["source"] == source["id"]
+                 and c["variant"] == selector["variation"]]
+        replay = dict(id=case["id"], source=source["id"], original_input_sha256=case["input_sha256"],
+                      transformations=steps, reduced=controls["input"], subject="ignore-branch",
+                      expected=answers["input"]["expected"], observed=answers["input"]["ignore-branch"])
+        expected.append(dict(version=1, trial=trial, seed=seed, obligation=ob["id"], rule_sha256=ob["rule_sha256"],
+                             dependencies=ob["dependencies"], manifest_sha256=hashes["manifest.json"],
+                             variations_sha256=hashes["variations.json"], adapter_sha256=hashes["experiment.py"],
+                             subjects_sha256=hashes["subjects.py"], reductions_sha256=hashes["reductions.json"],
+                             expectations_sha256=hashes["variation-expectations.json"],
+                             replay_sha256=promotion_hash(replay), expected_sha256=promotion_hash(replay["expected"]),
+                             replay=replay))
+    assert proposals == sorted(expected, key=lambda p: p["replay"]["id"])
+    assert not list(repo.rglob("*TESTLOCK.json"))
+    exercise_promotion_lock(repo, run, expected[0], controls, answers)
+    assert hashes == snapshot()
+
+
+def exercise_promotion_lock(repo, run, chosen, controls, answers):
+    tests = repo / "tests/acceptance/p04_replay"
+    fixtures = repo / "tests/fixtures/p04_replay"
+    for path in (tests, fixtures):
+        path.mkdir(parents=True)
+    test = tests / "test_checkout.py"
+    helper = tests / "p04_helpers.py"
+    for dest in (test, helper):
+        shutil.copyfile(LENDING / "regression" / dest.name, dest)
+    product = repo / "subjects.py"
+    shutil.copyfile(LENDING / "subjects.py", product)
+    fixture = fixtures / "checkout.json"
+    fixture.write_text(json.dumps(chosen, sort_keys=True))
+    altered = json.loads(fixture.read_bytes())
+    altered["replay"]["expected"] = "allow"
+    altered.update(expected_sha256=promotion_hash("allow"), replay_sha256=promotion_hash(altered["replay"]))
+    fixture.write_text(json.dumps(altered))
+    review = LENDING / "regression/review.py"
+
+    def compare(code):
+        result = subprocess.run([sys.executable, "-B", review, fixture], cwd=repo, text=True,
+                                input=json.dumps(run("check", "--prove", "04", plain=True)), capture_output=True)
+        assert result.returncode == code, result.stderr
+        assert ("proposal differs" if code else "proposal matches") in result.stdout
+
+    compare(1)
+    fixture.write_text(json.dumps(chosen, sort_keys=True))
+    compare(0)
+
+    def check(subject, code, message=""):
+        result = subprocess.run([sys.executable, "-B", test], cwd=repo, text=True, capture_output=True,
+                                env=dict(os.environ, CHECKOUT_SUBJECT=subject, PYTHONPATH=str(repo)))
+        assert result.returncode == code and message in result.stderr, (result.stdout, result.stderr)
+
+    inventory = {p: p.read_bytes() for p in (fixture, helper, test)}
+    check("ignore-branch", 1, "AssertionError: expected deny, observed allow")
+    check("invalid", 1, "unknown subject")
+    product.write_text("def checkout(*args, **kwargs): return 'deny'\n")
+    check("reference", 1, "AssertionError: expected allow, observed deny")
+    shutil.copyfile(LENDING / "subjects.py", product)
+    assert all(p.read_bytes() == raw for p, raw in inventory.items())
+    assert chosen["replay"]["reduced"] == controls["input"] and answers["contrast"]["expected"] == "allow"
+    phase = repo / ".planning/phases/04-local"
+    (phase / "04-TESTS.md").write_text(
+        "checkout → test_checkout_replay. Branch mismatch red on ignore-branch. Same-desk contrast "
+        "rejects constant denial. Reviewed helper, test and exact fixture. No broader coverage. "
+        "Initial Specify approval delegated under auto=true for this disposable demonstration.\n")
+    write = ("testlock", "--phase", "04", "--write", "--fixture", str(fixtures.relative_to(repo)))
+    run(*write, plain=True)
+    lock = phase / "04-TESTLOCK.json"
+    original = lock.read_bytes()
+    verify = ("check", "--testlock", "04")
+    run(*verify, plain=True)
+    check("reference", 0)
+    for field in ("expected", "reduced", "manifest_sha256", "generator", "adapter_sha256"):
+        obj = json.loads(inventory[fixture])
+        target = (obj["replay"] if field in obj["replay"] else
+                  obj["dependencies"] if field == "generator" else obj)
+        target[field] = "allow" if field == "expected" else "changed"
+        fixture.write_text(json.dumps(obj, sort_keys=True))
+        run(*verify, plain=True, code=1)
+    run(*write, plain=True, code=1)
+    assert run(*write, "--relock", plain=True, code=2)["error"]["code"] == "NEEDS_DEC"
+    assert original == lock.read_bytes()
+    fixture.unlink()
+    run(*verify, plain=True, code=1)
+    fixture.write_bytes(inventory[fixture])
+    for p in (helper, test):
+        p.write_bytes(inventory[p] + b"\n")
+        run(*verify, plain=True, code=1)
+        p.write_bytes(inventory[p])
+    extra = fixtures / "extra.json"
+    extra.write_text("{}")
+    run(*verify, plain=True, code=1)
+    extra.unlink()
+    run(*verify, plain=True)
+    assert original == lock.read_bytes()
+
+
+@pytest.mark.parametrize("case", ["codex", "claude", "missing", "wrong", "matching", "truncated",
+                                   "incomplete", "source", "stale", "validation", "unkept", "foreign",
+                                   "prior", "duplicate", "invalid", "mixed"])
+def test_promotion_controls(project, executions, monkeypatch, case):
+    repo, run = project
+    if case in ("codex", "claude"):
+        from test_sync import mixed_example
+        skills = mixed_example(repo, "phase", case)
+        monkeypatch.setattr(sys.modules[__name__], "TOOL", skills / "process-phase/scripts/phase_tool.py")
+    trial = register(run, plain=True)
+    folder = repo / "trials/04" / trial
+    shutil.copytree(executions[17], folder, dirs_exist_ok=True)
+    method(repo, trial)
+    context = fault_context(repo, trial, None, "advisory")
+    enabled = context.read_text().replace("trial_home:", "challenge_replays: propose\ntrial_home:")
+    context.write_text(enabled)
+    if case == "unkept":
+        assert not promotion_notes(run)
+    run("trial", "--phase", "04", "--close", trial, "--result", "measured", "--disposition", "kept", plain=True)
+    original = promotion_notes(run)
+    assert len(original) == 2
+    if case in ("codex", "claude", "unkept"):
+        return
+    if case in ("duplicate", "invalid", "prior"):
+        setting = {"duplicate": "challenge_replays: propose", "invalid": "challenge_replays: write",
+                   "prior": "claim_controls: required"}[case]
+        context.write_text(enabled.replace("challenge_replays: propose",
+                                            setting if case == "invalid" else setting + "\nchallenge_replays: propose"))
+        assert promotion_notes(run, 1) == (original if case == "prior" else [])
+        return
+    if case == "foreign":
+        method(repo, "EXP-999-trial")
+        assert not promotion_notes(run)
+        context.write_text(enabled.replace("advisory", "required"))
+        assert not promotion_notes(run, 1)
+        return
+    if case == "mixed":
+        proof = repo / ".planning/phases/04-local/04-EVIDENCE/prove.md"
+        first = proof.read_text().splitlines()[-1]
+        second = register(run, plain=True)
+        (folder.parent / second / "challenge.json").write_text("{}")
+        run("trial", "--phase", "04", "--close", second, "--result", "bad", "--disposition", "kept", plain=True)
+        method(repo, second)
+        proof.write_text(proof.read_text() + first.replace("G1", "G2") + "\n")
+        assert promotion_notes(run) == original
+        return
+    report = json.loads((folder / "execution.json").read_bytes())
+    obs = json.loads((folder / "observations.json").read_bytes())
+    reductions = json.loads((folder / "reductions.json").read_bytes())
+    row = reductions["rows"][0]
+    reference = next(x for x in obs["rows"] if x["id"] == row["id"] and x["subject"] == "reference")
+    if case == "missing":
+        obs["rows"].remove(reference)
+    if case == "wrong":
+        reference["observed"] = row["observed"]
+        reductions["rows"].append(dict(row, subject="reference"))
+    if case == "matching":
+        next(x for x in obs["rows"] if x["id"] == row["id"] and x["subject"] == row["subject"])["observed"] = row["expected"]
+        reductions["rows"].remove(row)
+    if case in ("truncated", "incomplete"):
+        report["truncated"] = True
+        if case == "incomplete":
+            row["incomplete"] = True
+    if case == "source":
+        row["source"] = "0" * 64
+    if case == "validation":
+        (folder / "validation.json").write_text("{}")
+    for name, data in (("observations", obs), ("reductions", reductions)):
+        raw = json.dumps(data).encode()
+        (folder / (name + ".json")).write_bytes(raw)
+        report[name + "_sha256"] = hashlib.sha256(raw).hexdigest()
+    (folder / "execution.json").write_text(json.dumps(report))
+    if case == "stale":
+        (folder / "reductions.json").unlink()
+    remaining = promotion_notes(run)
+    ids = [p["replay"]["id"] for p in original if p["replay"]["id"] != row["id"]]
+    assert [p["replay"]["id"] for p in remaining] == (ids if case in ("missing", "wrong", "matching") else [])
+    context.write_text(enabled.replace("advisory", "required"))
+    assert promotion_notes(run, 1) == remaining
+
+
+@pytest.mark.parametrize("setting, code", [("challenge_replays: propose", 0),
+                                           ("challenge_replays: replace", 1)])
+def test_promotion_legacy(project, setting, code):
+    repo, run = project
+    method(repo, version=False)
+    context = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    context.write_text(f"---\n{setting}\n---\n")
+    assert not promotion_notes(run, code)
+    assert not list(repo.rglob("*TESTLOCK.json"))
