@@ -537,7 +537,12 @@ def corrupt_behavior(repo, fault):
         text = runner.read_text()
         assert text.count(point) == 1
         runner.write_text(text.replace(point, point + '\n        return ["hollow"], "hollow"'))
-        (repo / "skills/coders/scripts/coders_tool.py").write_text("raise SystemExit(0)\n")
+        # Hollow out only stamp. The trial comparison probe imports this same module.
+        tool = repo / "skills/coders/scripts/coders_tool.py"
+        source = tool.read_text()
+        stamp = "print(stamp(root, args, settings))"
+        assert source.count(stamp) == 1
+        tool.write_text(source.replace(stamp, "raise SystemExit(0)"))
         rebuild(repo)
     elif fault == "needs":
         workflow = repo / ".github/workflows/gates.yml"
