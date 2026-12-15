@@ -620,33 +620,75 @@ def stale_checkout(work, reviewed, run, name):
     return dict(invocation="apply_checkout", input=before[name], refusal=str(exc.value), calls=command.call_count, changes={})
 
 
-def checkout_cases(root, run):
-    app = root / "app"
-    cases = {}
+CHECKOUT_CASES = {"present": 0, "absent": 1, "missing": 2, "corrupt": 2, "reordered": 0, "duplicate": 0, "yaml": 0}
+
+
+def checkout_input(app, name):
+    source = f"../../checkout-{name}.json"
+    if name == "missing":
+        return source, None
+    if name == "corrupt":
+        return source, b"{"
+
+    data = json.loads((app / "fixtures/native.json").read_bytes())
     ada, eve = {"person": "Ada"}, {"person": "Eve"}
-    post = {"enrolled": [ada, eve], "entry": [eve]}
-    for name, entries, code in (("present", [ada, eve], 0), ("absent", [eve], 1)):
-        data = json.loads((app / "fixtures/native.json").read_bytes())
-        data["facts"] = post | {"entry": entries}
-        source = "../../checkout.json"
-        (app / source).write_text(canonical(data))
-        result = run(app, "python", "-m", "service.checkout", "--native", source, "--person", "Ada")
-        assert result["exit"] == code, result
-        assert result["stdout"] == ("" if code else json.dumps(post, sort_keys=True) + "\n")
-        report = json.loads(result["stderr"])
-        assert report["error"] is None and report["exit_code"] == code
-        assert report["outcome"] == ("violated" if code else "accepted")
-        assert report["acceptance_ready"] is (code == 0)
-        walk = report["transition"]
-        assert walk["evaluated"] is True and not walk["pre_snapshot_verdicts"]
-        assert walk["computed_post"]["facts"] == post
-        step, = walk["steps"]
-        assert step["operation"] == "check_out" and step["bindings"] == ada
-        assert [(v["kind"], v["obligation"], v["verdict"]) for v in step["verdicts"]] == (
-            [("precondition", "requires_entry", "fail"), ("retract-target", None, "fail")] if code else [])
-        assert digest(app / source) == identity(data)
-        cases[name] = result | {"inputs": {source: identity(data)}}
-    return cases
+    people = [eve, ada] if name == "reordered" else [ada, eve]
+    entries = {"absent": [eve], "duplicate": [ada, eve, ada]}.get(name, people)
+    data["facts"] = {"enrolled": people, "entry": entries}
+    if name == "yaml":
+        document = f"population: {canonical(data['population'])}\nfacts: {canonical(data['facts'])}\n"
+        return "../../checkout.yaml", document.encode()
+    return source, canonical(data).encode()
+
+
+def checkout_case(root, run, name):
+    app = root / "app"
+    source, content = checkout_input(app, name)
+    path = app / source
+    if content is None:
+        assert not path.exists()
+        expected = None
+    else:
+        path.write_bytes(content)
+        expected = sha256(content).hexdigest()
+    before = snapshot(root)
+    result = run(app, "python", "-m", "service.checkout", "--native", source, "--person", "Ada")
+    assert snapshot(root) == before
+    assert (digest(path) if path.exists() else None) == expected
+    result["inputs"] = {source: expected}
+    code = CHECKOUT_CASES[name]
+    assert result["exit"] == code, result["stderr"]
+    if code == 2:
+        assert result["stdout"] == "" and "Traceback" not in result["stderr"]
+        error = json.loads(result["stderr"])
+        assert error["status"] == "unavailable" and error["diagnostic"]
+        return result
+
+    ada, eve = {"person": "Ada"}, {"person": "Eve"}
+    post = {"enrolled": [eve, ada] if name == "reordered" else [ada, eve], "entry": [eve]}
+    assert result["stdout"] == ("" if code else json.dumps(post, sort_keys=True) + "\n")
+    report = json.loads(result["stderr"])
+    assert report["error"] is None and report["exit_code"] == code
+    assert report["outcome"] == ("violated" if code else "accepted")
+    assert report["acceptance_ready"] is (code == 0)
+    walk = report["transition"]
+    assert walk["evaluated"] is True and not walk["pre_snapshot_verdicts"]
+    assert walk["computed_post"]["facts"] == post
+    step, = walk["steps"]
+    assert step["operation"] == "check_out" and step["bindings"] == ada
+    assert [(v["kind"], v["obligation"], v["verdict"]) for v in step["verdicts"]] == (
+        [("precondition", "requires_entry", "fail"), ("retract-target", None, "fail")] if code else [])
+    return result
+
+
+@pytest.mark.parametrize("name", CHECKOUT_CASES)
+def test_checkout_population(tmp_path, run, name):
+    root = shutil.copytree(TRIAL, tmp_path / "trial")
+    model = root / "app" / MODEL
+    model.write_text(checkout_proposal()["candidate_model"]["text"])
+    assert digest(model) == AFTER
+    shutil.copy2(PROVIDER.with_name("checkout.py"), root / CALLER)
+    checkout_case(root, run, name)
 
 
 CONTRACT = "app/service/architecture.contract.yaml"
@@ -676,12 +718,30 @@ def checkout_contract():
 def check_application(root, run):
     validated = run(root / "app", "gnd", "validate", MODEL)
     assert validated["exit"] == 0, validated
-    calls = checkout_cases(root, run)
+    calls = {name: checkout_case(root, run, name) for name in CHECKOUT_CASES}
     data = observe(root, run, CASES)
     contract = json.loads(data["conformance"]["stdout"])["architecture"]
     assert contract["declared"]["entry_points"] == 2 and "checkout.py" in contract["scanned"]
     assert not discrepancies(CASES, data["cases"])
     return data | {"checkout": calls, "validate": validated}
+
+
+def copy_checkout_caller(caller, candidate):
+    mode = caller.lstat().st_mode
+    assert stat.S_ISREG(mode)
+    expected = (mode, digest(caller))
+    shutil.copy2(caller, candidate / CALLER)
+    return expected
+
+
+def test_model_change_caller_mode(tmp_path):
+    caller = tmp_path / "checkout.py"
+    shutil.copy2(PROVIDER.with_name("checkout.py"), caller)
+    caller.chmod(0o664)
+    candidate = tmp_path / "trial"
+    (candidate / CALLER).parent.mkdir(parents=True)
+    expected = copy_checkout_caller(caller, candidate)
+    assert snapshot(candidate)[CALLER] == expected == (stat.S_IFREG | 0o664, digest(caller))
 
 
 def model_change(directory, target, baseline, run):
@@ -706,10 +766,8 @@ def model_change(directory, target, baseline, run):
     assert snapshot(candidate) == baseline | changes
     contract = checkout_contract()
     (candidate / CONTRACT).write_bytes(contract)
-    caller = PROVIDER.with_name("checkout.py")
-    shutil.copy2(caller, candidate / CALLER)
     changes[CONTRACT] = (baseline[CONTRACT][0], sha256(contract).hexdigest())
-    changes[CALLER] = (stat.S_IFREG | 0o644, digest(caller))
+    changes[CALLER] = copy_checkout_caller(PROVIDER.with_name("checkout.py"), candidate)
     expected = baseline | changes
     assert snapshot(candidate) == expected
     tested = check_application(candidate, run)

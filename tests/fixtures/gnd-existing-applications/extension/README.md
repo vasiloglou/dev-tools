@@ -25,8 +25,11 @@ For check-out, the reviewed preview digest binds exactly one addition
 ([check_out.json](check_out.json)) to the original model. Evolution runs in
 a model-only workspace. Inspect the separate validation and four conformance
 assertions on the actual application, the generated and authored file changes,
-and both [caller](checkout.py) results. Ada’s check-out preserves Eve’s entry.
-A missing entry denies without output. The original CLI cases run again.
+and the [caller](checkout.py) results. Check-out removes every matching Ada
+entry and preserves Eve’s entry. The cases cover reordered facts, repeated
+entries and YAML input. An absent entry denies check-out (exit 1). A missing
+or corrupt population makes check-out unavailable (exit 2). Neither failure
+publishes a population on stdout. The original CLI cases run again.
 
 Keep the reviewed `dvtp.json` and `dvtm.json` unchanged in
 `.planning/milestones/gnd-application-extension/notes/phase-2/`. Replay compares
