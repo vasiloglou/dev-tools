@@ -498,3 +498,74 @@ def test_paired_partial_callback(project, tmp_path, harness, legacy):
     check_exit(result, 1)
     assert result.stderr.strip() == f"{harness}: provider {selected} is disabled"
     assert snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("state,body,expected", [
+    ('---\ncurrent_phase  : "01"\nphase_status\t: complete\n---\n',
+     "## Phase 1: Work\n- **Status (phase):** complete\n",
+     ("01", "complete")),
+    ('---\n  current_phase: "01"\nphase_status: complete\n---\n',
+     "## Phase 1: Work\n- **Status:** complete\n",
+     ("unknown", "unknown")),
+    ('---\ncurrent_phase: "01"\nphase_status: complete\n---\n',
+     "## Phase 1: Work\n- **Status**: complete\n",
+     ("unknown", "unknown")),
+    ('---\ncurrent_phase: "01"\nphase_status: complete\n---\n',
+     "## Phase 1: Work\n- **Status:** complete (qualifier)\n",
+     ("unknown", "unknown")),
+    ('---\ncurrent_phase: "01"\nphase_status: complete\n---\n',
+     "## Phase 1: Work\n- **Status:** complete\n- **Status (phase):** complete\n",
+     ("unknown", "unknown")),
+])
+def test_roadmap_syntax_and_ambiguity(project, install, state, body, expected):
+    args, _ = install("phase", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    write(project, ".planning/STATE.md", state)
+    write(project, ".planning/ROADMAP.md", body)
+    context = facts(callback(project))
+    assert (context["phase"], context["gate"]) == expected
+
+
+def test_roadmap_file_limits(project, install):
+    import runpy
+
+    args, _ = install("phase", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    mod = runpy.run_path(str(project / HOOK))
+    max_file = mod["MAX_FILE"]
+    max_roadmap = mod["MAX_ROADMAP_FILE"]
+    file_limit = mod["file_limit"]
+    bounded_file = mod["bounded_file"]
+    commit_file = mod["commit_file"]
+    root = project.resolve()
+    state_rel = Path(".planning/STATE.md")
+    roadmap_rel = Path(".planning/ROADMAP.md")
+
+    assert file_limit(roadmap_rel) == max_roadmap
+    assert file_limit(state_rel) == max_file
+    assert max_roadmap > max_file
+
+    write(project, str(state_rel), '---\ncurrent_phase: "01"\nphase_status: complete\n---\n')
+    large_roadmap = "## Phase 1: Work\n- **Status:** complete\n" + ("x" * max_file) + "\n"
+    write(project, str(roadmap_rel), large_roadmap)
+    commit(project, "Large roadmap")
+
+    assert len(bounded_file(root, roadmap_rel)) == len(large_roadmap.encode())
+    assert len(commit_file(root, "HEAD", roadmap_rel)) == len(large_roadmap.encode())
+    context = facts(callback(project))
+    assert (context["phase"], context["gate"]) == ("01", "complete")
+
+    write(project, str(roadmap_rel), "x" * (max_roadmap + 1))
+    with pytest.raises(ValueError):
+        bounded_file(root, roadmap_rel)
+    context = facts(callback(project))
+    assert (context["phase"], context["gate"]) == ("unknown", "unknown")
+
+    write(project, str(state_rel), "x" * (max_file + 1))
+    commit(project, "Oversized files")
+    with pytest.raises(ValueError):
+        commit_file(root, "HEAD", roadmap_rel)
+    with pytest.raises(ValueError):
+        bounded_file(root, state_rel)
+    with pytest.raises(ValueError):
+        commit_file(root, "HEAD", state_rel)

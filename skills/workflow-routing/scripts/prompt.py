@@ -19,9 +19,11 @@ GUARD = "PreToolUse"
 TOOLS = {"codex": ("apply_patch",), "claude": ("Write", "Edit")}
 LOCAL = Path(".devtools/workflow-routing")
 MAX_FILE = 256 * 1024
+MAX_ROADMAP_FILE = 2 * 1024 * 1024
 PHASE_NUMBER = r"\d{1,4}(?:\.\d{1,4}){0,3}"
 SCOPE = r"phase-[0-9]{1,4}[a-z]?"
 MILESTONE = r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}"
+FIELD_LINE = re.compile(r"^- \*\*(.+?):\*\*\s*(.*)$")
 ROADMAP_STATUS = {
     "not_started", "context_approved", "tests_approved", "plan_approved",
     "implemented", "verified", "gaps_found", "complete",
@@ -29,13 +31,18 @@ ROADMAP_STATUS = {
 UNKNOWN = ("unknown", "unknown")
 
 
+def file_limit(path):
+    return MAX_ROADMAP_FILE if Path(path).name == "ROADMAP.md" else MAX_FILE
+
+
 def bounded_file(root, relative):
     path = root / relative
     if not path.is_relative_to(root) or path.resolve() != path or not stat.S_ISREG(path.stat().st_mode):
         raise ValueError("not a worktree file")
+    limit = file_limit(relative)
     with path.open("rb") as source:
-        content = source.read(MAX_FILE + 1)
-    if len(content) > MAX_FILE:
+        content = source.read(limit + 1)
+    if len(content) > limit:
         raise ValueError("file exceeds lookup limit")
     return content
 
@@ -61,7 +68,7 @@ def frontmatter(content, fields):
     header = re.match(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)", content, re.S)
     values = {}
     if header:
-        for key, value in re.findall(r"^([a-z_]+):(.*)$", header[1], re.M):
+        for key, value in re.findall(r"^([a-z_]+)[ \t]*:(.*)$", header[1], re.M):
             if key in fields:
                 if key in values:
                     raise ValueError("conflicting front matter")
@@ -121,8 +128,18 @@ def roadmap_facts(root, planning, read=bounded_file, *, check_branch=True):
     for block in sections[1:]:
         heading = re.match(rf"Phase ({PHASE_NUMBER}):[^\n]+", block)
         if heading and phase_number(heading[1]) == phase:
-            matches.append(re.findall(r"^- \*\*Status:\*\*[ \t]*(\S+)[ \t]*$", block, re.M))
-    if len(matches) != 1 or len(matches[0]) != 1 or matches[0][0].strip("`") != status:
+            statuses = []
+            for line in block.splitlines():
+                field = FIELD_LINE.match(line)
+                if field and re.sub(r"\s*\(.*\)$", "", field.group(1)).strip() == "Status":
+                    statuses.append(field.group(2).strip())
+            matches.append(statuses)
+    if (
+        len(matches) != 1
+        or len(matches[0]) != 1
+        or not re.fullmatch(r"\S+", matches[0][0])
+        or matches[0][0].strip("`") != status
+    ):
         return UNKNOWN
     primary = state.get("phase_branch")
     if primary and check_branch:
@@ -309,7 +326,7 @@ def commit_file(root, revision, path):
     if not entry.startswith((b"100644 blob ", b"100755 blob ")) or entry.count(b"\0") != 1:
         raise ValueError("expected a committed regular file")
     object_id = entry.split()[2].decode("ascii")
-    if int(git(root, "cat-file", "-s", object_id)) > MAX_FILE:
+    if int(git(root, "cat-file", "-s", object_id)) > file_limit(path):
         raise ValueError("committed file exceeds lookup limit")
     return git(root, "cat-file", "blob", object_id)
 

@@ -793,7 +793,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - used_by: (none)
 - run_by: plugins.parity
 - tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py
-- reread: 2026-12-13. Treat project plugin flags as partial, honor explicit disables and bind old receipts to the original workflow owner.
+- reread: 2026-12-14. The standalone hook reads one bounded file from the worktree or a commit. It accepts qualified status labels and allows 2 MiB for ROADMAP.md while retaining 256 KiB for other inputs. devtools.sync.read_commit materializes a whole tree and is unavailable inside the installed hook.
 
 ## The component index
 
