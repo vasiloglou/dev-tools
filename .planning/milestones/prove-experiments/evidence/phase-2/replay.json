@@ -1,0 +1,32 @@
+[
+  {
+    "trial": "EXP-001-trial",
+    "seed": 17,
+    "summary": {
+      "count": 13,
+      "seconds": 0.49292008485645056,
+      "truncated": false
+    },
+    "replayed": {
+      "challenge-inputs.json": "73a7315170cdefba38018518ad005d75cb3ef396832a1ccb4c954e5ab6e8ed28",
+      "challenge-expectations.json": "6ec85bed0af811406a22f004b140383d0afd23d2ccc8f5a4eb4191311c28c0ea",
+      "manifest.json": "d941d4cd13caa4bc2a175ad5070c9ca718822c8d5ebb6eba976969f7f9edd611",
+      "challenge.json": "00bf615acd02da8853b75dc9d2d2c7d2ccc28245b30d08de5d2f45502612ba55"
+    }
+  },
+  {
+    "trial": "EXP-002-trial",
+    "seed": 29,
+    "summary": {
+      "count": 13,
+      "seconds": 0.4924793327227235,
+      "truncated": false
+    },
+    "replayed": {
+      "challenge-inputs.json": "dfd6e67fba63572cd18a92b031c76cbe43044580d9ca73b76e6ed65239c5639c",
+      "challenge-expectations.json": "acd97a3ff02ed13377300011136c11d2dea35f8918e3628e6a1c5abd583ec7e3",
+      "manifest.json": "bf43b6df0271fb1062fd6ba7af19ce1a18aea10d8a65a4ee354715c7e2b30c30",
+      "challenge.json": "bede0513e026f62993fcbbe08f6f5e0f0b17032a4984e96b832f2b7356245f36"
+    }
+  }
+]

@@ -1639,6 +1639,46 @@ def test_verified_native_guidance(installed, side):
     assert "ROADMAP" in issue and "start-milestone" in issue and "explicit approval for that" in issue
 
 
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_prove_lending(installed, provider):
+    assert shutil.which("gnd"), "preinstall the pinned GND synth extra"
+    plugin, project = installed(provider)
+    example = project.parent / "public example"
+    shutil.copytree(ROOT / "examples/prove-lending", example)
+    tool = plugin / "skills/process-phase/scripts/phase_tool.py"
+    work = project / "walkthrough"
+    command = [sys.executable, "-B", example / "walkthrough.py", tool, work]
+
+    def invoke(*args, code=0):
+        result = subprocess.run([*command, *args], cwd=project, capture_output=True, text=True,
+                                env=dict(os.environ, UV_OFFLINE="1", PYTHONPATH=""))
+        assert result.returncode == code, (result.stdout, result.stderr)
+        return result.stdout
+
+    prepared = invoke()
+    assert "expected deny, observed allow" in prepared and "7/7 detected" in prepared
+    assert "withheld 6/7" in prepared and "ignore-branch survived" in prepared
+    assert not list(work.rglob("*TESTLOCK.json"))
+    invoke(code=1)
+    raw = invoke("--approve-demo")
+    assert "reference exit 0" in raw and "edited fixture exit 1" in raw
+    assert "checkout=untested" in raw and "inadequate_measurement" in raw
+    assert "empty" in raw and "unsupported" in raw
+    locks = list(work.rglob("*TESTLOCK.json"))
+    assert len(locks) == 1
+    original = locks[0].read_bytes()
+    invoke("--approve-demo", code=1)
+    assert locks[0].read_bytes() == original
+    trials = sorted((work / "trials/04").glob("EXP-*"))
+    assert [json.loads((t / "manifest.json").read_bytes())["seed"] for t in trials] == [17, 29]
+    for trial in trials:
+        run_data = json.loads((trial / "execution.json").read_bytes())
+        assert not run_data["truncated"] and run_data["seconds"] <= 30
+        assert {x["class"] for x in json.loads((trial / "manifest.json").read_bytes())["cases"]
+                if x["origin"] == "generated"} == {"conforming", "violating"}
+        assert (trial / "controls.json").is_file()
+
+
 @pytest.mark.parametrize("plugin", PLUGINS)
 def test_startup_instructions(installed, plugin):
     package, _ = installed(plugin)

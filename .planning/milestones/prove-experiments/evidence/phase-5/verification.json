@@ -1,0 +1,61 @@
+{
+  "head": "87cc55e6c3ed3ef904ed871ab7d5c10dce0c0154",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q",
+      "exit": 0,
+      "output": "........................................................................ [ 26%]\n........................................................................ [ 53%]\n........................................................................ [ 79%]\n.......................................................                  [100%]\n271 passed in 124.51s (0:02:04)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 181 paths, 44 executable pairs, 0 skipped, sha256=847e71f91d89197c5f32551cef26532c6d62adfa2d5550729eb1ac8395297470"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_tools.py -k 'testlock or relock or malformed_active_lock' -q",
+      "exit": 0,
+      "output": ".....................                                                    [100%]\n21 passed, 604 deselected in 250.91s (0:04:10)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py -k 'challenge or promotion' -q",
+      "exit": 0,
+      "output": "......................                                                   [100%]\n22 passed, 145 deselected in 110.22s (0:01:50)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base 378d6ef2",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "python ../reach_gate.py phase --target codex/prove-base-378d6ef2 --state .planning/milestones/prove-experiments/notes/phase-5-REACH-START.json --output ../p5reach.json --summary",
+      "exit": 0,
+      "output": "enforced cumulative: 0 obligations, 0 missing\nenforced local: 1 obligations, 0 missing"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/release_plugins.py status",
+      "exit": 1,
+      "output": "version in the tree: 0.2.27\nreleased: none yet\na release is due: run `release_plugins.py tag` on main"
+    }
+  ],
+  "slow": {
+    "command": "devtools/ci_local.sh",
+    "trigger": "milestone close",
+    "reason": "full platform matrix once at close"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Reuse validated variation and reduction data. Keep the proposal builder separate from verdict calculation. Reuse the existing lock and verify the installed proposal after the execution check."
+  },
+  "round": 2,
+  "post_review_repair": true
+}

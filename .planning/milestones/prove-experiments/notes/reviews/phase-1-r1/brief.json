@@ -1,0 +1,169 @@
+{
+  "base": "78ec64ecf9219ebcd595effda5b2dc994d9d4c26",
+  "base_commit": "78ec64ecf9219ebcd595effda5b2dc994d9d4c26",
+  "claims": [],
+  "created": "2026-12-14T20:58:47.780483+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/prove-experiments/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "89d5647ac7549db1e65abc895d0425d05a1961fa8d9c6c86a79bcf61f9ee4308"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "9d9f47bd19a15990c99ce819dd6205c5926012a6fdcee495be200028b090cecd"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "dfde7ca47334370d849ac8a1f3f3ad6ff1caf98f2328ac5661b7f313e9f25025"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "edd5b6a2984336b2b48c0e886cf41eec692621b9fbae5b23130e593c81d80764"
+    },
+    {
+      "path": ".planning/milestones/prove-experiments/notes/phase-1-progress.json",
+      "sha256": "2b48a4cb80f5eaf78b1b1e87f3c4e180f21fa6452203b2f9684feebd1789f7c9"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "13b377964e3a32083a6f53e6c4a9c0e4d81594f31035faed41aba7c4cb340e0f"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "b03c6681ed0fea292504d8d44540e070f55b7491e3275d284f0cd63ebaa41311"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "56b84177031c664a57475291734030288c3857784334248900f876a113b23e27"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "49f390070fca1919e93136b332ab83889299214903e526a430f74741ed67f4b4"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "05f50f660faf4376254ba87bf6fcc138daafb3a90d1f64548a44dee80eab2b7f"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "41191af5aa20e15ee1d71ef6747b335c72f85d8df19a5a0c060047524dd6a3a3"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "db01fec68ed47cb1764dd4097a97ad57a689111a9a9e8cbe98c530d4ef31186e"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/discuss.md",
+      "sha256": "286b1085c0c4fa721b6abee30dc6976869e6ec918accf69c48a9ace5ae1fb0db"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/trials.md",
+      "sha256": "c9e0ce9360e6617175b8f0af26f8b7b2f18e76f0e71403efc6052771b5cec215"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "e48c98c4b70064a278144d128a1ecc0ad94fd2f01548247b8f1100bec3e3aa45"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/templates/PROVE.md",
+      "sha256": "ecec6cf3f97a2b7e01a0f83646a6cfe10309f40b04608db12ac5ed3387407f2c"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/references/discuss.md",
+      "sha256": "286b1085c0c4fa721b6abee30dc6976869e6ec918accf69c48a9ace5ae1fb0db"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/references/trials.md",
+      "sha256": "c9e0ce9360e6617175b8f0af26f8b7b2f18e76f0e71403efc6052771b5cec215"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "e48c98c4b70064a278144d128a1ecc0ad94fd2f01548247b8f1100bec3e3aa45"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/templates/PROVE.md",
+      "sha256": "ecec6cf3f97a2b7e01a0f83646a6cfe10309f40b04608db12ac5ed3387407f2c"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "91ff9c5a1e86c4d09078edec4716c31a29a471cce5319d7ae8780a0d255adf33"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "db01fec68ed47cb1764dd4097a97ad57a689111a9a9e8cbe98c530d4ef31186e"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/discuss.md",
+      "sha256": "286b1085c0c4fa721b6abee30dc6976869e6ec918accf69c48a9ace5ae1fb0db"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/trials.md",
+      "sha256": "c9e0ce9360e6617175b8f0af26f8b7b2f18e76f0e71403efc6052771b5cec215"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "e48c98c4b70064a278144d128a1ecc0ad94fd2f01548247b8f1100bec3e3aa45"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/templates/PROVE.md",
+      "sha256": "ecec6cf3f97a2b7e01a0f83646a6cfe10309f40b04608db12ac5ed3387407f2c"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/references/discuss.md",
+      "sha256": "286b1085c0c4fa721b6abee30dc6976869e6ec918accf69c48a9ace5ae1fb0db"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/references/trials.md",
+      "sha256": "c9e0ce9360e6617175b8f0af26f8b7b2f18e76f0e71403efc6052771b5cec215"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "e48c98c4b70064a278144d128a1ecc0ad94fd2f01548247b8f1100bec3e3aa45"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/templates/PROVE.md",
+      "sha256": "ecec6cf3f97a2b7e01a0f83646a6cfe10309f40b04608db12ac5ed3387407f2c"
+    },
+    {
+      "path": "skills/phase/process-phase/references/discuss.md",
+      "sha256": "960eff6f87ad052fbdf2518c95821ad81d6c6447e3b980cacb9d1a64ea40e0e9"
+    },
+    {
+      "path": "skills/phase/process-phase/references/trials.md",
+      "sha256": "f5f4650054feadcfb277ecf20520b00987b61e12a6bebeed32f66ae42c7c98d7"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "e48c98c4b70064a278144d128a1ecc0ad94fd2f01548247b8f1100bec3e3aa45"
+    },
+    {
+      "path": "skills/phase/process-phase/templates/PROVE.md",
+      "sha256": "ecec6cf3f97a2b7e01a0f83646a6cfe10309f40b04608db12ac5ed3387407f2c"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "f35d202f65bb0f402c33adae0beabfde66cda2450b4d486ee0798b25d2236233"
+    },
+    {
+      "path": "tests/test_phase_trials.py",
+      "sha256": "d69888b254b93862bd1fd2e90ffec26bf24db2348603c0c598b178d946703e24"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "fad024b2e90a0dc5d3bb6ee9966369b2eed73a7da6e8e48574a0d5c1ac8d0d3c"
+    },
+    {
+      "path": ".planning/milestones/prove-experiments/notes/phase-1-spec.md",
+      "sha256": "0ae642001d80d6b3de43e38d34ec1b22d022752481840cf9d142446a9be91173"
+    }
+  ],
+  "head": "d668165fb90ba4ee6f984d15d999c0ed7ac5a53e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does this diff satisfy phase 1 C1 and T1\u2013T7? Check opt-in behavior, retained goals and trial identity, strict file and case binding, parity probes, upgrade and synced behavior. Inspect shared sources and intended generated copies. Give only reproducible findings, each starting on a new line with F1. or F2. etc., with path, line and observable effect. Say what you verified and could not verify. Finish with APPROVE or CHANGES_REQUESTED.",
+  "subject": "phase",
+  "version": 1
+}

@@ -1,0 +1,9 @@
+[
+  {"fault":"always-allow","source":"inactive","variation":"base"},
+  {"fault":"always-deny","source":"eligible","variation":"base"},
+  {"fault":"ignore-branch","source":"other-desk","variation":"base"},
+  {"fault":"read-future","source":"eligible","variation":"late"},
+  {"fault":"ignore-availability","source":"on-loan","variation":"base"},
+  {"fault":"literal-patron","source":"eligible","variation":"rename"},
+  {"fault":"unknown-as-deny","source":"missing-membership","variation":"base"}
+]

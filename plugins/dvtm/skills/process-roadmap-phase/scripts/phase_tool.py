@@ -3301,6 +3301,800 @@ def method_table(text):
     return heading, markdown_tables(section)
 
 
+def _claim_comment(line):
+    """Find a comment opener outside a literal span on a heading or table line."""
+    # Pair maximal runs of equal length as in workflow routing's claude_imports.
+    following, pairs = {}, {}
+    for mark in reversed(list(re.finditer(r"`+", line))):
+        width = len(mark[0])
+        if width in following:
+            pairs[mark.start()] = following[width]
+        following[width] = mark.end()
+    end = 0
+    for token in re.finditer(r"\\.|<!--|`+", line):
+        if token.start() < end:
+            continue
+        if token[0] == "<!--":
+            return token.start()
+        end = pairs.get(token.start(), token.end())
+    return -1
+
+
+def _claim_markdown(text):
+    """Keep line positions while excluding fenced examples and HTML comments."""
+    lines, fence, comment = [], None, False
+    for line in text.split("\n"):
+        # Follow plan_reuse_fields for fence length, indentation and info strings.
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
+                fence = None
+            lines.append("")
+            continue
+        if not comment and marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
+            fence = marker[1]
+            lines.append("")
+            continue
+        if not comment and line.expandtabs(4).startswith("    "):
+            lines.append("")
+            continue
+        # An HTML block owns the entire closing line. Never shift a suffix
+        # into column zero where it could become a new heading or table.
+        block = comment or line.lstrip().startswith("<!--")
+        visible = []
+        while line:
+            start = 0 if comment else _claim_comment(line)
+            if start < 0:
+                visible.append(line)
+                break
+            visible.append(line[:start])
+            end = line.find("-->", start if comment else start + 2)
+            comment = end < 0
+            if comment:
+                break
+            line = line[end + 3:]
+        lines.append("" if block else "".join(visible))
+    return "\n".join(lines)
+
+
+_REPORT_ROOT = object()
+
+
+def _control_file(folder, name, expected=_REPORT_ROOT):
+    """Read exactly the bytes bound by the parent document."""
+    def unique(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError
+        return result
+
+    path = folder / name
+    if path.is_symlink() or not path.is_file():
+        raise ValueError
+    raw = path.read_bytes()
+    if not (name in ("challenge.json", "execution.json", "validation.json") and expected is _REPORT_ROOT) and hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError
+    obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    json.dumps(obj, allow_nan=False, ensure_ascii=False).encode()
+    if not isinstance(obj, dict):
+        raise ValueError
+    return obj
+
+
+def _claim_cases(folder, digest, goals):
+    """Validate the trial projection and return all observed discrepancies."""
+    def text(value):
+        return isinstance(value, str) and value.strip()
+
+    report = _control_file(folder, "controls.json", digest)
+    if (report.keys() != {"version", "trial", "inputs_sha256", "expectations_sha256", "claims"}
+            or type(report["version"]) is not int or report["version"] != 1
+            or report["trial"] != folder.name or not isinstance(report["claims"], list)):
+        raise ValueError
+    inputs = _control_file(folder, "inputs.json", report["inputs_sha256"])
+    labels = _control_file(folder, "expectations.json", report["expectations_sha256"])
+    if (inputs.keys() != labels.keys() or not all(map(text, inputs.values()))
+            or any(value not in ("allow", "deny") for value in labels.values())):
+        raise ValueError
+    seen, cases, problems = set(), set(), []
+    fields = {"goal", "hypothesis", "scope", "falsifier", "limits"}
+    for claim in report["claims"]:
+        if (not isinstance(claim, dict) or claim.keys() != fields | {"controls"}
+                or not all(text(claim[k]) for k in fields) or not isinstance(claim["controls"], list)):
+            raise ValueError
+        goal = claim["goal"]
+        if goal not in goals or goal in seen:
+            raise ValueError
+        seen.add(goal)
+        sides = set()
+        for control in claim["controls"]:
+            if not isinstance(control, dict) or control.keys() != {"id", "observed"}:
+                raise ValueError
+            key, observed = control["id"], control["observed"]
+            if not text(key) or key in cases or key not in labels:
+                raise ValueError
+            cases.add(key)
+            sides.add(labels[key])
+            if observed != labels[key]:
+                reason = "inconclusive" if observed == "unknown" else "mismatch"
+                problems.append(f"{goal} control {key}: {reason}")
+        if sides != {"allow", "deny"}:
+            problems.append(f"{goal} needs both allow and deny controls")
+    if seen != goals or cases != inputs.keys():
+        raise ValueError
+    return problems
+
+
+def _claim_bindings(text, methods, retained):
+    """Join methods to a single controls table under section 4."""
+    headings = list(re.finditer(r"^### Claim controls[ \t]*$", text, re.M))
+    if len(headings) != 1:
+        raise ValueError
+    heading = headings[0]
+    parents = re.findall(r"^#{1,2} .*$", text[:heading.start()], re.M)
+    if not parents or not parents[-1].startswith("## 4. "):
+        raise ValueError
+    body = re.split(r"^#{1,3} ", text[heading.end():], maxsplit=1, flags=re.M)[0]
+    tables = markdown_tables(body)
+    if len(tables) != 1 or tables[0][0][1] != ["Goal", "Trial id", "SHA256"]:
+        raise ValueError
+    wanted = {row[0]: literal_cell(row[-1]) for row in methods}
+    if len(wanted) != len(methods) or wanted.keys() != retained:
+        raise ValueError
+    bindings = {}
+    for _, (goal, trial, digest) in tables[0][1:]:
+        if wanted.pop(goal, None) != trial or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError
+        first, goals = bindings.setdefault(trial, (digest, set()))
+        if first != digest:
+            raise ValueError
+        goals.add(goal)
+    if wanted:
+        raise ValueError
+    return bindings
+
+
+def check_claim_controls(pl: Planning, nn: str, methods: list, *, facts, retained, text, path) -> list:
+    """Use the same trial facts even when the plain-folder rule judge is unavailable."""
+    def problem(message):
+        return issue(rel(pl.root, path), 0, "prove", "Claim controls: " + message)
+
+    home = trial_home(pl, nn)
+    try:
+        bindings = _claim_bindings(text, methods, retained)
+    except ValueError:
+        return [problem("expected one section 4 binding per retained method with a trial id and SHA256")]
+    if len(facts.get("method_inside_home", [])) != len(methods):
+        return [problem("method evidence must be inside the trial home")]
+    problems = []
+    for trial, (digest, goals) in bindings.items():
+        required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
+                    "answered_trial", "unchanged_conclusions")
+        if not all({"trial": trial} in facts.get(key, []) for key in required):
+            problems.append(problem(f"{trial} needs a kept, unchanged close in phase {nn}"))
+            continue
+        try:
+            discrepancies = _claim_cases(home / trial, digest, goals)
+        except (OSError, ValueError, RecursionError):
+            problems.append(problem(f"{trial} invalid claim files or digests for {', '.join(sorted(goals))}"))
+        else:
+            problems.extend(problem(f"{trial} {message}") for message in discrepancies)
+    return problems
+
+
+def _challenge_digest(value):
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def _execution_require(condition):
+    if not condition:
+        raise ValueError("invalid execution evidence")
+
+
+def _execution_fields(value, keys):
+    _execution_require(isinstance(value, dict) and value.keys() == set(keys.split()))
+
+
+def _execution_source(folder, name, expected):
+    path = folder / name
+    _execution_require(path.is_file() and not path.is_symlink()
+                       and hashlib.sha256(path.read_bytes()).hexdigest() == expected)
+
+
+def _replay_deletions(value, steps):
+    """Check the saved deletion sequence without loading any subject code."""
+    _execution_require(isinstance(steps, list))
+    result = dict(value)
+    for step in steps:
+        if step == "remove-note":
+            del result["note"]
+        else:
+            match = re.fullmatch(r"remove-event-(0|[1-9][0-9]*)", step)
+            _execution_require(match and isinstance(result["events"], list))
+            index = int(match[1])
+            events = result["events"]
+            _execution_require(index < len(events))
+            result["events"] = events[:index] + events[index + 1:]
+    return result
+
+
+def _execution_variants(folder, report, manifest, labels):
+    frozen = _control_file(folder, "variations.json", report["variations_sha256"])
+    _execution_fields(frozen, "version manifest_sha256 adapter_sha256 inputs_sha256 expectations_sha256 required cases")
+    digest, adapter = report["manifest_sha256"], frozen["adapter_sha256"]
+    _execution_require(type(frozen["version"]) is int and frozen["version"] == 1
+                       and frozen["manifest_sha256"] == digest)
+    _execution_source(folder, "experiment.py", adapter)
+    inputs = _control_file(folder, "variation-inputs.json", frozen["inputs_sha256"])
+    answers = _control_file(folder, "variation-expectations.json", frozen["expectations_sha256"])
+    required = frozen["required"]
+    _execution_require(isinstance(required, list) and required and "base" not in required
+                       and all(isinstance(v, str) and v.strip() for v in required)
+                       and len(set(required)) == len(required) and isinstance(frozen["cases"], list))
+    sources = {row["id"]: row["obligation"] for row in manifest["cases"]}
+    cases, pairs, bases = {}, set(), {}
+    for row in frozen["cases"]:
+        _execution_fields(row, "id source variant relation input_sha256")
+        key, source, variant = row["id"], row["source"], row["variant"]
+        fields = {k: v for k, v in row.items() if k != "id"}
+        identity = dict(**fields, manifest_sha256=digest, adapter_sha256=adapter)
+        _execution_require(key == _challenge_digest(identity) and key not in cases and source in sources
+                           and (source, variant) not in pairs and isinstance(inputs[key], dict) and inputs[key]
+                           and _challenge_digest(inputs[key]) == row["input_sha256"])
+        expected = labels[source]
+        if variant == "base":
+            _execution_require(row["relation"] == "identity")
+            bases[source] = row["input_sha256"]
+        else:
+            _execution_require(variant in required and row["relation"] in ("preserve", "reverse"))
+            if row["relation"] == "reverse":
+                expected = {"allow": "deny", "deny": "allow"}[expected]
+        _execution_require(answers[key] == expected)
+        cases[key] = row
+        pairs.add((source, variant))
+    _execution_require(cases.keys() == answers.keys() == inputs.keys())
+    for row in cases.values():
+        if row["variant"] != "base":
+            _execution_require(row["source"] in bases and row["input_sha256"] != bases[row["source"]])
+    coverage, complete = [], True
+    for ob in manifest["obligations"]:
+        name = ob["id"]
+        group = {k for k, v in sources.items() if v == name}
+        covered = len(group & bases.keys())
+        complete &= bool(group) and covered == len(group)
+        coverage.append(f"{name}/base {covered}/{len(group)}" + (" missing" if covered < len(group) else ""))
+        for variant in required:
+            count = int(any((k, variant) in pairs for k in group))
+            complete &= bool(count)
+            coverage.append(f"{name}/{variant} {count}/1" + ("" if count else " missing"))
+    return cases, inputs, answers, coverage, complete, frozen
+
+
+_VALIDATION_FILES = ("validation.json", "fault-plan.json", "fault-observations.json")
+
+
+def _has_validation(folder):
+    return any((folder / name).exists() or (folder / name).is_symlink() for name in _VALIDATION_FILES)
+
+
+def _fault_score(controls, keys, observations, answers):
+    """Count only a designated difference with an independently confirmed reference."""
+    detected, details = 0, []
+    for control in controls:
+        fault, key = control["fault"], control["case"]
+        actual = observations.get((key, fault))
+        if key not in keys:
+            retained = [k for k in keys if (k, fault) in observations
+                        and observations.get((k, "reference")) == answers[k]]
+            if retained and len(retained) == len(keys) and all(observations[k, fault] == answers[k] for k in keys):
+                details.append(f"{fault} survived")
+            else:
+                details.append(f"{fault} untested")
+        elif actual is None or observations.get((key, "reference")) != answers[key]:
+            details.append(f"{fault} untested")
+        elif actual == control["faulty"]:
+            detected += 1
+            details.append(f"{fault} detected")
+        else:
+            details.append(f"{fault} survived")
+    return detected, ", ".join(details)
+
+
+def _challenge_validation(folder: Path, *, execution: dict, cases: dict, answers: dict, observations: dict) -> dict:
+    """Verify the score from saved observations, never from subject code or submitted totals."""
+    report = _control_file(folder, "validation.json")
+    _execution_fields(report, "version trial execution_sha256 plan_sha256 observations_sha256 withheld")
+    plan = _control_file(folder, "fault-plan.json", report["plan_sha256"])
+    _execution_fields(plan, "version trial manifest_sha256 variations_sha256 subjects_sha256 candidate controls")
+    for doc in (report, plan):
+        _execution_require(type(doc["version"]) is int and doc["version"] == 1 and doc["trial"] == folder.name)
+    _execution_require(_control_file(folder, "execution.json", report["execution_sha256"]) == execution)
+    for field in ("manifest_sha256", "variations_sha256", "subjects_sha256"):
+        _execution_require(plan[field] == execution[field])
+    candidate, controls = plan["candidate"], plan["controls"]
+    _execution_require(isinstance(candidate, str) and candidate.strip() and candidate == candidate.strip()
+                       and candidate != "ignore-branch" and isinstance(controls, list) and controls)
+    names = set()
+    decisions = ("allow", "deny", "unknown")
+    for control in controls:
+        _execution_fields(control, "fault case expected faulty")
+        fault, key = control["fault"], control["case"]
+        _execution_require(isinstance(fault, str) and fault.strip() and fault == fault.strip()
+                           and fault not in names and fault not in ("reference", candidate)
+                           and key in cases and control["expected"] == answers[key]
+                           and control["faulty"] in decisions and control["faulty"] != answers[key])
+        names.add(fault)
+    withheld = report["withheld"]
+    _execution_require(isinstance(withheld, list) and len(set(withheld)) == len(withheld)
+                       and set(withheld) <= cases.keys())
+    extra = _control_file(folder, "fault-observations.json", report["observations_sha256"])
+    _execution_fields(extra, "rows")
+    _execution_require(isinstance(extra["rows"], list))
+    required = names | {"reference", candidate}
+    for row in extra["rows"]:
+        _execution_fields(row, "id subject observed")
+        pair = row["id"], row["subject"]
+        _execution_require(pair[0] in cases and pair[1] in required and pair[1] not in ("reference", "ignore-branch")
+                           and pair not in observations and row["observed"] in decisions)
+        observations[pair] = row["observed"]
+    keys = cases.keys()
+    missing = [(key, subject) for key in keys for subject in sorted(required) if (key, subject) not in observations]
+    def errors(subject, selected):
+        return sum(observations[k, subject] != answers[k] for k in selected if (k, subject) in observations)
+
+    reference, product = errors("reference", keys), errors(candidate, keys)
+    score, details = _fault_score(controls, keys, observations, answers)
+    total = len(controls)
+    counts = [f"{score}/{total} detected", details, f"{reference} reference mismatches",
+              f"{product} candidate mismatches", f"{len(missing)} missing results"]
+    counts.extend(f"{key}/{subject} untested" for key, subject in missing)
+    result = dict(pin=report["plan_sha256"], adequate=bool(keys) and score == total and not reference and not missing,
+                  product=product, summary=", ".join(counts))
+    if withheld:
+        retained = keys - set(withheld)
+        subset, outcomes = _fault_score(controls, retained, observations, answers)
+        sufficient = (bool(retained) and subset == total and not errors("reference", retained)
+                      and not any(key in retained for key, _ in missing))
+        result["withheld"] = dict(summary=f"withheld {subset}/{total}", details=outcomes,
+                                  adequate=sufficient, product=errors(candidate, retained))
+    return result
+
+
+def _measurement_verdict(adequate, mismatches):
+    if not adequate:  # validation priority
+        return "inadequate_measurement"
+    return "product_defect" if mismatches else "supported"
+
+
+def _validation_status(execution, pin, gaps):
+    validation = execution.get("validation")
+    if not validation:
+        _execution_require(pin is None)
+        return "inadequate_measurement"
+    _execution_require(pin is None or pin == validation["pin"])
+    eligible = pin and execution["complete"] and not gaps
+    if "withheld" in validation:
+        view = validation["withheld"]
+        status = _measurement_verdict(eligible and view["adequate"], view["product"])
+        execution["summary"] += f", {view['summary']} {status}, {view['details']}"
+    return _measurement_verdict(eligible and validation["adequate"], validation["product"])
+
+
+def _trial_bindings(front, trials, prefix):
+    """Parse plain or quoted flat scalars and isolate conflicts to the named trial."""
+    pins, invalid = {}, set()
+    marker = prefix + "EXP-" if prefix == "inheritance_" else prefix
+    for line in front or []:
+        if not re.match(r"""^['"]?""" + re.escape(marker), line):
+            continue
+        raw_key, separator, value = line.partition(":")
+        key = raw_key.rstrip()
+        if len(key) >= 2 and key[0] in ("'", '"') and key[0] == key[-1]:
+            key = key[1:-1]
+        trial = key.removeprefix(prefix)
+        match = re.fullmatch(r"""\s*(['"]?)([a-f0-9]{64})\1(?:\s+#.*)?\s*""", value)
+        if not separator or not match or trial not in trials or trial in pins or trial in invalid:
+            invalid.add(trial)
+            pins.pop(trial, None)
+        else:
+            pins[trial] = match[2]
+    return pins, invalid
+
+
+def _replay_proposal(*, manifest: dict, execution: dict, variations: dict, reduction: dict) -> dict:
+    """Freeze the lineage of a checked discrepancy without copying run timing."""
+    source = next(c for c in manifest["cases"] if c["id"] == reduction["source"])
+    rule = next(o for o in manifest["obligations"] if o["id"] == source["obligation"])
+    return dict(version=1, trial=execution["trial"], seed=manifest["seed"],
+                obligation=rule["id"], rule_sha256=rule["rule_sha256"], dependencies=rule["dependencies"],
+                manifest_sha256=execution["manifest_sha256"], variations_sha256=execution["variations_sha256"],
+                adapter_sha256=variations["adapter_sha256"], subjects_sha256=execution["subjects_sha256"],
+                reductions_sha256=execution["reductions_sha256"], expectations_sha256=variations["expectations_sha256"],
+                replay_sha256=_challenge_digest(reduction), expected_sha256=_challenge_digest(reduction["expected"]),
+                replay=reduction)
+
+
+_EXECUTION_FILES = ("experiment.py", "subjects.py", "execution.json", "variations.json", "variation-inputs.json",
+                 "variation-expectations.json", "observations.json", "reductions.json")
+
+
+def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> dict:
+    """Count both subjects, retaining each discrepancy even when measurement is incomplete."""
+    if not any((folder / n).exists() or (folder / n).is_symlink() for n in _EXECUTION_FILES):
+        _execution_require(not _has_validation(folder))
+        return dict(summary="0 executed")
+    report = _control_file(folder, "execution.json")
+    _execution_fields(report, "version trial manifest_sha256 variations_sha256 subjects_sha256 "
+                              "observations_sha256 reductions_sha256 truncated seconds")
+    _execution_require(type(report["version"]) is int and report["version"] == 1
+                       and report["trial"] == folder.name and type(report["truncated"]) is bool
+                       and type(report["seconds"]) in (int, float) and report["seconds"] >= 0)
+    digest = report["manifest_sha256"]
+    _execution_require(_control_file(folder, "manifest.json", digest) == manifest and inputs.keys() == labels.keys())
+    _execution_source(folder, "subjects.py", report["subjects_sha256"])
+    cases, values, answers, coverage, complete, variations = _execution_variants(folder, report, manifest, labels)
+
+    def rows(name):
+        data = _control_file(folder, name + ".json", report[name + "_sha256"])
+        _execution_fields(data, "rows")
+        _execution_require(isinstance(data["rows"], list))
+        return data["rows"]
+
+    pairs, failures = {}, {}
+    subjects = ("reference", "ignore-branch")
+    for row in rows("observations"):
+        _execution_fields(row, "id subject manifest_sha256 observed")
+        key = row["id"]
+        pair = key, row["subject"]
+        _execution_require(key in cases and pair not in pairs and row["subject"] in subjects
+                           and row["manifest_sha256"] == digest and row["observed"] in ("allow", "deny", "unknown"))
+        pairs[pair] = row["observed"]
+        if row["observed"] != answers[key]:
+            failures[pair] = row["observed"]
+    reduced, incomplete = set(), set()
+    candidates = {}
+    for row in rows("reductions"):
+        keys = "id source original_input_sha256 subject transformations reduced expected observed"
+        if "incomplete" in row:
+            _execution_require(report["truncated"] and row["incomplete"] is True)
+            keys += " incomplete"
+            incomplete.add((row["id"], row["subject"]))
+        _execution_fields(row, keys)
+        key = row["id"]
+        pair = key, row["subject"]
+        _execution_require(pair in failures and pair not in reduced and row["source"] == cases[key]["source"]
+                           and row["original_input_sha256"] == cases[key]["input_sha256"]
+                           and row["expected"] == answers[key] and row["observed"] == failures[pair])
+        replay = _replay_deletions(values[key], row["transformations"])
+        _execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))
+        reduced.add(pair)
+        if not report["truncated"] and row["subject"] != "reference" and pairs.get((key, "reference")) == answers[key]:
+            candidates[pair] = row
+    _execution_require(reduced == failures.keys())
+    total = len(subjects) * len(cases)
+    counts = [f"{len(pairs)}/{total} executed", f"{len(failures)} mismatches", f"{len(reduced - incomplete)} reductions"]
+    if incomplete:
+        counts.append(f"{len(incomplete)} incomplete reductions")
+    if len(pairs) < total:
+        counts.append("missing observations")
+        for key, row in cases.items():
+            for subject in subjects:
+                if (key, subject) not in pairs:
+                    counts.append(f"{row['source']}/{row['variant']}/{subject} missing")
+    if report["truncated"]:
+        counts.append("truncated")
+    complete = complete and len(pairs) == total and not report["truncated"]
+    validation = None
+    if _has_validation(folder):
+        validation = _challenge_validation(folder, execution=report, cases=cases, answers=answers, observations=pairs)
+        coverage.append(validation["summary"])
+    return dict(summary=", ".join(counts + coverage), complete=complete, validation=validation,
+                candidates=candidates, report=report, variations=variations)
+
+
+def _obligations(rows):
+    """Validate the common requested and measured obligation schema."""
+    _execution_require(isinstance(rows, list) and rows)
+    result = {}
+    for row in rows:
+        _execution_fields(row, "id rule_sha256 scope dependencies required")
+        name, scope, deps, variants = (row[k] for k in ("id", "scope", "dependencies", "required"))
+        _execution_require(isinstance(name, str) and name.strip() and name not in result)
+        _execution_require(isinstance(scope, dict) and scope and all(k.strip() for k in scope))
+        _challenge_digest(scope)
+        _execution_fields(deps, "model generator adapter decisions gnd")
+        _execution_require(all(isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v)
+                               for v in [row["rule_sha256"], *deps.values()]))
+        _execution_require(isinstance(variants, list) and variants
+                           and all(isinstance(v, str) and v.strip() for v in variants)
+                           and len(set(variants)) == len(variants))
+        result[name] = row
+    return result
+
+
+def _scope_changes(source, target):
+    fields = [] if source["rule_sha256"] == target["rule_sha256"] else ["rule_sha256"]
+    if set(source["required"]) != set(target["required"]):
+        fields.append("required")
+    for group in ("dependencies", "scope"):
+        old, new = source[group], target[group]
+        for key in sorted(old.keys() | new.keys()):
+            if key not in old or key not in new or _challenge_digest(old[key]) != _challenge_digest(new[key]):
+                fields.append(f"{group}.{key}")
+    return fields
+
+
+def _unknown_dimension(value):
+    if isinstance(value, dict):
+        return any(map(_unknown_dimension, value.values()))
+    if isinstance(value, list):
+        return any(map(_unknown_dimension, value))
+    return value is None
+
+
+def _scope_match(source: dict | None, target: dict) -> str:
+    if _unknown_dimension(target["scope"]):
+        return "unknown"
+    if source is None:
+        return "untested"
+    if _unknown_dimension(source["scope"]):
+        return "unknown"
+    if _scope_changes(source, target):
+        return "changed"
+    return "covered"
+
+
+def _has_import(folder):
+    return any((folder / name).exists() or (folder / name).is_symlink()
+               for name in ("inheritance.json", "inherited"))
+
+
+def _challenge_inheritance(folder: Path, *, phase: str, pin: str, local_pin: str | None,
+                           proposals: list | None) -> tuple[str, str]:
+    """Rejudge a pinned prior snapshot and any focused local measurement separately."""
+    report = _control_file(folder, "inheritance.json", pin)
+    _execution_fields(report, "version trial source obligations")
+    _execution_require(type(report["version"]) is int and report["version"] == 1 and report["trial"] == folder.name)
+    meta = report["source"]
+    _execution_fields(meta, "phase trial revision challenge_sha256 validation_sha256 plan_sha256")
+    previous, trial = meta["phase"], meta["trial"]
+    _execution_require(isinstance(previous, str) and re.fullmatch(PHASE_ID, previous)
+                       and norm_phase(previous) == previous and phase_key(previous) < phase_key(phase))
+    _execution_require(TRIAL_ID.fullmatch(trial) and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", meta["revision"]))
+    home = folder / "inherited"
+    _execution_require(trial_directory(folder, "inherited") and trial_directory(home, trial))
+    snapshot = home / trial
+    _execution_require(not _has_import(snapshot))
+    for name in ("challenge", "validation", "plan"):
+        _execution_source(snapshot, "fault-plan.json" if name == "plan" else name + ".json", meta[name + "_sha256"])
+    prior = {}
+    status, counts = _challenge_manifest(snapshot, trial, meta["plan_sha256"], details=prior)
+    rows = report["obligations"]
+    _execution_require(isinstance(rows, list))
+    for row in rows:
+        _execution_fields(row, "id rule_sha256 scope dependencies required source_sha256")
+        old = prior.get(row["id"])
+        expected = _challenge_digest(dict(source=meta, obligation=old)) if old else None
+        _execution_require(row["source_sha256"] == expected)
+    requested = _obligations([{k: v for k, v in row.items() if k != "source_sha256"} for row in rows])
+
+    local, local_status, local_counts = {}, None, ""
+    artifacts = ("challenge.json", "manifest.json", "challenge-inputs.json", "challenge-expectations.json",
+                 "challenge-model.json", "conforming.json", "violating.json", "conforming.meta.json",
+                 "violating.meta.json", *_EXECUTION_FILES, *_VALIDATION_FILES)
+    if local_pin or any((folder / name).exists() or (folder / name).is_symlink() for name in artifacts):
+        local_status, local_counts = _challenge_manifest(folder, folder.name, local_pin, proposals=proposals,
+                                                          details=local)
+        for name, observed in local.items():
+            _execution_require(name in requested and _scope_match(observed, requested[name]) == "covered")
+
+    summary = [f"source {previous}/{trial} revision {meta['revision']} {status} ({counts})"]
+    if local_status:
+        summary.append(f"local={local_status} ({local_counts})")
+    reused, remaining = 0, []
+    for name, target in sorted(requested.items()):
+        old = prior.get(name)
+        kind = _scope_match(old, target)
+        if kind == "covered" and status == "inadequate_measurement":
+            kind = "untested"
+        label = f"{name}={kind}"
+        if kind == "changed":
+            label += " (" + ", ".join(_scope_changes(old, target)) + ")"
+        summary.append(label)
+        if kind == "covered":
+            reused += 1
+        elif name not in local:
+            remaining.append(name)
+        if name in local and local_status == "inadequate_measurement":
+            remaining.append(name)
+    summary.extend([f"reused={reused}/{len(requested)}", "remaining=" + (",".join(remaining) or "none")])
+    defect = local_status == "product_defect" or (reused and status == "product_defect")
+    return _measurement_verdict(not remaining, defect), ", ".join(summary)
+
+
+def _challenge_manifest(folder, trial, pin=None, *, proposals=None, details=None):
+    """Validate the frozen projection. No application or generator runs during prove."""
+    def require(condition):
+        if not condition:
+            raise ValueError
+
+    def fields(obj, names):
+        require(isinstance(obj, dict) and obj.keys() == set(names.split()))
+
+    def name(value):
+        return isinstance(value, str) and value.strip()
+
+    def digest(value):
+        return isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value)
+
+    report = _control_file(folder, "challenge.json")
+    fields(report, "version trial manifest_sha256 inputs_sha256 expectations_sha256")
+    require(report["trial"] == trial)
+    manifest = _control_file(folder, "manifest.json", report["manifest_sha256"])
+    inputs = _control_file(folder, "challenge-inputs.json", report["inputs_sha256"])
+    labels = _control_file(folder, "challenge-expectations.json", report["expectations_sha256"])
+    fields(manifest, "version seed obligations cases uncovered")
+    for doc in (report, manifest):
+        require(type(doc["version"]) is int and doc["version"] == 1)
+    seed = manifest["seed"]
+    require(type(seed) is int and seed >= 0)
+    for key in ("obligations", "cases", "uncovered"):
+        require(isinstance(manifest[key], list))
+    obligations = _obligations(manifest["obligations"])
+    required = {(name, v) for name, ob in obligations.items() for v in ob["required"]}
+    seen, covered, generated = set(), set(), set()
+    for case in manifest["cases"]:
+        require(isinstance(case, dict))
+        keys = "id obligation variant origin input_sha256"
+        if case["origin"] == "generated":
+            keys += " class constraint population_sha256 sidecar_sha256"
+            kind = case["class"]
+            require(kind in ("conforming", "violating") and kind not in generated and name(case["constraint"]))
+            pop = _control_file(folder, kind + ".json", case["population_sha256"])
+            meta = _control_file(folder, kind + ".meta.json", case["sidecar_sha256"])
+            source_seed = meta["baseline_seed" if kind == "violating" else "seed"]
+            constraint = case["constraint"]
+            facts = pop["facts"]
+            require(isinstance(facts, dict) and any(facts.values()) and all(
+                isinstance(rows, list) and all(isinstance(row, dict) and row for row in rows)
+                for rows in facts.values()))
+            require(meta["population_sha256"] == case["population_sha256"] and meta["class"] == kind
+                    and type(source_seed) is int and source_seed == seed and pop["population"]["label"] == kind)
+            if kind == "violating":
+                require(meta["target"] == constraint and meta["isolation_verified"] is True)
+            verdict = "fail" if kind == "violating" else "pass"
+            require(isinstance(meta["expectations"], dict)
+                    and meta["expectations"][constraint]["expected_verdict"] == verdict)
+            generated.add(kind)
+        else:
+            require(case["origin"] == "authored")
+        fields(case, keys)
+        ident, pair = case["id"], (case["obligation"], case["variant"])
+        require(pair in required and digest(ident) and ident not in seen)
+        require(isinstance(inputs[ident], dict) and inputs[ident]
+                and case["input_sha256"] == _challenge_digest(inputs[ident]))
+        require(labels[ident] in ("allow", "deny", "unknown"))
+        identity = {k: v for k, v in case.items() if k not in ("id", "population_sha256", "sidecar_sha256")}
+        require(ident == _challenge_digest(dict(**identity, seed=seed, dependencies=obligations[pair[0]]["dependencies"])))
+        seen.add(ident)
+        covered.add(pair)
+    require(seen == inputs.keys() == labels.keys())
+    missing = required - covered
+    gaps = []
+    for gap in manifest["uncovered"]:
+        fields(gap, "obligation variant reason count denominator")
+        pair = gap["obligation"], gap["variant"]
+        require(pair in missing and name(gap["reason"]))
+        total = len(obligations[pair[0]]["required"])
+        require(type(gap["count"]) is int and gap["count"] == 0
+                and type(gap["denominator"]) is int and gap["denominator"] == total)
+        missing.remove(pair)
+        gaps.append(f"{pair[0]}/{pair[1]} 0/{total} {gap['reason']}")
+    require(not missing)
+    execution = _challenge_execution(folder, manifest, inputs, labels)
+    require(isinstance(execution, dict))
+    status = _validation_status(execution, pin, gaps)
+    unit = "case" if len(seen) == 1 else "cases"
+    counts = (f"{len(seen)} {unit}, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
+              + execution["summary"] + "".join(", " + gap for gap in gaps))
+    if execution.get("validation") and not pin:
+        counts += ", unbound fault plan"
+    if proposals is not None:
+        proposals.extend(_replay_proposal(manifest=manifest, execution=execution["report"],
+                                          variations=execution["variations"], reduction=row)
+                         for _, row in sorted(execution.get("candidates", {}).items()))
+    if details is not None:
+        details.update(obligations)
+    return status, counts
+
+
+def _replay_settings(front):
+    """Recognize only the flat setting itself, including malformed quoting for validation."""
+    settings = []
+    for line in front or []:
+        # A colon inside a quoted key belongs to its name.
+        quoted = re.match(r"""^("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')\s*(?::|$)""", line)
+        if quoted:
+            if quoted[1][1:-1] == "challenge_replays":
+                settings.append(line)
+        elif re.match(r"""^['"]?challenge_replays['"]?\s*(?::|$)""", line):
+            settings.append(line)
+    return settings
+
+
+def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:
+    """Report supplied evidence by default. A frozen corpus has no subject observations."""
+    phase = pl.phase_dir(nn)
+    context = phase / (nn + "-CONTEXT.md") if phase else None
+    if not context or not context.is_file():
+        return []
+    text = context.read_text(encoding="utf-8")
+    front, _ = split_frontmatter(text)
+    settings = [line for line in front or [] if re.match(r"^challenge\s*:", line)]
+    mode = parse_frontmatter(text).get("challenge", "advisory")
+    location = rel(pl.root, context)
+    replay_settings = _replay_settings(front)
+    if replay_settings and (len(replay_settings) != 1 or not re.fullmatch(
+            r"""(['"]?)challenge_replays\1\s*:\s*(['"]?)propose\2(?:\s+#.*)?\s*""", replay_settings[0])):
+        return [issue(location, 0, "prove", "challenge_replays needs one propose setting")]
+    if len(settings) > 1 or mode not in ("advisory", "required"):
+        return [issue(location, 0, "prove", "challenge needs advisory or required")]
+    home = trial_home(pl, nn)
+    messages = []
+    inside = {row["method"] for row in facts.get("method_inside_home", [])}
+    if mode == "required" and (not home or not methods or len(inside) != len(methods)):
+        messages.append("challenge needs a registered method inside the trial home")
+    trials = {row["trial"] for row in facts.get("method_trial", []) if row["method"] in inside}
+    imports, bad_imports = _trial_bindings(front, trials, "inheritance_")
+    if bad_imports:
+        messages.append("challenge invalid evidence for inheritance bindings")
+    pins, invalid = _trial_bindings(front, trials, "fault_plan_")
+    if invalid:
+        messages.append("challenge invalid evidence for fault plan bindings")
+    if home:
+        for trial in sorted(trials):
+            required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
+                        "answered_trial", "unchanged_conclusions")
+            if not TRIAL_ID.fullmatch(trial) or not trial_directory(home, trial):
+                if mode == "required" or trial in imports:
+                    messages.append("challenge needs a phase-local trial directory")
+                continue
+            folder = home / trial
+            importing = trial in imports or trial in bad_imports or _has_import(folder)
+            report = folder / "challenge.json"
+            if (not importing and not report.exists() and not report.is_symlink() and mode == "advisory"
+                    and trial not in pins and not _has_validation(folder)):
+                continue
+            if not all({"trial": trial} in facts.get(key, []) for key in required):
+                messages.append(f"challenge {trial} needs an unchanged kept trial in phase {nn}")
+                continue
+            try:
+                proposals = [] if replay_settings and notes is not None and trial not in invalid else None
+                if importing:
+                    _execution_require(trial not in invalid and trial in imports)
+                    status, counts = _challenge_inheritance(folder, phase=nn, pin=imports[trial],
+                                                            local_pin=pins.get(trial), proposals=proposals)
+                else:
+                    status, counts = _challenge_manifest(folder, trial, pins.get(trial), proposals=proposals)
+            except (OSError, ValueError, TypeError, KeyError, RecursionError):
+                messages.append(f"challenge {trial} missing or invalid evidence")
+            else:
+                if proposals:
+                    notes.extend("replay proposal " + json.dumps(p, sort_keys=True, separators=(",", ":"))
+                                 for p in proposals)
+                message = f"challenge {trial} {status}, {counts}"
+                if status != "supported":
+                    messages.append(message)
+                elif notes is not None:
+                    notes.append(message)
+    if mode == "required":  # enforce challenge
+        return [issue(location, 0, "prove", message) for message in messages]
+    if notes is not None:
+        notes.extend(messages)
+    return []
+
+
 def check_prove(pl: Planning, nn: str, notes=None) -> list:
     pdir = pl.phase_dir(nn)
     folder = pdir or pl.dir / "phases" / nn
@@ -3309,8 +4103,13 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
     except (OSError, ValueError, RuntimeError) as exc:
         return [issue(rel(pl.root, folder), 0, "premise", f"premise: {exc}")]
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    heading, tables = method_table(text)
+    context_text = context.read_text(encoding="utf-8") if pdir and context.is_file() else ""
+    mode = parse_frontmatter(context_text).get("claim_controls")
     version = parse_frontmatter(text).get("prove_format")
+    if mode == "required":
+        text = _claim_markdown(text)
+        context_text = _claim_markdown(context_text)
+    heading, tables = method_table(text)
     expected = PROVE_HEADER + (["Trial id"] if version == "2" else [])
     issues, goals = premise_issues(pl, nn), set()
     if version not in (None, "2") or (version is None and trial_home(pl, nn) is not None):
@@ -3324,9 +4123,9 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
             if len(cells) != len(expected) or any(not c or "to fill" in c.lower() for c in cells):
                 issues.append(issue(rel(pl.root, path), offset + lineno, "prove",
                                     "method record row has empty, To fill or missing cells"))
-    context_text = context.read_text(encoding="utf-8") if pdir and context.is_file() else ""
     goal_heading = re.search(r"^#{1,6} (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
     goal_section = re.split(r"^#{1,6} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0] if goal_heading else ""
+    selected = {}
     for table in markdown_tables(goal_section):
         if not table or "Verdict" not in table[0][1]:
             continue
@@ -3334,9 +4133,29 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
         for _, cells in table[1:]:
             if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
                 issues.append(issue(rel(pl.root, path), 0, "prove", "missing method record for " + cells[0]))
+            if mode == "required":
+                value = cells[verdict] if len(cells) > verdict else ""
+                if not cells[0] or cells[0] in selected or not re.fullmatch(r"Go|Pivot:\s*\S.*|Kill(?:\b.*)?", value):
+                    issues.append(issue(rel(pl.root, path), 0, "prove", "expected a unique goal and measured verdict"))
+                selected[cells[0]] = value
+    if mode is not None and (mode != "required" or version != "2"):
+        issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
+        return issues
+    if version != "2" and ("challenge" in parse_frontmatter(context_text)
+                           or _replay_settings(split_frontmatter(context_text)[0])
+                           or _trial_bindings(split_frontmatter(context_text)[0], set(), "inheritance_")[1]):
+        issues.extend(check_challenge(pl, nn, [], facts={}, notes=notes))
     if version == "2":
         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []
         facts = trial_facts(pl, nn, methods)
+        issues.extend(check_challenge(pl, nn, methods, facts=facts, notes=notes))
+        if mode == "required":
+            if not facts.get("trial_log"):
+                return issues + [issue(rel(pl.root, path), 0, "prove", "Claim controls require a trial home and log")]
+            if not selected or len(tables) != 1 or len(re.findall(r"^### Method record\b", text, re.M)) != 1:
+                issues.append(issue(rel(pl.root, path), 0, "prove", "expected goal verdicts and one method table"))
+            retained = {goal for goal, value in selected.items() if value.startswith(("Go", "Pivot"))}
+            issues.extend(check_claim_controls(pl, nn, methods, facts=facts, retained=retained, text=text, path=path))
         # Plain, unpaid registrations keep the original structural prove gate on a machine
         # without GND. An enabled requirement or native experiment still needs its judge.
         if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")

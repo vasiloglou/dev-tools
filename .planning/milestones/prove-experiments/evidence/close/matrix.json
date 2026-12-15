@@ -1,0 +1,87 @@
+{
+  "matrix_head": "0c55a01fbcbbe55ad677b184731cdcadc4aae01b",
+  "origin_main": "22393e38ce3c0a0ff29056044267eb6a15f54b12",
+  "repair_head": "8e1536232b3624b79ee33d1d6061acfb6c81a8ef",
+  "gates": [
+    {
+      "command": "devtools/ci_local.sh macos-3.14",
+      "exit": 1,
+      "output": "macos-3.14: exit 1, 19 failed, 4531 passed, 4 skipped, 162 warnings, 16 errors in 9106.85s (2:31:46)"
+    },
+    {
+      "command": "devtools/ci_local.sh linux-3.11 linux-3.14",
+      "exit": 1,
+      "output": "linux-3.11: exit 1, 27 failed, 4512 passed, 15 skipped, 16 errors in 3945.13s (1:05:45)\nlinux-3.14: exit 1, 27 failed, 4512 passed, 15 skipped, 162 warnings, 16 errors in 4364.14s (1:12:44)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_handoff.py tests/test_reach_upgrade.py tests/test_workflow_routing_rehearsal.py tests/test_plugin_parity.py tests/test_review_tool.py -k \"test_handoff or test_reach_upgrade or test_workflow_routing_rehearsal or agy or parity_claim_controls or test_parity_challenge[\" -q -rs -p no:cacheprovider",
+      "exit": 0,
+      "output": "Linux 3.11\n324 passed, 1 skipped, 314 deselected in 131.85s (0:02:11)"
+    },
+    {
+      "command": "uv run --no-project --python 3.14 --with pytest python -m pytest tests/test_handoff.py tests/test_reach_upgrade.py tests/test_workflow_routing_rehearsal.py tests/test_plugin_parity.py tests/test_review_tool.py -k \"test_handoff or test_reach_upgrade or test_workflow_routing_rehearsal or agy or parity_claim_controls or test_parity_challenge[\" -q -rs -p no:cacheprovider",
+      "exit": 0,
+      "output": "Linux 3.14\n324 passed, 1 skipped, 314 deselected in 149.50s (0:02:29)"
+    },
+    {
+      "command": "uv run --no-project --python 3.14 --with pytest python -m pytest tests/test_handoff.py tests/test_reach_upgrade.py tests/test_workflow_routing_rehearsal.py tests/test_plugin_parity.py tests/test_review_tool.py -k \"test_handoff or test_reach_upgrade or test_workflow_routing_rehearsal or agy or parity_claim_controls or test_parity_challenge[\" -q -rs -p no:cacheprovider",
+      "exit": 0,
+      "output": "macOS 3.14\n325 passed, 314 deselected in 347.65s (0:05:47)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_release_plugins.py tests/test_ci_local.py -k parity -q",
+      "exit": 0,
+      "output": "60 passed, 11 deselected in 605.40s (0:10:05)"
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 181 paths, 44 executable pairs, 0 skipped, sha256=913204d4cf7eae7b03488a6e89b34f9f88d33809313bc8f769ae193fb6f341d6"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base 378d6ef2",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base 72013c13 --strict",
+      "exit": 0,
+      "output": "changed against 72013c13 (72013c1): 14 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python ../reach_gate.py phase --target codex/prove-base-378d6ef2 --state .planning/milestones/prove-experiments/notes/phase-6-REACH-START.json --output ../ci8reach.json --summary",
+      "exit": 0,
+      "output": "enforced cumulative: 0 obligations, 0 missing\nenforced local: 6 obligations, 0 missing"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range 72013c13..HEAD",
+      "exit": 0,
+      "output": "component search exited 0"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/release_plugins.py status",
+      "exit": 1,
+      "output": "version in the tree: 0.2.29\nreleased: 0.2.21 (plugins-v0.2.21)\n42 plugin file(s) changed since plugins-v0.2.21\n0.2.29 is ready: after the merge, run `release_plugins.py tag` on main"
+    },
+    {
+      "command": "python ../released214/coders/scripts/coders_tool.py check --base 72013c13",
+      "exit": 0,
+      "output": "check: 1 commit(s) checked after 72013c13, 0 refused"
+    }
+  ],
+  "matrix_log_sha256": {
+    "macos-3.14.log": "9794fb74f820a384db579e3c0164128bfdb3ad044165d6446759e42f0e1408c3",
+    "linux-3.11.log": "1aadf8eb37cd3bc0cad78f0900faf5503f053748f603cb7e88655dd42a60ca2f",
+    "linux-3.14.log": "46ec954e3798d993dcfb7e70aecb49c5e26b56dd1eac3951370fddd1e55743d7"
+  }
+}

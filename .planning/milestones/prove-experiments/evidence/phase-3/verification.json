@@ -1,0 +1,55 @@
+{
+  "head": "e632834533360ea3b452f39510177eb34fd16b3b",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q",
+      "exit": 0,
+      "output": "........................................................................ [ 41%]\n........................................................................ [ 82%]\n..............................                                           [100%]\n174 passed in 123.12s (0:02:03)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 181 paths, 44 executable pairs, 0 skipped, sha256=7dc6f6977fd7b55a470e04d5bede84e282bbf427d6fb480e1773149bcf00bacc"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py -k challenge -q",
+      "exit": 0,
+      "output": "..............                                                           [100%]\n14 passed, 145 deselected in 99.75s (0:01:39)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base 378d6ef2",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "python ../reach_gate.py phase --target codex/prove-base-378d6ef2 --state .planning/milestones/prove-experiments/notes/phase-3-REACH-START.json --output ../p3reach.json --summary",
+      "exit": 0,
+      "output": "enforced cumulative: 0 obligations, 0 missing\nenforced local: 1 obligations, 0 missing"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/release_plugins.py status",
+      "exit": 1,
+      "output": "version in the tree: 0.2.25\nreleased: none yet\na release is due: run `release_plugins.py tag` on main"
+    }
+  ],
+  "slow": {
+    "command": "devtools/ci_local.sh",
+    "trigger": "milestone close",
+    "reason": "full platform matrix once at close"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Extract the installed execution probe and reuse challenge setup. Keep frozen evidence validation and projection separate from application code. The existing release inventory check remains unchanged."
+  },
+  "round": 2
+}

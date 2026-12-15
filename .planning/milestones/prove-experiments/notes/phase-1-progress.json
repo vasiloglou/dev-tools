@@ -1,0 +1,10 @@
+{
+  "action": "amend",
+  "approval_sha256": "0d94b6d82c33d148bb7884e023bbf635245f134acd39c18c22fffd89691695c3",
+  "head": "78ec64ecf9219ebcd595effda5b2dc994d9d4c26",
+  "milestone": "prove-experiments",
+  "phase": "phase-1",
+  "planning_dir": ".planning",
+  "previous": "2a692d68c3e93bcbbb872ef2892f811e056616de84498bcbdc5bb25231ff86f5",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
+}

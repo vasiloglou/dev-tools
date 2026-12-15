@@ -16,6 +16,7 @@ UNIT = ".devtools/commit-checks"
 POLICY = ".devtools/reachability.json"
 PRIOR = "skills/commit-checks/references/upgrade-prior.json"
 SELECTION = "skills/process-phase/references/verification-selection.md"
+PROVE = "skills/process-phase/templates/PROVE.md"
 SUPPORTED_RELEASES = {
     "plugins-v0.1.53": "4ab142d046900e81ea71de500c4d61562a75064f",
     "plugins-v0.1.54": "11191b6b37a2ae5f64b2c288ed52f8877721d78b",
@@ -400,6 +401,8 @@ def test_upgrade_prior_catalog():
     expected[PRIOR].add(hashlib.sha256(previous).hexdigest())
     for tag, revision in SUPPORTED_RELEASES.items():
         provider = "dvt-milestone" if tag == "plugins-v0.1.53" else "dvtm"
+        phase = "dvt-phase" if tag == "plugins-v0.1.53" else "dvtp"
+        expected.setdefault(PROVE, set()).add(hashlib.sha256(released(revision, phase, PROVE)).hexdigest())
         for path in (PRIOR, SELECTION):
             expected.setdefault(path, set()).add(hashlib.sha256(released(revision, provider, path)).hexdigest())
     # Pin the changed companions independently of the proposed installer's inventory.
@@ -445,6 +448,7 @@ def install_supported_release(repo, tmp_path, tag, old_name):
 
 @pytest.mark.parametrize("tag,provider,relative", [
     ("plugins-v0.1.53", "dvt-milestone", f"plugin/{SELECTION}"),
+    ("plugins-v0.1.53", "dvt-phase", f"plugin/{PROVE}"),
     ("plugins-v0.2.0", "dvtm", "plugin/skills/process-phase/references/spec-note-contract.md"),
     ("plugins-v0.2.0", "dvtp", "plugin/skills/process-phase/templates/PLAN.md"),
     ("plugins-v0.2.0", "dvtm", "hooks/dvt-python"),
@@ -459,7 +463,8 @@ def test_upgrade_refuses_edited_companion(project, tmp_path, tag, provider, rela
     put(repo, path, (repo / path).read_bytes() + b" ")
     base = save(repo)
     before = snapshot(repo)
-    error = action(repo, "enable", "--target", base, "--root", "demo", code=2)
+    new = "dvtp" if provider in ("dvt-phase", "dvtp") else "dvtm"
+    error = action(repo, "enable", "--target", base, "--root", "demo", plugin=ROOT / "plugins" / new, code=2)
     assert f"{path} differs from release; preserve and reconcile the local file" in error
     assert snapshot(repo) == before
     assert git(repo, "rev-parse", "HEAD") == base

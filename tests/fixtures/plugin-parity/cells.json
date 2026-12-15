@@ -479,7 +479,7 @@
     "skills/process-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
     "skills/process-phase/references/artifact-formats.md": "26eb5ca658d2f2e2426907d3adfae988d2751684181c7621aabe5c7ca167357a",
     "skills/process-phase/references/close.md": "0e19f1f13efded2508ad2ac0a02f0486ff5429207c3376e77c4ed47fd66506d5",
-    "skills/process-phase/references/discuss.md": "b6ef856bff3ff0f019b149f61311d3dacab947a23424783ad88ddaacf852be33",
+    "skills/process-phase/references/discuss.md": "99527017f799ca07440c879f6ecf2d4aa1401477727ed39ff9005200dbeb06f6",
     "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-phase/references/implement.md": {
       "dvtp": "f26319c0ac1c36ab01672db9bc7cf6100df206e2eb9f10d40e71d8080f74f9f1",
@@ -497,11 +497,11 @@
     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
     "skills/process-phase/references/spec-note-contract.md": "8af40d405f35f0a3a7dc7fdf36a19b287b2e39219e06ce85191a05ab7f2ca209",
     "skills/process-phase/references/specify.md": {
-      "dvtp": "ec41fa46f93fbb61ed3ba03826e015979ec398aedc3d56566bb5cbb0ecfd90fb",
-      "dvtm": "24d7a9904fd4e4aca55fdca7ec7921fcfd7c1f0e69a60fd3d545bccc10f765e6"
+      "dvtp": "dd227a7ba85d62d53846ff44bf4b60cc6fbda421d502248ba6aa9030ea744df7",
+      "dvtm": "f921fb1983d3bbc1bbd1e8e19fd456b998e32bc7c9355c02a84f8467e5284e26"
     },
     "skills/process-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
-    "skills/process-phase/references/trials.md": "c1493eb9b92b75e059243dbce7d61108ccfea9daea39cf85aefafd35d027ce87",
+    "skills/process-phase/references/trials.md": "ab92c8877d25d65bc44c5a8306cfdf24c2051fe488ea814ef85942565aecd94a",
     "skills/process-phase/references/verification-selection.md": "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
     "skills/process-phase/references/verify.md": {
       "dvtp": "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
@@ -513,7 +513,7 @@
     "skills/process-phase/templates/DEFERRED.md": "961b7fe97943eaffbcb23adeffe9b7ca9df6c158216a349bdc673fe712882010",
     "skills/process-phase/templates/DISCUSSION-LOG.md": "da60454eecf5144fe95e7bcf89930502d602a9bf266efcb0c9e827054fbdaa53",
     "skills/process-phase/templates/PLAN.md": "1e5e4a37ef2f32094f1e66353be5bb58f5fa2fc82dce288745967bb977eb72b7",
-    "skills/process-phase/templates/PROVE.md": "822a00d5ca600d0556706a00d35a4d839696edbab649fcbf0e1e95eada3d8aba",
+    "skills/process-phase/templates/PROVE.md": "0df16d83075cf3190a5b2543cfd3274e00a455b779fcfb00d003f160e6689e0a",
     "skills/process-phase/templates/RESEARCH.md": "ba2762023a953850979c5ebb45b7dc23386bfb19e3c779c684c77d8cfc38966f",
     "skills/process-phase/templates/SUMMARY.md": "3009b2309f5b7429afae5ed646f2ccc08efa1db626ec23752cb996a0eef84f8e",
     "skills/process-phase/templates/TESTS.md": "7109df58946759e73b4fe7ec2f8e8b1de7162217780ca33d4413ee1efa56b4d8",
@@ -538,7 +538,7 @@
     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/process-roadmap-phase/references/artifact-formats.md": "26eb5ca658d2f2e2426907d3adfae988d2751684181c7621aabe5c7ca167357a",
     "skills/process-roadmap-phase/references/close.md": "0e19f1f13efded2508ad2ac0a02f0486ff5429207c3376e77c4ed47fd66506d5",
-    "skills/process-roadmap-phase/references/discuss.md": "b6ef856bff3ff0f019b149f61311d3dacab947a23424783ad88ddaacf852be33",
+    "skills/process-roadmap-phase/references/discuss.md": "99527017f799ca07440c879f6ecf2d4aa1401477727ed39ff9005200dbeb06f6",
     "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-roadmap-phase/references/implement.md": {
       "dvtp": "f26319c0ac1c36ab01672db9bc7cf6100df206e2eb9f10d40e71d8080f74f9f1",
@@ -550,10 +550,10 @@
       "dvtm": "6ba0f8abc5cfa83e1c0ab31c627d2dc9e1dbe1ba6acf1edf6e835e046d9dc687"
     },
     "skills/process-roadmap-phase/references/specify.md": {
-      "dvtp": "ec41fa46f93fbb61ed3ba03826e015979ec398aedc3d56566bb5cbb0ecfd90fb",
-      "dvtm": "24d7a9904fd4e4aca55fdca7ec7921fcfd7c1f0e69a60fd3d545bccc10f765e6"
+      "dvtp": "dd227a7ba85d62d53846ff44bf4b60cc6fbda421d502248ba6aa9030ea744df7",
+      "dvtm": "f921fb1983d3bbc1bbd1e8e19fd456b998e32bc7c9355c02a84f8467e5284e26"
     },
-    "skills/process-roadmap-phase/references/trials.md": "c1493eb9b92b75e059243dbce7d61108ccfea9daea39cf85aefafd35d027ce87",
+    "skills/process-roadmap-phase/references/trials.md": "ab92c8877d25d65bc44c5a8306cfdf24c2051fe488ea814ef85942565aecd94a",
     "skills/process-roadmap-phase/references/verify.md": {
       "dvtp": "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
       "dvtm": "0753791d7d554b4254c204d7edadfdc5fc6e9d8dd12225d9ab571aa2a11053a3"
@@ -564,7 +564,7 @@
     "skills/process-roadmap-phase/templates/DEFERRED.md": "961b7fe97943eaffbcb23adeffe9b7ca9df6c158216a349bdc673fe712882010",
     "skills/process-roadmap-phase/templates/DISCUSSION-LOG.md": "da60454eecf5144fe95e7bcf89930502d602a9bf266efcb0c9e827054fbdaa53",
     "skills/process-roadmap-phase/templates/PLAN.md": "1e5e4a37ef2f32094f1e66353be5bb58f5fa2fc82dce288745967bb977eb72b7",
-    "skills/process-roadmap-phase/templates/PROVE.md": "822a00d5ca600d0556706a00d35a4d839696edbab649fcbf0e1e95eada3d8aba",
+    "skills/process-roadmap-phase/templates/PROVE.md": "0df16d83075cf3190a5b2543cfd3274e00a455b779fcfb00d003f160e6689e0a",
     "skills/process-roadmap-phase/templates/RESEARCH.md": "ba2762023a953850979c5ebb45b7dc23386bfb19e3c779c684c77d8cfc38966f",
     "skills/process-roadmap-phase/templates/SUMMARY.md": "3009b2309f5b7429afae5ed646f2ccc08efa1db626ec23752cb996a0eef84f8e",
     "skills/process-roadmap-phase/templates/TESTS.md": "7109df58946759e73b4fe7ec2f8e8b1de7162217780ca33d4413ee1efa56b4d8",
@@ -771,7 +771,9 @@
               []
             ]
           ]
-        }
+        },
+        ["prove"],
+        ["challenge EXP-001-trial missing or invalid evidence", "challenge EXP-001-trial inadequate_measurement, 1 case, 0 generated, 1/1 variants, 0 executed", "challenge EXP-001-trial inadequate_measurement, 1 case, 0 generated, 1/1 variants, 2/2 executed, 1 mismatches, 1 reductions, checkout/base 1/1, checkout/rename 0/1 missing", "challenge EXP-001-trial missing or invalid evidence", "challenge EXP-001-trial missing or invalid evidence", "supported", "product_defect", "inadequate_measurement"]
       ],
       [
         "UNKNOWN_PHASE",
@@ -799,7 +801,9 @@
             "WORKFLOW",
             "WORKFLOW"
           ]
-        }
+        },
+        ["Claim controls: EXP-001-trial G1 needs both allow and deny controls"],
+        ["challenge EXP-001-trial missing or invalid evidence", "challenge EXP-001-trial inadequate_measurement, 1 case, 0 generated, 1/1 variants, 0 executed", "challenge EXP-001-trial inadequate_measurement, 1 case, 0 generated, 1/1 variants, 2/2 executed, 1 mismatches, 1 reductions, checkout/base 1/1, checkout/rename 0/1 missing", "challenge EXP-001-trial missing or invalid evidence", "challenge EXP-001-trial missing or invalid evidence", "supported", "product_defect", "inadequate_measurement"]
       ]
     ],
     "local_review": [

@@ -9571,6 +9571,23 @@
         "stdout": ""
       }
     },
+    "16e9dd04ea745a5ea3edfbaf54866f937128e27df50118670c1209afff09d731": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Preserve legacy challenge checks and also validate an explicitly selected proposal setting in legacy records. test_promotion_legacy checks both valid and invalid settings, with no trial or lock.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "16ed10c660eb8471f8fca451ed3674bea1bdb0be13ab7a32ef53b6b0a03da5a3": {
       "disposition": "Phase 6. Probes.install line 1554, column 38, diagnose. Check and retain the healthy nine-row Claude text rendering. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -13091,6 +13108,23 @@
     },
     "1f1b7e797f823dbd7cae6c20df8cf94a2abc0e95100e011c9c604dfed48ad670": {
       "disposition": "Probes.install at 1053, args.append. Request JSON only for structured checks. Text probes exercise the default renderer. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1f25deae99c091cc88f1035f4e2d140fb6e147a9150f4649d991ba3bb7c93484": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root packages both readers. Only challenge.json serves as an unbound root. Child digests remain mandatory. test_challenge_files and test_claim_controls_refuse exercise stale and malformed inputs separately.",
       "head": {
         "argv": [
           "--check"
@@ -16935,6 +16969,23 @@
         "stdout": ""
       }
     },
+    "28abac17bf8775b98c7a864314a7106cd35ddf826dc072ee632a51219fce1525": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Keep advisory behavior for ordinary trials and diagnose an unbound import or missing local directory. test_inheritance_invalid exercises absence and malformed pins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "28b8204c00a30666717ea44423feeef5806d84fc1a112115f7706bcb6385b186": {
       "disposition": "Probes.install at 871, columns.split. Check column names and order independently of table spacing. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -17710,6 +17761,23 @@
         "stdout": ""
       },
       "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at skills/coders/scripts/usage_capture.py:check_phase line 119. The merged upstream capture checker accepts exactly one matching open run. It distinguishes multiple, absent and other-worktree runs without changing the completion requirement. The capture-upgrade fixture expects the same no-match diagnostic as the upstream tests. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2a68ae54c7eac10e5f7a30f8f0254574f0a113c994891f623036f0f61189b649": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Extract strict obligation validation into _obligations for both current and earlier measurements. test_challenge_files and test_inheritance_invalid reject malformed evidence.",
       "head": {
         "argv": [
           "--check"
@@ -24581,6 +24649,23 @@
         "stdout": ""
       }
     },
+    "3a7633e264bb1d4fac5ba059d5e6203e3189951a1b1a93e42d20234e92181c5b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Recognize validation.json as a root and keep all child hashes mandatory. test_fault_status covers stale execution, links and malformed evidence.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3a76aae8911fdd00261710b53c9403507127e7ca9d8c686b62e51e2c500d9cc5": {
       "base": {
         "argv": [
@@ -28705,6 +28790,23 @@
         "stdout": ""
       }
     },
+    "443b61df9863d7886fe40c079b0651e80f1611cd5b914dd84827cc90450b8128": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Advisory selection now recognizes a partial validation or plan binding. test_fault_status exercises trial-specific measurement verdicts and prior refusals.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "443c61f92aacbcc3066dc84600f71ba39f9e4d82f26c49f44c49d56c3484a308": {
       "base": {
         "argv": [
@@ -29330,6 +29432,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "45a8cafcc0ebdd1a8a88a0baf4c9c04a5ebefa97ebc4c75af9b60dcf71018c07": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root packages both readers. Only challenge.json serves as an unbound root. Child digests remain mandatory. test_challenge_files and test_claim_controls_refuse exercise stale and malformed inputs separately.",
       "head": {
         "argv": [
           "--check"
@@ -32859,6 +32978,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "4cff2a2606f08e2067fcf8c1c75107f4f46b1cb569e4f383b300152472735040": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Recognize validation.json as a root and keep all child hashes mandatory. test_fault_status covers stale execution, links and malformed evidence.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -40931,6 +41067,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5fe5891d67797f6225bb1c456f4f9e579807106608a9cd7442a58c36b1a20fae": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Generalize trial-specific pin parsing into _trial_bindings. test_fault_frontmatter and test_inheritance_dimensions check both forms.",
       "head": {
         "argv": [
           "--check"
@@ -51170,6 +51323,23 @@
         "stdout": ""
       }
     },
+    "771cc506a8d9c8441dd4a8a1b5347290f403020e6758a80ff46195db21cdaccb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Recognize explicit import pins in addition to existing legacy challenge selections. test_inheritance_absent and test_promotion_legacy preserve unrelated settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "77201a0c505d8a774f46081f2f25b66366a370adaf91136fccf618671db8c288": {
       "base": {
         "argv": [
@@ -56472,6 +56642,23 @@
         "stdout": ""
       }
     },
+    "8318f911695f4028217c628152db68599f55a5b1119755b1511f8ee1d192bec5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root packages both readers. The execution.json report joins challenge.json as a root. All child digests stay mandatory. test_variation_report exercises corrupted execution links, partial evidence and symlinks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8319c895aa9e0b55359f8d1b158f29f1ab15f83cfe073f3bb6c46ce14108b015": {
       "base": {
         "argv": [
@@ -58470,6 +58657,23 @@
         "stdout": ""
       }
     },
+    "876357dd74d978960b4967ccf6d1694ea95ca371ac493061bccab726cfb673c0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Preserve legacy challenge checks and also validate an explicitly selected proposal setting in legacy records. test_promotion_legacy checks both valid and invalid settings, with no trial or lock.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "878580cbefa444b4cf1917ec666e8f31e55ad69413080989330db33aca03bbb9": {
       "base": {
         "argv": [
@@ -60338,6 +60542,23 @@
         "stdout": ""
       }
     },
+    "8c0c4b2ba1cfdd449b0ff0a203f837d20459ffa2560da37e7c287387c0a35d21": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Share the same observation artifact list with the local import guard. test_inheritance_invalid checks orphaned observations and test_variation_report checks the frozen-only path.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8c0eeaafea94062886f3d48a30c42cf3e5763126d8985528228b3c5809cfb91a": {
       "base": {
         "argv": [
@@ -61081,6 +61302,23 @@
         "stdout": ""
       },
       "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8e32f1f42a9ef944215343e7f8c9e9e4baec0e1c43fcc4fc7241c1235b87a6fc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Preserve legacy challenge checks and also validate an explicitly selected proposal setting in legacy records. test_promotion_legacy checks both valid and invalid settings, with no trial or lock.",
       "head": {
         "argv": [
           "--check"
@@ -63116,6 +63354,23 @@
         "stdout": ""
       }
     },
+    "921b453cb3f1b31e8c50ed8409d29dce224c2decae5f1ae1e545d7a5650eff8e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Keep advisory behavior for ordinary trials and diagnose an unbound import or missing local directory. test_inheritance_invalid exercises absence and malformed pins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "922023956bc92a9663e71b808dd020f4fef043fff3c2fda93017ec5b35a981aa": {
       "base": {
         "argv": [
@@ -64554,6 +64809,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "956e6ae61cde98ee5215981f52cf7f008509ade2becd674e835ddb2480b045c6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Share the same observation artifact list with the local import guard. test_inheritance_invalid checks orphaned observations and test_variation_report checks the frozen-only path.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -80620,6 +80892,23 @@
         "stdout": ""
       }
     },
+    "bb1afdec769d62b0ae698dfdb8cf510636df7bf9d79c3820c6f6d30d4f417ee3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Advisory selection now recognizes a partial validation or plan binding. test_fault_status exercises trial-specific measurement verdicts and prior refusals.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bb1ea1d275d212a5305a9f8a006fbab8cc6311d12e0e856e54db42c3727e7dd1": {
       "base": {
         "argv": [
@@ -87412,6 +87701,23 @@
         "stdout": ""
       }
     },
+    "cac542210f661235755352b9c83c2fbb804934b244e250615397f1ae434ae270": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root packages both readers. The execution.json report joins challenge.json as a root. All child digests stay mandatory. test_variation_report exercises corrupted execution links, partial evidence and symlinks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cad15fdc88fd9efd86ab4eba61321e073fc5993aa1b7cb2c9afd144bff2a00a8": {
       "base": {
         "argv": [
@@ -91423,6 +91729,23 @@
         "stdout": ""
       }
     },
+    "d41c7f29b866f4a1ee97619b34e92451d654d8760ab52c7a62c3493884e3eb76": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Keep advisory behavior for ordinary trials and diagnose an unbound import or missing local directory. test_inheritance_invalid exercises absence and malformed pins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d42c56ef264ad9d8bddbda465f3f73a84224cb1c3c033ad1925dad90cd5f9934": {
       "base": {
         "argv": [
@@ -91644,6 +91967,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "d4c343ed137746d048618c2e3f0dafe529c2e7bf0d3291577805816dd57af3bd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Keep advisory behavior for ordinary trials and diagnose an unbound import or missing local directory. test_inheritance_invalid exercises absence and malformed pins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -101831,6 +102171,23 @@
         "stdout": ""
       }
     },
+    "ecad5aa1d7912fbe7b9076fa6b1f4afed634c886e27cd9c499054fcf20457233": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Extract strict obligation validation into _obligations for both current and earlier measurements. test_challenge_files and test_inheritance_invalid reject malformed evidence.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ecafefc32b1405bff879467bead07d3a9282efa00806c141b699b235c93349a3": {
       "disposition": "Probes.install at 1179, gaps.append. Record the duplicate handler evidence after checking the complete Claude report. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -104146,6 +104503,23 @@
         "stdout": ""
       }
     },
+    "f28740122337f56bf98b3a1bae93a2a6e2ad5be168b4a434901cb7ca92371b40": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Recognize explicit import pins in addition to existing legacy challenge selections. test_inheritance_absent and test_promotion_legacy preserve unrelated settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f28ae6699b969db212483cf626c1824c4a1d26b967ed8039c7fc234b49000af3": {
       "disposition": "Probes.install at 820-821, dict. Construct the nine configured, selected and unverified expectations with explicit evidence and no corrective actions. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -106012,6 +106386,23 @@
         "stdout": ""
       },
       "disposition": "The builder copies the runner unchanged as a product artifact. Its changed CLI behavior is exercised separately in real staged and range checking fixtures, including disabled and declined policy and required GND.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f6547855f85b873b75906ff8c6d2f188194f291cb7b3d3b6d121ec9195b6b5af": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Generalize trial-specific pin parsing into _trial_bindings. test_fault_frontmatter and test_inheritance_dimensions check both forms.",
       "head": {
         "argv": [
           "--check"

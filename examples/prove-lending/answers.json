@@ -1,0 +1,11 @@
+{
+  "eligible": "allow",
+  "inactive": "deny",
+  "other-desk": "deny",
+  "on-loan": "deny",
+  "missing-membership": "unknown",
+  "missing-branch": "unknown",
+  "missing-availability": "unknown",
+  "known-blocker": "deny",
+  "unobserved": "unknown"
+}

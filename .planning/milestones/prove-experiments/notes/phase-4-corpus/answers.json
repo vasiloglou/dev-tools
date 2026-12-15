@@ -1,0 +1,9 @@
+{
+  "always-allow": ["deny", "allow"],
+  "always-deny": ["allow", "deny"],
+  "ignore-branch": ["deny", "allow"],
+  "read-future": ["deny", "allow"],
+  "ignore-availability": ["deny", "allow"],
+  "literal-patron": ["allow", "deny"],
+  "unknown-as-deny": ["unknown", "deny"]
+}

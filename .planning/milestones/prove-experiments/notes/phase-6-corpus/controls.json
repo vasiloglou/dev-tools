@@ -1,0 +1,14 @@
+[
+  {"case":"exact"},
+  {"case":"desk","scope":{"desk":2}},
+  {"case":"typed","scope":{"desk":true}},
+  {"case":"extra","scope":{"desk":1,"reciprocal":true}},
+  {"case":"unknown","scope":{"desk":null}},
+  {"case":"rule","change":"rule_sha256"},
+  {"case":"generator","change":"generator"},
+  {"case":"adapter","change":"adapter"},
+  {"case":"decisions","change":"decisions"},
+  {"case":"variants","required":["eligible","inactive"]},
+  {"case":"new-policy","add":{"id":"reciprocal","scope":{"desk":2}}},
+  {"case":"follow-up","add":{"id":"reciprocal","scope":{"desk":2}},"local":["reciprocal"]}
+]

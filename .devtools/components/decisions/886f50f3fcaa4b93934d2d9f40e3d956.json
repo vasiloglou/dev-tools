@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Exercise the installed phase.state CLI, existing lending generator and experiment and the hand-written regression in a disposable offline project.",
+  "files": [
+    "examples/prove-lending/walkthrough.py"
+  ],
+  "receipts": [
+    "db3dcc194ea8480ba40b4f593b1d5a24"
+  ],
+  "version": 1,
+  "id": "886f50f3fcaa4b93934d2d9f40e3d956"
+}

@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "cce6ccd1867da03846d2e404556d8362f88706ec157835e5afa7d846f26a926b"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "62b405b8eeac0e3f06e6f78bb21b8af67a246c1d9ab651e0aa2463b1557a3c65"
+CASE_SHA256 = "ac044cfef11eb395b89158fdb98652393ca38a10f3ea7cfe53a0123d190d7f93"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1793,7 +1793,254 @@ print(sys.argv[1])
                 approved, refusal = self.roadmap_approval(path, project)
         with tempfile.TemporaryDirectory() as temp:
             found, refused = self._exposure(path, project_at(Path(temp)))
-        return [entry["id"], *approved, found], [denied["error"]["code"], *refusal, refused]
+        with tempfile.TemporaryDirectory() as temp:
+            pair, missing, advisory, enforced = self._claim_controls(path, project_at(Path(temp)))
+        return [entry["id"], *approved, found, pair, advisory], [denied["error"]["code"], *refusal, refused, missing, enforced]
+
+    def _claim_controls(self, path, project):
+        """Remove a negative case and rebind every digest so only the pair is missing."""
+        planning = project / ".planning"
+        phase = planning / "phases/04-lending"
+        evidence = phase / "04-EVIDENCE"
+        evidence.mkdir(parents=True)
+        (planning / "STATE.md").write_text("---\ncurrent_phase: 04\n---\n")
+        (planning / "ROADMAP.md").write_text("## Phase 4: Lending\n- **Slug:** lending\n")
+        (phase / "04-CONTEXT.md").write_text(
+            "---\ntrial_home: trials\nclaim_controls: required\n---\n## Goals and targets\n"
+            "| Goal id | Verdict |\n|---|---|\n| G1 | Go |\n")
+
+        def run(*args, code=0):
+            return json.loads(command(path, "--root", project, "--format", "json", *args,
+                                      env=environment(project.parent), code=code)[0])
+
+        trial = run("trial", "--phase", "04", "--new", "--question", "Can inactive patrons borrow?",
+                    "--asset", "copy", "--rerun", "local replay")["data"]["id"]
+        run("trial", "--phase", "04", "--close", trial, "--disposition", "kept", "--result", "measured")
+
+        def save(name, value):
+            raw = json.dumps(value).encode()
+            (project / "trials" / trial / name).write_bytes(raw)
+            return digest(raw)
+
+        def prove(inputs, expected, controls, code):
+            claim = dict(goal="G1", hypothesis="Active members only", scope="One branch",
+                         falsifier="Inactive loan", limits="No renewals", controls=controls)
+            sha = save("controls.json", dict(version=1, trial=trial, claims=[claim],
+                       inputs_sha256=save("inputs.json", inputs),
+                       expectations_sha256=save("expectations.json", expected)))
+            (evidence / "prove.md").write_text(
+                "---\nprove_format: 2\n---\n## 4. Validated oracle cases\n### Claim controls\n"
+                f"| Goal | Trial id | SHA256 |\n|---|---|---|\n| G1 | {trial} | {sha} |\n"
+                "## 5. Contract\n### Method record\n"
+                "| Goal | Asset (hash) | Metric before → after; items lost | Inputs given (paths) | "
+                "Tools allowed | Instruction file (path, sha256) | Model, effort | Turns | Wall | Spend | "
+                "Evidence folder | Trial id |\n|" + "---|" * 12 + "\n| G1 |" + " none |" * 9 +
+                f" trials | {trial} |\n")
+            try:
+                return run("check", "--prove", "04", code=code)
+            except ValueError as exc:
+                # The isolated worker reports only the last line of the exception.
+                raise ValueError(f"claim controls: {str(exc).splitlines()[0]}") from exc
+
+        good = {"id": "a", "observed": "allow"}
+        bad = {"id": "b", "observed": "deny"}
+        pair = prove({"a": "active", "b": "inactive"}, {"a": "allow", "b": "deny"}, [good, bad], 0)
+        advisory, enforced = self._challenge(phase, trial, run, save)
+        (project / "trials" / trial / "challenge.json").unlink()
+        missing = prove({"a": "active"}, {"a": "allow"}, [good], 1)
+        return (pair["data"]["checks"], [i["message"] for i in missing["data"]["issues"]],
+                advisory, enforced)
+
+    def _challenge(self, phase, trial, run, save):
+        """Compare broken and frozen evidence before removing the paired controls."""
+        context = phase / "04-CONTEXT.md"
+        original = context.read_text()
+        advisory, enforced = [], []
+
+        def challenge():
+            try:
+                context.write_text(original)
+                info = run("check", "--prove", "04")
+                context.write_text(original.replace("trial_home:", "challenge: required\ntrial_home:"))
+                refusal = run("check", "--prove", "04", code=1)
+            except ValueError as exc:
+                raise ValueError(f"challenge: {str(exc).splitlines()[0]}") from exc
+            advisory.extend(n for n in info["data"]["notes"] if n.startswith("challenge "))
+            enforced.extend(i["message"] for i in refusal["data"]["issues"])
+            return advisory[-1] if advisory else ""
+
+        save("challenge.json", {})
+        challenge()
+
+        def canonical_hash(value):
+            return digest(json.dumps(value, sort_keys=True, separators=(",", ":")).encode())
+
+        deps = dict.fromkeys(("model", "generator", "adapter", "decisions", "gnd"), "a" * 64)
+        ob = dict(id="checkout", rule_sha256="b" * 64, scope={"desk": 1},
+                  required=["active"], dependencies=deps)
+        value = {"active": True}
+        row = dict(obligation="checkout", variant="active", origin="authored", input_sha256=canonical_hash(value))
+        key = canonical_hash(dict(**row, seed=17, dependencies=deps))
+        frozen = dict(version=1, seed=17, obligations=[ob], cases=[dict(**row, id=key)], uncovered=[])
+        save("challenge.json", dict(version=1, trial=trial, manifest_sha256=save("manifest.json", frozen),
+             inputs_sha256=save("challenge-inputs.json", {key: value}),
+             expectations_sha256=save("challenge-expectations.json", {key: "allow"})))
+        challenge()
+        self._execution_probe(save, canonical_hash, frozen, key, value, challenge, trial, context, run)
+        context.write_text(original)
+        require(len(advisory) == 5 and advisory == enforced and "2/2 executed" in advisory[2]
+                and "1 mismatches, 1 reductions" in advisory[2]
+                and all("invalid evidence" in item for item in advisory[3:])
+                and "checkout/rename 0/1 missing" in advisory[2]
+                and "invalid evidence" in advisory[0] and "inadequate_measurement" in advisory[1],
+                "challenge: expected invalid evidence followed by a frozen corpus in both modes")
+        results = self._validation_probe(context, trial, save, run, canonical_hash, frozen, key)
+        return advisory + results, enforced + results
+
+    def _validation_probe(self, context, trial, save, run, canonical_hash, frozen, source):
+        """Separate product agreement, product defects and an ineffective control."""
+        original = context.read_text()
+        manifest = save("manifest.json", frozen)
+        adapter = save("experiment.py", {})
+        subjects = save("subjects.py", {})
+        cases, values = [], {}
+        for name, relation, value in (("base", "identity", {"active": True}),
+                                      ("rename", "preserve", {"active": True, "name": "new"})):
+            row = dict(source=source, variant=name, relation=relation, input_sha256=canonical_hash(value))
+            ident = canonical_hash(dict(**row, adapter_sha256=adapter, manifest_sha256=manifest))
+            cases.append(dict(**row, id=ident))
+            values[ident] = value
+        first, second = values
+        variations = save("variations.json", dict(version=1, manifest_sha256=manifest, adapter_sha256=adapter,
+                          required=["rename"], cases=cases, inputs_sha256=save("variation-inputs.json", values),
+                          expectations_sha256=save("variation-expectations.json", dict.fromkeys(values, "allow"))))
+        frozen_links = dict(version=1, trial=trial, manifest_sha256=manifest, variations_sha256=variations,
+                            subjects_sha256=subjects)
+        control = dict(fault="ignore-branch", case=first, expected="allow", faulty="deny")
+        pin = save("fault-plan.json", dict(**frozen_links, candidate="candidate", controls=[control]))
+        bound = original.replace("trial_home:", f"fault_plan_{trial}: {pin}\ntrial_home:")
+        outcomes = []
+        for status in ("supported", "product_defect", "inadequate_measurement"):
+            wrong = second if status == "inadequate_measurement" else first
+            rows = [dict(id=k, subject=s, manifest_sha256=manifest,
+                         observed="deny" if k == wrong and s == "ignore-branch" else "allow")
+                    for k in values for s in ("reference", "ignore-branch")]
+            replay = dict(id=wrong, source=source, original_input_sha256=canonical_hash(values[wrong]),
+                          subject="ignore-branch", transformations=[], reduced=values[wrong],
+                          expected="allow", observed="deny")
+            execution = save("execution.json", dict(**frozen_links, truncated=False, seconds=1,
+                             observations_sha256=save("observations.json", dict(rows=rows)),
+                             reductions_sha256=save("reductions.json", dict(rows=[replay]))))
+            candidate = [dict(id=k, subject="candidate", observed="allow" if k == first or status == "supported"
+                              else "deny") for k in values]
+            save("validation.json", dict(version=1, trial=trial, plan_sha256=pin, execution_sha256=execution,
+                 observations_sha256=save("fault-observations.json", dict(rows=candidate)), withheld=[]))
+            for required in (False, True):
+                context.write_text(bound.replace("trial_home:", "challenge: required\ntrial_home:") if required else bound)
+                refusal = required and status != "supported"
+                try:
+                    data = run("check", "--prove", "04", code=int(refusal))["data"]
+                except ValueError as exc:
+                    raise ValueError(f"challenge validation: {str(exc).splitlines()[0]}") from exc
+                messages = [r["message"] for r in data["issues"]] if refusal else data["notes"]
+                require(any(m.startswith(f"challenge {trial} {status},") for m in messages),
+                        "challenge validation: wrong score or priority")
+            if status == "supported":
+                self._inheritance_probe(context, original, trial, run, save, canonical_hash, frozen["obligations"][0], pin)
+            outcomes.append(status)
+        context.write_text(original)
+        return outcomes
+
+    def _inheritance_probe(self, context, original, trial, run, save, canonical_hash, obligation, pin):
+        """Compare a complete snapshot with both an expanded scope and an altered link."""
+        folder = context.parents[3] / "trials" / trial
+        snapshot = folder / "inherited" / trial
+        snapshot.mkdir(parents=True)
+        for path in list(folder.iterdir()):
+            if path.is_file() and path.name not in ("inputs.json", "expectations.json", "controls.json"):
+                path.rename(snapshot / path.name)
+        source = dict(phase="03", trial=trial, revision="c" * 40, plan_sha256=pin,
+                      challenge_sha256=digest((snapshot / "challenge.json").read_bytes()),
+                      validation_sha256=digest((snapshot / "validation.json").read_bytes()))
+        link = canonical_hash(dict(source=source, obligation=obligation))
+        row = dict(obligation, source_sha256=link)
+        for request, outcome, code in ((row, "checkout=covered", 0),
+                                       (dict(row, scope={"desk": 2}), "checkout=changed", 1),
+                                       (dict(row, source_sha256="0" * 64), "invalid evidence", 1)):
+            root = save("inheritance.json", dict(version=1, trial=trial, source=source, obligations=[request]))
+            binding = f"inheritance_{trial}: {root}\nchallenge: required\ntrial_home:"
+            context.write_text(original.replace("trial_home:", binding))
+            try:
+                data = run("check", "--prove", "04", code=code)["data"]
+            except ValueError as exc:
+                raise ValueError(f"inheritance: {str(exc).splitlines()[0]}") from exc
+            messages = [r["message"] for r in data["issues"]] if code else data["notes"]
+            require(any(outcome in m for m in messages), "inheritance: missing " + outcome)
+        (folder / "inheritance.json").unlink()
+        for path in snapshot.iterdir():
+            path.rename(folder / path.name)
+        snapshot.rmdir()
+        snapshot.parent.rmdir()
+
+    def _execution_probe(self, save, canonical_hash, frozen, key, value, challenge, trial, context, run):
+        """A measured base case cannot cover a missing required variation."""
+        digest = save("manifest.json", frozen)
+        adapter = save("experiment.py", {})
+        row = dict(source=key, variant="base", relation="identity", input_sha256=canonical_hash(value))
+        ident = canonical_hash(dict(**row, adapter_sha256=adapter, manifest_sha256=digest))
+        variants = dict(version=1, manifest_sha256=digest, adapter_sha256=adapter, required=["rename"],
+                        cases=[dict(**row, id=ident)], inputs_sha256=save("variation-inputs.json", {ident: value}),
+                        expectations_sha256=save("variation-expectations.json", {ident: "allow"}))
+        rows = [dict(id=ident, subject=s, observed=outcome, manifest_sha256=digest)
+                for s, outcome in (("reference", "allow"), ("ignore-branch", "deny"))]
+        replay = dict(id=ident, source=key, original_input_sha256=row["input_sha256"], subject="ignore-branch",
+                      transformations=[], reduced=value, expected="allow", observed="deny")
+        report = dict(version=1, trial=trial, manifest_sha256=digest, subjects_sha256=save("subjects.py", {}),
+                      observations_sha256=save("observations.json", dict(rows=rows)), truncated=False, seconds=1)
+        for answer, reduced in (("allow", value), ("deny", value), ("allow", {"active": False})):
+            variants["expectations_sha256"] = save("variation-expectations.json", {ident: answer})
+            replay["reduced"] = reduced
+            report["variations_sha256"] = save("variations.json", variants)
+            if answer == "deny":
+                # Isolate the incorrect expectation. Both observations agree with it.
+                report["observations_sha256"] = save("observations.json",
+                                                     dict(rows=[dict(r, observed="deny") for r in rows]))
+            else:
+                report["observations_sha256"] = save("observations.json", dict(rows=rows))
+            report["reductions_sha256"] = save("reductions.json", dict(rows=[replay] if answer == "allow" else []))
+            save("execution.json", report)
+            summary = challenge()
+            if answer == "allow" and reduced == value:
+                require("2/2 executed" in summary and "1 mismatches, 1 reductions" in summary,
+                        "challenge: expected invalid evidence to be distinct from a measured discrepancy")
+                self._promotion_probe(context, run, replay, report, variants, canonical_hash)
+
+    def _promotion_probe(self, context, run, replay, report, variants, canonical_hash):
+        """Compare the independent replay to the proposal and exercise the existing lock."""
+        project = context.parents[3]
+        context.write_text(context.read_text().replace("challenge: required", "challenge_replays: propose"))
+        try:
+            notes = run("check", "--prove", "04")["data"]["notes"]
+            proposed = [json.loads(n[len("replay proposal "):]) for n in notes if n.startswith("replay proposal ")]
+            require(len(proposed) == 1 and proposed[0]["replay"] == replay
+                    and proposed[0]["expected_sha256"] == canonical_hash("allow")
+                    and proposed[0]["replay_sha256"] == canonical_hash(replay)
+                    and proposed[0]["manifest_sha256"] == report["manifest_sha256"]
+                    and proposed[0]["adapter_sha256"] == variants["adapter_sha256"],
+                    "promotion: wrong replay or provenance")
+            tests = project / "tests/acceptance/p04_replay"
+            tests.mkdir(parents=True)
+            (tests / "test_case.py").write_text("# reviewed inventory control\n")
+            fixture = project / "tests/fixture.json"
+            fixture.write_text(json.dumps(proposed[0]))
+            run("testlock", "--phase", "04", "--write", "--fixture", "tests/fixture.json")
+            run("check", "--testlock", "04")
+            proposed[0]["replay"]["expected"] = "deny"
+            fixture.write_text(json.dumps(proposed[0]))
+            issues = run("check", "--testlock", "04", code=1)["data"]["issues"]
+            require(any(i["message"] == "locked fixture modified" for i in issues), "promotion: missed edit")
+        except (ValueError, KeyError) as exc:
+            raise ValueError(f"promotion: {str(exc).splitlines()[0]}") from exc
 
     def planning_probe(self, path, project, plan):
         """Keep approval separate from both advisory thresholds and outside scope."""

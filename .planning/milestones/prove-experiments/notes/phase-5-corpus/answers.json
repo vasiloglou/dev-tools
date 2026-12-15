@@ -1,0 +1,5 @@
+{
+  "input": {"expected": "deny", "ignore-branch": "allow", "reference": "deny"},
+  "contrast": {"expected": "allow", "ignore-branch": "allow", "reference": "allow"},
+  "transformations": [["remove-note", "remove-event-0"], []]
+}

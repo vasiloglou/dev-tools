@@ -1,0 +1,9 @@
+{
+  "base": {"desk":1,"local":7,"checkout":10,"events":[["grant",1,7,9]],"note":"morning"},
+  "rename": {"desk":1,"local":41,"checkout":10,"events":[["grant",1,41,9]]},
+  "decimal": {"desk":1,"local":"7","checkout":10,"events":[["grant",1,"7",9]]},
+  "at-checkout": {"desk":1,"local":7,"checkout":10,"events":[["grant",1,7,10]]},
+  "late": {"desk":1,"local":7,"checkout":10,"events":[["grant",1,7,11]]},
+  "permuted": {"desk":1,"local":7,"checkout":10,"events":[["grant",1,8,12],["grant",1,7,9]]},
+  "other-desk": {"desk":1,"local":7,"checkout":10,"events":[["grant",1,8,8],["grant",2,7,9]],"note":"morning"}
+}
