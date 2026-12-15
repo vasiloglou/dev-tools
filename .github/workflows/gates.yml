@@ -191,4 +191,12 @@ jobs:
       - name: All tests in this group
         env:
           SELECTION: ${{ matrix.suite.select }}
-        run: uv run --no-project --python "${{ matrix.platform.python }}" --with pytest python -m pytest tests -v --tb=short -rfs --durations=10 -k "$SELECTION"
+        run: uv run --no-project --python "${{ matrix.platform.python }}" --with pytest python -m pytest tests -v --tb=short -rfs --durations=10 -k "$SELECTION" -p devtools.ci_matrix --ci-matrix-revision "${{ github.sha }}" --ci-matrix-run "${{ github.run_id }}-${{ github.run_attempt }}" --ci-matrix-group "${{ matrix.suite.name }}" --ci-matrix-output "ci-timing-${{ matrix.platform.os }}-${{ matrix.platform.python }}-${{ matrix.suite.name }}-${{ github.run_id }}-${{ github.run_attempt }}.json"
+
+      - name: Upload group timing
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci-timing-${{ matrix.platform.os }}-${{ matrix.platform.python }}-${{ matrix.suite.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-timing-${{ matrix.platform.os }}-${{ matrix.platform.python }}-${{ matrix.suite.name }}-${{ github.run_id }}-${{ github.run_attempt }}.json
+          if-no-files-found: error

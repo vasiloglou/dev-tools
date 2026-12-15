@@ -40,7 +40,7 @@ from pathlib import Path
 import sys
 
 for name, expected in {
-    "devtools/plugin_parity.py": "821f1fcdec48b540e50de7b056c31acdcef82955105d3003a6adacabdc3ff80e",
+    "devtools/plugin_parity.py": "b0437f85c29b33f53b92c37a51f65963472dfaec95681ee8fb04b903188daf59",
     "tests/fixtures/plugin-parity/cells.json": "2b8d9fea74e4abd9f4b5f023d66a2245d9f32b592794bcc9d9bae04062e794e4",
 }.items():
     path = Path(name)

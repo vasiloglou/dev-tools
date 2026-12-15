@@ -52,6 +52,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - audit selected worktrees: commits.audit
 - authenticate private intake: milestone.grants
 - auto intake: milestone.intake
+- balance test modules: ci.matrix
 - bare repository shape: cleanup.scan
 - base behind its upstream: components.index
 - bind background watcher: review.rounds
@@ -117,6 +118,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - compare alternatives: milestone.permissions
 - compare before replacing: sync.copies
 - compare first candidate: phase.state
+- compare phase outcomes: ci.matrix
 - compare planning roots: routing.setup
 - compare plugin exports: plugins.build
 - compare retained drafts: phase.state
@@ -479,6 +481,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - repair event: phase.forecast
 - repair manifest: phase.state
 - replace client provider: routing.setup
+- replay ci groups: ci.matrix
 - replay gaps: commits.audit
 - replay milestone acceptance: phase.state
 - replay prototype evidence: phase.state
@@ -588,6 +591,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - test lock: phase.state
 - test rules on examples: components.rules
 - tier: cleanup.scan
+- time the pytest matrix: ci.matrix
 - to-merge drafts: migrate.from_gsd
 - token observations: coders.usage
 - toml without tomllib: phase.coder_pool
@@ -702,6 +706,15 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_usage_controller.py, tests/test_usage_progress.py
 - notes: Uses the sibling usage_capture and usage_accounting scripts for phase entry, completion and private native observations.
 
+### ci.matrix
+- does: Capture pytest membership, phase outcomes and costs for one platform and interpreter. Compare four groups and replay a frozen assignment on an independent trace.
+- verbs: time the pytest matrix, compare phase outcomes, replay CI groups, balance test modules
+- status: canonical
+- modules: devtools/ci_matrix.py
+- uses: (none)
+- used_by: (none)
+- tests: tests/test_ci_local.py
+
 ### plugins.build
 - does: Render dvtp, dvtm and the marketplace from the skills, agents and plugin version. Check the exported paths, modes, source ownership, invocation settings and shared content against devtools/plugin_inventory.json. Detect stale copies with --check and lost exports against a Git revision with --parity-base.
 - verbs: build plugins, rebuild plugins, generate plugins folder, regenerate plugins, marketplace json, plugin manifest, check plugins stale, rewrite script paths, CLAUDE_PLUGIN_ROOT, devtools token, plugin copy of a skill, dvtp, dvtm, installed from plugin note, plugin agents, file modes, remove stale plugin files, plugin parity, plugin inventory, compare plugin exports, parity base, paired catalog, canonical phase entries, workflow guard
@@ -716,7 +729,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-15. The build retains the launcher and forecast link checks. It also ships the existing-application skill and its explicit invocation policy in both plugins.
 
 ### plugins.parity
-- does: Verify both isolated plugin installations against independent export and behavior cases. Check milestone permissions, intake, grants and action limits. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check wave exposure, candidate comparisons and offline forecasts. Check the milestone listing proof and exercise roadmap approval with and without a claim for each contract test. For a committed milestone plan, build_offline_plan_review runs the installed brief command and simulates a reply with no findings. Check that milestone setup refuses a missing reply and the ledger check flags an omitted finding. Exercise installed milestone approvals and roadmap locks with a measured premise and an unsupported assumption. Check the refusal leaves each disposable project unchanged. Use planning_probe to compare advisory growth with explicit outside scope and an approved estimate with an unapproved draft. Compare client routes, guarded refusals, command outcomes and instruction coverage. Check feature reports, scoped choices, governed completion, startup and matched trials in both installations. Exercise paired controls, seeded challenges, validation, promotion and scoped inheritance in both installations. Exercise quoted claim controls, a wrong allow and a malformed duplicate fault pin in both installations. Pin the visible method guidance in both layouts. Check exact measured detection counts and covered, changed and damaged inheritance in both modes. Keep ASCII phase guidance aligned across both workflows.
+- does: Verify both isolated plugin installations against independent export and behavior cases. Schedule providers and routes on four workers and validate observations in catalog order. Check milestone permissions, intake, grants and action limits. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check wave exposure, candidate comparisons and offline forecasts. Check the milestone listing proof and exercise roadmap approval with and without a claim for each contract test. For a committed milestone plan, build_offline_plan_review runs the installed brief command and simulates a reply with no findings. Check that milestone setup refuses a missing reply and the ledger check flags an omitted finding. Exercise installed milestone approvals and roadmap locks with a measured premise and an unsupported assumption. Check the refusal leaves each disposable project unchanged. Use planning_probe to compare advisory growth with explicit outside scope and an approved estimate with an unapproved draft. Compare client routes, guarded refusals, command outcomes and instruction coverage. Check feature reports, scoped choices, governed completion, startup and matched trials in both installations. Exercise paired controls, seeded challenges, validation, promotion and scoped inheritance in both installations. Exercise quoted claim controls, a wrong allow and a malformed duplicate fault pin in both installations. Pin the visible method guidance in both layouts. Check exact measured detection counts and covered, changed and damaged inheritance in both modes. Keep ASCII phase guidance aligned across both workflows.
 - also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.choices, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup, coders.controller, milestone.grants, milestone.intake, milestone.permissions, phase.forecast
 - verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, preview installed checks, verify feature doctor rows, probe governed completion, probe matched trials, check trial inputs, probe supervisor progress, probe installed milestone permission comparisons, refuse unsigned grants, local review verdict, verify action limits, probe installed milestone intake, detect substituted delegation, exercise installed roadmap approval, exercise premise approval, exercise planning status
 - status: canonical
@@ -740,7 +753,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-15. Release and CI pin the combined Prove, adoption and extension runner and catalog with 196 paths and 56 executable pairs. The release check verifies the same reviewed runner and catalog as local CI for the updated GND pin. The release check pins the catalog and runner for the updated roadmap snapshot guidance. Inventory counts remain 196 paths and 56 executable pairs. The release check verifies the same reviewed runner and catalog as local CI for the updated GND pin.
+- reread: 2026-12-15. Release and CI pin the combined Prove, adoption and extension runner and catalog with 196 paths and 56 executable pairs. The release check verifies the same reviewed runner and catalog as local CI for the updated GND pin. The release check pins the catalog and runner for the updated roadmap snapshot guidance. Inventory counts remain 196 paths and 56 executable pairs. The release check verifies the same reviewed runner and catalog as local CI for the updated GND pin. The tag and dry-run checks verify the same four-worker parity runner as local CI. The independent catalog digest stays unchanged.
 
 ## Taking the skills into a project
 
@@ -1085,7 +1098,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-15. Both plugin exports and the parity checks use the updated GND revision. The integrated release counter advances to 0.2.45. CI and release use the same updated digests for the catalog and parity runner. Both plugins ship the roadmap snapshot changes.
+- reread: 2026-12-15. Both plugin exports and the parity checks use the updated GND revision. The integrated release counter advances to 0.2.45. CI and release use the same updated digests for the catalog and parity runner. Both plugins ship the roadmap snapshot changes. The shared parity runner overlaps route and provider jobs. Release still checks the committed packages and pins before tagging.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.

@@ -13,6 +13,7 @@ import re
 import runpy
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -88,7 +89,7 @@ def preview(provider, workflow, harness, *, both=False) -> int:
 
 CASES = "tests/fixtures/plugin-parity/cells.json"
 WORKFLOW = ".github/workflows/gates.yml"
-WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
+WORKFLOW_SHA256 = "f0c0d680c8c1fff660157ed6bc9612c5b3148b916aa1f7504cf60f14782ec915"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
 CASE_SHA256 = "2b8d9fea74e4abd9f4b5f023d66a2245d9f32b592794bcc9d9bae04062e794e4"
@@ -339,8 +340,48 @@ def install(root, provider):
                            symlinks=True, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
 
 
+_IN_WORKER = False
+
+
+def run_process(argv, *, timeout, input="", **options):
+    """Bound each command; the provider worker and its children share one session."""
+    leader = not _IN_WORKER
+    proc = subprocess.Popen(argv, start_new_session=leader, stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **options)
+    completed = False
+    try:
+        stdout, stderr = proc.communicate(input=input, timeout=timeout)
+        completed = True
+        return subprocess.CompletedProcess(argv, proc.returncode, stdout, stderr)
+    except subprocess.TimeoutExpired:
+        # Only a disposable worker started in its own session may kill its group.
+        # Its live PID owns that group even if the direct child was already reaped.
+        if _IN_WORKER and os.getpid() == os.getpgrp() == os.getsid(0):
+            try:
+                print(f"plugin parity: worker command timed out after {timeout}s",
+                      file=sys.stderr, flush=True)
+            finally:
+                os.killpg(os.getpid(), signal.SIGKILL)
+        raise
+    finally:
+        if not completed:
+            # An unreaped leader still owns its PID and process group.
+            if leader and proc.returncode is None:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            proc.kill()
+            for pipe in (proc.stdin, proc.stdout, proc.stderr):
+                pipe.close()
+            try:
+                proc.wait(timeout=0.25)
+            except subprocess.TimeoutExpired:
+                pass
+
+
 def invoke(cwd, *argv, code=0, env=None, stdin="", reason="", private_stage=""):
-    result = subprocess.run(argv, cwd=cwd, env=env, input=stdin, capture_output=True, text=True, timeout=30)
+    result = run_process(argv, cwd=cwd, env=env, input=stdin, timeout=30)
     if private_stage:
         # Owner commands can return a private proposal. Report only the stage and status.
         message = f"{private_stage} expected exit {code}, got {result.returncode}"
@@ -2892,6 +2933,8 @@ def probe_requests(cases):
 
 def worker():
     """Run only from the disposable copy, with no sibling plugin or checkout on sys.path."""
+    global _IN_WORKER
+    _IN_WORKER = True
     plugin = Path(sys.argv[1])
     require(Path(sys.executable).resolve(strict=True) == Path(os.environ["DVT_PYTHON"]),
             "fixture Python identity changed at startup")
@@ -2933,10 +2976,10 @@ def installed_probes(provider, requests):
         python = fixture_python(root)
         before = _snapshot(plugin)
         # Keep new Git files and directories private even on group-sharing hosts.
-        proc = subprocess.run([python, "-I", "-S", "-B", "-c",
-                               'import runpy,sys; runpy.run_path(sys.argv.pop(1))["worker"]()', runner, plugin],
-                              cwd=project, env=dict(environment(root), DVT_PYTHON=str(python)),
-                              umask=0o077, text=True, input=json.dumps(requests), capture_output=True, timeout=240)
+        proc = run_process([python, "-I", "-S", "-B", "-c",
+                            'import runpy,sys; runpy.run_path(sys.argv.pop(1))["worker"]()', runner, plugin],
+                           cwd=project, env=dict(environment(root), DVT_PYTHON=str(python)),
+                           umask=0o077, input=json.dumps(requests), timeout=240)
         require(not proc.returncode, f"{provider}: {proc.stderr.strip().splitlines()[-1:]}")
         require(_snapshot(plugin) == before, f"{provider}: changed the installed tools")
         report = json.loads(proc.stdout)
@@ -2989,29 +3032,39 @@ def check():
     require(len(requests) == 56, "coverage: expected 56 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
-        tools = {p: worker.result() for p, worker in workers.items()}
-        verified = set()
-        for path, (probe, mode) in requests.items():
-            require(tools["dvtp"][path] == tools["dvtm"][path], f"divergent probe: {path}")
-            expected = cases["observations"][probe]
+        routes = {lane: {cell: pool.submit(route_cell, cell, lane == "dual") for cell in cases[lane]}
+                  for lane in ("solo", "dual")}
+        futures = [*workers.values(), *(future for pending in routes.values() for future in pending.values())]
+        try:
+            # Consume in canonical order, independent of completion order.
+            tools = {p: worker.result() for p, worker in workers.items()}
             for provider in PROVIDERS:
-                actual = tools[provider][path]
-                require(json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True),
-                        f"{provider}/{path}: unexpected {mode} observation {actual!r}")
-            verified.add(path)
-        evidence = {"inputs": inputs, "tools": tools}
-        for lane in ("solo", "dual"):
-            pending = {cell: pool.submit(route_cell, cell, lane == "dual") for cell in cases[lane]}
-            rows = {}
-            for cell, future in pending.items():
-                result = future.result()
-                route_observations(lane, cell, result)
-                rows[cell] = result
-            for client in CLIENTS:
-                for mode in ENTRIES:
-                    left, right = (rows[f"{provider}/{mode}/{client}"] for provider in PROVIDERS)
-                    require(left == right, f"divergent {lane} results for {mode}/{client}")
-            evidence[lane] = rows
+                require(tools[provider].keys() == requests.keys(), f"{provider}: incomplete probe results")
+            verified = set()
+            for path, (probe, mode) in requests.items():
+                require(tools["dvtp"][path] == tools["dvtm"][path], f"divergent probe: {path}")
+                expected = cases["observations"][probe]
+                for provider in PROVIDERS:
+                    actual = tools[provider][path]
+                    require(json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True),
+                            f"{provider}/{path}: unexpected {mode} observation {actual!r}")
+                verified.add(path)
+            evidence = {"inputs": inputs, "tools": tools}
+            for lane in ("solo", "dual"):
+                rows = {}
+                for cell, future in routes[lane].items():
+                    result = future.result()
+                    route_observations(lane, cell, result)
+                    rows[cell] = result
+                for client in CLIENTS:
+                    for mode in ENTRIES:
+                        left, right = (rows[f"{provider}/{mode}/{client}"] for provider in PROVIDERS)
+                        require(left == right, f"divergent {lane} results for {mode}/{client}")
+                evidence[lane] = rows
+        finally:
+            for future in futures:
+                future.cancel()
+            # The executor joins running work before its private directories disappear.
     skipped = len(requests.keys() - verified)
     for lane in ("solo", "dual"):
         skipped += len(set(matrix(lane == "dual")) - evidence[lane].keys())
