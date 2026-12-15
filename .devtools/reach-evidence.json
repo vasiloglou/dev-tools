@@ -9510,6 +9510,23 @@
         "stdout": ""
       }
     },
+    "16924373ec6a884a3b0675ad29a5cc30ccaa64f599d2c34a0c1d9383ce9ab44e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 617. Invalid metadata still refuses the build. The loop also checks the GND extension. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "16a4af8ea291cbc68ea9e235cf95ee9d46cd8e94f64df6496ad82baf1bb02507": {
       "disposition": "Probes.install at 1078, line.partition(' ')[2].strip. Trim the portion after the action identifier so whitespace alone cannot supply an explanation. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -34470,6 +34487,23 @@
         "stdout": ""
       }
     },
+    "514415520049b5b05c5409766f9fd7d3dd8f61a86ce0b938221f1c19cbd0cbe0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 621. The incomplete forecast refusal remains specific to dependency exposure. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "514473c9f67a6838421def2b65bfb2b226edf2ac7dd2a7d23ddfb994d10bfb94": {
       "disposition": "Phase 6. locations line 364, column 41, locate. Check for native project rules before taking a bundled fallback. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -45850,6 +45884,23 @@
         "stdout": ""
       }
     },
+    "6acdf69e1b8bd1cf4ebb24c3064cd784ac0a1363ffa2d8670d0c208aed6d47fd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 623. The same exception handling reports missing or invalid policies per skill. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6adefb21f43e2911831c8dce27872c84d01944ba01be2a776adb3ade2406e479": {
       "base": {
         "argv": [
@@ -55998,6 +56049,23 @@
         "stdout": ""
       },
       "disposition": "locations at base 135. The ordinary checker still rejects a provider mismatch after the bundle fallback. For a feature report the mismatch requests select_workflow so the remaining observations can be shown. Both build replays check packaging without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "820bf7fd0c5cbc59dc630fda90a0571ae8365b621d184242ca081db8e88cfb87": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. check_behavior at original line 222. The release check now requires 196 paths. Both policy and skill were added without changing the executable pair count. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
       "head": {
         "argv": [
           "--check"
@@ -66275,6 +66343,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "998a29fdb6926e92b3bc63506bfce063afa9ba23f8c90f9ec4274f3abad0dcbd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 614. Both entries use the same front matter parser and explicit client settings. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
       "head": {
         "argv": [
           "--check"
@@ -88665,6 +88750,23 @@
         "stdout": ""
       }
     },
+    "ce0196aeee7b76b368546d7253fa6adcfd648ef40a526a164cd4e93aa1844d34": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 613. The per-skill loop now validates explicit invocation in both shared entries. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ce097015eed8e9d8a2fd339747635a7c7efc6e8e77ef8982b46ca24ea6978b16": {
       "base": {
         "argv": [
@@ -93407,6 +93509,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "d9717902956954b99e6080cdf9bcefc831073ffe579e0e0f7708c70433dc2b4f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 619. Only dependency exposure requires the forecast helper and reference. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

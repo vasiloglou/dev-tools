@@ -91,13 +91,14 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "cce6ccd1867da03846d2e404556d8362f88706ec157835e5afa7d846f26a926b"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "62b405b8eeac0e3f06e6f78bb21b8af67a246c1d9ab651e0aa2463b1557a3c65"
+CASE_SHA256 = "bd7f72e60ede824e42103948e7cc0a59047b06dc793fa4ea2ef235fe11728ee5"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
     "milestone": {"milestone"},
     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
-             "components", "ownership", "audit", "choices", "governance", "commits", "reach", "upgrade", "handoff", "cleanup"},
+             "components", "existing-applications", "ownership", "audit", "choices", "governance", "commits",
+             "reach", "upgrade", "handoff", "cleanup"},
 }
 ROUTER = "skills/workflow-routing/scripts/setup.py"
 CONFIG = ".devtools/workflow-routing.json"
@@ -119,6 +120,7 @@ ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
               for entry in ("process-phase", "process-milestone-phase")
               for name in ("milestone_permissions", "milestone_grants", "milestone_intake", "local_review")}
 ADDITIONS.add("skills/coders/scripts/usage_controller.py")
+ADDITIONS.update({"skills/gnd-existing-applications/SKILL.md", "skills/gnd-existing-applications/agents/openai.yaml"})
 ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml",
                   "skills/dependency-exposure/scripts/partition_forecast.py",
                   "skills/dependency-exposure/references/forecast.md"})

@@ -37,25 +37,25 @@ Build the Claude Code plugins in plugins/ from the skills in this repository.
 | `implicit_invocation(data) -> bool` | function | 578 | Read the closed YAML subset used by agents/openai.yaml. Reject extra fields. |
 | `forecast_link(body) -> bool` | function | 590 | Require an inline Markdown link in ordinary skill prose. |
 | `union_controls(side, files) -> list[str]` | function | 602 | Only the canonical roadmap entry may retain its original tool allowlist. |
-| `peer_payload(data) -> bytes` | function | 667 | Only the five qualified helper references may change namespace in the union. |
-| `package_errors(packages, inv) -> list[str]` | function | 673 | (no docstring) |
-| `parity_errors(wanted, *, inventory, origins, release) -> list[str]` | function | 711 | (no docstring) |
-| `build(*, release) -> dict[Path, bytes]` | function | 731 | (no docstring) |
-| `render(release) -> dict[Path, bytes]` | function | 738 | (no docstring) |
-| `wrong_mode(path) -> bool` | function | 768 | (no docstring) |
-| `stale(wanted) -> list[str]` | function | 777 | (no docstring) |
-| `git_bytes(root, *args, data) -> bytes` | function | 784 | (no docstring) |
-| `reject_tracked_caches(root) -> None` | function | 791 | Only untracked cache files may be omitted from the installed tree. |
-| `git_packages(root, revision) -> tuple[Packages, bytes \| None]` | function | 799 | Read regular Git blobs without checkout filters, archive exclusions or Python imports. |
-| `bootstrap_inventory(packages) -> Inventory` | function | 834 | (no docstring) |
-| `verify_bootstrap(inv) -> None` | function | 843 | (no docstring) |
-| `disk_packages(candidate) -> Packages` | function | 849 | (no docstring) |
-| `minimum_errors(before, after) -> list[str]` | function | 868 | (no docstring) |
-| `transition_errors(before, parent, after, proposed) -> list[str]` | function | 880 | Allow exactly one complete migration. Once shared, ordinary paired edits resume. |
-| `migration_floor(root, revision, before, parent) -> tuple[Packages, Inventory]` | function | 902 | Use the first complete union reachable from HEAD and descended from the trusted split. |
-| `parity_base_errors(*, base, candidate) -> list[str]` | function | 927 | Compare the candidate as data only. Never render it or import its builder. |
-| `main(argv) -> int` | function | 969 | (no docstring) |
-| `write(wanted) -> None` | function | 994 | Write exactly the render checked by preflight. |
+| `peer_payload(data) -> bytes` | function | 669 | Only the five qualified helper references may change namespace in the union. |
+| `package_errors(packages, inv) -> list[str]` | function | 675 | (no docstring) |
+| `parity_errors(wanted, *, inventory, origins, release) -> list[str]` | function | 713 | (no docstring) |
+| `build(*, release) -> dict[Path, bytes]` | function | 733 | (no docstring) |
+| `render(release) -> dict[Path, bytes]` | function | 740 | (no docstring) |
+| `wrong_mode(path) -> bool` | function | 770 | (no docstring) |
+| `stale(wanted) -> list[str]` | function | 779 | (no docstring) |
+| `git_bytes(root, *args, data) -> bytes` | function | 786 | (no docstring) |
+| `reject_tracked_caches(root) -> None` | function | 793 | Only untracked cache files may be omitted from the installed tree. |
+| `git_packages(root, revision) -> tuple[Packages, bytes \| None]` | function | 801 | Read regular Git blobs without checkout filters, archive exclusions or Python imports. |
+| `bootstrap_inventory(packages) -> Inventory` | function | 836 | (no docstring) |
+| `verify_bootstrap(inv) -> None` | function | 845 | (no docstring) |
+| `disk_packages(candidate) -> Packages` | function | 851 | (no docstring) |
+| `minimum_errors(before, after) -> list[str]` | function | 870 | (no docstring) |
+| `transition_errors(before, parent, after, proposed) -> list[str]` | function | 882 | Allow exactly one complete migration. Once shared, ordinary paired edits resume. |
+| `migration_floor(root, revision, before, parent) -> tuple[Packages, Inventory]` | function | 904 | Use the first complete union reachable from HEAD and descended from the trusted split. |
+| `parity_base_errors(*, base, candidate) -> list[str]` | function | 929 | Compare the candidate as data only. Never render it or import its builder. |
+| `main(argv) -> int` | function | 971 | (no docstring) |
+| `write(wanted) -> None` | function | 996 | Write exactly the render checked by preflight. |
 
 ## devtools.from_gsd — `devtools/from_gsd.py`
 Components: migrate.from_gsd
@@ -126,98 +126,98 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `preview(provider, workflow, harness, *, both) -> int` | function | 44 | Check one read-only setup preview, optionally leaving two providers unbound. |
-| `require(condition, message)` | function | 127 | (no docstring) |
-| `digest(data)` | function | 132 | (no docstring) |
-| `owner_json(value)` | function | 136 | (no docstring) |
-| `matrix(dual)` | function | 140 | (no docstring) |
-| `required_pr_step(workflow)` | function | 145 | Diagnose PR wiring errors before checking the entire reviewed workflow. |
-| `catalog()` | function | 163 | Load the builder only for the full gate. Never use its render as a case list. |
-| `check_document(path, body, signal)` | function | 214 | (no docstring) |
-| `document_digest(path, data)` | function | 228 | (no docstring) |
-| `guidance(files, provider, owners, documents)` | function | 237 | Check structure and references separately from reviewed content. |
-| `environment(root)` | function | 295 | (no docstring) |
-| `fixture_binary(source, target)` | function | 301 | Give a disposable fixture its own verified, non-writable executable. |
-| `fixture_git(root)` | function | 311 | Pin real Git outside the group-writable /Applications tree on macOS. |
-| `fixture_python(root)` | function | 322 | Run and pin the same private executable even when CI shares its Python cache. |
-| `install(root, provider)` | function | 334 | (no docstring) |
-| `invoke(cwd, *argv, code, env, stdin, reason, private_stage)` | function | 340 | (no docstring) |
-| `project_at(root)` | function | 352 | (no docstring) |
-| `route_cell(cell, dual)` | function | 365 | One independent project per cell. Exercise both readers for unbound delivery. |
-| `exercise_route(project, plugins, provider, mode, client)` | function | 385 | (no docstring) |
-| `build_offline_plan_review(project, plugin, client, plan, question)` | function | 548 | Use the installed brief command and simulate a no-findings reply for a committed plan. |
-| `milestone_plan(project, plugin, client)` | function | 569 | Prepare a reviewed native plan in a disposable checkout. |
-| `milestone_setup(project, plugin, client)` | function | 611 | Read a native plan gate, then request an unapproved unit in the same checkout. |
-| `premise_example(project)` | function | 640 | Observe once in the fixture. Both decisions rely on the same existing behavior. |
-| `observed(value, expected)` | function | 657 | (no docstring) |
-| `refused(reason, function, *args, error, **kwargs)` | function | 662 | (no docstring) |
-| `load(path, **shared)` | function | 671 | (no docstring) |
-| `command(path, *args, **kwargs)` | function | 675 | (no docstring) |
-| `feature_project(home, plugin, installer)` | function | 681 | Prepare a second, disposable checkout with all nine features selected. |
-| `sync_feature_tools(project, plugin)` | function | 715 | Retain the installed checks and select a native phase sync for Codex. |
-| `Probes` | class | 767 | One isolated interpreter and Git fixture per installed provider. |
-| `Probes.dvt_python(self, path)` | method | 787 | (no docstring) |
-| `Probes.setup(self, path)` | method | 802 | (no docstring) |
-| `Probes.startup(self, path)` | method | 816 | (no docstring) |
-| `Probes.hook_setup(self, path)` | method | 891 | (no docstring) |
-| `Probes.prompt(self, path)` | method | 896 | (no docstring) |
-| `Probes.save_route(self, mode)` | method | 907 | (no docstring) |
-| `Probes.modes(self, reader)` | method | 912 | (no docstring) |
-| `Probes.coders_tool(self, path)` | method | 922 | (no docstring) |
-| `Probes.trial_inputs(project, phase, caller, compare)` | method | 931 | Exercise the installed roadmap reader and admission boundary without a provider. |
-| `Probes.trial_comparison(self, path)` | method | 963 | (no docstring) |
-| `Probes.usage_accounting(self, path)` | method | 1021 | (no docstring) |
-| `Probes.usage_controller(self, path)` | method | 1054 | (no docstring) |
-| `Probes.usage_capture(self, path)` | method | 1083 | (no docstring) |
-| `Probes.governed(self, path)` | method | 1112 | Exercise one protected PR and both clients without client hooks or settings. |
-| `Probes.check(self, path)` | method | 1155 | (no docstring) |
-| `Probes.pre_commit(self, path)` | method | 1168 | (no docstring) |
-| `Probes.worktree(self)` | method | 1188 | (no docstring) |
-| `Probes.feature_choices(self, path)` | method | 1193 | Compare actual installed decisions, persisted rows and independently scoped refusals. |
-| `Probes.choice_authority(self, project, path, run, saved)` | method | 1268 | Check scoped exceptions and drift after reconciling an installed phase client. |
-| `Probes.audit(self, path)` | method | 1327 | Judge the public projection independently of the private row generator. |
-| `Probes.install(self, path)` | method | 1408 | (no docstring) |
-| `Probes.python_contracts(self, path)` | method | 1579 | (no docstring) |
-| `Probes.reach_adopt(self, path)` | method | 1593 | (no docstring) |
-| `Probes.reach_upgrade(self, path)` | method | 1604 | (no docstring) |
-| `Probes.reach_changes(self, path)` | method | 1620 | (no docstring) |
-| `Probes.reach_evidence(self, path)` | method | 1630 | (no docstring) |
-| `Probes.reach_gate(self, path)` | method | 1650 | (no docstring) |
-| `Probes.reach_probe(self, path)` | method | 1660 | (no docstring) |
-| `Probes.python_reach(self, path)` | method | 1670 | (no docstring) |
-| `Probes.ontology_snapshot(self, path)` | method | 1679 | (no docstring) |
-| `Probes.ontology_admission(self, path)` | method | 1701 | (no docstring) |
-| `Probes.components_index(self, path)` | method | 1710 | (no docstring) |
-| `Probes.rules_check(self, path)` | method | 1723 | (no docstring) |
-| `Probes.handoff(self, path)` | method | 1741 | (no docstring) |
-| `Probes.disk_cleanup(self, path)` | method | 1757 | (no docstring) |
-| `Probes.phase_tool(self, path)` | method | 1776 | (no docstring) |
-| `Probes.planning_probe(self, path, project, plan)` | method | 1798 | Keep approval separate from both advisory thresholds and outside scope. |
-| `Probes.roadmap_approval(self, path, project)` | method | 1835 | Remove only one task claim, then restore it under the same test lock. |
-| `Probes.partition_forecast(self, path)` | method | 1984 | Score a direction separately from a repair reported with and without a pair. |
-| `Probes.local_review(self, path)` | method | 2051 | Exercise the strict response contract without any model, client or account. |
-| `Probes.milestone_grants(self, path)` | method | 2066 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
-| `Probes.action_limits(self, home, repo, path)` | method | 2127 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
-| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 2159 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
-| `Probes.grant_pair(ledger, witness, state)` | method | 2208 | (no docstring) |
-| `Probes.grant_fixture(self, home, repo, previous)` | method | 2218 | Provision independently of the code under test, in the isolated worker only. |
-| `Probes.milestone_intake(self, path)` | method | 2276 | Check signed comparisons, private exclusions and independent one-time consent. |
-| `Probes.milestone_permissions(self, path)` | method | 2384 | Check commit and review refusals while returning the published branch pair. |
-| `Probes.milestone_state(self, path)` | method | 2424 | (no docstring) |
-| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2454 | (no docstring) |
-| `Probes.coder_pool(self, path)` | method | 2496 | (no docstring) |
-| `Probes.codex_gate(self, path)` | method | 2512 | (no docstring) |
-| `Probes.milestone_execution(self, path)` | method | 2525 | (no docstring) |
-| `Probes.milestone_tests(self, path)` | method | 2535 | (no docstring) |
-| `Probes.phase_selection(self, path)` | method | 2551 | (no docstring) |
-| `Probes.review_tool(self, path)` | method | 2572 | (no docstring) |
-| `Probes.phase_verification(self, path)` | method | 2594 | (no docstring) |
-| `preview_install(provider)` | function | 2605 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
-| `probe_requests(cases)` | function | 2625 | (no docstring) |
-| `worker()` | function | 2630 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 2664 | (no docstring) |
-| `route_observations(lane, cell, result)` | function | 2687 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `check()` | function | 2723 | (no docstring) |
-| `main()` | function | 2761 | (no docstring) |
+| `require(condition, message)` | function | 129 | (no docstring) |
+| `digest(data)` | function | 134 | (no docstring) |
+| `owner_json(value)` | function | 138 | (no docstring) |
+| `matrix(dual)` | function | 142 | (no docstring) |
+| `required_pr_step(workflow)` | function | 147 | Diagnose PR wiring errors before checking the entire reviewed workflow. |
+| `catalog()` | function | 165 | Load the builder only for the full gate. Never use its render as a case list. |
+| `check_document(path, body, signal)` | function | 216 | (no docstring) |
+| `document_digest(path, data)` | function | 230 | (no docstring) |
+| `guidance(files, provider, owners, documents)` | function | 239 | Check structure and references separately from reviewed content. |
+| `environment(root)` | function | 297 | (no docstring) |
+| `fixture_binary(source, target)` | function | 303 | Give a disposable fixture its own verified, non-writable executable. |
+| `fixture_git(root)` | function | 313 | Pin real Git outside the group-writable /Applications tree on macOS. |
+| `fixture_python(root)` | function | 324 | Run and pin the same private executable even when CI shares its Python cache. |
+| `install(root, provider)` | function | 336 | (no docstring) |
+| `invoke(cwd, *argv, code, env, stdin, reason, private_stage)` | function | 342 | (no docstring) |
+| `project_at(root)` | function | 354 | (no docstring) |
+| `route_cell(cell, dual)` | function | 367 | One independent project per cell. Exercise both readers for unbound delivery. |
+| `exercise_route(project, plugins, provider, mode, client)` | function | 387 | (no docstring) |
+| `build_offline_plan_review(project, plugin, client, plan, question)` | function | 550 | Use the installed brief command and simulate a no-findings reply for a committed plan. |
+| `milestone_plan(project, plugin, client)` | function | 571 | Prepare a reviewed native plan in a disposable checkout. |
+| `milestone_setup(project, plugin, client)` | function | 613 | Read a native plan gate, then request an unapproved unit in the same checkout. |
+| `premise_example(project)` | function | 642 | Observe once in the fixture. Both decisions rely on the same existing behavior. |
+| `observed(value, expected)` | function | 659 | (no docstring) |
+| `refused(reason, function, *args, error, **kwargs)` | function | 664 | (no docstring) |
+| `load(path, **shared)` | function | 673 | (no docstring) |
+| `command(path, *args, **kwargs)` | function | 677 | (no docstring) |
+| `feature_project(home, plugin, installer)` | function | 683 | Prepare a second, disposable checkout with all nine features selected. |
+| `sync_feature_tools(project, plugin)` | function | 717 | Retain the installed checks and select a native phase sync for Codex. |
+| `Probes` | class | 769 | One isolated interpreter and Git fixture per installed provider. |
+| `Probes.dvt_python(self, path)` | method | 789 | (no docstring) |
+| `Probes.setup(self, path)` | method | 804 | (no docstring) |
+| `Probes.startup(self, path)` | method | 818 | (no docstring) |
+| `Probes.hook_setup(self, path)` | method | 893 | (no docstring) |
+| `Probes.prompt(self, path)` | method | 898 | (no docstring) |
+| `Probes.save_route(self, mode)` | method | 909 | (no docstring) |
+| `Probes.modes(self, reader)` | method | 914 | (no docstring) |
+| `Probes.coders_tool(self, path)` | method | 924 | (no docstring) |
+| `Probes.trial_inputs(project, phase, caller, compare)` | method | 933 | Exercise the installed roadmap reader and admission boundary without a provider. |
+| `Probes.trial_comparison(self, path)` | method | 965 | (no docstring) |
+| `Probes.usage_accounting(self, path)` | method | 1023 | (no docstring) |
+| `Probes.usage_controller(self, path)` | method | 1056 | (no docstring) |
+| `Probes.usage_capture(self, path)` | method | 1085 | (no docstring) |
+| `Probes.governed(self, path)` | method | 1114 | Exercise one protected PR and both clients without client hooks or settings. |
+| `Probes.check(self, path)` | method | 1157 | (no docstring) |
+| `Probes.pre_commit(self, path)` | method | 1170 | (no docstring) |
+| `Probes.worktree(self)` | method | 1190 | (no docstring) |
+| `Probes.feature_choices(self, path)` | method | 1195 | Compare actual installed decisions, persisted rows and independently scoped refusals. |
+| `Probes.choice_authority(self, project, path, run, saved)` | method | 1270 | Check scoped exceptions and drift after reconciling an installed phase client. |
+| `Probes.audit(self, path)` | method | 1329 | Judge the public projection independently of the private row generator. |
+| `Probes.install(self, path)` | method | 1410 | (no docstring) |
+| `Probes.python_contracts(self, path)` | method | 1581 | (no docstring) |
+| `Probes.reach_adopt(self, path)` | method | 1595 | (no docstring) |
+| `Probes.reach_upgrade(self, path)` | method | 1606 | (no docstring) |
+| `Probes.reach_changes(self, path)` | method | 1622 | (no docstring) |
+| `Probes.reach_evidence(self, path)` | method | 1632 | (no docstring) |
+| `Probes.reach_gate(self, path)` | method | 1652 | (no docstring) |
+| `Probes.reach_probe(self, path)` | method | 1662 | (no docstring) |
+| `Probes.python_reach(self, path)` | method | 1672 | (no docstring) |
+| `Probes.ontology_snapshot(self, path)` | method | 1681 | (no docstring) |
+| `Probes.ontology_admission(self, path)` | method | 1703 | (no docstring) |
+| `Probes.components_index(self, path)` | method | 1712 | (no docstring) |
+| `Probes.rules_check(self, path)` | method | 1725 | (no docstring) |
+| `Probes.handoff(self, path)` | method | 1743 | (no docstring) |
+| `Probes.disk_cleanup(self, path)` | method | 1759 | (no docstring) |
+| `Probes.phase_tool(self, path)` | method | 1778 | (no docstring) |
+| `Probes.planning_probe(self, path, project, plan)` | method | 1800 | Keep approval separate from both advisory thresholds and outside scope. |
+| `Probes.roadmap_approval(self, path, project)` | method | 1837 | Remove only one task claim, then restore it under the same test lock. |
+| `Probes.partition_forecast(self, path)` | method | 1986 | Score a direction separately from a repair reported with and without a pair. |
+| `Probes.local_review(self, path)` | method | 2053 | Exercise the strict response contract without any model, client or account. |
+| `Probes.milestone_grants(self, path)` | method | 2068 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
+| `Probes.action_limits(self, home, repo, path)` | method | 2129 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
+| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 2161 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
+| `Probes.grant_pair(ledger, witness, state)` | method | 2210 | (no docstring) |
+| `Probes.grant_fixture(self, home, repo, previous)` | method | 2220 | Provision independently of the code under test, in the isolated worker only. |
+| `Probes.milestone_intake(self, path)` | method | 2278 | Check signed comparisons, private exclusions and independent one-time consent. |
+| `Probes.milestone_permissions(self, path)` | method | 2386 | Check commit and review refusals while returning the published branch pair. |
+| `Probes.milestone_state(self, path)` | method | 2426 | (no docstring) |
+| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2456 | (no docstring) |
+| `Probes.coder_pool(self, path)` | method | 2498 | (no docstring) |
+| `Probes.codex_gate(self, path)` | method | 2514 | (no docstring) |
+| `Probes.milestone_execution(self, path)` | method | 2527 | (no docstring) |
+| `Probes.milestone_tests(self, path)` | method | 2537 | (no docstring) |
+| `Probes.phase_selection(self, path)` | method | 2553 | (no docstring) |
+| `Probes.review_tool(self, path)` | method | 2574 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 2596 | (no docstring) |
+| `preview_install(provider)` | function | 2607 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
+| `probe_requests(cases)` | function | 2627 | (no docstring) |
+| `worker()` | function | 2632 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 2666 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 2689 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `check()` | function | 2725 | (no docstring) |
+| `main()` | function | 2763 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

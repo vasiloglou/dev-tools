@@ -1,0 +1,81 @@
+{
+  "base": "cf581af66ceb6ddebc0a1a236ef104db2f304f43",
+  "base_commit": "cf581af66ceb6ddebc0a1a236ef104db2f304f43",
+  "claims": [],
+  "created": "2026-12-15T04:24:22.236866+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "54f6c71d480efaac4600f172a199c92b6a107b54beece1ec7577e5ce289807b1"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/auto-intake.md",
+      "sha256": "a12b579d1c38ba1119ddba19e7597b78bf8ce7254bfb6bd343dfb3c894b946af"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1-spec.md",
+      "sha256": "773d09ee9b7b380597bdd4cee9eece94e4fc5b093159f5382d538fd879009f9c"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/README.md",
+      "sha256": "23909de58690a539a8049aed4ce4daa3e96fb5af1a4c7fc11fb844d93650691d"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/admission.json",
+      "sha256": "81c6d6e5c587caa6c9c8d6ac461ad22dbd5792d5e2988fccda7be981ca7f2fe5"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/executed.txt",
+      "sha256": "a31c28c183078c250869d2530bd5148ebe60baab55fa5348fa56037590232a81"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/hook.json",
+      "sha256": "0f93c58f7997347aa38b3e5cc782127edbd3a5ae31bbd7fd156c349fc6fd4b0f"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/observations.json",
+      "sha256": "ff7e0b0664fb083826a5172a0aaae2396c983f40284e24c84a40f391691ed655"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/pytest.txt",
+      "sha256": "1dd0f82a15c8a6d00d0ca6c0518e0d5921c6c2f7c37ac1aaffa364d167269a3f"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/reach-result.json",
+      "sha256": "38d63993ed42e63aba2942a9b05288385e8e0c6e2d4a829be8bed30ea14f862f"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/reach-start.json",
+      "sha256": "ad148dfc64b5c7822e30ea9cf4ca548cca6bec2bf8cb388bb5c5a0b874c98a36"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/red.txt",
+      "sha256": "f8066de91ba0cdc0489767b69158ebe27a1ed2174dafe27e87dbbd2845225e5d"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/verification.md",
+      "sha256": "ffb092effb9e962d4ec06e4e24cc6e250c574cecd5ad676b8d93a49fde80a441"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/extension/roster.py",
+      "sha256": "b7ffff5eace69551535cda19042eec8a04fd0b92b678ac7318a794aadf3eb069"
+    },
+    {
+      "path": "tests/test_gnd_existing_applications.py",
+      "sha256": "48534a6134c9ea23f2470f31272360ff543fc771c5187d6d36e80dafc8c93eab"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/gnd-application-extension-plan.md",
+      "sha256": "6341e7637c9088703bd0f6f9754013f3fac8b78a941129cf3ad4ccde6c824b9b"
+    }
+  ],
+  "head": "a1e3e671d0f8d93deba4455532933542d1a11d75",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently review gnd-application-extension phase-1 against the approved plan, in particular E1\u2013E3 and tests T1\u2013T7. Challenge expected versus actual cases, typed provider necessity, effect vs hypothetical state, coverage and zero-write controls. This phase exercises a bounded fixture, with public workflow and installed trials due in phase 2.. The owner selected auto=true and Gemini through close. Inspect the scoped artifacts read-only. Do not edit or run tests. Seek counterexamples and distinguish genuine defects from preferences. Give concrete reproductions and line references for material findings, each starting F1. or F2. etc. If none say No findings. End with a single verdict APPROVE or REQUEST CHANGES.",
+  "subject": "phase",
+  "version": 1
+}

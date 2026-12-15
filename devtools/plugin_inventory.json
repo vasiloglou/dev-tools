@@ -62,6 +62,8 @@
     "skills/disk-cleanup/SKILL.md",
     "skills/disk-cleanup/scripts/disk_cleanup.py",
     "skills/gnd-application/SKILL.md",
+    "skills/gnd-existing-applications/SKILL.md",
+    "skills/gnd-existing-applications/agents/openai.yaml",
     "skills/handle-issue/SKILL.md",
     "skills/phase-tests/SKILL.md",
     "skills/phase-tests/references/checklist.md",

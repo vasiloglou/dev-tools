@@ -1060,18 +1060,22 @@ def test_parity_union_permissions(union_files, fault):
 
 
 @pytest.mark.parametrize("side", SIDES)
+@pytest.mark.parametrize("entry", ["dependency-exposure", "gnd-existing-applications"])
 @pytest.mark.parametrize("file,old,new", [
+    ("SKILL.md", None, None),
+    ("agents/openai.yaml", None, None),
     ("SKILL.md", b"disable-model-invocation: true", b"disable-model-invocation: false"),
     ("SKILL.md", b"description:", b"allowed-tools: Bash\ndescription:"),
     ("agents/openai.yaml", b"allow_implicit_invocation: false", b"allow_implicit_invocation: true"),
 ])
-def test_paired_exposure_permissions(side, file, old, new):
+def test_paired_explicit_permissions(side, entry, file, old, new):
     files = build_plugins.disk_packages(ROOT)[side]
-    path = "skills/dependency-exposure/" + file
-    before = files[path]
-    assert old in before.data
-    files[path] = before._replace(data=before.data.replace(old, new))
-    assert any("dependency-exposure" in error for error in build_plugins.union_controls(side, files))
+    path = f"skills/{entry}/{file}"
+    before = files.pop(path)
+    if old:
+        assert old in before.data
+        files[path] = before._replace(data=before.data.replace(old, new))
+    assert any(entry in error for error in build_plugins.union_controls(side, files))
 
 
 @pytest.mark.parametrize("side", SIDES)
@@ -1208,8 +1212,10 @@ def test_paired_catalog(installed, side):
     paths = {path: mode for files in baseline.values() for path, (mode, _) in files.items()}
     assert len(paths) == 117
     expected = {Path(p).parent.name for p in paths if p.endswith("/SKILL.md")} | set(CANONICAL.values())
-    expected.add("dependency-exposure")
-    assert len(expected) == 19
+    expected.update({"dependency-exposure", "gnd-existing-applications"})
+    assert len(expected) == 20
+    paths["skills/gnd-existing-applications/SKILL.md"] = "100644"
+    paths["skills/gnd-existing-applications/agents/openai.yaml"] = "100644"
     paths["skills/dependency-exposure/SKILL.md"] = "100644"
     paths["skills/dependency-exposure/agents/openai.yaml"] = "100644"
     paths["skills/dependency-exposure/references/forecast.md"] = "100644"
@@ -1245,7 +1251,7 @@ def test_paired_catalog(installed, side):
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 193 and len(inventory["executable"]) == 7
+    assert len(inventory["shared"]) == 195 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5
