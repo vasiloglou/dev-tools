@@ -1,4 +1,5 @@
 """Badge extension and per-installation replay on disposable copies."""
+import ast
 from collections import Counter
 from hashlib import sha256
 import json
@@ -296,10 +297,34 @@ def evidence():
             stream.write("\n")
 
 
+# The archived trial records its original toolchain. Only rebase the disposable
+# copy, and bind both versioned outputs independently of the live replay.
+BASE_METADATA = {
+    MANIFEST: "6209163b2897193930e6db51f2262794ff289645c085b536ab7c3c05b16f012b",
+    "app/service/artifacts/model.artifacts.json": "483c60130b7293310216f3ddc70d0cd0ed0a7574174166637f3d2f8f8d9070a3",
+}
+
+
+def prepare_current_trial(root, run):
+    archived = json.loads((root / "evidence/results/pin.stdout").read_bytes())
+    revision = archived["vcs_info"]["commit_id"]
+    script = root / "evidence/replay.py"
+    tree = ast.parse(script.read_text())
+    pin, = (node for node in ast.walk(tree) if isinstance(node, ast.Constant) and node.value == revision)
+    pin.value = GND_COMMIT
+    script.write_text(ast.unparse(tree) + "\n")
+
+    before = snapshot(root)
+    generated = run(root / "app", "gnd", "codegen", MODEL, "--out", "service")
+    assert generated["exit"] == 0, generated
+    assert snapshot(root) == before | {key: (before[key][0], value) for key, value in BASE_METADATA.items()}
+
+
 def baseline_trial(directory, run):
     source = snapshot(TRIAL)
     root = shutil.copytree(TRIAL, directory / "trial", symlinks=True)
     assert snapshot(root) == source
+    prepare_current_trial(root, run)
     (root / "app/.local").write_text("hidden\n")
     sentinel = root / "app/notes.txt"
     sentinel.write_text("unrelated\n")
@@ -694,9 +719,9 @@ def test_checkout_population(tmp_path, run, name):
 CONTRACT = "app/service/architecture.contract.yaml"
 CALLER = "app/service/checkout.py"
 GENERATED = {
-    MANIFEST: "5930ec8ec1e5023d5f6fbc030aa6e21710eb458f47af08557e4d08080425114f",
+    MANIFEST: "dd33799498cb81e48ca2dd1366bdbd0db1035fb2d19fd23d98c2bf02710c7554",
     "app/service/artifacts/model.verbalization.txt": "b4ae5ad57ba0d60600177bcc208f63840afe2b12e540b9c10f43553357a82f75",
-    "app/service/artifacts/model.artifacts.json": "57f54b4bc2dd50f2aef765792032c3ef62b5c586bcbe2ddb6023815bbdc015b5",
+    "app/service/artifacts/model.artifacts.json": "f37a990717eb5166f2c1c47c134f72d24670013ce94fb083f54143c9352a2c85",
 }
 
 

@@ -831,7 +831,7 @@ def test_challenge_grouping(kind, pairs, expected):
     pop = json.dumps(dict(population=dict(label=kind), facts=dict(held=rows))).encode()
     verdict = "fail" if kind == "violating" else "pass"
     meta = {"class": kind, "population_sha256": hashlib.sha256(pop).hexdigest(), "target": api["TARGET"],
-            "seed": 17, "baseline_seed": 17, "isolation_verified": True, "gnd_version": "0.7.1",
+            "seed": 17, "baseline_seed": 17, "isolation_verified": True, "gnd_version": "0.7.4",
             "generator_version": "gnd-synth/1", "expectations": {api["TARGET"]: {"expected_verdict": verdict}}}
     if expected == "reject":
         with pytest.raises(ValueError, match="uniqueness"):

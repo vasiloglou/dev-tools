@@ -8,12 +8,12 @@ into a regression and checks what a later phase can reuse.
 
 ## Prepare once
 
-Use Python 3.11 or newer, Git, and GND 0.7.1 with synth. Before going
+Use Python 3.11 or newer, Git, and GND 0.7.4 with synth. Before going
 offline install the pin in CONTRIBUTING.md and copy the entire example and
 one built plugin to a disposable directory. From the dev-tools root run
 
 ```sh
-uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+uv tool install --python 3.11 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
 demo=$(mktemp -d)
 cp -R examples/prove-lending "$demo/example"
 cp -R plugins/dvtp plugins/dvtm "$demo/"

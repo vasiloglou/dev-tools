@@ -8,6 +8,7 @@ import sys
 
 import pytest
 
+GND_REVISION = json.loads((Path(__file__).resolve().parents[1] / "devtools/toolchain.json").read_bytes())["gnd-revision"]
 CHECKER = Path(__file__).resolve().parents[1] / "skills/components/scripts/rules_check.py"
 
 
@@ -45,4 +46,4 @@ def test_unusable_judge_report_names_the_required_installation(tmp_path):
     judge.chmod(0o755)
     result = check(tmp_path, {"module": [{"path": "src/a.py"}]}, env=dict(os.environ, PATH=str(tmp_path)))
     assert result.returncode == 2 and "no verdict" in result.stderr
-    assert "install" in result.stderr and "391db8de" in result.stderr
+    assert "install" in result.stderr and GND_REVISION[:8] in result.stderr

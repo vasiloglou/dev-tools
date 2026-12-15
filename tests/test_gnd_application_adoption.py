@@ -23,7 +23,7 @@ LIBRARY = REPO / "tests/fixtures/gnd-existing-applications/library"
 NOTES = REPO / ".planning/milestones/gnd-application-adoption/notes/phase-1"
 BASELINE = NOTES / "baseline.json"
 FROZEN = json.loads(BASELINE.read_bytes())
-PIN = "391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+PIN = json.loads((REPO / "devtools/toolchain.json").read_bytes())["gnd-revision"]
 SOURCE = "https://github.com/vasiloglou/gnd-public"
 INVENTORY = "recovery inventory . --source src --tests tests --docs docs --out recovery-inventory.json"
 VERIFY = "recovery verify . model.recovery.json --model model.orm.yaml --verbalization model.verbalization.txt"
@@ -854,8 +854,8 @@ ADOPTION_ADAPTER = "492662fa6d9f56a2de2747204f6e39ae2a0d5326aea650758e14555bdac8
 POLICY_ADAPTER = "df0a08fd2fc64851efe70ccf60e507dec836dddd191afe97a9348acf56f506c8"
 # Bind the executable parts of each integration independently of unrelated files.
 PROJECTS = {
-    BEFORE: "ab786ab984ba4bbac6b24fda98b453e5ff8672cdb0eacaeff35acae369d8e759",
-    AFTER: "f1d1a47c12b7f500b39aac0783a8ceb395d90cd1ff3d332d1024f5a66acc852a",
+    BEFORE: "304a33add4de2ba80fd136f894e29a90761d5c94a4de9191bd2cb8334f597117",
+    AFTER: "d3ba5b275b0a72752d60b2ed75045f6b144718a4d2ff5991d2d18e2e8ac3521a",
 }
 REQUESTS = {
     BEFORE: dict(model_digest="sha256:eb6bdc70a0ca87423e16f59020823ff1fc415cbb98be9d5da64fbda9e8a9faad",

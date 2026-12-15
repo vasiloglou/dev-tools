@@ -81,7 +81,7 @@ jobs:
           enable-cache: true
           cache-dependency-glob: ".github/workflows/gates.yml"
       - name: Install the pinned rule judge
-        run: uv tool install --python 3.14 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+        run: uv tool install --python 3.14 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
       - name: Install pytest when Python safety replay is enabled
         run: |
           if git cat-file -e "$BASE_SHA:.devtools/python-safety.json" 2>/dev/null ||
@@ -149,7 +149,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
 
       - name: Install GND, with the synth extra the generated-case tests need
-        run: uv tool install --python "${{ matrix.platform.python }}" "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+        run: uv tool install --python "${{ matrix.platform.python }}" "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
 
       - name: Git identity for the tests that commit
         run: |

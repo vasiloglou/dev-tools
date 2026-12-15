@@ -1,4 +1,4 @@
-"""Freeze one fictional checkout trial per seed using GND 0.7.1 with synth."""
+"""Freeze one fictional checkout trial per seed using GND 0.7.4 with synth."""
 import argparse
 import hashlib
 import json
@@ -7,7 +7,7 @@ import subprocess
 import time
 
 TARGET = "fact_types[held].constraints[0]"
-PIN = "0.7.1@391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+PIN = "0.7.4@a3d23770ee9cff395b18614345e26040d0ffb7bf"
 SECONDS = 30
 LIMIT = 50
 
@@ -59,7 +59,7 @@ def population(pop, meta, kind, seed):
     duplicate = bool(duplicates)
     violating = kind == "violating"
     if (duplicate != violating or doc["population"]["label"] != kind or meta["class"] != kind
-            or meta["population_sha256"] != sha(pop) or meta["gnd_version"] != "0.7.1"
+            or meta["population_sha256"] != sha(pop) or meta["gnd_version"] != "0.7.4"
             or meta["generator_version"] != "gnd-synth/1"
             or meta["baseline_seed" if violating else "seed"] != seed
             or meta["expectations"][TARGET]["expected_verdict"] != ("fail" if violating else "pass")
