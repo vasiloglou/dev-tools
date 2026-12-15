@@ -1,0 +1,209 @@
+{
+  "cases": {
+    "absent": [2, 2, null, "missing_source", null],
+    "array-off": [1, 1, false, "violated", null, "requires_current_membership"],
+    "array-on": [0, 0, true, "accepted", { "entry": { "person": "Ada" } }],
+    "array-restored": [0, 0, true, "accepted", { "entry": { "person": "Ada" } }],
+    "array-unenrolled": [1, 1, true, "violated", null, "requires_enrollment"],
+    "duplicate": [2, 2, null, "provider_exception", null],
+    "exception": [2, 2, null, "provider_exception", null],
+    "extra": [2, 2, null, "provider_exception", null],
+    "integer": [2, 2, null, "non_boolean", null],
+    "malformed": [2, 2, null, "provider_exception", null],
+    "missing-person": [2, 2, null, "missing_or_invalid_role_binding", null],
+    "missing-provider": [2, 2, null, "missing_provider", null],
+    "mixed": [2, 2, null, "provider_exception", null],
+    "non-list": [2, 2, null, "provider_exception", null],
+    "off": [2, 1, false, "violated", null, "requires_current_membership"],
+    "on": [2, 0, true, "accepted", { "entry": { "person": "Ada" } }],
+    "other": [2, 1, false, "violated", null, "requires_current_membership"],
+    "restored": [2, 0, true, "accepted", { "entry": { "person": "Ada" } }],
+    "unenrolled": [2, 1, true, "violated", null, "requires_enrollment"],
+    "unicode": [2, 0, true, "accepted", { "entry": { "person": "Zoë" } }],
+    "unreadable": [2, 2, null, "provider_exception", null],
+    "wrong": [2, 2, null, "provider_exception", null]
+  },
+  "controls": {
+    "U1": {
+      "reasons": [
+        "U1"
+      ],
+      "status": "incomplete"
+    },
+    "baseline": {
+      "reason": "baseline",
+      "writes": 0
+    },
+    "duplicate": {
+      "reasons": [
+        "requirement IDs"
+      ],
+      "status": "incomplete"
+    },
+    "hardlink": {
+      "reason": "hardlink",
+      "writes": 0
+    },
+    "invent": {
+      "reasons": [
+        "requirement IDs"
+      ],
+      "status": "incomplete"
+    },
+    "link": {
+      "reason": "link",
+      "writes": 0
+    },
+    "missing_case": {
+      "reasons": [
+        "case set"
+      ],
+      "status": "incomplete"
+    },
+    "missing_effect": {
+      "reasons": [
+        "on"
+      ],
+      "status": "incomplete"
+    },
+    "missing_report": {
+      "reasons": [
+        "on"
+      ],
+      "status": "incomplete"
+    },
+    "omit": {
+      "reasons": [
+        "requirement IDs"
+      ],
+      "status": "incomplete"
+    },
+    "ownership": {
+      "reason": "ownership",
+      "writes": 0
+    },
+    "pin": {
+      "reason": "pin",
+      "writes": 0
+    },
+    "stale": {
+      "reason": "stale",
+      "writes": 0
+    }
+  },
+  "comparison": {
+    "reasons": [],
+    "status": "complete"
+  },
+  "regressions": {
+    "arrays": {
+      "reasons": [
+        "array-off",
+        "array-on",
+        "array-restored",
+        "array-unenrolled",
+        "unexpected tree"
+      ],
+      "status": "incomplete"
+    },
+    "sentinel": {
+      "reasons": [
+        "unexpected tree"
+      ],
+      "status": "incomplete"
+    }
+  },
+  "provider": [
+    "023b43d268500da660dcad35a83e8ab0b3f7e52253af7b0abfd466192e28bd4a",
+    "b7ffff5eace69551535cda19042eec8a04fd0b92b678ac7318a794aadf3eb069"
+  ],
+  "changed": [
+    "app/service/roster.py"
+  ],
+  "pin": {
+    "url": "https://github.com/vasiloglou/gnd-public",
+    "vcs_info": {
+      "vcs": "git",
+      "commit_id": "391db8dea8f0fd488d1e07fce7fae34d3579bb52",
+      "requested_revision": "391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+    }
+  },
+  "conformance": [
+    {
+      "findings": 0,
+      "id": "integrity",
+      "ran": true
+    },
+    {
+      "findings": 0,
+      "id": "currency",
+      "ran": true
+    },
+    {
+      "findings": 0,
+      "id": "structural",
+      "ran": true
+    },
+    {
+      "findings": 0,
+      "id": "architecture",
+      "ran": true
+    }
+  ],
+  "entry": {
+    "declared": "declared",
+    "facts": 0
+  },
+  "replay": {
+    "U1": 1,
+    "admit": 0,
+    "bound-membership": 0,
+    "factory-error": 2,
+    "factory-exit": 2,
+    "finished-conformance": 0,
+    "generate": 0,
+    "help": 0,
+    "initial-conformance": 0,
+    "integer": 2,
+    "invalid-arguments": 2,
+    "malformed-roster": 2,
+    "missing-person": 2,
+    "missing-provider": 2,
+    "missing-source": 2,
+    "native-denial": 1,
+    "noisy-admit": 0,
+    "noisy-denial": 1,
+    "pin": 0,
+    "population": 0,
+    "provider-exit": 2,
+    "provider-interrupt": 130,
+    "restored": 0,
+    "roster-denial": 1,
+    "unreadable": 2,
+    "validate": 0
+  },
+  "U1": {
+    "request": {
+      "id": "U1",
+      "service": "roster",
+      "bindings": {},
+      "output": "all String person"
+    },
+    "capability": {
+      "inputs": {
+        "person": "String"
+      },
+      "output": "Boolean"
+    },
+    "issues": ["unbound required input: String person", "requested all String person, service returns Boolean"],
+    "unresolved": ["U1"],
+    "verdict": "incomplete"
+  },
+  "checked_calls": [
+    "array-off",
+    "array-on",
+    "off",
+    "on"
+  ],
+  "bytes_exported": 431920
+}
