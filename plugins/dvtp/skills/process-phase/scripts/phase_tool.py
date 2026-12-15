@@ -2930,7 +2930,7 @@ def _quoted_scalar(line, pos):
         pos += 1
         if char == quote:
             if quote != "'" or line[pos:pos+1] != "'":
-                return "".join(decoded), pos, valid
+                return "".join(decoded), pos, True, valid
             pos += 1
         elif quote == '"' and char == "\\":
             if pos == len(line):
@@ -2940,7 +2940,7 @@ def _quoted_scalar(line, pos):
             if char not in ('"', "\\"):
                 valid = False
         decoded.append(char)
-    return "".join(decoded), pos, False
+    return "".join(decoded), pos, False, False
 
 
 def _horizontal(line, pos):
@@ -2953,23 +2953,23 @@ def _front_entry(line, start, number):
     """Recover a damaged key only to classify the error, never to accept a value."""
     valid = True
     colon = -1
-    decoded = None
+    closed = False
     if line[start] in "'\"":
-        decoded, end, valid = _quoted_scalar(line, start)
+        decoded, end, closed, valid = _quoted_scalar(line, start)
         after = _horizontal(line, end)
-        if line[after:after+1] == ":":
+        if closed and line[after:after+1] == ":":
             key, colon = decoded, after
         else:
             valid = False
     if colon < 0:
         colon = line.find(":", start)
         key = line[start:colon if colon >= 0 else len(line)].rstrip(" \t")
-        if decoded and (colon < 0 or end <= colon):
+        if closed and decoded and (colon < 0 or end <= colon):
             key = decoded
             valid = False
-        else:
-            # Only a complete quoted key can contain spaces. Recover the
-            # first name from a damaged entry without accepting its value.
+        elif colon < 0 or line[start] in "'\"":
+            # Recover a damaged name only when the key or separator failed.
+            # A complete plain key retains its internal whitespace.
             stop = 0
             while stop < len(key) and key[stop] not in " \t":
                 stop += 1
@@ -2977,6 +2977,9 @@ def _front_entry(line, start, number):
             if recovered != key:
                 key = recovered
                 valid = False
+        elif key.endswith(("'", '"')):
+            key = key.rstrip("'\"")
+            valid = False
     yield FrontToken("key", key, number, start + 1)
     if colon < 0:
         yield FrontToken("error", "", number, len(line) + 1)
@@ -2984,9 +2987,9 @@ def _front_entry(line, start, number):
     yield FrontToken("colon", ":", number, colon + 1)
     pos = _horizontal(line, colon + 1)
     if pos < len(line) and line[pos] in "'\"":
-        value, end, complete = _quoted_scalar(line, pos)
+        value, end, closed, complete = _quoted_scalar(line, pos)
         rest = _horizontal(line, end)
-        valid = valid and complete and (rest == len(line) or rest > end and line[rest] == "#")
+        valid = valid and closed and complete and (rest == len(line) or rest > end and line[rest] == "#")
     else:
         rest = pos
         while rest < len(line) and not (line[rest] == "#" and line[rest-1] in " \t"):

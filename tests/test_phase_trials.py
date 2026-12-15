@@ -2221,7 +2221,8 @@ def test_prove_configuration_bad_pins(project):
 
 
 @pytest.mark.parametrize("key", ['"claim_controls" required', '""claim_controls": required',
-                                 "''claim_controls': required", "claim_controls required"])
+                                 "''claim_controls': required", "claim_controls required",
+                                 '"claim_controls required', "'claim_controls\trequired", "'claim_controls'' required"])
 def test_prove_damaged_selector(project, key):
     repo, run = project
     claim_fixture(project, "wrong allow")
@@ -2231,7 +2232,8 @@ def test_prove_damaged_selector(project, key):
     assert any(i["line"] == 3 and "claim_controls" in i["message"] for i in result["data"]["issues"])
 
 
-@pytest.mark.parametrize("key", ['"fault_plan_{trial}" {pin}', '""fault_plan_{trial}": {pin}'])
+@pytest.mark.parametrize("key", ['"fault_plan_{trial}" {pin}', '""fault_plan_{trial}": {pin}',
+                                 '"fault_plan_{trial} {pin}'])
 def test_prove_damaged_pin(project, key):
     repo, run = project
     trial, pin = fault_fixture(project, "ok")
@@ -2269,3 +2271,21 @@ def test_prove_challenge_direct(project):
     path.write_text("---\ntrial_home: trials/04\nchallenge: bogus\n---\n")
     issues = api["check_challenge"](api["Planning"](project[0]), "04", [], facts={}, notes=[])
     assert issues[0]["line"] == 3 and issues[0]["rule"] == "prove"
+
+
+def test_prove_space_in_metadata(project):
+    repo, run = project
+    claim_fixture(project, "plain")
+    path = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    path.write_text(path.read_text().replace("trial_home:", "challenge note: keep local\ntrial_home:"))
+    run("check", "--prove", "04", plain=True)
+
+
+def test_prove_space_in_reserved_key():
+    import runpy
+    api = runpy.run_path(str(TOOL))
+    trial = "EXP-001-a"
+    line = f"fault_plan_{trial}"
+    doc = api["_prove_settings"](f"---\n{line} note: draft\n{line}: " + "b" * 64 + "\n---", role="context")
+    pins = api["_resolve_pins"](doc, trials={trial})
+    assert pins.errors[0].trial is None and trial in pins.faults

@@ -1033,23 +1033,6 @@
         "stdout": ""
       }
     },
-    "0252d888ebb416706dedfc28c583d748d164701d660a72828a11c7a768304464": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_prove line 3332 (cumulative). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "025406a4fef5c4d8052a2470d71fadfbcf49ad0633bf26336a3cdd928da10236": {
       "disposition": "Probes.install at 862, diagnostic.strip. Normalize surrounding diagnostic whitespace before comparing the invalid-target refusal to its fixed wording. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -4379,6 +4362,23 @@
         "stdout": ""
       }
     },
+    "0934933250b371eab6a92b98261206302370fd0c6b5feebb3f97e877dae6a1cd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_prove line 4149 (local). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "093c0745f333b2698856f2eb7f3da117dd5f8680b80b6959cdbabfc99b53df01": {
       "disposition": "Probes.install at 879, len. Include the verified number of table rows in the returned observation without counting guidance as rows. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -5285,6 +5285,23 @@
         "stdout": ""
       }
     },
+    "0b7fb9d9d372a456bea8a810d090df0c08dc779ae6dfd05e03d4551cc73be8a3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, branch_facts line 6930 (local). Read the sequence from the validated ASCII trial ID. Existing branch ownership checks still reject a mismatch. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0b8b2596b75794261b8cc91a770bb5e9e5ee94ad3dbd24136c5b9e2deb6234af": {
       "disposition": "locations line 312, locate. Check a project-relative manifest through the restricted locator before recognizing a plugin installation. The build verifies packaging. The dvtm preview exercises locations without proving each branch.",
       "head": {
@@ -5588,6 +5605,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0c5cab4da4f287963bfbe259b9968d375d7d1497eff4983d27d08c8ca8dd4b7a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, trial_folders line 3012 (local). Use the same ASCII ID grammar when enumerating trial folders for registration and facts. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -7004,6 +7038,23 @@
         "stdout": ""
       }
     },
+    "100d83cfa21f74b11c66debe67e999ee3e3448c554595cd80a4fcebff77d764a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, _trial_bindings line 3685 (local). Replace the line scan with _resolve_pins. The configuration corpus and test_prove_configuration_isolation exercise damaged keys and independent trials. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "102d7823790a7b13b147dde8fbd8e8c53e452826f5237e83a63698977477eb17": {
       "base": {
         "argv": [
@@ -7897,23 +7948,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "12551adb51cfdd53bca61fa90c49b8a73b3a025e20cf37843ed6d7a306d0532a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_challenge line 4045 (local). Replace the separate mode scanner with the single settings view. Quoted modes and duplicate refusals are covered by test_challenge_quoted_mode. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -9347,23 +9381,6 @@
     },
     "15da205ed636b75278dee5a78614a9833618f5b70e5398ace1267380ccbf753c": {
       "disposition": "Phase 5. Probes.install line 1125, column 19, invoke. Read the fixture HEAD for the expected checkout and target identities. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1600356b6e64b634a5a1a3f73d77f2999797894324a950ecbebcd94ead325c7d": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, trial_folders line 3012 (local). Use the same ASCII ID grammar when enumerating trial folders for registration and facts. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -11259,6 +11276,23 @@
         "stdout": ""
       }
     },
+    "1a3d6db995d8610af43a2a814c7636371889e876b734cb6dc256690bbc2af937": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, trial_folders line 3012 (cumulative). Use the same ASCII ID grammar when enumerating trial folders for registration and facts. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1a40542afdc561cec347ea1ec10138ca325b882ac8f2c1228a3fe30e2e346ba4": {
       "base": {
         "argv": [
@@ -12745,23 +12779,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "1d9e022941622298d0a8d53cfa1d138798ca49df2d8aec2dcea8161dcb5f2c93": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_prove line 4146 (local). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -15536,6 +15553,23 @@
         "stdout": ""
       }
     },
+    "250809ba98a8fb4ac193c0f14e407e3e7ba4580cb92b33af96a7666ebbfe7882": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_prove line 4147 (local). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "25090d3a6543886ce4cb06ec69dd574b77c2d8760056115259ad134bcdc0842a": {
       "disposition": "locations line 312, Path.is_file. Check a project-relative manifest through the restricted locator before recognizing a plugin installation. The build verifies packaging. The dvtm preview exercises locations without proving each branch.",
       "head": {
@@ -16049,6 +16083,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "26808a24b0e4fd6647cc60a6555487302f62b86167b995b64455697314f70406": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_challenge line 4040 (local). Replace the separate mode scanner with the single settings view. Quoted modes and duplicate refusals are covered by test_challenge_quoted_mode. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -21293,23 +21344,6 @@
         "stdout": ""
       }
     },
-    "328d4d02c46119ae9bc595f602b3940d4006d823d981118aebe32541b0667420": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_prove line 4147 (local). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "32961dbdbcbddffcba4884f7aa996e26154ab4b135e8967f4badf1cad52a45b5": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 251). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -22973,6 +23007,23 @@
         "stdout": ""
       },
       "disposition": "locations at base 124. plugin_at still selects the plugin directory above the index script by its manifest. Passive lookup excludes discovery roots and parents outside the checkout. Both build replays check packaging without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3650b41fcd0314250864b21af77ca6f10cb2c51b19d17b310e3351ddba785b1c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_challenge line 4055 (local). Use located binding errors and skip affected evidence. The isolation tests compare independent proposals under both challenge modes. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -27543,23 +27594,6 @@
         "stdout": ""
       }
     },
-    "40f0febe31bccb36720182ef911d52061877979e5cae03514b4e0f3768497961": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_prove line 4151 (local). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "41006765a7472f607037198ee8db826f6034faf5513655837dedf34cec7a262c": {
       "base": {
         "argv": [
@@ -28445,6 +28479,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "42ce123a6f0daa94e2e2ad1af35fd6a758e73ea20a90f73c8bc069a676302df2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_prove line 4146 (local). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -29624,23 +29675,6 @@
         "stdout": ""
       }
     },
-    "457783c77060ef97b8348ba97cd0f18b63719bd035348acbfe90be5585fdb6cd": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, _trial_bindings line 3685 (local). Replace the line scan with _resolve_pins. The configuration corpus and test_prove_configuration_isolation exercise damaged keys and independent trials. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "457c13926d1b6712ca8b6dd964f7028d083e9f67a093370dc6241103194200f6": {
       "disposition": "Phase 6. Probes.install line 1454, column 41, len. Separate the expected feature rows from the guidance that follows. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -30632,23 +30666,6 @@
         "stdout": ""
       },
       "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1165. The existing one-time CLI route remains unchanged since phase 4. The fixture repair changes no reviewer dispatch authority. Intake still treats reviewer settings as data. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4752fac79e695089edfb3b3242c8259d14a2c9625d22f735d1bea8c72ada4510": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_challenge line 4055 (local). Use located binding errors and skip affected evidence. The isolation tests compare independent proposals under both challenge modes. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -33726,6 +33743,23 @@
         "stdout": ""
       }
     },
+    "4e395c08fbc06bbf5ceaa742f77d97d024a051482054decbb014a3799bbccc95": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, cmd_trial line 3231 (local). Validate generated IDs with _trial_id. Retain the three-digit sequence limit and registration failure. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4e3ca8d5e4fc1cb48ea6baf41005c25a5736788a5573f6261f27178cb39d759b": {
       "base": {
         "argv": [
@@ -36665,6 +36699,23 @@
         "stdout": ""
       }
     },
+    "5551d8324c991693f7163e8671ec47e4393d9af7452a0b33a103fef952413f32": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_prove line 3336 (cumulative). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5557ffdb0e08eea1803da5064d591fd861b75e6f22c04393eac741d6000e8bef": {
       "base": {
         "argv": [
@@ -36940,6 +36991,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "55f51d7518e72cb52a226b2399668324341c7e074a5929796f1414f2deba366c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_prove line 4142 (local). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -40053,23 +40121,6 @@
         "stdout": ""
       }
     },
-    "5d431440999f99feb04ab5796e64655f88f0082f8b8f7deb4579aec85270c15e": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_challenge line 4064 (local). Use located binding errors and skip affected evidence. The isolation tests compare independent proposals under both challenge modes. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "5d43418d81caeee04f5c95517497acf1733f3e3b0cb30c538ffa8ba5941b029c": {
       "base": {
         "argv": [
@@ -41502,23 +41553,6 @@
     },
     "603af8d9f5cf2dd472e76aea3f34a8689f3e726e5f606333a869075549031c2a": {
       "disposition": "Phase 5. locations line 373, column 80, locate(root, conventional).is_file. Use the conventional Claude index only if the unselected default is absent and the conventional file exists. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "6046084eef7e36c5dde5caa11c5931ade5424d51f8322abf3a8d1a4e8f01c587": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_prove line 3331 (cumulative). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -45820,6 +45854,23 @@
         "stdout": ""
       }
     },
+    "69766715f957f4a50a4842a89ae399499ad86a4181776a809e918351f9f5abb2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, read_trials line 2905 (cumulative). Use _trial_id on log entries. Preserve refusal of invalid IDs and duplicates before accepting a registration. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "697c8a5150fdf6e5febe1ccfb82cf363e2298f5bd020d0fd4a2849ea1bbd2c8c": {
       "base": {
         "argv": [
@@ -46233,23 +46284,6 @@
         "stdout": ""
       },
       "disposition": "PR 148 integration with 378d6ef2. devtools/plugin_parity.py milestone_setup at base line 532. Extract milestone_plan to reuse the reviewed project, retaining setup, missing plan, unapproved phase and missing reply. Exercise the setup and premise probes on both installations. Replay both build roots. The focused controls check behavior separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "6a96dc4ce4eac5d05eee86b21ede445b996650880b8a0e33359b3e8baa7001c7": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, _challenge_settings line 4013 (local). Replace the separate mode scanner with the single settings view. Quoted modes and duplicate refusals are covered by test_challenge_quoted_mode. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -50381,23 +50415,6 @@
         "stdout": ""
       }
     },
-    "7445a7d32bd2f6c830afc0ff283ef1a83dbe557ea1a0d23e594e9980ce9ace0d": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_challenge line 4065 (local). Use located binding errors and skip affected evidence. The isolation tests compare independent proposals under both challenge modes. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "74495237d7ebc61004f4c6095cae83f3e7e9a656cf2c842ff9172a066dd37578": {
       "base": {
         "argv": [
@@ -52802,6 +52819,23 @@
         "stdout": ""
       }
     },
+    "79471167d0e84877cdc8cc511a7978e1b1059c598241b070066f4009ef7ec859": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_challenge line 4065 (local). Use located binding errors and skip affected evidence. The isolation tests compare independent proposals under both challenge modes. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7949d7f8e747388f68e9af8a0b156ecaa05ab1662c9bc43864e804ed26f137be": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 246). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -53004,23 +53038,6 @@
     },
     "79dd5cc6e5715e0ffb13ed477590252dd9dac2c1af81e23053fc8feb88e78ece": {
       "disposition": "Probes.install at 1130, json.dumps. Serialize the project-level duplicate pair with the existing provider and disable setting intact. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "79f2eee6ac319d4b5821cacb430dd4fd4cd3fdfdfb5e661291cb2d99e357a05f": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_prove line 4160 (local). Use the parsed context occurrences for legacy challenge selection. Preserve the empty method list for this legacy path. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -53641,6 +53658,23 @@
         "stdout": ""
       },
       "disposition": "Phase 4. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4132. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7b696e45e86c3dc94c98028918feb64142e59c8e69eb71c0138e11ee566d3a34": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_prove line 4151 (local). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -57460,6 +57494,23 @@
         "stdout": ""
       }
     },
+    "83bb51698d4784535ac0fd7f37868cbeabbae5b5990b3661bf2e500bd61b19ca": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_challenge line 4043 (local). Replace the separate mode scanner with the single settings view. Quoted modes and duplicate refusals are covered by test_challenge_quoted_mode. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "83bd52939dff39bd12ba1bf670756615050527eaf0c672c124c7bf8b35d61ae2": {
       "base": {
         "argv": [
@@ -60561,6 +60612,23 @@
         "stdout": ""
       }
     },
+    "8af710b2af2e930312bb2c1e7c410353dd29cbde62a4610fa5b9921e4406ad07": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, read_trials line 2905 (local). Use _trial_id on log entries. Preserve refusal of invalid IDs and duplicates before accepting a registration. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8afa84a5de5b94f1f6fb312e123eb450d534c9732de6c835492e9f08ba91c886": {
       "base": {
         "argv": [
@@ -61651,23 +61719,6 @@
         "stdout": ""
       }
     },
-    "8dca276c8085f1512ca3810735ecfbc3a28cda5e0507e2f963876136061648b6": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_prove line 3335 (cumulative). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "8dd134bb9497ae95d9a64c6341d35a94074a93f0a4986baa92203bdd3bc2dccf": {
       "disposition": "Probes.install at 1120, json.dumps. Serialize project enablement and the project-wide disable flag before writing Claude settings. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -62344,23 +62395,6 @@
         "stdout": ""
       },
       "disposition": "Phase 5, merge base skills/phase/process-phase/scripts/milestone_state.py observe lines 950\u2013951. Retained. Locked test actions still require acceptance selection and an active unrecorded phase. Compare build --check at both endpoints for packaged consistency. This does not establish branch execution.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "8f141bd1b82ffddb80704ce52295ad45cdc41d2e8145648124b5f4197f64a3e6": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, cmd_trial line 3231 (cumulative). Validate generated IDs with _trial_id. Retain the three-digit sequence limit and registration failure. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -67089,23 +67123,6 @@
         "stdout": ""
       }
     },
-    "99693700289afe4ad11cb8fc3e6c168ca2a466534d5b0f5400bd7f57223740f8": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, read_trials line 2905 (local). Use _trial_id on log entries. Preserve refusal of invalid IDs and duplicates before accepting a registration. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "997cf811979c5aa67c0fd370746270ec30638fad70042a34130fb037f9899da4": {
       "disposition": "Probes.install at 1046, strip. Strip the trailing newline from the fixture revision for exact head and target comparisons. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -69856,6 +69873,23 @@
         "stdout": ""
       }
     },
+    "9f6bf8286b52d768001a8afe306ac7824fdefd601ac4e2f0ae451b8f8fc1d5e0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, branch_facts line 6098 (cumulative). Read the sequence from the validated ASCII trial ID. Existing branch ownership checks still reject a mismatch. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9f6f9c4d66dd2cbf5b2db5878d5ca7c0c18e31cb1f8118d6dde6df84128797c8": {
       "base": {
         "argv": [
@@ -70413,6 +70447,23 @@
     },
     "a0e1e35d639eb9818899ed43b7016ef84899928c79014cd0ae2dd745ea43c6c7": {
       "disposition": "Probes.install at 882-884, all. Require every selected envelope field to match the checkout, client, workflow, provider and version expectations. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a0f3a74b3b70452e07a1ace2f7a4f3159937f45ea82729d54787877f6acb5879": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, cmd_trial line 3231 (cumulative). Validate generated IDs with _trial_id. Retain the three-digit sequence limit and registration failure. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -72155,6 +72206,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 4. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:replacement_command line 1295. Common path, journal, interpreter and producer validation moved into capture_binding for both repair and dispatch. Replacement still checks the approved source and reports the trust change separately. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a4b54de019a8f60b8bffd63499972ddbfc711ad06889046613d2d80091ef31fa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_challenge line 4064 (local). Use located binding errors and skip affected evidence. The isolation tests compare independent proposals under both challenge modes. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -76527,23 +76595,6 @@
         "stdout": ""
       }
     },
-    "af789a5fa22078fb69e2990502618bb38c64f29109536ed481b7529947fdf6a0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_prove line 3336 (cumulative). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "af84f61ccea6848e7e1eb809dfe5b24719a0f69c433fcff741bae08d359b9b53": {
       "disposition": "Probes.install at 912, diagnose. Run the Claude text case without local consent or a delivery grant. Require exit 1, nine rows, route guidance and the five row actions. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -78236,23 +78287,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "b31efcf9f77100be731fdebc68174cae6a239fed2e41ab3e256d6611d5b3a2dd": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_challenge line 4040 (local). Replace the separate mode scanner with the single settings view. Quoted modes and duplicate refusals are covered by test_challenge_quoted_mode. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -80508,23 +80542,6 @@
         "stdout": ""
       }
     },
-    "b8c0a0ce775b75471d3723626b22af394d6309ce81a7270a430a022f6caba4e9": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, read_trials line 2905 (cumulative). Use _trial_id on log entries. Preserve refusal of invalid IDs and duplicates before accepting a registration. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "b8d0f914f5018bc589d0dbf3381164b252cf67cda665066e58d3f0e5aa929e58": {
       "base": {
         "argv": [
@@ -80926,23 +80943,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "b97700aeb4a309e932aedaab0900f81f3b411da7699ddcbe2f8457eafa4e18a0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_challenge line 4058 (local). Use located binding errors and skip affected evidence. The isolation tests compare independent proposals under both challenge modes. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -82533,6 +82533,23 @@
         "stdout": ""
       }
     },
+    "bcea5a0657cdf1f2f63946651b6dfb6ad8357d554e62ac78d31fa2d5e7ba5d4b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_challenge line 4058 (local). Use located binding errors and skip affected evidence. The isolation tests compare independent proposals under both challenge modes. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bcf36e1d4b453b4ea0277aa7cd88f82de083ce1c24a454b7c6a57d91dbd403b6": {
       "base": {
         "argv": [
@@ -83769,23 +83786,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "c04937d7f536fe21e1c35fac9e9e31f2a973038bce403c84c7889ead6e05109d": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_prove line 4149 (local). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -87147,23 +87147,6 @@
         "stdout": ""
       }
     },
-    "c7b7c9d933ef6f61763f1765305d9c82a7bebf9171d5cbed93f42763a16a199d": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, branch_facts line 6098 (cumulative). Read the sequence from the validated ASCII trial ID. Existing branch ownership checks still reject a mismatch. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "c7bd2a616a468228ce21e01222fa9ef6de1a773e92be2a907383fa9519c8b2e7": {
       "base": {
         "argv": [
@@ -87812,6 +87795,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c95c9a94f8b352fd981f3206d4281b31ad362fe4b3f1c2aad218b4155b4e815c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_challenge line 4045 (local). Replace the separate mode scanner with the single settings view. Quoted modes and duplicate refusals are covered by test_challenge_quoted_mode. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -90210,6 +90210,23 @@
         "stdout": ""
       }
     },
+    "cf1067cf311b4290acceed32ec10a0fa8b065658a155ee5ddc11ce1f0060fd64": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_prove line 3332 (cumulative). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cf18fb8039f12b4693ca72f0fb02eea9a6004aa2eb0b654bd97f745b8fb48be6": {
       "base": {
         "argv": [
@@ -90615,6 +90632,23 @@
         "stdout": ""
       },
       "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d00eebdc2f8a36aa0fbe372564a508a8d785b13fad2f8cf746cff96fec1cf173": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_prove line 3331 (cumulative). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -91595,6 +91629,23 @@
     },
     "d18b156eb67556dcfff44de6b9583d25c7c1b287bbfc06fed254524a80679f57": {
       "disposition": "Probes.install at 1143-1145, dict. Construct the independent envelope fields from the fixture revision, provider, workflow and delivery, with no route action. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d18d48c4569daa194ee72b702dd7241443cc0b9ac67a748bb518700cf7d67a2c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_prove line 3335 (cumulative). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -92701,6 +92752,23 @@
         "stdout": ""
       }
     },
+    "d4a992a84f0c8fe4776e4e48da2720fc3abc1bc2b342c0c70c31ab9d0cf18945": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_prove line 4143 (local). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d4b74d45797346c0c52157235a4653123694f85be82a9b9ec167e143c0188045": {
       "base": {
         "argv": [
@@ -93781,23 +93849,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "d7634dee4fb58c39691ae29dd594daae5415d2a8853effd8ccecc68686bd9de6": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_prove line 4142 (local). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -95534,23 +95585,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "dbd323fb31ee45bb271194bb242fc99f19c40fa1027feb43d051741322883d26": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_challenge line 4043 (local). Replace the separate mode scanner with the single settings view. Quoted modes and duplicate refusals are covered by test_challenge_quoted_mode. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -98659,6 +98693,23 @@
         "stdout": ""
       }
     },
+    "e301af4dfc2f3020d4606a7a933226c9548c58090ca1ec99f2203d872b39158b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, _challenge_settings line 4013 (local). Replace the separate mode scanner with the single settings view. Quoted modes and duplicate refusals are covered by test_challenge_quoted_mode. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e307d5dfc4efc59ab3534f301046389d345914f1c6aa9190a932134496937095": {
       "base": {
         "argv": [
@@ -100620,23 +100671,6 @@
         "stdout": ""
       }
     },
-    "e74dc4139809da17d11905d222036c4e9300e1de9482d87ffdfb2017db9c760e": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, trial_folders line 3012 (cumulative). Use the same ASCII ID grammar when enumerating trial folders for registration and facts. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "e74e227b82f8e61755763ec04a7c450576307a42950d36e8d3614df21450eb32": {
       "base": {
         "argv": [
@@ -101968,23 +102002,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "ea71d40b3d9a2ac13638be5c198933a3360d10841b5ba34819eafd69d7a4a460": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, branch_facts line 6930 (local). Read the sequence from the validated ASCII trial ID. Existing branch ownership checks still reject a mismatch. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
@@ -104951,6 +104968,23 @@
         "stdout": ""
       }
     },
+    "f117115a16818138ce3b3dcd7b3e9f8de1c7c2371dfd4ab308f7af23cdfa3282": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Prove configuration, check_prove line 4160 (local). Use the parsed context occurrences for legacy challenge selection. Preserve the empty method list for this legacy path. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f11cced58bb09c66d0c6503e5b881b78ea50770d2233d574a274d23c8851d47b": {
       "base": {
         "argv": [
@@ -106689,23 +106723,6 @@
         "stdout": ""
       }
     },
-    "f5189a16f3ae29ebcc40759d3fce81c448cbdfccce34b8b22073747434c410dd": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, check_prove line 4143 (local). Move goal coverage and verdict checks to _selected_goals. Preserve missing-method and duplicate-verdict refusals in the claim controls tests. Replay the build on both revisions to verify packaging independently of the command tests.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "f51afedf84108a142f39a248d02e65d6c6487ff1e4320a48cb6079137ccd7736": {
       "disposition": "Phase 6. Probes.install line 1479, column 16, page.unlink. Remove a generated module page so the index needs attention. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -108164,23 +108181,6 @@
     },
     "f87b5f121812fa543b00e416c6863271628d12f4f70ce7a0b8422e4063cb9a05": {
       "disposition": "Phase 5. Probes.install line 1151, column 41, len. Separate the expected feature rows from the guidance that follows. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "f87c045d5af66ae55b96ec755cffd419c06126d80d36abd731b9857e39b3cfd4": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Prove configuration, cmd_trial line 3231 (local). Validate generated IDs with _trial_id. Retain the three-digit sequence limit and registration failure. Replay the build on both revisions to verify packaging independently of the command tests.",
       "head": {
         "argv": [
           "--check"
