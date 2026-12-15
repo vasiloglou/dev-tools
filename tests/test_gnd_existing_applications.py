@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import stat
 import subprocess
 from typing import NamedTuple
 from unittest.mock import Mock
@@ -141,7 +142,7 @@ def run_badge(root, run, name, case, *, spy=False):
     inputs = {native: digest(app / native)}
     if case.roster is not None:
         active = "../../active.json"
-        (app / active).write_text(case.roster)
+        (app / active).write_text(case.roster, encoding="utf-8")
         inputs[active] = digest(app / active)
         flags += ["--roster", active]
     elif name == "unreadable":
@@ -240,11 +241,11 @@ def discrepancies(expected, cases):
     return sorted(issues)
 
 
-def compare_cases(ids, cases, *, before, after, unresolved=()):
+def compare_cases(ids, cases, *, before, after, replacement_digest, unresolved=()):
     issues = discrepancies(CASES, cases)
     if Counter(ids) != Counter(PLAN.keys()):
         issues.append("requirement IDs")
-    if after != before | {ADAPTER: (before[ADAPTER][0], digest(PROVIDER))}:
+    if after != before | {ADAPTER: (before[ADAPTER][0], replacement_digest)}:
         issues.append("unexpected tree")
     issues.extend(unresolved)
     return {"status": "incomplete" if issues else "complete", "reasons": issues}
@@ -264,10 +265,18 @@ def stage_candidate(root, *, baseline, replacement, write):
         raise ValueError("link")
     if (root / ADAPTER).stat().st_nlink != 1:
         raise ValueError("hardlink")
-    owners = json.loads((root / MANIFEST).read_text())["files"]
-    if any(Path(item["relpath"]) == Path("roster.py") for item in owners):
-        raise ValueError("ownership")
-    if snapshot(root) != baseline["tree"]:
+    tree = snapshot(root)
+    owners = json.loads((root / MANIFEST).read_text(encoding="utf-8"))["files"]
+    # Match literal snapshot keys. Normalizing a claim could hide an escape or alias.
+    claimed = {ADAPTER.casefold()}
+    for item in owners:
+        relpath = item.get("relpath")
+        key = f"app/service/{relpath}"
+        if (not isinstance(relpath, str) or "\\" in relpath or ":" in relpath
+                or key.casefold() in claimed or key not in tree or not stat.S_ISREG(tree[key][0])):
+            raise ValueError("ownership")
+        claimed.add(key.casefold())
+    if tree != baseline["tree"]:
         raise ValueError("stale")
     write(root / ADAPTER, replacement)
 
@@ -320,14 +329,14 @@ def candidate(tmp_path_factory, original, run, evidence):
     return data
 
 
-def refused(root, baseline, reason, evidence):
+def refused(root, baseline, reason, evidence, *, control=None):
     before = snapshot(root)
     writer = Mock(wraps=Path.write_bytes)
     with pytest.raises(ValueError, match=f"^{reason}$") as error:
         stage_candidate(root, baseline=baseline, replacement=PROVIDER.read_bytes(), write=writer)
     writer.assert_not_called()
     assert snapshot(root) == before
-    evidence["controls"][reason] = dict(reason=str(error.value), writes=writer.call_count)
+    evidence["controls"][control or reason] = dict(reason=str(error.value), writes=writer.call_count)
 
 
 def test_extension_baseline(original, run, evidence):
@@ -350,6 +359,25 @@ def test_extension_membership(candidate, name):
     check_case(name, CASES[name], candidate["cases"][name])
 
 
+def test_extension_literal_utf8(tmp_path, run, evidence):
+    roster = tmp_path / "roster.json"
+    roster.write_bytes(b'{"members":["Ada","Zo\xc3\xab"]}')
+    probe = r"""
+import codecs, locale, sys
+from pathlib import Path
+from roster import fixture_provider
+
+locale.setlocale(locale.LC_CTYPE, "C")
+path = Path(sys.argv[1])
+with path.open() as stream:
+    assert codecs.lookup(stream.encoding).name == "ascii", stream.encoding
+assert fixture_provider(path)(person="Zo\u00eb") is True
+"""
+    result = run(PROVIDER.parent, "python", "-X", "utf8=0", "-c", probe, str(roster))
+    assert result["exit"] == 0, result["stderr"]
+    evidence["literal_utf8"] = result | {"sha256": digest(roster)}
+
+
 @pytest.mark.parametrize("name", ["array-unenrolled", "unenrolled", *PLAN["B4"].split(), *PLAN["R2"].split()])
 def test_extension_boundaries(candidate, name):
     check_case(name, CASES[name], candidate["cases"][name])
@@ -365,28 +393,59 @@ def test_extension_scope(original, candidate):
         assert candidate["cases"][name] == original[1]["cases"][name]
 
 
+def test_extension_replacement(tmp_path, original, run):
+    root, baseline = original
+    copy = shutil.copytree(root, tmp_path / "trial", symlinks=True)
+    replacement = PROVIDER.read_bytes() + b"\n"
+    stage_candidate(copy, baseline=baseline, replacement=replacement, write=Path.write_bytes)
+    data = observe(copy, run, CASES)
+    scope = dict(before=baseline["tree"], after=data["tree"])
+    result = compare_cases(list(PLAN), data["cases"], **scope, replacement_digest=sha256(replacement).hexdigest())
+    assert result == {"status": "complete", "reasons": []}
+    mismatch = compare_cases(list(PLAN), data["cases"], **scope, replacement_digest=digest(PROVIDER))
+    assert mismatch == {"status": "incomplete", "reasons": ["unexpected tree"]}
+
+
 @pytest.mark.parametrize("mutation", ["arrays", "sentinel"])
 def test_extension_regression(tmp_path, original, run, evidence, mutation):
     root, baseline = original
     copy = shutil.copytree(root, tmp_path / "trial", symlinks=True)
-    provider = PROVIDER.read_text()
+    provider = PROVIDER.read_text(encoding="utf-8")
     if mutation == "arrays":
         provider = provider.replace("if isinstance(members, dict):", "if isinstance(members, list):\n"
                                     "            raise ValueError('arrays disabled')\n"
                                     "        if isinstance(members, dict):")
-    stage_candidate(copy, baseline=baseline, replacement=provider.encode(), write=Path.write_bytes)
+    replacement = provider.encode()
+    stage_candidate(copy, baseline=baseline, replacement=replacement, write=Path.write_bytes)
     if mutation == "sentinel":
         (copy / "app/notes.txt").write_text("changed\n")
     data = observe(copy, run, CASES)
     for name in PLAN["R1"].split():
         check_case(name, CASES[name], data["cases"][name])
-    result = compare_cases(list(PLAN), data["cases"], before=baseline["tree"], after=data["tree"])
+    result = compare_cases(list(PLAN), data["cases"], before=baseline["tree"], after=data["tree"],
+                           replacement_digest=sha256(replacement).hexdigest())
     assert result["status"] == "incomplete"
     if mutation == "arrays":
-        assert "array-on" in result["reasons"]
+        assert result["reasons"] == ["array-off", "array-on", "array-restored", "array-unenrolled"]
     else:
         assert result["reasons"] == ["unexpected tree"]
     evidence[mutation] = data | {"comparison": result}
+
+
+@pytest.mark.parametrize("alias", [
+    "sub/../roster.py", "absolute", "../notes.txt", "ROSTER.py", r"sub\..\roster.py",
+    "artifacts//model.applicable.json", "./SKILL.md", "SKILL.md", "alias.py",
+])
+def test_extension_manifest_conflict(tmp_path, original, evidence, alias):
+    root, baseline = original
+    copy = shutil.copytree(root, tmp_path / "trial", symlinks=True)
+    if alias == "alias.py":
+        (copy / ADAPTER).with_name(alias).symlink_to("roster.py")
+    relpath = str(copy / ADAPTER) if alias == "absolute" else alias
+    manifest = json.loads((copy / MANIFEST).read_text())
+    manifest["files"].append(dict(relpath=relpath, ownership="derived", sha256=digest(copy / ADAPTER)))
+    (copy / MANIFEST).write_text(json.dumps(manifest))
+    refused(copy, baseline | {"tree": snapshot(copy)}, "ownership", evidence, control=f"manifest-{alias}")
 
 
 @pytest.mark.parametrize("reason", ["ownership", "link", "hardlink", "stale"])
@@ -409,32 +468,31 @@ def test_extension_refusal(tmp_path, original, evidence, reason):
 
 
 def test_extension_coverage(original, candidate, evidence):
-    before = original[1]["tree"]
-    after = candidate["tree"]
+    scope = dict(before=original[1]["tree"], after=candidate["tree"], replacement_digest=digest(PROVIDER))
     ids = [line.split()[1].rstrip(".") for line in (TRIAL / "badge-plan.md").read_text().splitlines()
            if line.startswith("- B")] + ["R1", "R2"]
     cases = candidate["cases"]
     assert set(ids) == {"B1", "B2", "B3", "B4", "B5", "R1", "R2"}
     assert {name for names in PLAN.values() for name in names.split()} == CASES.keys()
-    evidence["comparison"] = compare_cases(ids, cases, before=before, after=after)
+    evidence["comparison"] = compare_cases(ids, cases, **scope)
     assert evidence["comparison"] == {"status": "complete", "reasons": []}
     for name, invalid in [("omit", ids[1:]), ("duplicate", ids + ["R1"]), ("invent", ids + ["R3"])]:
-        result = compare_cases(invalid, cases, before=before, after=after)
+        result = compare_cases(invalid, cases, **scope)
         assert result == {"status": "incomplete", "reasons": ["requirement IDs"]}
         evidence["controls"][name] = result
     partial = dict(cases)
     del partial["restored"]
-    missing = compare_cases(ids, partial, before=before, after=after)
+    missing = compare_cases(ids, partial, **scope)
     assert missing == {"status": "incomplete", "reasons": ["case set"]}
     evidence["controls"]["missing_case"] = missing
     for name, field in [("missing_effect", "stdout"), ("missing_report", "stderr")]:
         damaged = cases | {"on": cases["on"] | {field: ""}}
-        result = compare_cases(ids, damaged, before=before, after=after)
+        result = compare_cases(ids, damaged, **scope)
         assert result == {"status": "incomplete", "reasons": ["on"]}
         evidence["controls"][name] = result
     request = candidate["replay"]["logs"]["U1"]
     report = json.loads(request["stdout"])
     assert request["exit"] == 1 and report["verdict"] == "incomplete" and report["unresolved"] == ["U1"]
-    control = compare_cases(ids, cases, before=before, after=after, unresolved=report["unresolved"])
+    control = compare_cases(ids, cases, **scope, unresolved=report["unresolved"])
     assert control == {"status": "incomplete", "reasons": ["U1"]}
     evidence["controls"]["U1"] = control

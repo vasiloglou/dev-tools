@@ -16,7 +16,7 @@ def fixture_provider(path):
     def contains(*, person):
         if path is None:
             raise MissingSource("No shift roster supplied")
-        members = json.loads(path.read_text(), object_pairs_hook=_envelope)
+        members = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_envelope)
         if isinstance(members, dict):
             members = members["members"]
         if not isinstance(members, list) or any(type(name) is not str for name in members):
