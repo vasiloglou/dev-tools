@@ -2206,22 +2206,23 @@ Read worktree-bound context and guard supported native write requests.
 | `frontmatter(content, fields)` | function | 68 | Extract unambiguous flat fields from an existing workflow artifact. |
 | `phase_number(value)` | function | 113 | (no docstring) |
 | `branch_prefix(root, read)` | function | 120 | (no docstring) |
-| `phase_registrations(state, phase, prefix)` | function | 136 | (no docstring) |
-| `roadmap_facts(root, planning, read, *, check_branch)` | function | 169 | (no docstring) |
-| `milestone_facts(root, planning)` | function | 215 | (no docstring) |
-| `provider_active(root, harness, config)` | function | 253 | Recheck project enablement locally, without loading a plugin or executing project code. |
-| `opt_in(root, harness, script, guard)` | function | 297 | (no docstring) |
-| `event_root(event, script, name)` | function | 336 | (no docstring) |
-| `context(event, harness, script)` | function | 348 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 367 | Read bounded regular blob bytes from a Git revision. |
-| `plan_approval_revision(root, planning, head, phase)` | function | 380 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
-| `roadmap_gate(root, planning, head)` | function | 416 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 480 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 533 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 565 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 601 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 646 | (no docstring) |
-| `main()` | function | 650 | (no docstring) |
+| `phase_branch_owner(branch, prefix)` | function | 140 | (no docstring) |
+| `phase_registrations(state, phase, prefix)` | function | 156 | (no docstring) |
+| `roadmap_facts(root, planning, read, *, check_branch)` | function | 185 | (no docstring) |
+| `milestone_facts(root, planning)` | function | 231 | (no docstring) |
+| `provider_active(root, harness, config)` | function | 269 | Recheck project enablement locally, without loading a plugin or executing project code. |
+| `opt_in(root, harness, script, guard)` | function | 313 | (no docstring) |
+| `event_root(event, script, name)` | function | 352 | (no docstring) |
+| `context(event, harness, script)` | function | 364 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 383 | Read bounded regular blob bytes from a Git revision. |
+| `plan_approval_revision(root, planning, head, phase)` | function | 396 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
+| `roadmap_gate(root, planning, head)` | function | 432 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 496 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 549 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 581 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 617 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 662 | (no docstring) |
+| `main()` | function | 666 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup

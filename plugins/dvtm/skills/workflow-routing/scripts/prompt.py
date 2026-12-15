@@ -128,9 +128,29 @@ def branch_prefix(root, read):
     if not isinstance(settings, dict):
         raise ValueError("invalid phase_tool settings")
     prefix = settings.get("branch_prefix", DEFAULT_BRANCH_PREFIX)
-    if not isinstance(prefix, str) or not prefix or any(ch.isspace() for ch in prefix):
+    if not isinstance(prefix, str) or not prefix:
         raise ValueError("invalid branch_prefix")
+    try:
+        git(root, "check-ref-format", "--branch", f"{prefix}01-a")
+    except (subprocess.CalledProcessError, ValueError) as error:
+        raise ValueError("invalid branch_prefix") from error
     return prefix
+
+
+def phase_branch_owner(branch, prefix):
+    if not branch.startswith(prefix):
+        return None
+    head, sep, slug = branch.removeprefix(prefix).partition("-")
+    if not sep or not slug:
+        return None
+    if not all(("a" <= ch <= "z") or ("0" <= ch <= "9") or ch == "-" for ch in slug):
+        return None
+    parts = head.split(".")
+    if not (1 <= len(parts) <= 4) or len(parts[0]) < 2:
+        return None
+    if not all(part.isdecimal() for part in parts):
+        return None
+    return head
 
 
 def phase_registrations(state, phase, prefix):
@@ -156,11 +176,7 @@ def phase_registrations(state, phase, prefix):
             raise ValueError("invalid registered_branches")
     primary = state.get("phase_branch")
     if primary:
-        match = re.fullmatch(
-            re.escape(prefix) + r"(\d{2,}(?:\.\d+){0,3})-[a-z0-9-]+",
-            primary,
-        )
-        owner = match.group(1) if match else phase
+        owner = phase_branch_owner(primary, prefix) or phase
         if primary not in branches.setdefault(owner, []):
             branches[owner].append(primary)
     return branches
@@ -194,21 +210,21 @@ def roadmap_facts(root, planning, read=bounded_file, *, check_branch=True):
         or matches[0][0].strip("`") != status
     ):
         return UNKNOWN
-    primary = state.get("phase_branch")
-    if primary and check_branch:
-        try:
-            branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD").decode().removesuffix("\n")
-        except subprocess.CalledProcessError as error:
-            if error.returncode == 1:  # Detached HEAD has no branch-scoped authority.
-                return UNKNOWN
-            raise
+    if check_branch:
         try:
             prefix = branch_prefix(root, read)
             branches = phase_registrations(state, phase, prefix)
         except ValueError:
             return UNKNOWN
-        if branch not in branches.get(phase, []):
-            return UNKNOWN
+        if branches:
+            try:
+                branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD").decode().removesuffix("\n")
+            except subprocess.CalledProcessError as error:
+                if error.returncode == 1:  # Detached HEAD has no branch-scoped authority.
+                    return UNKNOWN
+                raise
+            if branch not in branches.get(phase, []):
+                return UNKNOWN
     return phase, status
 
 

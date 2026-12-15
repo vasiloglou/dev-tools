@@ -402,6 +402,8 @@ def test_pr135_branch_comments(project, metadata, active):
     ("01.1", "phase/01.1-nested", "phase/01.1-nested", None, ("01.1", "context_approved")),
     ("01.1", "phase/01-parent", "phase/01-parent", None, ("unknown", "unknown")),
     ("01", "phase/01.1-nested", "phase/01.1-nested", None, ("unknown", "unknown")),
+    ("02", "phase/\uff11\uff13.\uff19-old", "phase/\uff11\uff13.\uff19-old", None, ("unknown", "unknown")),
+    ("02", "phase/\u00b2\u00b2-alias", "phase/\u00b2\u00b2-alias", None, ("02", "context_approved")),
     ("01", "phase/01-setup", "phase/01-setup", "", ("01", "context_approved")),
     ("01", "phase/01-setup", "phase/01-setup", "# note", ("01", "context_approved")),
     ("01", "phase/01-setup", "phase/01-setup", "null", ("01", "context_approved")),
@@ -445,6 +447,22 @@ def test_pr135_branch_comments(project, metadata, active):
     ("01", "phase/01-setup", "phase/01-setup\u2003", None, ("unknown", "unknown")),
     ("01", "phase/01-setup", "\u00a0phase/01-setup", None, ("unknown", "unknown")),
     ("01", "phase/01-setup", "phase/01-setup\u00a0", None, ("unknown", "unknown")),
+    ("01", "work/alias", None, '{"01":["work/alias"]}', ("01", "context_approved")),
+    ("01", "other-branch", None, '{"01":["work/alias"]}', ("unknown", "unknown")),
+    ("01", "work/alias", "", '{"01":["work/alias"]}', ("01", "context_approved")),
+    ("01", "other-branch", "", '{"01":["work/alias"]}', ("unknown", "unknown")),
+    ("01", "work/alias", None, '{"02":["work/alias"]}', ("unknown", "unknown")),
+    ("01", "work/alias", "", '{"02":["work/alias"]}', ("unknown", "unknown")),
+    ("01", "other-branch", None, "{bad", ("unknown", "unknown")),
+    ("01", "other-branch", "", "{bad", ("unknown", "unknown")),
+    ("01", "other-branch", None, '{"01":"bad"}', ("unknown", "unknown")),
+    ("01", "other-branch", None, None, ("01", "context_approved")),
+    ("01", "other-branch", "", None, ("01", "context_approved")),
+    ("01", "other-branch", None, "", ("01", "context_approved")),
+    ("01", "other-branch", None, "{}", ("01", "context_approved")),
+    ("01", "other-branch", None, "[]", ("01", "context_approved")),
+    ("01", "other-branch", None, "null", ("01", "context_approved")),
+    ("01", "other-branch", "", "{}", ("01", "context_approved")),
 ])
 def test_primary_phase_ownership_and_registrations(
     project, current_phase, checked_out, primary, registered, expected,
@@ -456,8 +474,9 @@ def test_primary_phase_ownership_and_registrations(
         "---",
         f"current_phase: {current_phase}",
         "phase_status: context_approved",
-        f"phase_branch: {primary}",
     ]
+    if primary is not None:
+        lines.append(f"phase_branch: {primary}")
     if registered is not None:
         lines.append(f"registered_branches: {registered}")
     lines.append("---\n")
@@ -466,6 +485,22 @@ def test_primary_phase_ownership_and_registrations(
     reader = mod["roadmap_facts"]
     assert reader(project, Path(".planning")) == expected
     assert reader(project, Path(".planning"), check_branch=False) == (current_phase, "context_approved")
+
+
+@pytest.mark.parametrize("branch,prefix,expected", [
+    ("phase/\uff11\uff13.\uff19-old", "phase/", "\uff11\uff13.\uff19"),
+    ("phase/\u0661\u0662.\u0663-old", "phase/", "\u0661\u0662.\u0663"),
+    ("phase/\uff10\uff11.\uff12.\uff13.\uff14-slug", "phase/", "\uff10\uff11.\uff12.\uff13.\uff14"),
+    ("phase/\u00b2\u00b2-alias", "phase/", None),
+    ("phase/\uff11-short", "phase/", None),
+    ("phase/\uff11\uff12.\uff13.\uff14.\uff15.\uff16-too-deep", "phase/", None),
+    ("phase/\uff11\uff12.-empty-segment", "phase/", None),
+    ("phase/\uff11\uff12-\uff11", "phase/", None),
+])
+def test_phase_branch_owner_non_ascii_decimals(branch, prefix, expected):
+    import runpy
+    mod = runpy.run_path(str(ENTRY.with_name("prompt.py")))
+    assert mod["phase_branch_owner"](branch, prefix) == expected
 
 
 @pytest.mark.parametrize("settings_text,checked_out,primary,current_phase,expected", [
@@ -479,6 +514,20 @@ def test_primary_phase_ownership_and_registrations(
     ('{"branch_prefix":"a/","branch_prefix":"b/"}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
     ('{"branch_prefix":123}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
     ('{"branch_prefix":""}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":"\u00a0phase/"}', "\u00a0phase/02-setup", "\u00a0phase/02-setup", "02", ("02", "context_approved")),
+    ('{"branch_prefix":"\u00a0phase/"}', "\u00a0phase/01-setup", "\u00a0phase/01-setup", "02", ("unknown", "unknown")),
+    ('{"branch_prefix":"phase\u00a0/"}', "phase\u00a0/02-setup", "phase\u00a0/02-setup", "02", ("02", "context_approved")),
+    ('{"branch_prefix":"phase\u00a0/"}', "phase\u00a0/01-setup", "phase\u00a0/01-setup", "02", ("unknown", "unknown")),
+    ('{"branch_prefix":"bad prefix/"}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":"bad..prefix/"}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":"bad//"}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":"/bad/"}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":"-bad/"}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":"bad~/"}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":"bad@{/"}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":"bad.lock/"}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":".bad/"}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":"bad\\t/"}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
 ])
 def test_branch_prefix_settings_worktree_and_committed(
     project, settings_text, checked_out, primary, current_phase, expected,
@@ -536,6 +585,44 @@ def test_branch_prefix_settings_rejects_oversized_and_symlink(project):
     git(project, "commit", "-m", "symlink settings")
     assert reader(project, Path(".planning")) == ("unknown", "unknown")
     assert reader(project, Path(".planning"), committed) == ("unknown", "unknown")
+
+
+@pytest.mark.parametrize("prefix,checked_out,primary,registered,current_phase,expected", [
+    ("\u00a0phase/", "work/ordinary", None, '{"02":["work/ordinary"]}', "02", ("02", "context_approved")),
+    ("\u00a0phase/", "work/unregistered", None, '{"02":["work/ordinary"]}', "02", ("unknown", "unknown")),
+    ("\u00a0phase/", "\u00a0phase/ordinary", "\u00a0phase/ordinary", None, "02", ("02", "context_approved")),
+    ("\u00a0phase/", "\u00a0phase/02-setup", "\u00a0phase/02-setup", None, "02", ("02", "context_approved")),
+    ("\u00a0phase/", "\u00a0phase/01-setup", "\u00a0phase/01-setup", None, "02", ("unknown", "unknown")),
+    ("phase\u00a0/", "work/ordinary", "", '{"02":["work/ordinary"]}', "02", ("02", "context_approved")),
+    ("bad prefix/", "work/ordinary", None, '{"02":["work/ordinary"]}', "02", ("unknown", "unknown")),
+])
+def test_unicode_prefix_ordinary_registered_and_phase_branches(
+    project, prefix, checked_out, primary, registered, current_phase, expected,
+):
+    import runpy
+    git(project, "switch", "-c", checked_out)
+    write(project, ".planning/ROADMAP.md", f"## Phase {current_phase}: Example\n- **Status:** context_approved\n")
+    lines = [
+        "---",
+        f"current_phase: {current_phase}",
+        "phase_status: context_approved",
+    ]
+    if primary is not None:
+        lines.append(f"phase_branch: {primary}")
+    if registered is not None:
+        lines.append(f"registered_branches: {registered}")
+    lines.append("---\n")
+    write(project, ".planning/STATE.md", "\n".join(lines))
+    write(project, ".devtools/phase_tool.settings.json", json.dumps({"branch_prefix": prefix}))
+    git(project, "add", "-A")
+    git(project, "commit", "-m", "unicode prefix and registrations")
+    mod = runpy.run_path(str(ENTRY.with_name("prompt.py")))
+    reader = mod["roadmap_facts"]
+    commit_file = mod["commit_file"]
+    committed = lambda checkout, path: commit_file(checkout, "HEAD", path)
+    assert reader(project, Path(".planning")) == expected
+    assert reader(project, Path(".planning"), committed) == expected
+    assert reader(project, Path(".planning"), check_branch=False) == (current_phase, "context_approved")
 
 
 @pytest.mark.parametrize("harness", FILES)
