@@ -185,6 +185,42 @@ isolated fixtures. Never change a user's application to simulate a fault.
    Only supported results for every method can leave an earlier exit 0
    unchanged. An earlier refusal always stands.
 
+## Proposing a regression
+
+Two different cases can shrink to identical input. Keep both origins so a
+reviewer can trace either failure to the rule it tested. To request suggestions,
+add one flat `challenge_replays: propose` line to phase CONTEXT frontmatter.
+Omit it for ordinary checks. A duplicate or unsupported value exits 1.
+
+Run `check --prove NN` with JSON output. Read `data.notes` even on failure.
+Each `replay proposal ` prefix introduces one compact sorted JSON object,
+ordered by trial, variation ID and subject. The check only reads evidence.
+It keeps its advisory or required verdict and all prior issues. A gap in
+another case can still withhold support.
+
+The trial must be local, registered, kept and unchanged. The checker verifies
+the manifest, execution, saved transformations and any validation report
+before offering a case. It requires a completed reduction of a mismatch
+with a distinct subject and an agreeing reference on that input. A reduction
+can need zero deletions. Truncation, missing reference observations, reference
+errors and unverified reductions cannot supply that replay. Additional fault
+observations by themselves have no reduction.
+
+Version 1 records `trial`, `seed`, `obligation`, `rule_sha256` and the original
+`dependencies` (model, generator, adapter, decisions and GND). The separate
+`adapter_sha256` identifies the variation adapter. File digests
+`manifest_sha256`, `variations_sha256`, `subjects_sha256`, `reductions_sha256`
+and `expectations_sha256` bind the original manifest, variations, subjects,
+reductions and variation expectations. Keep the complete reduction as
+`replay`, including its original identifiers, input digest, transformation
+list, reduced input and both decisions. `replay_sha256` and `expected_sha256`
+hash the replay and expected decision respectively as compact, sorted JSON
+in UTF-8 without ASCII escaping. File digests hash the original bytes.
+
+Check the source and decision independently before copying the reviewed
+object into a fixture. Follow the regression procedure in specify.md.
+Proposals grant no approval and never edit a lock.
+
 ## Paired claim controls
 
 A lending check that always allows can look right on an active member.

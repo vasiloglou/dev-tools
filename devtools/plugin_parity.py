@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "389e226f1c24d16c592e48696c7e1404c8e5fd70c656b350453fb7fdddc9f740"
+CASE_SHA256 = "a0587e32e32b1f812bdcfac3676606b9a1dc9d5db159a36b3f462fb75998513d"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1103,6 +1103,7 @@ class Probes:
                 raise ValueError(f"challenge: {str(exc).splitlines()[0]}") from exc
             advisory.extend(n for n in info["data"]["notes"] if n.startswith("challenge "))
             enforced.extend(i["message"] for i in refusal["data"]["issues"])
+            return advisory[-1] if advisory else ""
 
         save("challenge.json", {})
         challenge()
@@ -1121,7 +1122,7 @@ class Probes:
              inputs_sha256=save("challenge-inputs.json", {key: value}),
              expectations_sha256=save("challenge-expectations.json", {key: "allow"})))
         challenge()
-        self._execution_probe(save, canonical_hash, frozen, key, value, challenge, trial)
+        self._execution_probe(save, canonical_hash, frozen, key, value, challenge, trial, context, run)
         context.write_text(original)
         require(len(advisory) == 5 and advisory == enforced and "2/2 executed" in advisory[2]
                 and "1 mismatches, 1 reductions" in advisory[2]
@@ -1184,7 +1185,7 @@ class Probes:
         context.write_text(original)
         return outcomes
 
-    def _execution_probe(self, save, canonical_hash, frozen, key, value, challenge, trial):
+    def _execution_probe(self, save, canonical_hash, frozen, key, value, challenge, trial, context, run):
         """A measured base case cannot cover a missing required variation."""
         digest = save("manifest.json", frozen)
         adapter = save("experiment.py", {})
@@ -1211,7 +1212,38 @@ class Probes:
                 report["observations_sha256"] = save("observations.json", dict(rows=rows))
             report["reductions_sha256"] = save("reductions.json", dict(rows=[replay] if answer == "allow" else []))
             save("execution.json", report)
-            challenge()
+            summary = challenge()
+            if answer == "allow" and reduced == value:
+                require("2/2 executed" in summary and "1 mismatches, 1 reductions" in summary,
+                        "challenge: expected invalid evidence to be distinct from a measured discrepancy")
+                self._promotion_probe(context, run, replay, report, variants, canonical_hash)
+
+    def _promotion_probe(self, context, run, replay, report, variants, canonical_hash):
+        """Compare the independent replay to the proposal and exercise the existing lock."""
+        project = context.parents[3]
+        context.write_text(context.read_text().replace("challenge: required", "challenge_replays: propose"))
+        try:
+            notes = run("check", "--prove", "04")["data"]["notes"]
+            proposed = [json.loads(n[len("replay proposal "):]) for n in notes if n.startswith("replay proposal ")]
+            require(len(proposed) == 1 and proposed[0]["replay"] == replay
+                    and proposed[0]["expected_sha256"] == canonical_hash("allow")
+                    and proposed[0]["replay_sha256"] == canonical_hash(replay)
+                    and proposed[0]["manifest_sha256"] == report["manifest_sha256"]
+                    and proposed[0]["adapter_sha256"] == variants["adapter_sha256"],
+                    "promotion: wrong replay or provenance")
+            tests = project / "tests/acceptance/p04_replay"
+            tests.mkdir(parents=True)
+            (tests / "test_case.py").write_text("# reviewed inventory control\n")
+            fixture = project / "tests/fixture.json"
+            fixture.write_text(json.dumps(proposed[0]))
+            run("testlock", "--phase", "04", "--write", "--fixture", "tests/fixture.json")
+            run("check", "--testlock", "04")
+            proposed[0]["replay"]["expected"] = "deny"
+            fixture.write_text(json.dumps(proposed[0]))
+            issues = run("check", "--testlock", "04", code=1)["data"]["issues"]
+            require(any(i["message"] == "locked fixture modified" for i in issues), "promotion: missed edit")
+        except (ValueError, KeyError) as exc:
+            raise ValueError(f"promotion: {str(exc).splitlines()[0]}") from exc
 
     def _exposure(self, path, project):
         """Exercise preview and comparison in both clients on separate sibling histories."""

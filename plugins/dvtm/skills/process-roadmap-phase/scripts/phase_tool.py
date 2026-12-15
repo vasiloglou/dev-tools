@@ -2811,7 +2811,7 @@ def _execution_variants(folder, report, manifest, labels):
             count = int(any((k, variant) in pairs for k in group))
             complete &= bool(count)
             coverage.append(f"{name}/{variant} {count}/1" + ("" if count else " missing"))
-    return cases, inputs, answers, coverage, complete
+    return cases, inputs, answers, coverage, complete, frozen
 
 
 _VALIDATION_FILES = ("validation.json", "fault-plan.json", "fault-observations.json")
@@ -2944,6 +2944,19 @@ def _fault_bindings(front, trials):
     return pins, invalid
 
 
+def _replay_proposal(*, manifest: dict, execution: dict, variations: dict, reduction: dict) -> dict:
+    """Freeze the lineage of a checked discrepancy without copying run timing."""
+    source = next(c for c in manifest["cases"] if c["id"] == reduction["source"])
+    rule = next(o for o in manifest["obligations"] if o["id"] == source["obligation"])
+    return dict(version=1, trial=execution["trial"], seed=manifest["seed"],
+                obligation=rule["id"], rule_sha256=rule["rule_sha256"], dependencies=rule["dependencies"],
+                manifest_sha256=execution["manifest_sha256"], variations_sha256=execution["variations_sha256"],
+                adapter_sha256=variations["adapter_sha256"], subjects_sha256=execution["subjects_sha256"],
+                reductions_sha256=execution["reductions_sha256"], expectations_sha256=variations["expectations_sha256"],
+                replay_sha256=_challenge_digest(reduction), expected_sha256=_challenge_digest(reduction["expected"]),
+                replay=reduction)
+
+
 def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> dict:
     """Count both subjects, retaining each discrepancy even when measurement is incomplete."""
     artifacts = ("experiment.py", "subjects.py", "execution.json", "variations.json", "variation-inputs.json",
@@ -2960,7 +2973,7 @@ def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dic
     digest = report["manifest_sha256"]
     _execution_require(_control_file(folder, "manifest.json", digest) == manifest and inputs.keys() == labels.keys())
     _execution_source(folder, "subjects.py", report["subjects_sha256"])
-    cases, values, answers, coverage, complete = _execution_variants(folder, report, manifest, labels)
+    cases, values, answers, coverage, complete, variations = _execution_variants(folder, report, manifest, labels)
 
     def rows(name):
         data = _control_file(folder, name + ".json", report[name + "_sha256"])
@@ -2980,6 +2993,7 @@ def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dic
         if row["observed"] != answers[key]:
             failures[pair] = row["observed"]
     reduced, incomplete = set(), set()
+    candidates = {}
     for row in rows("reductions"):
         keys = "id source original_input_sha256 subject transformations reduced expected observed"
         if "incomplete" in row:
@@ -2995,6 +3009,8 @@ def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dic
         replay = _replay_deletions(values[key], row["transformations"])
         _execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))
         reduced.add(pair)
+        if not report["truncated"] and row["subject"] != "reference" and pairs.get((key, "reference")) == answers[key]:
+            candidates[pair] = row
     _execution_require(reduced == failures.keys())
     total = len(subjects) * len(cases)
     counts = [f"{len(pairs)}/{total} executed", f"{len(failures)} mismatches", f"{len(reduced - incomplete)} reductions"]
@@ -3013,10 +3029,11 @@ def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dic
     if _has_validation(folder):
         validation = _challenge_validation(folder, execution=report, cases=cases, answers=answers, observations=pairs)
         coverage.append(validation["summary"])
-    return dict(summary=", ".join(counts + coverage), complete=complete, validation=validation)
+    return dict(summary=", ".join(counts + coverage), complete=complete, validation=validation,
+                candidates=candidates, report=report, variations=variations)
 
 
-def _challenge_manifest(folder, trial, pin=None):
+def _challenge_manifest(folder, trial, pin=None, *, proposals=None):
     """Validate the frozen projection. No application or generator runs during prove."""
     def require(condition):
         if not condition:
@@ -3115,6 +3132,10 @@ def _challenge_manifest(folder, trial, pin=None):
               + execution["summary"] + "".join(", " + gap for gap in gaps))
     if execution.get("validation") and not pin:
         counts += ", unbound fault plan"
+    if proposals is not None:
+        proposals.extend(_replay_proposal(manifest=manifest, execution=execution["report"],
+                                          variations=execution["variations"], reduction=row)
+                         for _, row in sorted(execution.get("candidates", {}).items()))
     return status, counts
 
 
@@ -3129,6 +3150,10 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
     settings = [line for line in front or [] if re.match(r"^challenge\s*:", line)]
     mode = parse_frontmatter(text).get("challenge", "advisory")
     location = rel(pl.root, context)
+    replay_settings = [line for line in front or [] if re.match(r"""^['"]?challenge_replays\b""", line)]
+    if replay_settings and (len(replay_settings) != 1 or not re.fullmatch(
+            r"""(['"]?)challenge_replays\1\s*:\s*(['"]?)propose\2(?:\s+#.*)?\s*""", replay_settings[0])):
+        return [issue(location, 0, "prove", "challenge_replays needs one propose setting")]
     if len(settings) > 1 or mode not in ("advisory", "required"):
         return [issue(location, 0, "prove", "challenge needs advisory or required")]
     home = trial_home(pl, nn)
@@ -3157,10 +3182,14 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
                 messages.append(f"challenge {trial} needs an unchanged kept trial in phase {nn}")
                 continue
             try:
-                status, counts = _challenge_manifest(folder, trial, pins.get(trial))
+                proposals = [] if replay_settings and notes is not None and trial not in invalid else None
+                status, counts = _challenge_manifest(folder, trial, pins.get(trial), proposals=proposals)
             except (OSError, ValueError, TypeError, KeyError, RecursionError):
                 messages.append(f"challenge {trial} missing or invalid evidence")
             else:
+                if proposals:
+                    notes.extend("replay proposal " + json.dumps(p, sort_keys=True, separators=(",", ":"))
+                                 for p in proposals)
                 message = f"challenge {trial} {status}, {counts}"
                 if status != "supported":
                     messages.append(message)
@@ -3216,7 +3245,7 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
     if mode is not None and (mode != "required" or version != "2"):
         issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
         return issues
-    if version != "2" and "challenge" in parse_frontmatter(context_text):
+    if version != "2" and {"challenge", "challenge_replays"}.intersection(parse_frontmatter(context_text)):
         issues.extend(check_challenge(pl, nn, [], facts={}, notes=notes))
     if version == "2":
         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []

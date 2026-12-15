@@ -71,6 +71,23 @@ Use `templates/TESTS.md`, one row per criterion:
 
 Every target in `prove.md` §5 (by goal id) and every retained exit criterion has ≥1 test id; Killed goals and deferred ROADMAP bullets are listed with their reasons and no locked tests; an exit criterion removed or changed by a DEC is listed with the reason, the DEC id and its destination. Every test id appears in at least one row.
 
+### Bringing a replay into acceptance
+
+For a proposal from trials.md, trace the trial, original case, variation,
+rule and test ID in NN-TESTS.md. Compare the entire fixture to a fresh
+proposal from the trusted original trial. Check the manifest and dependency
+digests against the reviewed originals. A changed answer can carry a new
+matching digest. Judge the reduced input independently before accepting it.
+
+Write a test by hand. Give the subject only the reduced input. Assert the
+independent decision and include a contrasting case that rejects a constant
+answer. Retain the assertion failure on the faulty subject and review the
+test, helper and exact fixture inventory before initial approval. Lock the
+test and helper under the phase acceptance directory and declare the fixture
+directory with `--fixture`. Keep the product outside the lock. Check the
+lock and run the same bytes against the reference. A later edit needs the
+decision and approval in section 8. Keep the original trial unchanged.
+
 ## 6. Lock
 
 Before locking, apply the vacuity check in `{{devtools:skill_root}}/phase-tests/references/checklist.md`: for each test, name the trivial implementation that would pass it and show that it fails.

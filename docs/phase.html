@@ -232,6 +232,12 @@ override: None
       the relevant controls to see which faults survive. A perfect fault
       score still cannot cover missing cases. Once measurement is adequate,
       compare the candidate separately from the deliberate faults.</p>
+    <p>Two failures can reduce to the same input. Set
+      <code>challenge_replays: propose</code> in phase context to keep
+      each origin with its replay in <code>check --prove</code> notes.
+      Review the expected decision, reproduce the failure and approve the
+      test, helper and fixture before locking them. Run the same test on the
+      reference. A proposal leaves the verdict and existing lock unchanged.</p>
     <p>Write <code>inputs.json</code> and independent <code>expectations.json</code>
       first. Record observations and both file hashes in <code>controls.json</code>.
       <code>check --prove NN</code> requires matching allow and deny cases per claim.

@@ -40,6 +40,10 @@ See references/trials.md. Generation alone cannot justify Go. -->
 Link execution.json, the original discrepancy and its smallest replay.
 Keep gaps and observed mismatches visible even when measurement is inadequate. -->
 
+<!-- For a proposed regression, cite trial, rule and variation ID.
+Check the replay against the independent expectation. Trace the selected
+fixture to its acceptance test in NN-TESTS.md before approval. -->
+
 <!-- For measurement validation, cite fault-plan.json and validation.json.
 Report designated detections, individual survivors, missing observations,
 withheld controls and reference and candidate mismatches separately. -->
