@@ -15,7 +15,7 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | Missing integrated release and CI selections | yes | blocking | fixed | evidence/close/verification.json | Repeated 323 release and parity tests and 32 CI wiring cases on 9e78fc75. |
-| F2 | Prior red platform run was on an earlier candidate | yes | blocking | fixed | evidence/close/verification.json | Ran the entire Python 3.11 suite on the final integrated revision on the designated remote Mac, 6434 passed and 4 explicit skips. The platform script selects 3.14 on macOS. Preserve that earlier red result and the clean 17-case reruns. No Linux result or waiver claimed. |
-| F3 | Missing layout and lending transcripts | yes | completeness | fixed | evidence/close/verification.json | Repeated direct probes on the candidate and bound exact outputs and commands. |
-| F4 | Hosted status missing | yes | completeness | fixed | evidence/close/verification.json | Recorded phase checks and queued grant status separately from 11 successful local cases. |
+| F1 | Missing integrated release and CI selections | yes | blocking | fixed | 8813c7c9 | Repeated 323 release and parity tests and 32 CI wiring cases on 9e78fc75. |
+| F2 | Prior red platform run was on an earlier candidate | yes | blocking | fixed | 8813c7c9 | Ran the entire Python 3.11 suite on the final integrated revision on the designated remote Mac, 6434 passed and 4 explicit skips. The platform script selects 3.14 on macOS. Preserve that earlier red result and the clean 17-case reruns. No Linux result or waiver claimed. |
+| F3 | Missing layout and lending transcripts | yes | completeness | fixed | 8813c7c9 | Repeated direct probes on the candidate and bound exact outputs and commands. |
+| F4 | Hosted status missing | yes | completeness | fixed | 8813c7c9 | Recorded phase checks and queued grant status separately from 11 successful local cases. |
