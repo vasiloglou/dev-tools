@@ -673,7 +673,8 @@ def advance(route, selection, supervisor):
 @pytest.mark.parametrize("provider", SIDES)
 def test_parity_claim_controls(repo, provider):
     script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
-    dispatch = "def check_prove(pl: Planning, nn: str, notes=None) -> list:"
+    # Leave challenge enforcement intact so only the missing negative can escape.
+    dispatch = "def check_claim_controls(pl: Planning, nn: str, methods: list, *, facts, retained, text, path) -> list:"
     original = script.read_text()
     assert original.count(dispatch) == 1
     script.write_text(original.replace(dispatch, dispatch + "\n    return []"))
