@@ -19,7 +19,9 @@
     ".planning/milestones/structured-prove-parsing/notes/reviews/phase-3-r1/FINDINGS.md": "0d2f4de4483179429864644ddfd411e5d1d9d699a9d841d86861f15c95a2e4cb",
     ".planning/milestones/structured-prove-parsing/notes/reviews/phase-3-r2/FINDINGS.md": "423424a9d7bcaa5830dc58a11cfa06321e2b0e7272f06516253d20aff7eddb3f",
     ".planning/milestones/structured-prove-parsing/notes/reviews/plan-r1/FINDINGS.md": "d20ffecfd06a879413fa57b7283cbe8936c5ca00e6a3ee516e1721b3df66a4ec",
-    ".planning/milestones/structured-prove-parsing/notes/reviews/plan-r2/FINDINGS.md": "9b3c7d388ebceef569cb5a03f32327eac4dbb896748e56862664b0b052141be4"
+    ".planning/milestones/structured-prove-parsing/notes/reviews/plan-r2/FINDINGS.md": "9b3c7d388ebceef569cb5a03f32327eac4dbb896748e56862664b0b052141be4",
+    ".planning/milestones/structured-prove-parsing/evidence/close/layouts.txt": "99f82ebd6612769f794d4efb718ab6c227c80fdf521a7d3e726bbc3fcefac107",
+    ".planning/milestones/structured-prove-parsing/evidence/close/lending.txt": "701e9c39ce3f4a3d6ce4fdfdcf6aa8f306aaea0c653e028fd37fd550082d8f3b"
   },
   "gates": [
     {
@@ -81,6 +83,38 @@
       "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
       "exit": 0,
       "output": "86 commits, cumulative reach 25 obligations and 0 missing."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_release_plugins.py -q",
+      "exit": 0,
+      "output": "323 passed in 1322.11s including four numeric and advisory mutations, eight workers"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_ci_local.py -q",
+      "exit": 0,
+      "output": "32 passed in 782.54s"
+    },
+    {
+      "command": "xcrun --find git && uv run --no-project --python 3.14 --with pytest python -m pytest -q --tb=short tests/test_milestone_grants.py::test_mac_shared_xcode_git tests/test_milestone_grants.py::test_repair_mac_launcher_is_not_git tests/test_milestone_grants.py::test_t1_exact_checkout_and_attached_ref_pairs tests/test_capture_upgrade.py::test_u1_inherited_or_local_quoted_source tests/test_plugin_parity.py::test_parity_shared_python_cache",
+      "exit": 0,
+      "output": "11 passed in 40.21s on the remote Mac using 3.14. Independent of hosted status."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest tests -n 8 -q -rfs --tb=short -p no:cacheprovider",
+      "exit": 0,
+      "output": "6434 passed, 4 skipped in 3901.33s. Of 6438 items, three non-UTF-8 names unsupported on macOS and one opt-in live synthetic node were skipped."
+    },
+    {
+      "command": "python - <<'PY'\nimport tempfile,runpy\nfrom pathlib import Path\napi=runpy.run_path(\"tests/test_phase_trials.py\");project=api[\"project\"].__wrapped__\nfor provider in (\"dvtp\",\"dvtm\"):\n for layout in (\"process-phase\",\"process-roadmap-phase\"):\n  project.__globals__[\"TOOL\"]=Path(f\"plugins/{provider}/skills/{layout}/scripts/phase_tool.py\").resolve()\n  with tempfile.TemporaryDirectory() as root:api[\"test_visible_methods\"](project(Path(root)),\"source\",None)\n  print(provider,layout,\"40 cases OK\")\nPY\n",
+      "exit": 0,
+      "output": "40 cases per layout, four layouts",
+      "evidence": ".planning/milestones/structured-prove-parsing/evidence/close/layouts.txt"
+    },
+    {
+      "command": "demo=$(mktemp -d)\ncp -R examples/prove-lending \"$demo/example\"\ncp -R plugins/dvtp plugins/dvtm \"$demo/\"\ncd \"$demo\"\ngnd --version\nfor provider in dvtp dvtm; do\ntool=\"$PWD/$provider/skills/process-phase/scripts/phase_tool.py\"\nproject=\"$PWD/lending-$provider\"\npython3 -B example/walkthrough.py \"$tool\" \"$project\"\ndone",
+      "exit": 0,
+      "output": "Two providers with two fictional trials each. Both walkthroughs exited 0. The expected faulty subject exited 1.",
+      "evidence": ".planning/milestones/structured-prove-parsing/evidence/close/lending.txt"
     }
   ],
   "platform": {
@@ -115,5 +149,9 @@
     "Can the installed probes detect a changed numeric score and an omitted advisory inheritance result independently?": {
       "answer": "Yes. Each mutation was accepted on the baseline by both providers and rejected on the integrated probes. See 005 and test_parity_prove_numeric_and_advisory."
     }
-  }
+  },
+  "amends": "f6a71cdb after close-r1. The initial result and original review remain in history.",
+  "environment": "All local runs on the designated remote Mac over SSH. Pinned GND 0.7.4. Python 3.11 for focused checks, the integrated full run and the two direct probes. The platform script selects 3.14 on macOS. It has no macOS 3.11 job. The Linux jobs require a container runtime unavailable on this machine.",
+  "integration_delta": "6eca41ab to 9e78fc75 merges main 32954655 (PR 168). It adds roadmap snapshot link validation and tests, wave proof checks, implement guidance, parity hashes, index and regenerated copies. No changes to the Prove parser in this delta. The earlier main 9e35428f (PR 167) supplied the GND 0.7.4 pin.",
+  "github": "PR 163 at 9e78fc75, observed 2026-12-15 18:55 UTC. Phase checks succeeded (49604849748). Grants queued (49604850120). Platform matrix skipped on PR. gh pr checks 163 --required reported no required checks. Hosted grant outcome remains pending. The local equivalent ran separately."
 }
