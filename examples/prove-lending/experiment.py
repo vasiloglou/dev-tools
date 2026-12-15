@@ -6,12 +6,15 @@ import json
 from pathlib import Path
 import re
 import runpy
+import sys
 import time
 
 HERE = Path(__file__).resolve().parent
 generator = runpy.run_path(str(HERE / "generate.py"))
 canonical, sha, save, decide = (generator[k] for k in ("canonical", "sha", "save", "decide"))
-checkout = runpy.run_path(str(HERE / "subjects.py"))["checkout"]
+subject_api = runpy.run_path(str(HERE / "subjects.py"))
+checkout = subject_api["checkout"]
+faulty_checkout = subject_api["faulty_checkout"]
 SUBJECTS = ("reference", "ignore-branch")
 VARIANTS = ("rename", "decimal", "at-checkout", "late", "permuted", "other-desk")
 LIMIT, SECONDS = 50, 30
@@ -164,7 +167,31 @@ def freeze(trial, manifest, inputs, labels, digest):
     return frozen, cases, values, answers
 
 
-def measure(trial: Path) -> dict:
+def freeze_faults(trial, manifest, digest, frozen, subjects, cases, values, answers):
+    """Resolve independently authored controls before any subject sees an input."""
+    selectors = json.loads((HERE / "fault-controls.json").read_bytes())
+    key = json.loads((HERE / "fault-answers.json").read_bytes())
+    if len(selectors) != 7 or len(key) != 7 or {s["fault"] for s in selectors} != set(key):
+        raise ValueError("expected seven distinct faults")
+    sources = {r["id"]: r["variant"] for r in manifest["cases"] if r["obligation"] == "checkout"}
+    controls = []
+    for item in selectors:
+        matches = [r["id"] for r in cases if sources.get(r["source"]) == item["source"]
+                   and r["variant"] == item["variation"]]
+        expected, faulty = key[item["fault"]]
+        if len(matches) != 1 or answers[matches[0]] != expected or expected == faulty:
+            raise ValueError("invalid fault designation")
+        controls.append(dict(fault=item["fault"], case=matches[0], expected=expected, faulty=faulty))
+    plan = dict(version=1, trial=trial.name, manifest_sha256=digest, variations_sha256=frozen,
+                subjects_sha256=subjects, candidate="reference", controls=controls)
+    pin = save(trial / "fault-plan.json", canonical(plan))
+    withheld = sorted(k for k, v in values.items()
+                      if any(int(branch) != int(v["desk"]) for _, branch, _, _ in v["events"] or []))
+    print(f"fault_plan_{trial.name}: {pin}", flush=True, file=sys.stderr)
+    return pin, withheld, [name for name in key if name not in SUBJECTS]
+
+
+def measure(trial: Path, *, validate_faults: bool = False) -> dict:
     start = time.monotonic()
     def read(name, expected=None):
         path = trial / (name + ".json")
@@ -179,6 +206,7 @@ def measure(trial: Path) -> dict:
         raise ValueError("expected trial folder")
     files = {"experiment.py", "subjects.py", "variations.json", "variation-inputs.json",
              "variation-expectations.json", "execution.json", "observations.json", "reductions.json"}
+    files.update(("fault-plan.json", "fault-observations.json", "validation.json"))
     if files.intersection(p.name for p in trial.iterdir()):
         raise FileExistsError("existing execution")
     root, run = read("challenge"), read("run")
@@ -190,6 +218,9 @@ def measure(trial: Path) -> dict:
     labels = read("challenge-expectations", root["expectations_sha256"])
     frozen, cases, values, answers = freeze(trial, manifest, inputs, labels, digest)
     subjects = save(trial / "subjects.py", (HERE / "subjects.py").read_bytes())
+    extra, results = [], []
+    if validate_faults:
+        pin, withheld, extra = freeze_faults(trial, manifest, digest, frozen, subjects, cases, values, answers)
     rows, reductions = [], []
     count = run["count"]
 
@@ -217,19 +248,39 @@ def measure(trial: Path) -> dict:
                                            original_input_sha256=row["input_sha256"], **result))
                     if result.get("incomplete"):
                         raise TimeoutError
+            for fault in extra:
+                if elapsed() >= SECONDS:
+                    raise TimeoutError
+                try:
+                    outcome = faulty_checkout(deepcopy(values[ident]), fault=fault)
+                except Exception as exc:
+                    print(f"{fault} unavailable: {type(exc).__name__}", file=sys.stderr)
+                    truncated = True
+                    break
+                results.append(dict(id=ident, subject=fault, observed=outcome))
+            if truncated:
+                break
     except TimeoutError:
         truncated = True
     observations = save(trial / "observations.json", canonical(dict(rows=rows)))
     minimized = save(trial / "reductions.json", canonical(dict(rows=reductions)))
+    if validate_faults:
+        observations_hash = save(trial / "fault-observations.json", canonical(dict(rows=results)))
     seconds = elapsed()
     report = dict(version=1, trial=trial.name, manifest_sha256=digest, variations_sha256=frozen,
                   subjects_sha256=subjects, observations_sha256=observations, reductions_sha256=minimized,
                   truncated=truncated or seconds >= SECONDS, seconds=seconds)
-    save(trial / "execution.json", canonical(report))
+    execution = save(trial / "execution.json", canonical(report))
+    if validate_faults:
+        validation = dict(version=1, trial=trial.name, plan_sha256=pin, withheld=withheld,
+                          execution_sha256=execution, observations_sha256=observations_hash)
+        save(trial / "validation.json", canonical(validation))
     return report
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trial", type=Path)
-    print(json.dumps(measure(parser.parse_args().trial)))
+    parser.add_argument("--validate-faults", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(measure(args.trial, validate_faults=args.validate_faults)))

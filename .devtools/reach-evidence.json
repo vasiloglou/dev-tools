@@ -15302,6 +15302,23 @@
         "stdout": ""
       }
     },
+    "3a7633e264bb1d4fac5ba059d5e6203e3189951a1b1a93e42d20234e92181c5b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Recognize validation.json as a root and keep all child hashes mandatory. test_fault_status covers stale execution, links and malformed evidence.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3a80ad7a40aa89d65054a8469fce96b56ab739131937d687e9735aba893e5793": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -51240,6 +51257,23 @@
         "stdout": ""
       },
       "disposition": "The build root checks generated artifacts at both revisions. It does not exercise sync:cmd_apply directly. Separate sync, upgrade, phase and takeover fixtures cover the runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bb1afdec769d62b0ae698dfdb8cf510636df7bf9d79c3820c6f6d30d4f417ee3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Advisory selection now recognizes a partial validation or plan binding. test_fault_status exercises trial-specific measurement verdicts and prior refusals.",
       "head": {
         "argv": [
           "--check"

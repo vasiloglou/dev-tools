@@ -40,6 +40,10 @@ See references/trials.md. Generation alone cannot justify Go. -->
 Link execution.json, the original discrepancy and its smallest replay.
 Keep gaps and observed mismatches visible even when measurement is inadequate. -->
 
+<!-- For measurement validation, cite fault-plan.json and validation.json.
+Report designated detections, individual survivors, missing observations,
+withheld controls and reference and candidate mismatches separately. -->
+
 ## 5. Smallest outcome contract
 <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
 

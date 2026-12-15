@@ -1118,3 +1118,233 @@ def test_variation_future_identifier():
     for evaluate in (api["oracle"], api["checkout"]):
         with pytest.raises(ValueError, match="invalid identifier"):
             evaluate(payload)
+
+
+def fault_context(repo, trial, pin, mode="required"):
+    context = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    anchor = f"fault_plan_{trial}: {pin}\n" if pin else ""
+    context.write_text(f"---\ntrial_home: trials/04\nchallenge: {mode}\n{anchor}---\n")
+    return context
+
+
+def test_fault_controls():
+    import runpy
+    approved = ROOT / ".planning/milestones/prove-experiments/notes/phase-4-corpus"
+    for name in ("controls", "answers"):
+        assert (LENDING / f"fault-{name}.json").read_bytes() == (approved / f"{name}.json").read_bytes()
+    fault = runpy.run_path(str(LENDING / "subjects.py"))["faulty_checkout"]
+    payload = dict(desk=1, local="7", events=[["grant", 1, 7, 10]], checkout=10)
+    for name in json.loads((approved / "answers.json").read_text()):
+        assert fault(payload, fault=name) == ("deny" if name == "always-deny" else "allow")
+    with pytest.raises(ValueError):
+        fault(payload, fault="other")
+
+
+@pytest.mark.skipif(not GND, reason="requires pinned GND synthesis")
+def test_fault_measurement(project):
+    repo, run = project
+    approved = ROOT / ".planning/milestones/prove-experiments/notes/phase-4-corpus"
+    answers = json.loads((approved / "answers.json").read_text())
+    for seed in (17, 29):
+        trial = register(run, plain=True)
+        folder = repo / "trials/04" / trial
+        lending()["generate"](LENDING / "model.json", folder, seed=seed)
+        report = experiment()["measure"](folder, validate_faults=True)
+        assert not report["truncated"] and report["seconds"] <= 30
+        def read(name):
+            return json.loads((folder / (name + ".json")).read_text())
+        plan, validation = read("fault-plan"), read("validation")
+        assert {x["fault"]: [x["expected"], x["faulty"]] for x in plan["controls"]} == answers
+        rows = read("observations")["rows"] + read("fault-observations")["rows"]
+        matrix = {(r["id"], r["subject"]): r["observed"] for r in rows}
+        assert len(matrix) == len(rows) == 19 * 8
+        omitted = set(validation["withheld"])
+        assert omitted == {k for k, v in read("variation-inputs").items()
+                           if any(b != v["desk"] for _, b, _, _ in v["events"] or [])}
+        assert len(omitted) == 2
+        for key, expected in read("variation-expectations").items():
+            assert matrix[key, "reference"] == expected
+            assert (matrix[key, "ignore-branch"] != expected) == (key in omitted)
+        for control in plan["controls"]:
+            assert matrix[control["case"], control["fault"]] == control["faulty"]
+        with pytest.raises(FileExistsError):
+            experiment()["measure"](folder, validate_faults=True)
+        run("trial", "--phase", "04", "--close", trial, "--result", "measured", "--disposition", "kept", plain=True)
+        method(repo, trial)
+        fault_context(repo, trial, validation["plan_sha256"])
+        result = str(run("check", "--prove", "04", plain=True, code=1))
+        assert "inadequate_measurement" in result and "7/7 detected" in result and "0 reference mismatches" in result
+        assert "withheld 6/7" in result and "ignore-branch survived" in result
+
+
+@pytest.mark.skipif(not GND, reason="requires pinned GND synthesis")
+@pytest.mark.parametrize("key", ["LIMIT", "SECONDS", "crash"])
+def test_fault_budget(tmp_path, monkeypatch, key):
+    lending()["generate"](LENDING / "model.json", tmp_path, seed=17)
+    api = experiment()
+    if key == "crash":
+        def crash(*args, **kwargs):
+            raise ValueError("unavailable")
+        monkeypatch.setitem(api["measure"].__globals__, "faulty_checkout", crash)
+    else:
+        monkeypatch.setitem(api["measure"].__globals__, key, 14 if key == "LIMIT" else 0)
+    result = api["measure"](tmp_path, validate_faults=True)
+    assert result["truncated"]
+    assert len(json.loads((tmp_path / "fault-observations.json").read_text())["rows"]) <= 6
+
+
+def fault_fixture(project, case):
+    repo, run = project
+    trial = register(run, plain=True)
+    folder = repo / "trials/04" / trial
+    run("trial", "--phase", "04", "--close", trial, "--result", "measured", "--disposition", "kept", plain=True)
+    method(repo, trial)
+
+    def save(name, obj):
+        raw = json.dumps(obj, sort_keys=True, separators=(",", ":")).encode()
+        if name:
+            (folder / name).write_bytes(raw)
+        return hashlib.sha256(raw).hexdigest()
+
+    deps = dict.fromkeys(("model", "generator", "adapter", "decisions", "gnd"), "a" * 64)
+    ob = dict(id="demo", rule_sha256="b" * 64, dependencies=deps, scope={"desk": 1}, required=["eligible"])
+    item = dict(local=1)
+    row = dict(obligation="demo", variant="eligible", origin="authored", input_sha256=save(None, item))
+    source = save(None, dict(**row, seed=17, dependencies=deps))
+    manifest = dict(version=1, seed=17, cases=[dict(**row, id=source)], obligations=[ob], uncovered=[])
+    digest = save("manifest.json", manifest)
+    save("challenge.json", dict(version=1, trial=trial, manifest_sha256=digest,
+         inputs_sha256=save("challenge-inputs.json", {source: item}),
+         expectations_sha256=save("challenge-expectations.json", {source: "allow"})))
+    adapter = save("experiment.py", {})
+    inputs, cases = {}, []
+    for name, local in (("base", 1), ("rename", 2)):
+        payload = dict(local=local)
+        variant = dict(source=source, variant=name, relation="identity" if local == 1 else "preserve",
+                       input_sha256=save(None, payload))
+        key = save(None, dict(**variant, adapter_sha256=adapter, manifest_sha256=digest))
+        inputs[key] = payload
+        cases.append(dict(**variant, id=key))
+    a, b = inputs
+    variants = dict(version=1, manifest_sha256=digest, adapter_sha256=adapter, cases=cases,
+                    required=["rename", "absent"] if case == "gap" else ["rename"],
+                    inputs_sha256=save("variation-inputs.json", inputs),
+                    expectations_sha256=save("variation-expectations.json", dict.fromkeys(inputs, "allow")))
+    observations, reductions = [], []
+    for i, key in enumerate(inputs):
+        for name in ("reference", "ignore-branch"):
+            wrong = (name == "reference" and case == "reference" and key == b)
+            wrong |= name == "ignore-branch" and (key == b if case == "unrelated" else key == a)
+            observed = "deny" if wrong else "allow"
+            observations.append(dict(id=key, subject=name, observed=observed, manifest_sha256=digest))
+            if wrong:
+                reductions.append(dict(id=key, subject=name, observed=observed, expected="allow", source=source,
+                                  original_input_sha256=cases[i]["input_sha256"], transformations=[], reduced=inputs[key]))
+    execution = dict(version=1, trial=trial, manifest_sha256=digest, variations_sha256=save("variations.json", variants),
+                     subjects_sha256=save("subjects.py", {}), truncated=case == "truncated", seconds=1,
+                     observations_sha256=save("observations.json", dict(rows=observations)),
+                     reductions_sha256=save("reductions.json", dict(rows=reductions)))
+    controls = [dict(fault="ignore-branch", case=a, expected="allow", faulty="deny"),
+                dict(fault="reject", case=b, expected="allow", faulty="deny")]
+    plan = dict(version=1, trial=trial, manifest_sha256=digest, variations_sha256=execution["variations_sha256"],
+                subjects_sha256=execution["subjects_sha256"], candidate="product", controls=controls)
+    pin = save(None, plan)
+    rows = [dict(id=key, subject=name, observed="allow") for name in ("reject", "product") for key in inputs]
+    rows[1]["observed"] = "allow" if case == "survives" else "deny"
+    if case in ("defect", "survives", "reference", "gap", "truncated"):
+        rows[-1]["observed"] = "deny"
+    if case == "missing":
+        rows.pop()
+    if case == "repeat":
+        rows.append(rows[0])
+    if case == "duplicate":
+        controls.append(controls[0])
+    if case == "overlap":
+        plan["candidate"] = "reject"
+    if case == "same":
+        controls[0]["faulty"] = "allow"
+    if case == "answer":
+        controls[0].update(expected="unknown")
+    if case == "foreign":
+        rows[-1]["id"] = "e" * 64
+    if case == "shorter":
+        controls.pop()
+        rows = rows[2:]
+    if case == "cross":
+        rows.append(dict(id=a, subject="reference", observed="allow"))
+    report = dict(version=1, trial=trial, plan_sha256=save("fault-plan.json", plan),
+                  execution_sha256=save("execution.json", execution), withheld=[a],
+                  observations_sha256=save("fault-observations.json", dict(rows=rows)))
+    if case == "field":
+        report["extra"] = True
+    if case == "stale":
+        report["execution_sha256"] = "a" * 64
+    if case == "all":
+        report["withheld"] = [a, b]
+    save("validation.json", report)
+    path = folder / "validation.json"
+    if case == "partial":
+        path.unlink()
+    if case == "link":
+        path.symlink_to(path.rename(folder / "saved"))
+    if case == "encoding":
+        path.write_bytes(b"\xff")
+    if case == "nan":
+        report["version"] = float("nan")
+        save("validation.json", report)
+    return trial, None if case == "unbound" else pin if case == "shorter" else report["plan_sha256"]
+
+
+@pytest.mark.parametrize("case", ["ok", "defect", "reference", "unrelated", "survives", "missing", "gap",
+    "truncated", "unbound", "all", "repeat", "cross", "foreign", "duplicate", "overlap", "same", "answer",
+    "field", "stale", "shorter", "partial", "link", "encoding", "nan", "prior", "codex", "claude"])
+def test_fault_status(project, case, monkeypatch):
+    repo, run = project
+    if case in ("codex", "claude"):
+        from test_sync import mixed_example
+        skills = mixed_example(repo, "phase", case)
+        monkeypatch.setattr(sys.modules[__name__], "TOOL", skills / "process-phase/scripts/phase_tool.py")
+    trial, pin = fault_fixture(project, case)
+    for mode in ("advisory", "required"):
+        context = fault_context(repo, trial, pin, mode)
+        if case == "prior":
+            context.write_text(context.read_text().replace("challenge:", "claim_controls: required\nchallenge:"))
+        good = case in ("ok", "codex", "claude", "all")
+        result = str(run("check", "--prove", "04", plain=True,
+                         code=int(case == "prior" or (mode == "required" and not good))))
+        if good:
+            assert " supported," in result and "2/2 detected" in result
+            if case == "all":
+                assert "untested" in result
+        elif case == "defect":
+            assert "product_defect" in result
+        elif case in ("reference", "unrelated", "survives", "missing", "gap", "truncated", "unbound"):
+            assert "inadequate_measurement" in result and "detected" in result
+            if case in ("survives", "unrelated"):
+                assert "1/2 detected" in result and "survived" in result
+        elif case != "prior":
+            assert "invalid evidence" in result
+
+
+@pytest.mark.parametrize("binding", ["both", "absent", "duplicate", "foreign", "stale"])
+def test_fault_multiple_trials(project, binding):
+    repo, run = project
+    first, one = fault_fixture(project, "ok")
+    proof = repo / ".planning/phases/04-local/04-EVIDENCE/prove.md"
+    row = proof.read_text().splitlines()[-1]
+    second, two = fault_fixture(project, "ok")
+    assert first != second and one != two
+    proof.write_text(proof.read_text() + row.replace("G1", "G2") + "\n")
+    context = fault_context(repo, first, one)
+    extra = {"both": f"fault_plan_{second}: {two}", "absent": "",
+             "duplicate": f"fault_plan_{first}: {one}\nfault_plan_{second}: {two}",
+             "foreign": f"fault_plan_EXP-099-trial: {two}\nfault_plan_{second}: {two}",
+             "stale": f"fault_plan_{second}: {one}"}[binding]
+    context.write_text(context.read_text().replace("trial_home:", extra + "\ntrial_home:"))
+    response = str(run("check", "--prove", "04", plain=True, code=int(binding != "both")))
+    if binding == "both":
+        assert all(f"challenge {trial} supported," in response for trial in (first, second))
+    elif binding == "absent":
+        assert f"challenge {second} inadequate_measurement" in response
+    else:
+        assert "invalid evidence" in response

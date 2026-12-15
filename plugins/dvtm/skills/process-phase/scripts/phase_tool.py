@@ -2612,7 +2612,7 @@ def _control_file(folder, name, expected):
     if path.is_symlink() or not path.is_file():
         raise ValueError
     raw = path.read_bytes()
-    if not (name in ("challenge.json", "execution.json") and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
+    if not (name in ("challenge.json", "execution.json", "validation.json") and expected is None) and hashlib.sha256(raw).hexdigest() != expected:
         raise ValueError
     obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
     json.dumps(obj, allow_nan=False, ensure_ascii=False).encode()
@@ -2797,24 +2797,136 @@ def _execution_variants(folder, report, manifest, labels):
     for row in cases.values():
         if row["variant"] != "base":
             _execution_require(row["source"] in bases and row["input_sha256"] != bases[row["source"]])
-    coverage = []
+    coverage, complete = [], True
     for ob in manifest["obligations"]:
         name = ob["id"]
         group = {k for k, v in sources.items() if v == name}
         covered = len(group & bases.keys())
+        complete &= bool(group) and covered == len(group)
         coverage.append(f"{name}/base {covered}/{len(group)}" + (" missing" if covered < len(group) else ""))
         for variant in required:
             count = int(any((k, variant) in pairs for k in group))
+            complete &= bool(count)
             coverage.append(f"{name}/{variant} {count}/1" + ("" if count else " missing"))
-    return cases, inputs, answers, coverage
+    return cases, inputs, answers, coverage, complete
 
 
-def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> str:
+_VALIDATION_FILES = ("validation.json", "fault-plan.json", "fault-observations.json")
+
+
+def _has_validation(folder):
+    return any((folder / name).exists() or (folder / name).is_symlink() for name in _VALIDATION_FILES)
+
+
+def _fault_score(controls, keys, observations, answers):
+    """Count only a designated difference with an independently confirmed reference."""
+    detected, details = 0, []
+    for control in controls:
+        fault, key = control["fault"], control["case"]
+        actual = observations.get((key, fault))
+        if key not in keys:
+            retained = [k for k in keys if (k, fault) in observations
+                        and observations.get((k, "reference")) == answers[k]]
+            if retained and len(retained) == len(keys) and all(observations[k, fault] == answers[k] for k in keys):
+                details.append(f"{fault} survived")
+            else:
+                details.append(f"{fault} untested")
+        elif actual is None or observations.get((key, "reference")) != answers[key]:
+            details.append(f"{fault} untested")
+        elif actual == control["faulty"]:
+            detected += 1
+            details.append(f"{fault} detected")
+        else:
+            details.append(f"{fault} survived")
+    return detected, ", ".join(details)
+
+
+def _challenge_validation(folder: Path, *, execution: dict, cases: dict, answers: dict, observations: dict) -> dict:
+    """Verify the score from saved observations, never from subject code or submitted totals."""
+    report = _control_file(folder, "validation.json", None)
+    _execution_fields(report, "version trial execution_sha256 plan_sha256 observations_sha256 withheld")
+    plan = _control_file(folder, "fault-plan.json", report["plan_sha256"])
+    _execution_fields(plan, "version trial manifest_sha256 variations_sha256 subjects_sha256 candidate controls")
+    for doc in (report, plan):
+        _execution_require(type(doc["version"]) is int and doc["version"] == 1 and doc["trial"] == folder.name)
+    _execution_require(_control_file(folder, "execution.json", report["execution_sha256"]) == execution)
+    for field in ("manifest_sha256", "variations_sha256", "subjects_sha256"):
+        _execution_require(plan[field] == execution[field])
+    candidate, controls = plan["candidate"], plan["controls"]
+    _execution_require(isinstance(candidate, str) and candidate.strip() and candidate == candidate.strip()
+                       and candidate != "ignore-branch" and isinstance(controls, list) and controls)
+    names = set()
+    decisions = ("allow", "deny", "unknown")
+    for control in controls:
+        _execution_fields(control, "fault case expected faulty")
+        fault, key = control["fault"], control["case"]
+        _execution_require(isinstance(fault, str) and fault.strip() and fault == fault.strip()
+                           and fault not in names and fault not in ("reference", candidate)
+                           and key in cases and control["expected"] == answers[key]
+                           and control["faulty"] in decisions and control["faulty"] != answers[key])
+        names.add(fault)
+    withheld = report["withheld"]
+    _execution_require(isinstance(withheld, list) and len(set(withheld)) == len(withheld)
+                       and set(withheld) <= cases.keys())
+    extra = _control_file(folder, "fault-observations.json", report["observations_sha256"])
+    _execution_fields(extra, "rows")
+    _execution_require(isinstance(extra["rows"], list))
+    required = names | {"reference", candidate}
+    for row in extra["rows"]:
+        _execution_fields(row, "id subject observed")
+        pair = row["id"], row["subject"]
+        _execution_require(pair[0] in cases and pair[1] in required and pair[1] not in ("reference", "ignore-branch")
+                           and pair not in observations and row["observed"] in decisions)
+        observations[pair] = row["observed"]
+    keys = cases.keys()
+    missing = [(key, subject) for key in keys for subject in sorted(required) if (key, subject) not in observations]
+    def errors(subject):
+        return sum(observations[k, subject] != answers[k] for k in keys if (k, subject) in observations)
+    reference, product = errors("reference"), errors(candidate)
+    score, details = _fault_score(controls, keys, observations, answers)
+    total = len(controls)
+    counts = [f"{score}/{total} detected", details, f"{reference} reference mismatches",
+              f"{product} candidate mismatches", f"{len(missing)} missing results"]
+    counts.extend(f"{key}/{subject} untested" for key, subject in missing)
+    if withheld:
+        subset, outcomes = _fault_score(controls, keys - set(withheld), observations, answers)
+        counts.extend([f"withheld {subset}/{total} inadequate_measurement", outcomes])
+    return dict(pin=report["plan_sha256"], adequate=bool(keys) and score == total and not reference and not missing,
+                product=product, summary=", ".join(counts))
+
+
+def _validation_status(execution, pin, gaps):
+    validation = execution.get("validation")
+    if not validation:
+        _execution_require(pin is None)
+        return "inadequate_measurement"
+    _execution_require(pin is None or pin == validation["pin"])
+    adequate = pin and validation["adequate"] and execution["complete"] and not gaps
+    if not adequate:  # validation priority
+        return "inadequate_measurement"
+    return "product_defect" if validation["product"] else "supported"
+
+
+def _fault_bindings(front, trials):
+    pins = {}
+    for line in front or []:
+        if not line.startswith("fault_plan_"):
+            continue
+        key, separator, digest = line.partition(":")
+        trial = key.strip().removeprefix("fault_plan_")
+        digest = digest.strip()
+        _execution_require(separator and trial in trials and trial not in pins and re.fullmatch("[a-f0-9]{64}", digest))
+        pins[trial] = digest
+    return pins
+
+
+def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> dict:
     """Count both subjects, retaining each discrepancy even when measurement is incomplete."""
     artifacts = ("experiment.py", "subjects.py", "execution.json", "variations.json", "variation-inputs.json",
                  "variation-expectations.json", "observations.json", "reductions.json")
     if not any((folder / n).exists() or (folder / n).is_symlink() for n in artifacts):
-        return "0 executed"
+        _execution_require(not _has_validation(folder))
+        return dict(summary="0 executed")
     report = _control_file(folder, "execution.json", None)
     _execution_fields(report, "version trial manifest_sha256 variations_sha256 subjects_sha256 "
                               "observations_sha256 reductions_sha256 truncated seconds")
@@ -2824,7 +2936,7 @@ def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dic
     digest = report["manifest_sha256"]
     _execution_require(_control_file(folder, "manifest.json", digest) == manifest and inputs.keys() == labels.keys())
     _execution_source(folder, "subjects.py", report["subjects_sha256"])
-    cases, values, answers, coverage = _execution_variants(folder, report, manifest, labels)
+    cases, values, answers, coverage, complete = _execution_variants(folder, report, manifest, labels)
 
     def rows(name):
         data = _control_file(folder, name + ".json", report[name + "_sha256"])
@@ -2832,7 +2944,7 @@ def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dic
         _execution_require(isinstance(data["rows"], list))
         return data["rows"]
 
-    pairs, failures = set(), {}
+    pairs, failures = {}, {}
     subjects = ("reference", "ignore-branch")
     for row in rows("observations"):
         _execution_fields(row, "id subject manifest_sha256 observed")
@@ -2840,7 +2952,7 @@ def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dic
         pair = key, row["subject"]
         _execution_require(key in cases and pair not in pairs and row["subject"] in subjects
                            and row["manifest_sha256"] == digest and row["observed"] in ("allow", "deny", "unknown"))
-        pairs.add(pair)
+        pairs[pair] = row["observed"]
         if row["observed"] != answers[key]:
             failures[pair] = row["observed"]
     reduced, incomplete = set(), set()
@@ -2872,10 +2984,15 @@ def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dic
                     counts.append(f"{row['source']}/{row['variant']}/{subject} missing")
     if report["truncated"]:
         counts.append("truncated")
-    return ", ".join(counts + coverage)
+    complete = complete and len(pairs) == total and not report["truncated"]
+    validation = None
+    if _has_validation(folder):
+        validation = _challenge_validation(folder, execution=report, cases=cases, answers=answers, observations=pairs)
+        coverage.append(validation["summary"])
+    return dict(summary=", ".join(counts + coverage), complete=complete, validation=validation)
 
 
-def _challenge_manifest(folder, trial):
+def _challenge_manifest(folder, trial, pin=None):
     """Validate the frozen projection. No application or generator runs during prove."""
     def require(condition):
         if not condition:
@@ -2967,9 +3084,14 @@ def _challenge_manifest(folder, trial):
         gaps.append(f"{pair[0]}/{pair[1]} 0/{total} {gap['reason']}")
     require(not missing)
     execution = _challenge_execution(folder, manifest, inputs, labels)
+    require(isinstance(execution, dict))
+    status = _validation_status(execution, pin, gaps)
     unit = "case" if len(seen) == 1 else "cases"
-    return (f"{len(seen)} {unit}, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
-            + execution + "".join(", " + gap for gap in gaps))
+    counts = (f"{len(seen)} {unit}, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
+              + execution["summary"] + "".join(", " + gap for gap in gaps))
+    if execution.get("validation") and not pin:
+        counts += ", unbound fault plan"
+    return status, counts
 
 
 def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:
@@ -2990,8 +3112,13 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
     inside = {row["method"] for row in facts.get("method_inside_home", [])}
     if mode == "required" and (not home or not methods or len(inside) != len(methods)):
         messages.append("challenge needs a registered method inside the trial home")
+    trials = {row["trial"] for row in facts.get("method_trial", []) if row["method"] in inside}
+    try:
+        pins = _fault_bindings(front, trials)
+    except ValueError:
+        pins = {}
+        messages.append("challenge invalid evidence for fault plan bindings")
     if home:
-        trials = {row["trial"] for row in facts.get("method_trial", []) if row["method"] in inside}
         for trial in sorted(trials):
             required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
                         "answered_trial", "unchanged_conclusions")
@@ -3001,17 +3128,22 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
                 continue
             folder = home / trial
             report = folder / "challenge.json"
-            if not report.exists() and not report.is_symlink() and mode == "advisory":
+            if (not report.exists() and not report.is_symlink() and mode == "advisory"
+                    and trial not in pins and not _has_validation(folder)):
                 continue
             if not all({"trial": trial} in facts.get(key, []) for key in required):
                 messages.append(f"challenge {trial} needs an unchanged kept trial in phase {nn}")
                 continue
             try:
-                counts = _challenge_manifest(folder, trial)
+                status, counts = _challenge_manifest(folder, trial, pins.get(trial))
             except (OSError, ValueError, TypeError, KeyError, RecursionError):
                 messages.append(f"challenge {trial} missing or invalid evidence")
             else:
-                messages.append(f"challenge {trial} inadequate_measurement, {counts}")
+                message = f"challenge {trial} {status}, {counts}"
+                if status != "supported":
+                    messages.append(message)
+                elif notes is not None:
+                    notes.append(message)
     if mode == "required":  # enforce challenge
         return [issue(location, 0, "prove", message) for message in messages]
     if notes is not None:

@@ -140,6 +140,47 @@ Never send an answer, an oracle observation or a class label to the subject.
    Execution alone still lacks fault validation. Advisory preserves prior
    exits. Required exits 1 while any of these obligations remain.
 
+## Validating a measurement
+
+A faulty subject can disagree on a case unrelated to its intended fault.
+That difference earns no credit. Before execution, designate the exact
+case, its independent answer and the predicted faulty decision. Keep the
+same case set across subjects and never give them the key. Work on
+isolated fixtures. Never change a user's application to simulate a fault.
+
+1. After freezing the variations and before measuring, write
+   `fault-plan.json` in the trial directory. Include version 1, trial,
+   manifest_sha256, variations_sha256 and subjects_sha256 as for execution,
+   candidate (reference or a distinct product name) and a nonempty controls
+   list. Each row contains a unique fault name, case (variation ID),
+   expected and faulty. The independent answer must equal expected and
+   differ from faulty. No fault can also be the reference or candidate.
+   Retain the plan's raw digest outside the run before using results.
+   In CONTEXT front matter bind it under `fault_plan_<trial-id>`, for
+   example `fault_plan_EXP-001-trial: <lowercase SHA-256>`.
+2. Keep the execution and reductions intact. Supply `fault-observations.json`
+   with a rows list of id, subject and observed for each additional
+   subject and case. Reuse the original reference and ignore-branch rows.
+   Keep each pair once. Never convert a missing result or crash to unknown.
+3. Write `validation.json` last with version 1, trial, execution_sha256,
+   plan_sha256, observations_sha256 (of fault-observations.json) and
+   withheld (distinct variation IDs to exclude in a separate negative
+   control, or an empty list). Use the same file and digest rules as the
+   frozen challenge. No report field supplies a trusted score.
+4. Verify earlier gates, trial, links, IDs, roles and the independent plan
+   digest. A designated fault is detected only when the reference agrees
+   and that fault produces the exact predicted difference on its case.
+   Report survivors, untested cases and mismatches. Recompute the withheld
+   view without shrinking the denominator or changing the primary score.
+5. Report inadequate_measurement first for incomplete coverage, missing
+   results or plan binding, truncation, reference errors or undetected
+   faults. Otherwise a wrong candidate yields product_defect, and full
+   agreement yields supported within the declared scope. Unknown agreement
+   establishes uncertainty handling only. Advisory preserves prior exits.
+   Required exits 1 on malformed evidence or any outstanding obligation.
+   Only supported results for every method can leave an earlier exit 0
+   unchanged. An earlier refusal always stands.
+
 ## Paired claim controls
 
 A lending check that always allows can look right on an active member.

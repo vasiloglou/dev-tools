@@ -82,6 +82,9 @@ the artifact check.
    described under “Frozen challenges” in `references/trials.md`.
    Predict which changes should preserve or reverse each decision. Keep
    original inputs and trace each discrepancy to a smaller replay when possible.
+   Before running the subjects, name each deliberate fault and the case
+   that should detect it. Bind the plan digest independently in CONTEXT.
+   See “Validating a measurement” in `references/trials.md`.
 5. **Smallest outcome contract.** Only the targets that held and the outcomes
    the prototype showed matter. Specify locks exactly these. Fill the **method
    record**: one row per Go or Pivot goal with the asset hash, metric
