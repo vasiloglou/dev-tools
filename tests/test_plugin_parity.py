@@ -1551,8 +1551,10 @@ def test_parity_challenge_validation(repo, provider, anchor):
     rebuild(repo)
     done = run_probe(repo, "phase_tool", provider)
     # The expanded inheritance case reaches the shared priority rule first.
-    diagnostic = "inheritance: python expected exit 1" if "validation priority" in anchor else "challenge"
+    diagnostic = "inheritance:" if "validation priority" in anchor else "challenge"
     assert done.returncode == 1 and diagnostic in done.stderr, done.stderr
+    if "validation priority" in anchor:
+        assert "expected exit 1" in done.stderr and "got 0" in done.stderr
 
 
 @pytest.mark.parametrize("provider", SIDES)
