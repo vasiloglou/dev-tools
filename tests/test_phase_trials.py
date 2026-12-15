@@ -1193,7 +1193,7 @@ def test_fault_budget(tmp_path, monkeypatch, key):
     assert len(json.loads((tmp_path / "fault-observations.json").read_text())["rows"]) <= 6
 
 
-def fault_fixture(project, case):
+def fault_fixture(project, case, *, obligation=None):
     repo, run = project
     trial = register(run, plain=True)
     folder = repo / "trials/04" / trial
@@ -1207,9 +1207,9 @@ def fault_fixture(project, case):
         return hashlib.sha256(raw).hexdigest()
 
     deps = dict.fromkeys(("model", "generator", "adapter", "decisions", "gnd"), "a" * 64)
-    ob = dict(id="demo", rule_sha256="b" * 64, dependencies=deps, scope={"desk": 1}, required=["eligible"])
+    ob = obligation or dict(id="demo", rule_sha256="b" * 64, dependencies=deps, scope={"desk": 1}, required=["eligible"])
     item = dict(local=1)
-    row = dict(obligation="demo", variant="eligible", origin="authored", input_sha256=save(None, item))
+    row = dict(obligation=ob["id"], variant="eligible", origin="authored", input_sha256=save(None, item))
     source = save(None, dict(**row, seed=17, dependencies=deps))
     manifest = dict(version=1, seed=17, cases=[dict(**row, id=source)], obligations=[ob], uncovered=[])
     digest = save("manifest.json", manifest)
@@ -1691,3 +1691,209 @@ def test_promotion_guidance():
         template = root / "templates/PROVE.md"
         text = template.read_text()
         assert "references/trials.md" in text and "references/specify.md" in text, template
+
+
+INHERIT = ROOT / ".planning/milestones/prove-experiments/notes/phase-6-corpus"
+
+
+def inheritance_fixture(project, *, case="ok", local=None):
+    repo, run = project
+    source, pin = fault_fixture(project, case)
+    home = repo / "trials/04"
+    old = home / source
+    ob, = json.loads((old / "manifest.json").read_bytes())["obligations"]
+    extra = dict(ob, id="reciprocal", scope={"desk": 2})
+    if local:
+        trial, local_pin = fault_fixture(project, local, obligation=extra)
+        folder = home / trial
+        snapshot = folder / "inherited" / source
+        shutil.copytree(old, snapshot)
+    else:
+        trial, local_pin, folder = source, None, old
+        snapshot = folder / "inherited" / source
+        snapshot.mkdir(parents=True)
+        for p in list(folder.iterdir()):
+            if p.is_file():
+                p.rename(snapshot / p.name)
+    meta = dict(phase="03", revision="c" * 40, trial=source, plan_sha256=pin)
+    for name in ("challenge", "validation"):
+        meta[name + "_sha256"] = hashlib.sha256((snapshot / (name + ".json")).read_bytes()).hexdigest()
+    row = dict(ob, source_sha256=promotion_hash(dict(source=meta, obligation=ob)))
+    report = dict(version=1, trial=trial, source=meta, obligations=[row])
+    return folder, snapshot, report, local_pin
+
+
+def bind_inheritance(repo, folder, report, local_pin=None, mode="required"):
+    raw = json.dumps(report).encode()
+    (folder / "inheritance.json").write_bytes(raw)
+    ctx = fault_context(repo, folder.name, local_pin, mode)
+    binding = f"inheritance_{folder.name}: {hashlib.sha256(raw).hexdigest()}"
+    ctx.write_text(ctx.read_text().replace("trial_home:", binding + "\ntrial_home:"))
+    return ctx
+
+
+def inheritance_result(run, code):
+    data = run("check", "--prove", "04", plain=True, code=code)["data"]
+    messages = data.get("notes", []) + [r["message"] for r in data.get("issues", [])]
+    return "\n".join(messages)
+
+
+@pytest.mark.parametrize("control", json.loads((INHERIT / "controls.json").read_bytes()), ids=lambda c: c["case"])
+def test_inheritance_corpus(project, control):
+    repo, run = project
+    answer = json.loads((INHERIT / "answers.json").read_bytes())[control["case"]]
+    folder, _, report, pin = inheritance_fixture(project, local="ok" if "local" in control else None)
+    row, = report["obligations"]
+    if "change" in control:
+        key = control["change"]
+        (row if key == "rule_sha256" else row["dependencies"])[key] = "d" * 64
+    for field in ("scope", "required"):
+        if field in control:
+            row[field] = control[field]
+    if "add" in control:
+        report["obligations"].append(dict(row, **control["add"], source_sha256=None))
+    for mode in ("required", "advisory"):
+        bind_inheritance(repo, folder, report, pin, mode)
+        summary = inheritance_result(run, answer["exit"] if mode == "required" else 0)
+        for name, status in answer["prior"].items():
+            assert f"{name}={status}" in summary
+        assert "remaining=" + (",".join(answer["remaining"]) or "none") in summary
+        assert ("inadequate_measurement" if answer["exit"] else "supported") in summary
+        assert "reused=" + str(list(answer["prior"].values()).count("covered")) + "/" + str(len(answer["prior"])) in summary
+        assert report["source"]["revision"] in summary
+        if "change" in control:
+            assert control["change"] in summary
+        if "local" in control:
+            assert "local=supported" in summary
+
+
+@pytest.mark.parametrize("case", [
+    "revision", "trial", "phase", "future", "root", "plan", "manifest", "row", "swap", "duplicate",
+    "foreign", "dropped", "open", "stale close", "encoding", "nan", "link", "parent", "escape", "missing",
+    "recursive", "unbound", "dangling", "unrelated", "orphan", "extra", "duplicate pin", "bad pin", "no row",
+    "stale pin", "empty", "version", "duplicate key", "source id", "new digest", "local link",
+])
+def test_inheritance_invalid(project, case):
+    repo, run = project
+    folder, snap, report, pin = inheritance_fixture(project, local="ok" if case == "unrelated" else None)
+    meta, rows = report["source"], report["obligations"]
+    if case in ("revision", "phase", "future", "root", "plan", "escape", "source id"):
+        field, value = {"revision": ("revision", "d" * 40), "phase": ("phase", "04"), "future": ("phase", "11"),
+                        "root": ("validation_sha256", "0" * 64), "plan": ("plan_sha256", "0" * 64),
+                        "escape": ("trial", "../" + snap.name), "source id": ("trial", "EXP-999-trial")}[case]
+        meta[field] = value
+        if case != "revision":
+            ob, = json.loads((snap / "manifest.json").read_bytes())["obligations"]
+            rows[0]["source_sha256"] = promotion_hash(dict(source=meta, obligation=ob))
+    if case == "trial":
+        report["trial"] = "EXP-900-other"
+    if case == "manifest":
+        (snap / "manifest.json").write_text("{}")
+    if case == "row":
+        rows[0]["source_sha256"] = "1" * 64
+    if case == "no row":
+        rows[0]["source_sha256"] = None
+    if case == "swap":
+        rows.append(dict(rows[0], id="another"))
+        rows[0]["source_sha256"] = None
+    if case == "new digest":
+        rows.append(dict(rows[0], id="new"))
+    if case == "duplicate":
+        rows.append(rows[0])
+    if case == "empty":
+        rows.clear()
+    if case == "version":
+        report["version"] = True
+    if case == "extra":
+        report["status"] = "supported"
+    if case == "foreign":
+        method(repo, "EXP-999-trial")
+    if case in ("open", "dropped", "stale close"):
+        log = folder.parent / "trials.jsonl"
+        item = json.loads(log.read_bytes())
+        if case == "open":
+            del item["close"]
+        elif case == "dropped":
+            item["close"]["disposition"] = "dropped"
+        else:
+            item["close"]["result"] = "edited"
+        log.write_text(json.dumps(item) + "\n")
+    if case in ("link", "parent"):
+        path = snap.parent if case == "parent" else snap / "observations.json"
+        path.symlink_to(path.rename(repo / "outside"))
+    if case == "missing":
+        (snap / "reductions.json").unlink()
+    if case == "recursive":
+        (snap / "inheritance.json").write_text("{}")
+    if case == "orphan":
+        (folder / "observations.json").write_text("{}")
+    if case == "nan":
+        rows[0]["scope"]["desk"] = float("nan")
+    ctx = bind_inheritance(repo, folder, report, pin)
+    path = folder / "inheritance.json"
+    if case in ("encoding", "duplicate key"):
+        raw = path.read_bytes()
+        new = b"\xff" if case == "encoding" else b'{"version":1,' + raw[1:]
+        ctx.write_text(ctx.read_text().replace(hashlib.sha256(raw).hexdigest(), hashlib.sha256(new).hexdigest()))
+        path.write_bytes(new)
+    if case == "local link":
+        path.symlink_to(path.rename(repo / "outside"))
+    if case == "stale pin":
+        path.write_bytes(path.read_bytes() + b"\n")
+    if case == "dangling":
+        path.unlink()
+    if case == "unbound":
+        ctx = fault_context(repo, folder.name, None)
+    if case in ("duplicate pin", "bad pin"):
+        line = next(x for x in ctx.read_text().splitlines() if x.startswith("inheritance_"))
+        ctx.write_text(ctx.read_text().replace(line, line + "\n" + line if case == "duplicate pin" else line[:-2]))
+    for mode in ("required", "advisory"):
+        ctx.write_text(ctx.read_text().replace("challenge: required", "challenge: " + mode))
+        message = inheritance_result(run, int(mode == "required"))
+        assert "challenge" in message and "demo=covered" not in message
+
+
+@pytest.mark.parametrize("case", ["ok", "defect", "gap", "missing", "truncated", "survives", "reference",
+                                   "codex", "claude", "prior", "mixed", "nested", "model", "gnd", "array"])
+def test_inheritance_verdict(project, case, monkeypatch):
+    repo, run = project
+    if case in ("codex", "claude"):
+        from test_sync import mixed_example
+        skills = mixed_example(repo, "phase", case)
+        monkeypatch.setattr(sys.modules[__name__], "TOOL", skills / "process-phase/scripts/phase_tool.py")
+    folder, _, report, pin = inheritance_fixture(project, case=case)
+    row = report["obligations"][0]
+    if case in ("model", "gnd"):
+        row["dependencies"][case] = "9" * 64
+    if case in ("nested", "array"):
+        row["scope"]["desk"] = [{"id": None if case == "nested" else 1}]
+    ctx = bind_inheritance(repo, folder, report, pin)
+    if case == "mixed":
+        proof = ctx.parent / "04-EVIDENCE/prove.md"
+        first = proof.read_text().splitlines()[-1]
+        second = register(run, plain=True)
+        method(repo, second)
+        proof.write_text(proof.read_text() + first.replace("G1", "G2") + "\n")
+    setting = "claim_controls: required\n" if case == "prior" else ""
+    ctx.write_text(ctx.read_text().replace("trial_home:", setting + "challenge_replays: propose\ntrial_home:"))
+    message = inheritance_result(run, int(case not in ("ok", "codex", "claude")))
+    if case in ("ok", "codex", "claude", "prior", "mixed", "defect"):
+        assert "demo=covered" in message
+        assert ("product_defect" if case == "defect" else "supported") in message
+    else:
+        kind = "changed" if case in ("model", "gnd", "array") else "unknown" if case == "nested" else "untested"
+        assert f"demo={kind}" in message and "inadequate_measurement" in message
+    assert "replay proposal " not in message
+
+
+@pytest.mark.parametrize("source, local, status", [
+    ("ok", "defect", "product_defect"), ("defect", "ok", "product_defect"),
+    ("defect", "gap", "inadequate_measurement"), ("ok", "truncated", "inadequate_measurement"),
+])
+def test_inheritance_priority(project, source, local, status):
+    repo, run = project
+    folder, _, report, pin = inheritance_fixture(project, case=source, local=local)
+    row = report["obligations"][0]
+    report["obligations"].append(dict(row, id="reciprocal", scope={"desk": 2}, source_sha256=None))
+    bind_inheritance(repo, folder, report, pin)
+    assert f"challenge {folder.name} {status}," in inheritance_result(run, 1)

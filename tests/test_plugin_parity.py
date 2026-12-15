@@ -762,3 +762,18 @@ def test_parity_challenge_promotion(repo, provider, anchor, change):
     rebuild(repo)
     done = run_probe(repo, "phase_tool", provider)
     assert done.returncode == 1 and "promotion" in done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("anchor, change", [
+    ('if _scope_changes(source, target):', 'if False:'),
+    ('_execution_require(row["source_sha256"] == expected)', 'pass'),
+])
+def test_parity_inheritance(repo, provider, anchor, change):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    text = script.read_text()
+    assert text.count(anchor) == 1
+    script.write_text(text.replace(anchor, change))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "inheritance" in done.stderr, done.stderr
