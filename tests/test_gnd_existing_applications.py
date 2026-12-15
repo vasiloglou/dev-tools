@@ -1,4 +1,4 @@
-"""Phase 1 of gnd-application-extension. Only disposable trial copies are staged."""
+"""Badge extension and per-installation replay on disposable copies."""
 from collections import Counter
 from hashlib import sha256
 import json
@@ -20,6 +20,7 @@ TRIAL = ROOT / ".planning/milestones/gnd-application-skill/notes/phase-2/trial"
 PROVIDER = ROOT / "tests/fixtures/gnd-existing-applications/extension/roster.py"
 ADAPTER = "app/service/roster.py"
 MANIFEST = "app/service/.gnd-codegen.json"
+MODEL = "model.orm.yaml"
 ENROLLMENT = "requires_enrollment"
 MEMBERSHIP = "requires_current_membership"
 INVALID = "provider_exception"
@@ -100,7 +101,7 @@ def snapshot(root):
 def run():
     python = Path(find_pinned_python())
     env = dict(os.environ, PATH=str(python.parent) + os.pathsep + os.environ["PATH"],
-               PYTHONDONTWRITEBYTECODE="1")
+               PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0")
     env.pop("PYTHONPATH", None)
     env.pop("PYTHONOPTIMIZE", None)
 
@@ -265,6 +266,8 @@ def stage_candidate(root, *, baseline, replacement, write):
         raise ValueError("link")
     if (root / ADAPTER).stat().st_nlink != 1:
         raise ValueError("hardlink")
+    if list(root.rglob("*.orm.yaml")) != [root / "app" / MODEL]:
+        raise ValueError("model")
     tree = snapshot(root)
     owners = json.loads((root / MANIFEST).read_text(encoding="utf-8"))["files"]
     # Match literal snapshot keys. Normalizing a claim could hide an escape or alias.
@@ -293,10 +296,9 @@ def evidence():
             stream.write("\n")
 
 
-@pytest.fixture(scope="module")
-def original(tmp_path_factory, run, evidence):
+def baseline_trial(directory, run):
     source = snapshot(TRIAL)
-    root = shutil.copytree(TRIAL, tmp_path_factory.mktemp("original") / "trial", symlinks=True)
+    root = shutil.copytree(TRIAL, directory / "trial", symlinks=True)
     assert snapshot(root) == source
     (root / "app/.local").write_text("hidden\n")
     sentinel = root / "app/notes.txt"
@@ -305,8 +307,15 @@ def original(tmp_path_factory, run, evidence):
     frozen = snapshot(root)
     history = replay(root, run)
     data = observe(root, run, ORIGINAL) | {"replay": history}
-    assert data["tree"] == frozen
+    assert data["tree"] == frozen and snapshot(TRIAL) == source
     assert not discrepancies(ORIGINAL, data["cases"])
+    return root, data
+
+
+@pytest.fixture(scope="module")
+def original(tmp_path_factory, run, evidence):
+    root, data = baseline_trial(tmp_path_factory.mktemp("original"), run)
+    frozen, source = data["tree"], snapshot(TRIAL)
     evidence["original"] = data
     yield root, data
     assert snapshot(root) == frozen and snapshot(TRIAL) == source
@@ -336,7 +345,8 @@ def refused(root, baseline, reason, evidence, *, control=None):
         stage_candidate(root, baseline=baseline, replacement=PROVIDER.read_bytes(), write=writer)
     writer.assert_not_called()
     assert snapshot(root) == before
-    evidence["controls"][control or reason] = dict(reason=str(error.value), writes=writer.call_count)
+    evidence["controls"][control or reason] = dict(invocation="stage_candidate", input=identity(before),
+                                                  reason=str(error.value), writes=writer.call_count, changes={})
 
 
 def test_extension_baseline(original, run, evidence):
@@ -408,6 +418,10 @@ def test_extension_replacement(tmp_path, original, run):
 
 @pytest.mark.parametrize("mutation", ["arrays", "sentinel"])
 def test_extension_regression(tmp_path, original, run, evidence, mutation):
+    evidence[mutation] = regression(tmp_path, original, run, mutation)
+
+
+def regression(tmp_path, original, run, mutation):
     root, baseline = original
     copy = shutil.copytree(root, tmp_path / "trial", symlinks=True)
     provider = PROVIDER.read_text(encoding="utf-8")
@@ -429,7 +443,7 @@ def test_extension_regression(tmp_path, original, run, evidence, mutation):
         assert result["reasons"] == ["array-off", "array-on", "array-restored", "array-unenrolled"]
     else:
         assert result["reasons"] == ["unexpected tree"]
-    evidence[mutation] = data | {"comparison": result}
+    return data | {"comparison": result}
 
 
 @pytest.mark.parametrize("alias", [
@@ -450,6 +464,10 @@ def test_extension_manifest_conflict(tmp_path, original, evidence, alias):
 
 @pytest.mark.parametrize("reason", ["ownership", "link", "hardlink", "stale"])
 def test_extension_refusal(tmp_path, original, evidence, reason):
+    conflict(tmp_path, original, evidence, reason)
+
+
+def conflict(tmp_path, original, evidence, reason):
     root, baseline = original
     copy = shutil.copytree(root, tmp_path / "trial", symlinks=True)
     if reason == "ownership":
@@ -462,9 +480,13 @@ def test_extension_refusal(tmp_path, original, evidence, reason):
         service.symlink_to("../../outside", target_is_directory=True)
     elif reason == "hardlink":
         (tmp_path / "outside").hardlink_to(copy / ADAPTER)
+    elif reason == "missing":
+        (copy / "app" / MODEL).unlink()
+    elif reason == "conflicting":
+        shutil.copy2(copy / "app" / MODEL, copy / "other.orm.yaml")
     else:
         (copy / ADAPTER).write_text("# local edit\n")
-    refused(copy, baseline, reason, evidence)
+    refused(copy, baseline, "model" if reason in ("missing", "conflicting") else reason, evidence, control=reason)
 
 
 def test_extension_coverage(original, candidate, evidence):
@@ -496,3 +518,335 @@ def test_extension_coverage(original, candidate, evidence):
     control = compare_cases(ids, cases, **scope, unresolved=report["unresolved"])
     assert control == {"status": "incomplete", "reasons": ["U1"]}
     evidence["controls"]["U1"] = control
+
+
+BEFORE = "1ff3649bc46306b3d8f44f46c361561c5b59afa338c01c61b5ba358070ca8eeb"
+EVOLVE = [MODEL, "proposal.json", "--workspace", ".", "--records", "records", "--policy", "additive",
+          "--format", "json"]
+
+
+def checkout_proposal():
+    operation = json.loads(PROVIDER.with_name("check_out.json").read_bytes())
+    text = (TRIAL / "app" / MODEL).read_text() + "  - " + json.dumps(operation) + "\n"
+    candidate = dict(text=text, sha256=sha256(text.encode()).hexdigest(), encoding="utf-8", media_type="application/yaml")
+    add = dict(operation_id="checkout", kind="add", after=operation,
+               locator=dict(locator_kind="element", collection="operations", element_id="check_out"))
+    return dict(schema_version=3, proposal_id="checkout", expected_model_sha256=BEFORE,
+                candidate_model=candidate, operations=[add], rationale="Remove the bound person's existing entry.",
+                audit=dict(actor_id="fixture", origin="badge-plan", requested_at="2026-12-14T00:00:00Z"),
+                linked_projects=[], artifacts=[])
+
+
+def preview_checkout(work, run):
+    assert digest(work / MODEL) == BEFORE
+    proposal = checkout_proposal()
+    (work / "proposal.json").write_text(json.dumps(proposal))
+    before = snapshot(work)
+    result = run(work, "gnd", "evolve", "preview", *EVOLVE, "--out", "preview.json")
+    assert result["exit"] == 0, result["stderr"] + result["stdout"][:500]
+    reviewed = snapshot(work)
+    assert all(reviewed[key] == value for key, value in before.items())
+    preview = json.loads((work / "preview.json").read_bytes())
+    review_checkout(work, preview)
+    return reviewed, result | {"inputs": before, "preview_sha256": PREVIEW}
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+
+
+def identity(value):
+    return sha256(canonical(value).encode()).hexdigest()
+
+
+# Reviewed pinned preview. Bind the entire report, including the verbalization and provenance.
+AFTER = "d62fca9d4c28730f311d72b956cf353e9a36c12033d18631357ea0800833891f"
+PREVIEW = "0e900f50642e57e7f98093842d41da7dd96b26e630fc8e6ec87e353a86b612fd"
+
+
+def review_checkout(work, preview):
+    proposal = checkout_proposal()
+    assert digest(work / MODEL) == BEFORE and (work / "proposal.json").read_text() == json.dumps(proposal)
+    add, = proposal["operations"]
+    op = add["after"]
+    atom = {"fact_type": "entry", "bind": {"person": "$person"}}
+    assert op["parameters"] == [{"name": "person", "object_type": "person"}]
+    condition, = op["preconditions"]
+    assert condition["id"] == "requires_entry" and condition["require"] == [atom]
+    assert op["effects"] == [{"retract": atom}]
+    add.update(before=None, before_sha256=None, after_sha256=identity(op))
+    assert preview["proposal"] == proposal and preview["proposal_sha256"] == identity(proposal)
+    assert preview["before_model"]["text"].encode() == (work / MODEL).read_bytes()
+    assert preview["candidate_model"] == proposal["candidate_model"]
+    assert preview["affected_references"] == ["operations[check_out]"]
+    assert preview["validation"] == {"valid": True, "warnings": [], "model_sha256": AFTER}
+    assert not preview["breaking"] and preview["policy"] == "additive" and not preview["policy_issues"]
+    assert [(e["reference"], e["change"]) for e in preview["blast_radius"]["entries"]] == [
+        ("model", "modified"), ("model.verbalization", "modified"),
+        ("operations[check_out]", "added"), ("operations[check_out].provenance", "added")]
+    assert preview["preview_sha256"] == PREVIEW == identity({k: v for k, v in preview.items() if k != "preview_sha256"})
+
+
+def apply_checkout(work, reviewed, run):
+    if snapshot(work) != reviewed:
+        raise ValueError("stale")
+    preview = json.loads((work / "preview.json").read_bytes())
+    review_checkout(work, preview)
+    applied = run(work, "gnd", "evolve", "apply", *EVOLVE, "--preview", "preview.json")
+    assert applied["exit"] == 0, applied["stderr"]
+    state, end = json.JSONDecoder().raw_decode(applied["stdout"])
+    record = json.loads(applied["stdout"][end:])
+    for item in (state, record):
+        assert (item["old_model_sha256"], item["new_model_sha256"], item["preview_sha256"]) == (BEFORE, AFTER, PREVIEW)
+        assert item["proposal_sha256"] == preview["proposal_sha256"]
+    assert record["published_with_drift"] is False and record["validation"] == preview["validation"]
+    assert record["operations"] == preview["proposal"]["operations"]
+    assert record["blast_radius_sha256"] == preview["blast_radius"]["report_sha256"]
+    assert digest(work / MODEL) == AFTER
+    return applied | {"inputs": reviewed}
+
+
+def stale_checkout(work, reviewed, run, name):
+    path = work / name
+    saved = path.read_bytes()
+    path.write_bytes(saved + b"\n")
+    before = snapshot(work)
+    command = Mock(wraps=run)
+    with pytest.raises(ValueError, match="stale") as exc:
+        apply_checkout(work, reviewed, command)
+    command.assert_not_called()
+    assert snapshot(work) == before
+    path.write_bytes(saved)
+    return dict(invocation="apply_checkout", input=before[name], refusal=str(exc.value), calls=command.call_count, changes={})
+
+
+def checkout_cases(root, run):
+    app = root / "app"
+    cases = {}
+    ada, eve = {"person": "Ada"}, {"person": "Eve"}
+    post = {"enrolled": [ada, eve], "entry": [eve]}
+    for name, entries, code in (("present", [ada, eve], 0), ("absent", [eve], 1)):
+        data = json.loads((app / "fixtures/native.json").read_bytes())
+        data["facts"] = post | {"entry": entries}
+        source = "../../checkout.json"
+        (app / source).write_text(canonical(data))
+        result = run(app, "python", "-m", "service.checkout", "--native", source, "--person", "Ada")
+        assert result["exit"] == code, result
+        assert result["stdout"] == ("" if code else json.dumps(post, sort_keys=True) + "\n")
+        report = json.loads(result["stderr"])
+        assert report["error"] is None and report["exit_code"] == code
+        assert report["outcome"] == ("violated" if code else "accepted")
+        assert report["acceptance_ready"] is (code == 0)
+        walk = report["transition"]
+        assert walk["evaluated"] is True and not walk["pre_snapshot_verdicts"]
+        assert walk["computed_post"]["facts"] == post
+        step, = walk["steps"]
+        assert step["operation"] == "check_out" and step["bindings"] == ada
+        assert [(v["kind"], v["obligation"], v["verdict"]) for v in step["verdicts"]] == (
+            [("precondition", "requires_entry", "fail"), ("retract-target", None, "fail")] if code else [])
+        assert digest(app / source) == identity(data)
+        cases[name] = result | {"inputs": {source: identity(data)}}
+    return cases
+
+
+CONTRACT = "app/service/architecture.contract.yaml"
+CALLER = "app/service/checkout.py"
+GENERATED = {
+    MANIFEST: "5930ec8ec1e5023d5f6fbc030aa6e21710eb458f47af08557e4d08080425114f",
+    "app/service/artifacts/model.verbalization.txt": "b4ae5ad57ba0d60600177bcc208f63840afe2b12e540b9c10f43553357a82f75",
+    "app/service/artifacts/model.artifacts.json": "57f54b4bc2dd50f2aef765792032c3ef62b5c586bcbe2ddb6023815bbdc015b5",
+}
+
+
+def checkout_contract():
+    old = (TRIAL / CONTRACT).read_text()
+    return old.replace("modules:\n", """modules:
+  - path: checkout.py
+    symbols: [{name: main, parameters: []}]
+""").replace("entry_points:\n", """entry_points:
+  - module: checkout
+    subcommands: []
+    flags: [--person, --native]
+    consumes: [entry]
+    produces: [entry]
+    exits: [{code: 0, meaning: accepted}, {code: 1, meaning: denied}, {code: 2, meaning: unavailable}]
+""").encode()
+
+
+def check_application(root, run):
+    validated = run(root / "app", "gnd", "validate", MODEL)
+    assert validated["exit"] == 0, validated
+    calls = checkout_cases(root, run)
+    data = observe(root, run, CASES)
+    contract = json.loads(data["conformance"]["stdout"])["architecture"]
+    assert contract["declared"]["entry_points"] == 2 and "checkout.py" in contract["scanned"]
+    assert not discrepancies(CASES, data["cases"])
+    return data | {"checkout": calls, "validate": validated}
+
+
+def model_change(directory, target, baseline, run):
+    assert snapshot(target) == baseline and CALLER not in baseline
+    owners = json.loads((target / MANIFEST).read_bytes())["files"]
+    derived = {"app/service/" + f["relpath"] for f in owners if f["ownership"] == "derived"}
+    assert GENERATED.keys() - {MANIFEST} <= derived
+    assert CONTRACT in {"app/service/" + f["relpath"] for f in owners if f["ownership"] == "extension"}
+    work = directory / "evolve"
+    work.mkdir()
+    shutil.copy2(target / "app" / MODEL, work)
+    reviewed, command = preview_checkout(work, run)
+    controls = {name: stale_checkout(work, reviewed, run, name) for name in (MODEL, "proposal.json", "preview.json")}
+    applied = apply_checkout(work, reviewed, run)
+    candidate = shutil.copytree(target, directory / "trial", symlinks=True)
+    assert snapshot(candidate) == baseline
+    shutil.copyfile(work / MODEL, candidate / "app" / MODEL)
+    generated = run(candidate / "app", "gnd", "codegen", MODEL, "--out", "service")
+    assert generated["exit"] == 0, generated
+    outputs = GENERATED | {"app/" + MODEL: AFTER}
+    changes = {key: (baseline[key][0], value) for key, value in outputs.items()}
+    assert snapshot(candidate) == baseline | changes
+    contract = checkout_contract()
+    (candidate / CONTRACT).write_bytes(contract)
+    caller = PROVIDER.with_name("checkout.py")
+    shutil.copy2(caller, candidate / CALLER)
+    changes[CONTRACT] = (baseline[CONTRACT][0], sha256(contract).hexdigest())
+    changes[CALLER] = (stat.S_IFREG | 0o644, digest(caller))
+    expected = baseline | changes
+    assert snapshot(candidate) == expected
+    tested = check_application(candidate, run)
+    assert snapshot(candidate) == expected and tested["tree"] == expected
+    assert snapshot(target) == baseline
+    assert all((target / path).lstat().st_nlink == 1 for path in changes if path in baseline)
+    for path in changes:
+        shutil.copy2(candidate / path, target / path)
+    assert snapshot(target) == expected
+    checked = check_application(target, run)
+    assert checked == tested and snapshot(target) == expected
+    return dict(preview=command, controls=controls, apply=applied, generate=generated, changes=changes,
+                verified=checked, candidate_sha256=identity(tested))
+
+
+PLUGINS = ("dvtp", "dvtm")
+NOTES = ROOT / ".planning/milestones/gnd-application-extension/notes/phase-2"
+
+
+def installed_skills(directory, plugin):
+    package = shutil.copytree(ROOT / "plugins" / plugin, directory / plugin)
+    reviewed = json.loads((ROOT / "tests/fixtures/plugin-parity/cells.json").read_bytes())["documents"]
+    files = {}
+    for name in ("gnd-existing-applications/SKILL.md", "gnd-existing-applications/agents/openai.yaml",
+                 "gnd-application/SKILL.md"):
+        path = package / "skills" / name
+        expected = reviewed["skills/" + name]
+        files[name] = digest(path)
+        assert files[name] == (expected[plugin] if isinstance(expected, dict) else expected)
+    skill = package / "skills/gnd-existing-applications"
+    instructions = (skill / "SKILL.md").read_text()
+    assert "disable-model-invocation: true" in instructions.split("---")[1]
+    assert "allow_implicit_invocation: false" in (skill / "agents/openai.yaml").read_text()
+    assert "Review the preview" in instructions and "Stop on drift" in instructions
+    return package, files
+
+
+def new_app_guard(directory, package, run):
+    instructions = (package / "skills/gnd-application/SKILL.md").read_text()
+    assert "Inspect the destination including hidden\nfiles before writing. Stop if it contains anything." in instructions
+    target = directory / "new-app"
+    target.mkdir()
+    (target / ".keep").touch()
+    before = snapshot(target)
+    # Execute the installed prose's directory check. The skill has no executable entry point.
+    inspect = run(target, "python", "-I", "-c",
+                  "import os, sys; names = os.listdir('.'); print(names); sys.exit(bool(names))")
+    assert inspect["exit"] == 1 and inspect["stdout"] == "['.keep']\n"
+    assert snapshot(target) == before
+    return inspect | {"inputs": before, "changes": {}}
+
+
+def installed_trial(directory, plugin, run):
+    package, skills = installed_skills(directory, plugin)
+    cases = {"new-app": new_app_guard(directory, package, run)}
+    original = baseline_trial(directory / "source", run)
+    root, baseline = original
+    cases["baseline"] = baseline
+    controls = {"controls": {}}
+    for reason in ("ownership", "link", "missing", "conflicting", "stale"):
+        conflict(directory / reason, original, controls, reason)
+    cases.update(controls["controls"])
+    cases["regression"] = regression(directory / "regression", original, run, "arrays")
+    target = shutil.copytree(root, directory / "provider/trial", symlinks=True)
+    stage_candidate(target, baseline=baseline, replacement=PROVIDER.read_bytes(), write=Path.write_bytes)
+    provider = observe(target, run, CASES)
+    scope = dict(before=baseline["tree"], after=provider["tree"], replacement_digest=digest(PROVIDER))
+    result = compare_cases(list(PLAN), provider["cases"], **scope)
+    assert result == {"status": "complete", "reasons": []}
+    assert provider["conformance"] == baseline["conformance"]
+    for name in CASES.keys() - set(PLAN["R1"].split()):
+        assert provider["cases"][name] == baseline["cases"][name]
+    cases["provider"] = provider | {"comparison": result, "changes": {ADAPTER: provider["tree"][ADAPTER]}}
+    control = target / "evidence/control"
+    request = run(control, "python", "-IS", "evaluate.py", "capabilities.json", "extension.json")
+    report = json.loads(request["stdout"])
+    unresolved = report["unresolved"]
+    assert request["exit"] == 1 and report["verdict"] == "incomplete" and unresolved == ["U1"]
+    incomplete = compare_cases(list(PLAN), provider["cases"], **scope, unresolved=unresolved)
+    assert incomplete == {"status": "incomplete", "reasons": ["U1"]}
+    assert snapshot(target) == provider["tree"]
+    cases["U1"] = request | {"inputs": snapshot(control), "comparison": incomplete, "changes": {}}
+    cases["model"] = model_change(directory, target, provider["tree"], run)
+    assert snapshot(root) == baseline["tree"]
+    return dict(plugin=plugin, skills=skills, revision=GND_COMMIT, driver=digest(Path(__file__)),
+                plan=PLAN, cases=cases)
+
+
+def trial_bytes(actual):
+    return (json.dumps(actual, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
+
+
+def verify_evidence(path, actual):
+    # Exact canonical bytes also reject duplicate JSON keys and bool/int substitutions.
+    assert path.is_file() and not path.is_symlink(), f"missing trial {path}"
+    assert digest(path) == sha256(trial_bytes(actual)).hexdigest(), f"trial differs: {path}"
+
+
+def run_installations(tmp_path, run, notes, trial):
+    """Capture one real installation or independently replay both against the retained files."""
+    capture = os.getenv("DVT_GND_CAPTURE")
+    required = os.getenv("DVT_GND_REPLAY") == "required"
+    plugins = PLUGINS
+    if capture:
+        folder = Path(capture).resolve()
+        assert not required and not folder.is_relative_to(ROOT)
+        selected = os.environ["DVT_GND_PLUGIN"]
+        assert selected in PLUGINS
+        plugins = (selected,)
+        folder.mkdir(parents=True, exist_ok=True)
+    else:
+        folder = notes if required else tmp_path
+    for plugin in plugins:
+        actual = trial(tmp_path / plugin, plugin, run)
+        assert actual["plugin"] == plugin
+        path = folder / f"{plugin}.json"
+        if not required:
+            with path.open("xb") as stream:
+                stream.write(trial_bytes(actual))
+        verify_evidence(path, actual)
+        yield actual
+
+
+def test_installed_extension(tmp_path, run):
+    results = list(run_installations(tmp_path, run, NOTES, installed_trial))
+    if len(results) == 2:
+        first, second = results
+        assert first["skills"] != second["skills"]
+        assert identity(first["cases"]) == identity(second["cases"])
+    actual = results[0]
+    path = tmp_path / "damaged.json"
+    with pytest.raises(AssertionError, match="missing trial"):
+        verify_evidence(path, actual)
+    cases = actual["cases"]
+    for change in ({"plugin": "other"}, {"skills": {}}, {"revision": "stale"}, {"cases": {}},
+                   {"cases": cases | {"provider": "skipped"}}, {"cases": cases | {"U1": cases["U1"] | {"exit": 0}}},
+                   {"cases": cases | {"model": cases["model"] | {"changes": {}}}}):
+        path.write_bytes(trial_bytes(actual | change))
+        with pytest.raises(AssertionError, match="trial differs"):
+            verify_evidence(path, actual)

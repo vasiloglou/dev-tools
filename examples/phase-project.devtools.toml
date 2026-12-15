@@ -244,3 +244,7 @@ dest = ".claude/skills/route-roadmap-phase"
 [[sync]]
 source = "skills/gnd-application"
 dest = ".claude/skills/gnd-application"
+
+[[sync]]
+source = "skills/gnd-existing-applications"
+dest = ".claude/skills/gnd-existing-applications"
