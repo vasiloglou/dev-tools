@@ -32,7 +32,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 194 paths, 56 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -73,9 +73,9 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 194
-    assert len(cases["features"]) == 22
-    assert len(cases["documents"]) == 137 and len(cases["observations"]) == 43
+    assert len(paths) == len(set(paths)) == 196
+    assert len(cases["features"]) == 23
+    assert len(cases["documents"]) == 139 and len(cases["observations"]) == 43
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -141,6 +141,8 @@ def test_parity_selection_cannot_substitute_results(repo, original, replacement,
 
 
 @pytest.mark.parametrize("path,old,new,reason", [
+    ("skills/gnd-existing-applications/SKILL.md", "Review the preview", "Skip the preview", "gnd-existing-applications"),
+    ("skills/gnd-existing-applications/agents/openai.yaml", "false", "false # changed", "gnd-existing-applications"),
     ("skills/coders/scripts/coders_tool.py", None, "", "coders_tool.py"),
     ("skills/coders/scripts/coders_tool.py", None, "raise SystemExit(0)\n", "coders_tool.py"),
     ("skills/coders/scripts/coders_tool.py", "return \"Coded-By: \" + value", "return 'skipped'", "coders_tool.py"),

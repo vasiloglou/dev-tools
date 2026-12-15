@@ -1,0 +1,65 @@
+{
+  "base": "fc122109a7f6b4fca213afb2f6a36dc0bc844e02",
+  "base_commit": "fc122109a7f6b4fca213afb2f6a36dc0bc844e02",
+  "claims": [],
+  "created": "2026-12-15T05:10:11.404729+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "dede8c49e2d8dbbc9bfa763dd5fbb8e8eb602cf49ad25fef8d2315143bd5e9e3"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-2/executed.txt",
+      "sha256": "e20b29bb6b06d37d201bc85607938004387700664345989eb1efd99ae615d995"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-2/trials.md",
+      "sha256": "e51401cddbd3f4898e31e8bca045036cf89c89f72d3db86843bda18690b7b091"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-2/verification.md",
+      "sha256": "1657be9fa61a065f4d22bb2a48a40f917d5b819087530a916999d58086dd97ab"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "17ecab14714ff8179087bc46d05b7fb596e7f3c9ab7a6659ef6dd73a2deccd13"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/extension/README.md",
+      "sha256": "e875eefc073c55d04274d0148c41796a22436353692ceb21e15988a7f88f79c7"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/extension/checkout.py",
+      "sha256": "d2000bb54c6b204036dd69031477ec753c600b5f5018d4f0e9380186a94358bf"
+    },
+    {
+      "path": "tests/test_gnd_existing_applications.py",
+      "sha256": "13c7868e60e26e98fe432ba0c4796549597d1c1933a60c1fef9e10149ac83ae3"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/gnd-application-extension-plan.md",
+      "sha256": "6341e7637c9088703bd0f6f9754013f3fac8b78a941129cf3ad4ccde6c824b9b"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-2-spec.md",
+      "sha256": "6241ab65ac42f6b82f3ad335b5c12ddc819bfc8e7aa50a8528124520371e5b02"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/reviews/phase-2-r1/review.md",
+      "sha256": "aba375edc67acd15a0a94f82a291927f07f485579b1c0950d717fae5987114e8"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-2/review-controls.md",
+      "sha256": "48ea1ce0c3d3679c3880abd55e4730b26edc983c246e5da553268863400b9989"
+    }
+  ],
+  "head": "c76ad894cc7829746e71538d182240cdccf11654",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently review gnd-application-extension phase-2 against the approved plan, in particular Verify repairs to F1 through F3 against the first review. Round 1 examined the complete implementation diff since b12f8aeb. This packet contains every repair after the original review was retained at fc122109a7f6b4fca213afb2f6a36dc0bc844e02. Look for broken inputs, mode or ownership claims and regressions caused by those changes. The full JSON trial outputs are recorded separately by the supervisor. The owner selected auto=true and Gemini through close. Inspect the scoped artifacts read-only. Do not edit or run tests. Seek counterexamples and distinguish genuine defects from preferences. Give concrete reproductions and line references for material findings, each starting F1. or F2. etc. If none say No findings. End with a single verdict APPROVE or REQUEST CHANGES.",
+  "subject": "phase",
+  "version": 1
+}

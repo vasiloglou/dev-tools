@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build a new GND application · dev-tools</title>
+<title>Build or extend a GND application · dev-tools</title>
 <meta name="description" content="Give the gnd-application skill a plan, an empty directory and a GND revision. Follow a Python predicate from its name in the model to a checked result.">
 <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -24,7 +24,7 @@
 
 <main>
 <div class="page-head"><div class="wrap">
-  <p class="eyebrow">The gnd-application skill</p>
+  <p class="eyebrow">GND applications · <a href="#extend">Already have a model?</a></p>
   <h1>Build a new GND application</h1>
   <p class="lede">Start with a rule you can test. For example, a command may print the number you give it only if the number is prime. The skill turns your plan into a model, builds the application and checks what the command actually does.</p>
 </div></div>
@@ -75,6 +75,10 @@ Show me how to replay each case.</pre>
   <h2>What to review before you accept the application</h2>
   <p>Read the model alongside your plan. Check that each requirement has a case you can run from a clean copy. For the prime example, rerun a prime, a composite and a missing provider. Compare the recorded function call, the GND decision, the exit code and the output.</p>
   <p>GND checks the rule using the facts the application supplies. Test the Python function itself as well. If a lookup needs an argument the application cannot supply, the skill should identify the unresolved requirement and report the plan as incomplete.</p>
+  <h2 id="extend">Extend an existing GND application</h2>
+  <p>In Codex, explicitly select <code>gnd-existing-applications</code>. In Claude Code, use <code>/dvtp:gnd-existing-applications</code> or <code>/dvtm:gnd-existing-applications</code>. Give the skill the project, its model, the pinned GND revision and an approved plan listing what must change and what must keep working.</p>
+  <p>For example, a badge application could accept a second roster format while preserving its original inputs. Adding check-out also needs a model change. Review the evolution preview to confirm that check-out requires an entry and removes only the named person’s entry. Replay both entry and check-out, including denials.</p>
+  <p>The skill checks a copy first and compares every file before applying the approved diff. Local edits, uncertain ownership, conflicting models or a stale preview stop the change. Ask for the old and new command results, conformance reports and any unresolved IDs. A membership lookup alone cannot list everyone on a roster.</p>
   <h2>Go deeper with GND</h2>
   <p>The <a href="https://vasiloglou.github.io/gnd-public/">GND documentation</a> explains the checker. Follow its guides to <a href="https://vasiloglou.github.io/gnd-public/agents/model-from-text/">turn a conversation into a model</a> and <a href="https://vasiloglou.github.io/gnd-public/agents/codegen-conformance/">check generated code against that model</a>. The <a href="https://vasiloglou.github.io/gnd-public/applications/">application gallery</a> shows how larger projects use these ideas.</p>
   <div class="next">

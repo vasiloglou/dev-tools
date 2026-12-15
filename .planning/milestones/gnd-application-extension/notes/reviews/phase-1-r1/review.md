@@ -1,0 +1,51 @@
+### Material Findings
+
+F1. `tests/test_gnd_existing_applications.py:243-250`, `tests/test_gnd_existing_applications.py:368-389`, `.planning/milestones/gnd-application-extension/notes/phase-1/observations.json:98-108` — `compare_cases` hardcodes `digest(PROVIDER)` instead of checking scope against the staged replacement or allowed adapter path, failing on legal non-byte-identical adapters and contaminating the T5 `arrays` regression control with a spurious `"unexpected tree"` reason.
+- **Concrete reproduction (legal input lacking in fixtures):** Stage a functionally equivalent adapter `PROVIDER.read_bytes() + b"\n"` (only `app/service/roster.py` changes, file mode unchanged, all 22 cases in `CASES` pass) and call `compare_cases(ids, cases, before=before, after=after)`.
+  - **Returned:** `{"status": "incomplete", "reasons": ["unexpected tree"]}` because `after[ADAPTER][1] != digest(PROVIDER)` (`tests/test_gnd_existing_applications.py:247`).
+  - **Expected:** `{"status": "complete", "reasons": []}` (or, if exact-diff verification is desired, pass the staged `replacement` digest to `compare_cases` rather than hardcoding global `PROVIDER`).
+- **Observed defect in phase-1 evidence:** In T5 `test_extension_regression[arrays]` (`tests/test_gnd_existing_applications.py:368-389`), the control mutates only `app/service/roster.py` to break array inputs while leaving all unrelated files intact. Yet `observations.json:98-108` records `"reasons": ["array-off", "array-on", "array-restored", "array-unenrolled", "unexpected tree"]`, conflating behavioral regression with unexpected tree changes and limiting line 386 to `assert "array-on" in result["reasons"]` instead of verifying that `"unexpected tree"` is absent.
+
+F2. `tests/fixtures/gnd-existing-applications/extension/roster.py:19`, `tests/test_gnd_existing_applications.py:50-51`, `tests/test_gnd_existing_applications.py:144`, `tests/test_gnd_existing_applications.py:171` — `roster.py` decodes JSON with locale-dependent `path.read_text()` instead of explicit UTF-8, and the test suite only exercises ASCII-escaped `\u00eb`.
+- **Concrete reproduction (legal input lacking in fixtures):** Supply a valid RFC 8259 UTF-8 JSON roster containing literal unescaped Unicode `{"members":["Ada","Zoë"]}` (UTF-8 bytes `...5a 6f c3 ab...`) with `--person Zoë` under a non-UTF-8 locale (`LC_ALL=en_US.ISO8859-1` / cp1252, or `LC_ALL=C PYTHONCOERCECLOCALE=0`).
+  - **Returned:** Under ISO-8859-1/cp1252, `path.read_text()` decodes `c3 ab` as `"Ã«"`, so `contains(person="Zoë")` silently returns `False` (denial, exit 1) instead of `True`; under uncoerced ASCII `C`, it raises `UnicodeDecodeError` (`provider_exception`, exit 2). Similarly, `test_gnd_existing_applications.py:144` uses `(app / active).write_text(case.roster)` without `encoding="utf-8"` while line 171 hashes `case.roster.encode()` (UTF-8), agreeing only because `CASES["unicode"]` and `CASES["other"]` use `\u00eb`.
+  - **Expected:** Explicit UTF-8 decoding (`json.loads(path.read_bytes(), object_pairs_hook=_envelope)` or `path.read_text(encoding="utf-8")`), returning `True` (exit 0) regardless of process locale, plus explicit `encoding="utf-8"` in the test harness and a literal UTF-8 roster case.
+
+F3. `tests/test_gnd_existing_applications.py:267-269` — `stage_candidate` checks generated-file ownership via unnormalized `Path(item["relpath"]) == Path("roster.py")`, which fails to collapse `..` segments.
+- **Concrete reproduction:** Supply a `.gnd-codegen.json` manifest whose `files` array includes `{"relpath": "sub/../roster.py", "ownership": "derived", "sha256": ...}` (or an absolute path to `app/service/roster.py`) predating the baseline snapshot.
+  - **Returned:** `Path("sub/../roster.py") == Path("roster.py")` evaluates to `False`, so `stage_candidate` does not raise `ValueError("ownership")` and proceeds to call `write(root / ADAPTER, replacement)`. (If injected after baseline, it falls through to `"stale"` instead of `"ownership"`.)
+  - **Expected:** Resolve each manifest `relpath` against `root / "app/service"` (already verified non-symlink on line 263) — e.g. `(root / "app/service" / item["relpath"]).resolve() == (root / ADAPTER).resolve()` — and raise `ValueError("ownership")` with zero writer calls.
+
+---
+
+### Non-Blocking / Style Observations
+
+- **Ad-hoc Markdown parsing (`tests/test_gnd_existing_applications.py:414-415`):** `ids = [line.split()[1].rstrip(".") for line in (TRIAL / "badge-plan.md").read_text().splitlines() if line.startswith("- B")] + ["R1", "R2"]` is fitted to the literal `- B1. ...` format of the frozen `badge-plan.md` (fails on indented bullets, `- **B1.**`, or `- B1:`). Because it reads only the historical trial file and immediately asserts `set(ids) == {"B1", "B2", "B3", "B4", "B5", "R1", "R2"}` on line 417, this is style rather than a blocker.
+- **Per-ID metadata location (`phase-1-spec.md:59`):** Spec §6 asks to retain per-ID text, preserve/change, paths, model element, observation/necessity, case, expected/actual outcome, evidence, and status. This is recorded in prose/table form in `.planning/milestones/gnd-application-extension/notes/phase-1/README.md:13,19-28` rather than structured per-ID fields in `evidence` JSON (`tests/test_gnd_existing_applications.py:60-68,277`), which is acceptable for the phase-1 fixture record.
+
+---
+
+### What Was Verified
+
+- **Plan and spec alignment (E1–E3, T1–T7):**
+  - **Digests & governance:** Plan SHA-256 (`6341e763...`) matches `auto-intake.md` and `phase-1-spec.md`; spec SHA-256 (`773d09ee...`) matches `auto-intake.md`; provider SHA-256 (`b7ffff5e...`) matches `observations.json`; admission receipt (`785ad380...`) matches plan §1; GND commit pin (`391db8de...`) matches across plan, `observations.json`, and `verification.md`; `reach-result.json` head (`954cddf4...`) matches `verification.md`.
+  - **Executed test counts:** `executed.txt` lists 31 tests in `test_gnd_existing_applications.py` (1 baseline, 8 membership, 14 boundaries, 1 scope, 2 regression, 4 refusal, 1 coverage) and 60 in `test_gnd_application.py` (91 total), matching `pytest.txt`, `verification.md`, and `README.md`.
+  - **E1 / T1 (`test_extension_baseline`):** Captures original replay, manifest byte equality, empty `entry` relation verification, 4-assertion conformance with 0 findings, and all 22 baseline cases (`ORIGINAL` expects R1 envelopes to exit 2 on the unedited adapter; `red.txt` confirms failing pre-edit controls). Mutating pin commit and injecting a real failed admission each refuse staging with zero writes.
+  - **E2 / T2–T4 (`test_extension_membership`, `test_extension_boundaries`, `test_extension_scope`):** Verifies both array and `{"members": [...]}` inputs across on/off/restored (0/1/0), unenrolled (exit 1, `requires_enrollment`), `unicode`/`other`, and all 6 B4 + 6 R2 exit-2 cases. `check_case` (`tests/test_gnd_existing_applications.py:165-213`) explicitly distinguishes GND's hypothetical `computed_post` (present on refusal) from published stdout effect (empty on exit 1 and 2, exact `{"entry": ...}` JSON only on exit 0), checks strict Boolean lookup typing, single lookup per audit plus `SPY` single-call verification on 4 cases, `entry` declared empty coverage, and `rostered` undeclared partial coverage. `test_extension_scope` checks tree equality (including hidden `.local` and `0o640` `notes.txt` sentinels), conformance equality, replay equality, and unchanged behavior on all 16 non-R1 cases.
+  - **E3 / T5–T7 (`test_extension_regression`, `test_extension_refusal`, `test_extension_coverage`):** Verifies zero-write refusal controls (`pin`, `baseline`, `ownership`, `link`, `hardlink`, `stale`), ID omit/duplicate/invent controls, missing-case and missing-stdout/stderr controls, and `U1` unresolved enumeration control (except for F1 and F3 above).
+- **Standing-check matchers inspected (static trace, read-only):**
+  1. `roster.py:_envelope` & `fixture_provider` (`tests/fixtures/gnd-existing-applications/extension/roster.py:9-25`): Tested against `["Ada"]`, `[]`, `{"members":["Ada"]}`, `{"members":[]}`, `{}` (raises `ValueError`), `{"members":[],"members":["Ada"]}` (duplicate keys caught by `object_pairs_hook`, raises `ValueError`), `{"members":["Ada"],"other":[]}` (raises `ValueError`), `{"members":{"members":["Ada"]}}` (outer unwrap yields `dict`, caught by `isinstance(members, list)`), `[{"members":["Ada"]}]` (caught by `type(name) is not str`), `{"members":["Ada",true]}` / `{"members":[NaN]}` (caught by `type(name) is not str`), `{"\u006dembers":["Ada"]}` (valid JSON, accepted), and literal UTF-8 `{"members":["Ada","Zoë"]}` under non-UTF-8 locales (**broke -> F2**).
+  2. `compare_cases` tree check (`tests/test_gnd_existing_applications.py:247`): Tested against `PROVIDER.read_bytes() + b"\n"` (**broke -> F1**).
+  3. `stage_candidate` ownership matcher (`tests/test_gnd_existing_applications.py:268`): Tested against `"./roster.py"` (matches) and `"sub/../roster.py"` (**broke -> F3**).
+  4. `stage_candidate` symlink/hardlink checks (`tests/test_gnd_existing_applications.py:263-266`): Tested against symlinked `app/service`, symlinked `roster.py`, hardlinked `roster.py` (all refused before `write`).
+  5. `test_extension_coverage` Markdown line matcher (`tests/test_gnd_existing_applications.py:414-415`): Tested against `- **B1.**` / indented `  - B1.` (noted as non-blocking style above).
+  6. `run_badge` / `check_case` name dispatch (`tests/test_gnd_existing_applications.py:134,147,151-159,185-186`): Scoped to test case IDs within `CASES`; no defect found.
+
+---
+
+### What Could Not Be Checked
+
+- Live execution of `pytest`, `gnd conformance`, `evidence/replay.py`, `components_index.py`, or `reach_gate.py` (packet-only, read-only review with no shell/test execution).
+- External/uncommitted trial files not included in the packet: the historical trial tree (`.planning/milestones/gnd-application-skill/notes/phase-2/trial/`, including `app/service/badge.py`, `app/service/roster.py`, `app/service/.gnd-codegen.json`, `app/model.orm.yaml`, `evidence/replay.py`, and `badge-plan.md`), `tests/test_gnd_application.py`, and the out-of-Git `app.json` / `app.xml` exports referenced by SHA-256 in `verification.md`.
+
+VERDICT: CHANGES_REQUESTED

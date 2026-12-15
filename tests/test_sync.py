@@ -668,12 +668,13 @@ def test_both_examples_deliver_gnd_application_and_valid_handle_issue(tmp_path, 
     (project / ".devtools.toml").write_text((sync.SOURCE_ROOT / "examples" / example).read_text())
     assert run("apply", "--project", project) == 0
     skills = project / ".claude/skills"
-    guidance = Path("gnd-application/SKILL.md")
-    assert (skills / guidance).read_bytes() == (sync.SOURCE_ROOT / "skills" / guidance).read_bytes()
+    for guidance in ("gnd-application/SKILL.md", "gnd-existing-applications/SKILL.md",
+                     "gnd-existing-applications/agents/openai.yaml"):
+        assert (skills / guidance).read_bytes() == (sync.SOURCE_ROOT / "skills" / guidance).read_bytes()
     spec = importlib.util.spec_from_file_location("phase_tool", sync.SOURCE_ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
     phase_tool = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(phase_tool)
-    for name in ("handle-issue", "gnd-application"):
+    for name in ("handle-issue", "gnd-application", "gnd-existing-applications"):
         assert phase_tool.check_skill(project, skills / name) == []
 
 

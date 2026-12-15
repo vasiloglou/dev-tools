@@ -9527,6 +9527,23 @@
         "stdout": ""
       }
     },
+    "16924373ec6a884a3b0675ad29a5cc30ccaa64f599d2c34a0c1d9383ce9ab44e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 617. Invalid metadata still refuses the build. The loop also checks the GND extension. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "16a4af8ea291cbc68ea9e235cf95ee9d46cd8e94f64df6496ad82baf1bb02507": {
       "disposition": "Probes.install at 1078, line.partition(' ')[2].strip. Trim the portion after the action identifier so whitespace alone cannot supply an explanation. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -10866,6 +10883,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "1970b723fec92fb4486463986a2d1a2e4f26e8cf3583ebbd77f6326a294a9c3a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND extension after integration with abfbdc00. union_controls at original line 621. The incomplete forecast refusal remains specific to dependency exposure. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -12601,6 +12635,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 802. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1d5d73a8acd4c764e057057ae62752b5c44fbd5471c69a1db13962d8d4d497e4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND extension after integration with abfbdc00. union_controls at original line 614. Both entries use the same front matter parser and explicit client settings. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
       "head": {
         "argv": [
           "--check"
@@ -34623,6 +34674,23 @@
         "stdout": ""
       }
     },
+    "514415520049b5b05c5409766f9fd7d3dd8f61a86ce0b938221f1c19cbd0cbe0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 621. The incomplete forecast refusal remains specific to dependency exposure. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "514473c9f67a6838421def2b65bfb2b226edf2ac7dd2a7d23ddfb994d10bfb94": {
       "disposition": "Phase 6. locations line 364, column 41, locate. Check for native project rules before taking a bundled fallback. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -40129,6 +40197,23 @@
         "stdout": ""
       }
     },
+    "5e18c3634376abc6bc3db3dc5f983cda11a1bd2e5cf6a59aadd9a851ef0deff7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND extension after integration with abfbdc00. check_behavior at original line 222. The release check now requires 196 paths. Both policy and skill were added without changing the executable pair count. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5e1d933d41f9a648adac32de6a140dcc037f3e27e11c1ffbba4967a50f2ba484": {
       "base": {
         "argv": [
@@ -41101,6 +41186,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5fe6babbc674f56df57aabf1145d6041fbad30e5d33a2155fe91944602b463a4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND extension after integration with abfbdc00. union_controls at original line 617. Invalid metadata still refuses the build. The loop also checks the GND extension. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
       "head": {
         "argv": [
           "--check"
@@ -46029,6 +46131,23 @@
         "stdout": ""
       },
       "disposition": "PR 147 integration with main after PR 148. Cumulative base removed_arm at skills/phase/process-phase/scripts/phase_tool.py:gate_problems line 4760. The incoming initialization and prototype requirements precede transition checks. Current wave proof remains mandatory alongside the existing reuse, gap, verification and lock checks. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6acdf69e1b8bd1cf4ebb24c3064cd784ac0a1363ffa2d8670d0c208aed6d47fd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 623. The same exception handling reports missing or invalid policies per skill. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
       "head": {
         "argv": [
           "--check"
@@ -56236,6 +56355,23 @@
         "stdout": ""
       },
       "disposition": "locations at base 135. The ordinary checker still rejects a provider mismatch after the bundle fallback. For a feature report the mismatch requests select_workflow so the remaining observations can be shown. Both build replays check packaging without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "820bf7fd0c5cbc59dc630fda90a0571ae8365b621d184242ca081db8e88cfb87": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. check_behavior at original line 222. The release check now requires 196 paths. Both policy and skill were added without changing the executable pair count. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
       "head": {
         "argv": [
           "--check"
@@ -66589,6 +66725,23 @@
         "stdout": ""
       }
     },
+    "998a29fdb6926e92b3bc63506bfce063afa9ba23f8c90f9ec4274f3abad0dcbd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 614. Both entries use the same front matter parser and explicit client settings. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "99989199a1e15db93ea9e00d540a7740b8a1591a2f4b16ece74dd90ce82ec9e0": {
       "base": {
         "argv": [
@@ -72903,6 +73056,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a70dd61155d738b093ecd1c87518b17b5ddc9a5b19f1fb2ade204a082999c9e2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND extension after integration with abfbdc00. union_controls at original line 613. The per-skill loop now validates explicit invocation in both shared entries. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
       "head": {
         "argv": [
           "--check"
@@ -89090,6 +89260,23 @@
         "stdout": ""
       }
     },
+    "ce0196aeee7b76b368546d7253fa6adcfd648ef40a526a164cd4e93aa1844d34": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 613. The per-skill loop now validates explicit invocation in both shared entries. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ce097015eed8e9d8a2fd339747635a7c7efc6e8e77ef8982b46ca24ea6978b16": {
       "base": {
         "argv": [
@@ -93832,6 +94019,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "d9717902956954b99e6080cdf9bcefc831073ffe579e0e0f7708c70433dc2b4f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND existing applications, phase 2. union_controls at original line 619. Only dependency exposure requires the forecast helper and reference. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -101221,6 +101425,23 @@
         "stdout": ""
       }
     },
+    "ea7c0bd674225e8692b91e07baf61ced4c17df224e28b7961a9d9a69ed04ca92": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND extension after integration with abfbdc00. union_controls at original line 619. Only dependency exposure requires the forecast helper and reference. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ea9f036fc76d9569393ab671a0c2be5d8bc05fd8a7c505966bae399814348616": {
       "base": {
         "argv": [
@@ -105244,6 +105465,23 @@
     },
     "f3fc25b652dadb6a71041e78d5824c082e7ff9e9b0772b1de63ea358947ffda3": {
       "disposition": "Probes.install at 1113, file.write_bytes. Restore each saved file byte for byte before the duplicate-handler check. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f402d1388bc8dc2cf60bfc275f99fe03322b4f4d0d21b470fc192f881967d847": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "GND extension after integration with abfbdc00. union_controls at original line 623. The same exception handling reports missing or invalid policies per skill. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
       "head": {
         "argv": [
           "--check"

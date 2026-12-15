@@ -1,0 +1,109 @@
+{
+  "base": "cf581af66ceb6ddebc0a1a236ef104db2f304f43",
+  "base_commit": "cf581af66ceb6ddebc0a1a236ef104db2f304f43",
+  "claims": [],
+  "created": "2026-12-15T04:34:23.090066+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "058399f2a6f8be4410b32d5d9e08ad83eb6691802dc71010646ba79e11d03a02"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/auto-intake.md",
+      "sha256": "a12b579d1c38ba1119ddba19e7597b78bf8ce7254bfb6bd343dfb3c894b946af"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1-spec.md",
+      "sha256": "773d09ee9b7b380597bdd4cee9eece94e4fc5b093159f5382d538fd879009f9c"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/README.md",
+      "sha256": "36a34c3a9a5315d423b0517d4bdd6d8672344d437250ba7ac7f0184ce1ec0c20"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/admission.json",
+      "sha256": "81c6d6e5c587caa6c9c8d6ac461ad22dbd5792d5e2988fccda7be981ca7f2fe5"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/executed.txt",
+      "sha256": "540863ce0a04be57df3dfd16859573110cf72b7615daba4e0572149c2c9f91ed"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/hook.json",
+      "sha256": "0f93c58f7997347aa38b3e5cc782127edbd3a5ae31bbd7fd156c349fc6fd4b0f"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/observations.json",
+      "sha256": "ddc70fb8502b28dfe8de77a39a416d66d975e492bc1549868a4f019f782d73ec"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/pytest.txt",
+      "sha256": "6c7de65432e3e36d8c00e2ed6dc5f86ad0fb6e948d3d478440a04d912d3ec592"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/reach-result.json",
+      "sha256": "415ad45a065c47f6422ef2ba8e68936781d84f4c42620cba3684b78f917c1473"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/reach-start.json",
+      "sha256": "ad148dfc64b5c7822e30ea9cf4ca548cca6bec2bf8cb388bb5c5a0b874c98a36"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/red.txt",
+      "sha256": "f8066de91ba0cdc0489767b69158ebe27a1ed2174dafe27e87dbbd2845225e5d"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/review-controls.md",
+      "sha256": "a5e4830855e615ba81e62a31e66e402cc85ec48db6c73933b79c92547f56abe7"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/phase-1/verification.md",
+      "sha256": "172af69117df4de30e7af252f89da3333d51845d65b55bb1d4906d648dc87820"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "c1253f8d5a117a1703e736b0c3808b30be14141c232336c07c5cfe3d190ca4be"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "244a0003bd586146a42ee8985ce59e2eac465beeedce4a00672df83ef27180aa"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "707532f7e237a1e46265106de050974f33a1cd027e92af6c632b97706356af6f"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "54f6c71d480efaac4600f172a199c92b6a107b54beece1ec7577e5ce289807b1"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/reviews/phase-1-r1/review.md",
+      "sha256": "d28b526d87ce75425bc5faaf4d80828d2e21d8642fbe0f41997f39033cd83a63"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/reviews/phase-1-r1/run.json",
+      "sha256": "8524211c416441311544c5442ec5e35f5d316e69cff27854b222d8707f474237"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/extension/roster.py",
+      "sha256": "8cf94d01192571694a341f387b51a5df88a36824928b607a565946381a5fe8cc"
+    },
+    {
+      "path": "tests/test_gnd_existing_applications.py",
+      "sha256": "3b1c772a0c4eecb621c81f5b18affc11535abd607e51c7caa56d31bdbb9629eb"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-extension/notes/gnd-application-extension-plan.md",
+      "sha256": "6341e7637c9088703bd0f6f9754013f3fac8b78a941129cf3ad4ccde6c824b9b"
+    }
+  ],
+  "head": "3f173522836e85ca6bce420d3ca2fae4b7bf01a3",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently review gnd-application-extension phase-1 against the approved plan, in particular Verify the three previous findings against the repaired code and fresh evidence, and any material remaining risks in the original scope. Prior rounds are historical records, read current files for the present claim. Focus on executable counterexamples. Keep your answer concise. E1\u2013E3 and tests T1\u2013T7. Challenge expected versus actual cases, typed provider necessity, effect vs hypothetical state, coverage and zero-write controls. This phase exercises a bounded fixture, with public workflow and installed trials due in phase 2.. The owner selected auto=true and Gemini through close. Inspect the scoped artifacts read-only. Do not edit or run tests. Seek counterexamples and distinguish genuine defects from preferences. Give concrete reproductions and line references for material findings, each starting F1. or F2. etc. If none say No findings. End with a single verdict APPROVE or REQUEST CHANGES.",
+  "subject": "phase",
+  "version": 1
+}

@@ -96,7 +96,7 @@ SKILLS = {
     "review-pr": "skills/milestone/review-pr",
     **{name: f"skills/{name}" for name in (
         "review-panel", "workflow-routing", "components", "commit-checks", "coders", "dependency-exposure",
-        "gnd-application", "handle-issue", "dev-handoff", "dev-takeover", "disk-cleanup",
+        "gnd-application", "gnd-existing-applications", "handle-issue", "dev-handoff", "dev-takeover", "disk-cleanup",
     )},
 }
 PLUGINS = {
@@ -196,7 +196,7 @@ def shipped(folder: Path):
         invocation_metadata = (
             relative.as_posix() == "agents/openai.yaml"
             and folder in {ROOT / "skills/phase/process-phase", ROOT / "skills/route-roadmap-phase",
-                           ROOT / "skills/dependency-exposure"}
+                           ROOT / "skills/dependency-exposure", ROOT / "skills/gnd-existing-applications"}
         )
         if path.is_file() and not SKIP & set(relative.parts) and (
             relative.parts[0] not in EXCLUDE or invocation_metadata
@@ -603,19 +603,21 @@ def union_controls(side: str, files: dict[str, Export]) -> list[str]:
     """Only the canonical roadmap entry may retain its original tool allowlist."""
     errors = []
     allowed = {"name", "description", "argument-hint", "disable-model-invocation"}
-    # The original paired tree predates this optional entry. When present the
+    # The original paired tree predates these entries. When present the
     # two clients must agree and neither may receive a tool grant.
-    skill = "skills/dependency-exposure/SKILL.md"
-    policy = "skills/dependency-exposure/agents/openai.yaml"
     forecast = "skills/dependency-exposure/scripts/partition_forecast.py"
     reference = "skills/dependency-exposure/references/forecast.md"
-    if skill in files or policy in files or forecast in files or reference in files:
+    for entry in ("dependency-exposure", "gnd-existing-applications"):
+        skill = f"skills/{entry}/SKILL.md"
+        policy = f"skills/{entry}/agents/openai.yaml"
+        if not any(path.startswith(f"skills/{entry}/") for path in files):
+            continue
         try:
             fields, _, body = skill_parts(files[skill].data, side, skill)
-            if (fields.keys() - allowed or fields.get("disable-model-invocation") != "true"
+            if (not fields.get("description") or fields.keys() - allowed or fields.get("disable-model-invocation") != "true"
                     or not body.strip() or implicit_invocation(files[policy].data)):
                 raise ValueError("expected explicit invocation only")
-            if forecast in files or reference in files or b"references/forecast.md" in body:
+            if entry == "dependency-exposure" and (forecast in files or reference in files or b"references/forecast.md" in body):
                 if (forecast not in files or reference not in files or not forecast_link(body)
                         or b"partition_forecast.py" not in files[reference].data):
                     raise ValueError("incomplete forecast helper or instructions")
