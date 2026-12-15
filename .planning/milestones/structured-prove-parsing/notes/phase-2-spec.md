@@ -2,11 +2,11 @@
 
 ## 1. Status
 
-Working draft. Activation depends on the C1 record, refreshed admission and readiness, the phase 2 ruling and a verified capture entry. No phase 2 implementation or test result is claimed.
+Prepared for delegated approval after record 003. The owner waived phase-specific usage gates for the remaining phases. Keep the gap visible.
 
 ## 2. Provenance
 
-[Approved plan](structured-prove-parsing-plan.md) §§2–6 and 8–9, [review ruling](../002-review-ruling.md), PR 163 review of hidden methods and nested goals, phase 1 shared document boundary and the phase template. This draft uses b3f72771 to identify the current readers. Reconfirm the actual base at the gate.
+[Approved plan](structured-prove-parsing-plan.md) §§2–6 and 8–9, [review ruling](../002-review-ruling.md), PR 163 review of hidden methods and nested goals, phase 1 shared document boundary and the phase template. The current readers at a1dfcd85 include the final C1 repairs and the integration of main 29d98faf.
 
 ## 3. Obligations
 
@@ -78,4 +78,17 @@ Estimate 300–450 source lines and 220–350 test lines before generated mirror
 
 ## 11. Approval instrument
 
-Freeze the example inputs and separate expected outcomes before implementation. Record the owner delegation, evidence lane, baseline, spec digest, concrete gates and review limits after C1 completion.
+Use the [40-case corpus](phase-2-corpus/README.md) and §8. Keep the existing provider probe logic. Exercise the new matrix on the generated scripts and both synced layouts directly. No separate optional spec review. Apply the two-round plan budget and the released review convergence rule. Record approval before reader changes.
+
+## 12. Verification
+
+Run FOCUS, BUILD, INDEX, PARITY and AUDIT on the remote test machine. Each must exit 0 with nonempty test selections and no required skips. Run MUTATIONS if provider probes change. Use the phase anchor and compare against the integrated base. Preserve the full platform matrix for close.
+
+```sh
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q
+uv run --no-project --python 3.11 python devtools/build_plugins.py --check
+uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict
+bash devtools/ci_local.sh parity
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py -k prove_parser_contract -q
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_release_plugins.py -q
+```

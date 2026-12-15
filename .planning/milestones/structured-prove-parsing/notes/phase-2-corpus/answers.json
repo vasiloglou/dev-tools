@@ -1,0 +1,282 @@
+{
+  "heading-claim-AB": {
+    "check": 1,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "heading-claim-BA": {
+    "check": 1,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "heading-required-AB": {
+    "check": 1,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "heading-required-BA": {
+    "check": 1,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "heading-advisory-AB": {
+    "check": 0,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "heading-advisory-BA": {
+    "check": 0,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "heading-replay-AB": {
+    "check": 0,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "heading-replay-BA": {
+    "check": 0,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "heading-pin-AB": {
+    "check": 0,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "heading-pin-BA": {
+    "check": 0,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "heading-none-AB": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "A"
+    ],
+    "withhold": true
+  },
+  "heading-none-BA": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "B"
+    ],
+    "withhold": true
+  },
+  "table-claim-AB": {
+    "check": 1,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "table-claim-BA": {
+    "check": 1,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "table-required-AB": {
+    "check": 1,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "table-required-BA": {
+    "check": 1,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "table-advisory-AB": {
+    "check": 0,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "table-advisory-BA": {
+    "check": 0,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "table-replay-AB": {
+    "check": 0,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "table-replay-BA": {
+    "check": 0,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "table-pin-AB": {
+    "check": 0,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "table-pin-BA": {
+    "check": 0,
+    "facts": 1,
+    "methods": [],
+    "withhold": true
+  },
+  "table-none-AB": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "A"
+    ],
+    "withhold": true
+  },
+  "table-none-BA": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "B"
+    ],
+    "withhold": true
+  },
+  "fence-required-A": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "A"
+    ],
+    "withhold": false
+  },
+  "fence-required-B": {
+    "check": 1,
+    "facts": 0,
+    "methods": [
+      "B"
+    ],
+    "withhold": false
+  },
+  "fence-advisory-A": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "A"
+    ],
+    "withhold": false
+  },
+  "fence-advisory-B": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "B"
+    ],
+    "withhold": false
+  },
+  "comment-required-A": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "A"
+    ],
+    "withhold": false
+  },
+  "comment-required-B": {
+    "check": 1,
+    "facts": 0,
+    "methods": [
+      "B"
+    ],
+    "withhold": false
+  },
+  "comment-advisory-A": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "A"
+    ],
+    "withhold": false
+  },
+  "comment-advisory-B": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "B"
+    ],
+    "withhold": false
+  },
+  "indent-required-A": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "A"
+    ],
+    "withhold": false
+  },
+  "indent-required-B": {
+    "check": 1,
+    "facts": 0,
+    "methods": [
+      "B"
+    ],
+    "withhold": false
+  },
+  "indent-advisory-A": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "A"
+    ],
+    "withhold": false
+  },
+  "indent-advisory-B": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "B"
+    ],
+    "withhold": false
+  },
+  "single-required-A": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "A"
+    ],
+    "withhold": false
+  },
+  "single-required-B": {
+    "check": 1,
+    "facts": 0,
+    "methods": [
+      "B"
+    ],
+    "withhold": false
+  },
+  "single-advisory-A": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "A"
+    ],
+    "withhold": false
+  },
+  "single-advisory-B": {
+    "check": 0,
+    "facts": 0,
+    "methods": [
+      "B"
+    ],
+    "withhold": false
+  }
+}

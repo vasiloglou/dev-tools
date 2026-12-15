@@ -11,3 +11,5 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 2026-12-15. The owner's existing auto=true instruction covers the phase 1 spec, D1 through D3, corpus-first tests and the verification selection. Keep the original review and capture boundaries.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"structured-prove-parsing","phase":"phase-1","scope":"spec","plan_sha256":"39ece888c937e9a3ed93caf806715a8c1947a8422f186dd9e2f8e75f1b495b6b","spec_sha256":"892bac873e0ed85acdd278d1608f2daeb1bbbe0d3070cff88d1bac6cbd331dd7","decision":"owner delegated (auto=true)"}
+
+2026-12-15. The owner reconfirmed delegation across all remaining phases and selected “Continue in this chat without phase-specific usage gates. Record the gap honestly in the evidence records.” This applies to phases 2 and 3 and close. Phase 1 retains its original approval, measured implementation and completed checks. Later records make no phase-specific usage or native completion claim. Retain existing hooks unchanged. No controller or extra reviewer. The owner retains merge and release.
