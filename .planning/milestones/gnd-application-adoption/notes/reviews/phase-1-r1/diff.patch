@@ -1,0 +1,2253 @@
+diff --git a/.planning/milestones/gnd-application-adoption/notes/auto-intake.md b/.planning/milestones/gnd-application-adoption/notes/auto-intake.md
+index 819bc89a..4e45d920 100644
+--- a/.planning/milestones/gnd-application-adoption/notes/auto-intake.md
++++ b/.planning/milestones/gnd-application-adoption/notes/auto-intake.md
+@@ -15,3 +15,7 @@ Use Gemini through Antigravity, gemini-4-neon-high, high effort, for the require
+ > Approve local commits and local branch integration only
+ 
+ The owner authorized one measured Codex App Server driver per active phase through close, including verification and repair, using the two specified worktrees, the released 0.2.14 capture adapter and separate private journals. The controller alone records submit and stop for its own new driver trace. No persistent capture changes. Require entry and completed checks with observed usage. Local commits and integration of the verified extension work into the adoption branch are authorized. No push, PR, merge to main, tag or publication.
++
++## Phase 1 · 2026-12-14
++
++Delegated approval under auto=true for D1–D3 and the prose and test cases of phase-1-spec.md at SHA-256 `1d8e84b14deae11193a5bfe9a9164a265d0725ec5f93add0b286ac81b4acdef5`. The owner approved the plan personally. The licensed scope here is the independent fixture experiment. Both the phase admission and managed hook readiness exited 0. A worktree-specific hook path was unavailable, so each Git command uses the repository's managed hooks via process configuration. No persistent change. A Codex qualification turn verified entry and completion with observed usage before implementation. All CI runs on beast-3.
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1-spec.md b/.planning/milestones/gnd-application-adoption/notes/phase-1-spec.md
+index f956ad33..c7ccb0c9 100644
+--- a/.planning/milestones/gnd-application-adoption/notes/phase-1-spec.md
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1-spec.md
+@@ -1,10 +1,10 @@
+ # Phase 1 · Recover a library renewal decision
+ 
+-Awaiting owner review. Blocked on the extension close, integrated skill, adoption plan gate and a fresh comparison with the landed contracts.
++Approved by delegated ruling under auto=true on 2026-12-14. See [execution authority](auto-intake.md).
+ 
+ ## 2. Provenance
+ 
+-[Adoption plan](gnd-application-adoption-plan.md) §§0–10 at SHA-256 `5b84e6ca0cb7c1afa3b86f1a0389a7939fb723619cabe7d2a9b8da58ed8ffbc6`. Draft based on dev-tools `22393e38`, 2026-12-14 and the [pinned GND guide](https://github.com/vasiloglou/gnd-public/blob/391db8dea8f0fd488d1e07fce7fae34d3579bb52/docs/guides/evolution-and-recovery.md). No independent review has run. The extension milestone has no close record yet. Re-harvest its records, changed paths, exact evidence format and unresolved questions before approval.
++[Adoption plan](gnd-application-adoption-plan.md) §§0–10 at SHA-256 `e1c9253947aabd1cd0a7a2fbc74cb701cedb7d6c037580876d36594e0fa85cc7`. Based on dev-tools `22393e38`, 2026-12-14 and the [pinned GND guide](https://github.com/vasiloglou/gnd-public/blob/391db8dea8f0fd488d1e07fce7fae34d3579bb52/docs/guides/evolution-and-recovery.md). The owner approved parallel experiments. Phase 2 alone owns the integration gate.
+ 
+ ## 3. Obligations
+ 
+@@ -13,7 +13,7 @@ Awaiting owner review. Blocked on the extension close, integrated skill, adoptio
+ | #160 criterion 1, plan §§1–4 and 9 A1 | Approved boundary, GND-free app, tests, public interface and original evidence | §6 fixture, T1 and T2 |
+ | #160 criterion 2, recovery guide and A1 | Account for the source behind every recovered claim and every approved requirement | §6 mapping, T2 and T6 |
+ | #160 criterion 3, A2 and plan §6 | Preserve original results and unrelated files while moving a decision | §6 integration and T3–T5. A3 changes behavior later. |
+-| #160 criterion 4, extension dependency | Inherit comparison and refusal rules after checking the actual implementation | T5–T6 and D3. A4 owns both installed runs. |
++| #160 criterion 4, standalone refusals | Check local comparison and refusal rules before integration | T5–T6 and D3. A4 owns both installed runs. |
+ | Plan §§0, 5, 8 and 10 | Standing rules, private checks and approval | §§4, 7, 9–11 |
+ 
+ ## 4. Standing rules
+@@ -42,7 +42,7 @@ The focused gate exits 0. Four renewal cases, one unrelated summary and one malf
+ | Capability | Component searches and fallback | Decision |
+ |---|---|---|
+ | Static recovery | `gnd application model predicate`, `transition conformance population`, Git search for `recovery inventory` and `recovery verify` | Use upstream recovery. `components.reach` establishes paths through Python, not business meaning. |
+-| Isolated baseline and ownership | `incremental adoption baseline`, `overwrite manifest preserve`, Git search for `def snapshot` | Adapt the delivered extension comparisons after reinspection. `sync.copies` is limited to managed units. |
++| Isolated baseline and ownership | `incremental adoption baseline`, `overwrite manifest preserve`, Git search for `def snapshot` | Compare against the frozen host independently. `sync.copies` is limited to managed units. |
+ | Existing application | Same searches and [prior example](../../../../examples/gnd-application/README.md) | New small GND-free fixture. The prime and badge applications already contain models. |
+ 
+ **Order.** This section defines the experiment. Establish a standalone host and independent tests, freeze their revision and expected outputs, then start adoption in a copy. Separate the fixture authoring and recovery evidence. Keep the answer table and original files outside the candidate. A GND dependency in the baseline invalidates the trial.
+@@ -68,21 +68,21 @@ gnd recovery inventory . --source src --tests tests --docs docs --out recovery-i
+ gnd recovery verify . model.recovery.json --model model.orm.yaml --verbalization model.verbalization.txt
+ ```
+ 
+-**Integrate.** Preserve `renew(loan)` and replace its policy body only in the candidate. Add a fresh `renewal_gnd/` subtree with an authored model and separately generated project. Name the operation `renew_loan` with a bound loan ID, a positive native current-loan condition and a renewal effect. Map the explicit overdue Boolean to the complete native input, keeping reserved independent. No provider is necessary. Keep formatting and validation in the host. A missing model or checker failure makes renewal unavailable, exit 2 with empty stdout and a distinct diagnostic. The summary path must remain independent. Require real validation, population verification, conformance and actual transitions. Confirm exact commands, layout, module imports, data types and report fields against the landed workflow at D3 before execution.
++**Integrate.** Preserve `renew(loan)` and replace its policy body only in the candidate. Add a fresh `renewal_gnd/` subtree with an authored model and separately generated project. Name the operation `renew_loan` with a bound loan ID, a positive native current-loan condition and a renewal effect. Map the explicit overdue Boolean to the complete native input, keeping reserved independent. No provider is necessary. Keep formatting and validation in the host. A missing model or checker failure makes renewal unavailable, exit 2 with empty stdout and a distinct diagnostic. The summary path must remain independent. Require real validation, population verification, conformance and actual transitions. Use the pinned CLI and library contracts, recording observed fields and commands.
+ 
+-**Observe.** In `tests/test_gnd_existing_applications.py` add `run_library(root, *, command, loan)` and `compare_library(original, candidate, *, cases)` only if no equivalent landed. Use the same immutable inputs, compare exit, both streams, effects and file inventory, and preserve evidence per ID. Record pin, cwd, invocation, source hashes, recovery bundle and actual reports. No speculative success on missing evidence.
++**Observe.** In `tests/test_gnd_application_adoption.py` add `run_library(root, *, command, loan)` and `compare_library(original, candidate, *, cases)` for the isolated library fixture. Use the same immutable inputs, compare exit, both streams, effects and file inventory, and preserve evidence per ID. Record pin, cwd, invocation, source hashes, recovery bundle and actual reports. No speculative success on missing evidence.
+ 
+ ## 7. Decisions
+ 
+-| ID | Open proposal | Alternative and cost |
++| ID | Delegated approval | Alternative and cost |
+ |---|---|---|
+ | D1 | Approve the small Python CLI and L1–L5 as the baseline | A real application requires separately selected inputs, permissions and a new case table. |
+ | D2 | Require zero behavior changes before adding the reservation policy | Combining the two makes a change to an existing outcome harder to attribute. |
+-| D3 | Bind the actual extension verdict, path and replay contracts after close | Guessing these now risks incompatible evidence. This is a blocking prerequisite. |
++| D3 | Use a standalone fixture and independent comparisons | Sharing extension files now would prevent parallel execution. Reconcile both verified revisions before the phase 2 ruling. |
+ 
+ ## 8. Tests
+ 
+-Proposed additions to `tests/test_gnd_existing_applications.py`. Require all rows to execute on beast-3 with the pinned GND environment and pytest exit 0. Check the executed case IDs and JUnit outcomes, including each Boolean pair. No required skips.
++Proposed additions to `tests/test_gnd_application_adoption.py`. Require all rows to execute on beast-3 with the pinned GND environment and pytest exit 0. Check the executed case IDs and JUnit outcomes, including each Boolean pair. No required skips.
+ 
+ | ID and test | Expected observation |
+ |---|---|
+@@ -94,7 +94,7 @@ Proposed additions to `tests/test_gnd_existing_applications.py`. Require all row
+ | T6 `test_adoption_coverage` | Exactly L1–L5, no unresolved items for success. Missing, duplicate, invented and unsupported rows each prevent complete. |
+ 
+ ```sh
+-uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_existing_applications.py -q
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_application_adoption.py -q
+ ```
+ 
+ ## 9. Out of scope
+@@ -103,11 +103,22 @@ No change to reservation policy, public skill, generated packages, live user app
+ 
+ ## 10. Size
+ 
+-Estimate 48 original host lines, 40 fixture test lines, 12 documentation lines, 90 authored model and adapter lines and 180 comparison test lines. Count generated output separately. Remeasure after the extension close and at the phase record.
++Estimate 48 original host lines, 40 fixture test lines, 12 documentation lines, 90 authored model and adapter lines and 180 comparison test lines. Count generated output separately. Remeasure at the phase record.
+ 
+ ## 11. Approval instrument
+ 
+-The instrument is this prose and the proposed cases in §8. No independent review or ruling is implied. Before work, bind the approved plan and exact spec, rule on every decision, confirm the actual driver and gates, complete phase admission and hook readiness, and require private token entry and completed checks under plan §8. Keep failed observations. Recheck neighboring cases after repair. One reviewer is one reviewer.
++The prose and exact case table are the instrument for this experiment on an existing CLI. The executable examples first establish the original behavior and a failing control. This phase introduces no shared software interface. D1–D3 are approved under the owner's delegation. The measured driver is Codex. Gemini independently reviews the phase diff. One reviewer is one reviewer.
++
++### Verification selection
++
++Run §8 on beast-3 against the pinned runtime and the complete fixture after every material repair. Check collected IDs against the executed report. Missing coverage, a changed pin, a skipped case or changed trial inputs invalidate the result. Keep failed observations and recheck neighboring cases. No inherited outcomes. The corpus covers callers, ownership and adverse inputs together. The host, model and effects are independently observable. Distribution checks belong to phase 2. The broad suite runs once at close.
++
++Run the following repository gates with expected exit 0. Refresh the index if indexed code changes. Use the released helpers for the phase reachability comparison and coder attribution against the start revision.
++
++```sh
++uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict
++uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base cf581af6 --strict
++```
+ 
+ ```text
+ dvt-verification {"driver":"codex","slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"milestone close","reason":"Focused application and delivery gates cover each phase."}}
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/README.md b/.planning/milestones/gnd-application-adoption/notes/phase-1/README.md
+new file mode 100644
+index 00000000..28d9055a
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/README.md
+@@ -0,0 +1,150 @@
++# Replay library renewal
++
++Run from the dev-tools root on beast-3 with the GND installation from
++[CONTRIBUTING.md](../../../../../CONTRIBUTING.md) on `PATH`. The driver checks
++the tool environment's distribution URL and Git revision
++`391db8dea8f0fd488d1e07fce7fae34d3579bb52`. The ordinary gate needs no export.
++
++```sh
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_application_adoption.py -q
++```
++
++For a full JSON capture, specify an unused absolute file outside the checkout.
++Its parent must exist. Run the entire file in one pytest process. For example,
++
++```sh
++out=$(mktemp -d)
++DVT_ADOPTION_EXPORT="$out/library.json" uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_application_adoption.py -q --junitxml="$out/library.xml"
++```
++
++Require exit 0 and compare JUnit case names with the 30 names in
++[case-results.json](case-results.json). Require zero skips, failures or errors.
++The JSON includes inputs, before and after triples (exit, stdout, stderr),
++actual transition requests and reports, effective renewal rows, population
++reports, file inventories, refusals and applied results. The export checks
++the case list and refuses to replace an existing file. Keep JUnit alongside
++it for the independent execution outcomes.
++
++## What was frozen
++
++[The original](../../../../../tests/fixtures/gnd-existing-applications/library/original/)
++is the entire standalone application. [baseline.json](baseline.json) binds
++each source, test and document to its bytes and records the six observations
++from `afreeze2`. The scope is the original tree excluding interpreter caches.
++The captured modes reflect the original private umask. Across checkouts
++compare SHA-256, type and owner execute bit. Inside each trial compare all
++mode bits, hashes and paths, including empty directories and the loan input.
++
++The driver first runs `python -I -S -B tests/test_library.py` with an empty
++`PATH` in a disposable copy. It repeats the six public commands there with
++`python -S -B -E src/library.py renew loan.json` or `summary`. The approved
++answers live outside the copy. The independent tests and original source
++have no GND dependency. Missing or failing required tests stop the replay.
++
++## Static evidence
++
++In a separate fresh copy of the original the driver runs
++
++```sh
++gnd recovery inventory . --source src --tests tests --docs docs --out recovery-inventory.json
++```
++
++It compares the inventory with [the report](recovery/model.recovery.json),
++normalizing only the diagnostic repository root to `.`. The report preserves
++all five census entries and eight evidence IDs. Copy the three files from
++[recovery](recovery/) directly into that same disposable root. Remove the
++transient inventory after comparison. From there run
++
++```sh
++gnd recovery verify . model.recovery.json --model model.orm.yaml --verbalization model.verbalization.txt
++```
++
++The [model](recovery/model.orm.yaml) and [complete rendering](recovery/model.verbalization.txt)
++are bound by the report. The rendering came from the pin's
++`gnd.model_verbalization.render_model_verbalization`. Static verification
++checks file bytes, locators, the census, verbalization and five modeled
++elements. This pin maps objects, facts, roles and constraints. The operation
++and its precondition are part of the model bytes and rendering. Runtime
++checks below test their meaning.
++
++The four lines of `src/renewal.py` directly give the branch and messages.
++`ev-renew-function` and `ev-library-test-test` cite the function and the
++two Boolean pairs for each outcome. The report keeps interpreting the string
++as a loan ID, representing currency by a positive row and representing success
++as a per-call fact as three proposed, deontic interpretations. No persistent
++state or global uniqueness is inferred. The pin treats `type()` in the CLI
++as a dynamic construct. Its frontier entry remains in the census. Its
++digest, L4 and the host tests cover validation separately. Summary, parsing,
++formatting and filesystem preservation stay outside the model.
++
++| ID | Original evidence | Binding and observation |
++|---|---|---|
++| L1 | `renew` line 4 and `LibraryTest.test_renewal` | False overdue supplies `current(loan)`. Both reservation values yield one accepted `renew_loan` effect for the bound ID and exit 0. |
++| L2 | `renew` lines 2–3 and the same test | True overdue supplies an empty declared current relation. The failed `current_only` precondition yields exit 1, `denied overdue` on stdout and no published renewal. |
++| L3 | `src/summary.py` and `LibraryTest.test_summary` | Unchanged summary prints `L7 reserved` and exits 0 even when renewal is unavailable. |
++| L4 | `src/library.py` and `LibraryTest.test_invalid` | Missing overdue exits 2 with only `invalid loan` on stderr. |
++| L5 | Frozen inventory and `LibraryTest.check_cli` | Input, tests, documentation and summary retain bytes, type and mode. Only the renewal module and new subtree may differ. |
++
++## Application replay
++
++After recovery succeeds, the driver copies the [adapter and model](../../../../../tests/fixtures/gnd-existing-applications/library/adoption/)
++into a third copy. The model must match the recovered bytes. In the new
++`renewal_gnd/` directory the driver runs
++
++```sh
++gnd validate model.orm.yaml --format json
++gnd codegen model.orm.yaml --out generated
++gnd conformance model.orm.yaml generated --format json
++```
++
++The generated project is temporary. All four conformance assertions must
++run without findings. The adapter calls the pinned library directly. Its
++only input mapping is the loan ID and the explicit Boolean overdue flag.
++The model alone decides renewal. Reservation stays independent.
++
++With the tool's Python the driver runs `python -B -E src/library.py renew loan.json`
++and the summary command from the candidate root. For each valid renewal it
++also observes `library.main` with a wrapper that forwards the actual
++`gnd.api.transition` call. Each L7 and L8 row binds the operation, loan ID,
++model and operation digests. The pin computes a hypothetical post even on
++denial. Only an accepted post supplies an effect. For a denial the effective
++population is the unchanged input. In a separate directory per case the
++driver checks that population against the copied model with
++
++```sh
++gnd verify model.orm.yaml population.json --no-extraction --format json
++```
++
++The loan facts are native, so there is no document extraction or Python
++predicate provider. Population verification checks declared facts. The
++transition checks eligibility. The public CLI and inventory checks show the
++observable effect. An unconditional model in an isolated copy flips an
++overdue denial to approval. A missing model or a mismatched request digest
++gives exit 2, empty stdout and `renewal unavailable` on stderr.
++
++The application rehearsal checks fresh target and candidate inventories
++against the verified copies before either copy operation. Refusals watch
++both copy calls and compare the whole target afterward. Success replays the
++six commands on the applied tree. This local experiment covers disposable
++copies only. It makes no live adoption or installed workflow claim.
++
++## Observation history
++
++The supervisor relayed each run separately. Probe failures exposed captured
++stdout through the relay. The probes are absent from the gate.
++
++| Key | Pytest exit | Observation |
++|---|---|---|
++| `ared1` | 1 | Independent host tests exited 0. Without a model the original still printed `renewed L7` and exited 0 where the control required 2. |
++| `afreeze2` | 1 | Six cases matched. Captured the final baseline after allowing the host tests to inherit isolated Python mode. The missing-model control still failed. |
++| `ainventory3`, `awords4` | 1 each | Captured the pinned inventory and deterministic rendering separately. |
++| `averify5` | 0 | Seven tests. Static recovery exited 0. The stale source and missing report exited 3 and 66. |
++| `aprobe6` | 1 | Captured real validation, generation, conformance and transition fields including the hypothetical post. |
++| `acompare7`, `aall8`, `aguard9` | 0 each | 19, 28 and 30 tests respectively as controls were added. |
++| `aexport10` | 1 | All 30 test bodies succeeded. A temporary teardown probe read the out-of-tree export and deliberately failed to relay the selected fields in [case-results.json](case-results.json). |
++| `afinal11` | 0 | All 30 tests ran with the probes removed. |
++| `aexport12` | 0 | A temporary export check compared fresh recovery, controls, requirements, adapter hash, CLI outcomes, transitions and effects with the retained selection. All 30 tests ran. |
++
++The retained selection omits machine paths, repeated digests and most
++report detail. It is a capture from the export probe. The ordinary gate
++recomputes its results on new copies.
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/admission.json b/.planning/milestones/gnd-application-adoption/notes/phase-1/admission.json
+new file mode 100644
+index 00000000..62a54154
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/admission.json
+@@ -0,0 +1 @@
++{"action": "start", "grace": {"owner": "vasiloglou", "reason": "Owner disabled component ownership approvals for dev-tools. See issue #126.", "valid_until": "9999-12-31"}, "id": "6c149a6b7f1e4ee40787a94495c2bfc88b5da03be5faa3d1e35e45539f58c95d", "kind": "phase", "policy_sha256": "5b69cd882a75a86f606107052b3d7d3f14d4230d45e31fcf73cc0f796c12383e", "receipt_sha256": "0edf409966c8bf0cd7720b0c11ff635e901bc1976168abf09318965e5fea47fe", "status": "admitted", "target": "gnd-application-adoption/phase-01"}
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/baseline.json b/.planning/milestones/gnd-application-adoption/notes/phase-1/baseline.json
+new file mode 100644
+index 00000000..279d10c3
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/baseline.json
+@@ -0,0 +1,109 @@
++{
++  "files": {
++    "docs": [
++      16832,
++      null
++    ],
++    "docs/behavior.md": [
++      33152,
++      "6facc349d3b54b94c9295e2a57c973b933a32d3c9263596081dcd26c51b1b299"
++    ],
++    "src": [
++      16832,
++      null
++    ],
++    "src/library.py": [
++      33152,
++      "81d0c4c6a9e4b030b34d226466cc5dbed20f8d7ede8386416adb8d3d92da4cea"
++    ],
++    "src/renewal.py": [
++      33152,
++      "14df20bb542480ce1e8fa392a962b878029aeac844941a4745726befd673261d"
++    ],
++    "src/summary.py": [
++      33152,
++      "441d532f714a544ff573c7095ff7ccdd67c2f638ecf347266d3d87ce87b13bad"
++    ],
++    "tests": [
++      16832,
++      null
++    ],
++    "tests/test_library.py": [
++      33152,
++      "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
++    ]
++  },
++  "cases": {
++    "current-free": [
++      "L1",
++      "renew",
++      {
++        "id": "L7",
++        "overdue": false,
++        "reserved": false
++      },
++      0,
++      "renewed L7\n",
++      ""
++    ],
++    "current-reserved": [
++      "L1",
++      "renew",
++      {
++        "id": "L7",
++        "overdue": false,
++        "reserved": true
++      },
++      0,
++      "renewed L7\n",
++      ""
++    ],
++    "overdue-free": [
++      "L2",
++      "renew",
++      {
++        "id": "L7",
++        "overdue": true,
++        "reserved": false
++      },
++      1,
++      "denied overdue\n",
++      ""
++    ],
++    "overdue-reserved": [
++      "L2",
++      "renew",
++      {
++        "id": "L7",
++        "overdue": true,
++        "reserved": true
++      },
++      1,
++      "denied overdue\n",
++      ""
++    ],
++    "summary": [
++      "L3",
++      "summary",
++      {
++        "id": "L7",
++        "overdue": false,
++        "reserved": true
++      },
++      0,
++      "L7 reserved\n",
++      ""
++    ],
++    "invalid": [
++      "L4",
++      "renew",
++      {
++        "id": "L7",
++        "reserved": true
++      },
++      2,
++      "",
++      "invalid loan\n"
++    ]
++  }
++}
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/case-results.json b/.planning/milestones/gnd-application-adoption/notes/phase-1/case-results.json
+new file mode 100644
+index 00000000..af4627c3
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/case-results.json
+@@ -0,0 +1,705 @@
++{
++  "pin": {
++    "commit": "391db8dea8f0fd488d1e07fce7fae34d3579bb52",
++    "url": "https://github.com/vasiloglou/gnd-public"
++  },
++  "inventory": "recovery inventory wrote ./recovery-inventory.json\n",
++  "recovery": {
++    "errors": [],
++    "model_sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b",
++    "ok": true,
++    "report_sha256": "3e01d268ae0ee38ddcdc0b879de0133f76bff8eefb5e3667af0d29539093a920",
++    "verbalization_sha256": "4ecb0f89830ca96aa1f99bae9b9a982c4f15c799beac94cd3e6b3810ecb2d6f1",
++    "verified_census_paths": [
++      "docs/behavior.md",
++      "src/library.py",
++      "src/renewal.py",
++      "src/summary.py",
++      "tests/test_library.py"
++    ],
++    "verified_evidence_ids": [
++      "ev-library-test-class",
++      "ev-library-test-function",
++      "ev-library-test-test",
++      "ev-library-test-test-4087837a",
++      "ev-library-test-test-4087837a-2",
++      "ev-renew-function",
++      "ev-run-doc",
++      "ev-summary-function"
++    ]
++  },
++  "recovery_refusals": {
++    "missing": "RECOVERY VERIFY REFUSED (66): required recovery report ./model.recovery.json is missing\n",
++    "stale": {
++      "errors": [
++        "stale-digest: evidence ev-renew-function bytes differ from report"
++      ],
++      "model_sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b",
++      "ok": false,
++      "report_sha256": "3e01d268ae0ee38ddcdc0b879de0133f76bff8eefb5e3667af0d29539093a920",
++      "verbalization_sha256": "4ecb0f89830ca96aa1f99bae9b9a982c4f15c799beac94cd3e6b3810ecb2d6f1",
++      "verified_census_paths": [],
++      "verified_evidence_ids": []
++    }
++  },
++  "controls": {
++    "checker": {
++      "loan": {
++        "id": "L7",
++        "overdue": false,
++        "reserved": true
++      },
++      "renew": [
++        2,
++        "",
++        "renewal unavailable\n"
++      ],
++      "summary": [
++        0,
++        "L7 reserved\n",
++        ""
++      ]
++    },
++    "contrary": {
++      "loan": {
++        "id": "L7",
++        "overdue": true,
++        "reserved": true
++      },
++      "renew": [
++        0,
++        "renewed L7\n",
++        ""
++      ],
++      "summary": [
++        0,
++        "L7 reserved\n",
++        ""
++      ]
++    },
++    "missing": {
++      "loan": {
++        "id": "L7",
++        "overdue": false,
++        "reserved": true
++      },
++      "renew": [
++        2,
++        "",
++        "renewal unavailable\n"
++      ],
++      "summary": [
++        0,
++        "L7 reserved\n",
++        ""
++      ]
++    }
++  },
++  "refusals": [
++    "occupied",
++    "incomplete",
++    "missing-model",
++    "changed",
++    "summary-drift",
++    "mode"
++  ],
++  "executed": [
++    "test_adoption_baseline[current-free]",
++    "test_adoption_baseline[current-reserved]",
++    "test_adoption_baseline[overdue-free]",
++    "test_adoption_baseline[overdue-reserved]",
++    "test_adoption_baseline[summary]",
++    "test_adoption_baseline[invalid]",
++    "test_required_baseline[missing]",
++    "test_required_baseline[failing]",
++    "test_adoption_recovery",
++    "test_adoption_equivalence[current-free]",
++    "test_adoption_equivalence[current-reserved]",
++    "test_adoption_equivalence[overdue-free]",
++    "test_adoption_equivalence[overdue-reserved]",
++    "test_adoption_equivalence[summary]",
++    "test_adoption_equivalence[invalid]",
++    "test_adoption_equivalence[L8-current-free]",
++    "test_adoption_equivalence[L8-current-reserved]",
++    "test_adoption_equivalence[L8-overdue-free]",
++    "test_adoption_equivalence[L8-overdue-reserved]",
++    "test_adoption_model_owns_decision[contrary]",
++    "test_adoption_model_owns_decision[missing]",
++    "test_adoption_model_owns_decision[checker]",
++    "test_adoption_ownership[occupied]",
++    "test_adoption_ownership[incomplete]",
++    "test_adoption_ownership[missing-model]",
++    "test_adoption_ownership[changed]",
++    "test_adoption_ownership[summary-drift]",
++    "test_adoption_ownership[mode]",
++    "test_adoption_ownership[apply]",
++    "test_adoption_coverage"
++  ],
++  "requirements": [
++    {
++      "binding": "renew_loan",
++      "cases": [
++        "current-free",
++        "current-reserved"
++      ],
++      "id": "L1",
++      "verified": true
++    },
++    {
++      "binding": "current_only",
++      "cases": [
++        "overdue-free",
++        "overdue-reserved"
++      ],
++      "id": "L2",
++      "verified": true
++    },
++    {
++      "binding": "src/summary.py",
++      "cases": [
++        "summary"
++      ],
++      "id": "L3",
++      "verified": true
++    },
++    {
++      "binding": "src/library.py",
++      "cases": [
++        "invalid"
++      ],
++      "id": "L4",
++      "verified": true
++    },
++    {
++      "binding": "inventory",
++      "cases": [],
++      "id": "L5",
++      "verified": true
++    }
++  ],
++  "validation": {
++    "acceptance_ready": true,
++    "command": "validate",
++    "counts": {
++      "fail": 0,
++      "pass": 0,
++      "unchecked": 0,
++      "vacuous": 0,
++      "warning": 0
++    },
++    "coverage": {},
++    "error": null,
++    "exit_code": 0,
++    "extraction": {},
++    "issues": [],
++    "issues_total": 0,
++    "issues_truncated": false,
++    "model": "model.orm.yaml",
++    "outcome": "accepted",
++    "population": null,
++    "schema_version": 3,
++    "tool": "gnd",
++    "transition": null,
++    "verdicts": [],
++    "warnings": []
++  },
++  "generation": "generated project for model.orm.yaml -> generated\n  model/__init__.py [derived] created\n  model/tools.py [derived] created\n  artifacts/model.projection.schema.json [derived] created\n  artifacts/model.verbalization.txt [derived] created\n  artifacts/model.applicable.json [derived] created\n  artifacts/model.artifacts.json [derived] created\n  SKILL.md [derived] created\n  architecture.contract.yaml [extension] created\n  test_architecture_smoke_renewals.py [extension] created\n  references/gnd-model-notes.md [extension] created\n  pyproject.toml [extension] created\n",
++  "comparisons": {
++    "L8-current-free": {
++      "after": [
++        0,
++        "renewed L8\n",
++        ""
++      ],
++      "before": [
++        0,
++        "renewed L8\n",
++        ""
++      ],
++      "command": "renew",
++      "loan": {
++        "id": "L8",
++        "overdue": false,
++        "reserved": false
++      },
++      "requirement": "L1",
++      "transition": {
++        "input": {
++          "current": [
++            {
++              "loan": "L8"
++            }
++          ],
++          "renewed": []
++        },
++        "operation": "renew_loan",
++        "bindings": {
++          "loan": "L8"
++        },
++        "outcome": "accepted",
++        "exit_code": 0,
++        "acceptance_ready": true,
++        "failures": [],
++        "effects": [
++          {
++            "loan": "L8"
++          }
++        ],
++        "verify_exit": 0,
++        "coverage": {
++          "current": {
++            "declared": "declared",
++            "facts": 1
++          },
++          "renewed": {
++            "declared": "declared",
++            "facts": 1
++          }
++        }
++      }
++    },
++    "L8-current-reserved": {
++      "after": [
++        0,
++        "renewed L8\n",
++        ""
++      ],
++      "before": [
++        0,
++        "renewed L8\n",
++        ""
++      ],
++      "command": "renew",
++      "loan": {
++        "id": "L8",
++        "overdue": false,
++        "reserved": true
++      },
++      "requirement": "L1",
++      "transition": {
++        "input": {
++          "current": [
++            {
++              "loan": "L8"
++            }
++          ],
++          "renewed": []
++        },
++        "operation": "renew_loan",
++        "bindings": {
++          "loan": "L8"
++        },
++        "outcome": "accepted",
++        "exit_code": 0,
++        "acceptance_ready": true,
++        "failures": [],
++        "effects": [
++          {
++            "loan": "L8"
++          }
++        ],
++        "verify_exit": 0,
++        "coverage": {
++          "current": {
++            "declared": "declared",
++            "facts": 1
++          },
++          "renewed": {
++            "declared": "declared",
++            "facts": 1
++          }
++        }
++      }
++    },
++    "L8-overdue-free": {
++      "after": [
++        1,
++        "denied overdue\n",
++        ""
++      ],
++      "before": [
++        1,
++        "denied overdue\n",
++        ""
++      ],
++      "command": "renew",
++      "loan": {
++        "id": "L8",
++        "overdue": true,
++        "reserved": false
++      },
++      "requirement": "L2",
++      "transition": {
++        "input": {
++          "current": [],
++          "renewed": []
++        },
++        "operation": "renew_loan",
++        "bindings": {
++          "loan": "L8"
++        },
++        "outcome": "violated",
++        "exit_code": 1,
++        "acceptance_ready": false,
++        "failures": [
++          "current_only"
++        ],
++        "effects": [],
++        "verify_exit": 0,
++        "coverage": {
++          "current": {
++            "declared": "declared",
++            "facts": 0
++          },
++          "renewed": {
++            "declared": "declared",
++            "facts": 0
++          }
++        }
++      }
++    },
++    "L8-overdue-reserved": {
++      "after": [
++        1,
++        "denied overdue\n",
++        ""
++      ],
++      "before": [
++        1,
++        "denied overdue\n",
++        ""
++      ],
++      "command": "renew",
++      "loan": {
++        "id": "L8",
++        "overdue": true,
++        "reserved": true
++      },
++      "requirement": "L2",
++      "transition": {
++        "input": {
++          "current": [],
++          "renewed": []
++        },
++        "operation": "renew_loan",
++        "bindings": {
++          "loan": "L8"
++        },
++        "outcome": "violated",
++        "exit_code": 1,
++        "acceptance_ready": false,
++        "failures": [
++          "current_only"
++        ],
++        "effects": [],
++        "verify_exit": 0,
++        "coverage": {
++          "current": {
++            "declared": "declared",
++            "facts": 0
++          },
++          "renewed": {
++            "declared": "declared",
++            "facts": 0
++          }
++        }
++      }
++    },
++    "current-free": {
++      "after": [
++        0,
++        "renewed L7\n",
++        ""
++      ],
++      "before": [
++        0,
++        "renewed L7\n",
++        ""
++      ],
++      "command": "renew",
++      "loan": {
++        "id": "L7",
++        "overdue": false,
++        "reserved": false
++      },
++      "requirement": "L1",
++      "transition": {
++        "input": {
++          "current": [
++            {
++              "loan": "L7"
++            }
++          ],
++          "renewed": []
++        },
++        "operation": "renew_loan",
++        "bindings": {
++          "loan": "L7"
++        },
++        "outcome": "accepted",
++        "exit_code": 0,
++        "acceptance_ready": true,
++        "failures": [],
++        "effects": [
++          {
++            "loan": "L7"
++          }
++        ],
++        "verify_exit": 0,
++        "coverage": {
++          "current": {
++            "declared": "declared",
++            "facts": 1
++          },
++          "renewed": {
++            "declared": "declared",
++            "facts": 1
++          }
++        }
++      }
++    },
++    "current-reserved": {
++      "after": [
++        0,
++        "renewed L7\n",
++        ""
++      ],
++      "before": [
++        0,
++        "renewed L7\n",
++        ""
++      ],
++      "command": "renew",
++      "loan": {
++        "id": "L7",
++        "overdue": false,
++        "reserved": true
++      },
++      "requirement": "L1",
++      "transition": {
++        "input": {
++          "current": [
++            {
++              "loan": "L7"
++            }
++          ],
++          "renewed": []
++        },
++        "operation": "renew_loan",
++        "bindings": {
++          "loan": "L7"
++        },
++        "outcome": "accepted",
++        "exit_code": 0,
++        "acceptance_ready": true,
++        "failures": [],
++        "effects": [
++          {
++            "loan": "L7"
++          }
++        ],
++        "verify_exit": 0,
++        "coverage": {
++          "current": {
++            "declared": "declared",
++            "facts": 1
++          },
++          "renewed": {
++            "declared": "declared",
++            "facts": 1
++          }
++        }
++      }
++    },
++    "invalid": {
++      "after": [
++        2,
++        "",
++        "invalid loan\n"
++      ],
++      "before": [
++        2,
++        "",
++        "invalid loan\n"
++      ],
++      "command": "renew",
++      "loan": {
++        "id": "L7",
++        "reserved": true
++      },
++      "requirement": "L4"
++    },
++    "overdue-free": {
++      "after": [
++        1,
++        "denied overdue\n",
++        ""
++      ],
++      "before": [
++        1,
++        "denied overdue\n",
++        ""
++      ],
++      "command": "renew",
++      "loan": {
++        "id": "L7",
++        "overdue": true,
++        "reserved": false
++      },
++      "requirement": "L2",
++      "transition": {
++        "input": {
++          "current": [],
++          "renewed": []
++        },
++        "operation": "renew_loan",
++        "bindings": {
++          "loan": "L7"
++        },
++        "outcome": "violated",
++        "exit_code": 1,
++        "acceptance_ready": false,
++        "failures": [
++          "current_only"
++        ],
++        "effects": [],
++        "verify_exit": 0,
++        "coverage": {
++          "current": {
++            "declared": "declared",
++            "facts": 0
++          },
++          "renewed": {
++            "declared": "declared",
++            "facts": 0
++          }
++        }
++      }
++    },
++    "overdue-reserved": {
++      "after": [
++        1,
++        "denied overdue\n",
++        ""
++      ],
++      "before": [
++        1,
++        "denied overdue\n",
++        ""
++      ],
++      "command": "renew",
++      "loan": {
++        "id": "L7",
++        "overdue": true,
++        "reserved": true
++      },
++      "requirement": "L2",
++      "transition": {
++        "input": {
++          "current": [],
++          "renewed": []
++        },
++        "operation": "renew_loan",
++        "bindings": {
++          "loan": "L7"
++        },
++        "outcome": "violated",
++        "exit_code": 1,
++        "acceptance_ready": false,
++        "failures": [
++          "current_only"
++        ],
++        "effects": [],
++        "verify_exit": 0,
++        "coverage": {
++          "current": {
++            "declared": "declared",
++            "facts": 0
++          },
++          "renewed": {
++            "declared": "declared",
++            "facts": 0
++          }
++        }
++      }
++    },
++    "summary": {
++      "after": [
++        0,
++        "L7 reserved\n",
++        ""
++      ],
++      "before": [
++        0,
++        "L7 reserved\n",
++        ""
++      ],
++      "command": "summary",
++      "loan": {
++        "id": "L7",
++        "overdue": false,
++        "reserved": true
++      },
++      "requirement": "L3"
++    }
++  },
++  "checker_refusal": [
++    {
++      "message": "model_digest does not match this model: steps say sha256:0000000000000000000000000000000000000000000000000000000000000000, model is sha256:eb6bdc70a0ca87423e16f59020823ff1fc415cbb98be9d5da64fbda9e8a9faad",
++      "path": "$.model_digest",
++      "rule_id": "transition:model-digest-mismatch",
++      "severity": "error"
++    }
++  ],
++  "conformance": {
++    "model": {
++      "actual_sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b",
++      "fact_types": 2,
++      "id": "model.orm.yaml",
++      "recorded_sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b"
++    },
++    "assertions": [
++      {
++        "findings": 0,
++        "id": "integrity",
++        "ran": true
++      },
++      {
++        "findings": 0,
++        "id": "currency",
++        "ran": true
++      },
++      {
++        "findings": 0,
++        "id": "structural",
++        "ran": true
++      },
++      {
++        "findings": 0,
++        "id": "architecture",
++        "ran": true
++      }
++    ],
++    "findings": [],
++    "satisfied": [
++      {
++        "fact_type_id": "current",
++        "ownership": "derived",
++        "relpath": "model/tools.py",
++        "symbol": "current"
++      },
++      {
++        "fact_type_id": "renewed",
++        "ownership": "derived",
++        "relpath": "model/tools.py",
++        "symbol": "renewed"
++      }
++    ],
++    "error": null
++  },
++  "adapter_sha256": "492662fa6d9f56a2de2747204f6e39ae2a0d5326aea650758e14555bdac85816",
++  "request_digests": {
++    "model_digest": "sha256:eb6bdc70a0ca87423e16f59020823ff1fc415cbb98be9d5da64fbda9e8a9faad",
++    "operations_digest": "sha256:4f094c0256e21183ca7ee2092d5954791c47c4545de227219c55f2007ec82cd1"
++  }
++}
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/executed.txt b/.planning/milestones/gnd-application-adoption/notes/phase-1/executed.txt
+new file mode 100644
+index 00000000..91e598bd
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/executed.txt
+@@ -0,0 +1,30 @@
++tests.test_gnd_application_adoption::test_adoption_baseline[current-free]
++tests.test_gnd_application_adoption::test_adoption_baseline[current-reserved]
++tests.test_gnd_application_adoption::test_adoption_baseline[overdue-free]
++tests.test_gnd_application_adoption::test_adoption_baseline[overdue-reserved]
++tests.test_gnd_application_adoption::test_adoption_baseline[summary]
++tests.test_gnd_application_adoption::test_adoption_baseline[invalid]
++tests.test_gnd_application_adoption::test_required_baseline[missing]
++tests.test_gnd_application_adoption::test_required_baseline[failing]
++tests.test_gnd_application_adoption::test_adoption_recovery
++tests.test_gnd_application_adoption::test_adoption_equivalence[current-free]
++tests.test_gnd_application_adoption::test_adoption_equivalence[current-reserved]
++tests.test_gnd_application_adoption::test_adoption_equivalence[overdue-free]
++tests.test_gnd_application_adoption::test_adoption_equivalence[overdue-reserved]
++tests.test_gnd_application_adoption::test_adoption_equivalence[summary]
++tests.test_gnd_application_adoption::test_adoption_equivalence[invalid]
++tests.test_gnd_application_adoption::test_adoption_equivalence[L8-current-free]
++tests.test_gnd_application_adoption::test_adoption_equivalence[L8-current-reserved]
++tests.test_gnd_application_adoption::test_adoption_equivalence[L8-overdue-free]
++tests.test_gnd_application_adoption::test_adoption_equivalence[L8-overdue-reserved]
++tests.test_gnd_application_adoption::test_adoption_model_owns_decision[contrary]
++tests.test_gnd_application_adoption::test_adoption_model_owns_decision[missing]
++tests.test_gnd_application_adoption::test_adoption_model_owns_decision[checker]
++tests.test_gnd_application_adoption::test_adoption_ownership[occupied]
++tests.test_gnd_application_adoption::test_adoption_ownership[incomplete]
++tests.test_gnd_application_adoption::test_adoption_ownership[missing-model]
++tests.test_gnd_application_adoption::test_adoption_ownership[changed]
++tests.test_gnd_application_adoption::test_adoption_ownership[summary-drift]
++tests.test_gnd_application_adoption::test_adoption_ownership[mode]
++tests.test_gnd_application_adoption::test_adoption_ownership[apply]
++tests.test_gnd_application_adoption::test_adoption_coverage
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/hook.json b/.planning/milestones/gnd-application-adoption/notes/phase-1/hook.json
+new file mode 100644
+index 00000000..69291bcd
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/hook.json
+@@ -0,0 +1 @@
++{"hook": {"state": "managed", "detail": "active", "fix": ""}, "checks": {"index": {"configured": true, "installed": true}, "project_rules": {"configured": false, "installed": true}}, "reachability": {"state": "enabled", "source": "22393e38ce3c0a0ff29056044267eb6a15f54b12", "detail": "reachability: enabled in 22393e38ce3c0a0ff29056044267eb6a15f54b12"}}
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/pytest.txt b/.planning/milestones/gnd-application-adoption/notes/phase-1/pytest.txt
+new file mode 100644
+index 00000000..013deaba
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/pytest.txt
+@@ -0,0 +1,2 @@
++..............................                                           [100%]
++30 passed in 8.92s
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/reach-result.json b/.planning/milestones/gnd-application-adoption/notes/phase-1/reach-result.json
+new file mode 100644
+index 00000000..ba1bfcdd
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/reach-result.json
+@@ -0,0 +1 @@
++{"cumulative": {"diagnostic": null, "errors": [], "missing": [], "obligations": [], "ok": true, "policy_proofs": [], "version": 1}, "evidence_ok": true, "head": "b8408dd1d7539081d3350dad584914ed68b435d2", "head_ref": "refs/devtools/reach-report/ca0044a2a8e79bd9e7f6d5967ab2f5b6f7e56a62b8cb2ce4afecf191579ee79e", "head_tree": "ce42e3501c6f910fd5dee9a87905c44da600f8bf", "local": {"diagnostic": null, "errors": [], "missing": [], "obligations": [], "ok": true, "policy_proofs": [], "version": 1}, "local_base": "cf581af66ceb6ddebc0a1a236ef104db2f304f43", "merge_base": "22393e38ce3c0a0ff29056044267eb6a15f54b12", "ok": true, "phase_start": "cf581af66ceb6ddebc0a1a236ef104db2f304f43", "policy_change": false, "status": "enforced", "target": "22393e38ce3c0a0ff29056044267eb6a15f54b12"}
+\ No newline at end of file
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/reach-start.json b/.planning/milestones/gnd-application-adoption/notes/phase-1/reach-start.json
+new file mode 100644
+index 00000000..d2f80a21
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/reach-start.json
+@@ -0,0 +1 @@
++{"base": "22393e38ce3c0a0ff29056044267eb6a15f54b12", "start": "cf581af66ceb6ddebc0a1a236ef104db2f304f43", "target": "origin/main", "target_sha": "22393e38ce3c0a0ff29056044267eb6a15f54b12", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.orm.yaml b/.planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.orm.yaml
+new file mode 100644
+index 00000000..768ddb00
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.orm.yaml
+@@ -0,0 +1,29 @@
++version: 2
++model_id: urn:library:renewals
++source: {kind: codebase}
++object_types:
++  - {id: loan_id, name: LoanId, kind: value, primitive: String}
++fact_types:
++  - id: current
++    reading: "{LoanId} is current"
++    roles: [{object_type: loan_id, role_name: loan}]
++  - id: renewed
++    reading: "{LoanId} is renewed"
++    roles: [{object_type: loan_id, role_name: loan}]
++operations:
++  - id: renew_loan
++    reading: "Renew {LoanId}"
++    parameters: [{name: loan, object_type: loan_id}]
++    preconditions:
++      - id: current_only
++        require: [{fact_type: current, bind: {loan: "$loan"}}]
++        modality: alethic
++        source: explicit
++        status: confirmed
++        provenance: {user_quote: 'if loan["overdue"]: return 1, "denied overdue"'}
++    effects:
++      - assert: {fact_type: renewed, bind: {loan: "$loan"}}
++    frame: {modality: alethic}
++    source: explicit
++    status: confirmed
++    provenance: {user_quote: 'return 0, f"renewed {loan[''id'']}"'}
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.recovery.json b/.planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.recovery.json
+new file mode 100644
+index 00000000..91a433ab
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.recovery.json
+@@ -0,0 +1,300 @@
++{
++  "schema_version": 1,
++  "inventory": {
++    "ambiguities": [],
++    "census": [
++      {
++        "disposition": "parsed",
++        "path": "docs/behavior.md",
++        "reference_ids": [
++          "ev-run-doc"
++        ]
++      },
++      {
++        "disposition": "frontier",
++        "path": "src/library.py",
++        "reference_ids": [
++          "frontier:library"
++        ]
++      },
++      {
++        "disposition": "parsed",
++        "path": "src/renewal.py",
++        "reference_ids": [
++          "ev-renew-function"
++        ]
++      },
++      {
++        "disposition": "parsed",
++        "path": "src/summary.py",
++        "reference_ids": [
++          "ev-summary-function"
++        ]
++      },
++      {
++        "disposition": "parsed",
++        "path": "tests/test_library.py",
++        "reference_ids": [
++          "ev-library-test-class",
++          "ev-library-test-function",
++          "ev-library-test-test",
++          "ev-library-test-test-4087837a",
++          "ev-library-test-test-4087837a-2"
++        ]
++      }
++    ],
++    "evidence": [
++      {
++        "byte_length": 620,
++        "encoding": "utf-8",
++        "evidence_id": "ev-run-doc",
++        "excerpt_sha256": "6d1ec7a96662300b4ef568ef1acb251032ea0c092c5d9396d71939f755d3d134",
++        "locator": {
++          "kind": "line",
++          "line_end": 3,
++          "line_start": 3
++        },
++        "media_type": "text/markdown",
++        "path": "docs/behavior.md",
++        "sha256": "6facc349d3b54b94c9295e2a57c973b933a32d3c9263596081dcd26c51b1b299"
++      },
++      {
++        "byte_length": 114,
++        "encoding": "utf-8",
++        "evidence_id": "ev-renew-function",
++        "excerpt_sha256": "14df20bb542480ce1e8fa392a962b878029aeac844941a4745726befd673261d",
++        "locator": {
++          "kind": "python-symbol",
++          "line_end": 4,
++          "line_start": 1,
++          "symbol": "renew"
++        },
++        "media_type": "text/x-python",
++        "path": "src/renewal.py",
++        "sha256": "14df20bb542480ce1e8fa392a962b878029aeac844941a4745726befd673261d"
++      },
++      {
++        "byte_length": 117,
++        "encoding": "utf-8",
++        "evidence_id": "ev-summary-function",
++        "excerpt_sha256": "441d532f714a544ff573c7095ff7ccdd67c2f638ecf347266d3d87ce87b13bad",
++        "locator": {
++          "kind": "python-symbol",
++          "line_end": 3,
++          "line_start": 1,
++          "symbol": "summary"
++        },
++        "media_type": "text/x-python",
++        "path": "src/summary.py",
++        "sha256": "441d532f714a544ff573c7095ff7ccdd67c2f638ecf347266d3d87ce87b13bad"
++      },
++      {
++        "byte_length": 1487,
++        "encoding": "utf-8",
++        "evidence_id": "ev-library-test-class",
++        "excerpt_sha256": "67e73426da7c34cabadef960b7e888adb1de113fb265c80365e2db37789cf573",
++        "locator": {
++          "kind": "python-symbol",
++          "line_end": 36,
++          "line_start": 11,
++          "symbol": "LibraryTest"
++        },
++        "media_type": "text/x-python",
++        "path": "tests/test_library.py",
++        "sha256": "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
++      },
++      {
++        "byte_length": 1487,
++        "encoding": "utf-8",
++        "evidence_id": "ev-library-test-function",
++        "excerpt_sha256": "40039d22ef19ad31b78cde1ab2f4d431d4b768c5b59978e2c6ba83417ebe0dd2",
++        "locator": {
++          "kind": "python-symbol",
++          "line_end": 23,
++          "line_start": 12,
++          "symbol": "LibraryTest.check_cli"
++        },
++        "media_type": "text/x-python",
++        "path": "tests/test_library.py",
++        "sha256": "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
++      },
++      {
++        "byte_length": 1487,
++        "encoding": "utf-8",
++        "evidence_id": "ev-library-test-test",
++        "excerpt_sha256": "48489e0881325f016c767797f4bf9d0b725ed0fa235eab326db35649002071fd",
++        "locator": {
++          "kind": "python-symbol",
++          "line_end": 29,
++          "line_start": 25,
++          "symbol": "LibraryTest.test_renewal"
++        },
++        "media_type": "text/x-python",
++        "path": "tests/test_library.py",
++        "sha256": "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
++      },
++      {
++        "byte_length": 1487,
++        "encoding": "utf-8",
++        "evidence_id": "ev-library-test-test-4087837a",
++        "excerpt_sha256": "0c6aee75ae3483eee6e8e453c0e9c2e63069aa88bf332dd31ebe24ea6eb1d1ad",
++        "locator": {
++          "kind": "python-symbol",
++          "line_end": 33,
++          "line_start": 31,
++          "symbol": "LibraryTest.test_summary"
++        },
++        "media_type": "text/x-python",
++        "path": "tests/test_library.py",
++        "sha256": "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
++      },
++      {
++        "byte_length": 1487,
++        "encoding": "utf-8",
++        "evidence_id": "ev-library-test-test-4087837a-2",
++        "excerpt_sha256": "ba800dd0a0b8c3dc2c66883200646aac68d6815e56f8c6f759aaa60d2baf7546",
++        "locator": {
++          "kind": "python-symbol",
++          "line_end": 36,
++          "line_start": 35,
++          "symbol": "LibraryTest.test_invalid"
++        },
++        "media_type": "text/x-python",
++        "path": "tests/test_library.py",
++        "sha256": "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
++      }
++    ],
++    "frontier": [
++      {
++        "detail": "dynamic namespace construction cannot be recovered statically",
++        "frontier_id": "frontier:library",
++        "path": "src/library.py",
++        "reason": "dynamic-construct",
++        "sha256": "81d0c4c6a9e4b030b34d226466cc5dbed20f8d7ede8386416adb8d3d92da4cea"
++      }
++    ],
++    "scope": {
++      "excluded_roots": [],
++      "max_file_bytes": 2097152,
++      "max_files": 10000,
++      "max_total_bytes": 33554432,
++      "repository_root": ".",
++      "selected_roots": [
++        {
++          "category": "docs",
++          "path": "docs"
++        },
++        {
++          "category": "source",
++          "path": "src"
++        },
++        {
++          "category": "test",
++          "path": "tests"
++        }
++      ]
++    }
++  },
++  "modeled_elements": [
++    {
++      "element_id": "object:loan_id",
++      "element_kind": "object-type",
++      "model_pointer": "/object_types/0",
++      "evidence_ids": [
++        "ev-renew-function",
++        "ev-library-test-test"
++      ]
++    },
++    {
++      "element_id": "fact:current",
++      "element_kind": "fact-type",
++      "model_pointer": "/fact_types/0",
++      "evidence_ids": [
++        "ev-renew-function",
++        "ev-library-test-test"
++      ]
++    },
++    {
++      "element_id": "role:current:loan",
++      "element_kind": "role",
++      "model_pointer": "/fact_types/0/roles/0",
++      "evidence_ids": [
++        "ev-renew-function",
++        "ev-library-test-test"
++      ]
++    },
++    {
++      "element_id": "fact:renewed",
++      "element_kind": "fact-type",
++      "model_pointer": "/fact_types/1",
++      "evidence_ids": [
++        "ev-renew-function",
++        "ev-library-test-test"
++      ]
++    },
++    {
++      "element_id": "role:renewed:loan",
++      "element_kind": "role",
++      "model_pointer": "/fact_types/1/roles/0",
++      "evidence_ids": [
++        "ev-renew-function",
++        "ev-library-test-test"
++      ]
++    }
++  ],
++  "proposals": [
++    {
++      "proposal_id": "interpret:object:loan_id",
++      "element_id": "object:loan_id",
++      "element_kind": "object-type",
++      "source": "llm-inferred",
++      "status": "proposed",
++      "modality": "deontic",
++      "rationale": "Use the string printed on success as a loan identifier. No uniqueness across calls is inferred.",
++      "evidence_ids": [
++        "ev-renew-function",
++        "ev-library-test-test"
++      ]
++    },
++    {
++      "proposal_id": "interpret:fact:current",
++      "element_id": "fact:current",
++      "element_kind": "fact-type",
++      "source": "llm-inferred",
++      "status": "proposed",
++      "modality": "deontic",
++      "rationale": "Represent the false overdue flag by a positive current row for the input loan.",
++      "evidence_ids": [
++        "ev-renew-function",
++        "ev-library-test-test"
++      ]
++    },
++    {
++      "proposal_id": "interpret:fact:renewed",
++      "element_id": "fact:renewed",
++      "element_kind": "fact-type",
++      "source": "llm-inferred",
++      "status": "proposed",
++      "modality": "deontic",
++      "rationale": "Represent the successful CLI response as a renewal fact for that loan in this invocation only.",
++      "evidence_ids": [
++        "ev-renew-function",
++        "ev-library-test-test"
++      ]
++    }
++  ],
++  "outputs": [
++    {
++      "path": "model.orm.yaml",
++      "sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b"
++    },
++    {
++      "path": "model.verbalization.txt",
++      "sha256": "4ecb0f89830ca96aa1f99bae9b9a982c4f15c799beac94cd3e6b3810ecb2d6f1"
++    },
++    {
++      "path": "model.recovery.json",
++      "sha256": null
++    }
++  ]
++}
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.verbalization.txt b/.planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.verbalization.txt
+new file mode 100644
+index 00000000..f0a39a2a
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.verbalization.txt
+@@ -0,0 +1,17 @@
++=== Header ===
++Complete deterministic ORM review; version=2 model_id="urn:library:renewals" source={"kind":"codebase"}
++
++=== Object Types ===
++[object-type:loan_id] LoanId is a value of type String. canonical={"id":"loan_id","kind":"value","name":"LoanId","primitive":"String"}
++
++=== Fact Types ===
++[fact-type:current] LoanId is current. reading="{LoanId} is current" canonical={"id":"current","reading":"{LoanId} is current"}
++[role:current:loan] loan is played by LoanId. canonical={"object_type":"loan_id","role_name":"loan"}
++[fact-type:renewed] LoanId is renewed. reading="{LoanId} is renewed" canonical={"id":"renewed","reading":"{LoanId} is renewed"}
++[role:renewed:loan] loan is played by LoanId. canonical={"object_type":"loan_id","role_name":"loan"}
++
++=== Operations ===
++[operation:renew_loan] Renew LoanId. Parameters: loan: loan_id. source=explicit status=confirmed canonical={"id":"renew_loan","parameters":[{"name":"loan","object_type":"loan_id"}],"provenance":{"user_quote":"return 0, f\"renewed {loan['id']}\""},"reading":"Renew {LoanId}","source":"explicit","status":"confirmed"}
++[operation-precondition:renew_loan:current_only] Before this operation may fire, current(loan=loan) must hold. [from explicit, confirmed; modality=alethic] index=0 canonical={"id":"current_only","modality":"alethic","provenance":{"user_quote":"if loan[\"overdue\"]: return 1, \"denied overdue\""},"require":[{"bind":{"loan":"$loan"},"fact_type":"current"}],"source":"explicit","status":"confirmed"}
++[operation-effect:renew_loan:0] assert renewed(loan=loan). canonical={"assert":{"bind":{"loan":"$loan"},"fact_type":"renewed"}}
++[operation-frame:renew_loan] Deltas to the fact types this operation touches are graded alethic. modality=alethic canonical={"modality":"alethic"}
+diff --git a/.planning/milestones/gnd-application-adoption/notes/phase-1/verification.md b/.planning/milestones/gnd-application-adoption/notes/phase-1/verification.md
+new file mode 100644
+index 00000000..9ac14073
+--- /dev/null
++++ b/.planning/milestones/gnd-application-adoption/notes/phase-1/verification.md
+@@ -0,0 +1,28 @@
++# Verification of b8408dd1d7539081d3350dad584914ed68b435d2
++
++Run on beast-3 with GND at 391db8dea8f0fd488d1e07fce7fae34d3579bb52 and Python 3.11. The independent application gate executed 30 cases with no skips.
++
++The full application export and JUnit XML stay outside Git. Only holders of those files can check these two SHA-256 digests. The case list and summarized observations are retained here.
++
++    1ec1eb5b2f7c5a4aa8e5b4bca3d63f3e48cfed9a6dad8479d9cd71ad5653e8a1  app.json
++    f714fabde3f0a74bb2e6748b938da3c8bfa68b301cdcce16000b05e99d27aa24  app.xml
++
++    uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_application_adoption.py -q
++    ..............................                                           [100%]
++    30 passed in 8.92s
++    exit 0
++
++    reach_gate.py phase --target origin/main --state .planning/milestones/gnd-application-adoption/notes/phase-1/reach-start.json --output .planning/milestones/gnd-application-adoption/notes/phase-1/reach-result.json --summary
++    enforced cumulative: 0 obligations, 0 missing
++    enforced local: 0 obligations, 0 missing
++    exit 0
++
++    uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict
++    WARN `--no-project` was provided, but no project was found
++    exit 0
++
++    uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base cf581af6 --strict
++    WARN `--no-project` was provided, but no project was found
++    search rules: no new findings
++    changed against cf581af6 (cf581af): 22 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
++    exit 0
+diff --git a/tests/fixtures/gnd-existing-applications/library/adoption/renewal_gnd/model.orm.yaml b/tests/fixtures/gnd-existing-applications/library/adoption/renewal_gnd/model.orm.yaml
+new file mode 100644
+index 00000000..768ddb00
+--- /dev/null
++++ b/tests/fixtures/gnd-existing-applications/library/adoption/renewal_gnd/model.orm.yaml
+@@ -0,0 +1,29 @@
++version: 2
++model_id: urn:library:renewals
++source: {kind: codebase}
++object_types:
++  - {id: loan_id, name: LoanId, kind: value, primitive: String}
++fact_types:
++  - id: current
++    reading: "{LoanId} is current"
++    roles: [{object_type: loan_id, role_name: loan}]
++  - id: renewed
++    reading: "{LoanId} is renewed"
++    roles: [{object_type: loan_id, role_name: loan}]
++operations:
++  - id: renew_loan
++    reading: "Renew {LoanId}"
++    parameters: [{name: loan, object_type: loan_id}]
++    preconditions:
++      - id: current_only
++        require: [{fact_type: current, bind: {loan: "$loan"}}]
++        modality: alethic
++        source: explicit
++        status: confirmed
++        provenance: {user_quote: 'if loan["overdue"]: return 1, "denied overdue"'}
++    effects:
++      - assert: {fact_type: renewed, bind: {loan: "$loan"}}
++    frame: {modality: alethic}
++    source: explicit
++    status: confirmed
++    provenance: {user_quote: 'return 0, f"renewed {loan[''id'']}"'}
+diff --git a/tests/fixtures/gnd-existing-applications/library/adoption/src/renewal.py b/tests/fixtures/gnd-existing-applications/library/adoption/src/renewal.py
+new file mode 100644
+index 00000000..acc2b08d
+--- /dev/null
++++ b/tests/fixtures/gnd-existing-applications/library/adoption/src/renewal.py
+@@ -0,0 +1,57 @@
++"""Bind one validated loan to the native facts and publish only an accepted effect."""
++
++import json
++from pathlib import Path
++
++
++MODEL = Path(__file__).resolve().parents[1] / "renewal_gnd/model.orm.yaml"
++
++
++def decide(loan):
++    from gnd import api
++    from gnd.model import load_model
++    from gnd.population import load_population_bytes
++    from gnd.transition import model_digest, operations_digest
++
++    model = load_model(MODEL)
++    row = {"loan": loan["id"]}
++    population = {
++        "population": {"model": MODEL.name, "model_id": model.model_id,
++                       "source": "fixture", "covers": ["current", "renewed"]},
++        "facts": {"current": [] if loan["overdue"] else [row], "renewed": []},
++    }
++    pre = load_population_bytes(json.dumps(population).encode(), source="loan.json", model=model)
++    request = {
++        "steps_schema": 1, "model": MODEL.name, "model_digest": model_digest(model),
++        "operations_digest": operations_digest(model.operations),
++        "steps": [{"op": "renew_loan", "bindings": row}],
++    }
++    report = api.transition(model, pre, request)
++    walk = report["transition"]
++    step, = walk["steps"]
++    if (report["error"] is not None or walk["evaluated"] is not True
++            or report["model_digest"] != request["model_digest"]
++            or walk["model_digest"] != request["model_digest"]
++            or walk["operations_digest"] != request["operations_digest"]
++            or step["operation"] != "renew_loan" or step["bindings"] != row):
++        raise ValueError("unbound transition")
++
++    failures = [v for v in step["verdicts"] if v["verdict"] == "fail"]
++    outcome = report["outcome"], report["exit_code"]
++    if outcome == ("violated", 1) and report["acceptance_ready"] is False:
++        reason, = failures
++        if (reason["kind"], reason["obligation"], reason["fact_type"]) == (
++                "precondition", "current_only", "current"):
++            return 1, "denied overdue"
++    if outcome == ("accepted", 0) and report["acceptance_ready"] is True and not failures:
++        effect, = walk["computed_post"]["facts"]["renewed"]
++        if effect == row:
++            return 0, f"renewed {effect['loan']}"
++    raise ValueError("inconsistent renewal evidence")
++
++
++def renew(loan):
++    try:
++        return decide(loan)
++    except (Exception, SystemExit) as exc:
++        raise RuntimeError("renewal unavailable") from exc
+diff --git a/tests/fixtures/gnd-existing-applications/library/original/docs/behavior.md b/tests/fixtures/gnd-existing-applications/library/original/docs/behavior.md
+new file mode 100644
+index 00000000..6db3849b
+--- /dev/null
++++ b/tests/fixtures/gnd-existing-applications/library/original/docs/behavior.md
+@@ -0,0 +1,12 @@
++# Library loans
++
++Run `python src/library.py renew loan.json` or `python src/library.py summary loan.json`.
++Use a nonempty string ID and two Boolean flags, as in
++`{"id":"L7","overdue":false,"reserved":true}`.
++
++A loan is current exactly when overdue is false. Renew a current loan by
++printing `renewed` and its ID (exit 0). Otherwise print `denied overdue`
++(exit 1). A reservation only affects summary, which prints the ID followed
++by `reserved` or `unreserved` (exit 0). Neither command edits the loan.
++Invalid loans produce `invalid loan` on stderr (exit 2).
++Run `python tests/test_library.py` to exercise the commands.
+diff --git a/tests/fixtures/gnd-existing-applications/library/original/src/library.py b/tests/fixtures/gnd-existing-applications/library/original/src/library.py
+new file mode 100644
+index 00000000..6f92fc40
+--- /dev/null
++++ b/tests/fixtures/gnd-existing-applications/library/original/src/library.py
+@@ -0,0 +1,34 @@
++import json
++from pathlib import Path
++import sys
++
++from summary import summary
++
++
++def main(argv):
++    try:
++        command, path = argv
++        loan = json.loads(Path(path).read_bytes())
++        if (command not in ("renew", "summary") or not isinstance(loan["id"], str)
++                or not loan["id"] or type(loan["overdue"]) is not bool
++                or type(loan["reserved"]) is not bool):
++            raise ValueError
++    except (KeyError, TypeError, ValueError, OSError):
++        print("invalid loan", file=sys.stderr)
++        return 2
++    if command == "summary":
++        print(summary(loan))
++        return 0
++
++    from renewal import renew
++    try:
++        code, message = renew(loan)
++    except RuntimeError:
++        print("renewal unavailable", file=sys.stderr)
++        return 2
++    print(message)
++    return code
++
++
++if __name__ == "__main__":
++    sys.exit(main(sys.argv[1:]))
+diff --git a/tests/fixtures/gnd-existing-applications/library/original/src/renewal.py b/tests/fixtures/gnd-existing-applications/library/original/src/renewal.py
+new file mode 100644
+index 00000000..8c1bffcf
+--- /dev/null
++++ b/tests/fixtures/gnd-existing-applications/library/original/src/renewal.py
+@@ -0,0 +1,4 @@
++def renew(loan):
++    if loan["overdue"]:
++        return 1, "denied overdue"
++    return 0, f"renewed {loan['id']}"
+diff --git a/tests/fixtures/gnd-existing-applications/library/original/src/summary.py b/tests/fixtures/gnd-existing-applications/library/original/src/summary.py
+new file mode 100644
+index 00000000..10676a3a
+--- /dev/null
++++ b/tests/fixtures/gnd-existing-applications/library/original/src/summary.py
+@@ -0,0 +1,3 @@
++def summary(loan):
++    status = "reserved" if loan["reserved"] else "unreserved"
++    return f"{loan['id']} {status}"
+diff --git a/tests/fixtures/gnd-existing-applications/library/original/tests/test_library.py b/tests/fixtures/gnd-existing-applications/library/original/tests/test_library.py
+new file mode 100644
+index 00000000..e88a3756
+--- /dev/null
++++ b/tests/fixtures/gnd-existing-applications/library/original/tests/test_library.py
+@@ -0,0 +1,40 @@
++"""Run with the standard library alone from the application root."""
++
++import json
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import unittest
++
++
++class LibraryTest(unittest.TestCase):
++    def check_cli(self, command, loan, code, out, err=""):
++        with tempfile.TemporaryDirectory() as folder:
++            path = Path(folder) / "loan.json"
++            data = json.dumps(loan).encode()
++            path.write_bytes(data)
++            result = subprocess.run(
++                [sys.executable, "-E", "-B", *(["-S"] if sys.flags.no_site else []),
++                 "src/library.py", command, path],
++                cwd=Path(__file__).resolve().parents[1], capture_output=True, text=True,
++            )
++            self.assertEqual((result.returncode, result.stdout, result.stderr), (code, out, err))
++            self.assertEqual(path.read_bytes(), data)
++
++    def test_renewal(self):
++        for reserved in (False, True):
++            loan = {"id": "L7", "reserved": reserved}
++            self.check_cli("renew", dict(loan, overdue=False), 0, "renewed L7\n")
++            self.check_cli("renew", dict(loan, overdue=True), 1, "denied overdue\n")
++
++    def test_summary(self):
++        self.check_cli("summary", {"id": "L7", "reserved": True, "overdue": False},
++                       0, "L7 reserved\n")
++
++    def test_invalid(self):
++        self.check_cli("renew", {"id": "L7", "reserved": True}, 2, "", "invalid loan\n")
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_gnd_application_adoption.py b/tests/test_gnd_application_adoption.py
+new file mode 100644
+index 00000000..18bf34ee
+--- /dev/null
++++ b/tests/test_gnd_application_adoption.py
+@@ -0,0 +1,464 @@
++"""First adoption, with separate original, recovery, candidate and application trees."""
++
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import shutil
++import stat
++import subprocess
++import sys
++from unittest.mock import patch
++
++import pytest
++
++
++REPO = Path(__file__).resolve().parents[1]
++LIBRARY = REPO / "tests/fixtures/gnd-existing-applications/library"
++NOTES = REPO / ".planning/milestones/gnd-application-adoption/notes/phase-1"
++BASELINE = NOTES / "baseline.json"
++FROZEN = json.loads(BASELINE.read_bytes())
++PIN = "391db8dea8f0fd488d1e07fce7fae34d3579bb52"
++INVENTORY = "recovery inventory . --source src --tests tests --docs docs --out recovery-inventory.json"
++VERIFY = "recovery verify . model.recovery.json --model model.orm.yaml --verbalization model.verbalization.txt"
++MODEL = "renewal_gnd/model.orm.yaml"
++ADAPTER = "src/renewal.py"
++LOAN = {"id": "L7", "overdue": False, "reserved": True}
++CASES = FROZEN["cases"]
++RENEWALS = ["current-free", "current-reserved", "overdue-free", "overdue-reserved"]
++TRIALS = dict(CASES)
++for name in RENEWALS:
++    req, command, loan, code, out, err = CASES[name]
++    TRIALS["L8-" + name] = [req, command, dict(loan, id="L8"), code, out.replace("L7", "L8"), err]
++UNAVAILABLE = [2, "", "renewal unavailable\n"]
++
++
++def snapshot(root):
++    files = {}
++    for path in sorted(root.rglob("*")):
++        mode = path.lstat().st_mode
++        assert stat.S_ISREG(mode) or stat.S_ISDIR(mode), path
++        digest = sha256(path.read_bytes()).hexdigest() if stat.S_ISREG(mode) else None
++        files[str(path.relative_to(root))] = [mode, digest]
++    return files
++
++
++def host(folder):
++    # Full-suite collection can leave interpreter caches in the source fixture.
++    return shutil.copytree(LIBRARY / "original", folder, symlinks=True,
++                           ignore=shutil.ignore_patterns("__pycache__"))
++
++
++def python_for_gnd():
++    executable = shutil.which("gnd")
++    assert executable, "Install the GND pin from CONTRIBUTING.md on PATH"
++    return Path(executable).resolve().with_name("python")
++
++
++def run_library(root, *, command, loan):
++    """Observe the public command with an identical input file in each tree."""
++    python = [python_for_gnd()] if (root / "renewal_gnd").exists() else [sys.executable, "-S"]
++    data = json.dumps(loan).encode()
++    path = root / "loan.json"
++    with path.open("xb") as out:
++        out.write(data)
++    before = snapshot(root)
++    proc = subprocess.run(
++        [*python, "-B", "-E", "src/library.py", command, "loan.json"],
++        cwd=root, env={"PATH": ""}, capture_output=True, timeout=30,
++    )
++    assert snapshot(root) == before
++    path.unlink()
++    return [proc.returncode, proc.stdout.decode(), proc.stderr.decode()]
++
++
++def baseline(root):
++    assert sha256(BASELINE.read_bytes()).hexdigest() == (
++        "8f5ef88b34c2eddeac80125b60669591ed082d759b62a45e1083bf571eab942a"
++    )
++    before = snapshot(root)
++    proc = subprocess.run(
++        [sys.executable, "-I", "-S", "-B", "tests/test_library.py"],
++        env={"PATH": ""}, cwd=root, capture_output=True, text=True, timeout=30,
++    )
++    assert proc.returncode == 0, proc.stderr
++    assert "Ran 3 tests" in proc.stderr and proc.stderr.endswith("OK\n")
++    assert snapshot(root) == before
++    # A checkout's umask may differ from the freeze. Compare every mode bit within a run.
++    assert before.keys() == FROZEN["files"].keys()
++    for name, (mode, digest) in before.items():
++        old_mode, old_digest = FROZEN["files"][name]
++        assert stat.S_IFMT(mode) == stat.S_IFMT(old_mode)
++        assert (mode & stat.S_IXUSR, digest) == (old_mode & stat.S_IXUSR, old_digest)
++    results = {}
++    for name, (_, command, loan, *answer) in CASES.items():
++        results[name] = run_library(root, command=command, loan=loan)
++        assert results[name] == answer
++    return results
++
++
++@pytest.fixture(scope="module")
++def evidence(request):
++    results = {"driver_sha256": sha256(Path(__file__).read_bytes()).hexdigest()}
++    yield results
++    output = os.environ.get("DVT_ADOPTION_EXPORT")
++    if output and not request.session.testsfailed:
++        assert results["comparisons"].keys() == TRIALS.keys()
++        expected = json.loads((NOTES / "case-results.json").read_text())["executed"]
++        assert sorted(results["executed"]) == sorted(expected)
++        assert results["controls"].keys() == {"contrary", "missing", "checker"}
++        assert set(results["refusals"]) == set(REFUSALS)
++        assert results["applied"].keys() == CASES.keys() and complete(results["requirements"])
++        assert results["recovery_refusals"].keys() == {"missing", "stale"}
++        path = Path(output)
++        assert path.is_absolute() and not path.resolve().is_relative_to(REPO)
++        with path.open("x") as out:
++            json.dump(results, out, indent=2, sort_keys=True)
++            out.write("\n")
++
++
++@pytest.fixture(autouse=True)
++def executed(request, evidence):
++    evidence.setdefault("executed", []).append(request.node.name)
++
++
++@pytest.fixture(scope="module")
++def original(tmp_path_factory, evidence):
++    root = host(tmp_path_factory.mktemp("library") / "original")
++    evidence["baseline"] = baseline(root)
++    evidence["original_files"] = snapshot(root)
++    return root
++
++
++@pytest.mark.parametrize("case", CASES)
++def test_adoption_baseline(original, evidence, case):
++    assert evidence["baseline"][case] == CASES[case][3:]
++
++
++@pytest.mark.parametrize("failure", ["missing", "failing"])
++def test_required_baseline(tmp_path, failure):
++    root = host(tmp_path / "broken")
++    if failure == "missing":
++        (root / "tests/test_library.py").unlink()
++    else:
++        (root / ADAPTER).write_text('def renew(loan): return 0, "wrong"\n')
++    with pytest.raises(AssertionError):
++        baseline(root)
++
++
++def gnd(root, command, code=0):
++    proc = subprocess.run(["gnd", *command.split()], cwd=root, capture_output=True,
++                          text=True, timeout=60)
++    assert proc.returncode == code, (command, proc.stdout[:1200], proc.stderr[:500])
++    return proc.stdout.replace(str(root.resolve()), ".")
++
++
++@pytest.fixture(scope="module")
++def recovery(original, evidence):
++    root = host(original.parent / "recovery")
++    pin = subprocess.check_output([python_for_gnd(), "-I", "-c", """
++from importlib.metadata import distribution
++print(distribution('get-nick-done').read_text('direct_url.json'))
++"""], text=True)
++    source = json.loads(pin)
++    assert source["url"] == "https://github.com/vasiloglou/gnd-public"
++    assert source["vcs_info"]["commit_id"] == PIN and source["vcs_info"]["vcs"] == "git"
++    evidence["pin"] = {"url": source["url"], "commit": source["vcs_info"]["commit_id"]}
++    evidence["inventory"] = gnd(root, INVENTORY)
++    inventory = json.loads((root / "recovery-inventory.json").read_text())
++    inventory["scope"]["repository_root"] = "."
++    shutil.copytree(NOTES / "recovery", root, dirs_exist_ok=True)
++    report = json.loads((root / "model.recovery.json").read_text())
++    assert inventory == report["inventory"]
++    (root / "recovery-inventory.json").unlink()
++    verified = json.loads(gnd(root, VERIFY))
++    assert verified["report_sha256"] == (
++        "3e01d268ae0ee38ddcdc0b879de0133f76bff8eefb5e3667af0d29539093a920"
++    )
++    assert verified["ok"] is True and not verified["errors"]
++    assert verified["verified_evidence_ids"] == sorted(e["evidence_id"] for e in inventory["evidence"])
++    assert verified["verified_census_paths"] == [e["path"] for e in inventory["census"]]
++    assert len(report["modeled_elements"]) == 5
++    for claim in report["modeled_elements"] + report["proposals"]:
++        assert {"ev-renew-function", "ev-library-test-test"} <= set(claim["evidence_ids"])
++    evidence["recovery"] = verified
++    return root
++
++
++def test_adoption_recovery(tmp_path, recovery, evidence):
++    stale = shutil.copytree(recovery, tmp_path / "stale")
++    with (stale / ADAPTER).open("a") as out:
++        out.write("# stale\n")
++    refusal = json.loads(gnd(stale, VERIFY, 3))
++    assert refusal["ok"] is False and "stale-digest" in refusal["errors"][0]
++    missing = shutil.copytree(recovery, tmp_path / "missing")
++    (missing / "model.recovery.json").unlink()
++    absent = gnd(missing, VERIFY, 66)
++    assert "model.recovery.json" in absent
++    evidence["recovery_refusals"] = {"stale": refusal, "missing": absent}
++
++
++def validate(root):
++    report = json.loads(gnd(root, "validate model.orm.yaml --format json"))
++    assert report["acceptance_ready"] is True and report["outcome"] == "accepted"
++    return report
++
++
++@pytest.fixture(scope="module")
++def candidate(original, recovery, evidence):
++    root = shutil.copytree(original, original.parent / "candidate")
++    overlay = LIBRARY / "adoption"
++    assert (overlay / MODEL).read_bytes() == (recovery / "model.orm.yaml").read_bytes()
++    shutil.copyfile(overlay / ADAPTER, root / ADAPTER)
++    dest = root / "renewal_gnd"
++    dest.mkdir()
++    shutil.copyfile(overlay / MODEL, root / MODEL)
++    evidence["validation"] = validate(dest)
++    evidence["generation"] = gnd(dest, "codegen model.orm.yaml --out generated")
++    report = json.loads(gnd(dest, "conformance model.orm.yaml generated --format json"))
++    assert report["error"] is None and not report["findings"]
++    assert {a["id"] for a in report["assertions"]} == {
++        "integrity", "currency", "structural", "architecture",
++    }
++    assert all(a["ran"] is True and a["findings"] == 0 for a in report["assertions"])
++    assert {f["fact_type_id"] for f in report["satisfied"]} == {"current", "renewed"}
++    assert report["model"]["actual_sha256"] == evidence["recovery"]["model_sha256"]
++    evidence["conformance"] = report
++    evidence["candidate_files"] = snapshot(root)
++    return root
++
++
++# Repeat the public call under observation. Delegate to the real checker and capture
++# its arguments and return value outside the host, before the adapter can format them.
++OBSERVE = """
++import json, sys
++from pathlib import Path
++from gnd import api
++sys.path.insert(0, "src")
++import library
++real = api.transition
++def observe(model, pre, steps):
++    report = real(model, pre, steps)
++    header = {k: getattr(pre, k) for k in ("model", "model_id", "source", "covers")}
++    with Path(sys.argv[1]).open("x") as out:
++        json.dump([{"population": header, "facts": pre.facts}, steps, report], out)
++    return report
++api.transition = observe
++raise SystemExit(library.main(["renew", sys.argv[2]]))
++"""
++
++
++def observe_transition(root, folder, loan, answer):
++    folder.mkdir()
++    trace = folder / "trace.json"
++    path = folder / "loan.json"
++    path.write_text(json.dumps(loan))
++    before = snapshot(root)
++    proc = subprocess.run([python_for_gnd(), "-I", "-B", "-c", OBSERVE, trace, path],
++                          cwd=root, capture_output=True, text=True, timeout=30)
++    assert [proc.returncode, proc.stdout, proc.stderr] == answer
++    assert snapshot(root) == before
++    pre, request, report = json.loads(trace.read_text())
++    if answer == UNAVAILABLE:
++        assert report["exit_code"] == 3 and report["acceptance_ready"] is False
++        assert any(i["rule_id"] == "transition:model-digest-mismatch" for i in report["issues"])
++        return report
++    row = {"loan": loan["id"]}
++    current = [] if loan["overdue"] else [row]
++    assert pre["facts"] == {"current": current, "renewed": []}
++    assert pre["population"]["covers"] == ["current", "renewed"]
++    assert request["steps"] == [{"op": "renew_loan", "bindings": row}]
++    accepted = answer[0] == 0
++    assert report["acceptance_ready"] is accepted
++    assert report["outcome"] == ("accepted" if accepted else "violated")
++    assert report["exit_code"] == answer[0] and report["error"] is None
++    walk = report["transition"]
++    step, = walk["steps"]
++    assert walk["evaluated"] is True
++    assert step["operation"] == "renew_loan" and step["bindings"] == row
++    assert walk["operations_digest"] == request["operations_digest"]
++    assert walk["model_digest"] == request["model_digest"] == report["model_digest"]
++    failures = [v["obligation"] for v in step["verdicts"] if v["verdict"] == "fail"]
++    assert failures == ([] if accepted else ["current_only"])
++    # Even a violation contains a hypothetical post. Verify only the effective state.
++    post = walk["computed_post"] if accepted else pre
++    assert post["facts"] == {"current": current, "renewed": [row] if accepted else []}
++    shutil.copyfile(root / MODEL, folder / "model.orm.yaml")
++    (folder / "population.json").write_text(json.dumps(post))
++    verified = json.loads(gnd(folder, "verify model.orm.yaml population.json --no-extraction --format json"))
++    assert verified["acceptance_ready"] is True and verified["model_digest"] == report["model_digest"]
++    for fact, rows in post["facts"].items():
++        assert verified["coverage"][fact] == {"declared": "declared", "facts": len(rows)}
++    return {"input": pre, "request": request, "report": report, "verify": verified,
++            "effects": post["facts"]["renewed"]}
++
++
++def compare_library(original, candidate, *, cases):
++    results = {}
++    for name, (req, command, loan, *expected) in cases.items():
++        before = run_library(original, command=command, loan=loan)
++        after = run_library(candidate, command=command, loan=loan)
++        assert before == expected and after == before, name
++        results[name] = dict(requirement=req, command=command, loan=loan, before=before, after=after)
++    assert allowed_changes(snapshot(original), snapshot(candidate))
++    return results
++
++
++@pytest.fixture(scope="module")
++def comparisons(original, candidate, evidence):
++    results = compare_library(original, candidate, cases=TRIALS)
++    for name, result in results.items():
++        if result["requirement"] in {"L1", "L2"}:
++            result["transition"] = observe_transition(
++                candidate, original.parent / name, result["loan"], result["after"])
++    evidence["comparisons"] = results
++    return results
++
++
++@pytest.mark.parametrize("case", TRIALS)
++def test_adoption_equivalence(comparisons, case):
++    result = comparisons[case]
++    assert result["before"] == result["after"] == TRIALS[case][3:]
++    if result["requirement"] in {"L1", "L2"}:
++        effects = [{"loan": result["loan"]["id"]}] if result["requirement"] == "L1" else []
++        assert result["transition"]["effects"] == effects
++
++
++@pytest.mark.parametrize("control", ["contrary", "missing", "checker"])
++def test_adoption_model_owns_decision(tmp_path, candidate, control, evidence):
++    root = shutil.copytree(candidate, tmp_path / control)
++    model = root / MODEL
++    loan = dict(LOAN, overdue=True)
++    expected = UNAVAILABLE
++    if control == "contrary":
++        # A valid unconditional operation must override the old overdue denial.
++        text = model.read_text()
++        model.write_text(text[:text.index("    preconditions:")] + text[text.index("    effects:"):])
++        validate(model.parent)
++        expected = [0, "renewed L7\n", ""]
++    elif control == "missing":
++        model.unlink()
++        loan = LOAN
++    else:
++        # Make the real checker reject the request by binding it to a stale digest.
++        adapter = root / ADAPTER
++        adapter.write_text(adapter.read_text().replace(
++            '"model_digest": model_digest(model)', '"model_digest": "sha256:" + "0" * 64'))
++        loan = LOAN
++    renewal = run_library(root, command="renew", loan=loan)
++    assert renewal == expected
++    if control == "checker":
++        evidence["checker_refusal"] = observe_transition(root, tmp_path / "error", loan, renewal)
++    summary = run_library(root, command="summary", loan=LOAN)
++    assert summary == CASES["summary"][3:]
++    evidence.setdefault("controls", {})[control] = {
++        "loan": loan, "renew": renewal, "summary": summary,
++    }
++
++
++def allowed_changes(before, after):
++    changed = {name for name, value in before.items() if after.get(name) != value}
++    added = after.keys() - before.keys()
++    return (changed == {ADAPTER} and ADAPTER in after and after[ADAPTER][0] == before[ADAPTER][0]
++            and {MODEL, "renewal_gnd/generated/.gnd-codegen.json"} <= added
++            and all(name.split("/")[0] == "renewal_gnd" for name in added))
++
++
++def apply_library(root, candidate, evidence):
++    """Only copy the two verified paths to a still pristine disposable host."""
++    before, after = snapshot(root), snapshot(candidate)
++    if before != evidence["original_files"] or after != evidence["candidate_files"]:
++        return False
++    if not allowed_changes(before, after) or not complete(evidence["requirements"]):
++        return False
++    recovery = evidence.get("recovery", {})
++    conformance = evidence.get("conformance", {})
++    if (not recovery.get("ok") or recovery["model_sha256"] != after[MODEL][1]
++            or conformance.get("model", {}).get("actual_sha256") != after[MODEL][1]):
++        return False
++    shutil.copytree(candidate / "renewal_gnd", root / "renewal_gnd")
++    shutil.copyfile(candidate / ADAPTER, root / ADAPTER)
++    return snapshot(root) == after
++
++
++REFUSALS = ["occupied", "incomplete", "missing-model", "changed", "summary-drift", "mode"]
++
++
++@pytest.mark.parametrize("control", [*REFUSALS, "apply"])
++def test_adoption_ownership(tmp_path, original, candidate, control, evidence, requirements):
++    root = shutil.copytree(original, tmp_path / "target")
++    proposal = shutil.copytree(candidate, tmp_path / "proposal")
++    if control == "apply":
++        assert apply_library(root, proposal, evidence)
++        evidence["applied"] = compare_library(original, root, cases=CASES)
++        assert snapshot(root) == evidence["candidate_files"]
++        return
++    checked = evidence.copy()
++    if control == "occupied":
++        (root / "renewal_gnd").mkdir()
++    elif control == "incomplete":
++        del checked["conformance"]
++    elif control == "missing-model":
++        (proposal / MODEL).unlink()
++    elif control == "mode":
++        path = root / "docs/behavior.md"
++        path.chmod(path.stat().st_mode ^ stat.S_IXUSR)
++    elif control == "changed":
++        (root / ADAPTER).write_text("# different source\n")
++    else:
++        (proposal / "src/summary.py").write_text('def summary(loan): return "wrong"\n')
++        with pytest.raises(AssertionError, match="summary"):
++            compare_library(original, proposal, cases={"summary": CASES["summary"]})
++        assert not allowed_changes(snapshot(root), snapshot(proposal))
++
++    before = snapshot(root)
++    with patch("shutil.copytree") as tree, patch("shutil.copyfile") as file:
++        assert not apply_library(root, proposal, checked)
++        tree.assert_not_called()
++        file.assert_not_called()
++    assert snapshot(root) == before
++    evidence.setdefault("refusals", []).append(control)
++
++
++REQUIREMENTS = {
++    "L1": ("renew_loan", RENEWALS[:2]),
++    "L2": ("current_only", RENEWALS[2:]),
++    "L3": ("src/summary.py", ["summary"]),
++    "L4": ("src/library.py", ["invalid"]),
++    "L5": ("inventory", []),
++}
++
++
++def complete(rows):
++    return (len(rows) == len(REQUIREMENTS)
++            and {row["id"] for row in rows} == REQUIREMENTS.keys()
++            and all(row["verified"] is True
++                    and (row["binding"], row["cases"]) == REQUIREMENTS[row["id"]]
++                    for row in rows))
++
++
++@pytest.fixture(scope="module")
++def requirements(original, candidate, comparisons, evidence):
++    rows = []
++    for req, (binding, _) in REQUIREMENTS.items():
++        names = [name for name in CASES if comparisons[name]["requirement"] == req]
++        if req == "L5":
++            verified = allowed_changes(snapshot(original), snapshot(candidate))
++        elif req in {"L1", "L2"}:
++            verified = all(comparisons[name]["transition"]["verify"]["acceptance_ready"] for name in names)
++        else:
++            verified = (candidate / binding).read_bytes() == (original / binding).read_bytes()
++        rows.append(dict(id=req, binding=binding, cases=names, verified=verified))
++    assert complete(rows)
++    evidence["requirements"] = rows
++    return rows
++
++
++def test_adoption_coverage(requirements):
++    rows = requirements
++    assert complete(rows)
++    assert not complete(rows[1:])
++    assert not complete([*rows[:-1], rows[0]])
++    assert not complete([*rows[:-1], dict(rows[-1], id="L6")])
++    assert not complete([dict(rows[0], binding="external predicate"), *rows[1:]])
++    assert not complete([dict(rows[0], verified=False), *rows[1:]])
