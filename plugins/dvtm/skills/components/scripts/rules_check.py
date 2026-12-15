@@ -79,7 +79,7 @@ from pathlib import Path
 DEFAULT_SETTINGS = {
     'index_script': 'scripts/components_index.py',
     # The command that runs GND, for example "uvx --from get-nick-done==0.3.0 gnd"; 0.3.1, a git tag, also needs
-    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@391db8dea8f0fd488d1e07fce7fae34d3579bb52' gnd".
+    # its URL: "uvx --from 'get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf' gnd".
     'gnd_command': 'gnd',
     # The phase tool, for `check --phase`: it writes what the plans of a phase say, as facts.
     'phase_script': '.claude/skills/process-phase/scripts/phase_tool.py',
@@ -108,7 +108,7 @@ PLAN_KEYS = ['autonomous', 'gap_closure', 'golden_impact', 'llm_dependency', 'pr
 BANDS = {0, 1, 2, 4}  # exit codes of a check that ran: accepted, violated, vacuous rules, undecided
 USES = ('component_uses', 'component_uses_in_cycle')
 MODEL_ID = 'urn:devtools:component-rules@1'
-GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.7.1
+GND_FROM = 'get-nick-done 0.2.0'  # the first release with the flags; the search requirement is tested at 0.7.4
 
 STARTER_RULES = {'rules': [
     {'id': 'no_forbidden_area_use', 'level': 'must',
@@ -227,7 +227,7 @@ class SearchFinding(Exception):
     """The facts command reported a mandatory search finding."""
 
 
-GND_REVISION = "391db8dea8f0fd488d1e07fce7fae34d3579bb52"
+GND_REVISION = "a3d23770ee9cff395b18614345e26040d0ffb7bf"
 
 
 def settings_error(message: str):

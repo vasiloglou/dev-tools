@@ -403,8 +403,8 @@
       "dvtp": "63cad71709da51f78ab7c632ef342e1dd51f5baeb3a5e9436115d0519ef90545",
       "dvtm": "9e68f770b424cd3c44839d1ed711429405eb9a2553b8e94038e09ae60948506f"
     },
-    "skills/commit-checks/references/components-check.yml": "b0c7fa976482264e4c4d4b692bc0db9614e5e8415ad3fb377a2e724e3c0f6a62",
-    "skills/commit-checks/references/toolchain.json": "849c2cf26a36dc71dc2e4a2cc35a1e4fa11f9aa4d922ace75bfd5844fca560b2",
+    "skills/commit-checks/references/components-check.yml": "2106b358c82405cc29bcb2d653e594b23877281e127082244c636873e0602af9",
+    "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
     "skills/commit-checks/references/upgrade-prior.json": "41a200d96352c1a621514ccf18984c1767f2dda3cb68fa54f8de53f8cbde03fc",
     "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
     "skills/components/SKILL.md": {
@@ -415,15 +415,15 @@
     "skills/components/references/handoff-rules.json": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36",
     "skills/components/references/phase-branch-rules.json": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9",
     "skills/components/references/phase-trial-rules.json": "c8cd9ad2b8150aa7e43ffd78a444983bc5d51d62eb757c46c74b63f2ef183b50",
-    "skills/components/references/reach.md": "a37ad916502adfe88406bbde83d86448a8feb22f13f2b241bd895c06a4221e79",
+    "skills/components/references/reach.md": "75e063a29a552bce80a4f27b3e787a57634fcbd98d85b137a66497f362a9af4a",
     "skills/components/references/reader-brief.md": "178981bfbcb93d394e17f5efb8e628f38180113bc9c947ff68cb06a3cf90adea",
     "skills/components/references/review.md": "f08cc78ca94b6f41b0a9db592423e6e614aba48e7363ecad93b2f714485ecf4d",
-    "skills/components/references/rules.md": "129d69617b6b906256470d28d94ddd2d772e7c6317995e76a2a0fd4782328678",
+    "skills/components/references/rules.md": "cf07ff56732e6a2e025835085824165a454483c65cf410280ee92a5146848251",
     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
     "skills/dev-handoff/SKILL.md": {
-      "dvtp": "aa0ccaba7809c0166719d908f15ab69aebc9a432bc19b1da2b92e6ec841488fc",
-      "dvtm": "2cb56034dc7c633ba266f5892a55d6dae369ddd939282baca33244b6c0b4a6ba"
+      "dvtp": "cdf15cf6ca9f9177809eebfbc7bd9d2491bf17ab345b52cb22ba07d8f80e3a2c",
+      "dvtm": "99384051dde2c5c33bfc41d5666fb94b7f0df7b896ede6f1f220efe581bc3a6f"
     },
     "skills/dependency-exposure/SKILL.md": {
       "dvtp": "f83c26121f01a8a017158a2c958b7dd471d90abf63aa69576365c8a52727b26b",

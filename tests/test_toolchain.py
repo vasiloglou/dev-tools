@@ -84,7 +84,7 @@ def test_doctor_reports_unknown_provenance_for_an_opaque_command(tmp_path):
     project.mkdir()
     (project / "commit-checks.settings.json").write_text('{"project_rules": true}')
     wrapper = tmp_path / "gnd"
-    wrapper.write_text("#!/bin/sh\nprintf 'gnd 0.7.1\\n'\n")
+    wrapper.write_text("#!/bin/sh\nprintf 'gnd 0.7.4\\n'\n")
     wrapper.chmod(0o755)
     env = {**os.environ, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}"}
     result = run(sys.executable, CHECK, "--root", tmp_path, "--doctor-gnd", env=env)
@@ -153,19 +153,19 @@ def test_doctor_uses_the_selected_console_scripts_installation(tmp_path, same_pi
     bin_dir = tmp_path / "installed/bin"
     exe = bin_dir / "gnd"
     python = bin_dir / "python"
-    exe.write_text(f"#!{python}\nprint('gnd 0.7.1')\n")
+    exe.write_text(f"#!{python}\nprint('gnd 0.7.4')\n")
     exe.chmod(0o755)
     result = run(python, "-c", "import sysconfig; print(sysconfig.get_path('purelib'))")
-    dist = Path(result.stdout.strip()) / "get_nick_done-0.7.1.dist-info"
+    dist = Path(result.stdout.strip()) / "get_nick_done-0.7.4.dist-info"
     dist.mkdir()
-    (dist / "METADATA").write_text("Name: get-nick-done\nVersion: 0.7.1\n")
+    (dist / "METADATA").write_text("Name: get-nick-done\nVersion: 0.7.4\n")
     digest = base64.urlsafe_b64encode(hashlib.sha256(exe.read_bytes()).digest()).rstrip(b"=").decode()
     (dist / "RECORD").write_text(f"../../../bin/gnd,sha256={digest},{exe.stat().st_size}\n")
     selected = json.loads((ROOT / "devtools/toolchain.json").read_bytes())["gnd-revision"]
     observed = selected if same_pin else "e" * 40
     (dist / "direct_url.json").write_text(json.dumps({
         "url": url,
-        "vcs_info": {"vcs": "git", "requested_revision": "v0.7.1", "commit_id": observed},
+        "vcs_info": {"vcs": "git", "requested_revision": "v0.7.4", "commit_id": observed},
     }))
     subprocess.run(["git", "init", "-q", tmp_path], check=True)
     settings = tmp_path / ".devtools"
