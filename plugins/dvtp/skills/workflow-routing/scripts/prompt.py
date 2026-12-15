@@ -29,6 +29,8 @@ ROADMAP_STATUS = {
     "implemented", "verified", "gaps_found", "complete",
 }
 UNKNOWN = ("unknown", "unknown")
+SETTINGS_PATH = Path(".devtools/phase_tool.settings.json")
+DEFAULT_BRANCH_PREFIX = "phase/"
 
 
 def file_limit(path):
@@ -87,7 +89,8 @@ def frontmatter(content, fields):
                         scalar = json.dumps(scalar)
                 elif key == "registered_branches":
                     # The branch decoder consumes its own JSON and trailing comment.
-                    pass
+                    if not re.sub(r"\s+#.*$", "", value).strip():
+                        scalar = ""
                 elif scalar.startswith('"'):
                     quoted = re.fullmatch(r'"((?:[^"\\]|\\.)*)"(?:\s+#.*)?', scalar)
                     if quoted:
@@ -111,6 +114,55 @@ def phase_number(value):
         major, *suffix = map(int, value.split("."))
         return ".".join([f"{major:02d}", *map(str, suffix)])
     return ""
+
+
+def branch_prefix(root, read):
+    try:
+        raw = read(root, SETTINGS_PATH)
+    except FileNotFoundError:
+        return DEFAULT_BRANCH_PREFIX
+    except NotADirectoryError as error:
+        raise ValueError("invalid phase_tool settings") from error
+    settings = json.loads(raw.decode(), object_pairs_hook=unique_object)
+    if not isinstance(settings, dict):
+        raise ValueError("invalid phase_tool settings")
+    prefix = settings.get("branch_prefix", DEFAULT_BRANCH_PREFIX)
+    if not isinstance(prefix, str) or not prefix or any(ch.isspace() for ch in prefix):
+        raise ValueError("invalid branch_prefix")
+    return prefix
+
+
+def phase_registrations(state, phase, prefix):
+    raw = state.get("registered_branches")
+    text = "" if raw is None else raw.strip()
+    if not text:
+        branches = {}
+    else:
+        branches, end = json.JSONDecoder(object_pairs_hook=unique_object).raw_decode(text)
+        if not re.fullmatch(r"(?:\s+#.*)?", text[end:]):
+            raise ValueError("invalid registered_branches")
+        if isinstance(branches, str):
+            branches = json.loads(branches, object_pairs_hook=unique_object)
+        if branches is None or branches == []:
+            branches = {}
+        elif (
+            not isinstance(branches, dict)
+            or not all(
+                isinstance(names, list) and all(isinstance(name, str) and name for name in names)
+                for names in branches.values()
+            )
+        ):
+            raise ValueError("invalid registered_branches")
+    primary = state.get("phase_branch")
+    if primary:
+        match = re.fullmatch(
+            re.escape(prefix) + r"(\d{2,}(?:\.\d+){0,3})-[a-z0-9-]+",
+            primary,
+        )
+        owner = match.group(1) if match else phase
+        if primary not in branches.setdefault(owner, []):
+            branches[owner].append(primary)
+    return branches
 
 
 def roadmap_facts(root, planning, read=bounded_file, *, check_branch=True):
@@ -149,20 +201,13 @@ def roadmap_facts(root, planning, read=bounded_file, *, check_branch=True):
             if error.returncode == 1:  # Detached HEAD has no branch-scoped authority.
                 return UNKNOWN
             raise
-        if branch != primary:
-            # An empty registration list cannot invalidate the primary branch.
-            raw = state.get("registered_branches", "")
-            try:
-                branches, end = json.JSONDecoder(object_pairs_hook=unique_object).raw_decode(raw)
-                if isinstance(branches, str):
-                    branches = json.loads(branches, object_pairs_hook=unique_object)
-            except ValueError:
-                return UNKNOWN
-            if not isinstance(branches, dict) or not re.fullmatch(r"(?:\s+#.*)?", raw[end:]):
-                return UNKNOWN
-            allowed = branches.get(phase, [])
-            if not isinstance(allowed, list) or branch not in allowed:
-                return UNKNOWN
+        try:
+            prefix = branch_prefix(root, read)
+            branches = phase_registrations(state, phase, prefix)
+        except ValueError:
+            return UNKNOWN
+        if branch not in branches.get(phase, []):
+            return UNKNOWN
     return phase, status
 
 

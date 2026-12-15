@@ -391,6 +391,135 @@ def test_pr135_branch_comments(project, metadata, active):
     assert (reader(project, Path(".planning"))[0] == "01") is active
 
 
+@pytest.mark.parametrize("current_phase,checked_out,primary,registered,expected", [
+    ("01", "phase/01-setup", "phase/01-setup", None, ("01", "context_approved")),
+    ("02", "phase/01-setup", "phase/01-setup", None, ("unknown", "unknown")),
+    ("02", "legacy-primary", "legacy-primary", None, ("02", "context_approved")),
+    ("02", "other-branch", "legacy-primary", None, ("unknown", "unknown")),
+    ("02", "work/alias", "phase/01-setup", '{"02":["work/alias"]}', ("02", "context_approved")),
+    ("02", "phase/01-setup", "phase/01-setup", '{"02":["work/alias"]}', ("unknown", "unknown")),
+    ("02", "phase/01-setup", "phase/01-setup", '{"02":["phase/01-setup"]}', ("02", "context_approved")),
+    ("01.1", "phase/01.1-nested", "phase/01.1-nested", None, ("01.1", "context_approved")),
+    ("01.1", "phase/01-parent", "phase/01-parent", None, ("unknown", "unknown")),
+    ("01", "phase/01.1-nested", "phase/01.1-nested", None, ("unknown", "unknown")),
+    ("01", "phase/01-setup", "phase/01-setup", "", ("01", "context_approved")),
+    ("01", "phase/01-setup", "phase/01-setup", "# note", ("01", "context_approved")),
+    ("01", "phase/01-setup", "phase/01-setup", "null", ("01", "context_approved")),
+    ("01", "phase/01-setup", "phase/01-setup", "null # note", ("01", "context_approved")),
+    ("01", "phase/01-setup", "phase/01-setup", "[]", ("01", "context_approved")),
+    ("01", "phase/01-setup", "phase/01-setup", "[ ] # note", ("01", "context_approved")),
+    ("01", "phase/01-setup", "phase/01-setup", "{}", ("01", "context_approved")),
+    ("01", "phase/01-setup", "phase/01-setup", "{} # note", ("01", "context_approved")),
+    ("02", "phase/01-setup", "phase/01-setup", "", ("unknown", "unknown")),
+    ("02", "phase/01-setup", "phase/01-setup", "# note", ("unknown", "unknown")),
+    ("02", "phase/01-setup", "phase/01-setup", "null", ("unknown", "unknown")),
+    ("02", "phase/01-setup", "phase/01-setup", "[]", ("unknown", "unknown")),
+    ("02", "phase/01-setup", "phase/01-setup", "[] # note", ("unknown", "unknown")),
+    ("02", "phase/01-setup", "phase/01-setup", "{}", ("unknown", "unknown")),
+    ("02", "phase/01-setup", "phase/01-setup", "{} # note", ("unknown", "unknown")),
+    ("01", "phase/01-setup", "phase/01-setup", "false", ("unknown", "unknown")),
+    ("01", "phase/01-setup", "phase/01-setup", "0", ("unknown", "unknown")),
+    ("01", "phase/01-setup", "phase/01-setup", '""', ("unknown", "unknown")),
+    ("01", "phase/01-setup", "phase/01-setup", '["phase/01-setup"]', ("unknown", "unknown")),
+    ("01", "phase/01-setup", "phase/01-setup", "null trailing", ("unknown", "unknown")),
+    ("01", "phase/01-setup", "phase/01-setup", "[] trailing", ("unknown", "unknown")),
+    ("01", "phase/01-setup", "phase/01-setup", "{bad", ("unknown", "unknown")),
+    ("01", "phase/01-setup", "phase/01-setup", '{"01":"bad"}', ("unknown", "unknown")),
+    ("01", "phase/01-setup", "phase/01-setup", '{"01":["phase/01-setup",""]}', ("unknown", "unknown")),
+    ("01", "phase/01-setup", "phase/01-setup", '{"02":[123]}', ("unknown", "unknown")),
+])
+def test_primary_phase_ownership_and_registrations(
+    project, current_phase, checked_out, primary, registered, expected,
+):
+    import runpy
+    git(project, "switch", "-c", checked_out)
+    write(project, ".planning/ROADMAP.md", f"## Phase {current_phase}: Example\n- **Status:** context_approved\n")
+    lines = [
+        "---",
+        f"current_phase: {current_phase}",
+        "phase_status: context_approved",
+        f"phase_branch: {primary}",
+    ]
+    if registered is not None:
+        lines.append(f"registered_branches: {registered}")
+    lines.append("---\n")
+    write(project, ".planning/STATE.md", "\n".join(lines))
+    mod = runpy.run_path(str(ENTRY.with_name("prompt.py")))
+    reader = mod["roadmap_facts"]
+    assert reader(project, Path(".planning")) == expected
+    assert reader(project, Path(".planning"), check_branch=False) == (current_phase, "context_approved")
+
+
+@pytest.mark.parametrize("settings_text,checked_out,primary,current_phase,expected", [
+    (None, "phase/01-setup", "phase/01-setup", "02", ("unknown", "unknown")),
+    ("{}", "phase/01-setup", "phase/01-setup", "02", ("unknown", "unknown")),
+    ('{"branch_prefix":"work/"}', "work/01-setup", "work/01-setup", "02", ("unknown", "unknown")),
+    ('{"branch_prefix":"work/"}', "work/02-setup", "work/02-setup", "02", ("02", "context_approved")),
+    ('{"branch_prefix":"work/"}', "phase/01-setup", "phase/01-setup", "02", ("02", "context_approved")),
+    ("{bad", "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ("[]", "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":"a/","branch_prefix":"b/"}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":123}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+    ('{"branch_prefix":""}', "phase/01-setup", "phase/01-setup", "01", ("unknown", "unknown")),
+])
+def test_branch_prefix_settings_worktree_and_committed(
+    project, settings_text, checked_out, primary, current_phase, expected,
+):
+    import runpy
+    git(project, "switch", "-c", checked_out)
+    write(project, ".planning/ROADMAP.md", f"## Phase {current_phase}: Example\n- **Status:** context_approved\n")
+    write(
+        project,
+        ".planning/STATE.md",
+        f"---\ncurrent_phase: {current_phase}\nphase_status: context_approved\nphase_branch: {primary}\n---\n",
+    )
+    if settings_text is not None:
+        write(project, ".devtools/phase_tool.settings.json", settings_text)
+    git(project, "add", "-A")
+    git(project, "commit", "-m", "state and settings")
+    mod = runpy.run_path(str(ENTRY.with_name("prompt.py")))
+    reader = mod["roadmap_facts"]
+    commit_file = mod["commit_file"]
+    committed = lambda checkout, path: commit_file(checkout, "HEAD", path)
+    assert reader(project, Path(".planning")) == expected
+    assert reader(project, Path(".planning"), committed) == expected
+    assert reader(project, Path(".planning"), check_branch=False) == (current_phase, "context_approved")
+
+
+def test_branch_prefix_settings_rejects_oversized_and_symlink(project):
+    import runpy
+    git(project, "switch", "-c", "phase/01-setup")
+    write(project, ".planning/ROADMAP.md", "## Phase 1: Example\n- **Status:** context_approved\n")
+    write(
+        project,
+        ".planning/STATE.md",
+        "---\ncurrent_phase: 01\nphase_status: context_approved\nphase_branch: phase/01-setup\n---\n",
+    )
+    mod = runpy.run_path(str(ENTRY.with_name("prompt.py")))
+    reader = mod["roadmap_facts"]
+    commit_file = mod["commit_file"]
+    committed = lambda checkout, path: commit_file(checkout, "HEAD", path)
+
+    write(
+        project,
+        ".devtools/phase_tool.settings.json",
+        '{"branch_prefix":"phase/","pad":"' + "x" * (mod["MAX_FILE"] + 1) + '"}',
+    )
+    git(project, "add", "-A")
+    git(project, "commit", "-m", "oversized settings")
+    assert reader(project, Path(".planning")) == ("unknown", "unknown")
+    assert reader(project, Path(".planning"), committed) == ("unknown", "unknown")
+
+    write(project, ".devtools/target.json", '{"branch_prefix":"phase/"}')
+    settings = project / ".devtools" / "phase_tool.settings.json"
+    settings.unlink()
+    settings.symlink_to(project / ".devtools" / "target.json")
+    git(project, "add", "-A")
+    git(project, "commit", "-m", "symlink settings")
+    assert reader(project, Path(".planning")) == ("unknown", "unknown")
+    assert reader(project, Path(".planning"), committed) == ("unknown", "unknown")
+
+
 @pytest.mark.parametrize("harness", FILES)
 @pytest.mark.parametrize("provider", ("dvtp", "dvtm"))
 def test_paired_callback(project, tmp_path, harness, provider):
