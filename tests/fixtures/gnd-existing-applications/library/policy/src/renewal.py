@@ -38,8 +38,12 @@ def decide(loan):
             or step["operation"] != OPERATION or step["bindings"] != row):
         raise ValueError("unbound transition")
 
-    failures = [v for v in step["verdicts"] if v["verdict"] == "fail"]
+    failures = step["verdicts"]
+    if (type(report["exit_code"]) is not int or type(failures) is not list
+            or any(type(v) is not dict or v.get("verdict") != "fail" for v in failures)):
+        raise ValueError("inconsistent renewal evidence")
     outcome = report["outcome"], report["exit_code"]
+    # GND computes a hypothetical post even on failure. Only acceptance publishes it.
     if outcome == ("violated", 1) and report["acceptance_ready"] is False:
         overdue = ("precondition", "requires_current", "current")
         reserved = ("precondition", "requires_unreserved", "unreserved")
@@ -47,9 +51,9 @@ def decide(loan):
         if reasons and len(reasons) == len(failures) and reasons <= {overdue, reserved}:
             return 1, "denied overdue" if overdue in reasons else "denied reserved"
     if outcome == ("accepted", 0) and report["acceptance_ready"] is True and not failures:
-        effect, = walk["computed_post"]["facts"]["renewed"]
-        if effect == row:
-            return 0, f"renewed {effect['loan']}"
+        effects = walk["computed_post"]["facts"]["renewed"]
+        if effects == [row]:
+            return 0, f"renewed {effects[0]['loan']}"
     raise ValueError("inconsistent renewal evidence")
 
 
