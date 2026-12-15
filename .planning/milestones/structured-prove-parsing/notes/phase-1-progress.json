@@ -1,0 +1,10 @@
+{
+  "action": "start",
+  "approval_sha256": "3c25771b262ccf347947b9373808b02ca47e2ae47ac92d620ccd045c07972534",
+  "head": "2a2b0681780d537b6d8469f2ae1f72d27576fbc0",
+  "milestone": "structured-prove-parsing",
+  "phase": "phase-1",
+  "planning_dir": ".planning",
+  "previous": null,
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
+}
