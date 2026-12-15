@@ -525,10 +525,15 @@ def test_claim_controls_synced(project, client, monkeypatch):
     skills = mixed_example(repo, "phase", client)
     monkeypatch.setattr(sys.modules[__name__], "TOOL", skills / "process-phase/scripts/phase_tool.py")
     folder = claim_fixture(project, "plain")
+    context = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    context.write_text(context.read_text().replace("claim_controls: required", "'claim_controls': 'required'"))
     run("check", "--prove", "04", plain=True)
     (folder / "inputs.json").unlink()
     refused = run("check", "--prove", "04", plain=True, code=1)
     assert "invalid claim files" in json.dumps(refused)
+    claim_fixture(project, "wrong allow")
+    context.write_text(context.read_text().replace("claim_controls: required", "'claim_controls': 'required'"))
+    assert "mismatch" in str(run("check", "--prove", "04", plain=True, code=1))
 
 
 @pytest.mark.parametrize("fragment,where,code", [
@@ -1982,3 +1987,234 @@ def test_inheritance_dimensions(project, case):
         assert "demo=unknown" in result
     else:
         assert "demo=changed" in result and "scope." in result
+
+
+def test_prove_configuration_corpus():
+    import runpy
+    api = runpy.run_path(str(TOOL))
+    corpus = ROOT / ".planning/milestones/structured-prove-parsing/notes/phase-1-corpus"
+    observations = {}
+    for case in json.loads((corpus / "inputs.json").read_bytes()):
+        settings = api["_prove_settings"](case["document"], role=case["role"])
+        pins = api["_resolve_pins"](settings, trials={"EXP-001-a", "EXP-002-b"})
+        if settings.errors:
+            result = dict(error="global", line=settings.errors[0].line)
+        elif pins.errors:
+            problem = pins.errors[0]
+            result = dict(error="unattributed", line=problem.line)
+            if problem.trial:
+                result.update(error="trial", trial=problem.trial)
+                assert problem.trial not in pins.faults and problem.trial not in pins.imports
+                if pins.faults:
+                    result.update(unaffected=next(iter(pins.faults)))
+        else:
+            result = dict(fields=dict(settings.fields))
+        assert case["id"] not in observations
+        observations[case["id"]] = result
+    answers = json.loads((corpus / "answers.json").read_bytes())
+    assert len(answers) == len(observations) == 320
+    for key, result in observations.items():
+        assert result == answers[key], key
+
+
+@pytest.mark.parametrize("case", ["plain", "wrong allow"])
+def test_prove_configuration_claim(project, case):
+    repo, run = project
+    claim_fixture(project, case)
+    context = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    original = context.read_text()
+    corpus = ROOT / ".planning/milestones/structured-prove-parsing/notes/phase-1-corpus"
+    for item in json.loads((corpus / "inputs.json").read_bytes()):
+        if item["id"].startswith("claim_controls-"):
+            setting = item["document"].splitlines()[1]
+            body = original.replace("claim_controls: required", setting)
+            context.write_bytes(body.replace("\n", "\r\n" if "\r" in item["document"] else "\n").encode())
+            result = run("check", "--prove", "04", plain=True, code=int(case != "plain"))
+            if case != "plain":
+                assert "mismatch" in str(result)
+
+
+def test_prove_configuration_invalid(project):
+    repo, run = project
+    claim_fixture(project, "plain")
+    path = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    data = path.read_bytes()
+    for value in (b'claim_controls: required\n"claim_controls": required', b"claim_controls: 'required",
+                  b"claim_controls: \xff", b"prove_format: 2\n  more", b"claim_controls: required\n  more",
+                  b'"claim_controls" junk: required', b"trial_home: a\x00b"):
+        path.write_bytes(data.replace(b"claim_controls: required", value))
+        issues = run("check", "--prove", "04", plain=True, code=1)["data"]["issues"]
+        assert issues[0]["line"] >= 3 and "CONTEXT.md" in str(issues[0])
+
+
+def test_prove_configuration_home(project):
+    repo, run = project
+    path = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    path.write_text("---\nnotes: |\n  challenge: optional\n\"trial_home\": 'data/#04' # safe\n---\n")
+    trial = register(run, plain=True)
+    assert (repo / "data/#04" / trial).is_dir()
+    run("trial", "--phase", "04", "--close", trial, "--result", "measured", "--disposition", "kept", plain=True)
+    assert trial in str(run("facts", "--phase", "04", "--trials", plain=True))
+    method(repo, trial, folder="data/#04")
+    proof = path.parent / "04-EVIDENCE/prove.md"
+    proof.write_text(proof.read_text().replace("prove_format: 2", "'prove_format': '2' # version"))
+    run("check", "--prove", "04", plain=True)
+
+
+@pytest.mark.parametrize("client", ["source", "codex", "claude"])
+def test_prove_configuration_isolation(project, client, monkeypatch):
+    repo, run = project
+    if client != "source":
+        from test_sync import mixed_example
+        skills = mixed_example(repo, "phase", client)
+        monkeypatch.setattr(sys.modules[__name__], "TOOL", skills / "process-phase/scripts/phase_tool.py")
+    first, one = fault_fixture(project, "ok")
+    proof = repo / ".planning/phases/04-local/04-EVIDENCE/prove.md"
+    row = proof.read_text().splitlines()[-1]
+    second, two = fault_fixture(project, "ok")
+    proof.write_text(proof.read_text() + row.replace("G1", "G2") + "\n")
+    context = fault_context(repo, first, one)
+    base = f"trial_home: trials/04\n'challenge_replays': 'propose'\nfault_plan_{second}: {two}\n"
+    good = f"fault_plan_{first}: {one}\n"
+
+    def observe(mode, extra, invalid=True):
+        selector = f"challenge: {mode}\n" if mode else ""
+        context.write_text("---\n" + base + selector + extra + "---\n")
+        result = run("check", "--prove", "04", plain=True, code=int(invalid and mode == "required"))
+        assert ("invalid evidence" in str(result)) == invalid
+        notes = result["data"].get("notes", [])
+        return {p["trial"]: p for p in (json.loads(n.removeprefix("replay proposal ")) for n in notes
+                                       if n.startswith("replay proposal "))}
+
+    expected = observe("", good, False)
+    assert set(expected) == {first, second}
+    for mode in ("required", "advisory", ""):
+        for quote in ("", "'", '"'):
+            broken = f'"fault_plan_{first}: {quote}{one}{quote}\n'
+            for conflict in (broken + good, good + broken):
+                assert observe(mode, conflict) == {second: expected[second]}
+        assert observe(mode, good + f"inheritance_EXP_001-a: {one}\n") == {}
+        assert observe(mode, good + f"inheritance_EXP-001-b: {one}\n") == expected
+        assert observe(mode, good + "inheritance_expected: ok\n'challenge:note': ok\n", False) == expected
+
+
+def test_prove_parser_contract(project, monkeypatch, capsys, tmp_path):
+    import ast
+    import symtable
+    import runpy
+    repo, _ = project
+    monkeypatch.setenv("PATH", str(tmp_path / "plain-bin"))
+    api = runpy.run_path(str(TOOL))
+    calls = []
+    original = api["_front_tokens"]
+
+    def tokens(text, *, role):
+        calls.append(role)
+        return original(text, role=role)
+
+    namespace = api["main"].__globals__
+    monkeypatch.setitem(namespace, "_front_tokens", tokens)
+    legacy = api["parse_frontmatter"]
+
+    def guard(text):
+        assert "trial_home:" not in text and "prove_format:" not in text
+        return legacy(text)
+
+    monkeypatch.setitem(namespace, "parse_frontmatter", guard)
+
+    def command(*args):
+        calls.clear()
+        code = api["main"](["--root", str(repo), "--format", "json", *args])
+        response = json.loads(capsys.readouterr().out)
+        assert code == 0 or "--all" in args and response["error"]["code"] == "CHECK_FAILED", response
+        assert sorted(calls) == (["context", "proof"] if "--prove" in args else ["context"])
+        return response["data"]
+
+    trial = command("trial", "--phase", "04", "--new", "--question", "Demo?", "--asset", "copy",
+                    "--rerun", "demo")["id"]
+    command("trial", "--phase", "04", "--close", trial, "--disposition", "kept", "--result", "done")
+    method(repo, trial)
+    command("facts", "--phase", "04", "--trials")
+    command("check", "--prove", "04")
+    command("check", "--all", "--prove", "04")
+    with monkeypatch.context() as patch:
+        patch.setitem(namespace, "_front_tokens", lambda text, **kw: tokens(text, **kw) and tokens(text, **kw))
+        with pytest.raises(AssertionError):
+            command("check", "--prove", "04")
+
+    def audit(source):
+        tree = ast.parse(source)
+        functions = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+        scopes = {child.get_name(): child for child in symtable.symtable(source, str(TOOL), "exec").get_children()}
+        pending = ["_prove_settings", "_resolve_pins", "_prove_document", "_trial_id"]
+        visited = set()
+        while pending:
+            name = pending.pop()
+            if name in visited:
+                continue
+            visited.add(name)
+            for node in ast.walk(functions[name]):
+                if isinstance(node, ast.Name):
+                    assert node.id not in {"re", "parse_frontmatter", "split_frontmatter"}
+                    if node.id in functions and node.id in scopes[name].get_globals():
+                        pending.append(node.id)
+                if isinstance(node, ast.Import):
+                    assert all(alias.name != "re" for alias in node.names)
+                if isinstance(node, ast.ImportFrom):
+                    assert node.module != "re"
+        assert {"_front_tokens", "_quoted_scalar", "_front_entry", "_pin_prefix"} <= visited
+
+    source = TOOL.read_text()
+    audit(source)
+    for extra in ("re.match('', value)", "import re as engine\n    engine.match('', value)", "helper(value)"):
+        changed = source.replace("def _trial_id(value):", "def _trial_id(value):\n    " + extra)
+        with pytest.raises(AssertionError):
+            audit(changed + "\ndef helper(value):\n    return re.match('', value)\n")
+
+    def profile(frame, event, arg):
+        if event == "call":
+            assert frame.f_globals.get("__name__") != "re"
+
+    previous = sys.getprofile()
+    try:
+        sys.setprofile(profile)
+        for value in ("'a''b'", '"a\\\\b"', '"a\\"b"', "Ω", "-" * 5000):
+            document = "---\ntrial_home\t:\t" + value + "\n---\n"
+            assert not api["_prove_settings"](document, role="context").errors
+        line = '"challenge": "required"'
+        for i in range(1, len(line)):
+            result = api["_prove_settings"]("---\n" + line[:i] + "\n---\n", role="context")
+            if i >= len('"challenge'):
+                assert result.errors
+        for value in (": required", "required:", "required required", "'required'junk"):
+            assert api["_prove_settings"]("---\nchallenge: " + value + "\n---", role="context").errors
+        doc = "---\nfault_plan_EXP-001-a: " + "a" * 64 + "\n---"
+        api["_resolve_pins"](api["_prove_settings"](doc, role="context"), trials={"EXP-001-a"})
+    finally:
+        sys.setprofile(previous)
+
+
+def test_prove_configuration_unsafe_home(project):
+    repo, run = project
+    path = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    (repo / "alias").symlink_to(repo.parent, target_is_directory=True)
+    for value in (str(repo / "other"), "../other", "alias/other"):
+        path.write_text(f'---\n"trial_home": "{value}"\n---\n')
+        for args in (("facts", "--trials"), ("trial", "--new", "--question", "Demo?", "--asset", "copy",
+                                           "--rerun", "demo")):
+            assert run(*args, "--phase", "04", code=1, plain=True)["error"]["code"] == "TRIAL_HOME"
+        assert not (repo / "other").exists() and not (repo.parent / "other").exists()
+
+
+def test_prove_configuration_bad_pins(project):
+    repo, run = project
+    trial, pin = fault_fixture(project, "ok")
+    context = fault_context(repo, trial, pin)
+    for mode in ("required", "advisory"):
+        for wrong in (pin.upper(), pin[:-1], pin + "b", pin + " junk", "g" + pin[1:], '"' + pin):
+            context.write_text(f"---\ntrial_home: trials/04\nchallenge: {mode}\nchallenge_replays: propose\n"
+                               f"fault_plan_{trial}: {wrong}\n---\n")
+            result = run("check", "--prove", "04", plain=True, code=int(mode == "required"))
+            assert "invalid evidence for fault plan" in str(result)
+            assert " supported," not in str(result) and "replay proposal " not in str(result)
+            assert wrong not in str(result)

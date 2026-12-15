@@ -49,6 +49,36 @@ Trial writers share `.trials.lock` in the trial home. Leave the file in
 place between commands so concurrent writers use the same lock. To keep
 it out of Git status, add `/.trials.lock` to that directory's `.gitignore`.
 
+## Prove configuration
+
+Use UTF-8 with LF or CRLF. Put an exact `---` on the first line and another
+on its own line before the body. Body examples cannot turn a check on or off.
+Write each setting once at the left margin. Spaces and tabs around the colon
+are optional. A space or tab before `#` starts a comment outside quotes.
+A hash inside a path such as `data/#04` stays in the path.
+
+Keys and values may be plain, single quoted or double quoted. Double a
+single quote inside single quotes. Inside double quotes, escape only a
+double quote or backslash with a backslash. Use one flat scalar per line.
+Lists, aliases, block values and continuations are unsupported for these
+settings. Unrelated metadata may have indented continuations.
+
+In CONTEXT use `trial_home`, `claim_controls: required`, `challenge: advisory`
+or `challenge: required`, and `challenge_replays: propose` as needed. In
+prove.md use `prove_format: 2` for trials. A duplicate, misplaced or malformed
+selector stops the check even if one spelling is quoted.
+
+In CONTEXT append a registered trial ID to `fault_plan_` or `inheritance_`.
+Use `EXP-`, three ASCII digits, a hyphen and a lowercase ASCII letter or
+digit, then lowercase ASCII letters, digits or hyphens. Supply exactly 64
+lowercase hexadecimal digits. Reserve every fault plan key. After
+`inheritance_`, reserve EXP in any case followed by a nonletter or the end
+of the key. Names like `inheritance_notes` remain ordinary metadata.
+
+An invalid or repeated binding prevents support and replay proposals for
+that trial. An unrecognizable trial ID blocks all proposals. Advisory mode
+reports binding problems in notes. Required mode exits 1.
+
 ## Frozen challenges
 
 A matched pair can miss every branch boundary. List variants before

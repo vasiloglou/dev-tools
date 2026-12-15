@@ -229,6 +229,11 @@ override: None
       <code>trial_home</code> in CONTEXT. Use format 2 and the Claim controls
       table in section 4 of <code>prove.md</code>. Bind each Go or measured Pivot
       to its kept trial and the SHA-256 of <code>controls.json</code>.</p>
+    <p>Put settings between <code>---</code> lines at the top of the file.
+      Quoted keys and values work too. For example,
+      <code>'claim_controls': 'required'</code> checks the same pair.
+      A repeated selector stops the check. A conflicting trial pin blocks
+      support and replay proposals for that trial.</p>
     <p>A pair can miss branch boundaries. Freeze required variants, separate
       answers and uncovered counts in each trial before execution. By default
       <code>challenge: advisory</code> reports supplied challenges in notes.

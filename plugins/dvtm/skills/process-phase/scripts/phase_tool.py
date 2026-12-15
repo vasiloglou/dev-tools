@@ -67,6 +67,8 @@ from contextlib import contextmanager
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
+from types import MappingProxyType
+from typing import NamedTuple
 
 VERSION = "1.0.0"
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -401,6 +403,7 @@ class Planning:
         self.root = root
         self.history = history or (root, "HEAD")
         self.dir = root / PLANNING
+        self.prove_documents = {}
         self.gnd_command = None
         self.gnd_python = None
         self.ontology_confirmation = None
@@ -2871,13 +2874,230 @@ def markdown_tables(text: str) -> list:
 PROVE_HEADER = ["Goal", "Asset (hash)", "Metric before → after; items lost", "Inputs given (paths)",
                 "Tools allowed", "Instruction file (path, sha256)", "Model, effort", "Turns", "Wall",
                 "Spend", "Evidence folder"]
-TRIAL_ID = re.compile(r"EXP-(\d{3})-[a-z0-9][a-z0-9-]*")
+class FrontToken(NamedTuple):
+    kind: str
+    text: str
+    line: int
+    column: int
+
+
+class SettingError(NamedTuple):
+    line: int
+    column: int
+    message: str
+    trial: str | None = None
+
+
+class ProveSettings(NamedTuple):
+    role: str
+    occurrences: tuple
+    fields: MappingProxyType
+    errors: tuple
+    body_line: int
+
+
+class TrialPins(NamedTuple):
+    faults: MappingProxyType
+    imports: MappingProxyType
+    invalid: frozenset
+    errors: tuple
+
+
+def _trial_id(value):
+    if not isinstance(value, str) or not value.startswith("EXP-") or len(value) < 9:
+        return False
+    return (value[7] == "-" and value[8] != "-" and all(c in "0123456789" for c in value[4:7])
+            and all(c in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in value[8:]))
+
+
+def _pin_prefix(key):
+    if key.startswith("fault_plan_"):
+        return "fault_plan_"
+    if key.startswith("inheritance_"):
+        suffix = key[len("inheritance_"):]
+        if suffix[:3].upper() == "EXP" and not (suffix[3:4].isascii() and suffix[3:4].isalpha()):
+            return "inheritance_"
+    return None
+
+
+def _quoted_scalar(line, pos):
+    quote = line[pos]
+    pos += 1
+    decoded = []
+    valid = True
+    while pos < len(line):
+        char = line[pos]
+        pos += 1
+        if char == quote:
+            if quote != "'" or line[pos:pos+1] != "'":
+                return "".join(decoded), pos, valid
+            pos += 1
+        elif quote == '"' and char == "\\":
+            if pos == len(line):
+                break
+            char = line[pos]
+            pos += 1
+            if char not in ('"', "\\"):
+                valid = False
+        decoded.append(char)
+    return "".join(decoded), pos, False
+
+
+def _horizontal(line, pos):
+    while pos < len(line) and line[pos] in " \t":
+        pos += 1
+    return pos
+
+
+def _front_entry(line, start, number):
+    """Recover a damaged key only to classify the error, never to accept a value."""
+    valid = True
+    colon = -1
+    decoded = None
+    if line[start] in "'\"":
+        decoded, end, valid = _quoted_scalar(line, start)
+        after = _horizontal(line, end)
+        if line[after:after+1] == ":":
+            key, colon = decoded, after
+        else:
+            valid = False
+    if colon < 0:
+        colon = line.find(":", start)
+        key = line[start:colon if colon >= 0 else len(line)].rstrip(" \t")
+        if decoded is not None and end <= colon:
+            key = decoded
+            valid = False
+        elif key.startswith(("'", '"')) or key.endswith(("'", '"')):
+            key = key.strip("'\"")
+            valid = False
+    yield FrontToken("key", key, number, start + 1)
+    if colon < 0:
+        yield FrontToken("error", "", number, len(line) + 1)
+        return
+    yield FrontToken("colon", ":", number, colon + 1)
+    pos = _horizontal(line, colon + 1)
+    if pos < len(line) and line[pos] in "'\"":
+        value, end, complete = _quoted_scalar(line, pos)
+        rest = _horizontal(line, end)
+        valid = valid and complete and (rest == len(line) or rest > end and line[rest] == "#")
+    else:
+        rest = pos
+        while rest < len(line) and not (line[rest] == "#" and line[rest-1] in " \t"):
+            rest += 1
+        value = line[pos:rest].rstrip(" \t")
+        valid = valid and not value.startswith(("|", ">", "&", "*", "!", "[", "{"))
+    valid = valid and bool(value.strip(" \t")) and "\x00" not in value
+    yield FrontToken("scalar" if valid else "error", value, number, pos + 1)
+    if rest < len(line) and line[rest] == "#":
+        yield FrontToken("comment", line[rest:], number, rest + 1)
+
+
+def _front_tokens(text, *, role):
+    lines = text.replace("\r\n", "\n").split("\n")
+    if lines[0] != "---":
+        return
+    yield FrontToken("start", "---", 1, 1)
+    for number, line in enumerate(lines[1:], 2):
+        if line == "---":
+            yield FrontToken("end", "---", number, 1)
+            return
+        start = _horizontal(line, 0)
+        if start < len(line):
+            if line[start] == "#":
+                yield FrontToken("comment", line[start:], number, start + 1)
+            else:
+                yield from _front_entry(line, start, number)
+        yield FrontToken("newline", "", number, len(line) + 1)
+    yield FrontToken("error", "", 1, 1)
+
+
+def _prove_settings(text, *, role):
+    modes = {"claim_controls": ("required",), "challenge": ("advisory", "required"),
+             "challenge_replays": ("propose",), "prove_format": ("2",), "trial_home": None}
+    occurrences, errors, fields = [], [], {}
+    parent = None
+    body = 1
+    for token in _front_tokens(text, role=role):
+        if token.kind == "end":
+            body = token.line + 1
+        elif token.kind == "key":
+            key = token
+        elif token.kind == "error" and token.line == 1:
+            errors.insert(0, SettingError(1, 1, "unclosed frontmatter"))
+        elif token.kind in ("scalar", "error"):
+            name = key.text
+            pin = _pin_prefix(name)
+            if key.column > 1 and parent is not None:
+                if parent:
+                    previous, value = occurrences[-1]
+                    occurrences[-1] = previous, value._replace(kind="error")
+                    fields.pop(previous.text, None)
+                    if not _pin_prefix(previous.text):
+                        errors.append(SettingError(key.line, key.column, "unexpected scalar continuation"))
+                continue
+            if key.column == 1:
+                parent = name in modes or bool(pin)
+            if not pin and name not in modes:
+                continue
+            if (role == "proof") != (name == "prove_format"):
+                parent = False
+                errors.append(SettingError(key.line, key.column, "setting belongs in the other document"))
+                continue
+            bad = key.column != 1 or token.kind == "error" or name in fields
+            if not pin and (bad or (modes[name] and token.text not in modes[name])):
+                errors.append(SettingError(key.line, key.column, name + " needs one valid setting"))
+            occurrences.append((key, token._replace(kind="error") if bad else token))
+            if not bad:
+                fields[name] = token.text
+    return ProveSettings(role, tuple(occurrences), MappingProxyType(fields), tuple(errors), body)
+
+
+def _resolve_pins(settings, *, trials):
+    faults, imports, invalid, errors = {}, {}, set(), []
+    for key, scalar in settings.occurrences:
+        prefix = _pin_prefix(key.text)
+        if not prefix:
+            continue
+        trial = key.text[len(prefix):]
+        target = faults if prefix == "fault_plan_" else imports
+        digest = scalar.text
+        if (not _trial_id(trial) or trial not in trials or trial in invalid or trial in target
+                or scalar.kind == "error" or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest)):
+            invalid.add(trial)
+            faults.pop(trial, None)
+            imports.pop(trial, None)
+            label = "fault plan" if target is faults else "inheritance"
+            errors.append(SettingError(key.line, key.column, f"challenge invalid evidence for {label} bindings",
+                                       trial if _trial_id(trial) else None))
+        else:
+            target[trial] = digest
+    return TrialPins(MappingProxyType(faults), MappingProxyType(imports), frozenset(invalid), tuple(errors))
+
+
+def _prove_document(pl, path, role):
+    """Planning is created per command. Bind all consumers to the same document bytes."""
+    if path not in pl.prove_documents:
+        raw = path.read_bytes() if path and path.is_file() else b""
+        try:
+            text = raw.decode("utf-8").replace("\r\n", "\n")
+        except UnicodeDecodeError as exc:
+            line = raw.count(b"\n", 0, exc.start) + 1
+            error = SettingError(line, 1, "invalid UTF-8")
+            result = "", ProveSettings(role, (), MappingProxyType({}), (error,), 1)
+        else:
+            result = text, _prove_settings(text, role=role)
+        pl.prove_documents[path] = result
+    return pl.prove_documents[path]
 
 
 def trial_home(pl, nn):
     folder = pl.phase_dir(nn)
     context = folder / (nn + "-CONTEXT.md") if folder else None
-    value = parse_frontmatter(context.read_text(encoding="utf-8")).get("trial_home") if context and context.is_file() else None
+    _, settings = _prove_document(pl, context, "context")
+    if settings.errors:
+        error = settings.errors[0]
+        raise ToolError("TRIAL_HOME", f"CONTEXT line {error.line}: {error.message}")
+    value = settings.fields.get("trial_home")
     if not value:
         return None
     relative = Path(value)
@@ -2900,7 +3120,7 @@ def read_trials(home):
                 try:
                     row = json.loads(line)
                     if (not isinstance(row, dict) or not isinstance(row.get("id"), str)
-                            or not TRIAL_ID.fullmatch(row["id"]) or row["id"] in rows
+                            or not _trial_id(row["id"]) or row["id"] in rows
                             or type(row.get("experiment")) is not bool or row.get("version") != 1):
                         raise ValueError("invalid or repeated registration")
                     if "close" in row:
@@ -3008,7 +3228,7 @@ def trial_folders(home):
     found = set()
     for prefix, dirs, _ in os.walk(home):
         for name in dirs:
-            if TRIAL_ID.fullmatch(name):
+            if _trial_id(name):
                 found.add((Path(prefix) / name).relative_to(home).as_posix())
     return found
 
@@ -3225,9 +3445,9 @@ def cmd_trial(pl, args):
                 require_dec(pl, args.decision)
             folders = trial_folders(home)
             ids = folders | rows.keys()
-            seq = max((int(TRIAL_ID.fullmatch(Path(i).name)[1]) for i in ids), default=0) + 1
+            seq = max((int(Path(i).name[4:7]) for i in ids), default=0) + 1
             ident = f"EXP-{seq:03d}-trial"
-            if not TRIAL_ID.fullmatch(ident):
+            if not _trial_id(ident):
                 raise ToolError("TRIAL_ID", "no three-digit experiment id remains in this trial home")
             branch = f"trial/{nn}/{seq:03d}" if args.branch else None
             if branch:
@@ -3682,27 +3902,6 @@ def _validation_status(execution, pin, gaps):
     return _measurement_verdict(eligible and validation["adequate"], validation["product"])
 
 
-def _trial_bindings(front, trials, prefix):
-    """Parse plain or quoted flat scalars and isolate conflicts to the named trial."""
-    pins, invalid = {}, set()
-    marker = prefix + "EXP-" if prefix == "inheritance_" else prefix
-    for line in front or []:
-        if not re.match(r"""^['"]?""" + re.escape(marker), line):
-            continue
-        raw_key, separator, value = line.partition(":")
-        key = raw_key.rstrip()
-        if len(key) >= 2 and key[0] in ("'", '"') and key[0] == key[-1]:
-            key = key[1:-1]
-        trial = key.removeprefix(prefix)
-        match = re.fullmatch(r"""\s*(['"]?)([a-f0-9]{64})\1(?:\s+#.*)?\s*""", value)
-        if not separator or not match or trial not in trials or trial in pins or trial in invalid:
-            invalid.add(trial)
-            pins.pop(trial, None)
-        else:
-            pins[trial] = match[2]
-    return pins, invalid
-
-
 def _replay_proposal(*, manifest: dict, execution: dict, variations: dict, reduction: dict) -> dict:
     """Freeze the lineage of a checked discrepancy without copying run timing."""
     source = next(c for c in manifest["cases"] if c["id"] == reduction["source"])
@@ -3862,7 +4061,7 @@ def _challenge_inheritance(folder: Path, *, phase: str, pin: str, local_pin: str
     previous, trial = meta["phase"], meta["trial"]
     _execution_require(isinstance(previous, str) and re.fullmatch(PHASE_ID, previous)
                        and norm_phase(previous) == previous and phase_key(previous) < phase_key(phase))
-    _execution_require(TRIAL_ID.fullmatch(trial) and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", meta["revision"]))
+    _execution_require(_trial_id(trial) and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", meta["revision"]))
     home = folder / "inherited"
     _execution_require(trial_directory(folder, "inherited") and trial_directory(home, trial))
     snapshot = home / trial
@@ -4010,62 +4209,38 @@ def _challenge_manifest(folder, trial, pin=None, *, proposals=None, details=None
     return status, counts
 
 
-def _challenge_settings(front, key):
-    """Recognize only the flat setting itself, including malformed quoting for validation."""
-    settings = []
-    for line in front or []:
-        # A colon inside a quoted key belongs to its name.
-        quoted = re.match(r"""^("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')\s*(?::|$)""", line)
-        if quoted:
-            if quoted[1][1:-1] == key:
-                settings.append(line)
-        elif re.match(r"""^['"]?""" + re.escape(key) + r"""['"]?\s*(?::|$)""", line):
-            settings.append(line)
-    return settings
-
-
 def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:
     """Report supplied evidence by default. A frozen corpus has no subject observations."""
     phase = pl.phase_dir(nn)
     context = phase / (nn + "-CONTEXT.md") if phase else None
     if not context or not context.is_file():
         return []
-    text = context.read_text(encoding="utf-8")
-    front, _ = split_frontmatter(text)
-    settings = _challenge_settings(front, "challenge")
+    _, settings = _prove_document(pl, context, "context")
     location = rel(pl.root, context)
-    replay_settings = _challenge_settings(front, "challenge_replays")
-    if replay_settings and (len(replay_settings) != 1 or not re.fullmatch(
-            r"""(['"]?)challenge_replays\1\s*:\s*(['"]?)propose\2(?:\s+#.*)?\s*""", replay_settings[0])):
-        return [issue(location, 0, "prove", "challenge_replays needs one propose setting")]
-    mode = "advisory"
-    if settings:
-        match = re.fullmatch(r"""(['"]?)challenge\1\s*:\s*(['"]?)(advisory|required)\2(?:\s+#.*)?\s*""", settings[0])
-        if len(settings) != 1 or not match:
-            return [issue(location, 0, "prove", "challenge needs advisory or required")]
-        mode = match[3]
+    replay_settings = settings.fields.get("challenge_replays")
+    mode = settings.fields.get("challenge", "advisory")
     home = trial_home(pl, nn)
     messages = []
     inside = {row["method"] for row in facts.get("method_inside_home", [])}
     if mode == "required" and (not home or not methods or len(inside) != len(methods)):
         messages.append("challenge needs a registered method inside the trial home")
     trials = {row["trial"] for row in facts.get("method_trial", []) if row["method"] in inside}
-    imports, bad_imports = _trial_bindings(front, trials, "inheritance_")
-    if bad_imports:
-        messages.append("challenge invalid evidence for inheritance bindings")
-    pins, invalid = _trial_bindings(front, trials, "fault_plan_")
-    if invalid:
-        messages.append("challenge invalid evidence for fault plan bindings")
+    bindings = _resolve_pins(settings, trials=trials)
+    imports, pins = bindings.imports, bindings.faults
+    allow_proposals = replay_settings and notes is not None and all(e.trial for e in bindings.errors)
+    problems = [issue(location, e.line, "prove", e.message) for e in bindings.errors]
     if home:
         for trial in sorted(trials):
             required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
                         "answered_trial", "unchanged_conclusions")
-            if not TRIAL_ID.fullmatch(trial) or not trial_directory(home, trial):
+            if not _trial_id(trial) or not trial_directory(home, trial):
                 if mode == "required" or trial in imports:
                     messages.append("challenge needs a phase-local trial directory")
                 continue
             folder = home / trial
-            importing = trial in imports or trial in bad_imports or _has_import(folder)
+            if trial in bindings.invalid:
+                continue
+            importing = trial in imports or _has_import(folder)
             report = folder / "challenge.json"
             if (not importing and not report.exists() and not report.is_symlink() and mode == "advisory"
                     and trial not in pins and not _has_validation(folder)):
@@ -4074,9 +4249,9 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
                 messages.append(f"challenge {trial} needs an unchanged kept trial in phase {nn}")
                 continue
             try:
-                proposals = [] if replay_settings and notes is not None and trial not in invalid else None
+                proposals = [] if allow_proposals else None
                 if importing:
-                    _execution_require(trial not in invalid and trial in imports)
+                    _execution_require(trial in imports)
                     status, counts = _challenge_inheritance(folder, phase=nn, pin=imports[trial],
                                                             local_pin=pins.get(trial), proposals=proposals)
                 else:
@@ -4093,8 +4268,9 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
                 elif notes is not None:
                     notes.append(message)
     if mode == "required":  # enforce challenge
-        return [issue(location, 0, "prove", message) for message in messages]
+        return problems + [issue(location, 0, "prove", message) for message in messages]
     if notes is not None:
+        notes.extend(f"{e.message} at line {e.line}" for e in bindings.errors)
         notes.extend(messages)
     return []
 
@@ -4108,6 +4284,33 @@ def _goal_section(text: str, *, include_subsections: bool) -> str:
     return re.split(rf"^#{{1,{depth}}} ", text[heading.end():], maxsplit=1, flags=re.M)[0]
 
 
+def _measured_verdict(value):
+    if value.startswith("Pivot:"):
+        return bool(value[len("Pivot:"):].strip())
+    if value.startswith("Kill"):
+        return len(value) == 4 or not (value[4].isalnum() or value[4] == "_")
+    return value == "Go"
+
+
+def _selected_goals(context_text, goals, location, issues, *, required):
+    """Check target coverage and return measured verdicts for required controls."""
+    goal_section = _goal_section(context_text, include_subsections=required)
+    selected = {}
+    for table in markdown_tables(goal_section):
+        if not table or "Verdict" not in table[0][1]:
+            continue
+        verdict = table[0][1].index("Verdict")
+        for _, cells in table[1:]:
+            if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
+                issues.append(issue(location, 0, "prove", "missing method record for " + cells[0]))
+            if required:
+                value = cells[verdict] if len(cells) > verdict else ""
+                if not cells[0] or cells[0] in selected or not _measured_verdict(value):
+                    issues.append(issue(location, 0, "prove", "expected a unique goal and measured verdict"))
+                selected[cells[0]] = value
+    return selected
+
+
 def check_prove(pl: Planning, nn: str, notes=None) -> list:
     pdir = pl.phase_dir(nn)
     folder = pdir or pl.dir / "phases" / nn
@@ -4115,10 +4318,14 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
         _, context, path = _premise_notes(pl, folder, nn)
     except (OSError, ValueError, RuntimeError) as exc:
         return [issue(rel(pl.root, folder), 0, "premise", f"premise: {exc}")]
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    context_text = context.read_text(encoding="utf-8") if pdir and context.is_file() else ""
-    mode = parse_frontmatter(context_text).get("claim_controls")
-    version = parse_frontmatter(text).get("prove_format")
+    text, proof = _prove_document(pl, path, "proof")
+    context_text, settings = _prove_document(pl, context if pdir else None, "context")
+    errors = [issue(rel(pl.root, source), e.line, "prove", e.message)
+              for source, doc in ((context, settings), (path, proof)) for e in doc.errors]
+    if errors:
+        return errors
+    mode = settings.fields.get("claim_controls")
+    version = proof.fields.get("prove_format")
     if mode == "required":
         text = _claim_markdown(text)
         context_text = _claim_markdown(context_text)
@@ -4136,27 +4343,11 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
             if len(cells) != len(expected) or any(not c or "to fill" in c.lower() for c in cells):
                 issues.append(issue(rel(pl.root, path), offset + lineno, "prove",
                                     "method record row has empty, To fill or missing cells"))
-    goal_section = _goal_section(context_text, include_subsections=mode == "required")
-    selected = {}
-    for table in markdown_tables(goal_section):
-        if not table or "Verdict" not in table[0][1]:
-            continue
-        verdict = table[0][1].index("Verdict")
-        for _, cells in table[1:]:
-            if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
-                issues.append(issue(rel(pl.root, path), 0, "prove", "missing method record for " + cells[0]))
-            if mode == "required":
-                value = cells[verdict] if len(cells) > verdict else ""
-                if not cells[0] or cells[0] in selected or not re.fullmatch(r"Go|Pivot:\s*\S.*|Kill(?:\b.*)?", value):
-                    issues.append(issue(rel(pl.root, path), 0, "prove", "expected a unique goal and measured verdict"))
-                selected[cells[0]] = value
+    selected = _selected_goals(context_text, goals, rel(pl.root, path), issues, required=mode == "required")
     if mode is not None and (mode != "required" or version != "2"):
         issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
         return issues
-    front, _ = split_frontmatter(context_text)
-    if version != "2" and (_challenge_settings(front, "challenge")
-                           or _challenge_settings(front, "challenge_replays")
-                           or _trial_bindings(front, set(), "inheritance_")[1]):
+    if version != "2" and any(key.text != "trial_home" for key, _ in settings.occurrences):
         issues.extend(check_challenge(pl, nn, [], facts={}, notes=notes))
     if version == "2":
         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []
@@ -6926,7 +7117,7 @@ def branch_facts(pl, nn, state, trials=None):
             raise ToolError("BRANCH_SCAN", f"cannot verify branch registration for missing trial folder {ident}", exit_code=2)
         branch = trial.get("branch")
         if branch:
-            if branch != f"trial/{nn}/{TRIAL_ID.fullmatch(ident)[1]}":
+            if branch != f"trial/{nn}/{ident[4:7]}":
                 raise ToolError("BRANCH_SCAN", f"branch {branch} does not match registration {ident}", exit_code=2)
             trial_refs.add(branch)
     directory = pl.phase_dir(nn)

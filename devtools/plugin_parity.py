@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "cce6ccd1867da03846d2e404556d8362f88706ec157835e5afa7d846f26a926b"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "948238b50b2c8a0d992bd34bd49e60a3b87d18f30432b970bdf72e2c3b6ef92e"
+CASE_SHA256 = "618f3aeb13b5b73fb3a7149acbb103cc2a686bb4750618b2bac480d8944d692c"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1806,7 +1806,7 @@ print(sys.argv[1])
         (planning / "STATE.md").write_text("---\ncurrent_phase: 04\n---\n")
         (planning / "ROADMAP.md").write_text("## Phase 4: Lending\n- **Slug:** lending\n")
         (phase / "04-CONTEXT.md").write_text(
-            "---\ntrial_home: trials\nclaim_controls: required\n---\n## Goals and targets\n"
+            "---\ntrial_home: 'trials'\n'claim_controls': 'required' # paired\n---\n## Goals and targets\n"
             "| Goal id | Verdict |\n|---|---|\n| G1 | Go |\n")
 
         def run(*args, code=0):
@@ -1845,6 +1845,11 @@ print(sys.argv[1])
         good = {"id": "a", "observed": "allow"}
         bad = {"id": "b", "observed": "deny"}
         pair = prove({"a": "active", "b": "inactive"}, {"a": "allow", "b": "deny"}, [good, bad], 0)
+        mismatch = prove({"a": "active", "b": "inactive"}, {"a": "allow", "b": "deny"},
+                         [good, dict(bad, observed="allow")], 1)
+        require(any("mismatch" in i["message"] for i in mismatch["data"]["issues"]),
+                "claim controls: expected a wrong allow")
+        prove({"a": "active", "b": "inactive"}, {"a": "allow", "b": "deny"}, [good, bad], 0)
         advisory, enforced = self._challenge(phase, trial, run, save)
         (project / "trials" / trial / "challenge.json").unlink()
         missing = prove({"a": "active"}, {"a": "allow"}, [good], 1)
@@ -1946,6 +1951,11 @@ print(sys.argv[1])
                 require(any(m.startswith(f"challenge {trial} {status},") for m in messages),
                         "challenge validation: wrong score or priority")
             if status == "supported":
+                conflict = f'"fault_plan_{trial}: "{pin}"\n'
+                context.write_text(bound.replace("trial_home:", conflict + "trial_home:"))
+                notes = run("check", "--prove", "04")["data"]["notes"]
+                require(any("invalid evidence for fault plan" in n for n in notes)
+                        and not any(" supported," in n for n in notes), "challenge: conflicting trial pin")
                 self._inheritance_probe(context, original, trial, run, save, canonical_hash, frozen["obligations"][0], pin)
             outcomes.append(status)
         context.write_text(original)
