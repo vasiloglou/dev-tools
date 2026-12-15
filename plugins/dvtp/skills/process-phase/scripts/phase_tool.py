@@ -3533,7 +3533,7 @@ def _execution_variants(folder, report, manifest, labels):
                        and all(isinstance(v, str) and v.strip() for v in required)
                        and len(set(required)) == len(required) and isinstance(frozen["cases"], list))
     sources = {row["id"]: row["obligation"] for row in manifest["cases"]}
-    cases, pairs, bases = {}, set(), {}
+    cases, pairs, bases, rendered = {}, set(), set(), set()
     for row in frozen["cases"]:
         _execution_fields(row, "id source variant relation input_sha256")
         key, source, variant = row["id"], row["source"], row["variant"]
@@ -3542,10 +3542,13 @@ def _execution_variants(folder, report, manifest, labels):
         _execution_require(key == _challenge_digest(identity) and key not in cases and source in sources
                            and (source, variant) not in pairs and isinstance(inputs[key], dict) and inputs[key]
                            and _challenge_digest(inputs[key]) == row["input_sha256"])
+        payload = source, row["input_sha256"]
+        _execution_require(payload not in rendered)
+        rendered.add(payload)
         expected = labels[source]
         if variant == "base":
             _execution_require(row["relation"] == "identity")
-            bases[source] = row["input_sha256"]
+            bases.add(source)
         else:
             _execution_require(variant in required and row["relation"] in ("preserve", "reverse"))
             if row["relation"] == "reverse":
@@ -3554,14 +3557,12 @@ def _execution_variants(folder, report, manifest, labels):
         cases[key] = row
         pairs.add((source, variant))
     _execution_require(cases.keys() == answers.keys() == inputs.keys())
-    for row in cases.values():
-        if row["variant"] != "base":
-            _execution_require(row["source"] in bases and row["input_sha256"] != bases[row["source"]])
+    _execution_require(all(row["source"] in bases for row in cases.values()))
     coverage, complete = [], True
     for ob in manifest["obligations"]:
         name = ob["id"]
         group = {k for k, v in sources.items() if v == name}
-        covered = len(group & bases.keys())
+        covered = len(group & bases)
         complete &= bool(group) and covered == len(group)
         coverage.append(f"{name}/base {covered}/{len(group)}" + (" missing" if covered < len(group) else ""))
         for variant in required:
@@ -4009,16 +4010,16 @@ def _challenge_manifest(folder, trial, pin=None, *, proposals=None, details=None
     return status, counts
 
 
-def _replay_settings(front):
+def _challenge_settings(front, key):
     """Recognize only the flat setting itself, including malformed quoting for validation."""
     settings = []
     for line in front or []:
         # A colon inside a quoted key belongs to its name.
         quoted = re.match(r"""^("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')\s*(?::|$)""", line)
         if quoted:
-            if quoted[1][1:-1] == "challenge_replays":
+            if quoted[1][1:-1] == key:
                 settings.append(line)
-        elif re.match(r"""^['"]?challenge_replays['"]?\s*(?::|$)""", line):
+        elif re.match(r"""^['"]?""" + re.escape(key) + r"""['"]?\s*(?::|$)""", line):
             settings.append(line)
     return settings
 
@@ -4031,15 +4032,18 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
         return []
     text = context.read_text(encoding="utf-8")
     front, _ = split_frontmatter(text)
-    settings = [line for line in front or [] if re.match(r"^challenge\s*:", line)]
-    mode = parse_frontmatter(text).get("challenge", "advisory")
+    settings = _challenge_settings(front, "challenge")
     location = rel(pl.root, context)
-    replay_settings = _replay_settings(front)
+    replay_settings = _challenge_settings(front, "challenge_replays")
     if replay_settings and (len(replay_settings) != 1 or not re.fullmatch(
             r"""(['"]?)challenge_replays\1\s*:\s*(['"]?)propose\2(?:\s+#.*)?\s*""", replay_settings[0])):
         return [issue(location, 0, "prove", "challenge_replays needs one propose setting")]
-    if len(settings) > 1 or mode not in ("advisory", "required"):
-        return [issue(location, 0, "prove", "challenge needs advisory or required")]
+    mode = "advisory"
+    if settings:
+        match = re.fullmatch(r"""(['"]?)challenge\1\s*:\s*(['"]?)(advisory|required)\2(?:\s+#.*)?\s*""", settings[0])
+        if len(settings) != 1 or not match:
+            return [issue(location, 0, "prove", "challenge needs advisory or required")]
+        mode = match[3]
     home = trial_home(pl, nn)
     messages = []
     inside = {row["method"] for row in facts.get("method_inside_home", [])}
@@ -4123,8 +4127,11 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
             if len(cells) != len(expected) or any(not c or "to fill" in c.lower() for c in cells):
                 issues.append(issue(rel(pl.root, path), offset + lineno, "prove",
                                     "method record row has empty, To fill or missing cells"))
-    goal_heading = re.search(r"^#{1,6} (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
-    goal_section = re.split(r"^#{1,6} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0] if goal_heading else ""
+    goal_heading = re.search(r"^(#{1,6}) (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
+    goal_section = ""
+    if goal_heading:
+        depth = len(goal_heading[1]) if mode == "required" else 6
+        goal_section = re.split(rf"^#{{1,{depth}}} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0]
     selected = {}
     for table in markdown_tables(goal_section):
         if not table or "Verdict" not in table[0][1]:
@@ -4141,9 +4148,10 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
     if mode is not None and (mode != "required" or version != "2"):
         issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
         return issues
-    if version != "2" and ("challenge" in parse_frontmatter(context_text)
-                           or _replay_settings(split_frontmatter(context_text)[0])
-                           or _trial_bindings(split_frontmatter(context_text)[0], set(), "inheritance_")[1]):
+    front, _ = split_frontmatter(context_text)
+    if version != "2" and (_challenge_settings(front, "challenge")
+                           or _challenge_settings(front, "challenge_replays")
+                           or _trial_bindings(front, set(), "inheritance_")[1]):
         issues.extend(check_challenge(pl, nn, [], facts={}, notes=notes))
     if version == "2":
         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []

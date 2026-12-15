@@ -474,6 +474,19 @@ def claim_fixture(project, case):
     return folder
 
 
+def test_claim_nested_goals(project):
+    repo, run = project
+    claim_fixture(project, "plain")
+    context = repo / ".planning/phases/04-local/04-CONTEXT.md"
+    original = context.read_text()
+    extra = "| Goal id | Verdict |\n|---|---|\n| G2 | Go |\n"
+    for level in (1, 2, 3, 6):
+        context.write_text(original + "\n" + "#" * level + " Additional targets\n" + extra)
+        nested = level > 2
+        result = run("check", "--prove", "04", plain=True, code=int(nested))
+        assert ("missing method record for G2" in str(result)) == nested
+
+
 @pytest.mark.parametrize("case", ["plain", "pivot", "shared", "mixed",
                                   pytest.param("native", marks=pytest.mark.skipif(not GND, reason="requires GND"))])
 def test_claim_controls_replay(project, case):
@@ -1218,8 +1231,9 @@ def fault_fixture(project, case, *, obligation=None, scope=None):
          expectations_sha256=save("challenge-expectations.json", {source: "allow"})))
     adapter = save("experiment.py", {})
     inputs, cases = {}, []
-    additional = case in ("retained", "retained error", "neutral reference")
-    for name, local in [("base", 1), ("rename", 2)] + ([("third", 3)] if additional else []):
+    additional = case in ("retained", "retained error", "neutral reference", "collapsed")
+    third = 2 if case == "collapsed" else 3
+    for name, local in [("base", 1), ("rename", 2)] + ([("third", third)] if additional else []):
         payload = dict(local=local)
         variant = dict(source=source, variant=name, relation="identity" if local == 1 else "preserve",
                        input_sha256=save(None, payload))
@@ -1257,6 +1271,8 @@ def fault_fixture(project, case, *, obligation=None, scope=None):
     pin = save(None, plan)
     rows = [dict(id=key, subject=name, observed="allow") for name in ("reject", "product") for key in inputs]
     rows[1]["observed"] = "allow" if case == "survives" else "deny"
+    if case == "collapsed":
+        rows[2]["observed"] = rows[1]["observed"]
     if case in ("defect", "survives", "reference", "gap", "truncated"):
         rows[-1]["observed"] = "deny"
     if case == "missing":
@@ -1310,7 +1326,7 @@ def fault_fixture(project, case, *, obligation=None, scope=None):
 @pytest.mark.parametrize("case", ["ok", "defect", "reference", "unrelated", "survives", "missing", "gap",
     "truncated", "unbound", "all", "repeat", "cross", "foreign", "duplicate", "overlap", "same", "answer",
     "field", "stale", "shorter", "partial", "link", "encoding", "nan", "prior", "codex", "claude",
-    "retained", "retained error", "null", "neutral reference", "no fault", "no execution", "no reduction"])
+    "retained", "retained error", "null", "neutral reference", "no fault", "no execution", "no reduction", "collapsed"])
 def test_fault_status(project, case, monkeypatch):
     repo, run = project
     if case in ("codex", "claude"):
@@ -1371,6 +1387,22 @@ def test_fault_multiple_trials(project, binding):
         assert f"challenge {unaffected} supported," in response
         if binding == "foreign":
             assert f"challenge {second} supported," in response
+
+
+@pytest.mark.parametrize("setting, code, expected", [
+    ('"challenge": required', 1, "product_defect"),
+    ("'challenge': 'required' # enforce", 1, "product_defect"),
+    ('"challenge": advisory', 0, "product_defect"),
+    ('"challenge": required\nchallenge: advisory', 1, "challenge needs"),
+    ('"challenge": optional', 1, "challenge needs"),
+    ('"challenge:note": required', 0, "product_defect"),
+])
+def test_challenge_quoted_mode(project, setting, code, expected):
+    repo, run = project
+    trial, pin = fault_fixture(project, "defect")
+    context = fault_context(repo, trial, pin)
+    context.write_text(context.read_text().replace("challenge: required", setting))
+    assert expected in str(run("check", "--prove", "04", plain=True, code=code))
 
 
 @pytest.mark.parametrize("pattern", [
@@ -1645,6 +1677,8 @@ def test_promotion_controls(project, executions, monkeypatch, case):
 
 
 @pytest.mark.parametrize("setting, code", [("challenge_replays: propose", 0),
+                                           ('"challenge": required', 1),
+                                           ("'challenge': advisory", 0),
                                            ("challenge_replays: replace", 1),
                                            ("'challenge_replays': write", 1),
                                            ('"challenge_replays": propose\nchallenge_replays: propose', 1),

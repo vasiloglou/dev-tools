@@ -60,6 +60,8 @@ following setting in CONTEXT is independent of claim_controls.
   in notes without changing the prior exit. No report is needed.
 - Set `challenge: required` to require each method's report. Missing,
   invalid or incomplete evidence exits 1. Other mode values exit 1.
+  Use one flat setting. The key and value may each have matching single
+  or double quotes. Separate a trailing comment with whitespace.
 - A frozen corpus has zero executed cases. Even full variant coverage
   reports `inadequate_measurement`. No product comparison is possible.
 
@@ -113,6 +115,8 @@ Never send an answer, an oracle observation or a class label to the subject.
    with preserve (same answer) or reverse (allow swaps with deny). Derive id
    by hashing the canonical row without id plus manifest_sha256 and
    adapter_sha256. A dropped variant remains in the denominator.
+   Within each source, the base and every variation must have distinct
+   rendered input digests.
 3. Write `observations.json` with a rows array of id, subject, manifest_sha256
    and observed (allow, deny or unknown). The first two subjects are
    reference and ignore-branch. Count one result per case and subject.
@@ -286,7 +290,8 @@ Before measuring, write down a case that must fail too. To require this
 pair, set `claim_controls: required` alongside `trial_home` in the phase
 CONTEXT front matter. Omit the setting for existing behavior. Use
 `prove_format: 2` in prove.md. Under §4 add the template's single
-`### Claim controls` table. For each Go and measured Pivot in CONTEXT,
+`### Claim controls` table. For each Go and measured Pivot in the Goals
+and targets section of CONTEXT, including its subsections,
 supply exactly one method row and one binding with the same goal and
 registered trial id. Use the lowercase SHA-256 of the exact controls.json
 bytes. A shared trial repeats that digest for all its retained goals.
