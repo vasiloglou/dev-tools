@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "9bf8acbae1f2d5d69d54e0e1227989efb127bc3b80922542e71a2ed169a18dc0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "79f2bb9326fbf6e8ba6b773f91d9fbc101249f7ab16560139df51df3d186a368"
+CASE_SHA256 = "61d864adea5ab965e43995f11d2abe14c290ab9214131a65fa54dc19fff83f49"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1181,9 +1181,42 @@ class Probes:
                 messages = [r["message"] for r in data["issues"]] if refusal else data["notes"]
                 require(any(m.startswith(f"challenge {trial} {status},") for m in messages),
                         "challenge validation: wrong score or priority")
+            if status == "supported":
+                self._inheritance_probe(context, original, trial, run, save, canonical_hash, frozen["obligations"][0], pin)
             outcomes.append(status)
         context.write_text(original)
         return outcomes
+
+    def _inheritance_probe(self, context, original, trial, run, save, canonical_hash, obligation, pin):
+        """Compare a complete snapshot with both an expanded scope and an altered link."""
+        folder = context.parents[3] / "trials" / trial
+        snapshot = folder / "inherited" / trial
+        snapshot.mkdir(parents=True)
+        for path in list(folder.iterdir()):
+            if path.is_file() and path.name not in ("inputs.json", "expectations.json", "controls.json"):
+                path.rename(snapshot / path.name)
+        source = dict(phase="03", trial=trial, revision="c" * 40, plan_sha256=pin,
+                      challenge_sha256=digest((snapshot / "challenge.json").read_bytes()),
+                      validation_sha256=digest((snapshot / "validation.json").read_bytes()))
+        link = canonical_hash(dict(source=source, obligation=obligation))
+        row = dict(obligation, source_sha256=link)
+        for request, outcome, code in ((row, "checkout=covered", 0),
+                                       (dict(row, scope={"desk": 2}), "checkout=changed", 1),
+                                       (dict(row, source_sha256="0" * 64), "invalid evidence", 1)):
+            root = save("inheritance.json", dict(version=1, trial=trial, source=source, obligations=[request]))
+            binding = f"inheritance_{trial}: {root}\nchallenge: required\ntrial_home:"
+            context.write_text(original.replace("trial_home:", binding))
+            try:
+                data = run("check", "--prove", "04", code=code)["data"]
+            except ValueError as exc:
+                raise ValueError(f"inheritance: {str(exc).splitlines()[0]}") from exc
+            messages = [r["message"] for r in data["issues"]] if code else data["notes"]
+            require(any(outcome in m for m in messages), "inheritance: missing " + outcome)
+        (folder / "inheritance.json").unlink()
+        for path in snapshot.iterdir():
+            path.rename(folder / path.name)
+        snapshot.rmdir()
+        snapshot.parent.rmdir()
 
     def _execution_probe(self, save, canonical_hash, frozen, key, value, challenge, trial, context, run):
         """A measured base case cannot cover a missing required variation."""

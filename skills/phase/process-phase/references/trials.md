@@ -221,6 +221,64 @@ Check the source and decision independently before copying the reviewed
 object into a fixture. Follow the regression procedure in specify.md.
 Proposals grant no approval and never edit a lock.
 
+## Reusing scope from an earlier phase
+
+Copying a method row cannot show whether a new rule was measured. For
+ordinary narrative inheritance keep the existing procedure. For verified
+reuse, use a fresh format 2 method with its own registration in the new
+phase. Never put a foreign trial ID in the local method table. Keep any
+local claim controls, conclusions, paid decisions and approval gates.
+
+1. Choose one reviewed, kept source trial per import. Verify its Git
+   revision, recorded plan pin and original results. Copy the original
+   challenge, execution and validation files and every linked input, sidecar,
+   subject and adapter intact to `inherited/<source-trial-id>/` within the
+   new trial. The name must be the original trial ID. Never follow links
+   or chain imports. Local IDs can recur across phases.
+2. Freeze `inheritance.json` in the new trial before any focused measurement.
+   Use version 1, the local `trial`, a `source` object and a nonempty
+   `obligations` array. Use the frozen challenge JSON rules above. In
+   `source` put the earlier canonical numbered `phase` (such as `"04"`),
+   original `trial`, full lowercase Git object ID `revision` (40 or 64 hex
+   digits), and raw SHA-256 digests `challenge_sha256`, `validation_sha256`
+   and `plan_sha256` of challenge.json, validation.json and fault-plan.json.
+3. Each requested row has the exact manifest obligation fields plus
+   `source_sha256`. For a matching ID, hash the canonical JSON object with
+   keys `source` (the entire source object) and `obligation` (the original
+   manifest row). For an ID absent in the original use JSON null. The
+   linked roots bind both the original observations and the control plan.
+   Change the rule or dependency digests when product behavior, transformations
+   or controls change. A revision alone cannot establish equivalence.
+4. In CONTEXT frontmatter set `inheritance_<local-trial-id>` to the raw
+   SHA-256 of inheritance.json. Use the flat quoting rules for fault plans.
+   To measure a new or changed obligation, put its ordinary challenge and
+   measurement files in the local trial root. Give the local fault plan its
+   own pin. Close the local trial as kept and run `check --prove NN`.
+   This command reads supplied data only. It cannot authenticate a source
+   revision or detect replacement of the trusted pins.
+
+The checker verifies registrations, roots, row links and the original
+measurement before comparing IDs. It reports the prior classification for
+each request, local verdict, reused fraction and remaining IDs.
+
+- **unknown** means a scope contains a null dimension. Clarify it first.
+- **untested** means no source row or an inadequate matching measurement.
+- **changed** names differences in the rule digest, dependencies, required
+  variant set or scope. Compare complete structured values. Object key order
+  is immaterial. Array order and JSON types matter.
+- **covered** means the matching scope was adequately measured. A defect
+  remains a defect. A joint measurement verdict applies conservatively to
+  each matching row.
+
+A valid focused measurement can discharge just the named obligations.
+Unrelated local rows and conflicts are invalid. Missing or inadequate
+evidence takes precedence over defects. Only full agreement earns support.
+Advisory mode reports problems without changing prior exits. Required mode
+refuses missing, invalid or unsupported methods. Only local reductions can
+supply local replay proposals. Without import files or bindings, existing
+challenge checks continue unchanged. Upgrade both the reader and instructions
+before selecting import checks. Earlier readers cannot enforce this format.
+
 ## Paired claim controls
 
 A lending check that always allows can look right on an active member.

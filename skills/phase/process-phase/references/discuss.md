@@ -103,6 +103,12 @@ Reuse the baseline on the frozen asset. Keep full replays and review rounds on
 `prove.md` outside the trial loop. Promote the positive and negative controls
 that held into Specify and TDD. A changed product contract needs an owner decision.
 
+When reusing a trial, record the earlier revision and the structured
+assumptions that still hold. A new policy can require a new obligation
+without changing an earlier one. Freeze the requested rows before focused
+measurement. Follow “Reusing scope from an earlier phase” in
+`references/trials.md` for a verified import into a new local registration.
+
 ## 6. Write the artifacts
 
 `NN-CONTEXT.md` (from `templates/CONTEXT.md`) must contain:

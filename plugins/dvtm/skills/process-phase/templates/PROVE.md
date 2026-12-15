@@ -45,6 +45,11 @@ Check the replay against the independent expectation. Trace the selected
 fixture to its acceptance test in NN-TESTS.md before approval. Follow
 references/specify.md for review and lock order. -->
 
+<!-- Verified inheritance uses a new local method row instead of copying
+the source trial ID. Record the original revision, the per-obligation links,
+changed dimensions, local results and remaining work. See references/trials.md.
+The copy instruction below applies only to ordinary narrative inheritance. -->
+
 <!-- For measurement validation, cite fault-plan.json and validation.json.
 Report designated detections, individual survivors, missing observations,
 withheld controls and reference and candidate mismatches separately. -->

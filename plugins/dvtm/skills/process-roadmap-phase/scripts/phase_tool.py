@@ -2924,17 +2924,18 @@ def _validation_status(execution, pin, gaps):
     return _measurement_verdict(eligible and validation["adequate"], validation["product"])
 
 
-def _fault_bindings(front, trials):
+def _trial_bindings(front, trials, prefix):
     """Parse plain or quoted flat scalars and isolate conflicts to the named trial."""
     pins, invalid = {}, set()
+    marker = prefix + "EXP-" if prefix == "inheritance_" else prefix
     for line in front or []:
-        if not re.match(r"""^['"]?fault_plan_""", line):
+        if not re.match(r"""^['"]?""" + re.escape(marker), line):
             continue
         raw_key, separator, value = line.partition(":")
         key = raw_key.rstrip()
         if len(key) >= 2 and key[0] in ("'", '"') and key[0] == key[-1]:
             key = key[1:-1]
-        trial = key.removeprefix("fault_plan_")
+        trial = key.removeprefix(prefix)
         match = re.fullmatch(r"""\s*(['"]?)([a-f0-9]{64})\1(?:\s+#.*)?\s*""", value)
         if not separator or not match or trial not in trials or trial in pins or trial in invalid:
             invalid.add(trial)
@@ -2957,11 +2958,13 @@ def _replay_proposal(*, manifest: dict, execution: dict, variations: dict, reduc
                 replay=reduction)
 
 
+_EXECUTION_FILES = ("experiment.py", "subjects.py", "execution.json", "variations.json", "variation-inputs.json",
+                 "variation-expectations.json", "observations.json", "reductions.json")
+
+
 def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> dict:
     """Count both subjects, retaining each discrepancy even when measurement is incomplete."""
-    artifacts = ("experiment.py", "subjects.py", "execution.json", "variations.json", "variation-inputs.json",
-                 "variation-expectations.json", "observations.json", "reductions.json")
-    if not any((folder / n).exists() or (folder / n).is_symlink() for n in artifacts):
+    if not any((folder / n).exists() or (folder / n).is_symlink() for n in _EXECUTION_FILES):
         _execution_require(not _has_validation(folder))
         return dict(summary="0 executed")
     report = _control_file(folder, "execution.json")
@@ -3033,7 +3036,127 @@ def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dic
                 candidates=candidates, report=report, variations=variations)
 
 
-def _challenge_manifest(folder, trial, pin=None, *, proposals=None):
+def _obligations(rows):
+    """Validate the common requested and measured obligation schema."""
+    _execution_require(isinstance(rows, list) and rows)
+    result = {}
+    for row in rows:
+        _execution_fields(row, "id rule_sha256 scope dependencies required")
+        name, scope, deps, variants = (row[k] for k in ("id", "scope", "dependencies", "required"))
+        _execution_require(isinstance(name, str) and name.strip() and name not in result)
+        _execution_require(isinstance(scope, dict) and scope and all(k.strip() for k in scope))
+        _challenge_digest(scope)
+        _execution_fields(deps, "model generator adapter decisions gnd")
+        _execution_require(all(isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v)
+                               for v in [row["rule_sha256"], *deps.values()]))
+        _execution_require(isinstance(variants, list) and variants
+                           and all(isinstance(v, str) and v.strip() for v in variants)
+                           and len(set(variants)) == len(variants))
+        result[name] = row
+    return result
+
+
+def _scope_changes(source, target):
+    fields = [] if source["rule_sha256"] == target["rule_sha256"] else ["rule_sha256"]
+    if set(source["required"]) != set(target["required"]):
+        fields.append("required")
+    for group in ("dependencies", "scope"):
+        old, new = source[group], target[group]
+        for key in sorted(old.keys() | new.keys()):
+            if key not in old or key not in new or _challenge_digest(old[key]) != _challenge_digest(new[key]):
+                fields.append(f"{group}.{key}")
+    return fields
+
+
+def _unknown_dimension(value):
+    if isinstance(value, dict):
+        return any(map(_unknown_dimension, value.values()))
+    if isinstance(value, list):
+        return any(map(_unknown_dimension, value))
+    return value is None
+
+
+def _scope_match(source: dict | None, target: dict) -> str:
+    if _unknown_dimension(target["scope"]):
+        return "unknown"
+    if source is None:
+        return "untested"
+    if _unknown_dimension(source["scope"]):
+        return "unknown"
+    if _scope_changes(source, target):
+        return "changed"
+    return "covered"
+
+
+def _has_import(folder):
+    return any((folder / name).exists() or (folder / name).is_symlink()
+               for name in ("inheritance.json", "inherited"))
+
+
+def _challenge_inheritance(folder: Path, *, phase: str, pin: str, local_pin: str | None,
+                           proposals: list | None) -> tuple[str, str]:
+    """Rejudge a pinned prior snapshot and any focused local measurement separately."""
+    report = _control_file(folder, "inheritance.json", pin)
+    _execution_fields(report, "version trial source obligations")
+    _execution_require(type(report["version"]) is int and report["version"] == 1 and report["trial"] == folder.name)
+    meta = report["source"]
+    _execution_fields(meta, "phase trial revision challenge_sha256 validation_sha256 plan_sha256")
+    previous, trial = meta["phase"], meta["trial"]
+    _execution_require(isinstance(previous, str) and re.fullmatch(PHASE_ID, previous)
+                       and norm_phase(previous) == previous and phase_key(previous) < phase_key(phase))
+    _execution_require(TRIAL_ID.fullmatch(trial) and re.fullmatch(r"[a-f0-9]{40}(?:[a-f0-9]{24})?", meta["revision"]))
+    home = folder / "inherited"
+    _execution_require(trial_directory(folder, "inherited") and trial_directory(home, trial))
+    snapshot = home / trial
+    _execution_require(not _has_import(snapshot))
+    for name in ("challenge", "validation", "plan"):
+        _execution_source(snapshot, "fault-plan.json" if name == "plan" else name + ".json", meta[name + "_sha256"])
+    prior = {}
+    status, counts = _challenge_manifest(snapshot, trial, meta["plan_sha256"], details=prior)
+    rows = report["obligations"]
+    _execution_require(isinstance(rows, list))
+    for row in rows:
+        _execution_fields(row, "id rule_sha256 scope dependencies required source_sha256")
+        old = prior.get(row["id"])
+        expected = _challenge_digest(dict(source=meta, obligation=old)) if old else None
+        _execution_require(row["source_sha256"] == expected)
+    requested = _obligations([{k: v for k, v in row.items() if k != "source_sha256"} for row in rows])
+
+    local, local_status, local_counts = {}, None, ""
+    artifacts = ("challenge.json", "manifest.json", "challenge-inputs.json", "challenge-expectations.json",
+                 "challenge-model.json", "conforming.json", "violating.json", "conforming.meta.json",
+                 "violating.meta.json", *_EXECUTION_FILES, *_VALIDATION_FILES)
+    if local_pin or any((folder / name).exists() or (folder / name).is_symlink() for name in artifacts):
+        local_status, local_counts = _challenge_manifest(folder, folder.name, local_pin, proposals=proposals,
+                                                          details=local)
+        for name, observed in local.items():
+            _execution_require(name in requested and _scope_match(observed, requested[name]) == "covered")
+
+    summary = [f"source {previous}/{trial} revision {meta['revision']} {status} ({counts})"]
+    if local_status:
+        summary.append(f"local={local_status} ({local_counts})")
+    reused, remaining = 0, []
+    for name, target in sorted(requested.items()):
+        old = prior.get(name)
+        kind = _scope_match(old, target)
+        if kind == "covered" and status == "inadequate_measurement":
+            kind = "untested"
+        label = f"{name}={kind}"
+        if kind == "changed":
+            label += " (" + ", ".join(_scope_changes(old, target)) + ")"
+        summary.append(label)
+        if kind == "covered":
+            reused += 1
+        elif name not in local:
+            remaining.append(name)
+        if name in local and local_status == "inadequate_measurement":
+            remaining.append(name)
+    summary.extend([f"reused={reused}/{len(requested)}", "remaining=" + (",".join(remaining) or "none")])
+    defect = local_status == "product_defect" or (reused and status == "product_defect")
+    return _measurement_verdict(not remaining, defect), ", ".join(summary)
+
+
+def _challenge_manifest(folder, trial, pin=None, *, proposals=None, details=None):
     """Validate the frozen projection. No application or generator runs during prove."""
     def require(condition):
         if not condition:
@@ -3061,20 +3184,8 @@ def _challenge_manifest(folder, trial, pin=None, *, proposals=None):
     require(type(seed) is int and seed >= 0)
     for key in ("obligations", "cases", "uncovered"):
         require(isinstance(manifest[key], list))
-    obligations, required = {}, set()
-    for ob in manifest["obligations"]:
-        fields(ob, "id rule_sha256 scope dependencies required")
-        ident, variants, deps = ob["id"], ob["required"], ob["dependencies"]
-        require(name(ident) and ident not in obligations and digest(ob["rule_sha256"]))
-        require(isinstance(ob["scope"], dict) and ob["scope"] and all(map(name, ob["scope"])))
-        _challenge_digest(ob["scope"])
-        fields(deps, "model generator adapter decisions gnd")
-        require(all(map(digest, deps.values())))
-        require(isinstance(variants, list) and variants and all(map(name, variants)))
-        require(len(set(variants)) == len(variants))
-        obligations[ident] = ob
-        required.update((ident, v) for v in variants)
-    require(obligations)
+    obligations = _obligations(manifest["obligations"])
+    required = {(name, v) for name, ob in obligations.items() for v in ob["required"]}
     seen, covered, generated = set(), set(), set()
     for case in manifest["cases"]:
         require(isinstance(case, dict))
@@ -3136,6 +3247,8 @@ def _challenge_manifest(folder, trial, pin=None, *, proposals=None):
         proposals.extend(_replay_proposal(manifest=manifest, execution=execution["report"],
                                           variations=execution["variations"], reduction=row)
                          for _, row in sorted(execution.get("candidates", {}).items()))
+    if details is not None:
+        details.update(obligations)
     return status, counts
 
 
@@ -3176,7 +3289,10 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
     if mode == "required" and (not home or not methods or len(inside) != len(methods)):
         messages.append("challenge needs a registered method inside the trial home")
     trials = {row["trial"] for row in facts.get("method_trial", []) if row["method"] in inside}
-    pins, invalid = _fault_bindings(front, trials)
+    imports, bad_imports = _trial_bindings(front, trials, "inheritance_")
+    if bad_imports:
+        messages.append("challenge invalid evidence for inheritance bindings")
+    pins, invalid = _trial_bindings(front, trials, "fault_plan_")
     if invalid:
         messages.append("challenge invalid evidence for fault plan bindings")
     if home:
@@ -3184,12 +3300,13 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
             required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
                         "answered_trial", "unchanged_conclusions")
             if not TRIAL_ID.fullmatch(trial) or not trial_directory(home, trial):
-                if mode == "required":
+                if mode == "required" or trial in imports:
                     messages.append("challenge needs a phase-local trial directory")
                 continue
             folder = home / trial
+            importing = trial in imports or trial in bad_imports or _has_import(folder)
             report = folder / "challenge.json"
-            if (not report.exists() and not report.is_symlink() and mode == "advisory"
+            if (not importing and not report.exists() and not report.is_symlink() and mode == "advisory"
                     and trial not in pins and not _has_validation(folder)):
                 continue
             if not all({"trial": trial} in facts.get(key, []) for key in required):
@@ -3197,7 +3314,12 @@ def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes:
                 continue
             try:
                 proposals = [] if replay_settings and notes is not None and trial not in invalid else None
-                status, counts = _challenge_manifest(folder, trial, pins.get(trial), proposals=proposals)
+                if importing:
+                    _execution_require(trial not in invalid and trial in imports)
+                    status, counts = _challenge_inheritance(folder, phase=nn, pin=imports[trial],
+                                                            local_pin=pins.get(trial), proposals=proposals)
+                else:
+                    status, counts = _challenge_manifest(folder, trial, pins.get(trial), proposals=proposals)
             except (OSError, ValueError, TypeError, KeyError, RecursionError):
                 messages.append(f"challenge {trial} missing or invalid evidence")
             else:
@@ -3260,7 +3382,8 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
         issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
         return issues
     if version != "2" and ("challenge" in parse_frontmatter(context_text)
-                           or _replay_settings(split_frontmatter(context_text)[0])):
+                           or _replay_settings(split_frontmatter(context_text)[0])
+                           or _trial_bindings(split_frontmatter(context_text)[0], set(), "inheritance_")[1]):
         issues.extend(check_challenge(pl, nn, [], facts={}, notes=notes))
     if version == "2":
         methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []

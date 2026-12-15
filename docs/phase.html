@@ -238,6 +238,13 @@ override: None
       Review the expected decision, reproduce the failure and approve the
       test, helper and fixture before locking them. Run the same test on the
       reference. A proposal leaves the verdict and existing lock unchanged.</p>
+    <p>A new policy can leave earlier measurements useful. Register a
+      local trial, pin <code>inheritance.json</code> and compare each requested
+      rule, scope and dependency with the reviewed source revision. The proof
+      check lists covered, changed, unknown and untested obligations. Measure
+      the remaining scope and keep earlier defects visible.
+      The <a href="https://github.com/vasiloglou/dev-tools/tree/main/examples/prove-lending">offline
+      lending walkthrough</a> shows why two known gaps still prevent support.</p>
     <p>Write <code>inputs.json</code> and independent <code>expectations.json</code>
       first. Record observations and both file hashes in <code>controls.json</code>.
       <code>check --prove NN</code> requires matching allow and deny cases per claim.

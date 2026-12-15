@@ -10474,6 +10474,23 @@
         "stdout": ""
       }
     },
+    "28abac17bf8775b98c7a864314a7106cd35ddf826dc072ee632a51219fce1525": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Keep advisory behavior for ordinary trials and diagnose an unbound import or missing local directory. test_inheritance_invalid exercises absence and malformed pins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "28bd7d7ac0be425e1c8cc11991bbec6379b53582f7538ab7d6a702800ac79919": {
       "base": {
         "argv": [
@@ -11091,6 +11108,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2a68ae54c7eac10e5f7a30f8f0254574f0a113c994891f623036f0f61189b649": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Extract strict obligation validation into _obligations for both current and earlier measurements. test_challenge_files and test_inheritance_invalid reject malformed evidence.",
       "head": {
         "argv": [
           "--check"
@@ -25591,6 +25625,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5fe5891d67797f6225bb1c456f4f9e579807106608a9cd7442a58c36b1a20fae": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Generalize trial-specific pin parsing into _trial_bindings. test_fault_frontmatter and test_inheritance_dimensions check both forms.",
       "head": {
         "argv": [
           "--check"
@@ -40157,6 +40208,23 @@
         "stdout": ""
       }
     },
+    "921b453cb3f1b31e8c50ed8409d29dce224c2decae5f1ae1e545d7a5650eff8e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Keep advisory behavior for ordinary trials and diagnose an unbound import or missing local directory. test_inheritance_invalid exercises absence and malformed pins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "922023956bc92a9663e71b808dd020f4fef043fff3c2fda93017ec5b35a981aa": {
       "base": {
         "argv": [
@@ -41068,6 +41136,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "956e6ae61cde98ee5215981f52cf7f008509ade2becd674e835ddb2480b045c6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Share the same observation artifact list with the local import guard. test_inheritance_invalid checks orphaned observations and test_variation_report checks the frozen-only path.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -66050,6 +66135,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f28740122337f56bf98b3a1bae93a2a6e2ad5be168b4a434901cb7ca92371b40": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "The build root still packages the phase reader. Recognize explicit import pins in addition to existing legacy challenge selections. test_inheritance_absent and test_promotion_legacy preserve unrelated settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

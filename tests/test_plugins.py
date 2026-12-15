@@ -1105,7 +1105,7 @@ def test_paired_catalog(installed, side):
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 179 and len(inventory["executable"]) == 7
+    assert len(inventory["shared"]) == 180 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5
@@ -1147,12 +1147,15 @@ def test_paired_invocation(installed, side):
         path = PHASE.replace("process-phase", entry)
         data = (plugin / path).read_bytes()
         original = guarded_file(f"plugins/{origin}/{PHASE}")
-        _, original_header, protocol = build_plugins.skill_parts(original, origin, PHASE)
+        _, original_header, _ = build_plugins.skill_parts(original, origin, PHASE)
         fields, header, body = build_plugins.skill_parts(data, side, path)
         assert header == original_header.replace(b"name: process-phase\n", f"name: {entry}\n".encode(), 1)
-        if origin == "dvtm":
-            protocol = protocol.replace(b"process-phase PHASE MILESTONE", b"process-milestone-phase PHASE MILESTONE")
-        assert body.endswith(protocol)
+        # test_paired_first_transition checks the migration. Later protocol edits
+        # are part of the reviewed milestone baseline, including the routing guard.
+        baseline = subprocess.check_output(["git", "--no-replace-objects", "cat-file", "blob",
+                                            f"378d6ef2c65a084f0ba29c4567e9121f95cb23eb:plugins/{side}/{path}"],
+                                           cwd=ROOT)
+        assert body == build_plugins.skill_parts(baseline, side, path)[2]
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)
         assert (not policy.exists() or build_plugins.implicit_invocation(policy.read_bytes())) == (origin == "dvtm")

@@ -1193,7 +1193,7 @@ def test_fault_budget(tmp_path, monkeypatch, key):
     assert len(json.loads((tmp_path / "fault-observations.json").read_text())["rows"]) <= 6
 
 
-def fault_fixture(project, case, *, obligation=None):
+def fault_fixture(project, case, *, obligation=None, scope=None):
     repo, run = project
     trial = register(run, plain=True)
     folder = repo / "trials/04" / trial
@@ -1207,7 +1207,7 @@ def fault_fixture(project, case, *, obligation=None):
         return hashlib.sha256(raw).hexdigest()
 
     deps = dict.fromkeys(("model", "generator", "adapter", "decisions", "gnd"), "a" * 64)
-    ob = obligation or dict(id="demo", rule_sha256="b" * 64, dependencies=deps, scope={"desk": 1}, required=["eligible"])
+    ob = obligation or dict(id="demo", rule_sha256="b" * 64, dependencies=deps, scope=scope or {"desk": 1}, required=["eligible"])
     item = dict(local=1)
     row = dict(obligation=ob["id"], variant="eligible", origin="authored", input_sha256=save(None, item))
     source = save(None, dict(**row, seed=17, dependencies=deps))
@@ -1696,9 +1696,9 @@ def test_promotion_guidance():
 INHERIT = ROOT / ".planning/milestones/prove-experiments/notes/phase-6-corpus"
 
 
-def inheritance_fixture(project, *, case="ok", local=None):
+def inheritance_fixture(project, *, case="ok", local=None, scope=None):
     repo, run = project
-    source, pin = fault_fixture(project, case)
+    source, pin = fault_fixture(project, case, scope=scope)
     home = repo / "trials/04"
     old = home / source
     ob, = json.loads((old / "manifest.json").read_bytes())["obligations"]
@@ -1896,4 +1896,55 @@ def test_inheritance_priority(project, source, local, status):
     row = report["obligations"][0]
     report["obligations"].append(dict(row, id="reciprocal", scope={"desk": 2}, source_sha256=None))
     bind_inheritance(repo, folder, report, pin)
-    assert f"challenge {folder.name} {status}," in inheritance_result(run, 1)
+    result = inheritance_result(run, 1)
+    assert f"challenge {folder.name} {status}," in result
+    assert "demo=covered" in result and "reciprocal=untested" in result
+
+
+@pytest.mark.parametrize("setting", ["inheritance_notes: previous result", "inheritance_policy: unchanged"])
+def test_inheritance_absent(project, setting):
+    repo, run = project
+    trial, pin = fault_fixture(project, "ok")
+    context = fault_context(repo, trial, pin)
+    context.write_text(context.read_text().replace("trial_home:", setting + "\ntrial_home:"))
+    assert " supported," in inheritance_result(run, 0)
+
+
+@pytest.mark.parametrize("case", ["ordered", "missing", "array", "source null", "same revision",
+                                   "local conflict", "quoted", "unbound local"])
+def test_inheritance_dimensions(project, case):
+    scope = {"desk": 1, "members": ["a", "b"]}
+    if case == "source null":
+        scope["desk"] = None
+    local = "ok" if case in ("local conflict", "unbound local") else None
+    repo, run = project
+    folder, _, report, pin = inheritance_fixture(project, local=local, scope=scope)
+    row, = report["obligations"]
+    row["scope"] = {"members": ["a", "b"], "desk": 1}
+    if case == "array":
+        row["scope"]["members"].reverse()
+    if case == "missing":
+        del row["scope"]["desk"]
+    if case == "same revision":
+        report["source"]["revision"] = "a" * 64
+        original = {k: v for k, v in row.items() if k != "source_sha256"}
+        row["source_sha256"] = promotion_hash(dict(source=report["source"], obligation=original))
+    if local:
+        report["obligations"].append(dict(row, id="reciprocal", source_sha256=None,
+                                          scope={"desk": 1 if case == "local conflict" else 2}))
+    ctx = bind_inheritance(repo, folder, report, None if case == "unbound local" else pin)
+    if case == "quoted":
+        key = "inheritance_" + folder.name
+        ctx.write_text(ctx.read_text().replace(key + ":", f'"{key}" :').replace("\ntrial_home:", " # approved\ntrial_home:"))
+    ok = case in ("ordered", "same revision", "quoted")
+    result = inheritance_result(run, int(not ok))
+    if ok:
+        assert "demo=covered" in result
+    elif case == "local conflict":
+        assert "invalid evidence" in result
+    elif case == "unbound local":
+        assert "inadequate_measurement" in result and "remaining=reciprocal" in result
+    elif case == "source null":
+        assert "demo=unknown" in result
+    else:
+        assert "demo=changed" in result and "scope." in result
