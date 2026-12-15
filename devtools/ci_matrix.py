@@ -122,6 +122,8 @@ def compare(before, after):
     require(left["units"] == right["units"] and left["membership"] == right["membership"],
             "original units changed")
     require(left["outcomes"] == right["outcomes"], "phase outcomes changed")
+    require(any(r["exitcode"] == 1 for r in before) == any(r["exitcode"] == 1 for r in after),
+            "session failure status changed")
 
 
 def freeze(reports):

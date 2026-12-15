@@ -67,18 +67,18 @@ Opt-in pytest timing capture and offline four-group replay; never changes select
 | `seconds(value)` | function | 25 | (no docstring) |
 | `read_trace(reports, *, original)` | function | 30 | Validate exact membership and complete phase reports before accepting costs. |
 | `compare(before, after)` | function | 116 | Compare every phase, including setup errors, skips, xfails and xpasses. |
-| `freeze(reports)` | function | 127 | (no docstring) |
-| `evaluate(proposal, reports)` | function | 143 | Score a frozen proposal on an independent matching original-group trace. |
-| `replay(training, validation)` | function | 170 | (no docstring) |
-| `pytest_addoption(parser)` | function | 174 | (no docstring) |
-| `pytest_configure(config)` | function | 180 | (no docstring) |
-| `Capture` | class | 205 | (no docstring) |
-| `Capture.pytest_sessionstart(self, session)` | method | 215 | (no docstring) |
-| `Capture.pytest_collection_modifyitems(self, items)` | method | 218 | (no docstring) |
-| `Capture.pytest_collection_finish(self, session)` | method | 233 | (no docstring) |
-| `Capture.pytest_runtest_logreport(self, report)` | method | 237 | (no docstring) |
-| `Capture.pytest_sessionfinish(self, session, exitstatus)` | method | 242 | (no docstring) |
-| `main(argv)` | function | 247 | (no docstring) |
+| `freeze(reports)` | function | 129 | (no docstring) |
+| `evaluate(proposal, reports)` | function | 145 | Score a frozen proposal on an independent matching original-group trace. |
+| `replay(training, validation)` | function | 172 | (no docstring) |
+| `pytest_addoption(parser)` | function | 176 | (no docstring) |
+| `pytest_configure(config)` | function | 182 | (no docstring) |
+| `Capture` | class | 207 | (no docstring) |
+| `Capture.pytest_sessionstart(self, session)` | method | 217 | (no docstring) |
+| `Capture.pytest_collection_modifyitems(self, items)` | method | 220 | (no docstring) |
+| `Capture.pytest_collection_finish(self, session)` | method | 235 | (no docstring) |
+| `Capture.pytest_runtest_logreport(self, report)` | method | 239 | (no docstring) |
+| `Capture.pytest_sessionfinish(self, session, exitstatus)` | method | 244 | (no docstring) |
+| `main(argv)` | function | 249 | (no docstring) |
 
 ## devtools.from_gsd — `devtools/from_gsd.py`
 Components: migrate.from_gsd

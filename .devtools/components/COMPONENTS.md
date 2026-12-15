@@ -707,7 +707,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - notes: Uses the sibling usage_capture and usage_accounting scripts for phase entry, completion and private native observations.
 
 ### ci.matrix
-- does: Capture pytest membership, phase outcomes and costs for one platform and interpreter. Compare four groups and replay a frozen assignment on an independent trace.
+- does: Capture pytest membership, phase outcomes and costs for one platform and interpreter. Compare phase results and overall session failure across four groups. Replay a frozen assignment on an independent trace.
 - verbs: time the pytest matrix, compare phase outcomes, replay CI groups, balance test modules
 - status: canonical
 - modules: devtools/ci_matrix.py

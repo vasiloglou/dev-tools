@@ -600,6 +600,10 @@ def test_matrix_identity_failures_and_cli(tmp_path, capsys):
     with pytest.raises(SystemExit) as exc:
         matrix.main(["compare", *paths, *paths])
     assert exc.value.code == 1 and "independent" in capsys.readouterr().err
+    # A session can fail after all individual phases have passed.
+    validation[1]["exitcode"] = 1
+    with pytest.raises(ValueError, match="session failure"):
+        matrix.compare(training, validation)
     for reports in (training, validation):
         reports[1]["exitcode"] = 1
         reports[1]["phases"][1]["outcome"] = "failed"
