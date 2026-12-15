@@ -1,0 +1,51 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________________________ test_extension_membership[on] _________________________
+tests/test_gnd_existing_applications.py:38: in test_extension_membership
+    assert result.returncode == expected
+E   assert 2 == 0
+E    +  where 2 = CompletedProcess(args=['python', '-m', 'service.badge', '--native', 'fixtures/native.json', '--roster', '../../members...nsition_report": null, "status": "unavailable", "diagnostic": "provider_exception", "detail": "provider_exception"}\n').returncode
+---------------------------- Captured stdout setup -----------------------------
+U1: 1 (expected 1)
+bound-membership: 0 (expected 0)
+pin: 0 (expected 0)
+validate: 0 (expected 0)
+generate: 0 (expected 0)
+initial-conformance: 0 (expected 0)
+finished-conformance: 0 (expected 0)
+population: 0 (expected 0)
+admit: 0 (expected 0)
+roster-denial: 1 (expected 1)
+restored: 0 (expected 0)
+native-denial: 1 (expected 1)
+missing-provider: 2 (expected 2)
+missing-person: 2 (expected 2)
+missing-source: 2 (expected 2)
+unreadable: 2 (expected 2)
+integer: 2 (expected 2)
+malformed-roster: 2 (expected 2)
+invalid-arguments: 2 (expected 2)
+help: 0 (expected 0)
+noisy-denial: 1 (expected 1)
+noisy-admit: 0 (expected 0)
+provider-exit: 2 (expected 2)
+factory-exit: 2 (expected 2)
+factory-error: 2 (expected 2)
+provider-interrupt: 130 (expected 130)
+----------------------------- Captured stdout call -----------------------------
+{"lookups": [{"fact_type": "rostered", "bindings": {"person": "Ada"}, "role_types": {"person": "person"}, "error_type": "ValueError", "error": "Expected an array of person names"}], "transition_report": null, "status": "unavailable", "diagnostic": "provider_exception", "detail": "provider_exception"}
+
+________________________ test_extension_membership[off] ________________________
+tests/test_gnd_existing_applications.py:38: in test_extension_membership
+    assert result.returncode == expected
+E   assert 2 == 1
+E    +  where 2 = CompletedProcess(args=['python', '-m', 'service.badge', '--native', 'fixtures/native.json', '--roster', '../../members...nsition_report": null, "status": "unavailable", "diagnostic": "provider_exception", "detail": "provider_exception"}\n').returncode
+----------------------------- Captured stdout call -----------------------------
+{"lookups": [{"fact_type": "rostered", "bindings": {"person": "Ada"}, "role_types": {"person": "person"}, "error_type": "ValueError", "error": "Expected an array of person names"}], "transition_report": null, "status": "unavailable", "diagnostic": "provider_exception", "detail": "provider_exception"}
+
+=========================== short test summary info ============================
+FAILED tests/test_gnd_existing_applications.py::test_extension_membership[on]
+FAILED tests/test_gnd_existing_applications.py::test_extension_membership[off]
+2 failed in 4.56s
+
+exit 1

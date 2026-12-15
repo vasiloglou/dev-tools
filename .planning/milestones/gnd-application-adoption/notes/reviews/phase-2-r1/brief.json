@@ -1,0 +1,153 @@
+{
+  "base": "3a422eb367c4c3f2613240d665e62405d13b95ab",
+  "base_commit": "3a422eb367c4c3f2613240d665e62405d13b95ab",
+  "claims": [],
+  "created": "2026-12-15T05:39:48.923816+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "5bd07bb55dd659fd750ce2bc8bddaf2ce0f4e9dcc66f7b5e8e26b9a736a69576"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "ae8d13ed676b57f3559ffa12bcf449fc7f671f4d31ad50cbbf1798983cab5415"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "7ec358655cf0258df4e2722f7161b4da1d96176ba034bfad693b5c67ac9bd0ce"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/auto-intake.md",
+      "sha256": "dd6bc38c6e314400f5e8fd61c3633ca38df3858d0e9ac9b6be5524e06f6d409a"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2-spec.md",
+      "sha256": "d40d689d7829ed8a9c4c0c5d2db771be051c96582c1a4100e4269d86e99e62b7"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2/admission.json",
+      "sha256": "0f6b090dfdad8e207fbe5cadad2aa5568dd85288957e55cba37c24af1442471f"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2/executed.txt",
+      "sha256": "4d0df13ca3ff05cdab94d94afb5ad196096b7c6d9000fca92e4d01d05f6c7f14"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2/hook.json",
+      "sha256": "0f93c58f7997347aa38b3e5cc782127edbd3a5ae31bbd7fd156c349fc6fd4b0f"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2/integration.md",
+      "sha256": "2fbe9481d87a81b83f4621ddab4d9b4e3a7ddba968f780b55d6348460736456a"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2/preview-ruling.md",
+      "sha256": "11ff19c2807b48b4d8f31dc7c3af0c1165d229691d8c49817d5363ccb81c76b4"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2/reach-start.json",
+      "sha256": "742d71de9a499f5f6c3d8799851267eba6c837d8d988dbf6c8693f1abb945b11"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2/trials.md",
+      "sha256": "2916cf234780fbd51037ee17b1001484d4a265e718289b0f0c39fae85c921527"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2/verification.md",
+      "sha256": "f99cc20b1c669236ae6a146260666c8bf092ce7c8f433b38590f2883797e315f"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "32184eeb4002cad5b1e85217985dcd1f1af0e3719af2958b1b712cfd8a0a2554"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "21f65de9bbcd9bf2d596450fe350f0caaa9ce1a9c35c98e6cfe59ed0e327663a"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "459b1679b370f2033f6ec2ff0da2031af5224d0b5f7f7ddf18a2473f3bb236ef"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "470910b5553b1cd1d4af2670fdc5517895f9634ea6bdb8e2d602f759f5f46bdb"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "cf111653e8aa5a6f41eece9658e0bd63858ab764dc81d0bb809afa3ae81ee711"
+    },
+    {
+      "path": "docs/gnd-application.html",
+      "sha256": "5a8dc7cf45cbe33d3f77392e3756f94bbb65e5482894330b3828cb96870dc68a"
+    },
+    {
+      "path": "docs/index.html",
+      "sha256": "ec9dcf72f1e6d1f28d228b23d085cb6124cf1f3d91def6318e9765ae646ca869"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "8d2118311b61c3b483e2ef396ff98bcca3675094451a886257be574cc573be27"
+    },
+    {
+      "path": "plugins/dvtm/skills/gnd-existing-applications/SKILL.md",
+      "sha256": "de05ad3f53f855397c9f85bef7447f048ca1154973b4671ca4f63a70888e1d8e"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "b7cfaec9d22ade312323c275b634b584cb578a234b0dd798f0ae0d08bdd37b36"
+    },
+    {
+      "path": "plugins/dvtp/skills/gnd-existing-applications/SKILL.md",
+      "sha256": "71764c6dc07788ffcc4dfc286bd610c39a84f9ea61faa84ff820b72af67672c8"
+    },
+    {
+      "path": "skills/gnd-existing-applications/SKILL.md",
+      "sha256": "c878f77c92c28c14b1f2af0e5c72a036d860f5138b2f147b868d0cac2b6f6e47"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/extension/README.md",
+      "sha256": "0ba9c9503c83a485494cb054b4bbc4ab3f84790115646c3690502dc71aec92ed"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/README.md",
+      "sha256": "d77918c007f73aa6aac614755a6657d118e75b840371534ce30cde92edee5d8d"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/policy/src/renewal.py",
+      "sha256": "ef187046e7634e8d6731d367587f8dfc4fdc3e44bc9b97812d7c9e3d15f1652b"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "9d0eb9af6006bc0731bcc6545b92d0cf54dfebdfbd43c2e1188200f198f672c9"
+    },
+    {
+      "path": "tests/test_gnd_application_adoption.py",
+      "sha256": "b98b10c17de42ecd766d221ad725a84e608bd3acc2e6105dee613b37a20d2012"
+    },
+    {
+      "path": "tests/test_gnd_existing_applications.py",
+      "sha256": "7cbcc37ee2053ab15b0156f9f5e513529b3e8f25884c751f2cd68cd5e774df62"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "0691dc0ecc1f3095f1c84749b36e9aadbbe800dc6dba988a1a5f8abf7a1f3d5b"
+    },
+    {
+      "path": "tests/test_sync.py",
+      "sha256": "ec18456cf441249fca6b329a7f956655be751d95541690278865fdd30dc13cbc"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/gnd-application-adoption-plan.md",
+      "sha256": "e1c9253947aabd1cd0a7a2fbc74cb701cedb7d6c037580876d36594e0fa85cc7"
+    }
+  ],
+  "head": "15e40ff9524d60e040a9c9910f990f2e9517e13e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently review gnd-application-adoption phase-2 against the approved plan, in particular Try to refute A3/A4, prior equivalence then exact policy change, operation and failure identity, first-adoption routing, repeat refusal, extension compatibility. Read the FIRST diff.patch in full from the phase start through the last test. It contains the complete implementation, spec, tests and delivery changes. Later whole-file copies can truncate. Report any missing portion of the change diff. The operator ran actual GND and compares the two installed captures separately against fresh executions. The large JSON captures are hashed and retained separately from this code review. The broader delivery suite is a separate mandatory gate before recording completion. The owner selected auto=true and Gemini through close. Inspect the scoped artifacts read-only. Do not edit or run tests. Seek counterexamples and distinguish genuine defects from preferences. Give concrete reproductions and line references for material findings, each starting F1. or F2. etc. If none say No findings. End with a single verdict APPROVE or REQUEST CHANGES.",
+  "subject": "phase",
+  "version": 1
+}

@@ -1,0 +1,791 @@
+{
+  "pin": {
+    "commit": "391db8dea8f0fd488d1e07fce7fae34d3579bb52",
+    "url": "https://github.com/vasiloglou/gnd-public"
+  },
+  "inventory": "recovery inventory wrote ./recovery-inventory.json\n",
+  "recovery": {
+    "errors": [],
+    "model_sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b",
+    "ok": true,
+    "report_sha256": "3e01d268ae0ee38ddcdc0b879de0133f76bff8eefb5e3667af0d29539093a920",
+    "verbalization_sha256": "4ecb0f89830ca96aa1f99bae9b9a982c4f15c799beac94cd3e6b3810ecb2d6f1",
+    "verified_census_paths": [
+      "docs/behavior.md",
+      "src/library.py",
+      "src/renewal.py",
+      "src/summary.py",
+      "tests/test_library.py"
+    ],
+    "verified_evidence_ids": [
+      "ev-library-test-class",
+      "ev-library-test-function",
+      "ev-library-test-test",
+      "ev-library-test-test-4087837a",
+      "ev-library-test-test-4087837a-2",
+      "ev-renew-function",
+      "ev-run-doc",
+      "ev-summary-function"
+    ]
+  },
+  "recovery_refusals": {
+    "missing": "RECOVERY VERIFY REFUSED (66): required recovery report ./model.recovery.json is missing\n",
+    "stale": {
+      "errors": [
+        "stale-digest: evidence ev-renew-function bytes differ from report"
+      ],
+      "model_sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b",
+      "ok": false,
+      "report_sha256": "3e01d268ae0ee38ddcdc0b879de0133f76bff8eefb5e3667af0d29539093a920",
+      "verbalization_sha256": "4ecb0f89830ca96aa1f99bae9b9a982c4f15c799beac94cd3e6b3810ecb2d6f1",
+      "verified_census_paths": [],
+      "verified_evidence_ids": []
+    }
+  },
+  "controls": {
+    "checker": {
+      "loan": {
+        "id": "L7",
+        "overdue": false,
+        "reserved": true
+      },
+      "renew": [
+        2,
+        "",
+        "renewal unavailable\n"
+      ],
+      "summary": [
+        0,
+        "L7 reserved\n",
+        ""
+      ]
+    },
+    "contrary": {
+      "loan": {
+        "id": "L7",
+        "overdue": true,
+        "reserved": true
+      },
+      "renew": [
+        0,
+        "renewed L7\n",
+        ""
+      ],
+      "summary": [
+        0,
+        "L7 reserved\n",
+        ""
+      ]
+    },
+    "missing": {
+      "loan": {
+        "id": "L7",
+        "overdue": false,
+        "reserved": true
+      },
+      "renew": [
+        2,
+        "",
+        "renewal unavailable\n"
+      ],
+      "summary": [
+        0,
+        "L7 reserved\n",
+        ""
+      ]
+    }
+  },
+  "refusals": [
+    "occupied",
+    "incomplete",
+    "missing-model",
+    "changed",
+    "summary-drift",
+    "mode",
+    "changed-adapter",
+    "original_files",
+    "candidate_files",
+    "requirements",
+    "requirements.0.verified",
+    "requirements.0.id",
+    "requirements.0.binding",
+    "baseline",
+    "pin.commit",
+    "generation",
+    "recovery",
+    "recovery.ok",
+    "recovery.errors",
+    "recovery.verified_evidence_ids",
+    "recovery.verified_census_paths",
+    "recovery.report_sha256",
+    "recovery.verbalization_sha256",
+    "validation",
+    "validation.acceptance_ready",
+    "validation.outcome",
+    "validation.exit_code",
+    "validation.error",
+    "validation.issues",
+    "validation.counts.fail",
+    "validation.model",
+    "conformance",
+    "conformance.error",
+    "conformance.findings",
+    "conformance.model.recorded_sha256",
+    "conformance.assertions",
+    "conformance.assertions.0.id",
+    "conformance.assertions.0.ran",
+    "conformance.assertions.0.findings",
+    "conformance.satisfied",
+    "conformance.satisfied.0.fact_type_id",
+    "comparisons.summary.after",
+    "comparisons.invalid",
+    "comparisons.L8-overdue-free",
+    "comparisons.current-free.loan.overdue",
+    "comparisons.current-free.transition.verify.acceptance_ready",
+    "comparisons.current-free.transition.report.exit_code",
+    "comparisons.current-free.transition.request.model_digest",
+    "comparisons.overdue-free.transition.effects"
+  ],
+  "executed": [
+    "test_adoption_baseline[current-free]",
+    "test_adoption_baseline[current-reserved]",
+    "test_adoption_baseline[overdue-free]",
+    "test_adoption_baseline[overdue-reserved]",
+    "test_adoption_baseline[summary]",
+    "test_adoption_baseline[invalid]",
+    "test_required_baseline[missing]",
+    "test_required_baseline[failing]",
+    "test_adoption_recovery",
+    "test_adoption_equivalence[current-free]",
+    "test_adoption_equivalence[current-reserved]",
+    "test_adoption_equivalence[overdue-free]",
+    "test_adoption_equivalence[overdue-reserved]",
+    "test_adoption_equivalence[summary]",
+    "test_adoption_equivalence[invalid]",
+    "test_adoption_equivalence[L8-current-free]",
+    "test_adoption_equivalence[L8-current-reserved]",
+    "test_adoption_equivalence[L8-overdue-free]",
+    "test_adoption_equivalence[L8-overdue-reserved]",
+    "test_adoption_model_owns_decision[contrary]",
+    "test_adoption_model_owns_decision[missing]",
+    "test_adoption_model_owns_decision[checker]",
+    "test_adoption_ownership[occupied]",
+    "test_adoption_ownership[incomplete]",
+    "test_adoption_ownership[missing-model]",
+    "test_adoption_ownership[changed]",
+    "test_adoption_ownership[summary-drift]",
+    "test_adoption_ownership[mode]",
+    "test_adoption_ownership[changed-adapter]",
+    "test_adoption_ownership[original_files]",
+    "test_adoption_ownership[candidate_files]",
+    "test_adoption_ownership[requirements]",
+    "test_adoption_ownership[requirements.0.verified]",
+    "test_adoption_ownership[requirements.0.id]",
+    "test_adoption_ownership[requirements.0.binding]",
+    "test_adoption_ownership[baseline]",
+    "test_adoption_ownership[pin.commit]",
+    "test_adoption_ownership[generation]",
+    "test_adoption_ownership[recovery]",
+    "test_adoption_ownership[recovery.ok]",
+    "test_adoption_ownership[recovery.errors]",
+    "test_adoption_ownership[recovery.verified_evidence_ids]",
+    "test_adoption_ownership[recovery.verified_census_paths]",
+    "test_adoption_ownership[recovery.report_sha256]",
+    "test_adoption_ownership[recovery.verbalization_sha256]",
+    "test_adoption_ownership[validation]",
+    "test_adoption_ownership[validation.acceptance_ready]",
+    "test_adoption_ownership[validation.outcome]",
+    "test_adoption_ownership[validation.exit_code]",
+    "test_adoption_ownership[validation.error]",
+    "test_adoption_ownership[validation.issues]",
+    "test_adoption_ownership[validation.counts.fail]",
+    "test_adoption_ownership[validation.model]",
+    "test_adoption_ownership[conformance]",
+    "test_adoption_ownership[conformance.error]",
+    "test_adoption_ownership[conformance.findings]",
+    "test_adoption_ownership[conformance.model.recorded_sha256]",
+    "test_adoption_ownership[conformance.assertions]",
+    "test_adoption_ownership[conformance.assertions.0.id]",
+    "test_adoption_ownership[conformance.assertions.0.ran]",
+    "test_adoption_ownership[conformance.assertions.0.findings]",
+    "test_adoption_ownership[conformance.satisfied]",
+    "test_adoption_ownership[conformance.satisfied.0.fact_type_id]",
+    "test_adoption_ownership[comparisons.summary.after]",
+    "test_adoption_ownership[comparisons.invalid]",
+    "test_adoption_ownership[comparisons.L8-overdue-free]",
+    "test_adoption_ownership[comparisons.current-free.loan.overdue]",
+    "test_adoption_ownership[comparisons.current-free.transition.verify.acceptance_ready]",
+    "test_adoption_ownership[comparisons.current-free.transition.report.exit_code]",
+    "test_adoption_ownership[comparisons.current-free.transition.request.model_digest]",
+    "test_adoption_ownership[comparisons.overdue-free.transition.effects]",
+    "test_adoption_ownership[apply]",
+    "test_adoption_coverage"
+  ],
+  "requirements": [
+    {
+      "binding": "renew_loan",
+      "cases": [
+        "current-free",
+        "current-reserved"
+      ],
+      "id": "L1",
+      "verified": true
+    },
+    {
+      "binding": "current_only",
+      "cases": [
+        "overdue-free",
+        "overdue-reserved"
+      ],
+      "id": "L2",
+      "verified": true
+    },
+    {
+      "binding": "src/summary.py",
+      "cases": [
+        "summary"
+      ],
+      "id": "L3",
+      "verified": true
+    },
+    {
+      "binding": "src/library.py",
+      "cases": [
+        "invalid"
+      ],
+      "id": "L4",
+      "verified": true
+    },
+    {
+      "binding": "inventory",
+      "cases": [],
+      "id": "L5",
+      "verified": true
+    }
+  ],
+  "validation": {
+    "acceptance_ready": true,
+    "command": "validate",
+    "counts": {
+      "fail": 0,
+      "pass": 0,
+      "unchecked": 0,
+      "vacuous": 0,
+      "warning": 0
+    },
+    "coverage": {},
+    "error": null,
+    "exit_code": 0,
+    "extraction": {},
+    "issues": [],
+    "issues_total": 0,
+    "issues_truncated": false,
+    "model": "model.orm.yaml",
+    "outcome": "accepted",
+    "population": null,
+    "schema_version": 3,
+    "tool": "gnd",
+    "transition": null,
+    "verdicts": [],
+    "warnings": []
+  },
+  "generation": "generated project for model.orm.yaml -> generated\n  model/__init__.py [derived] created\n  model/tools.py [derived] created\n  artifacts/model.projection.schema.json [derived] created\n  artifacts/model.verbalization.txt [derived] created\n  artifacts/model.applicable.json [derived] created\n  artifacts/model.artifacts.json [derived] created\n  SKILL.md [derived] created\n  architecture.contract.yaml [extension] created\n  test_architecture_smoke_renewals.py [extension] created\n  references/gnd-model-notes.md [extension] created\n  pyproject.toml [extension] created\n",
+  "comparisons": {
+    "L8-current-free": {
+      "after": [
+        0,
+        "renewed L8\n",
+        ""
+      ],
+      "before": [
+        0,
+        "renewed L8\n",
+        ""
+      ],
+      "command": "renew",
+      "loan": {
+        "id": "L8",
+        "overdue": false,
+        "reserved": false
+      },
+      "requirement": "L1",
+      "transition": {
+        "input": {
+          "current": [
+            {
+              "loan": "L8"
+            }
+          ],
+          "renewed": []
+        },
+        "operation": "renew_loan",
+        "bindings": {
+          "loan": "L8"
+        },
+        "outcome": "accepted",
+        "exit_code": 0,
+        "acceptance_ready": true,
+        "failures": [],
+        "effects": [
+          {
+            "loan": "L8"
+          }
+        ],
+        "verify_exit": 0,
+        "coverage": {
+          "current": {
+            "declared": "declared",
+            "facts": 1
+          },
+          "renewed": {
+            "declared": "declared",
+            "facts": 1
+          }
+        }
+      }
+    },
+    "L8-current-reserved": {
+      "after": [
+        0,
+        "renewed L8\n",
+        ""
+      ],
+      "before": [
+        0,
+        "renewed L8\n",
+        ""
+      ],
+      "command": "renew",
+      "loan": {
+        "id": "L8",
+        "overdue": false,
+        "reserved": true
+      },
+      "requirement": "L1",
+      "transition": {
+        "input": {
+          "current": [
+            {
+              "loan": "L8"
+            }
+          ],
+          "renewed": []
+        },
+        "operation": "renew_loan",
+        "bindings": {
+          "loan": "L8"
+        },
+        "outcome": "accepted",
+        "exit_code": 0,
+        "acceptance_ready": true,
+        "failures": [],
+        "effects": [
+          {
+            "loan": "L8"
+          }
+        ],
+        "verify_exit": 0,
+        "coverage": {
+          "current": {
+            "declared": "declared",
+            "facts": 1
+          },
+          "renewed": {
+            "declared": "declared",
+            "facts": 1
+          }
+        }
+      }
+    },
+    "L8-overdue-free": {
+      "after": [
+        1,
+        "denied overdue\n",
+        ""
+      ],
+      "before": [
+        1,
+        "denied overdue\n",
+        ""
+      ],
+      "command": "renew",
+      "loan": {
+        "id": "L8",
+        "overdue": true,
+        "reserved": false
+      },
+      "requirement": "L2",
+      "transition": {
+        "input": {
+          "current": [],
+          "renewed": []
+        },
+        "operation": "renew_loan",
+        "bindings": {
+          "loan": "L8"
+        },
+        "outcome": "violated",
+        "exit_code": 1,
+        "acceptance_ready": false,
+        "failures": [
+          "current_only"
+        ],
+        "effects": [],
+        "verify_exit": 0,
+        "coverage": {
+          "current": {
+            "declared": "declared",
+            "facts": 0
+          },
+          "renewed": {
+            "declared": "declared",
+            "facts": 0
+          }
+        }
+      }
+    },
+    "L8-overdue-reserved": {
+      "after": [
+        1,
+        "denied overdue\n",
+        ""
+      ],
+      "before": [
+        1,
+        "denied overdue\n",
+        ""
+      ],
+      "command": "renew",
+      "loan": {
+        "id": "L8",
+        "overdue": true,
+        "reserved": true
+      },
+      "requirement": "L2",
+      "transition": {
+        "input": {
+          "current": [],
+          "renewed": []
+        },
+        "operation": "renew_loan",
+        "bindings": {
+          "loan": "L8"
+        },
+        "outcome": "violated",
+        "exit_code": 1,
+        "acceptance_ready": false,
+        "failures": [
+          "current_only"
+        ],
+        "effects": [],
+        "verify_exit": 0,
+        "coverage": {
+          "current": {
+            "declared": "declared",
+            "facts": 0
+          },
+          "renewed": {
+            "declared": "declared",
+            "facts": 0
+          }
+        }
+      }
+    },
+    "current-free": {
+      "after": [
+        0,
+        "renewed L7\n",
+        ""
+      ],
+      "before": [
+        0,
+        "renewed L7\n",
+        ""
+      ],
+      "command": "renew",
+      "loan": {
+        "id": "L7",
+        "overdue": false,
+        "reserved": false
+      },
+      "requirement": "L1",
+      "transition": {
+        "input": {
+          "current": [
+            {
+              "loan": "L7"
+            }
+          ],
+          "renewed": []
+        },
+        "operation": "renew_loan",
+        "bindings": {
+          "loan": "L7"
+        },
+        "outcome": "accepted",
+        "exit_code": 0,
+        "acceptance_ready": true,
+        "failures": [],
+        "effects": [
+          {
+            "loan": "L7"
+          }
+        ],
+        "verify_exit": 0,
+        "coverage": {
+          "current": {
+            "declared": "declared",
+            "facts": 1
+          },
+          "renewed": {
+            "declared": "declared",
+            "facts": 1
+          }
+        }
+      }
+    },
+    "current-reserved": {
+      "after": [
+        0,
+        "renewed L7\n",
+        ""
+      ],
+      "before": [
+        0,
+        "renewed L7\n",
+        ""
+      ],
+      "command": "renew",
+      "loan": {
+        "id": "L7",
+        "overdue": false,
+        "reserved": true
+      },
+      "requirement": "L1",
+      "transition": {
+        "input": {
+          "current": [
+            {
+              "loan": "L7"
+            }
+          ],
+          "renewed": []
+        },
+        "operation": "renew_loan",
+        "bindings": {
+          "loan": "L7"
+        },
+        "outcome": "accepted",
+        "exit_code": 0,
+        "acceptance_ready": true,
+        "failures": [],
+        "effects": [
+          {
+            "loan": "L7"
+          }
+        ],
+        "verify_exit": 0,
+        "coverage": {
+          "current": {
+            "declared": "declared",
+            "facts": 1
+          },
+          "renewed": {
+            "declared": "declared",
+            "facts": 1
+          }
+        }
+      }
+    },
+    "invalid": {
+      "after": [
+        2,
+        "",
+        "invalid loan\n"
+      ],
+      "before": [
+        2,
+        "",
+        "invalid loan\n"
+      ],
+      "command": "renew",
+      "loan": {
+        "id": "L7",
+        "reserved": true
+      },
+      "requirement": "L4"
+    },
+    "overdue-free": {
+      "after": [
+        1,
+        "denied overdue\n",
+        ""
+      ],
+      "before": [
+        1,
+        "denied overdue\n",
+        ""
+      ],
+      "command": "renew",
+      "loan": {
+        "id": "L7",
+        "overdue": true,
+        "reserved": false
+      },
+      "requirement": "L2",
+      "transition": {
+        "input": {
+          "current": [],
+          "renewed": []
+        },
+        "operation": "renew_loan",
+        "bindings": {
+          "loan": "L7"
+        },
+        "outcome": "violated",
+        "exit_code": 1,
+        "acceptance_ready": false,
+        "failures": [
+          "current_only"
+        ],
+        "effects": [],
+        "verify_exit": 0,
+        "coverage": {
+          "current": {
+            "declared": "declared",
+            "facts": 0
+          },
+          "renewed": {
+            "declared": "declared",
+            "facts": 0
+          }
+        }
+      }
+    },
+    "overdue-reserved": {
+      "after": [
+        1,
+        "denied overdue\n",
+        ""
+      ],
+      "before": [
+        1,
+        "denied overdue\n",
+        ""
+      ],
+      "command": "renew",
+      "loan": {
+        "id": "L7",
+        "overdue": true,
+        "reserved": true
+      },
+      "requirement": "L2",
+      "transition": {
+        "input": {
+          "current": [],
+          "renewed": []
+        },
+        "operation": "renew_loan",
+        "bindings": {
+          "loan": "L7"
+        },
+        "outcome": "violated",
+        "exit_code": 1,
+        "acceptance_ready": false,
+        "failures": [
+          "current_only"
+        ],
+        "effects": [],
+        "verify_exit": 0,
+        "coverage": {
+          "current": {
+            "declared": "declared",
+            "facts": 0
+          },
+          "renewed": {
+            "declared": "declared",
+            "facts": 0
+          }
+        }
+      }
+    },
+    "summary": {
+      "after": [
+        0,
+        "L7 reserved\n",
+        ""
+      ],
+      "before": [
+        0,
+        "L7 reserved\n",
+        ""
+      ],
+      "command": "summary",
+      "loan": {
+        "id": "L7",
+        "overdue": false,
+        "reserved": true
+      },
+      "requirement": "L3"
+    }
+  },
+  "checker_refusal": [
+    {
+      "message": "model_digest does not match this model: steps say sha256:0000000000000000000000000000000000000000000000000000000000000000, model is sha256:eb6bdc70a0ca87423e16f59020823ff1fc415cbb98be9d5da64fbda9e8a9faad",
+      "path": "$.model_digest",
+      "rule_id": "transition:model-digest-mismatch",
+      "severity": "error"
+    }
+  ],
+  "conformance": {
+    "model": {
+      "actual_sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b",
+      "fact_types": 2,
+      "id": "model.orm.yaml",
+      "recorded_sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b"
+    },
+    "assertions": [
+      {
+        "findings": 0,
+        "id": "integrity",
+        "ran": true
+      },
+      {
+        "findings": 0,
+        "id": "currency",
+        "ran": true
+      },
+      {
+        "findings": 0,
+        "id": "structural",
+        "ran": true
+      },
+      {
+        "findings": 0,
+        "id": "architecture",
+        "ran": true
+      }
+    ],
+    "findings": [],
+    "satisfied": [
+      {
+        "fact_type_id": "current",
+        "ownership": "derived",
+        "relpath": "model/tools.py",
+        "symbol": "current"
+      },
+      {
+        "fact_type_id": "renewed",
+        "ownership": "derived",
+        "relpath": "model/tools.py",
+        "symbol": "renewed"
+      }
+    ],
+    "error": null
+  },
+  "adapter_sha256": "492662fa6d9f56a2de2747204f6e39ae2a0d5326aea650758e14555bdac85816",
+  "request_digests": {
+    "model_digest": "sha256:eb6bdc70a0ca87423e16f59020823ff1fc415cbb98be9d5da64fbda9e8a9faad",
+    "operations_digest": "sha256:4f094c0256e21183ca7ee2092d5954791c47c4545de227219c55f2007ec82cd1"
+  }
+}

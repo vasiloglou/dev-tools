@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "inventory": {
+    "ambiguities": [],
+    "census": [
+      {
+        "disposition": "parsed",
+        "path": "docs/behavior.md",
+        "reference_ids": [
+          "ev-run-doc"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "src/library.py",
+        "reference_ids": [
+          "frontier:library"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "src/renewal.py",
+        "reference_ids": [
+          "ev-renew-function"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "src/summary.py",
+        "reference_ids": [
+          "ev-summary-function"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "tests/test_library.py",
+        "reference_ids": [
+          "ev-library-test-class",
+          "ev-library-test-function",
+          "ev-library-test-test",
+          "ev-library-test-test-4087837a",
+          "ev-library-test-test-4087837a-2"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "byte_length": 620,
+        "encoding": "utf-8",
+        "evidence_id": "ev-run-doc",
+        "excerpt_sha256": "6d1ec7a96662300b4ef568ef1acb251032ea0c092c5d9396d71939f755d3d134",
+        "locator": {
+          "kind": "line",
+          "line_end": 3,
+          "line_start": 3
+        },
+        "media_type": "text/markdown",
+        "path": "docs/behavior.md",
+        "sha256": "6facc349d3b54b94c9295e2a57c973b933a32d3c9263596081dcd26c51b1b299"
+      },
+      {
+        "byte_length": 114,
+        "encoding": "utf-8",
+        "evidence_id": "ev-renew-function",
+        "excerpt_sha256": "14df20bb542480ce1e8fa392a962b878029aeac844941a4745726befd673261d",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 4,
+          "line_start": 1,
+          "symbol": "renew"
+        },
+        "media_type": "text/x-python",
+        "path": "src/renewal.py",
+        "sha256": "14df20bb542480ce1e8fa392a962b878029aeac844941a4745726befd673261d"
+      },
+      {
+        "byte_length": 117,
+        "encoding": "utf-8",
+        "evidence_id": "ev-summary-function",
+        "excerpt_sha256": "441d532f714a544ff573c7095ff7ccdd67c2f638ecf347266d3d87ce87b13bad",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 3,
+          "line_start": 1,
+          "symbol": "summary"
+        },
+        "media_type": "text/x-python",
+        "path": "src/summary.py",
+        "sha256": "441d532f714a544ff573c7095ff7ccdd67c2f638ecf347266d3d87ce87b13bad"
+      },
+      {
+        "byte_length": 1487,
+        "encoding": "utf-8",
+        "evidence_id": "ev-library-test-class",
+        "excerpt_sha256": "67e73426da7c34cabadef960b7e888adb1de113fb265c80365e2db37789cf573",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 36,
+          "line_start": 11,
+          "symbol": "LibraryTest"
+        },
+        "media_type": "text/x-python",
+        "path": "tests/test_library.py",
+        "sha256": "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
+      },
+      {
+        "byte_length": 1487,
+        "encoding": "utf-8",
+        "evidence_id": "ev-library-test-function",
+        "excerpt_sha256": "40039d22ef19ad31b78cde1ab2f4d431d4b768c5b59978e2c6ba83417ebe0dd2",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 23,
+          "line_start": 12,
+          "symbol": "LibraryTest.check_cli"
+        },
+        "media_type": "text/x-python",
+        "path": "tests/test_library.py",
+        "sha256": "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
+      },
+      {
+        "byte_length": 1487,
+        "encoding": "utf-8",
+        "evidence_id": "ev-library-test-test",
+        "excerpt_sha256": "48489e0881325f016c767797f4bf9d0b725ed0fa235eab326db35649002071fd",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 29,
+          "line_start": 25,
+          "symbol": "LibraryTest.test_renewal"
+        },
+        "media_type": "text/x-python",
+        "path": "tests/test_library.py",
+        "sha256": "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
+      },
+      {
+        "byte_length": 1487,
+        "encoding": "utf-8",
+        "evidence_id": "ev-library-test-test-4087837a",
+        "excerpt_sha256": "0c6aee75ae3483eee6e8e453c0e9c2e63069aa88bf332dd31ebe24ea6eb1d1ad",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 33,
+          "line_start": 31,
+          "symbol": "LibraryTest.test_summary"
+        },
+        "media_type": "text/x-python",
+        "path": "tests/test_library.py",
+        "sha256": "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
+      },
+      {
+        "byte_length": 1487,
+        "encoding": "utf-8",
+        "evidence_id": "ev-library-test-test-4087837a-2",
+        "excerpt_sha256": "ba800dd0a0b8c3dc2c66883200646aac68d6815e56f8c6f759aaa60d2baf7546",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 36,
+          "line_start": 35,
+          "symbol": "LibraryTest.test_invalid"
+        },
+        "media_type": "text/x-python",
+        "path": "tests/test_library.py",
+        "sha256": "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
+      }
+    ],
+    "frontier": [
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:library",
+        "path": "src/library.py",
+        "reason": "dynamic-construct",
+        "sha256": "81d0c4c6a9e4b030b34d226466cc5dbed20f8d7ede8386416adb8d3d92da4cea"
+      }
+    ],
+    "scope": {
+      "excluded_roots": [],
+      "max_file_bytes": 2097152,
+      "max_files": 10000,
+      "max_total_bytes": 33554432,
+      "repository_root": ".",
+      "selected_roots": [
+        {
+          "category": "docs",
+          "path": "docs"
+        },
+        {
+          "category": "source",
+          "path": "src"
+        },
+        {
+          "category": "test",
+          "path": "tests"
+        }
+      ]
+    }
+  },
+  "modeled_elements": [
+    {
+      "element_id": "object:loan_id",
+      "element_kind": "object-type",
+      "model_pointer": "/object_types/0",
+      "evidence_ids": [
+        "ev-renew-function",
+        "ev-library-test-test"
+      ]
+    },
+    {
+      "element_id": "fact:current",
+      "element_kind": "fact-type",
+      "model_pointer": "/fact_types/0",
+      "evidence_ids": [
+        "ev-renew-function",
+        "ev-library-test-test"
+      ]
+    },
+    {
+      "element_id": "role:current:loan",
+      "element_kind": "role",
+      "model_pointer": "/fact_types/0/roles/0",
+      "evidence_ids": [
+        "ev-renew-function",
+        "ev-library-test-test"
+      ]
+    },
+    {
+      "element_id": "fact:renewed",
+      "element_kind": "fact-type",
+      "model_pointer": "/fact_types/1",
+      "evidence_ids": [
+        "ev-renew-function",
+        "ev-library-test-test"
+      ]
+    },
+    {
+      "element_id": "role:renewed:loan",
+      "element_kind": "role",
+      "model_pointer": "/fact_types/1/roles/0",
+      "evidence_ids": [
+        "ev-renew-function",
+        "ev-library-test-test"
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "proposal_id": "interpret:object:loan_id",
+      "element_id": "object:loan_id",
+      "element_kind": "object-type",
+      "source": "llm-inferred",
+      "status": "proposed",
+      "modality": "deontic",
+      "rationale": "Use the string printed on success as a loan identifier. No uniqueness across calls is inferred.",
+      "evidence_ids": [
+        "ev-renew-function",
+        "ev-library-test-test"
+      ]
+    },
+    {
+      "proposal_id": "interpret:fact:current",
+      "element_id": "fact:current",
+      "element_kind": "fact-type",
+      "source": "llm-inferred",
+      "status": "proposed",
+      "modality": "deontic",
+      "rationale": "Represent the false overdue flag by a positive current row for the input loan.",
+      "evidence_ids": [
+        "ev-renew-function",
+        "ev-library-test-test"
+      ]
+    },
+    {
+      "proposal_id": "interpret:fact:renewed",
+      "element_id": "fact:renewed",
+      "element_kind": "fact-type",
+      "source": "llm-inferred",
+      "status": "proposed",
+      "modality": "deontic",
+      "rationale": "Represent the successful CLI response as a renewal fact for that loan in this invocation only.",
+      "evidence_ids": [
+        "ev-renew-function",
+        "ev-library-test-test"
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "path": "model.orm.yaml",
+      "sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b"
+    },
+    {
+      "path": "model.verbalization.txt",
+      "sha256": "4ecb0f89830ca96aa1f99bae9b9a982c4f15c799beac94cd3e6b3810ecb2d6f1"
+    },
+    {
+      "path": "model.recovery.json",
+      "sha256": null
+    }
+  ]
+}

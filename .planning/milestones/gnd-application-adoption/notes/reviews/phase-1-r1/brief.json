@@ -1,0 +1,117 @@
+{
+  "base": "cf581af66ceb6ddebc0a1a236ef104db2f304f43",
+  "base_commit": "cf581af66ceb6ddebc0a1a236ef104db2f304f43",
+  "claims": [],
+  "created": "2026-12-15T04:25:05.476262+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "e039b2df1f610f14a054a5b2ff4146b7cc9536f0ddfbbe158ef00c9694d5b169"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/auto-intake.md",
+      "sha256": "7268a4d14babfe557e46ae20e64509c69d5026eaf09c0f1688261a6ccc8928d2"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1-spec.md",
+      "sha256": "1d8e84b14deae11193a5bfe9a9164a265d0725ec5f93add0b286ac81b4acdef5"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/README.md",
+      "sha256": "60e732a539342378ac5491cf614ffe2794256b0d4e45a352ae368f026ccff11b"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/admission.json",
+      "sha256": "a4573ecdb95e8fc7d09c84e0effcb1eb2e1cdad2ab5b9add881dff3537590258"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/baseline.json",
+      "sha256": "8f5ef88b34c2eddeac80125b60669591ed082d759b62a45e1083bf571eab942a"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/case-results.json",
+      "sha256": "d900a7c34f9173ca02b930feca00b7667e48e78b75faf1cd12df6563f4f1abac"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/executed.txt",
+      "sha256": "1c39ad6e19878b05b433468b80b64ddb8b212898edef8b3078fc3984fc45da50"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/hook.json",
+      "sha256": "0f93c58f7997347aa38b3e5cc782127edbd3a5ae31bbd7fd156c349fc6fd4b0f"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/pytest.txt",
+      "sha256": "41640db9ccdc7dd663742bf902e65a9e13c656f29a47a15c326501d1f38c1abd"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/reach-result.json",
+      "sha256": "3619fd6ea407e407ed249e65c93d0f8ca37f464b1f8c2906f4a64c8082c5eecd"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/reach-start.json",
+      "sha256": "ad148dfc64b5c7822e30ea9cf4ca548cca6bec2bf8cb388bb5c5a0b874c98a36"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.orm.yaml",
+      "sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.recovery.json",
+      "sha256": "3e01d268ae0ee38ddcdc0b879de0133f76bff8eefb5e3667af0d29539093a920"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/recovery/model.verbalization.txt",
+      "sha256": "4ecb0f89830ca96aa1f99bae9b9a982c4f15c799beac94cd3e6b3810ecb2d6f1"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-1/verification.md",
+      "sha256": "190587f8be1996fd3723fe3d44de216dcc6ed2f76620d73461e48ff5428d63b9"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/adoption/renewal_gnd/model.orm.yaml",
+      "sha256": "f46d26121e04fa3429bfdd2ea22bacf79074fe0c4b197c643e297012f27d0c9b"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/adoption/src/renewal.py",
+      "sha256": "492662fa6d9f56a2de2747204f6e39ae2a0d5326aea650758e14555bdac85816"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/original/docs/behavior.md",
+      "sha256": "6facc349d3b54b94c9295e2a57c973b933a32d3c9263596081dcd26c51b1b299"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/original/src/library.py",
+      "sha256": "81d0c4c6a9e4b030b34d226466cc5dbed20f8d7ede8386416adb8d3d92da4cea"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/original/src/renewal.py",
+      "sha256": "14df20bb542480ce1e8fa392a962b878029aeac844941a4745726befd673261d"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/original/src/summary.py",
+      "sha256": "441d532f714a544ff573c7095ff7ccdd67c2f638ecf347266d3d87ce87b13bad"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/original/tests/test_library.py",
+      "sha256": "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
+    },
+    {
+      "path": "tests/test_gnd_application_adoption.py",
+      "sha256": "f0a83e212b0717127e30a0579ec2883c8364e49fdd9e6590625e736f13c40916"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/gnd-application-adoption-plan.md",
+      "sha256": "e1c9253947aabd1cd0a7a2fbc74cb701cedb7d6c037580876d36594e0fa85cc7"
+    }
+  ],
+  "head": "e53e4e9f3be446f1db40c0b4124f879ed8f7957a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently review gnd-application-adoption phase-1 against the approved plan, in particular A1\u2013A2 and tests T1\u2013T6. Challenge fidelity of frozen evidence and recovery, GND decision ownership, missing-model and partial evidence refusals and preservation through the real interface. Phase 1 is standalone, the reservation change and installed workflow are phase 2.. The owner selected auto=true and Gemini through close. Inspect the scoped artifacts read-only. Do not edit or run tests. Seek counterexamples and distinguish genuine defects from preferences. Give concrete reproductions and line references for material findings, each starting F1. or F2. etc. If none say No findings. End with a single verdict APPROVE or REQUEST CHANGES.",
+  "subject": "phase",
+  "version": 1
+}

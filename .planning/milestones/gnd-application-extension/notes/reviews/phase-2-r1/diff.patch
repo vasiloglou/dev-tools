@@ -1,0 +1,2003 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 367fd183..a40fa890 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -713,7 +713,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - part_of: subsystem.release
+ - tests: tests/test_plugins.py, tests/test_release_plugins.py, tests/test_ci_local.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Copies every file but Markdown byte for byte with its mode and rewrites paths in Markdown only; the build fails when a rewrite matches nothing, a token has no value or a SKILL.md has no frontmatter. A build deletes files under plugins/ that no source makes. release_plugins.py loads it with importlib (subsystem.release).
+-- reread: 2026-12-14. The build still ships the same Python launcher in both locations. Both copies suppress bytecode writes in the selected interpreter and export the setting to child processes. forecast_link now checks for a usable inline experiment link in skill prose. A comment or example alone is insufficient.
++- reread: 2026-12-14. The shared catalog now packages the existing-application skill and its Codex policy. Both clients require explicit invocation.
+ 
+ ### plugins.parity
+ - does: Verify both isolated plugin installations against independent export and behavior cases. Check milestone permissions, intake, grants and action limits. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check wave exposure, candidate comparisons and offline forecasts. Check the milestone listing proof and exercise roadmap approval with and without a claim for each contract test. For a committed milestone plan, build_offline_plan_review runs the installed brief command and simulates a reply with no findings. Check that milestone setup refuses a missing reply and the ledger check flags an omitted finding. Exercise installed milestone approvals and roadmap locks with a measured premise and an unsupported assumption. Check the refusal leaves each disposable project unchanged. Use planning_probe to compare advisory growth with explicit outside scope and an approved estimate with an unapproved draft. Compare client routes, guarded refusals, command outcomes and instruction coverage. Check feature reports, scoped choices, governed completion, startup and matched trials in both installations.
+@@ -726,7 +726,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +14 more (graph.md)
+ - run_by: plugins.release
+ - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
+-- reread: 2026-12-14. The parity fixture isolates Git initialization and maintenance settings from the caller's repository.
++- reread: 2026-12-14. The reviewed addition covers the shared GND extension instructions and their explicit invocation policy in both plugins.
+ 
+ ### plugins.release
+ - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks.
+@@ -740,7 +740,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-14. Pin the parity runner that isolates fixture Git configuration, with the catalog unchanged.
++- reread: 2026-12-14. The pinned runner and catalog include the GND extension. The release check now requires 196 paths and 56 executable pairs.
+ 
+ ## Taking the skills into a project
+ 
+@@ -1085,7 +1085,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-14. CI and release checks pin the same parity runner. Only the digest in check_behavior changed. The handoff inventory reader serves a different purpose and is not reused.
++- reread: 2026-12-14. Build, CI and release checks agree on the two new GND exports. The same release flow applies.
+ 
+ ### subsystem.rule_check
+ - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments.
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index 82db53a6..08330ff7 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -37,25 +37,25 @@ Build the Claude Code plugins in plugins/ from the skills in this repository.
+ | `implicit_invocation(data) -> bool` | function | 578 | Read the closed YAML subset used by agents/openai.yaml. Reject extra fields. |
+ | `forecast_link(body) -> bool` | function | 590 | Require an inline Markdown link in ordinary skill prose. |
+ | `union_controls(side, files) -> list[str]` | function | 602 | Only the canonical roadmap entry may retain its original tool allowlist. |
+-| `peer_payload(data) -> bytes` | function | 667 | Only the five qualified helper references may change namespace in the union. |
+-| `package_errors(packages, inv) -> list[str]` | function | 673 | (no docstring) |
+-| `parity_errors(wanted, *, inventory, origins, release) -> list[str]` | function | 711 | (no docstring) |
+-| `build(*, release) -> dict[Path, bytes]` | function | 731 | (no docstring) |
+-| `render(release) -> dict[Path, bytes]` | function | 738 | (no docstring) |
+-| `wrong_mode(path) -> bool` | function | 768 | (no docstring) |
+-| `stale(wanted) -> list[str]` | function | 777 | (no docstring) |
+-| `git_bytes(root, *args, data) -> bytes` | function | 784 | (no docstring) |
+-| `reject_tracked_caches(root) -> None` | function | 791 | Only untracked cache files may be omitted from the installed tree. |
+-| `git_packages(root, revision) -> tuple[Packages, bytes \| None]` | function | 799 | Read regular Git blobs without checkout filters, archive exclusions or Python imports. |
+-| `bootstrap_inventory(packages) -> Inventory` | function | 834 | (no docstring) |
+-| `verify_bootstrap(inv) -> None` | function | 843 | (no docstring) |
+-| `disk_packages(candidate) -> Packages` | function | 849 | (no docstring) |
+-| `minimum_errors(before, after) -> list[str]` | function | 868 | (no docstring) |
+-| `transition_errors(before, parent, after, proposed) -> list[str]` | function | 880 | Allow exactly one complete migration. Once shared, ordinary paired edits resume. |
+-| `migration_floor(root, revision, before, parent) -> tuple[Packages, Inventory]` | function | 902 | Use the first complete union reachable from HEAD and descended from the trusted split. |
+-| `parity_base_errors(*, base, candidate) -> list[str]` | function | 927 | Compare the candidate as data only. Never render it or import its builder. |
+-| `main(argv) -> int` | function | 969 | (no docstring) |
+-| `write(wanted) -> None` | function | 994 | Write exactly the render checked by preflight. |
++| `peer_payload(data) -> bytes` | function | 669 | Only the five qualified helper references may change namespace in the union. |
++| `package_errors(packages, inv) -> list[str]` | function | 675 | (no docstring) |
++| `parity_errors(wanted, *, inventory, origins, release) -> list[str]` | function | 713 | (no docstring) |
++| `build(*, release) -> dict[Path, bytes]` | function | 733 | (no docstring) |
++| `render(release) -> dict[Path, bytes]` | function | 740 | (no docstring) |
++| `wrong_mode(path) -> bool` | function | 770 | (no docstring) |
++| `stale(wanted) -> list[str]` | function | 779 | (no docstring) |
++| `git_bytes(root, *args, data) -> bytes` | function | 786 | (no docstring) |
++| `reject_tracked_caches(root) -> None` | function | 793 | Only untracked cache files may be omitted from the installed tree. |
++| `git_packages(root, revision) -> tuple[Packages, bytes \| None]` | function | 801 | Read regular Git blobs without checkout filters, archive exclusions or Python imports. |
++| `bootstrap_inventory(packages) -> Inventory` | function | 836 | (no docstring) |
++| `verify_bootstrap(inv) -> None` | function | 845 | (no docstring) |
++| `disk_packages(candidate) -> Packages` | function | 851 | (no docstring) |
++| `minimum_errors(before, after) -> list[str]` | function | 870 | (no docstring) |
++| `transition_errors(before, parent, after, proposed) -> list[str]` | function | 882 | Allow exactly one complete migration. Once shared, ordinary paired edits resume. |
++| `migration_floor(root, revision, before, parent) -> tuple[Packages, Inventory]` | function | 904 | Use the first complete union reachable from HEAD and descended from the trusted split. |
++| `parity_base_errors(*, base, candidate) -> list[str]` | function | 929 | Compare the candidate as data only. Never render it or import its builder. |
++| `main(argv) -> int` | function | 971 | (no docstring) |
++| `write(wanted) -> None` | function | 996 | Write exactly the render checked by preflight. |
+ 
+ ## devtools.from_gsd — `devtools/from_gsd.py`
+ Components: migrate.from_gsd
+@@ -126,98 +126,98 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
+ | Symbol | Kind | Line | Summary |
+ | --- | --- | --- | --- |
+ | `preview(provider, workflow, harness, *, both) -> int` | function | 44 | Check one read-only setup preview, optionally leaving two providers unbound. |
+-| `require(condition, message)` | function | 127 | (no docstring) |
+-| `digest(data)` | function | 132 | (no docstring) |
+-| `owner_json(value)` | function | 136 | (no docstring) |
+-| `matrix(dual)` | function | 140 | (no docstring) |
+-| `required_pr_step(workflow)` | function | 145 | Diagnose PR wiring errors before checking the entire reviewed workflow. |
+-| `catalog()` | function | 163 | Load the builder only for the full gate. Never use its render as a case list. |
+-| `check_document(path, body, signal)` | function | 214 | (no docstring) |
+-| `document_digest(path, data)` | function | 228 | (no docstring) |
+-| `guidance(files, provider, owners, documents)` | function | 237 | Check structure and references separately from reviewed content. |
+-| `environment(root)` | function | 295 | (no docstring) |
+-| `fixture_binary(source, target)` | function | 301 | Give a disposable fixture its own verified, non-writable executable. |
+-| `fixture_git(root)` | function | 311 | Pin real Git outside the group-writable /Applications tree on macOS. |
+-| `fixture_python(root)` | function | 322 | Run and pin the same private executable even when CI shares its Python cache. |
+-| `install(root, provider)` | function | 334 | (no docstring) |
+-| `invoke(cwd, *argv, code, env, stdin, reason, private_stage)` | function | 340 | (no docstring) |
+-| `project_at(root)` | function | 352 | (no docstring) |
+-| `route_cell(cell, dual)` | function | 365 | One independent project per cell. Exercise both readers for unbound delivery. |
+-| `exercise_route(project, plugins, provider, mode, client)` | function | 385 | (no docstring) |
+-| `build_offline_plan_review(project, plugin, client, plan, question)` | function | 548 | Use the installed brief command and simulate a no-findings reply for a committed plan. |
+-| `milestone_plan(project, plugin, client)` | function | 569 | Prepare a reviewed native plan in a disposable checkout. |
+-| `milestone_setup(project, plugin, client)` | function | 611 | Read a native plan gate, then request an unapproved unit in the same checkout. |
+-| `premise_example(project)` | function | 640 | Observe once in the fixture. Both decisions rely on the same existing behavior. |
+-| `observed(value, expected)` | function | 657 | (no docstring) |
+-| `refused(reason, function, *args, error, **kwargs)` | function | 662 | (no docstring) |
+-| `load(path, **shared)` | function | 671 | (no docstring) |
+-| `command(path, *args, **kwargs)` | function | 675 | (no docstring) |
+-| `feature_project(home, plugin, installer)` | function | 681 | Prepare a second, disposable checkout with all nine features selected. |
+-| `sync_feature_tools(project, plugin)` | function | 715 | Retain the installed checks and select a native phase sync for Codex. |
+-| `Probes` | class | 767 | One isolated interpreter and Git fixture per installed provider. |
+-| `Probes.dvt_python(self, path)` | method | 787 | (no docstring) |
+-| `Probes.setup(self, path)` | method | 802 | (no docstring) |
+-| `Probes.startup(self, path)` | method | 816 | (no docstring) |
+-| `Probes.hook_setup(self, path)` | method | 891 | (no docstring) |
+-| `Probes.prompt(self, path)` | method | 896 | (no docstring) |
+-| `Probes.save_route(self, mode)` | method | 907 | (no docstring) |
+-| `Probes.modes(self, reader)` | method | 912 | (no docstring) |
+-| `Probes.coders_tool(self, path)` | method | 922 | (no docstring) |
+-| `Probes.trial_inputs(project, phase, caller, compare)` | method | 931 | Exercise the installed roadmap reader and admission boundary without a provider. |
+-| `Probes.trial_comparison(self, path)` | method | 963 | (no docstring) |
+-| `Probes.usage_accounting(self, path)` | method | 1021 | (no docstring) |
+-| `Probes.usage_controller(self, path)` | method | 1054 | (no docstring) |
+-| `Probes.usage_capture(self, path)` | method | 1083 | (no docstring) |
+-| `Probes.governed(self, path)` | method | 1112 | Exercise one protected PR and both clients without client hooks or settings. |
+-| `Probes.check(self, path)` | method | 1155 | (no docstring) |
+-| `Probes.pre_commit(self, path)` | method | 1168 | (no docstring) |
+-| `Probes.worktree(self)` | method | 1188 | (no docstring) |
+-| `Probes.feature_choices(self, path)` | method | 1193 | Compare actual installed decisions, persisted rows and independently scoped refusals. |
+-| `Probes.choice_authority(self, project, path, run, saved)` | method | 1268 | Check scoped exceptions and drift after reconciling an installed phase client. |
+-| `Probes.audit(self, path)` | method | 1327 | Judge the public projection independently of the private row generator. |
+-| `Probes.install(self, path)` | method | 1408 | (no docstring) |
+-| `Probes.python_contracts(self, path)` | method | 1579 | (no docstring) |
+-| `Probes.reach_adopt(self, path)` | method | 1593 | (no docstring) |
+-| `Probes.reach_upgrade(self, path)` | method | 1604 | (no docstring) |
+-| `Probes.reach_changes(self, path)` | method | 1620 | (no docstring) |
+-| `Probes.reach_evidence(self, path)` | method | 1630 | (no docstring) |
+-| `Probes.reach_gate(self, path)` | method | 1650 | (no docstring) |
+-| `Probes.reach_probe(self, path)` | method | 1660 | (no docstring) |
+-| `Probes.python_reach(self, path)` | method | 1670 | (no docstring) |
+-| `Probes.ontology_snapshot(self, path)` | method | 1679 | (no docstring) |
+-| `Probes.ontology_admission(self, path)` | method | 1701 | (no docstring) |
+-| `Probes.components_index(self, path)` | method | 1710 | (no docstring) |
+-| `Probes.rules_check(self, path)` | method | 1723 | (no docstring) |
+-| `Probes.handoff(self, path)` | method | 1741 | (no docstring) |
+-| `Probes.disk_cleanup(self, path)` | method | 1757 | (no docstring) |
+-| `Probes.phase_tool(self, path)` | method | 1776 | (no docstring) |
+-| `Probes.planning_probe(self, path, project, plan)` | method | 1798 | Keep approval separate from both advisory thresholds and outside scope. |
+-| `Probes.roadmap_approval(self, path, project)` | method | 1835 | Remove only one task claim, then restore it under the same test lock. |
+-| `Probes.partition_forecast(self, path)` | method | 1984 | Score a direction separately from a repair reported with and without a pair. |
+-| `Probes.local_review(self, path)` | method | 2051 | Exercise the strict response contract without any model, client or account. |
+-| `Probes.milestone_grants(self, path)` | method | 2066 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
+-| `Probes.action_limits(self, home, repo, path)` | method | 2127 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
+-| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 2159 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
+-| `Probes.grant_pair(ledger, witness, state)` | method | 2208 | (no docstring) |
+-| `Probes.grant_fixture(self, home, repo, previous)` | method | 2218 | Provision independently of the code under test, in the isolated worker only. |
+-| `Probes.milestone_intake(self, path)` | method | 2276 | Check signed comparisons, private exclusions and independent one-time consent. |
+-| `Probes.milestone_permissions(self, path)` | method | 2384 | Check commit and review refusals while returning the published branch pair. |
+-| `Probes.milestone_state(self, path)` | method | 2424 | (no docstring) |
+-| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2454 | (no docstring) |
+-| `Probes.coder_pool(self, path)` | method | 2496 | (no docstring) |
+-| `Probes.codex_gate(self, path)` | method | 2512 | (no docstring) |
+-| `Probes.milestone_execution(self, path)` | method | 2525 | (no docstring) |
+-| `Probes.milestone_tests(self, path)` | method | 2535 | (no docstring) |
+-| `Probes.phase_selection(self, path)` | method | 2551 | (no docstring) |
+-| `Probes.review_tool(self, path)` | method | 2572 | (no docstring) |
+-| `Probes.phase_verification(self, path)` | method | 2594 | (no docstring) |
+-| `preview_install(provider)` | function | 2605 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
+-| `probe_requests(cases)` | function | 2625 | (no docstring) |
+-| `worker()` | function | 2630 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+-| `installed_probes(provider, requests)` | function | 2664 | (no docstring) |
+-| `route_observations(lane, cell, result)` | function | 2687 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+-| `check()` | function | 2723 | (no docstring) |
+-| `main()` | function | 2761 | (no docstring) |
++| `require(condition, message)` | function | 129 | (no docstring) |
++| `digest(data)` | function | 134 | (no docstring) |
++| `owner_json(value)` | function | 138 | (no docstring) |
++| `matrix(dual)` | function | 142 | (no docstring) |
++| `required_pr_step(workflow)` | function | 147 | Diagnose PR wiring errors before checking the entire reviewed workflow. |
++| `catalog()` | function | 165 | Load the builder only for the full gate. Never use its render as a case list. |
++| `check_document(path, body, signal)` | function | 216 | (no docstring) |
++| `document_digest(path, data)` | function | 230 | (no docstring) |
++| `guidance(files, provider, owners, documents)` | function | 239 | Check structure and references separately from reviewed content. |
++| `environment(root)` | function | 297 | (no docstring) |
++| `fixture_binary(source, target)` | function | 303 | Give a disposable fixture its own verified, non-writable executable. |
++| `fixture_git(root)` | function | 313 | Pin real Git outside the group-writable /Applications tree on macOS. |
++| `fixture_python(root)` | function | 324 | Run and pin the same private executable even when CI shares its Python cache. |
++| `install(root, provider)` | function | 336 | (no docstring) |
++| `invoke(cwd, *argv, code, env, stdin, reason, private_stage)` | function | 342 | (no docstring) |
++| `project_at(root)` | function | 354 | (no docstring) |
++| `route_cell(cell, dual)` | function | 367 | One independent project per cell. Exercise both readers for unbound delivery. |
++| `exercise_route(project, plugins, provider, mode, client)` | function | 387 | (no docstring) |
++| `build_offline_plan_review(project, plugin, client, plan, question)` | function | 550 | Use the installed brief command and simulate a no-findings reply for a committed plan. |
++| `milestone_plan(project, plugin, client)` | function | 571 | Prepare a reviewed native plan in a disposable checkout. |
++| `milestone_setup(project, plugin, client)` | function | 613 | Read a native plan gate, then request an unapproved unit in the same checkout. |
++| `premise_example(project)` | function | 642 | Observe once in the fixture. Both decisions rely on the same existing behavior. |
++| `observed(value, expected)` | function | 659 | (no docstring) |
++| `refused(reason, function, *args, error, **kwargs)` | function | 664 | (no docstring) |
++| `load(path, **shared)` | function | 673 | (no docstring) |
++| `command(path, *args, **kwargs)` | function | 677 | (no docstring) |
++| `feature_project(home, plugin, installer)` | function | 683 | Prepare a second, disposable checkout with all nine features selected. |
++| `sync_feature_tools(project, plugin)` | function | 717 | Retain the installed checks and select a native phase sync for Codex. |
++| `Probes` | class | 769 | One isolated interpreter and Git fixture per installed provider. |
++| `Probes.dvt_python(self, path)` | method | 789 | (no docstring) |
++| `Probes.setup(self, path)` | method | 804 | (no docstring) |
++| `Probes.startup(self, path)` | method | 818 | (no docstring) |
++| `Probes.hook_setup(self, path)` | method | 893 | (no docstring) |
++| `Probes.prompt(self, path)` | method | 898 | (no docstring) |
++| `Probes.save_route(self, mode)` | method | 909 | (no docstring) |
++| `Probes.modes(self, reader)` | method | 914 | (no docstring) |
++| `Probes.coders_tool(self, path)` | method | 924 | (no docstring) |
++| `Probes.trial_inputs(project, phase, caller, compare)` | method | 933 | Exercise the installed roadmap reader and admission boundary without a provider. |
++| `Probes.trial_comparison(self, path)` | method | 965 | (no docstring) |
++| `Probes.usage_accounting(self, path)` | method | 1023 | (no docstring) |
++| `Probes.usage_controller(self, path)` | method | 1056 | (no docstring) |
++| `Probes.usage_capture(self, path)` | method | 1085 | (no docstring) |
++| `Probes.governed(self, path)` | method | 1114 | Exercise one protected PR and both clients without client hooks or settings. |
++| `Probes.check(self, path)` | method | 1157 | (no docstring) |
++| `Probes.pre_commit(self, path)` | method | 1170 | (no docstring) |
++| `Probes.worktree(self)` | method | 1190 | (no docstring) |
++| `Probes.feature_choices(self, path)` | method | 1195 | Compare actual installed decisions, persisted rows and independently scoped refusals. |
++| `Probes.choice_authority(self, project, path, run, saved)` | method | 1270 | Check scoped exceptions and drift after reconciling an installed phase client. |
++| `Probes.audit(self, path)` | method | 1329 | Judge the public projection independently of the private row generator. |
++| `Probes.install(self, path)` | method | 1410 | (no docstring) |
++| `Probes.python_contracts(self, path)` | method | 1581 | (no docstring) |
++| `Probes.reach_adopt(self, path)` | method | 1595 | (no docstring) |
++| `Probes.reach_upgrade(self, path)` | method | 1606 | (no docstring) |
++| `Probes.reach_changes(self, path)` | method | 1622 | (no docstring) |
++| `Probes.reach_evidence(self, path)` | method | 1632 | (no docstring) |
++| `Probes.reach_gate(self, path)` | method | 1652 | (no docstring) |
++| `Probes.reach_probe(self, path)` | method | 1662 | (no docstring) |
++| `Probes.python_reach(self, path)` | method | 1672 | (no docstring) |
++| `Probes.ontology_snapshot(self, path)` | method | 1681 | (no docstring) |
++| `Probes.ontology_admission(self, path)` | method | 1703 | (no docstring) |
++| `Probes.components_index(self, path)` | method | 1712 | (no docstring) |
++| `Probes.rules_check(self, path)` | method | 1725 | (no docstring) |
++| `Probes.handoff(self, path)` | method | 1743 | (no docstring) |
++| `Probes.disk_cleanup(self, path)` | method | 1759 | (no docstring) |
++| `Probes.phase_tool(self, path)` | method | 1778 | (no docstring) |
++| `Probes.planning_probe(self, path, project, plan)` | method | 1800 | Keep approval separate from both advisory thresholds and outside scope. |
++| `Probes.roadmap_approval(self, path, project)` | method | 1837 | Remove only one task claim, then restore it under the same test lock. |
++| `Probes.partition_forecast(self, path)` | method | 1986 | Score a direction separately from a repair reported with and without a pair. |
++| `Probes.local_review(self, path)` | method | 2053 | Exercise the strict response contract without any model, client or account. |
++| `Probes.milestone_grants(self, path)` | method | 2068 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
++| `Probes.action_limits(self, home, repo, path)` | method | 2129 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
++| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 2161 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
++| `Probes.grant_pair(ledger, witness, state)` | method | 2210 | (no docstring) |
++| `Probes.grant_fixture(self, home, repo, previous)` | method | 2220 | Provision independently of the code under test, in the isolated worker only. |
++| `Probes.milestone_intake(self, path)` | method | 2278 | Check signed comparisons, private exclusions and independent one-time consent. |
++| `Probes.milestone_permissions(self, path)` | method | 2386 | Check commit and review refusals while returning the published branch pair. |
++| `Probes.milestone_state(self, path)` | method | 2426 | (no docstring) |
++| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2456 | (no docstring) |
++| `Probes.coder_pool(self, path)` | method | 2498 | (no docstring) |
++| `Probes.codex_gate(self, path)` | method | 2514 | (no docstring) |
++| `Probes.milestone_execution(self, path)` | method | 2527 | (no docstring) |
++| `Probes.milestone_tests(self, path)` | method | 2537 | (no docstring) |
++| `Probes.phase_selection(self, path)` | method | 2553 | (no docstring) |
++| `Probes.review_tool(self, path)` | method | 2574 | (no docstring) |
++| `Probes.phase_verification(self, path)` | method | 2596 | (no docstring) |
++| `preview_install(provider)` | function | 2607 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
++| `probe_requests(cases)` | function | 2627 | (no docstring) |
++| `worker()` | function | 2632 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
++| `installed_probes(provider, requests)` | function | 2666 | (no docstring) |
++| `route_observations(lane, cell, result)` | function | 2689 | Require actual diagnostics, outcomes and effects for the selected workflow. |
++| `check()` | function | 2725 | (no docstring) |
++| `main()` | function | 2763 | (no docstring) |
+ 
+ ## devtools.release_plugins — `devtools/release_plugins.py`
+ Components: plugins.release
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 3dc1903d..e9766c8d 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -9510,6 +9510,23 @@
+         "stdout": ""
+       }
+     },
++    "16924373ec6a884a3b0675ad29a5cc30ccaa64f599d2c34a0c1d9383ce9ab44e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "GND existing applications, phase 2. union_controls at original line 617. Invalid metadata still refuses the build. The loop also checks the GND extension. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "16a4af8ea291cbc68ea9e235cf95ee9d46cd8e94f64df6496ad82baf1bb02507": {
+       "disposition": "Probes.install at 1078, line.partition(' ')[2].strip. Trim the portion after the action identifier so whitespace alone cannot supply an explanation. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+       "head": {
+@@ -34470,6 +34487,23 @@
+         "stdout": ""
+       }
+     },
++    "514415520049b5b05c5409766f9fd7d3dd8f61a86ce0b938221f1c19cbd0cbe0": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "GND existing applications, phase 2. union_controls at original line 621. The incomplete forecast refusal remains specific to dependency exposure. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "514473c9f67a6838421def2b65bfb2b226edf2ac7dd2a7d23ddfb994d10bfb94": {
+       "disposition": "Phase 6. locations line 364, column 41, locate. Check for native project rules before taking a bundled fallback. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -45850,6 +45884,23 @@
+         "stdout": ""
+       }
+     },
++    "6acdf69e1b8bd1cf4ebb24c3064cd784ac0a1363ffa2d8670d0c208aed6d47fd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "GND existing applications, phase 2. union_controls at original line 623. The same exception handling reports missing or invalid policies per skill. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "6adefb21f43e2911831c8dce27872c84d01944ba01be2a776adb3ade2406e479": {
+       "base": {
+         "argv": [
+@@ -56006,6 +56057,23 @@
+         "stdout": ""
+       }
+     },
++    "820bf7fd0c5cbc59dc630fda90a0571ae8365b621d184242ca081db8e88cfb87": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "GND existing applications, phase 2. check_behavior at original line 222. The release check now requires 196 paths. Both policy and skill were added without changing the executable pair count. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "821f9bd175b3fd8aac7c414a8e5e65d2257f02fde90e86babf50a56a3378f3ed": {
+       "base": {
+         "argv": [
+@@ -66283,6 +66351,23 @@
+         "stdout": ""
+       }
+     },
++    "998a29fdb6926e92b3bc63506bfce063afa9ba23f8c90f9ec4274f3abad0dcbd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "GND existing applications, phase 2. union_controls at original line 614. Both entries use the same front matter parser and explicit client settings. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "99989199a1e15db93ea9e00d540a7740b8a1591a2f4b16ece74dd90ce82ec9e0": {
+       "base": {
+         "argv": [
+@@ -88665,6 +88750,23 @@
+         "stdout": ""
+       }
+     },
++    "ce0196aeee7b76b368546d7253fa6adcfd648ef40a526a164cd4e93aa1844d34": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "GND existing applications, phase 2. union_controls at original line 613. The per-skill loop now validates explicit invocation in both shared entries. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "ce097015eed8e9d8a2fd339747635a7c7efc6e8e77ef8982b46ca24ea6978b16": {
+       "base": {
+         "argv": [
+@@ -93410,6 +93512,23 @@
+         "stdout": ""
+       }
+     },
++    "d9717902956954b99e6080cdf9bcefc831073ffe579e0e0f7708c70433dc2b4f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "GND existing applications, phase 2. union_controls at original line 619. Only dependency exposure requires the forecast helper and reference. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "d971f66768c03be53a428e832ee393b44ca1c5afdd47d13d34c8edd8eed64683": {
+       "base": {
+         "argv": [
+diff --git a/.planning/milestones/gnd-application-extension/notes/auto-intake.md b/.planning/milestones/gnd-application-extension/notes/auto-intake.md
+index 143cc04f..595b22b5 100644
+--- a/.planning/milestones/gnd-application-extension/notes/auto-intake.md
++++ b/.planning/milestones/gnd-application-extension/notes/auto-intake.md
+@@ -19,3 +19,7 @@ The owner authorized one measured Codex App Server driver per active phase throu
+ ## Phase 1 · 2026-12-14
+ 
+ Delegated approval under auto=true for D1–D3 and the prose and test cases of phase-1-spec.md at SHA-256 `773d09ee9b7b380597bdd4cee9eece94e4fc5b093159f5382d538fd879009f9c`. The owner approved the plan personally. The licensed scope here is the independent fixture experiment. Both the phase admission and managed hook readiness exited 0. A worktree-specific hook path was unavailable, so each Git command uses the repository's managed hooks via process configuration. No persistent change. A Codex qualification turn verified entry and completion with observed usage before implementation. All CI runs on beast-3.
++
++## Phase 2 · 2026-12-14
++
++Delegated approval under auto=true of phase-2-spec.md at SHA-256 `6241ab65ac42f6b82f3ad335b5c12ddc819bfc8e7aa50a8528124520371e5b02`. Scope includes the additive trial, paired delivery and the offline cases in the table. The owner authorized local commits only and local branch integration for adoption.
+diff --git a/.planning/milestones/gnd-application-extension/notes/phase-2-spec.md b/.planning/milestones/gnd-application-extension/notes/phase-2-spec.md
+new file mode 100644
+index 00000000..5cfa076a
+--- /dev/null
++++ b/.planning/milestones/gnd-application-extension/notes/phase-2-spec.md
+@@ -0,0 +1,50 @@
++# Phase 2 · Deliver extension for a modeled application
++
++## Sources and authority
++
++The [approved plan](gnd-application-extension-plan.md) at SHA-256 `6341e7637c9088703bd0f6f9754013f3fac8b78a941129cf3ad4ccde6c824b9b`, §§0–10 and #160 govern this phase. Start at `b12f8aebd9df0e23bce310cc9b26710e90ff6c10`. Phase 1 record at b12f8aebd9df0e23bce310cc9b26710e90ff6c10. The original badge trial, E1–E3 and the plan review ledger supply the baseline and refusal cases.
++
++## Decisions and acceptance cases
++
++**Baseline before edits** and **preserve ownership** require the original CLI, provider and complete tree comparison on a copy before any target write. **Account for every ID** by replaying B1–B5, R1–R2, the unsupported U1 and the check-out cases separately. **GND owns decisions**. Python supplies only the external membership Boolean for the bound String person because no native roster exists.
++
++| Trial | Observable outcome |
++|---|---|
++| Provider | Old arrays preserved. New envelopes admit or deny. Unavailable is distinct. Only the approved adapter changes. |
++| Incomplete | Old-array regression despite working envelopes, or U1 without an enumeration source. |
++| Refuse | Ambiguous ownership, escaping path, missing or conflicting model, dirty target or stale preview including source drift. No attempted target writes. |
++| Check-out | Add a new operation requiring an entry and removing it. A caller exercises acceptance with the exact effect and denial without it. Preserve the original operation and CLI. Recheck conformance, ownership and unrelated files. |
++| Original workflow | A hidden file alone still prevents a new application. Exercise the installed instructions without altering that skill. |
++
++Use the plan's pinned GND on disposable copies. Review the additive proposal and preview against the approved change before apply. Bind the model, compatible references, inputs and expected effect. Stop on an unsupported operation. Keep original and changed trials separate. Recheck public behavior, validation, conformance and permitted file scope after application.
++
++## Standing rules and delivery
++
++- **A script change comes with a test.** Start with failing controls in the focused application and plugin tests. Exercise both policy files, missing or permissive metadata and evidence tampering.
++- **The plugins are rebuilt, and released under a new version.** Use the release helper's local bump and rebuild. No tag or publication.
++- **A wording change says what prompted it.** #160 requires changing a nonempty project. Use the observed refusals to explain stops.
++- **Shared skills stay general.** Keep badge and loan fixtures in tests. The shared skill describes ownership, decision boundaries and evidence for any application.
++- **Both agents read the same file.** Require explicit selection in both clients and offline checks of the two invocation settings.
++- **Captures on the site are real output.** Use verified text or retain existing captures.
++- **The page that describes it is updated too.** Update the adoption, GND application and index pages together.
++- **Every feature ships in both plugins.** Reuse plugins.build, plugins.parity, plugins.release and sync.copies from the index. Keep both sync examples current. Review the independent catalog, shared source, pinned callers and both installations together. Keep both transitional maps empty.
++
++## Verification selection and ruling
++
++Use this prose and the table as the approval instrument for a procedural skill. Test real applications through fresh copies of each installation offline. The operator records per-plugin command, input and installed skill digests, actual exits, effects and file differences under notes/phase-2. Compare with independent expectations. Require `DVT_GND_REPLAY=required` for delivery and close, reading retained evidence from the milestone notes. Missing, skipped or stale evidence must fail. Ordinary pytest uses isolated fixtures. No live client sessions.
++
++Run the following plan §9 gates on beast-3, each with expected exit 0. Re-run affected controls for any changed input including generated files and evidence. Refresh the component index where needed. Check strict index, changed entries, attribution, project rules, reachability and commit checks against the start revision. Gemini reviews the tested diff independently. The close suite runs once after the phase record.
++
++```sh
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_existing_applications.py tests/test_gnd_application.py -q
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugins.py tests/test_sync.py tests/test_plugin_parity.py tests/test_release_plugins.py tests/test_ci_local.py -q
++uv run --no-project --python 3.11 python devtools/build_plugins.py --check
++uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"
++bash devtools/ci_local.sh parity
++```
++
++The delegated ruling covers the cases and delivery above. Exclude destructive migrations, in-place changes to existing operations and live writes. Keep the original new-application workflow untouched.
++
++```text
++dvt-verification {"driver":"codex","slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"milestone close","reason":"Focused application and delivery gates cover each phase."}}
++```
+diff --git a/.planning/milestones/gnd-application-extension/notes/phase-2/admission.json b/.planning/milestones/gnd-application-extension/notes/phase-2/admission.json
+new file mode 100644
+index 00000000..b49618ce
+--- /dev/null
++++ b/.planning/milestones/gnd-application-extension/notes/phase-2/admission.json
+@@ -0,0 +1 @@
++{"action": "start", "grace": {"owner": "vasiloglou", "reason": "Owner disabled component ownership approvals for dev-tools. See issue #126.", "valid_until": "9999-12-31"}, "id": "0eb46f7fec7df896fbdd2dfea08a28ace9fb47eba38672224dda3447408e12fa", "kind": "phase", "policy_sha256": "5b69cd882a75a86f606107052b3d7d3f14d4230d45e31fcf73cc0f796c12383e", "receipt_sha256": "1e9259b879a1607a5de3166a704fd0caf4c7f032e27e55039a1b4833dbdab9fe", "status": "admitted", "target": "gnd-application-extension/phase-02"}
+diff --git a/.planning/milestones/gnd-application-extension/notes/phase-2/executed.txt b/.planning/milestones/gnd-application-extension/notes/phase-2/executed.txt
+new file mode 100644
+index 00000000..1fc3d50e
+--- /dev/null
++++ b/.planning/milestones/gnd-application-extension/notes/phase-2/executed.txt
+@@ -0,0 +1,103 @@
++tests.test_gnd_existing_applications::test_extension_baseline
++tests.test_gnd_existing_applications::test_extension_membership[array-on]
++tests.test_gnd_existing_applications::test_extension_membership[array-off]
++tests.test_gnd_existing_applications::test_extension_membership[array-restored]
++tests.test_gnd_existing_applications::test_extension_membership[on]
++tests.test_gnd_existing_applications::test_extension_membership[off]
++tests.test_gnd_existing_applications::test_extension_membership[restored]
++tests.test_gnd_existing_applications::test_extension_membership[unicode]
++tests.test_gnd_existing_applications::test_extension_membership[other]
++tests.test_gnd_existing_applications::test_extension_literal_utf8
++tests.test_gnd_existing_applications::test_extension_boundaries[array-unenrolled]
++tests.test_gnd_existing_applications::test_extension_boundaries[unenrolled]
++tests.test_gnd_existing_applications::test_extension_boundaries[absent]
++tests.test_gnd_existing_applications::test_extension_boundaries[unreadable]
++tests.test_gnd_existing_applications::test_extension_boundaries[missing-provider]
++tests.test_gnd_existing_applications::test_extension_boundaries[missing-person]
++tests.test_gnd_existing_applications::test_extension_boundaries[exception]
++tests.test_gnd_existing_applications::test_extension_boundaries[integer]
++tests.test_gnd_existing_applications::test_extension_boundaries[wrong]
++tests.test_gnd_existing_applications::test_extension_boundaries[extra]
++tests.test_gnd_existing_applications::test_extension_boundaries[duplicate]
++tests.test_gnd_existing_applications::test_extension_boundaries[non-list]
++tests.test_gnd_existing_applications::test_extension_boundaries[mixed]
++tests.test_gnd_existing_applications::test_extension_boundaries[malformed]
++tests.test_gnd_existing_applications::test_extension_scope
++tests.test_gnd_existing_applications::test_extension_replacement
++tests.test_gnd_existing_applications::test_extension_regression[arrays]
++tests.test_gnd_existing_applications::test_extension_regression[sentinel]
++tests.test_gnd_existing_applications::test_extension_manifest_conflict[sub/../roster.py]
++tests.test_gnd_existing_applications::test_extension_manifest_conflict[absolute]
++tests.test_gnd_existing_applications::test_extension_manifest_conflict[../notes.txt]
++tests.test_gnd_existing_applications::test_extension_manifest_conflict[ROSTER.py]
++tests.test_gnd_existing_applications::test_extension_manifest_conflict[sub\\..\\roster.py]
++tests.test_gnd_existing_applications::test_extension_manifest_conflict[artifacts//model.applicable.json]
++tests.test_gnd_existing_applications::test_extension_manifest_conflict[./SKILL.md]
++tests.test_gnd_existing_applications::test_extension_manifest_conflict[SKILL.md]
++tests.test_gnd_existing_applications::test_extension_manifest_conflict[alias.py]
++tests.test_gnd_existing_applications::test_extension_refusal[ownership]
++tests.test_gnd_existing_applications::test_extension_refusal[link]
++tests.test_gnd_existing_applications::test_extension_refusal[hardlink]
++tests.test_gnd_existing_applications::test_extension_refusal[stale]
++tests.test_gnd_existing_applications::test_extension_coverage
++tests.test_gnd_existing_applications::test_installed_extension
++tests.test_gnd_application::test_selection[17-True]
++tests.test_gnd_application::test_selection[15-False]
++tests.test_gnd_application::test_binding_failure[missing-missing provider]
++tests.test_gnd_application::test_binding_failure[raising-provider raised]
++tests.test_gnd_application::test_binding_failure[invalid-must return bool]
++tests.test_gnd_application::test_renamed_model_fact
++tests.test_gnd_application::test_ill_formed_model
++tests.test_gnd_application::test_unavailable_dependency
++tests.test_gnd_application::test_invalid_input[non-integer]
++tests.test_gnd_application::test_invalid_input[no-args]
++tests.test_gnd_application::test_invalid_input[two-args]
++tests.test_gnd_application::test_vacuous_native_uniqueness
++tests.test_gnd_application::test_checker_error[unchecked]
++tests.test_gnd_application::test_checker_error[internal-error]
++tests.test_gnd_application::test_missing_selection
++tests.test_gnd_application::test_provider_exit[0]
++tests.test_gnd_application::test_provider_exit[1]
++tests.test_gnd_application::test_provider_exit[lookup unavailable]
++tests.test_gnd_application::test_provider_interrupt
++tests.test_gnd_application::test_unsupported_term["number"]
++tests.test_gnd_application::test_unsupported_term[17]
++tests.test_gnd_application::test_unsupported_term["$"]
++tests.test_gnd_application::test_operation_parameter
++tests.test_gnd_application::test_unsupported_effect
++tests.test_gnd_application::test_provider_diagnostic[True]
++tests.test_gnd_application::test_provider_diagnostic[False]
++tests.test_gnd_application::test_checker_diagnostic[return]
++tests.test_gnd_application::test_checker_diagnostic[exit]
++tests.test_gnd_application::test_output_guard[violated-zero-violated]
++tests.test_gnd_application::test_output_guard[accepted-one-accepted]
++tests.test_gnd_application::test_output_guard[unready-accepted]
++tests.test_gnd_application::test_output_guard[truthy-ready-accepted]
++tests.test_gnd_application::test_output_guard[bool-row-selected]
++tests.test_gnd_application::test_verdict_must_agree_with_failed_checks[15]
++tests.test_gnd_application::test_verdict_must_agree_with_failed_checks[17]
++tests.test_gnd_application::test_report_must_match_request[binding-15]
++tests.test_gnd_application::test_report_must_match_request[binding-17]
++tests.test_gnd_application::test_report_must_match_request[operation-15]
++tests.test_gnd_application::test_report_must_match_request[operation-17]
++tests.test_gnd_application::test_report_must_match_request[model-15]
++tests.test_gnd_application::test_report_must_match_request[model-17]
++tests.test_gnd_application::test_report_must_match_request[operations-15]
++tests.test_gnd_application::test_report_must_match_request[operations-17]
++tests.test_gnd_application::test_report_must_match_request[unevaluated-15]
++tests.test_gnd_application::test_report_must_match_request[unevaluated-17]
++tests.test_gnd_application::test_report_must_match_request[error-15]
++tests.test_gnd_application::test_report_must_match_request[error-17]
++tests.test_gnd_application::test_report_must_match_request[post-15]
++tests.test_gnd_application::test_report_must_match_request[post-17]
++tests.test_gnd_application::test_report_must_match_request[extra-15]
++tests.test_gnd_application::test_report_must_match_request[extra-17]
++tests.test_gnd_application::test_denial_must_identify_the_failed_precondition[kind]
++tests.test_gnd_application::test_denial_must_identify_the_failed_precondition[obligation]
++tests.test_gnd_application::test_denial_must_identify_the_failed_precondition[fact_type]
++tests.test_gnd_application::test_exit_band_requires_integer[false]
++tests.test_gnd_application::test_exit_band_requires_integer[0.0]
++tests.test_gnd_application::test_exit_band_requires_integer[true]
++tests.test_gnd_application::test_exit_band_requires_integer[1.0]
++tests.test_gnd_application::test_reject_unpinned_distribution[https://github.com/vasiloglou/gnd-public-0000000000000000000000000000000000000000]
++tests.test_gnd_application::test_reject_unpinned_distribution[https://example.org/other-391db8dea8f0fd488d1e07fce7fae34d3579bb52]
+diff --git a/.planning/milestones/gnd-application-extension/notes/phase-2/hook.json b/.planning/milestones/gnd-application-extension/notes/phase-2/hook.json
+new file mode 100644
+index 00000000..69291bcd
+--- /dev/null
++++ b/.planning/milestones/gnd-application-extension/notes/phase-2/hook.json
+@@ -0,0 +1 @@
++{"hook": {"state": "managed", "detail": "active", "fix": ""}, "checks": {"index": {"configured": true, "installed": true}, "project_rules": {"configured": false, "installed": true}}, "reachability": {"state": "enabled", "source": "22393e38ce3c0a0ff29056044267eb6a15f54b12", "detail": "reachability: enabled in 22393e38ce3c0a0ff29056044267eb6a15f54b12"}}
+diff --git a/.planning/milestones/gnd-application-extension/notes/phase-2/preview-ruling.md b/.planning/milestones/gnd-application-extension/notes/phase-2/preview-ruling.md
+new file mode 100644
+index 00000000..b923fd21
+--- /dev/null
++++ b/.planning/milestones/gnd-application-extension/notes/phase-2/preview-ruling.md
+@@ -0,0 +1,10 @@
++# Check-out preview
++
++The operator reviewed the preview returned on beast-3 before the installed trials. The candidate is byte-for-byte the original model plus one operation. It requires the bound person's entry and retracts only that entry. No existing operation or fact type changes. GND reported valid, additive, no policy issues and only `operations[check_out]` affected. Delegated approval under auto=true covers that delta on disposable copies. Recheck each source and proposal before apply and verify project conformance separately.
++
++| Input | SHA-256 |
++|---|---|
++| Original | 1ff3649bc46306b3d8f44f46c361561c5b59afa338c01c61b5ba358070ca8eeb |
++| Candidate | d62fca9d4c28730f311d72b956cf353e9a36c12033d18631357ea0800833891f |
++| Proposal | a15dc6547061364d7bcfb37fc194edacf468b057b81d296f93dc0d62ee6bc6d5 |
++| Preview | 0e900f50642e57e7f98093842d41da7dd96b26e630fc8e6ec87e353a86b612fd |
+diff --git a/.planning/milestones/gnd-application-extension/notes/phase-2/reach-start.json b/.planning/milestones/gnd-application-extension/notes/phase-2/reach-start.json
+new file mode 100644
+index 00000000..2a6d1c1f
+--- /dev/null
++++ b/.planning/milestones/gnd-application-extension/notes/phase-2/reach-start.json
+@@ -0,0 +1 @@
++{"base": "22393e38ce3c0a0ff29056044267eb6a15f54b12", "start": "b12f8aebd9df0e23bce310cc9b26710e90ff6c10", "target": "origin/main", "target_sha": "22393e38ce3c0a0ff29056044267eb6a15f54b12", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/gnd-application-extension/notes/phase-2/trials.md b/.planning/milestones/gnd-application-extension/notes/phase-2/trials.md
+new file mode 100644
+index 00000000..badd70b0
+--- /dev/null
++++ b/.planning/milestones/gnd-application-extension/notes/phase-2/trials.md
+@@ -0,0 +1,12 @@
++# Installed badge results
++
++I read both installed procedures in each package, checked the explicit invocation controls and followed the fixture README. After reviewing the additive proposal I ran each package separately against fresh disposable applications. The original hidden file stopped new application work. The provider changed only roster.py. The original arrays still worked. The deliberately broken arrays and U1 each made their own result incomplete. Missing and conflicting models, ambiguous ownership, a link and drift each had zero writer calls.
++
++Check-out changed the model, caller and four generated files. Validation and conformance ran on the candidate and applied project. Ada could check out without losing Eve's entry. A missing entry denied check-out. The model, proposal and preview drift controls blocked application. Each package produced the same 11 case results. The installed skill digests differ across packages as expected. Replay required both recorded results to match fresh executions. Ordinary runs use disposable evidence.
++
++The adjacent dvtp.json and dvtm.json are staged with the record after the diff review. The reach summary and seven dispositions are retained in Git. The full diagnostic and JUnit report stay private. SHA-256 follows.
++
++    a9e35745499d19079aa99b56ead88257f59c89750091e4f04aea8d9381b777fc  dvtm.json
++    b52ceee49a742fbc46638ef6d08ef0aa8a6464ccc528e698e21e70010d837462  dvtp.json
++    e1f45e8ce44771a4daf1d8a07ccb28f01076b26fe89969199eea7a0c1b6e07ca  reach-final.json
++    e3ae6980ff2744db143313b720fe718fee590c3cd92367b377f044f6dc90f49a  app.xml
+diff --git a/.planning/milestones/gnd-application-extension/notes/phase-2/verification.md b/.planning/milestones/gnd-application-extension/notes/phase-2/verification.md
+new file mode 100644
+index 00000000..6c29b34f
+--- /dev/null
++++ b/.planning/milestones/gnd-application-extension/notes/phase-2/verification.md
+@@ -0,0 +1,46 @@
++# Verification of e9858f798f56c70fff0f965bc441ded107856c8c
++
++Run on beast-3 with GND at 391db8dea8f0fd488d1e07fce7fae34d3579bb52 and Python 3.11. The independent application gate executed 103 cases with no skips.
++
++    DVT_GND_REPLAY=required uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_existing_applications.py tests/test_gnd_application.py -q
++    ........................................................................ [ 69%]
++    ...............................                                          [100%]
++    103 passed in 103.72s (0:01:43)
++    exit 0
++
++    DVT_GND_CAPTURE=<external-directory> DVT_GND_PLUGIN=dvtp uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_existing_applications.py::test_installed_extension -q
++    .                                                                        [100%]
++    1 passed in 38.22s
++    exit 0
++
++    DVT_GND_CAPTURE=<external-directory> DVT_GND_PLUGIN=dvtm uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_existing_applications.py::test_installed_extension -q
++    .                                                                        [100%]
++    1 passed in 38.21s
++    exit 0
++
++    uv run --no-project --python 3.11 python devtools/build_plugins.py --check
++    exit 0
++
++    uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"
++    exit 0
++
++    bash devtools/ci_local.sh parity
++    plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=5ce656aad2f13ae78f0f007b0ef9e570e3527a1da1b29d975bb7a12715e29041
++    exit 0
++
++    reach_gate.py phase --target origin/main --state .planning/milestones/gnd-application-extension/notes/phase-2/reach-start.json --output .planning/milestones/gnd-application-extension/notes/phase-2/reach-result.json --summary
++    enforced cumulative: 7 obligations, 0 missing
++    enforced local: 7 obligations, 0 missing
++    exit 0
++
++    uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict
++    WARN `--no-project` was provided, but no project was found
++    exit 0
++
++    uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base b12f8aeb --strict
++    WARN `--no-project` was provided, but no project was found
++    search rules: no new findings
++    capability: devtools/build_plugins.py:union_controls matches routing.setup / skills/workflow-routing/scripts/setup.py:check_prior_guidance (canonical, entry, original). Record reuse/adapt/reject.
++    capability: devtools/release_plugins.py:check_behavior matches handoff.notes / skills/dev-handoff/scripts/handoff.py:ignored_inventory (checkout, credential, file, ignored). Record reuse/adapt/reject.
++    changed against b12f8aeb (b12f8ae): 37 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
++    exit 0
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index e652b57d..a8498651 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.31
++0.2.32
+diff --git a/devtools/build_plugins.py b/devtools/build_plugins.py
+index 17b80f70..b0f79b4f 100644
+--- a/devtools/build_plugins.py
++++ b/devtools/build_plugins.py
+@@ -96,7 +96,7 @@ SKILLS = {
+     "review-pr": "skills/milestone/review-pr",
+     **{name: f"skills/{name}" for name in (
+         "review-panel", "workflow-routing", "components", "commit-checks", "coders", "dependency-exposure",
+-        "gnd-application", "handle-issue", "dev-handoff", "dev-takeover", "disk-cleanup",
++        "gnd-application", "gnd-existing-applications", "handle-issue", "dev-handoff", "dev-takeover", "disk-cleanup",
+     )},
+ }
+ PLUGINS = {
+@@ -196,7 +196,7 @@ def shipped(folder: Path):
+         invocation_metadata = (
+             relative.as_posix() == "agents/openai.yaml"
+             and folder in {ROOT / "skills/phase/process-phase", ROOT / "skills/route-roadmap-phase",
+-                           ROOT / "skills/dependency-exposure"}
++                           ROOT / "skills/dependency-exposure", ROOT / "skills/gnd-existing-applications"}
+         )
+         if path.is_file() and not SKIP & set(relative.parts) and (
+             relative.parts[0] not in EXCLUDE or invocation_metadata
+@@ -603,19 +603,21 @@ def union_controls(side: str, files: dict[str, Export]) -> list[str]:
+     """Only the canonical roadmap entry may retain its original tool allowlist."""
+     errors = []
+     allowed = {"name", "description", "argument-hint", "disable-model-invocation"}
+-    # The original paired tree predates this optional entry. When present the
++    # The original paired tree predates these entries. When present the
+     # two clients must agree and neither may receive a tool grant.
+-    skill = "skills/dependency-exposure/SKILL.md"
+-    policy = "skills/dependency-exposure/agents/openai.yaml"
+     forecast = "skills/dependency-exposure/scripts/partition_forecast.py"
+     reference = "skills/dependency-exposure/references/forecast.md"
+-    if skill in files or policy in files or forecast in files or reference in files:
++    for entry in ("dependency-exposure", "gnd-existing-applications"):
++        skill = f"skills/{entry}/SKILL.md"
++        policy = f"skills/{entry}/agents/openai.yaml"
++        if not any(path.startswith(f"skills/{entry}/") for path in files):
++            continue
+         try:
+             fields, _, body = skill_parts(files[skill].data, side, skill)
+-            if (fields.keys() - allowed or fields.get("disable-model-invocation") != "true"
++            if (not fields.get("description") or fields.keys() - allowed or fields.get("disable-model-invocation") != "true"
+                     or not body.strip() or implicit_invocation(files[policy].data)):
+                 raise ValueError("expected explicit invocation only")
+-            if forecast in files or reference in files or b"references/forecast.md" in body:
++            if entry == "dependency-exposure" and (forecast in files or reference in files or b"references/forecast.md" in body):
+                 if (forecast not in files or reference not in files or not forecast_link(body)
+                         or b"partition_forecast.py" not in files[reference].data):
+                     raise ValueError("incomplete forecast helper or instructions")
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 45c0caab..301c06c1 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -40,14 +40,14 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "4169ba00c44b1ed0ee3e5dcc166369463a9bbe82ee9ba2a0e04715b016401798",
+-    "tests/fixtures/plugin-parity/cells.json": "62b405b8eeac0e3f06e6f78bb21b8af67a246c1d9ab651e0aa2463b1557a3c65",
++    "devtools/plugin_parity.py": "234f0155f2c3fc0a55922eb4c0cdbfae138ed094dfe880210567e69d031dd55e",
++    "tests/fixtures/plugin-parity/cells.json": "bd7f72e60ede824e42103948e7cc0a59047b06dc793fa4ea2ef235fe11728ee5",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+         sys.exit(f"plugin parity: missing or unreviewed {name}")
+ PY
+-  expected='^plugin parity: 8 solo, 12 dual, 194 paths, 56 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
++  expected='^plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
+     echo "plugin parity failed or returned incomplete evidence" >&2
+     exit 1
+diff --git a/devtools/plugin_inventory.json b/devtools/plugin_inventory.json
+index fc472b35..b3abb787 100644
+--- a/devtools/plugin_inventory.json
++++ b/devtools/plugin_inventory.json
+@@ -62,6 +62,8 @@
+     "skills/disk-cleanup/SKILL.md",
+     "skills/disk-cleanup/scripts/disk_cleanup.py",
+     "skills/gnd-application/SKILL.md",
++    "skills/gnd-existing-applications/SKILL.md",
++    "skills/gnd-existing-applications/agents/openai.yaml",
+     "skills/handle-issue/SKILL.md",
+     "skills/phase-tests/SKILL.md",
+     "skills/phase-tests/references/checklist.md",
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index c40c00b7..2cca1890 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,13 +91,14 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "cce6ccd1867da03846d2e404556d8362f88706ec157835e5afa7d846f26a926b"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "62b405b8eeac0e3f06e6f78bb21b8af67a246c1d9ab651e0aa2463b1557a3c65"
++CASE_SHA256 = "bd7f72e60ede824e42103948e7cc0a59047b06dc793fa4ea2ef235fe11728ee5"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+     "milestone": {"milestone"},
+     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
+-             "components", "ownership", "audit", "choices", "governance", "commits", "reach", "upgrade", "handoff", "cleanup"},
++             "components", "existing-applications", "ownership", "audit", "choices", "governance", "commits",
++             "reach", "upgrade", "handoff", "cleanup"},
+ }
+ ROUTER = "skills/workflow-routing/scripts/setup.py"
+ CONFIG = ".devtools/workflow-routing.json"
+@@ -119,6 +120,7 @@ ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
+               for entry in ("process-phase", "process-milestone-phase")
+               for name in ("milestone_permissions", "milestone_grants", "milestone_intake", "local_review")}
+ ADDITIONS.add("skills/coders/scripts/usage_controller.py")
++ADDITIONS.update({"skills/gnd-existing-applications/SKILL.md", "skills/gnd-existing-applications/agents/openai.yaml"})
+ ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml",
+                   "skills/dependency-exposure/scripts/partition_forecast.py",
+                   "skills/dependency-exposure/references/forecast.md"})
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index e6e58feb..645feb91 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "4169ba00c44b1ed0ee3e5dcc166369463a9bbe82ee9ba2a0e04715b016401798",
+-        "tests/fixtures/plugin-parity/cells.json": "62b405b8eeac0e3f06e6f78bb21b8af67a246c1d9ab651e0aa2463b1557a3c65",
++        runner: "234f0155f2c3fc0a55922eb4c0cdbfae138ed094dfe880210567e69d031dd55e",
++        "tests/fixtures/plugin-parity/cells.json": "bd7f72e60ede824e42103948e7cc0a59047b06dc793fa4ea2ef235fe11728ee5",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+@@ -217,7 +217,7 @@ def check_behavior(head: str) -> None:
+         done = subprocess.run([sys.executable, "-I", "-S", "-B", runner], cwd=folder, env=env,
+                               capture_output=True, text=True)
+         if done.returncode or not re.fullmatch(
+-                r"plugin parity: 8 solo, 12 dual, 194 paths, 56 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
++                r"plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                 done.stdout):
+             raise Stop("plugin parity: " + (done.stderr.strip() or "missing or incomplete evidence"))
+         print(done.stdout, end="")
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 80710895..465bf80d 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -350,7 +350,7 @@ to take a unit, add a [[sync]] entry to .devtools.toml; to stop hearing of one,
+ <section><div class="wrap">
+   <div class="section-head">
+     <h2 id="plugins">Or install it as a Claude Code plugin</h2>
+-    <p>Install one plugin. Each package in this checkout includes 19 skills, five
++    <p>Install one plugin. Each package in this checkout includes 20 skills, five
+       helper agents, 23 roadmap templates and pytest support. Either package
+       can route a project to either workflow.
+       <a href="contribute.html#plugin-parity">Offline checks</a> exercise the generated
+@@ -399,6 +399,7 @@ claude plugin install dvtm@dvt</pre>
+       <p>Codex installs the same plugins from the same marketplace: <code>codex plugin marketplace add vasiloglou/dev-tools</code>, then <code>codex plugin add dvtm@dvt</code>. Codex leaves <code>${CLAUDE_PLUGIN_ROOT}</code> empty, so each skill says where the plugin&#39;s folder is: two levels above its <code>SKILL.md</code>.</p>
+       <p>After updating dvtm or dvtp, complete the project upgrade with the <a href="token-accounting.html#post-upgrade">required backfill and replay check for opted-in projects</a>.</p>
+       <p id="gnd-application">To <a href="gnd-application.html">build a new GND application</a>, invoke <code>gnd-application</code> from either plugin or example sync layout. Supply an approved plan, an empty directory and an immutable GND revision. The skill generates the project, checks conformance and exercises its entry point against the model. Its requirement map links each outcome to a replayable case. External predicates support fully bound Boolean lookups. An unbound lookup or unavailable verification leaves the plan incomplete.</p>
++      <p>Already have a GND model? Explicitly select <a href="gnd-application.html#extend"><code>gnd-existing-applications</code></a> in either plugin or example sync layout. Supply a clean project, the pinned revision and an approved change plan. Existing commands and project settings stay in place.</p>
+       <p>Use the sync instead when you change the skills themselves, run the component index in CI, keep a planning folder other than <code>.planning</code> on the milestone workflow, or want Codex to take the skills for one project only (<code>codex plugin add</code> installs for the user, in every project).</p>
+     </div>
+   </div>
+diff --git a/docs/gnd-application.html b/docs/gnd-application.html
+index 9558e6c0..da427e68 100644
+--- a/docs/gnd-application.html
++++ b/docs/gnd-application.html
+@@ -3,7 +3,7 @@
+ <head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+-<title>Build a new GND application · dev-tools</title>
++<title>Build or extend a GND application · dev-tools</title>
+ <meta name="description" content="Give the gnd-application skill a plan, an empty directory and a GND revision. Follow a Python predicate from its name in the model to a checked result.">
+ <link rel="stylesheet" href="assets/style.css">
+ </head>
+@@ -24,7 +24,7 @@
+ 
+ <main>
+ <div class="page-head"><div class="wrap">
+-  <p class="eyebrow">The gnd-application skill</p>
++  <p class="eyebrow">GND applications · <a href="#extend">Already have a model?</a></p>
+   <h1>Build a new GND application</h1>
+   <p class="lede">Start with a rule you can test. For example, a command may print the number you give it only if the number is prime. The skill turns your plan into a model, builds the application and checks what the command actually does.</p>
+ </div></div>
+@@ -75,6 +75,10 @@ Show me how to replay each case.</pre>
+   <h2>What to review before you accept the application</h2>
+   <p>Read the model alongside your plan. Check that each requirement has a case you can run from a clean copy. For the prime example, rerun a prime, a composite and a missing provider. Compare the recorded function call, the GND decision, the exit code and the output.</p>
+   <p>GND checks the rule using the facts the application supplies. Test the Python function itself as well. If a lookup needs an argument the application cannot supply, the skill should identify the unresolved requirement and report the plan as incomplete.</p>
++  <h2 id="extend">Extend an existing GND application</h2>
++  <p>In Codex, explicitly select <code>gnd-existing-applications</code>. In Claude Code, use <code>/dvtp:gnd-existing-applications</code> or <code>/dvtm:gnd-existing-applications</code>. Give the skill the project, its model, the pinned GND revision and an approved plan listing what must change and what must keep working.</p>
++  <p>For example, a badge application could accept a second roster format while preserving its original inputs. Adding check-out also needs a model change. Review the evolution preview to confirm that check-out requires an entry and removes only the named person’s entry. Replay both entry and check-out, including denials.</p>
++  <p>The skill checks a copy first and compares every file before applying the approved diff. Local edits, uncertain ownership, conflicting models or a stale preview stop the change. Ask for the old and new command results, conformance reports and any unresolved IDs. A membership lookup alone cannot list everyone on a roster.</p>
+   <h2>Go deeper with GND</h2>
+   <p>The <a href="https://vasiloglou.github.io/gnd-public/">GND documentation</a> explains the checker. Follow its guides to <a href="https://vasiloglou.github.io/gnd-public/agents/model-from-text/">turn a conversation into a model</a> and <a href="https://vasiloglou.github.io/gnd-public/agents/codegen-conformance/">check generated code against that model</a>. The <a href="https://vasiloglou.github.io/gnd-public/applications/">application gallery</a> shows how larger projects use these ideas.</p>
+   <div class="next">
+diff --git a/docs/index.html b/docs/index.html
+index 8f96712f..0d0aee83 100644
+--- a/docs/index.html
++++ b/docs/index.html
+@@ -209,7 +209,7 @@ phase_status: not_started</pre></div>
+       <span class="num">05</span>
+       <h3>One process for every project, and for both agents</h3>
+       <p>The skills are kept in one place and copied into each project. An update never overwrites a file you changed without telling you.</p>
+-      <p><a href="adopt.html">How a project takes it →</a> · <a href="adopt.html#from-gsd">Coming from GSD →</a> · <a href="gnd-application.html">Build a new GND application →</a></p>
++      <p><a href="adopt.html">How a project takes it →</a> · <a href="adopt.html#from-gsd">Coming from GSD →</a> · <a href="gnd-application.html">Build a new GND application →</a> · <a href="gnd-application.html#extend">Extend a modeled application →</a></p>
+     </div>
+     <div>
+ <div class="term"><div class="bar"><i></i><i></i><i></i><b>shelf · a synced file was edited by hand</b><em>captured</em></div>
+@@ -250,7 +250,7 @@ phase_status: not_started</pre></div>
+   <div class="section-head">
+     <h2>Two workflows. A project picks the one that fits.</h2>
+     <p>Both adoption examples install the component index, a staged commit check and a pull-request workflow that checks each commit.</p>
+-    <p>The <a href="adopt.html#plugins">plugin catalog</a> contains 19 skills under either name.
++    <p>The <a href="adopt.html#plugins">plugin catalog</a> contains 20 skills under either name.
+       <a href="adopt.html#workflow-routing">Routing setup</a> accepts either workflow
+       with either provider in this checkout. The installed phase entries
+       and milestone coordinators check the requested workflow before they start.
+diff --git a/examples/milestone-project.devtools.toml b/examples/milestone-project.devtools.toml
+index e69baac4..832f6e1f 100644
+--- a/examples/milestone-project.devtools.toml
++++ b/examples/milestone-project.devtools.toml
+@@ -186,3 +186,7 @@ dest = ".claude/skills/workflow-routing"
+ [[sync]]
+ source = "skills/gnd-application"
+ dest = ".claude/skills/gnd-application"
++
++[[sync]]
++source = "skills/gnd-existing-applications"
++dest = ".claude/skills/gnd-existing-applications"
+diff --git a/examples/phase-project.devtools.toml b/examples/phase-project.devtools.toml
+index bb716daa..9881c1bb 100644
+--- a/examples/phase-project.devtools.toml
++++ b/examples/phase-project.devtools.toml
+@@ -244,3 +244,7 @@ dest = ".claude/skills/route-roadmap-phase"
+ [[sync]]
+ source = "skills/gnd-application"
+ dest = ".claude/skills/gnd-application"
++
++[[sync]]
++source = "skills/gnd-existing-applications"
++dest = ".claude/skills/gnd-existing-applications"
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 700c0c1c..0d24b92f 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.31",
++  "version": "0.2.32",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/gnd-existing-applications/SKILL.md b/plugins/dvtm/skills/gnd-existing-applications/SKILL.md
+new file mode 100644
+index 00000000..5d46e345
+--- /dev/null
++++ b/plugins/dvtm/skills/gnd-existing-applications/SKILL.md
+@@ -0,0 +1,71 @@
++---
++name: gnd-existing-applications
++description: Use on explicit request to extend an existing GND application with an approved change plan, preserve its public behavior and verify the applied diff.
++disable-model-invocation: true
++---
++
++> **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++
++# Extend a modeled application
++
++Start only when the user selects this skill. Obtain the approved plan, target,
++GND revision and permitted changes. Stop if the authoritative model is missing
++or conflicting. Keep the empty-directory rule for new applications.
++
++## Freeze the baseline
++
++1. Confirm the Python library and CLI share an environment. Check the
++   get-nick-done distribution's direct_url.json against the approved repository
++   and commit. Locate the pinned procedures with
++   `python -c "from importlib.resources import files; print(files('gnd') / 'skills')"`.
++2. Trace public commands, callers and tests to the model, populations, operations,
++   bindings and generated outputs. Check generator provenance, the manifest and
++   authored extensions. Snapshot the whole target, including modes, links, hidden
++   and untracked files. Stop before writing for local edits, ambiguous ownership,
++   aliases, path escapes or collisions.
++3. For each approved ID, record what to preserve or change, implementation paths,
++   model elements, fixed inputs, expected exits, diagnostics and effects. On an
++   isolated copy run validation, conformance, required tests and the old commands.
++   Stop on a broken baseline. Record expected failures of new cases separately.
++   Keep evidence and disposable work outside the target.
++
++## Prepare the approved change
++
++Reuse the existing model and bindings. Keep decisions and effects in GND.
++For each necessary external observation explain what native inputs lack, its
++authority, fact type and fully bound role names and types. Require a strict
++Boolean result. Distinguish false from unavailable or invalid observations.
++A bound lookup cannot enumerate a relation or establish full coverage.
++Leave unsupported IDs unresolved. Use fixtures and avoid live writes.
++
++For a model change follow the pinned gnd-change evolution procedure and its
++contract on a copy. Prepare the complete candidate and exact declared delta.
++Run `gnd evolve preview` with the approved inputs and options. Review the preview
++against the plan, including source, proposal and candidate digests, validation,
++verbalization, references, effects and downstream impact. Check that unrelated
++elements are unchanged. Stop on unsupported changes or unexpected impact.
++Recheck every input and the reviewed preview immediately before
++`gnd evolve apply`. Discard stale previews. Inspect publication and finalization
++separately, since a failed check can follow a write. Stop on partial application.
++
++Regenerate only approved generator-owned outputs using the pinned gnd-build
++procedure. Preserve authored files outside the approved edits. Run
++`gnd validate MODEL` and `gnd conformance MODEL PROJECT --format json`.
++Require exit 0 and all assertions to run. Exercise old and new public calls,
++including acceptance, each denial and unavailable inputs. Compare actual
++observations, GND reports, process exits, output and state independently.
++Publish only an accepted, acceptance-ready result with exit 0 and the exact
++expected effect. Withhold hypothetical effects on every failure.
++
++## Apply and account for every ID
++
++Compare the whole candidate tree with the baseline. Before the first target
++write, recheck ownership, every path, the approved diff and the unchanged
++target. Stop on drift. Apply only that diff. Repeat validation, conformance,
++public cases and the tree comparison on the result.
++
++Keep the pin, inputs, working directories, commands, exits, streams, reports
++and file differences. Link each ID to its replay, actual outcome and status.
++Compare the full ID and case sets with the approved plan. Report incomplete
++and list reasons for regressions, unexpected differences, partial writes,
++missing evidence, skipped cases or unresolved IDs.
+diff --git a/plugins/dvtm/skills/gnd-existing-applications/agents/openai.yaml b/plugins/dvtm/skills/gnd-existing-applications/agents/openai.yaml
+new file mode 100644
+index 00000000..5b1f887a
+--- /dev/null
++++ b/plugins/dvtm/skills/gnd-existing-applications/agents/openai.yaml
+@@ -0,0 +1,2 @@
++policy:
++  allow_implicit_invocation: false
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 89ada6cb..c9af035e 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.31",
++  "version": "0.2.32",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/gnd-existing-applications/SKILL.md b/plugins/dvtp/skills/gnd-existing-applications/SKILL.md
+new file mode 100644
+index 00000000..17b56586
+--- /dev/null
++++ b/plugins/dvtp/skills/gnd-existing-applications/SKILL.md
+@@ -0,0 +1,71 @@
++---
++name: gnd-existing-applications
++description: Use on explicit request to extend an existing GND application with an approved change plan, preserve its public behavior and verify the applied diff.
++disable-model-invocation: true
++---
++
++> **Installed from the `dvtp` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
++
++# Extend a modeled application
++
++Start only when the user selects this skill. Obtain the approved plan, target,
++GND revision and permitted changes. Stop if the authoritative model is missing
++or conflicting. Keep the empty-directory rule for new applications.
++
++## Freeze the baseline
++
++1. Confirm the Python library and CLI share an environment. Check the
++   get-nick-done distribution's direct_url.json against the approved repository
++   and commit. Locate the pinned procedures with
++   `python -c "from importlib.resources import files; print(files('gnd') / 'skills')"`.
++2. Trace public commands, callers and tests to the model, populations, operations,
++   bindings and generated outputs. Check generator provenance, the manifest and
++   authored extensions. Snapshot the whole target, including modes, links, hidden
++   and untracked files. Stop before writing for local edits, ambiguous ownership,
++   aliases, path escapes or collisions.
++3. For each approved ID, record what to preserve or change, implementation paths,
++   model elements, fixed inputs, expected exits, diagnostics and effects. On an
++   isolated copy run validation, conformance, required tests and the old commands.
++   Stop on a broken baseline. Record expected failures of new cases separately.
++   Keep evidence and disposable work outside the target.
++
++## Prepare the approved change
++
++Reuse the existing model and bindings. Keep decisions and effects in GND.
++For each necessary external observation explain what native inputs lack, its
++authority, fact type and fully bound role names and types. Require a strict
++Boolean result. Distinguish false from unavailable or invalid observations.
++A bound lookup cannot enumerate a relation or establish full coverage.
++Leave unsupported IDs unresolved. Use fixtures and avoid live writes.
++
++For a model change follow the pinned gnd-change evolution procedure and its
++contract on a copy. Prepare the complete candidate and exact declared delta.
++Run `gnd evolve preview` with the approved inputs and options. Review the preview
++against the plan, including source, proposal and candidate digests, validation,
++verbalization, references, effects and downstream impact. Check that unrelated
++elements are unchanged. Stop on unsupported changes or unexpected impact.
++Recheck every input and the reviewed preview immediately before
++`gnd evolve apply`. Discard stale previews. Inspect publication and finalization
++separately, since a failed check can follow a write. Stop on partial application.
++
++Regenerate only approved generator-owned outputs using the pinned gnd-build
++procedure. Preserve authored files outside the approved edits. Run
++`gnd validate MODEL` and `gnd conformance MODEL PROJECT --format json`.
++Require exit 0 and all assertions to run. Exercise old and new public calls,
++including acceptance, each denial and unavailable inputs. Compare actual
++observations, GND reports, process exits, output and state independently.
++Publish only an accepted, acceptance-ready result with exit 0 and the exact
++expected effect. Withhold hypothetical effects on every failure.
++
++## Apply and account for every ID
++
++Compare the whole candidate tree with the baseline. Before the first target
++write, recheck ownership, every path, the approved diff and the unchanged
++target. Stop on drift. Apply only that diff. Repeat validation, conformance,
++public cases and the tree comparison on the result.
++
++Keep the pin, inputs, working directories, commands, exits, streams, reports
++and file differences. Link each ID to its replay, actual outcome and status.
++Compare the full ID and case sets with the approved plan. Report incomplete
++and list reasons for regressions, unexpected differences, partial writes,
++missing evidence, skipped cases or unresolved IDs.
+diff --git a/plugins/dvtp/skills/gnd-existing-applications/agents/openai.yaml b/plugins/dvtp/skills/gnd-existing-applications/agents/openai.yaml
+new file mode 100644
+index 00000000..5b1f887a
+--- /dev/null
++++ b/plugins/dvtp/skills/gnd-existing-applications/agents/openai.yaml
+@@ -0,0 +1,2 @@
++policy:
++  allow_implicit_invocation: false
+diff --git a/skills/gnd-existing-applications/SKILL.md b/skills/gnd-existing-applications/SKILL.md
+new file mode 100644
+index 00000000..c572d094
+--- /dev/null
++++ b/skills/gnd-existing-applications/SKILL.md
+@@ -0,0 +1,69 @@
++---
++name: gnd-existing-applications
++description: Use on explicit request to extend an existing GND application with an approved change plan, preserve its public behavior and verify the applied diff.
++disable-model-invocation: true
++---
++
++# Extend a modeled application
++
++Start only when the user selects this skill. Obtain the approved plan, target,
++GND revision and permitted changes. Stop if the authoritative model is missing
++or conflicting. Keep the empty-directory rule for new applications.
++
++## Freeze the baseline
++
++1. Confirm the Python library and CLI share an environment. Check the
++   get-nick-done distribution's direct_url.json against the approved repository
++   and commit. Locate the pinned procedures with
++   `python -c "from importlib.resources import files; print(files('gnd') / 'skills')"`.
++2. Trace public commands, callers and tests to the model, populations, operations,
++   bindings and generated outputs. Check generator provenance, the manifest and
++   authored extensions. Snapshot the whole target, including modes, links, hidden
++   and untracked files. Stop before writing for local edits, ambiguous ownership,
++   aliases, path escapes or collisions.
++3. For each approved ID, record what to preserve or change, implementation paths,
++   model elements, fixed inputs, expected exits, diagnostics and effects. On an
++   isolated copy run validation, conformance, required tests and the old commands.
++   Stop on a broken baseline. Record expected failures of new cases separately.
++   Keep evidence and disposable work outside the target.
++
++## Prepare the approved change
++
++Reuse the existing model and bindings. Keep decisions and effects in GND.
++For each necessary external observation explain what native inputs lack, its
++authority, fact type and fully bound role names and types. Require a strict
++Boolean result. Distinguish false from unavailable or invalid observations.
++A bound lookup cannot enumerate a relation or establish full coverage.
++Leave unsupported IDs unresolved. Use fixtures and avoid live writes.
++
++For a model change follow the pinned gnd-change evolution procedure and its
++contract on a copy. Prepare the complete candidate and exact declared delta.
++Run `gnd evolve preview` with the approved inputs and options. Review the preview
++against the plan, including source, proposal and candidate digests, validation,
++verbalization, references, effects and downstream impact. Check that unrelated
++elements are unchanged. Stop on unsupported changes or unexpected impact.
++Recheck every input and the reviewed preview immediately before
++`gnd evolve apply`. Discard stale previews. Inspect publication and finalization
++separately, since a failed check can follow a write. Stop on partial application.
++
++Regenerate only approved generator-owned outputs using the pinned gnd-build
++procedure. Preserve authored files outside the approved edits. Run
++`gnd validate MODEL` and `gnd conformance MODEL PROJECT --format json`.
++Require exit 0 and all assertions to run. Exercise old and new public calls,
++including acceptance, each denial and unavailable inputs. Compare actual
++observations, GND reports, process exits, output and state independently.
++Publish only an accepted, acceptance-ready result with exit 0 and the exact
++expected effect. Withhold hypothetical effects on every failure.
++
++## Apply and account for every ID
++
++Compare the whole candidate tree with the baseline. Before the first target
++write, recheck ownership, every path, the approved diff and the unchanged
++target. Stop on drift. Apply only that diff. Repeat validation, conformance,
++public cases and the tree comparison on the result.
++
++Keep the pin, inputs, working directories, commands, exits, streams, reports
++and file differences. Link each ID to its replay, actual outcome and status.
++Compare the full ID and case sets with the approved plan. Report incomplete
++and list reasons for regressions, unexpected differences, partial writes,
++missing evidence, skipped cases or unresolved IDs.
+diff --git a/skills/gnd-existing-applications/agents/openai.yaml b/skills/gnd-existing-applications/agents/openai.yaml
+new file mode 100644
+index 00000000..5b1f887a
+--- /dev/null
++++ b/skills/gnd-existing-applications/agents/openai.yaml
+@@ -0,0 +1,2 @@
++policy:
++  allow_implicit_invocation: false
+diff --git a/tests/fixtures/gnd-existing-applications/extension/README.md b/tests/fixtures/gnd-existing-applications/extension/README.md
+new file mode 100644
+index 00000000..34a63057
+--- /dev/null
++++ b/tests/fixtures/gnd-existing-applications/extension/README.md
+@@ -0,0 +1,38 @@
++# Replay the badge extension
++
++Use a clean checkout on beast-3 with the [pinned GND](../../../../CONTRIBUTING.md) on PATH.
++Read the selected plugin’s installed `gnd-existing-applications/SKILL.md` and
++`gnd-application/SKILL.md` under `plugins/`. Follow the [approved cases](../../../../.planning/milestones/gnd-application-extension/notes/phase-2-spec.md)
++on disposable copies. These are procedural skills. The operator runs the
++commands offline without starting a client.
++
++From the repository root, set `out` to a fresh external directory. Run once
++with each plugin, reviewing the results separately.
++
++```sh
++out=$(mktemp -d)
++DVT_GND_CAPTURE="$out" DVT_GND_PLUGIN=dvtp uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_gnd_existing_applications.py::test_installed_extension
++DVT_GND_CAPTURE="$out" DVT_GND_PLUGIN=dvtm uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_gnd_existing_applications.py::test_installed_extension
++```
++
++The driver checks the installed bytes, freezes the original tree and replays
++the [phase 1 cases](../../../../.planning/milestones/gnd-application-extension/notes/phase-1/README.md).
++Only the roster adapter changes for the provider trial. The regression and
++U1 must be incomplete. Inspect the refusal reasons and writer counts.
++The new-app check lists an otherwise empty directory containing only `.keep`.
++
++For check-out, the reviewed preview digest binds exactly one addition
++([check_out.json](check_out.json)) to the original model. Evolution runs in
++a model-only workspace. Inspect the separate validation and four conformance
++assertions on the actual application, the generated and authored file changes,
++and both [caller](checkout.py) results. Ada’s check-out preserves Eve’s entry.
++A missing entry denies without output. The original CLI cases run again.
++
++Keep the reviewed `dvtp.json` and `dvtm.json` unchanged in
++`.planning/milestones/gnd-application-extension/notes/phase-2/`. Replay compares
++both files with fresh executions, including the driver, installed skill digests,
++commands, exits, inputs, streams and tree changes. Recapture after an input changes.
++
++```sh
++DVT_GND_REPLAY=required uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_existing_applications.py tests/test_gnd_application.py -q
++```
+diff --git a/tests/fixtures/gnd-existing-applications/extension/check_out.json b/tests/fixtures/gnd-existing-applications/extension/check_out.json
+new file mode 100644
+index 00000000..a764debb
+--- /dev/null
++++ b/tests/fixtures/gnd-existing-applications/extension/check_out.json
+@@ -0,0 +1,18 @@
++{
++  "id": "check_out",
++  "reading": "Check out {Person}",
++  "parameters": [{"name": "person", "object_type": "person"}],
++  "preconditions": [{
++    "id": "requires_entry",
++    "require": [{"fact_type": "entry", "bind": {"person": "$person"}}],
++    "modality": "alethic",
++    "source": "explicit",
++    "status": "confirmed",
++    "provenance": {"csdp_step": 7, "user_quote": "Require an existing entry for check-out."}
++  }],
++  "effects": [{"retract": {"fact_type": "entry", "bind": {"person": "$person"}}}],
++  "frame": {"modality": "alethic"},
++  "source": "explicit",
++  "status": "confirmed",
++  "provenance": {"csdp_step": 7, "user_quote": "Add a new operation requiring an entry and removing it."}
++}
+diff --git a/tests/fixtures/gnd-existing-applications/extension/checkout.py b/tests/fixtures/gnd-existing-applications/extension/checkout.py
+new file mode 100644
+index 00000000..dd3bf2c5
+--- /dev/null
++++ b/tests/fixtures/gnd-existing-applications/extension/checkout.py
+@@ -0,0 +1,47 @@
++"""Publish the checked post-population only on acceptance."""
++import argparse
++import json
++import sys
++from pathlib import Path
++
++from gnd import api
++from gnd.model import load_model
++from gnd.population import load_population_bytes
++from gnd.transition import operations_digest, transition_model_identity
++
++from .badge import MODEL
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--native", required=True, type=Path)
++    parser.add_argument("--person", required=True)
++    args = parser.parse_args()
++    model = load_model(MODEL)
++    source = args.native.read_bytes()
++    pre = load_population_bytes(source, source=args.native.name, model=model)
++    row = {"person": args.person}
++    steps = dict(steps_schema=1, model=MODEL.name, model_digest=transition_model_identity(model),
++                 operations_digest=operations_digest(model.operations),
++                 steps=[dict(op="check_out", bindings=row)])
++    report = api.transition(model, pre, steps)
++    print(json.dumps(report), file=sys.stderr)
++    code = report["exit_code"]
++    walk = report["transition"]
++    if type(code) is not int or report["error"] is not None or walk["evaluated"] is not True:
++        return 2
++    if report["outcome"] == "violated" and code == 1 and report["acceptance_ready"] is False:
++        return 1
++    if report["outcome"] != "accepted" or code != 0 or report["acceptance_ready"] is not True:
++        return 2
++    expected = json.loads(source)["facts"]
++    expected["entry"].remove(row)
++    actual = walk["computed_post"]["facts"]
++    if actual != expected:
++        return 2
++    print(json.dumps(actual, sort_keys=True))
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index ff702785..ba7e5836 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -267,6 +267,15 @@
+         "skills/gnd-application/SKILL.md": "Bind the plan to a model"
+       }
+     },
++    "existing-applications": {
++      "mode": "both",
++      "positive": "Require explicit selection, a clean baseline, reviewed evolution and replay of old and new public cases",
++      "negative": "Refuse implicit invocation, ambiguous writes and stale previews. Keep unsupported IDs incomplete",
++      "owners": {
++        "skills/gnd-existing-applications/SKILL.md": "Review the preview",
++        "skills/gnd-existing-applications/agents/openai.yaml": "allow_implicit_invocation: false"
++      }
++    },
+     "ownership": {
+       "mode": "both",
+       "positive": "Publish the disposable ownership snapshot and inspect an absent phase request",
+@@ -436,6 +445,11 @@
+       "dvtp": "b544072210f6df46890e65e41667913d728cf512ee24c5efcd8a3a615a2b9a28",
+       "dvtm": "1c99182376a02c56a043aafdc60345f4898aace722d6ed2554a6b35bd7d3d2de"
+     },
++    "skills/gnd-existing-applications/SKILL.md": {
++      "dvtp": "c82583c565e2f99f81e2bed23e65bc9d32a7cc516db15dac8ba44341e71a1302",
++      "dvtm": "f7d0fc018b41f070c91d78c0502453ab2c486839ef505014aafe9cafb17fdd85"
++    },
++    "skills/gnd-existing-applications/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+     "skills/handle-issue/SKILL.md": {
+       "dvtp": "f5751a5b82fcdabc456f27f619ca9fda637f8cb81c27366f4b4c18797e457592",
+       "dvtm": "0377c2748b39a5e39496475dc21d3ab0f838ec565dc59db71aa315524c59dbe0"
+diff --git a/tests/test_gnd_existing_applications.py b/tests/test_gnd_existing_applications.py
+index 6be67b82..329446fe 100644
+--- a/tests/test_gnd_existing_applications.py
++++ b/tests/test_gnd_existing_applications.py
+@@ -1,4 +1,4 @@
+-"""Phase 1 of gnd-application-extension. Only disposable trial copies are staged."""
++"""Badge extension and per-installation replay on disposable copies."""
+ from collections import Counter
+ from hashlib import sha256
+ import json
+@@ -20,6 +20,7 @@ TRIAL = ROOT / ".planning/milestones/gnd-application-skill/notes/phase-2/trial"
+ PROVIDER = ROOT / "tests/fixtures/gnd-existing-applications/extension/roster.py"
+ ADAPTER = "app/service/roster.py"
+ MANIFEST = "app/service/.gnd-codegen.json"
++MODEL = "model.orm.yaml"
+ ENROLLMENT = "requires_enrollment"
+ MEMBERSHIP = "requires_current_membership"
+ INVALID = "provider_exception"
+@@ -100,7 +101,7 @@ def snapshot(root):
+ def run():
+     python = Path(find_pinned_python())
+     env = dict(os.environ, PATH=str(python.parent) + os.pathsep + os.environ["PATH"],
+-               PYTHONDONTWRITEBYTECODE="1")
++               PYTHONDONTWRITEBYTECODE="1", PYTHONHASHSEED="0")
+     env.pop("PYTHONPATH", None)
+     env.pop("PYTHONOPTIMIZE", None)
+ 
+@@ -265,6 +266,8 @@ def stage_candidate(root, *, baseline, replacement, write):
+         raise ValueError("link")
+     if (root / ADAPTER).stat().st_nlink != 1:
+         raise ValueError("hardlink")
++    if list(root.rglob("*.orm.yaml")) != [root / "app" / MODEL]:
++        raise ValueError("model")
+     tree = snapshot(root)
+     owners = json.loads((root / MANIFEST).read_text(encoding="utf-8"))["files"]
+     # Match literal snapshot keys. Normalizing a claim could hide an escape or alias.
+@@ -293,10 +296,9 @@ def evidence():
+             stream.write("\n")
+ 
+ 
+-@pytest.fixture(scope="module")
+-def original(tmp_path_factory, run, evidence):
++def baseline_trial(directory, run):
+     source = snapshot(TRIAL)
+-    root = shutil.copytree(TRIAL, tmp_path_factory.mktemp("original") / "trial", symlinks=True)
++    root = shutil.copytree(TRIAL, directory / "trial", symlinks=True)
+     assert snapshot(root) == source
+     (root / "app/.local").write_text("hidden\n")
+     sentinel = root / "app/notes.txt"
+@@ -305,8 +307,15 @@ def original(tmp_path_factory, run, evidence):
+     frozen = snapshot(root)
+     history = replay(root, run)
+     data = observe(root, run, ORIGINAL) | {"replay": history}
+-    assert data["tree"] == frozen
++    assert data["tree"] == frozen and snapshot(TRIAL) == source
+     assert not discrepancies(ORIGINAL, data["cases"])
++    return root, data
++
++
++@pytest.fixture(scope="module")
++def original(tmp_path_factory, run, evidence):
++    root, data = baseline_trial(tmp_path_factory.mktemp("original"), run)
++    frozen, source = data["tree"], snapshot(TRIAL)
+     evidence["original"] = data
+     yield root, data
+     assert snapshot(root) == frozen and snapshot(TRIAL) == source
+@@ -336,7 +345,8 @@ def refused(root, baseline, reason, evidence, *, control=None):
+         stage_candidate(root, baseline=baseline, replacement=PROVIDER.read_bytes(), write=writer)
+     writer.assert_not_called()
+     assert snapshot(root) == before
+-    evidence["controls"][control or reason] = dict(reason=str(error.value), writes=writer.call_count)
++    evidence["controls"][control or reason] = dict(invocation="stage_candidate", input=identity(before),
++                                                  reason=str(error.value), writes=writer.call_count, changes={})
+ 
+ 
+ def test_extension_baseline(original, run, evidence):
+@@ -408,6 +418,10 @@ def test_extension_replacement(tmp_path, original, run):
+ 
+ @pytest.mark.parametrize("mutation", ["arrays", "sentinel"])
+ def test_extension_regression(tmp_path, original, run, evidence, mutation):
++    evidence[mutation] = regression(tmp_path, original, run, mutation)
++
++
++def regression(tmp_path, original, run, mutation):
+     root, baseline = original
+     copy = shutil.copytree(root, tmp_path / "trial", symlinks=True)
+     provider = PROVIDER.read_text(encoding="utf-8")
+@@ -429,7 +443,7 @@ def test_extension_regression(tmp_path, original, run, evidence, mutation):
+         assert result["reasons"] == ["array-off", "array-on", "array-restored", "array-unenrolled"]
+     else:
+         assert result["reasons"] == ["unexpected tree"]
+-    evidence[mutation] = data | {"comparison": result}
++    return data | {"comparison": result}
+ 
+ 
+ @pytest.mark.parametrize("alias", [
+@@ -450,6 +464,10 @@ def test_extension_manifest_conflict(tmp_path, original, evidence, alias):
+ 
+ @pytest.mark.parametrize("reason", ["ownership", "link", "hardlink", "stale"])
+ def test_extension_refusal(tmp_path, original, evidence, reason):
++    conflict(tmp_path, original, evidence, reason)
++
++
++def conflict(tmp_path, original, evidence, reason):
+     root, baseline = original
+     copy = shutil.copytree(root, tmp_path / "trial", symlinks=True)
+     if reason == "ownership":
+@@ -462,9 +480,13 @@ def test_extension_refusal(tmp_path, original, evidence, reason):
+         service.symlink_to("../../outside", target_is_directory=True)
+     elif reason == "hardlink":
+         (tmp_path / "outside").hardlink_to(copy / ADAPTER)
++    elif reason == "missing":
++        (copy / "app" / MODEL).unlink()
++    elif reason == "conflicting":
++        shutil.copy2(copy / "app" / MODEL, copy / "other.orm.yaml")
+     else:
+         (copy / ADAPTER).write_text("# local edit\n")
+-    refused(copy, baseline, reason, evidence)
++    refused(copy, baseline, "model" if reason in ("missing", "conflicting") else reason, evidence, control=reason)
+ 
+ 
+ def test_extension_coverage(original, candidate, evidence):
+@@ -496,3 +518,335 @@ def test_extension_coverage(original, candidate, evidence):
+     control = compare_cases(ids, cases, **scope, unresolved=report["unresolved"])
+     assert control == {"status": "incomplete", "reasons": ["U1"]}
+     evidence["controls"]["U1"] = control
++
++
++BEFORE = "1ff3649bc46306b3d8f44f46c361561c5b59afa338c01c61b5ba358070ca8eeb"
++EVOLVE = [MODEL, "proposal.json", "--workspace", ".", "--records", "records", "--policy", "additive",
++          "--format", "json"]
++
++
++def checkout_proposal():
++    operation = json.loads(PROVIDER.with_name("check_out.json").read_bytes())
++    text = (TRIAL / "app" / MODEL).read_text() + "  - " + json.dumps(operation) + "\n"
++    candidate = dict(text=text, sha256=sha256(text.encode()).hexdigest(), encoding="utf-8", media_type="application/yaml")
++    add = dict(operation_id="checkout", kind="add", after=operation,
++               locator=dict(locator_kind="element", collection="operations", element_id="check_out"))
++    return dict(schema_version=3, proposal_id="checkout", expected_model_sha256=BEFORE,
++                candidate_model=candidate, operations=[add], rationale="Remove the bound person's existing entry.",
++                audit=dict(actor_id="fixture", origin="badge-plan", requested_at="2026-12-14T00:00:00Z"),
++                linked_projects=[], artifacts=[])
++
++
++def preview_checkout(work, run):
++    assert digest(work / MODEL) == BEFORE
++    proposal = checkout_proposal()
++    (work / "proposal.json").write_text(json.dumps(proposal))
++    before = snapshot(work)
++    result = run(work, "gnd", "evolve", "preview", *EVOLVE, "--out", "preview.json")
++    assert result["exit"] == 0, result["stderr"] + result["stdout"][:500]
++    reviewed = snapshot(work)
++    assert all(reviewed[key] == value for key, value in before.items())
++    preview = json.loads((work / "preview.json").read_bytes())
++    review_checkout(work, preview)
++    return reviewed, result | {"inputs": before, "preview_sha256": PREVIEW}
++
++
++def canonical(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
++
++
++def identity(value):
++    return sha256(canonical(value).encode()).hexdigest()
++
++
++# Reviewed pinned preview. Bind the entire report, including the verbalization and provenance.
++AFTER = "d62fca9d4c28730f311d72b956cf353e9a36c12033d18631357ea0800833891f"
++PREVIEW = "0e900f50642e57e7f98093842d41da7dd96b26e630fc8e6ec87e353a86b612fd"
++
++
++def review_checkout(work, preview):
++    proposal = checkout_proposal()
++    assert digest(work / MODEL) == BEFORE and (work / "proposal.json").read_text() == json.dumps(proposal)
++    add, = proposal["operations"]
++    op = add["after"]
++    atom = {"fact_type": "entry", "bind": {"person": "$person"}}
++    assert op["parameters"] == [{"name": "person", "object_type": "person"}]
++    condition, = op["preconditions"]
++    assert condition["id"] == "requires_entry" and condition["require"] == [atom]
++    assert op["effects"] == [{"retract": atom}]
++    add.update(before=None, before_sha256=None, after_sha256=identity(op))
++    assert preview["proposal"] == proposal and preview["proposal_sha256"] == identity(proposal)
++    assert preview["before_model"]["text"].encode() == (work / MODEL).read_bytes()
++    assert preview["candidate_model"] == proposal["candidate_model"]
++    assert preview["affected_references"] == ["operations[check_out]"]
++    assert preview["validation"] == {"valid": True, "warnings": [], "model_sha256": AFTER}
++    assert not preview["breaking"] and preview["policy"] == "additive" and not preview["policy_issues"]
++    assert [(e["reference"], e["change"]) for e in preview["blast_radius"]["entries"]] == [
++        ("model", "modified"), ("model.verbalization", "modified"),
++        ("operations[check_out]", "added"), ("operations[check_out].provenance", "added")]
++    assert preview["preview_sha256"] == PREVIEW == identity({k: v for k, v in preview.items() if k != "preview_sha256"})
++
++
++def apply_checkout(work, reviewed, run):
++    if snapshot(work) != reviewed:
++        raise ValueError("stale")
++    preview = json.loads((work / "preview.json").read_bytes())
++    review_checkout(work, preview)
++    applied = run(work, "gnd", "evolve", "apply", *EVOLVE, "--preview", "preview.json")
++    assert applied["exit"] == 0, applied["stderr"]
++    state, end = json.JSONDecoder().raw_decode(applied["stdout"])
++    record = json.loads(applied["stdout"][end:])
++    for item in (state, record):
++        assert (item["old_model_sha256"], item["new_model_sha256"], item["preview_sha256"]) == (BEFORE, AFTER, PREVIEW)
++        assert item["proposal_sha256"] == preview["proposal_sha256"]
++    assert record["published_with_drift"] is False and record["validation"] == preview["validation"]
++    assert record["operations"] == preview["proposal"]["operations"]
++    assert record["blast_radius_sha256"] == preview["blast_radius"]["report_sha256"]
++    assert digest(work / MODEL) == AFTER
++    return applied | {"inputs": reviewed}
++
++
++def stale_checkout(work, reviewed, run, name):
++    path = work / name
++    saved = path.read_bytes()
++    path.write_bytes(saved + b"\n")
++    before = snapshot(work)
++    command = Mock(wraps=run)
++    with pytest.raises(ValueError, match="stale") as exc:
++        apply_checkout(work, reviewed, command)
++    command.assert_not_called()
++    assert snapshot(work) == before
++    path.write_bytes(saved)
++    return dict(invocation="apply_checkout", input=before[name], refusal=str(exc.value), calls=command.call_count, changes={})
++
++
++def checkout_cases(root, run):
++    app = root / "app"
++    cases = {}
++    ada, eve = {"person": "Ada"}, {"person": "Eve"}
++    post = {"enrolled": [ada, eve], "entry": [eve]}
++    for name, entries, code in (("present", [ada, eve], 0), ("absent", [eve], 1)):
++        data = json.loads((app / "fixtures/native.json").read_bytes())
++        data["facts"] = post | {"entry": entries}
++        source = "../../checkout.json"
++        (app / source).write_text(canonical(data))
++        result = run(app, "python", "-m", "service.checkout", "--native", source, "--person", "Ada")
++        assert result["exit"] == code, result
++        assert result["stdout"] == ("" if code else json.dumps(post, sort_keys=True) + "\n")
++        report = json.loads(result["stderr"])
++        assert report["error"] is None and report["exit_code"] == code
++        assert report["outcome"] == ("violated" if code else "accepted")
++        assert report["acceptance_ready"] is (code == 0)
++        walk = report["transition"]
++        assert walk["evaluated"] is True and not walk["pre_snapshot_verdicts"]
++        assert walk["computed_post"]["facts"] == post
++        step, = walk["steps"]
++        assert step["operation"] == "check_out" and step["bindings"] == ada
++        assert [(v["kind"], v["obligation"], v["verdict"]) for v in step["verdicts"]] == (
++            [("precondition", "requires_entry", "fail"), ("retract-target", None, "fail")] if code else [])
++        assert digest(app / source) == identity(data)
++        cases[name] = result | {"inputs": {source: identity(data)}}
++    return cases
++
++
++CONTRACT = "app/service/architecture.contract.yaml"
++CALLER = "app/service/checkout.py"
++GENERATED = {
++    MANIFEST: "5930ec8ec1e5023d5f6fbc030aa6e21710eb458f47af08557e4d08080425114f",
++    "app/service/artifacts/model.verbalization.txt": "b4ae5ad57ba0d60600177bcc208f63840afe2b12e540b9c10f43553357a82f75",
++    "app/service/artifacts/model.artifacts.json": "57f54b4bc2dd50f2aef765792032c3ef62b5c586bcbe2ddb6023815bbdc015b5",
++}
++
++
++def checkout_contract():
++    old = (TRIAL / CONTRACT).read_text()
++    return old.replace("modules:\n", """modules:
++  - path: checkout.py
++    symbols: [{name: main, parameters: []}]
++""").replace("entry_points:\n", """entry_points:
++  - module: checkout
++    subcommands: []
++    flags: [--person, --native]
++    consumes: [entry]
++    produces: [entry]
++    exits: [{code: 0, meaning: accepted}, {code: 1, meaning: denied}, {code: 2, meaning: unavailable}]
++""").encode()
++
++
++def check_application(root, run):
++    validated = run(root / "app", "gnd", "validate", MODEL)
++    assert validated["exit"] == 0, validated
++    calls = checkout_cases(root, run)
++    data = observe(root, run, CASES)
++    contract = json.loads(data["conformance"]["stdout"])["architecture"]
++    assert contract["declared"]["entry_points"] == 2 and "checkout.py" in contract["scanned"]
++    assert not discrepancies(CASES, data["cases"])
++    return data | {"checkout": calls, "validate": validated}
++
++
++def model_change(directory, target, baseline, run):
++    assert snapshot(target) == baseline and CALLER not in baseline
++    owners = json.loads((target / MANIFEST).read_bytes())["files"]
++    derived = {"app/service/" + f["relpath"] for f in owners if f["ownership"] == "derived"}
++    assert GENERATED.keys() - {MANIFEST} <= derived
++    assert CONTRACT in {"app/service/" + f["relpath"] for f in owners if f["ownership"] == "extension"}
++    work = directory / "evolve"
++    work.mkdir()
++    shutil.copy2(target / "app" / MODEL, work)
++    reviewed, command = preview_checkout(work, run)
++    controls = {name: stale_checkout(work, reviewed, run, name) for name in (MODEL, "proposal.json", "preview.json")}
++    applied = apply_checkout(work, reviewed, run)
++    candidate = shutil.copytree(target, directory / "trial", symlinks=True)
++    assert snapshot(candidate) == baseline
++    shutil.copyfile(work / MODEL, candidate / "app" / MODEL)
++    generated = run(candidate / "app", "gnd", "codegen", MODEL, "--out", "service")
++    assert generated["exit"] == 0, generated
++    outputs = GENERATED | {"app/" + MODEL: AFTER}
++    changes = {key: (baseline[key][0], value) for key, value in outputs.items()}
++    assert snapshot(candidate) == baseline | changes
++    contract = checkout_contract()
++    (candidate / CONTRACT).write_bytes(contract)
++    caller = PROVIDER.with_name("checkout.py")
++    shutil.copy2(caller, candidate / CALLER)
++    changes[CONTRACT] = (baseline[CONTRACT][0], sha256(contract).hexdigest())
++    changes[CALLER] = (stat.S_IFREG | 0o644, digest(caller))
++    expected = baseline | changes
++    assert snapshot(candidate) == expected
++    tested = check_application(candidate, run)
++    assert snapshot(candidate) == expected and tested["tree"] == expected
++    assert snapshot(target) == baseline
++    assert all((target / path).lstat().st_nlink == 1 for path in changes if path in baseline)
++    for path in changes:
++        shutil.copy2(candidate / path, target / path)
++    assert snapshot(target) == expected
++    checked = check_application(target, run)
++    assert checked == tested and snapshot(target) == expected
++    return dict(preview=command, controls=controls, apply=applied, generate=generated, changes=changes,
++                verified=checked, candidate_sha256=identity(tested))
++
++
++PLUGINS = ("dvtp", "dvtm")
++NOTES = ROOT / ".planning/milestones/gnd-application-extension/notes/phase-2"
++
++
++def installed_skills(directory, plugin):
++    package = shutil.copytree(ROOT / "plugins" / plugin, directory / plugin)
++    reviewed = json.loads((ROOT / "tests/fixtures/plugin-parity/cells.json").read_bytes())["documents"]
++    files = {}
++    for name in ("gnd-existing-applications/SKILL.md", "gnd-existing-applications/agents/openai.yaml",
++                 "gnd-application/SKILL.md"):
++        path = package / "skills" / name
++        expected = reviewed["skills/" + name]
++        files[name] = digest(path)
++        assert files[name] == (expected[plugin] if isinstance(expected, dict) else expected)
++    skill = package / "skills/gnd-existing-applications"
++    instructions = (skill / "SKILL.md").read_text()
++    assert "disable-model-invocation: true" in instructions.split("---")[1]
++    assert "allow_implicit_invocation: false" in (skill / "agents/openai.yaml").read_text()
++    assert "Review the preview" in instructions and "Stop on drift" in instructions
++    return package, files
++
++
++def new_app_guard(directory, package, run):
++    instructions = (package / "skills/gnd-application/SKILL.md").read_text()
++    assert "Inspect the destination including hidden\nfiles before writing. Stop if it contains anything." in instructions
++    target = directory / "new-app"
++    target.mkdir()
++    (target / ".keep").touch()
++    before = snapshot(target)
++    # Execute the installed prose's directory check. The skill has no executable entry point.
++    inspect = run(target, "python", "-I", "-c",
++                  "import os, sys; names = os.listdir('.'); print(names); sys.exit(bool(names))")
++    assert inspect["exit"] == 1 and inspect["stdout"] == "['.keep']\n"
++    assert snapshot(target) == before
++    return inspect | {"inputs": before, "changes": {}}
++
++
++def installed_trial(directory, plugin, run):
++    package, skills = installed_skills(directory, plugin)
++    cases = {"new-app": new_app_guard(directory, package, run)}
++    original = baseline_trial(directory / "source", run)
++    root, baseline = original
++    cases["baseline"] = baseline
++    controls = {"controls": {}}
++    for reason in ("ownership", "link", "missing", "conflicting", "stale"):
++        conflict(directory / reason, original, controls, reason)
++    cases.update(controls["controls"])
++    cases["regression"] = regression(directory / "regression", original, run, "arrays")
++    target = shutil.copytree(root, directory / "provider/trial", symlinks=True)
++    stage_candidate(target, baseline=baseline, replacement=PROVIDER.read_bytes(), write=Path.write_bytes)
++    provider = observe(target, run, CASES)
++    scope = dict(before=baseline["tree"], after=provider["tree"], replacement_digest=digest(PROVIDER))
++    result = compare_cases(list(PLAN), provider["cases"], **scope)
++    assert result == {"status": "complete", "reasons": []}
++    assert provider["conformance"] == baseline["conformance"]
++    for name in CASES.keys() - set(PLAN["R1"].split()):
++        assert provider["cases"][name] == baseline["cases"][name]
++    cases["provider"] = provider | {"comparison": result, "changes": {ADAPTER: provider["tree"][ADAPTER]}}
++    control = target / "evidence/control"
++    request = run(control, "python", "-IS", "evaluate.py", "capabilities.json", "extension.json")
++    report = json.loads(request["stdout"])
++    unresolved = report["unresolved"]
++    assert request["exit"] == 1 and report["verdict"] == "incomplete" and unresolved == ["U1"]
++    incomplete = compare_cases(list(PLAN), provider["cases"], **scope, unresolved=unresolved)
++    assert incomplete == {"status": "incomplete", "reasons": ["U1"]}
++    assert snapshot(target) == provider["tree"]
++    cases["U1"] = request | {"inputs": snapshot(control), "comparison": incomplete, "changes": {}}
++    cases["model"] = model_change(directory, target, provider["tree"], run)
++    assert snapshot(root) == baseline["tree"]
++    return dict(plugin=plugin, skills=skills, revision=GND_COMMIT, driver=digest(Path(__file__)),
++                plan=PLAN, cases=cases)
++
++
++def trial_bytes(actual):
++    return (json.dumps(actual, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
++
++
++def verify_evidence(path, actual):
++    # Exact canonical bytes also reject duplicate JSON keys and bool/int substitutions.
++    assert path.is_file() and not path.is_symlink(), f"missing trial {path}"
++    assert digest(path) == sha256(trial_bytes(actual)).hexdigest(), f"trial differs: {path}"
++
++
++def run_installations(tmp_path, run, notes, trial):
++    """Capture one real installation or independently replay both against the retained files."""
++    capture = os.getenv("DVT_GND_CAPTURE")
++    required = os.getenv("DVT_GND_REPLAY") == "required"
++    plugins = PLUGINS
++    if capture:
++        folder = Path(capture).resolve()
++        assert not required and not folder.is_relative_to(ROOT)
++        selected = os.environ["DVT_GND_PLUGIN"]
++        assert selected in PLUGINS
++        plugins = (selected,)
++        folder.mkdir(parents=True, exist_ok=True)
++    else:
++        folder = notes if required else tmp_path
++    for plugin in plugins:
++        actual = trial(tmp_path / plugin, plugin, run)
++        assert actual["plugin"] == plugin
++        path = folder / f"{plugin}.json"
++        if not required:
++            with path.open("xb") as stream:
++                stream.write(trial_bytes(actual))
++        verify_evidence(path, actual)
++        yield actual
++
++
++def test_installed_extension(tmp_path, run):
++    results = list(run_installations(tmp_path, run, NOTES, installed_trial))
++    if len(results) == 2:
++        first, second = results
++        assert first["skills"] != second["skills"]
++        assert identity(first["cases"]) == identity(second["cases"])
++    actual = results[0]
++    path = tmp_path / "damaged.json"
++    with pytest.raises(AssertionError, match="missing trial"):
++        verify_evidence(path, actual)
++    cases = actual["cases"]
++    for change in ({"plugin": "other"}, {"skills": {}}, {"revision": "stale"}, {"cases": {}},
++                   {"cases": cases | {"provider": "skipped"}}, {"cases": cases | {"U1": cases["U1"] | {"exit": 0}}},
++                   {"cases": cases | {"model": cases["model"] | {"changes": {}}}}):
++        path.write_bytes(trial_bytes(actual | change))
++        with pytest.raises(AssertionError, match="trial differs"):
++            verify_evidence(path, actual)
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index 8e7272b4..1c143a0b 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -32,7 +32,7 @@ def gate(root):
+ 
+ def check_summary(done):
+     assert done.returncode == 0, done.stderr
+-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 194 paths, 56 executable pairs, "
++    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, "
+                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
+ 
+ 
+@@ -73,9 +73,9 @@ def test_offline_parity():
+ def test_independent_cases_cover_the_verified_union():
+     cases = json.loads((ROOT / CELLS).read_bytes())
+     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
+-    assert len(paths) == len(set(paths)) == 194
+-    assert len(cases["features"]) == 22
+-    assert len(cases["documents"]) == 137 and len(cases["observations"]) == 43
++    assert len(paths) == len(set(paths)) == 196
++    assert len(cases["features"]) == 23
++    assert len(cases["documents"]) == 139 and len(cases["observations"]) == 43
+     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
+     for side in SIDES:
+         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
+@@ -141,6 +141,8 @@ def test_parity_selection_cannot_substitute_results(repo, original, replacement,
+ 
+ 
+ @pytest.mark.parametrize("path,old,new,reason", [
++    ("skills/gnd-existing-applications/SKILL.md", "Review the preview", "Skip the preview", "gnd-existing-applications"),
++    ("skills/gnd-existing-applications/agents/openai.yaml", "false", "false # changed", "gnd-existing-applications"),
+     ("skills/coders/scripts/coders_tool.py", None, "", "coders_tool.py"),
+     ("skills/coders/scripts/coders_tool.py", None, "raise SystemExit(0)\n", "coders_tool.py"),
+     ("skills/coders/scripts/coders_tool.py", "return \"Coded-By: \" + value", "return 'skipped'", "coders_tool.py"),
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 32dc7146..dbd2f944 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -1060,18 +1060,22 @@ def test_parity_union_permissions(union_files, fault):
+ 
+ 
+ @pytest.mark.parametrize("side", SIDES)
++@pytest.mark.parametrize("entry", ["dependency-exposure", "gnd-existing-applications"])
+ @pytest.mark.parametrize("file,old,new", [
++    ("SKILL.md", None, None),
++    ("agents/openai.yaml", None, None),
+     ("SKILL.md", b"disable-model-invocation: true", b"disable-model-invocation: false"),
+     ("SKILL.md", b"description:", b"allowed-tools: Bash\ndescription:"),
+     ("agents/openai.yaml", b"allow_implicit_invocation: false", b"allow_implicit_invocation: true"),
+ ])
+-def test_paired_exposure_permissions(side, file, old, new):
++def test_paired_explicit_permissions(side, entry, file, old, new):
+     files = build_plugins.disk_packages(ROOT)[side]
+-    path = "skills/dependency-exposure/" + file
+-    before = files[path]
+-    assert old in before.data
+-    files[path] = before._replace(data=before.data.replace(old, new))
+-    assert any("dependency-exposure" in error for error in build_plugins.union_controls(side, files))
++    path = f"skills/{entry}/{file}"
++    before = files.pop(path)
++    if old:
++        assert old in before.data
++        files[path] = before._replace(data=before.data.replace(old, new))
++    assert any(entry in error for error in build_plugins.union_controls(side, files))
+ 
+ 
+ @pytest.mark.parametrize("side", SIDES)
+@@ -1208,8 +1212,10 @@ def test_paired_catalog(installed, side):
+     paths = {path: mode for files in baseline.values() for path, (mode, _) in files.items()}
+     assert len(paths) == 117
+     expected = {Path(p).parent.name for p in paths if p.endswith("/SKILL.md")} | set(CANONICAL.values())
+-    expected.add("dependency-exposure")
+-    assert len(expected) == 19
++    expected.update({"dependency-exposure", "gnd-existing-applications"})
++    assert len(expected) == 20
++    paths["skills/gnd-existing-applications/SKILL.md"] = "100644"
++    paths["skills/gnd-existing-applications/agents/openai.yaml"] = "100644"
+     paths["skills/dependency-exposure/SKILL.md"] = "100644"
+     paths["skills/dependency-exposure/agents/openai.yaml"] = "100644"
+     paths["skills/dependency-exposure/references/forecast.md"] = "100644"
+@@ -1245,7 +1251,7 @@ def test_paired_catalog(installed, side):
+               if path.is_file() and "__pycache__" not in path.parts}
+     assert assets == paths
+     inventory = json.loads((ROOT / INVENTORY).read_bytes())
+-    assert len(inventory["shared"]) == 193 and len(inventory["executable"]) == 7
++    assert len(inventory["shared"]) == 195 and len(inventory["executable"]) == 7
+     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
+     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
+     assert len(list((package / "agents").glob("*.md"))) == 5
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index 758f7ed8..2b9939bb 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -304,7 +304,7 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
+     preview = release(repo, "tag", "--dry-run")
+     assert preview.returncode == 0 and not git(repo, "tag"), preview.stderr
+     evidence = preview.stdout.splitlines()[0]
+-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 194 paths, 56 executable pairs, 0 skipped, sha256=")
++    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=")
+     # The history before the first release predates the plugins: the notes do not list it.
+     assert preview.stdout.rstrip().endswith("- First release.") and "start" not in preview.stdout.split("\n\n", 2)[-1]
+     done = release(repo, "tag")
+@@ -561,7 +561,7 @@ def corrupt_behavior(repo, fault):
+         cases["features"]["usage"]["positive"] = "Skipped until later"
+         fixture.write_text(json.dumps(cases, indent=2) + "\n")
+     else:
+-        summary = "plugin parity: 8 solo, 12 dual, 194 paths, 56 executable pairs, 0 skipped, sha256=" + "0" * 64
++        summary = "plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=" + "0" * 64
+         if fault == "skipped":
+             summary = summary.replace("0 skipped", "1 skipped")
+         elif fault == "incomplete":
+diff --git a/tests/test_sync.py b/tests/test_sync.py
+index 711a9960..2377cc24 100644
+--- a/tests/test_sync.py
++++ b/tests/test_sync.py
+@@ -668,12 +668,13 @@ def test_both_examples_deliver_gnd_application_and_valid_handle_issue(tmp_path,
+     (project / ".devtools.toml").write_text((sync.SOURCE_ROOT / "examples" / example).read_text())
+     assert run("apply", "--project", project) == 0
+     skills = project / ".claude/skills"
+-    guidance = Path("gnd-application/SKILL.md")
+-    assert (skills / guidance).read_bytes() == (sync.SOURCE_ROOT / "skills" / guidance).read_bytes()
++    for guidance in ("gnd-application/SKILL.md", "gnd-existing-applications/SKILL.md",
++                     "gnd-existing-applications/agents/openai.yaml"):
++        assert (skills / guidance).read_bytes() == (sync.SOURCE_ROOT / "skills" / guidance).read_bytes()
+     spec = importlib.util.spec_from_file_location("phase_tool", sync.SOURCE_ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+     phase_tool = importlib.util.module_from_spec(spec)
+     spec.loader.exec_module(phase_tool)
+-    for name in ("handle-issue", "gnd-application"):
++    for name in ("handle-issue", "gnd-application", "gnd-existing-applications"):
+         assert phase_tool.check_skill(project, skills / name) == []
+ 
+ 

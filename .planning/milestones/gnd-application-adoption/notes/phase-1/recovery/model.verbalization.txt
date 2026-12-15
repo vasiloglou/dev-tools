@@ -1,0 +1,17 @@
+=== Header ===
+Complete deterministic ORM review; version=2 model_id="urn:library:renewals" source={"kind":"codebase"}
+
+=== Object Types ===
+[object-type:loan_id] LoanId is a value of type String. canonical={"id":"loan_id","kind":"value","name":"LoanId","primitive":"String"}
+
+=== Fact Types ===
+[fact-type:current] LoanId is current. reading="{LoanId} is current" canonical={"id":"current","reading":"{LoanId} is current"}
+[role:current:loan] loan is played by LoanId. canonical={"object_type":"loan_id","role_name":"loan"}
+[fact-type:renewed] LoanId is renewed. reading="{LoanId} is renewed" canonical={"id":"renewed","reading":"{LoanId} is renewed"}
+[role:renewed:loan] loan is played by LoanId. canonical={"object_type":"loan_id","role_name":"loan"}
+
+=== Operations ===
+[operation:renew_loan] Renew LoanId. Parameters: loan: loan_id. source=explicit status=confirmed canonical={"id":"renew_loan","parameters":[{"name":"loan","object_type":"loan_id"}],"provenance":{"user_quote":"return 0, f\"renewed {loan['id']}\""},"reading":"Renew {LoanId}","source":"explicit","status":"confirmed"}
+[operation-precondition:renew_loan:current_only] Before this operation may fire, current(loan=loan) must hold. [from explicit, confirmed; modality=alethic] index=0 canonical={"id":"current_only","modality":"alethic","provenance":{"user_quote":"if loan[\"overdue\"]: return 1, \"denied overdue\""},"require":[{"bind":{"loan":"$loan"},"fact_type":"current"}],"source":"explicit","status":"confirmed"}
+[operation-effect:renew_loan:0] assert renewed(loan=loan). canonical={"assert":{"bind":{"loan":"$loan"},"fact_type":"renewed"}}
+[operation-frame:renew_loan] Deltas to the fact types this operation touches are graded alethic. modality=alethic canonical={"modality":"alethic"}

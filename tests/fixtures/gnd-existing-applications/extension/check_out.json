@@ -1,0 +1,18 @@
+{
+  "id": "check_out",
+  "reading": "Check out {Person}",
+  "parameters": [{"name": "person", "object_type": "person"}],
+  "preconditions": [{
+    "id": "requires_entry",
+    "require": [{"fact_type": "entry", "bind": {"person": "$person"}}],
+    "modality": "alethic",
+    "source": "explicit",
+    "status": "confirmed",
+    "provenance": {"csdp_step": 7, "user_quote": "Require an existing entry for check-out."}
+  }],
+  "effects": [{"retract": {"fact_type": "entry", "bind": {"person": "$person"}}}],
+  "frame": {"modality": "alethic"},
+  "source": "explicit",
+  "status": "confirmed",
+  "provenance": {"csdp_step": 7, "user_quote": "Add a new operation requiring an entry and removing it."}
+}
