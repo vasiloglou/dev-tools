@@ -1,0 +1,336 @@
+diff --git a/.planning/milestones/gnd-application-extension/notes/phase-2/executed.txt b/.planning/milestones/gnd-application-extension/notes/phase-2/executed.txt
+index 1fc3d50e..683e49b0 100644
+--- a/.planning/milestones/gnd-application-extension/notes/phase-2/executed.txt
++++ b/.planning/milestones/gnd-application-extension/notes/phase-2/executed.txt
+@@ -40,6 +40,14 @@ tests.test_gnd_existing_applications::test_extension_refusal[link]
+ tests.test_gnd_existing_applications::test_extension_refusal[hardlink]
+ tests.test_gnd_existing_applications::test_extension_refusal[stale]
+ tests.test_gnd_existing_applications::test_extension_coverage
++tests.test_gnd_existing_applications::test_checkout_population[present]
++tests.test_gnd_existing_applications::test_checkout_population[absent]
++tests.test_gnd_existing_applications::test_checkout_population[missing]
++tests.test_gnd_existing_applications::test_checkout_population[corrupt]
++tests.test_gnd_existing_applications::test_checkout_population[reordered]
++tests.test_gnd_existing_applications::test_checkout_population[duplicate]
++tests.test_gnd_existing_applications::test_checkout_population[yaml]
++tests.test_gnd_existing_applications::test_model_change_caller_mode
+ tests.test_gnd_existing_applications::test_installed_extension
+ tests.test_gnd_application::test_selection[17-True]
+ tests.test_gnd_application::test_selection[15-False]
+diff --git a/.planning/milestones/gnd-application-extension/notes/phase-2/trials.md b/.planning/milestones/gnd-application-extension/notes/phase-2/trials.md
+index badd70b0..6a9cc822 100644
+--- a/.planning/milestones/gnd-application-extension/notes/phase-2/trials.md
++++ b/.planning/milestones/gnd-application-extension/notes/phase-2/trials.md
+@@ -2,11 +2,11 @@
+ 
+ I read both installed procedures in each package, checked the explicit invocation controls and followed the fixture README. After reviewing the additive proposal I ran each package separately against fresh disposable applications. The original hidden file stopped new application work. The provider changed only roster.py. The original arrays still worked. The deliberately broken arrays and U1 each made their own result incomplete. Missing and conflicting models, ambiguous ownership, a link and drift each had zero writer calls.
+ 
+-Check-out changed the model, caller and four generated files. Validation and conformance ran on the candidate and applied project. Ada could check out without losing Eve's entry. A missing entry denied check-out. The model, proposal and preview drift controls blocked application. Each package produced the same 11 case results. The installed skill digests differ across packages as expected. Replay required both recorded results to match fresh executions. Ordinary runs use disposable evidence.
++Check-out changed the model, two authored files (the caller and architecture contract), two derived artifacts and the manifest. Validation and conformance ran on the candidate and applied project. Ada could check out without losing Eve's entry. A missing entry denied check-out. The repaired caller classified missing and corrupt populations as unavailable without output. Reordered JSON, YAML and repeated matching entries yielded the expected post-population. The model, proposal and preview drift controls blocked application. Each package produced the same 11 case results. The installed skill digests differ across packages as expected. Replay required both recorded results to match fresh executions. Ordinary runs use disposable evidence.
+ 
+ The adjacent dvtp.json and dvtm.json are staged with the record after the diff review. The reach summary and seven dispositions are retained in Git. The full diagnostic and JUnit report stay private. SHA-256 follows.
+ 
+-    a9e35745499d19079aa99b56ead88257f59c89750091e4f04aea8d9381b777fc  dvtm.json
+-    b52ceee49a742fbc46638ef6d08ef0aa8a6464ccc528e698e21e70010d837462  dvtp.json
+-    e1f45e8ce44771a4daf1d8a07ccb28f01076b26fe89969199eea7a0c1b6e07ca  reach-final.json
+-    e3ae6980ff2744db143313b720fe718fee590c3cd92367b377f044f6dc90f49a  app.xml
++    d51232a6f9579d1faa00344b93df6e589325e065cb62aa2deaa0d3484d18b994  dvtm.json
++    041ee66db9fb433fb9fc9b1fa7d94823efbf0f45769f1a44b21f58159cc2504b  dvtp.json
++    e122ad8aa2f061d208002f1896dc38fdf05733b3e14ba6c3ee8db0ff416f965c  reach-final.json
++    51f77e6c9ff385096b63ada2dd3fbd1f026218302ab9d6c36c499f3530980789  app.xml
+diff --git a/.planning/milestones/gnd-application-extension/notes/phase-2/verification.md b/.planning/milestones/gnd-application-extension/notes/phase-2/verification.md
+index 6c29b34f..5027ab24 100644
+--- a/.planning/milestones/gnd-application-extension/notes/phase-2/verification.md
++++ b/.planning/milestones/gnd-application-extension/notes/phase-2/verification.md
+@@ -1,21 +1,21 @@
+-# Verification of e9858f798f56c70fff0f965bc441ded107856c8c
++# Verification of 542d9656b7cb92d1aaed638cfdbe655c201e1086
+ 
+-Run on beast-3 with GND at 391db8dea8f0fd488d1e07fce7fae34d3579bb52 and Python 3.11. The independent application gate executed 103 cases with no skips.
++Run on beast-3 with GND at 391db8dea8f0fd488d1e07fce7fae34d3579bb52 and Python 3.11. The independent application gate executed 111 cases with no skips.
+ 
+     DVT_GND_REPLAY=required uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_existing_applications.py tests/test_gnd_application.py -q
+-    ........................................................................ [ 69%]
+-    ...............................                                          [100%]
+-    103 passed in 103.72s (0:01:43)
++    ........................................................................ [ 64%]
++    .......................................                                  [100%]
++    111 passed in 294.36s (0:04:54)
+     exit 0
+ 
+     DVT_GND_CAPTURE=<external-directory> DVT_GND_PLUGIN=dvtp uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_existing_applications.py::test_installed_extension -q
+     .                                                                        [100%]
+-    1 passed in 38.22s
++    1 passed in 62.48s (0:01:02)
+     exit 0
+ 
+     DVT_GND_CAPTURE=<external-directory> DVT_GND_PLUGIN=dvtm uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_existing_applications.py::test_installed_extension -q
+     .                                                                        [100%]
+-    1 passed in 38.21s
++    1 passed in 62.17s (0:01:02)
+     exit 0
+ 
+     uv run --no-project --python 3.11 python devtools/build_plugins.py --check
+@@ -42,5 +42,5 @@ Run on beast-3 with GND at 391db8dea8f0fd488d1e07fce7fae34d3579bb52 and Python 3
+     search rules: no new findings
+     capability: devtools/build_plugins.py:union_controls matches routing.setup / skills/workflow-routing/scripts/setup.py:check_prior_guidance (canonical, entry, original). Record reuse/adapt/reject.
+     capability: devtools/release_plugins.py:check_behavior matches handoff.notes / skills/dev-handoff/scripts/handoff.py:ignored_inventory (checkout, credential, file, ignored). Record reuse/adapt/reject.
+-    changed against b12f8aeb (b12f8ae): 37 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
++    changed against b12f8aeb (b12f8ae): 48 file(s) differ; 0 to fix, 0 warning(s), 0 to reread
+     exit 0
+diff --git a/.planning/milestones/gnd-application-extension/notes/reviews/phase-2-r1/FINDINGS.md b/.planning/milestones/gnd-application-extension/notes/reviews/phase-2-r1/FINDINGS.md
+index 9650660f..98b8fe5f 100644
+--- a/.planning/milestones/gnd-application-extension/notes/reviews/phase-2-r1/FINDINGS.md
++++ b/.planning/milestones/gnd-application-extension/notes/reviews/phase-2-r1/FINDINGS.md
+@@ -6,9 +6,9 @@ Gemini read all 40 changed files in the diff through tests/test_sync.py. It chec
+ 
+ | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
+ |---|---|---|---|---|---|---|
+-| F1 | Unavailable check-out and re-parsing accepted input | yes | blocking | open | — | Missing and malformed populations exit 1. Duplicate entries and YAML expose the second parser. Reordered JSON already works. Check each input with test_checkout_population. |
+-| F2 | Hardcoded caller mode | yes | hardening | open | — | test_model_change_caller_mode uses a real 0664 copy. Compare the source mode and digest. |
+-| F3 | Authored contract counted as generated | yes | completeness | open | — | Check the six changes against the manifest and correct trials.md. |
++| F1 | Unavailable check-out and re-parsing accepted input | yes | blocking | fixed | 542d9656b7cb92d1aaed638cfdbe655c201e1086 | Missing and malformed populations exit 1. Duplicate entries and YAML expose the second parser. Reordered JSON already works. Check each input with test_checkout_population. |
++| F2 | Hardcoded caller mode | yes | hardening | fixed | 542d9656b7cb92d1aaed638cfdbe655c201e1086 | test_model_change_caller_mode uses a real 0664 copy. Compare the source mode and digest. |
++| F3 | Authored contract counted as generated | yes | completeness | fixed | 542d9656b7cb92d1aaed638cfdbe655c201e1086 | Check the six changes against the manifest and correct trials.md. |
+ 
+ The unnumbered style observations concern redundant substring checks behind exact digests, pinned fixture formatting, and JSON decoding at the beginning of a pinned output. The installed artifacts and builder have separate parser and mutation checks. No general YAML editing or arbitrary GND output formats are claimed.
+ 
+diff --git a/tests/fixtures/gnd-existing-applications/extension/README.md b/tests/fixtures/gnd-existing-applications/extension/README.md
+index 34a63057..30d81316 100644
+--- a/tests/fixtures/gnd-existing-applications/extension/README.md
++++ b/tests/fixtures/gnd-existing-applications/extension/README.md
+@@ -25,8 +25,11 @@ For check-out, the reviewed preview digest binds exactly one addition
+ ([check_out.json](check_out.json)) to the original model. Evolution runs in
+ a model-only workspace. Inspect the separate validation and four conformance
+ assertions on the actual application, the generated and authored file changes,
+-and both [caller](checkout.py) results. Ada’s check-out preserves Eve’s entry.
+-A missing entry denies without output. The original CLI cases run again.
++and the [caller](checkout.py) results. Check-out removes every matching Ada
++entry and preserves Eve’s entry. The cases cover reordered facts, repeated
++entries and YAML input. An absent entry denies check-out (exit 1). A missing
++or corrupt population makes check-out unavailable (exit 2). Neither failure
++publishes a population on stdout. The original CLI cases run again.
+ 
+ Keep the reviewed `dvtp.json` and `dvtm.json` unchanged in
+ `.planning/milestones/gnd-application-extension/notes/phase-2/`. Replay compares
+diff --git a/tests/fixtures/gnd-existing-applications/extension/checkout.py b/tests/fixtures/gnd-existing-applications/extension/checkout.py
+index dd3bf2c5..e5b5163e 100644
+--- a/tests/fixtures/gnd-existing-applications/extension/checkout.py
++++ b/tests/fixtures/gnd-existing-applications/extension/checkout.py
+@@ -1,30 +1,40 @@
+ """Publish the checked post-population only on acceptance."""
+ import argparse
++from collections import Counter
+ import json
+ import sys
+ from pathlib import Path
+ 
+ from gnd import api
+ from gnd.model import load_model
+-from gnd.population import load_population_bytes
++from gnd.population import load_population
+ from gnd.transition import operations_digest, transition_model_identity
+ 
+ from .badge import MODEL
+ 
+ 
++def _fact_counts(facts):
++    """Ignore row order while accounting for every occurrence of each fact."""
++    return {name: Counter(frozenset(row.items()) for row in rows) for name, rows in facts.items()}
++
++
+ def main():
+     parser = argparse.ArgumentParser()
+     parser.add_argument("--native", required=True, type=Path)
+     parser.add_argument("--person", required=True)
+     args = parser.parse_args()
+-    model = load_model(MODEL)
+-    source = args.native.read_bytes()
+-    pre = load_population_bytes(source, source=args.native.name, model=model)
+     row = {"person": args.person}
+-    steps = dict(steps_schema=1, model=MODEL.name, model_digest=transition_model_identity(model),
+-                 operations_digest=operations_digest(model.operations),
+-                 steps=[dict(op="check_out", bindings=row)])
+-    report = api.transition(model, pre, steps)
++    try:
++        model = load_model(MODEL)
++        pre = load_population(args.native, model=model)
++        steps = dict(steps_schema=1, model=MODEL.name, model_digest=transition_model_identity(model),
++                     operations_digest=operations_digest(model.operations),
++                     steps=[dict(op="check_out", bindings=row)])
++        report = api.transition(model, pre, steps)
++    except Exception as exc:
++        # Only an evaluated GND violation can deny check-out.
++        print(json.dumps({"status": "unavailable", "diagnostic": type(exc).__name__}), file=sys.stderr)
++        return 2
+     print(json.dumps(report), file=sys.stderr)
+     code = report["exit_code"]
+     walk = report["transition"]
+@@ -34,10 +44,13 @@ def main():
+         return 1
+     if report["outcome"] != "accepted" or code != 0 or report["acceptance_ready"] is not True:
+         return 2
+-    expected = json.loads(source)["facts"]
+-    expected["entry"].remove(row)
++    entries = pre.facts.get("entry", [])
++    if row not in entries:
++        return 2
++    # A GND retract removes all matches, including repeated copies of the same fact.
++    expected = pre.facts | {"entry": [entry for entry in entries if entry != row]}
+     actual = walk["computed_post"]["facts"]
+-    if actual != expected:
++    if _fact_counts(actual) != _fact_counts(expected):
+         return 2
+     print(json.dumps(actual, sort_keys=True))
+     return 0
+diff --git a/tests/test_gnd_existing_applications.py b/tests/test_gnd_existing_applications.py
+index 329446fe..f6c56592 100644
+--- a/tests/test_gnd_existing_applications.py
++++ b/tests/test_gnd_existing_applications.py
+@@ -620,33 +620,75 @@ def stale_checkout(work, reviewed, run, name):
+     return dict(invocation="apply_checkout", input=before[name], refusal=str(exc.value), calls=command.call_count, changes={})
+ 
+ 
+-def checkout_cases(root, run):
++CHECKOUT_CASES = {"present": 0, "absent": 1, "missing": 2, "corrupt": 2, "reordered": 0, "duplicate": 0, "yaml": 0}
++
++
++def checkout_input(app, name):
++    source = f"../../checkout-{name}.json"
++    if name == "missing":
++        return source, None
++    if name == "corrupt":
++        return source, b"{"
++
++    data = json.loads((app / "fixtures/native.json").read_bytes())
++    ada, eve = {"person": "Ada"}, {"person": "Eve"}
++    people = [eve, ada] if name == "reordered" else [ada, eve]
++    entries = {"absent": [eve], "duplicate": [ada, eve, ada]}.get(name, people)
++    data["facts"] = {"enrolled": people, "entry": entries}
++    if name == "yaml":
++        document = f"population: {canonical(data['population'])}\nfacts: {canonical(data['facts'])}\n"
++        return "../../checkout.yaml", document.encode()
++    return source, canonical(data).encode()
++
++
++def checkout_case(root, run, name):
+     app = root / "app"
+-    cases = {}
++    source, content = checkout_input(app, name)
++    path = app / source
++    if content is None:
++        assert not path.exists()
++        expected = None
++    else:
++        path.write_bytes(content)
++        expected = sha256(content).hexdigest()
++    before = snapshot(root)
++    result = run(app, "python", "-m", "service.checkout", "--native", source, "--person", "Ada")
++    assert snapshot(root) == before
++    assert (digest(path) if path.exists() else None) == expected
++    result["inputs"] = {source: expected}
++    code = CHECKOUT_CASES[name]
++    assert result["exit"] == code, result["stderr"]
++    if code == 2:
++        assert result["stdout"] == "" and "Traceback" not in result["stderr"]
++        error = json.loads(result["stderr"])
++        assert error["status"] == "unavailable" and error["diagnostic"]
++        return result
++
+     ada, eve = {"person": "Ada"}, {"person": "Eve"}
+-    post = {"enrolled": [ada, eve], "entry": [eve]}
+-    for name, entries, code in (("present", [ada, eve], 0), ("absent", [eve], 1)):
+-        data = json.loads((app / "fixtures/native.json").read_bytes())
+-        data["facts"] = post | {"entry": entries}
+-        source = "../../checkout.json"
+-        (app / source).write_text(canonical(data))
+-        result = run(app, "python", "-m", "service.checkout", "--native", source, "--person", "Ada")
+-        assert result["exit"] == code, result
+-        assert result["stdout"] == ("" if code else json.dumps(post, sort_keys=True) + "\n")
+-        report = json.loads(result["stderr"])
+-        assert report["error"] is None and report["exit_code"] == code
+-        assert report["outcome"] == ("violated" if code else "accepted")
+-        assert report["acceptance_ready"] is (code == 0)
+-        walk = report["transition"]
+-        assert walk["evaluated"] is True and not walk["pre_snapshot_verdicts"]
+-        assert walk["computed_post"]["facts"] == post
+-        step, = walk["steps"]
+-        assert step["operation"] == "check_out" and step["bindings"] == ada
+-        assert [(v["kind"], v["obligation"], v["verdict"]) for v in step["verdicts"]] == (
+-            [("precondition", "requires_entry", "fail"), ("retract-target", None, "fail")] if code else [])
+-        assert digest(app / source) == identity(data)
+-        cases[name] = result | {"inputs": {source: identity(data)}}
+-    return cases
++    post = {"enrolled": [eve, ada] if name == "reordered" else [ada, eve], "entry": [eve]}
++    assert result["stdout"] == ("" if code else json.dumps(post, sort_keys=True) + "\n")
++    report = json.loads(result["stderr"])
++    assert report["error"] is None and report["exit_code"] == code
++    assert report["outcome"] == ("violated" if code else "accepted")
++    assert report["acceptance_ready"] is (code == 0)
++    walk = report["transition"]
++    assert walk["evaluated"] is True and not walk["pre_snapshot_verdicts"]
++    assert walk["computed_post"]["facts"] == post
++    step, = walk["steps"]
++    assert step["operation"] == "check_out" and step["bindings"] == ada
++    assert [(v["kind"], v["obligation"], v["verdict"]) for v in step["verdicts"]] == (
++        [("precondition", "requires_entry", "fail"), ("retract-target", None, "fail")] if code else [])
++    return result
++
++
++@pytest.mark.parametrize("name", CHECKOUT_CASES)
++def test_checkout_population(tmp_path, run, name):
++    root = shutil.copytree(TRIAL, tmp_path / "trial")
++    model = root / "app" / MODEL
++    model.write_text(checkout_proposal()["candidate_model"]["text"])
++    assert digest(model) == AFTER
++    shutil.copy2(PROVIDER.with_name("checkout.py"), root / CALLER)
++    checkout_case(root, run, name)
+ 
+ 
+ CONTRACT = "app/service/architecture.contract.yaml"
+@@ -676,7 +718,7 @@ def checkout_contract():
+ def check_application(root, run):
+     validated = run(root / "app", "gnd", "validate", MODEL)
+     assert validated["exit"] == 0, validated
+-    calls = checkout_cases(root, run)
++    calls = {name: checkout_case(root, run, name) for name in CHECKOUT_CASES}
+     data = observe(root, run, CASES)
+     contract = json.loads(data["conformance"]["stdout"])["architecture"]
+     assert contract["declared"]["entry_points"] == 2 and "checkout.py" in contract["scanned"]
+@@ -684,6 +726,24 @@ def check_application(root, run):
+     return data | {"checkout": calls, "validate": validated}
+ 
+ 
++def copy_checkout_caller(caller, candidate):
++    mode = caller.lstat().st_mode
++    assert stat.S_ISREG(mode)
++    expected = (mode, digest(caller))
++    shutil.copy2(caller, candidate / CALLER)
++    return expected
++
++
++def test_model_change_caller_mode(tmp_path):
++    caller = tmp_path / "checkout.py"
++    shutil.copy2(PROVIDER.with_name("checkout.py"), caller)
++    caller.chmod(0o664)
++    candidate = tmp_path / "trial"
++    (candidate / CALLER).parent.mkdir(parents=True)
++    expected = copy_checkout_caller(caller, candidate)
++    assert snapshot(candidate)[CALLER] == expected == (stat.S_IFREG | 0o664, digest(caller))
++
++
+ def model_change(directory, target, baseline, run):
+     assert snapshot(target) == baseline and CALLER not in baseline
+     owners = json.loads((target / MANIFEST).read_bytes())["files"]
+@@ -706,10 +766,8 @@ def model_change(directory, target, baseline, run):
+     assert snapshot(candidate) == baseline | changes
+     contract = checkout_contract()
+     (candidate / CONTRACT).write_bytes(contract)
+-    caller = PROVIDER.with_name("checkout.py")
+-    shutil.copy2(caller, candidate / CALLER)
+     changes[CONTRACT] = (baseline[CONTRACT][0], sha256(contract).hexdigest())
+-    changes[CALLER] = (stat.S_IFREG | 0o644, digest(caller))
++    changes[CALLER] = copy_checkout_caller(PROVIDER.with_name("checkout.py"), candidate)
+     expected = baseline | changes
+     assert snapshot(candidate) == expected
+     tested = check_application(candidate, run)
