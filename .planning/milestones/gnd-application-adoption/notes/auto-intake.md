@@ -15,3 +15,7 @@ Use Gemini through Antigravity, gemini-4-neon-high, high effort, for the require
 > Approve local commits and local branch integration only
 
 The owner authorized one measured Codex App Server driver per active phase through close, including verification and repair, using the two specified worktrees, the released 0.2.14 capture adapter and separate private journals. The controller alone records submit and stop for its own new driver trace. No persistent capture changes. Require entry and completed checks with observed usage. Local commits and integration of the verified extension work into the adoption branch are authorized. No push, PR, merge to main, tag or publication.
+
+## Phase 1 · 2026-12-14
+
+Delegated approval under auto=true for D1–D3 and the prose and test cases of phase-1-spec.md at SHA-256 `1d8e84b14deae11193a5bfe9a9164a265d0725ec5f93add0b286ac81b4acdef5`. The owner approved the plan personally. The licensed scope here is the independent fixture experiment. Both the phase admission and managed hook readiness exited 0. A worktree-specific hook path was unavailable, so each Git command uses the repository's managed hooks via process configuration. No persistent change. A Codex qualification turn verified entry and completion with observed usage before implementation. All CI runs on beast-3.
