@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Adapt the rules_check.py synthesis subprocess pattern for the fictional checkout example. Guarded rule examples cannot supply paired uniqueness populations.",
+  "files": [
+    "examples/prove-lending/generate.py"
+  ],
+  "receipts": [
+    "3bfb6134f31748c6bfddfcfb6d4a06d0"
+  ],
+  "version": 1,
+  "id": "86ed714076d54b5aa22e7ddcd8f0a9e9"
+}

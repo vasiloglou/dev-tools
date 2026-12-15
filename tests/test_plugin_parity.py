@@ -1474,3 +1474,133 @@ def advance(route, selection, supervisor):
 """)
     done = run_installed_probe(repo, side, path, "usage_controller", expected)
     assert done.returncode == 1 and path in done.stderr, (done.stdout, done.stderr)
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_claim_controls(repo, provider):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    # Leave challenge enforcement intact so only the missing negative can escape.
+    dispatch = "def check_claim_controls(pl: Planning, nn: str, methods: list, *, facts, retained, text, path) -> list:"
+    original = script.read_text()
+    assert original.count(dispatch) == 1
+    script.write_text(original.replace(dispatch, dispatch + "\n    return []"))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "phase_tool.py: claim controls:" in done.stderr, done.stderr
+    assert "expected exit 1" in done.stderr and "got 0" in done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_challenge(repo, provider):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    dispatch = "if mode == \"required\":  # enforce challenge"
+    original = script.read_text()
+    assert original.count(dispatch) == 1
+    script.write_text(original.replace(dispatch, "if False:"))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "challenge" in done.stderr, done.stderr
+    assert "expected exit 1" in done.stderr and "got 0" in done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_challenge_valid_manifest(repo, provider):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    anchor = '    manifest = _control_file(folder, "manifest.json", report["manifest_sha256"])'
+    text = script.read_text()
+    assert text.count(anchor) == 1
+    script.write_text(text.replace(anchor, "    raise ValueError"))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "challenge: expected invalid evidence" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_challenge_execution(repo, provider):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    anchor = "    execution = _challenge_execution(folder, manifest, inputs, labels)"
+    text = script.read_text()
+    assert text.count(anchor) == 1
+    script.write_text(text.replace(anchor, '    execution = "0 executed"'))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "challenge" in done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("anchor,change", [
+    ('if row["observed"] != answers[key]:', 'if False:'),
+    ('_execution_require(answers[key] == expected)', 'pass'),
+    ('_execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))', 'pass'),
+    ('coverage.append(f"{name}/{variant}', 'if False: coverage.append(f"{name}/{variant}'),
+])
+def test_parity_challenge_comparison(repo, provider, anchor, change):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    text = script.read_text()
+    assert text.count(anchor) == 1
+    script.write_text(text.replace(anchor, change))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "challenge" in done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("anchor", ["if actual == control[\"faulty\"]:", "if not adequate:  # validation priority"])
+def test_parity_challenge_validation(repo, provider, anchor):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    text = script.read_text()
+    assert text.count(anchor) == 1
+    script.write_text(text.replace(anchor, "if False:"))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    # The expanded inheritance case reaches the shared priority rule first.
+    diagnostic = "inheritance:" if "validation priority" in anchor else "challenge"
+    assert done.returncode == 1 and diagnostic in done.stderr, done.stderr
+    if "validation priority" in anchor:
+        assert "expected exit 1" in done.stderr and "got 0" in done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("anchor, change", [
+    ('expected_sha256=_challenge_digest(reduction["expected"])', 'expected_sha256="0" * 64'),
+    ('elif locked_fx[path] != current_fx[path]:', 'elif False:'),
+])
+def test_parity_challenge_promotion(repo, provider, anchor, change):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    text = script.read_text()
+    assert text.count(anchor) == 1
+    script.write_text(text.replace(anchor, change))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "promotion" in done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("anchor, change", [
+    ('if _scope_changes(source, target):', 'if False:'),
+    ('_execution_require(row["source_sha256"] == expected)', 'pass'),
+])
+def test_parity_inheritance(repo, provider, anchor, change):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    text = script.read_text()
+    assert text.count(anchor) == 1
+    script.write_text(text.replace(anchor, change))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "inheritance" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("anchor, change, diagnostic", [
+    ('f"{score}/{total} detected"', 'f"{score + 1}/{total} detected"', "wrong score"),
+    ('if trial in bindings.invalid:', 'if trial in bindings.invalid or (mode == "advisory" and trial in imports):',
+     "inheritance: missing"),
+])
+def test_parity_prove_numeric_and_advisory(repo, provider, anchor, change, diagnostic):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    text = script.read_text()
+    assert text.count(anchor) == 1
+    script.write_text(text.replace(anchor, change))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and diagnostic in done.stderr, done.stderr

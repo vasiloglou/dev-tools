@@ -1,0 +1,242 @@
+[
+  {
+    "id": "heading-claim-AB",
+    "shape": "heading",
+    "mode": "claim",
+    "order": "AB"
+  },
+  {
+    "id": "heading-claim-BA",
+    "shape": "heading",
+    "mode": "claim",
+    "order": "BA"
+  },
+  {
+    "id": "heading-required-AB",
+    "shape": "heading",
+    "mode": "required",
+    "order": "AB"
+  },
+  {
+    "id": "heading-required-BA",
+    "shape": "heading",
+    "mode": "required",
+    "order": "BA"
+  },
+  {
+    "id": "heading-advisory-AB",
+    "shape": "heading",
+    "mode": "advisory",
+    "order": "AB"
+  },
+  {
+    "id": "heading-advisory-BA",
+    "shape": "heading",
+    "mode": "advisory",
+    "order": "BA"
+  },
+  {
+    "id": "heading-replay-AB",
+    "shape": "heading",
+    "mode": "replay",
+    "order": "AB"
+  },
+  {
+    "id": "heading-replay-BA",
+    "shape": "heading",
+    "mode": "replay",
+    "order": "BA"
+  },
+  {
+    "id": "heading-pin-AB",
+    "shape": "heading",
+    "mode": "pin",
+    "order": "AB"
+  },
+  {
+    "id": "heading-pin-BA",
+    "shape": "heading",
+    "mode": "pin",
+    "order": "BA"
+  },
+  {
+    "id": "heading-none-AB",
+    "shape": "heading",
+    "mode": "none",
+    "order": "AB"
+  },
+  {
+    "id": "heading-none-BA",
+    "shape": "heading",
+    "mode": "none",
+    "order": "BA"
+  },
+  {
+    "id": "table-claim-AB",
+    "shape": "table",
+    "mode": "claim",
+    "order": "AB"
+  },
+  {
+    "id": "table-claim-BA",
+    "shape": "table",
+    "mode": "claim",
+    "order": "BA"
+  },
+  {
+    "id": "table-required-AB",
+    "shape": "table",
+    "mode": "required",
+    "order": "AB"
+  },
+  {
+    "id": "table-required-BA",
+    "shape": "table",
+    "mode": "required",
+    "order": "BA"
+  },
+  {
+    "id": "table-advisory-AB",
+    "shape": "table",
+    "mode": "advisory",
+    "order": "AB"
+  },
+  {
+    "id": "table-advisory-BA",
+    "shape": "table",
+    "mode": "advisory",
+    "order": "BA"
+  },
+  {
+    "id": "table-replay-AB",
+    "shape": "table",
+    "mode": "replay",
+    "order": "AB"
+  },
+  {
+    "id": "table-replay-BA",
+    "shape": "table",
+    "mode": "replay",
+    "order": "BA"
+  },
+  {
+    "id": "table-pin-AB",
+    "shape": "table",
+    "mode": "pin",
+    "order": "AB"
+  },
+  {
+    "id": "table-pin-BA",
+    "shape": "table",
+    "mode": "pin",
+    "order": "BA"
+  },
+  {
+    "id": "table-none-AB",
+    "shape": "table",
+    "mode": "none",
+    "order": "AB"
+  },
+  {
+    "id": "table-none-BA",
+    "shape": "table",
+    "mode": "none",
+    "order": "BA"
+  },
+  {
+    "id": "fence-required-A",
+    "shape": "fence",
+    "mode": "required",
+    "order": "BA"
+  },
+  {
+    "id": "fence-required-B",
+    "shape": "fence",
+    "mode": "required",
+    "order": "AB"
+  },
+  {
+    "id": "fence-advisory-A",
+    "shape": "fence",
+    "mode": "advisory",
+    "order": "BA"
+  },
+  {
+    "id": "fence-advisory-B",
+    "shape": "fence",
+    "mode": "advisory",
+    "order": "AB"
+  },
+  {
+    "id": "comment-required-A",
+    "shape": "comment",
+    "mode": "required",
+    "order": "BA"
+  },
+  {
+    "id": "comment-required-B",
+    "shape": "comment",
+    "mode": "required",
+    "order": "AB"
+  },
+  {
+    "id": "comment-advisory-A",
+    "shape": "comment",
+    "mode": "advisory",
+    "order": "BA"
+  },
+  {
+    "id": "comment-advisory-B",
+    "shape": "comment",
+    "mode": "advisory",
+    "order": "AB"
+  },
+  {
+    "id": "indent-required-A",
+    "shape": "indent",
+    "mode": "required",
+    "order": "BA"
+  },
+  {
+    "id": "indent-required-B",
+    "shape": "indent",
+    "mode": "required",
+    "order": "AB"
+  },
+  {
+    "id": "indent-advisory-A",
+    "shape": "indent",
+    "mode": "advisory",
+    "order": "BA"
+  },
+  {
+    "id": "indent-advisory-B",
+    "shape": "indent",
+    "mode": "advisory",
+    "order": "AB"
+  },
+  {
+    "id": "single-required-A",
+    "shape": "single",
+    "mode": "required",
+    "order": "A"
+  },
+  {
+    "id": "single-required-B",
+    "shape": "single",
+    "mode": "required",
+    "order": "B"
+  },
+  {
+    "id": "single-advisory-A",
+    "shape": "single",
+    "mode": "advisory",
+    "order": "A"
+  },
+  {
+    "id": "single-advisory-B",
+    "shape": "single",
+    "mode": "advisory",
+    "order": "B"
+  }
+]

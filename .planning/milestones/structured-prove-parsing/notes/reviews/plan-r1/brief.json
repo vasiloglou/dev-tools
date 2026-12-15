@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The same visible evidence and controlled settings drive all Prove consumers.",
+    "Each phase has a falsifiable exit and no dependency on a later phase."
+  ],
+  "created": "2026-12-15T07:15:56.946011+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/structured-prove-parsing/notes/structured-prove-parsing-plan.md",
+      "sha256": "95a8450222256b2f097e15da9e6f94f6ddea768f2a10fdef565d06fb161580b9"
+    },
+    {
+      "path": ".planning/milestones/structured-prove-parsing/notes/phase-1-spec.md",
+      "sha256": "2b2b2390cd910b86af6e525c68ce3cdcba9e9edbeb5d62d48c8d28aa63e539d6"
+    }
+  ],
+  "head": "d786491380e38c1cd0800fe5ff3adce0599a1ad3",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can these phases deliver a structured, standard library only Prove parser with no regular expressions, consistent enforcement and backwards compatibility? Check decision boundaries, missing falsifiable gates and contradictions. Review the plan with the phase 1 draft as context. Supply numbered findings with concrete inputs and locations or No findings. State limitations and verdict. Under 400 words.",
+  "subject": "plan",
+  "version": 1
+}

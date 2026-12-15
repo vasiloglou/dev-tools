@@ -1,0 +1,35 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The offline lending example distinguishes product defects from inadequate controls."
+  ],
+  "created": "2026-12-14T18:38:32.326036+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/prove-experiments/notes/prove-experiments-plan.md",
+      "sha256": "bb91ab08fef0f24ffbfe172172b23598519d9ba5c0c9f72954ea4c19b65ee269"
+    },
+    {
+      "path": ".planning/milestones/prove-experiments/notes/phase-1-spec.md",
+      "sha256": "c02d7dd6641e24efcfc716a6f1c8d5732b5d2d025c5ca7cb7eea9addfe1d43c7"
+    },
+    {
+      "path": "skills/phase/process-phase/references/trials.md",
+      "sha256": "f587d397663771318bcab5de3c838020646e424b319058dbfc5edbe88b28c86f"
+    },
+    {
+      "path": "skills/phase/process-phase/templates/PROVE.md",
+      "sha256": "707f337bfea44800c0ddc68fbfafc924618db402d7687b1201992f9071d8cbd7"
+    }
+  ],
+  "head": "836fdcf8350ee8e4f6b10d898375177738373cf9",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can each phase be implemented and tested with the existing pinned GND capabilities only? Check evidence independence, compatibility, enforceability and phase ordering.",
+  "subject": "plan",
+  "version": 1
+}

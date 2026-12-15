@@ -25,6 +25,36 @@ Print the trial summary with `phase_tool.py status --phase NN`. The trial log an
 | Case id | Check | Real case (good/bad) | Expected | Actual | Evidence |
 |---|---|---|---|---|---|
 
+<!-- Only for claim_controls: required, uncomment this block and fill one row
+per retained goal with the SHA-256 of the trial's controls.json. See references/trials.md.
+### Claim controls
+| Goal | Trial id | SHA256 |
+|---|---|---|
+| G1 | EXP-001-trial | replace with lowercase digest |
+-->
+
+<!-- For a challenge, name the kept trial and record required variants,
+uncovered counts and reasons. Freeze challenge.json before execution.
+See references/trials.md. Generation alone cannot justify Go. -->
+
+<!-- Report executed subjects and required variations per obligation.
+Link execution.json, the original discrepancy and its smallest replay.
+Keep gaps and observed mismatches visible even when measurement is inadequate. -->
+
+<!-- For a proposed regression, cite trial, rule and variation ID.
+Check the replay against the independent expectation. Trace the selected
+fixture to its acceptance test in NN-TESTS.md before approval. Follow
+references/specify.md for review and lock order. -->
+
+<!-- Verified inheritance uses a new local method row instead of copying
+the source trial ID. Record the original revision, the per-obligation links,
+changed dimensions, local results and remaining work. See references/trials.md.
+The copy instruction below applies only to ordinary narrative inheritance. -->
+
+<!-- For measurement validation, cite fault-plan.json and validation.json.
+Report designated detections, individual survivors, missing observations,
+withheld controls and reference and candidate mismatches separately. -->
+
 ## 5. Smallest outcome contract
 <!-- Only the targets that held (Go, or a Pivot whose measured replacement target held in §3) and the observable outcomes the prototype showed matter. Specify locks exactly these; NN-01 automates this prototype on the same asset and metric. -->
 

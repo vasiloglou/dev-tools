@@ -1,0 +1,10 @@
+{
+  "seeds": [17, 29],
+  "rule": "checkout",
+  "sources": [
+    {"source": "eligible", "variation": "other-desk"},
+    {"source": "other-desk", "variation": "base"}
+  ],
+  "input": {"checkout": 10, "desk": 1, "events": [["grant", 2, 7, 9]], "local": 7},
+  "contrast": {"checkout": 10, "desk": 1, "events": [["grant", 1, 7, 9]], "local": 7}
+}

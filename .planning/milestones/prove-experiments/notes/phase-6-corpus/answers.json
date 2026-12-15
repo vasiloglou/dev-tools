@@ -1,0 +1,14 @@
+{
+  "exact":{"prior":{"demo":"covered"},"remaining":[],"exit":0},
+  "desk":{"prior":{"demo":"changed"},"remaining":["demo"],"exit":1},
+  "typed":{"prior":{"demo":"changed"},"remaining":["demo"],"exit":1},
+  "extra":{"prior":{"demo":"changed"},"remaining":["demo"],"exit":1},
+  "unknown":{"prior":{"demo":"unknown"},"remaining":["demo"],"exit":1},
+  "rule":{"prior":{"demo":"changed"},"remaining":["demo"],"exit":1},
+  "generator":{"prior":{"demo":"changed"},"remaining":["demo"],"exit":1},
+  "adapter":{"prior":{"demo":"changed"},"remaining":["demo"],"exit":1},
+  "decisions":{"prior":{"demo":"changed"},"remaining":["demo"],"exit":1},
+  "variants":{"prior":{"demo":"changed"},"remaining":["demo"],"exit":1},
+  "new-policy":{"prior":{"demo":"covered","reciprocal":"untested"},"remaining":["reciprocal"],"exit":1},
+  "follow-up":{"prior":{"demo":"covered","reciprocal":"untested"},"remaining":[],"exit":0}
+}

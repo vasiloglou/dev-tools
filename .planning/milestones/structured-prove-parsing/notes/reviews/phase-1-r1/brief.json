@@ -1,0 +1,133 @@
+{
+  "base": "2a2b0681780d537b6d8469f2ae1f72d27576fbc0",
+  "base_commit": "2a2b0681780d537b6d8469f2ae1f72d27576fbc0",
+  "claims": [],
+  "created": "2026-12-15T14:39:43.306553+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/structured-prove-parsing/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "6e30485415f625e67ceda30c20314136bc576a1ef2c6cc8df9e2240eb3901478"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "dc8e860c4db74ad8f84e41aaeea25d820055401a25bc16a96aafdd46f2090c61"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "aebaf01456bcfd97597c8ea903a4939fa04ae376bdc95892f0e40ce3fea641f0"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "269087a5f31ec40cbebaf4035d54c68595a2a8144f1781d5a14fa044bbdc1b2b"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "7b13ff2ecd92ad7d5706a4f7805f57aeabc732167dfc50b5511760a9ad311285"
+    },
+    {
+      "path": ".planning/milestones/structured-prove-parsing/notes/phase-1-REACH-START.json",
+      "sha256": "1836db2998946cdaf3c932014a890d8768aa7e47133a0d026c9431444fe67663"
+    },
+    {
+      "path": ".planning/milestones/structured-prove-parsing/notes/phase-1-progress.json",
+      "sha256": "97879175aa596737d62567e67c5543c95dbe679936a0900d459fcff278118d68"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "4729b6e0d7cf6b0e128f941a328d761e7412082977d2971b601c6535753e783a"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "883110915fd0d3e87eff6d8e6902354068177532ca0dc1150a4d358a3a46b016"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "3b1900d7481d4d6f704c40c7697819ed16b0ff6c95e8dfd29fee87e1f3f4c8bf"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "d76501d89cc26110587b2720d3e72184569b5e3cfbb34dab434e9a3ca7db251a"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "1d978133055901890d96e1c0f7e6e0ee50d7368f53b389c9c7cb822c0c27fd86"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "e6fa5118d1c1317153b15912c6603330b071b69e92dc53c66d0a7782ed407cc3"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "d5664b4afff8ba5e0e7cbb48f39b45cd513772ec5f7406b7ccb25263aaf6c0da"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/trials.md",
+      "sha256": "5e2920ca31955e44069a7a88b4b349ed1ee4cf86a3bb0d466b872469b33bf89c"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "2aaf4d5969c3f5bc8eda2aba7a4c2cb82d5afa3522bd2e10226a8b2aa0f77ccb"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/references/trials.md",
+      "sha256": "5e2920ca31955e44069a7a88b4b349ed1ee4cf86a3bb0d466b872469b33bf89c"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "2aaf4d5969c3f5bc8eda2aba7a4c2cb82d5afa3522bd2e10226a8b2aa0f77ccb"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "3a66bd2586110e020c54bd95f9fc9a2b60b3964c7954dea8921fde3a732433c1"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "d5664b4afff8ba5e0e7cbb48f39b45cd513772ec5f7406b7ccb25263aaf6c0da"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/trials.md",
+      "sha256": "5e2920ca31955e44069a7a88b4b349ed1ee4cf86a3bb0d466b872469b33bf89c"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "2aaf4d5969c3f5bc8eda2aba7a4c2cb82d5afa3522bd2e10226a8b2aa0f77ccb"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/references/trials.md",
+      "sha256": "5e2920ca31955e44069a7a88b4b349ed1ee4cf86a3bb0d466b872469b33bf89c"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "2aaf4d5969c3f5bc8eda2aba7a4c2cb82d5afa3522bd2e10226a8b2aa0f77ccb"
+    },
+    {
+      "path": "skills/phase/process-phase/references/trials.md",
+      "sha256": "7e931331557c5b1ad4e52cbf04f70d23410e8bd6f226a8c30efd057e4df6838b"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "2aaf4d5969c3f5bc8eda2aba7a4c2cb82d5afa3522bd2e10226a8b2aa0f77ccb"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "618f3aeb13b5b73fb3a7149acbb103cc2a686bb4750618b2bac480d8944d692c"
+    },
+    {
+      "path": "tests/test_phase_trials.py",
+      "sha256": "ae41d0e19326426f70ef9b7578f1613a44b7fc753fc0e830d28e089f7b42ae4c"
+    },
+    {
+      "path": ".planning/milestones/structured-prove-parsing/notes/phase-1-spec.md",
+      "sha256": "892bac873e0ed85acdd278d1608f2daeb1bbbe0d3070cff88d1bac6cbd331dd7"
+    }
+  ],
+  "head": "247aa6214fc8f6b8aaa5c723b7a40c1b65fd7eea",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Try to refute the phase 1 spec on the clean dev-tools diff. Inspect shared phase_tool.py configuration tokens, validation, document reuse, pin attribution and command integration. Check trial paths, wrong allow, unsupported syntax, compatibility, test coverage and parity. Identify concrete file and line, reproducible input, expected versus actual impact. Assess refactoring and state exactly what was visible and any truncation. Markdown blocks and remaining evidence validators belong to phases 2 and 3.",
+  "subject": "phase",
+  "version": 1
+}

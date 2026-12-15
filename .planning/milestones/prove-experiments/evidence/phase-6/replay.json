@@ -1,0 +1,78 @@
+[
+  {
+    "provider": "dvtm",
+    "trial": "EXP-001-trial",
+    "source": {
+      "challenge_sha256": "00bf615acd02da8853b75dc9d2d2c7d2ccc28245b30d08de5d2f45502612ba55",
+      "phase": "04",
+      "plan_sha256": "f9772f196ab7d01b4d3f202b9360fdb6b308578fda5379066af03a775068427b",
+      "revision": "0da9aee5965ed69c9d0ab094e90a54554b2f746f",
+      "trial": "EXP-001-trial",
+      "validation_sha256": "d36c346fa4f119f9bfae82e6737aee13d42b94289e8c2e23d01d91b21c896a56"
+    },
+    "seed": 17,
+    "seconds": 0.5655590845271945,
+    "truncated": false,
+    "inheritance_sha256": "9d0ceb75dbb1b629099c3635c5772f54ab78e148e7d44b0a38339c6755cf10b8",
+    "check_prove_exit": 1,
+    "check_testlock_exit": 0,
+    "verdict": "challenge EXP-001-trial inadequate_measurement, source 04/EXP-001-trial revision 0da9aee5965ed69c9d0ab094e90a54554b2f746f inadequate_measurement (13 cases, 2 generated, 13/15 variants, 38/38 executed, 2 mismatches, 2 reductions, checkout/base 13/13, checkout/rename 1/1, checkout/decimal 1/1, checkout/at-checkout 1/1, checkout/late 1/1, checkout/permuted 1/1, checkout/other-desk 1/1, 7/7 detected, always-allow detected, always-deny detected, ignore-branch detected, read-future detected, ignore-availability detected, literal-patron detected, unknown-as-deny detected, 0 reference mismatches, 0 candidate mismatches, 0 missing results, withheld 6/7 inadequate_measurement, always-allow detected, always-deny detected, ignore-branch survived, read-future detected, ignore-availability detected, literal-patron detected, unknown-as-deny detected, checkout/empty 0/15 zero subjects, checkout/unsupported 0/15 no generator coverage), checkout=untested, reused=0/1, remaining=checkout"
+  },
+  {
+    "provider": "dvtm",
+    "trial": "EXP-002-trial",
+    "source": {
+      "challenge_sha256": "bede0513e026f62993fcbbe08f6f5e0f0b17032a4984e96b832f2b7356245f36",
+      "phase": "04",
+      "plan_sha256": "9dc2c9ccfa4b99b90fbe52834e21eb5d0462f7a16c45698abef5df6b314f6877",
+      "revision": "0da9aee5965ed69c9d0ab094e90a54554b2f746f",
+      "trial": "EXP-002-trial",
+      "validation_sha256": "8f4e24fd7ffd4c70f56ddb2316f4b3d750db0897dc9a6c95c8892708ae83c9f6"
+    },
+    "seed": 29,
+    "seconds": 0.5920638330280781,
+    "truncated": false,
+    "inheritance_sha256": "34881c8bad442156a55dbf39acd14b379a0bc37cbb0c1a2278a1585e94acc72a",
+    "check_prove_exit": 1,
+    "check_testlock_exit": 0,
+    "verdict": "challenge EXP-002-trial inadequate_measurement, source 04/EXP-002-trial revision 0da9aee5965ed69c9d0ab094e90a54554b2f746f inadequate_measurement (13 cases, 2 generated, 13/15 variants, 38/38 executed, 2 mismatches, 2 reductions, checkout/base 13/13, checkout/rename 1/1, checkout/decimal 1/1, checkout/at-checkout 1/1, checkout/late 1/1, checkout/permuted 1/1, checkout/other-desk 1/1, 7/7 detected, always-allow detected, always-deny detected, ignore-branch detected, read-future detected, ignore-availability detected, literal-patron detected, unknown-as-deny detected, 0 reference mismatches, 0 candidate mismatches, 0 missing results, withheld 6/7 inadequate_measurement, always-allow detected, always-deny detected, ignore-branch survived, read-future detected, ignore-availability detected, literal-patron detected, unknown-as-deny detected, checkout/empty 0/15 zero subjects, checkout/unsupported 0/15 no generator coverage), checkout=untested, reused=0/1, remaining=checkout"
+  },
+  {
+    "provider": "dvtp",
+    "trial": "EXP-001-trial",
+    "source": {
+      "challenge_sha256": "00bf615acd02da8853b75dc9d2d2c7d2ccc28245b30d08de5d2f45502612ba55",
+      "phase": "04",
+      "plan_sha256": "f9772f196ab7d01b4d3f202b9360fdb6b308578fda5379066af03a775068427b",
+      "revision": "65c4bdd274033f57ac987d9975ba5e9ea82fa421",
+      "trial": "EXP-001-trial",
+      "validation_sha256": "5ae9cf0c63cbd3cf4a71e29d4d7b15d97af917c4d71301a8d770e68cfda6dca0"
+    },
+    "seed": 17,
+    "seconds": 0.6170290410518646,
+    "truncated": false,
+    "inheritance_sha256": "7a5dbd64aa61ccd1e1bef97769635ec023cbdbc2097ca9d31c8fa5edf15e98a4",
+    "check_prove_exit": 1,
+    "check_testlock_exit": 0,
+    "verdict": "challenge EXP-001-trial inadequate_measurement, source 04/EXP-001-trial revision 65c4bdd274033f57ac987d9975ba5e9ea82fa421 inadequate_measurement (13 cases, 2 generated, 13/15 variants, 38/38 executed, 2 mismatches, 2 reductions, checkout/base 13/13, checkout/rename 1/1, checkout/decimal 1/1, checkout/at-checkout 1/1, checkout/late 1/1, checkout/permuted 1/1, checkout/other-desk 1/1, 7/7 detected, always-allow detected, always-deny detected, ignore-branch detected, read-future detected, ignore-availability detected, literal-patron detected, unknown-as-deny detected, 0 reference mismatches, 0 candidate mismatches, 0 missing results, withheld 6/7 inadequate_measurement, always-allow detected, always-deny detected, ignore-branch survived, read-future detected, ignore-availability detected, literal-patron detected, unknown-as-deny detected, checkout/empty 0/15 zero subjects, checkout/unsupported 0/15 no generator coverage), checkout=untested, reused=0/1, remaining=checkout"
+  },
+  {
+    "provider": "dvtp",
+    "trial": "EXP-002-trial",
+    "source": {
+      "challenge_sha256": "bede0513e026f62993fcbbe08f6f5e0f0b17032a4984e96b832f2b7356245f36",
+      "phase": "04",
+      "plan_sha256": "9dc2c9ccfa4b99b90fbe52834e21eb5d0462f7a16c45698abef5df6b314f6877",
+      "revision": "65c4bdd274033f57ac987d9975ba5e9ea82fa421",
+      "trial": "EXP-002-trial",
+      "validation_sha256": "b5f9ce95cc385e2cef014425d792da7107c1839b946be653a2c5624c54aa4b8e"
+    },
+    "seed": 29,
+    "seconds": 0.6097579579800367,
+    "truncated": false,
+    "inheritance_sha256": "6e8d124d69394257abce8d4bb93fb063f6ba9571ce4d537dfe3b67b2ef1819c9",
+    "check_prove_exit": 1,
+    "check_testlock_exit": 0,
+    "verdict": "challenge EXP-002-trial inadequate_measurement, source 04/EXP-002-trial revision 65c4bdd274033f57ac987d9975ba5e9ea82fa421 inadequate_measurement (13 cases, 2 generated, 13/15 variants, 38/38 executed, 2 mismatches, 2 reductions, checkout/base 13/13, checkout/rename 1/1, checkout/decimal 1/1, checkout/at-checkout 1/1, checkout/late 1/1, checkout/permuted 1/1, checkout/other-desk 1/1, 7/7 detected, always-allow detected, always-deny detected, ignore-branch detected, read-future detected, ignore-availability detected, literal-patron detected, unknown-as-deny detected, 0 reference mismatches, 0 candidate mismatches, 0 missing results, withheld 6/7 inadequate_measurement, always-allow detected, always-deny detected, ignore-branch survived, read-future detected, ignore-availability detected, literal-patron detected, unknown-as-deny detected, checkout/empty 0/15 zero subjects, checkout/unsupported 0/15 no generator coverage), checkout=untested, reused=0/1, remaining=checkout"
+  }
+]

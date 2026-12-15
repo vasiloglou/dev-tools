@@ -191,33 +191,33 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `Probes.handoff(self, path)` | method | 1743 | (no docstring) |
 | `Probes.disk_cleanup(self, path)` | method | 1759 | (no docstring) |
 | `Probes.phase_tool(self, path)` | method | 1778 | (no docstring) |
-| `Probes.planning_probe(self, path, project, plan)` | method | 1800 | Keep approval separate from both advisory thresholds and outside scope. |
-| `Probes.roadmap_approval(self, path, project)` | method | 1837 | Remove only one task claim, then restore it under the same test lock. |
-| `Probes.partition_forecast(self, path)` | method | 1986 | Score a direction separately from a repair reported with and without a pair. |
-| `Probes.local_review(self, path)` | method | 2053 | Exercise the strict response contract without any model, client or account. |
-| `Probes.milestone_grants(self, path)` | method | 2068 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
-| `Probes.action_limits(self, home, repo, path)` | method | 2129 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
-| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 2161 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
-| `Probes.grant_pair(ledger, witness, state)` | method | 2210 | (no docstring) |
-| `Probes.grant_fixture(self, home, repo, previous)` | method | 2220 | Provision independently of the code under test, in the isolated worker only. |
-| `Probes.milestone_intake(self, path)` | method | 2278 | Check signed comparisons, private exclusions and independent one-time consent. |
-| `Probes.milestone_permissions(self, path)` | method | 2386 | Check commit and review refusals while returning the published branch pair. |
-| `Probes.milestone_state(self, path)` | method | 2426 | (no docstring) |
-| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2456 | (no docstring) |
-| `Probes.coder_pool(self, path)` | method | 2498 | (no docstring) |
-| `Probes.codex_gate(self, path)` | method | 2514 | (no docstring) |
-| `Probes.milestone_execution(self, path)` | method | 2527 | (no docstring) |
-| `Probes.milestone_tests(self, path)` | method | 2537 | (no docstring) |
-| `Probes.phase_selection(self, path)` | method | 2553 | (no docstring) |
-| `Probes.review_tool(self, path)` | method | 2574 | (no docstring) |
-| `Probes.phase_verification(self, path)` | method | 2596 | (no docstring) |
-| `preview_install(provider)` | function | 2607 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
-| `probe_requests(cases)` | function | 2627 | (no docstring) |
-| `worker()` | function | 2632 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 2666 | (no docstring) |
-| `route_observations(lane, cell, result)` | function | 2689 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `check()` | function | 2725 | (no docstring) |
-| `main()` | function | 2763 | (no docstring) |
+| `Probes.planning_probe(self, path, project, plan)` | method | 2061 | Keep approval separate from both advisory thresholds and outside scope. |
+| `Probes.roadmap_approval(self, path, project)` | method | 2098 | Remove only one task claim, then restore it under the same test lock. |
+| `Probes.partition_forecast(self, path)` | method | 2247 | Score a direction separately from a repair reported with and without a pair. |
+| `Probes.local_review(self, path)` | method | 2314 | Exercise the strict response contract without any model, client or account. |
+| `Probes.milestone_grants(self, path)` | method | 2329 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
+| `Probes.action_limits(self, home, repo, path)` | method | 2390 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
+| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 2422 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
+| `Probes.grant_pair(ledger, witness, state)` | method | 2471 | (no docstring) |
+| `Probes.grant_fixture(self, home, repo, previous)` | method | 2481 | Provision independently of the code under test, in the isolated worker only. |
+| `Probes.milestone_intake(self, path)` | method | 2539 | Check signed comparisons, private exclusions and independent one-time consent. |
+| `Probes.milestone_permissions(self, path)` | method | 2647 | Check commit and review refusals while returning the published branch pair. |
+| `Probes.milestone_state(self, path)` | method | 2687 | (no docstring) |
+| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2717 | (no docstring) |
+| `Probes.coder_pool(self, path)` | method | 2759 | (no docstring) |
+| `Probes.codex_gate(self, path)` | method | 2775 | (no docstring) |
+| `Probes.milestone_execution(self, path)` | method | 2788 | (no docstring) |
+| `Probes.milestone_tests(self, path)` | method | 2798 | (no docstring) |
+| `Probes.phase_selection(self, path)` | method | 2814 | (no docstring) |
+| `Probes.review_tool(self, path)` | method | 2835 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 2857 | (no docstring) |
+| `preview_install(provider)` | function | 2868 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
+| `probe_requests(cases)` | function | 2888 | (no docstring) |
+| `worker()` | function | 2893 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 2927 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 2950 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `check()` | function | 2986 | (no docstring) |
+| `main()` | function | 3024 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

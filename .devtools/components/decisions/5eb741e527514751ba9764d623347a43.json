@@ -1,0 +1,12 @@
+{
+  "action": "new",
+  "reason": "The existing example checks a prime-number operation. Checkout needs independently evaluated desk membership histories without access to generator decisions.",
+  "files": [
+    "examples/prove-lending/subjects.py"
+  ],
+  "receipts": [
+    "e204fdef1eb44853a4fd69f41633b762"
+  ],
+  "version": 1,
+  "id": "5eb741e527514751ba9764d623347a43"
+}

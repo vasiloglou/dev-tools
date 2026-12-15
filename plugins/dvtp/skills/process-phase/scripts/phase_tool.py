@@ -67,6 +67,8 @@ from contextlib import contextmanager
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
+from types import MappingProxyType
+from typing import NamedTuple
 
 VERSION = "1.0.0"
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -288,9 +290,10 @@ def today() -> str:
 def norm_phase(value) -> str:
     """Normalise up to four numeric segments, padding the first to at least two digits."""
     text = str(value).strip().strip('"').strip("'")
-    if not re.fullmatch(PHASE_ID, text):
+    parts = text.split(".")
+    if len(parts) > 4 or not all(part.isdecimal() for part in parts):
         raise ToolError("BAD_PHASE", "invalid phase id %r" % value, "use one to four numeric segments, e.g. 12.5.5", 2)
-    major, *rest = text.split(".")
+    major, *rest = parts
     return ".".join(["%02d" % int(major)] + [str(int(part)) for part in rest])
 
 
@@ -401,6 +404,7 @@ class Planning:
         self.root = root
         self.history = history or (root, "HEAD")
         self.dir = root / PLANNING
+        self.prove_documents = {}
         self.gnd_command = None
         self.gnd_python = None
         self.ontology_confirmation = None
@@ -2871,13 +2875,297 @@ def markdown_tables(text: str) -> list:
 PROVE_HEADER = ["Goal", "Asset (hash)", "Metric before → after; items lost", "Inputs given (paths)",
                 "Tools allowed", "Instruction file (path, sha256)", "Model, effort", "Turns", "Wall",
                 "Spend", "Evidence folder"]
-TRIAL_ID = re.compile(r"EXP-(\d{3})-[a-z0-9][a-z0-9-]*")
+class FrontToken(NamedTuple):
+    kind: str
+    text: str
+    line: int
+    column: int
+
+
+class SettingError(NamedTuple):
+    line: int
+    column: int
+    message: str
+    trial: str | None = None
+
+
+class ProveSettings(NamedTuple):
+    role: str
+    occurrences: tuple
+    fields: MappingProxyType
+    errors: tuple
+    body_line: int
+
+
+class TrialPins(NamedTuple):
+    faults: MappingProxyType
+    imports: MappingProxyType
+    invalid: frozenset
+    errors: tuple
+
+
+def _trial_id(value):
+    if not isinstance(value, str) or not value.startswith("EXP-") or len(value) < 9:
+        return False
+    return (value[7] == "-" and value[8] != "-" and all(c in "0123456789" for c in value[4:7])
+            and all(c in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in value[8:]))
+
+
+def _pin_prefix(key):
+    if key.startswith("fault_plan_"):
+        return "fault_plan_"
+    if key.startswith("inheritance_"):
+        suffix = key[len("inheritance_"):]
+        if suffix[:3].upper() == "EXP" and not (suffix[3:4].isascii() and suffix[3:4].isalpha()):
+            return "inheritance_"
+    return None
+
+
+def _quoted_scalar(line, pos):
+    quote = line[pos]
+    pos += 1
+    decoded = []
+    valid = True
+    while pos < len(line):
+        char = line[pos]
+        pos += 1
+        if char == quote:
+            if quote != "'" or line[pos:pos+1] != "'":
+                return "".join(decoded), pos, True, valid
+            pos += 1
+        elif quote == '"' and char == "\\":
+            if pos == len(line):
+                break
+            char = line[pos]
+            pos += 1
+            if char not in ('"', "\\"):
+                valid = False
+        decoded.append(char)
+    return "".join(decoded), pos, False, False
+
+
+def _horizontal(line, pos):
+    while pos < len(line) and line[pos] in " \t":
+        pos += 1
+    return pos
+
+
+def _front_entry(line, start, number):
+    """Recover a damaged key only to classify the error, never to accept a value."""
+    valid = True
+    colon = -1
+    closed = False
+    if line[start] in "'\"":
+        decoded, end, closed, valid = _quoted_scalar(line, start)
+        after = _horizontal(line, end)
+        if closed and line[after:after+1] == ":":
+            key, colon = decoded, after
+        else:
+            valid = False
+    if colon < 0:
+        colon = line.find(":", start)
+        key = line[start:colon if colon >= 0 else len(line)].rstrip(" \t")
+        if closed and decoded and (colon < 0 or end <= colon):
+            key = decoded
+            valid = False
+        elif colon < 0 or line[start] in "'\"":
+            # Recover a damaged name only when the key or separator failed.
+            # A complete plain key retains its internal whitespace.
+            stop = 0
+            while stop < len(key) and key[stop] not in " \t":
+                stop += 1
+            recovered = key[:stop].strip("'\"")
+            if recovered != key:
+                key = recovered
+                valid = False
+        elif key.endswith(("'", '"')):
+            key = key.rstrip("'\"")
+            valid = False
+    yield FrontToken("key", key, number, start + 1)
+    if colon < 0:
+        yield FrontToken("error", "", number, len(line) + 1)
+        return
+    yield FrontToken("colon", ":", number, colon + 1)
+    pos = _horizontal(line, colon + 1)
+    if pos < len(line) and line[pos] in "'\"":
+        value, end, closed, complete = _quoted_scalar(line, pos)
+        rest = _horizontal(line, end)
+        valid = valid and closed and complete and (rest == len(line) or rest > end and line[rest] == "#")
+    else:
+        rest = pos
+        while rest < len(line) and not (line[rest] == "#" and line[rest-1] in " \t"):
+            rest += 1
+        value = line[pos:rest].rstrip(" \t")
+        valid = valid and not value.startswith(("|", ">", "&", "*", "!", "[", "{"))
+    valid = valid and bool(value.strip(" \t")) and "\x00" not in value
+    yield FrontToken("scalar" if valid else "error", value, number, pos + 1)
+    if rest < len(line) and line[rest] == "#":
+        yield FrontToken("comment", line[rest:], number, rest + 1)
+
+
+def _front_tokens(text, *, role):
+    lines = text.replace("\r\n", "\n").split("\n")
+    if lines[0] != "---":
+        return
+    yield FrontToken("start", "---", 1, 1)
+    for number, line in enumerate(lines[1:], 2):
+        if line == "---":
+            yield FrontToken("end", "---", number, 1)
+            return
+        start = _horizontal(line, 0)
+        if start < len(line):
+            if line[start] == "#":
+                yield FrontToken("comment", line[start:], number, start + 1)
+            else:
+                yield from _front_entry(line, start, number)
+        yield FrontToken("newline", "", number, len(line) + 1)
+    yield FrontToken("error", "", 1, 1)
+
+
+def _prove_settings(text, *, role):
+    modes = {"claim_controls": ("required",), "challenge": ("advisory", "required"),
+             "challenge_replays": ("propose",), "prove_format": ("2",), "trial_home": None}
+    occurrences, errors, fields, seen = [], [], {}, set()
+    parent = None
+    body = 1
+    for token in _front_tokens(text, role=role):
+        if token.kind == "end":
+            body = token.line + 1
+        elif token.kind == "key":
+            key = token
+        elif token.kind == "error" and token.line == 1:
+            errors.insert(0, SettingError(1, 1, "unclosed frontmatter"))
+        elif token.kind in ("scalar", "error"):
+            name = key.text
+            pin = _pin_prefix(name)
+            if key.column > 1 and parent is not None:
+                if parent:
+                    previous, value = occurrences[-1]
+                    occurrences[-1] = previous, value._replace(kind="error")
+                    fields.pop(previous.text, None)
+                    if not _pin_prefix(previous.text):
+                        errors.append(SettingError(key.line, key.column, "unexpected scalar continuation"))
+                continue
+            if key.column == 1:
+                parent = name in modes or bool(pin)
+            if not pin and name not in modes:
+                continue
+            if (role == "proof") != (name == "prove_format"):
+                parent = False
+                errors.append(SettingError(key.line, key.column, "setting belongs in the other document"))
+                continue
+            bad = key.column != 1 or token.kind == "error" or name in seen
+            seen.add(name)
+            if not pin and modes[name] and token.text not in modes[name]:
+                bad = True
+            if bad and not pin:
+                errors.append(SettingError(key.line, key.column, name + " needs one valid setting"))
+            occurrences.append((key, token._replace(kind="error") if bad else token))
+            if bad:
+                fields.pop(name, None)
+            else:
+                fields[name] = token.text
+    if errors:
+        fields.clear()
+    return ProveSettings(role, tuple(occurrences), MappingProxyType(fields), tuple(errors), body)
+
+
+def _prove_hex(value, sizes):
+    return isinstance(value, str) and len(value) in sizes and all(c in "0123456789abcdef" for c in value)
+
+
+def _pin_digest(value):
+    return _prove_hex(value, (64,))
+
+
+def _prove_phase(value):
+    """Keep generic phase normalization but require ASCII on Prove entry."""
+    if not str(value).isascii():
+        raise ToolError("BAD_PHASE", "Prove phase identifiers require ASCII digits", exit_code=2)
+    return norm_phase(value)
+
+
+def _prior_phase(previous, current):
+    """Only canonical stored identifiers can name an earlier phase."""
+    if not isinstance(previous, str) or not previous.isascii():
+        return False
+    try:
+        return norm_phase(previous) == previous and phase_key(previous) < phase_key(current)
+    except (ToolError, ValueError):
+        return False
+
+
+def _trial_decision(value):
+    return (isinstance(value, str) and len(value) == 7 and value.startswith("DEC-")
+            and value.isascii() and value[4:].isdigit())
+
+
+def _trial_decisions(text):
+    decisions = set()
+    for line in text.split("\n"):
+        if line.startswith("|"):
+            cell, separator, _ = line[1:].partition("|")
+            if separator and _trial_decision(cell.strip()):
+                decisions.add(cell.strip())
+    return decisions
+
+
+def _require_trial_decision(pl, value):
+    decision = (value or "").strip()
+    if not _trial_decision(decision):
+        raise ToolError("NEEDS_DEC", "a DEC-NNN id is required", "add the DEC row to DECISIONS.md first", 2)
+    path = pl.dir / "DECISIONS.md"
+    if not path.is_file() or decision not in _trial_decisions(path.read_text(encoding="utf-8")):
+        raise ToolError("UNKNOWN_DEC", "%s is not a row in %s/DECISIONS.md" % (decision, PLANNING),
+                        "write the DEC row (reason, human approval) before using it")
+
+
+def _resolve_pins(settings, *, trials):
+    faults, imports, invalid, errors = {}, {}, set(), []
+    for key, scalar in settings.occurrences:
+        prefix = _pin_prefix(key.text)
+        if not prefix:
+            continue
+        trial = key.text[len(prefix):]
+        target = faults if prefix == "fault_plan_" else imports
+        digest = scalar.text
+        if (not _trial_id(trial) or trial not in trials or trial in target
+                or scalar.kind == "error" or not _pin_digest(digest)):
+            invalid.add(trial)
+            faults.pop(trial, None)
+            imports.pop(trial, None)
+            label = "fault plan" if target is faults else "inheritance"
+            errors.append(SettingError(key.line, key.column, f"challenge invalid evidence for {label} bindings",
+                                       trial if _trial_id(trial) else None))
+        elif trial not in invalid:
+            target[trial] = digest
+    return TrialPins(MappingProxyType(faults), MappingProxyType(imports), frozenset(invalid), tuple(errors))
+
+
+def _prove_document(pl, path, role):
+    """Planning is created per command. Bind all consumers to the same document bytes."""
+    if path not in pl.prove_documents:
+        raw = path.read_bytes() if path and path.is_file() else b""
+        try:
+            text = raw.decode("utf-8").replace("\r\n", "\n")
+        except UnicodeDecodeError as exc:
+            line = raw.count(b"\n", 0, exc.start) + 1
+            error = SettingError(line, 1, "invalid UTF-8")
+            result = "", ProveSettings(role, (), MappingProxyType({}), (error,), 1)
+        else:
+            result = text, _prove_settings(text, role=role)
+        pl.prove_documents[path] = result
+    return pl.prove_documents[path]
 
 
 def trial_home(pl, nn):
     folder = pl.phase_dir(nn)
     context = folder / (nn + "-CONTEXT.md") if folder else None
-    value = parse_frontmatter(context.read_text(encoding="utf-8")).get("trial_home") if context and context.is_file() else None
+    _, settings = _prove_document(pl, context, "context")
+    if settings.errors:
+        error = settings.errors[0]
+        raise ToolError("TRIAL_HOME", f"CONTEXT line {error.line}: {error.message}")
+    value = settings.fields.get("trial_home")
     if not value:
         return None
     relative = Path(value)
@@ -2900,13 +3188,12 @@ def read_trials(home):
                 try:
                     row = json.loads(line)
                     if (not isinstance(row, dict) or not isinstance(row.get("id"), str)
-                            or not TRIAL_ID.fullmatch(row["id"]) or row["id"] in rows
+                            or not _trial_id(row["id"]) or row["id"] in rows
                             or type(row.get("experiment")) is not bool or row.get("version") != 1):
                         raise ValueError("invalid or repeated registration")
                     if "close" in row:
                         close = row["close"]
-                        if (not isinstance(close, dict) or not isinstance(close.get("sha256"), str)
-                                or not re.fullmatch(r"[0-9a-f]{64}", close["sha256"])):
+                        if (not isinstance(close, dict) or not _pin_digest(close.get("sha256"))):
                             raise ValueError("close must contain a SHA-256 digest")
                         if "result" in close and not isinstance(close["result"], str):
                             raise ValueError("close result must be text")
@@ -3008,7 +3295,7 @@ def trial_folders(home):
     found = set()
     for prefix, dirs, _ in os.walk(home):
         for name in dirs:
-            if TRIAL_ID.fullmatch(name):
+            if _trial_id(name):
                 found.add((Path(prefix) / name).relative_to(home).as_posix())
     return found
 
@@ -3028,7 +3315,11 @@ def conclusions_digest(folder):
 
 
 def is_trial_branch(name, nn):
-    return isinstance(name, str) and re.fullmatch(r"trial/" + re.escape(nn) + r"/[0-9]{3}", name) is not None
+    if not isinstance(name, str):
+        return False
+    parts = name.split("/")
+    return (len(parts) == 3 and parts[:2] == ["trial", nn] and len(parts[2]) == 3
+            and parts[2].isascii() and parts[2].isdigit())
 
 
 def trial_branches(pl, nn):
@@ -3095,10 +3386,10 @@ def trial_status(pl, nn):
 
 def literal_cell(cell):
     """The literal value of a plain cell or a complete Markdown inline code span."""
-    match = re.fullmatch(r"(`+)(?!`)(.+?)(?<!`)\1", cell)
-    if not match:
+    if not cell.startswith("`") or _tick_pairs(cell).get(0) != len(cell):
         return cell
-    value = match[2]
+    width = len(cell) - len(cell.lstrip("`"))
+    value = cell[width:-width]
     return value[1:-1] if value.startswith(" ") and value.endswith(" ") and value.strip() else value
 
 
@@ -3121,7 +3412,7 @@ def trial_facts(pl, nn, methods=None):
     for branch in sorted(trial_branches(pl, nn)):
         add("local_branch", branch=branch)
     register = pl.dir / "DECISIONS.md"
-    for decision in sorted(set(DEC_ROW.findall(register.read_text(encoding="utf-8") if register.is_file() else ""))):
+    for decision in sorted(_trial_decisions(register.read_text(encoding="utf-8") if register.is_file() else "")):
         add("known_decision", decision=decision)
     native = experiment_list(pl, home) if any(r["experiment"] for r in own) else {}
     for row in own:
@@ -3165,9 +3456,25 @@ def trial_facts(pl, nn, methods=None):
             add("kept_trial", trial=ident)
     if methods is None:
         path = (pl.phase_dir(nn) or pl.dir / "phases" / nn) / (nn + "-EVIDENCE/prove.md")
-        text = path.read_text(encoding="utf-8") if path.is_file() else ""
-        _, tables = method_table(text)
-        methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == PROVE_HEADER + ["Trial id"] else []
+        if not path.is_file():
+            return facts
+        text, proof = _prove_document(pl, path, "proof")
+        _, context, _ = _premise_notes(pl, pl.phase_dir(nn), nn)
+        _, settings = _prove_document(pl, context, "context")
+        if proof.errors:
+            raise ToolError("PROVE", f"prove.md line {proof.errors[0].line}: {proof.errors[0].message}")
+        if proof.fields.get("prove_format") != "2" and not any(
+                key.text != "trial_home" for key, _ in settings.occurrences):
+            return facts
+        doc = _prove_blocks(text, proof)
+        methods, errors, ambiguous, _, explicit = _method_selection(doc, settings, proof)
+        if ambiguous and explicit:
+            raise ToolError("PROVE", f"prove.md line {ambiguous}: ambiguous method record")
+        if errors:
+            line, message = errors[0]
+            raise ToolError("PROVE", f"prove.md line {line}: {message}")
+        if proof.fields.get("prove_format") != "2":
+            return facts
     for index, cells in enumerate(methods, 1):
         if len(cells) != len(PROVE_HEADER) + 1:
             continue
@@ -3211,7 +3518,7 @@ def save_trials(home, rows):
 
 def cmd_trial(pl, args):
     pl.require()
-    nn = norm_phase(args.phase)
+    nn = _prove_phase(args.phase)
     home = trial_home(pl, nn)
     if home is None:
         raise ToolError("TRIAL_HOME", f"phase {nn} CONTEXT needs a project-relative trial_home")
@@ -3222,17 +3529,17 @@ def cmd_trial(pl, args):
                 if not (getattr(args, name) or "").strip():
                     raise ToolError("TRIAL_INPUT", f"trial --new requires --{name}", exit_code=2)
             if args.paid:
-                require_dec(pl, args.decision)
+                _require_trial_decision(pl, args.decision)
             folders = trial_folders(home)
             ids = folders | rows.keys()
-            seq = max((int(TRIAL_ID.fullmatch(Path(i).name)[1]) for i in ids), default=0) + 1
+            seq = max((int(Path(i).name[4:7]) for i in ids), default=0) + 1
             ident = f"EXP-{seq:03d}-trial"
-            if not TRIAL_ID.fullmatch(ident):
+            if not _trial_id(ident):
                 raise ToolError("TRIAL_ID", "no three-digit experiment id remains in this trial home")
             branch = f"trial/{nn}/{seq:03d}" if args.branch else None
             if branch:
                 state = pl.state()
-                if norm_phase(state.get("current_phase", "00")) != nn:
+                if _prove_phase(state.get("current_phase", "00")) != nn:
                     raise ToolError("TRIAL_BRANCH", f"the registered phase branch is for phase {state.get('current_phase')}, not {nn}")
                 base = state.get("phase_branch") or state.get("base_branch")
                 if not base or git(pl.root, "show-ref", "--verify", "refs/heads/" + base) is None:
@@ -3295,10 +3602,994 @@ def cmd_trial(pl, args):
         return {"id": ident, "disposition": disposition, "sha256": close["sha256"]}
 
 
-def method_table(text):
-    heading = re.search(r"^### Method record(?:[ \t].*)?$", text, re.M)
-    section = re.split(r"^#{1,3} ", text[heading.end():], maxsplit=1, flags=re.M)[0] if heading else ""
-    return heading, markdown_tables(section)
+class ProveBlocks(NamedTuple):
+    methods: list
+    controls: list
+    goals: list
+    errors: list
+
+
+def _tick_pairs(line):
+    """Link each maximal backtick run to its next equal-width run."""
+    pairs, runs = {}, []
+    pos = 0
+    while pos < len(line):
+        if line[pos] != "`":
+            pos += 1
+            continue
+        begin = pos
+        while pos < len(line) and line[pos] == "`":
+            pos += 1
+        width = pos - begin
+        runs.append((begin, width))
+    following = {}
+    for begin, width in reversed(runs):
+        if width in following:
+            pairs[begin] = following[width]
+        # An escaped first tick can leave a shorter opener. Inside a span
+        # only the full run can close it, even after a backslash.
+        if width > 1 and width - 1 in following:
+            pairs[begin + 1] = following[width - 1]
+        following[width] = begin + width
+    return pairs
+
+
+def _inline_row(line, number, comment):
+    """Return visible text and pipe cells without interpreting code payloads."""
+    pairs = _tick_pairs(line)
+    visible, cells, cell = [], [], []
+    pos, unmatched = 0, False
+    row = line.startswith("|") and not comment
+    block = comment or line.startswith("<!--")
+    while pos < len(line):
+        if comment or line.startswith("<!--", pos):
+            end = line.find("-->", pos if comment else pos + 2)
+            if end == -1:
+                comment = comment or number
+                break
+            comment, pos = 0, end + 3
+            continue
+        start = pos
+        char = line[pos]
+        pos += 1
+        if char == "\\" and pos < len(line) and line[pos] in "\\|<`":
+            pos += 1
+            cell.append(line[pos-1] if line[pos-1] == "|" else line[start:pos])
+        elif char == "`":
+            if start in pairs:
+                pos = pairs[start]
+            else:
+                while pos < len(line) and line[pos] == "`":
+                    pos += 1
+                unmatched = True
+            cell.append(line[start:pos])
+        elif row and char == "|":
+            if start:
+                cells.append("".join(cell).strip())
+            cell = []
+        else:
+            cell.append(char)
+        visible.append(line[start:pos])
+    if row and "".join(cell).strip():
+        cells.append("".join(cell).strip())
+    return "" if block else "".join(visible).rstrip(), cells if row else None, comment, row and unmatched
+
+
+def _prove_lines(text, body_line):
+    """Preserve physical line numbers and never promote hidden text to a block."""
+    fence, comment = None, 0
+    for number, raw in enumerate(text.split("\n"), 1):
+        if number < body_line:
+            continue
+        line = raw.lstrip(" \t")
+        indent = len(raw[:len(raw)-len(line)].expandtabs(4))
+        if fence:
+            marker, width, _ = fence
+            tail = line.lstrip(marker)
+            if indent <= 3 and len(line) - len(tail) >= width and not tail.strip(" \t"):
+                fence = None
+            continue
+        if not comment and indent > 3:
+            yield number, "", None, False
+            continue
+        if not comment and line and line[0] in ("~", "`"):
+            marker = line[0]
+            tail = line.lstrip(marker)
+            width = len(line) - len(tail)
+            if width >= 3 and (marker == "~" or marker not in tail):
+                fence = marker, width, number
+                yield number, "", None, False
+                continue
+        visible, cells, comment, unmatched = _inline_row(line, number, comment)
+        # Inline comments cannot create a heading marker or its separator.
+        if visible.startswith("#") and not line.lstrip("#").startswith((" ", "\t")):
+            visible = ""
+        yield number, visible, cells, unmatched
+    if fence or comment:
+        yield fence[2] if fence else comment, "", None, True
+
+
+def _prove_blocks(text, settings, *, required=False):
+    """Attach each table to its enclosing section in one forward walk."""
+    doc = ProveBlocks([], [], [], [])
+    section = table = None
+    depth, parent = 0, ""
+    for number, line, cells, unmatched in _prove_lines(text, settings.body_line):
+        if cells is None:
+            table = None
+            if unmatched and not line:
+                doc.errors.append((number, "unclosed code fence or comment"))
+            title = line.lstrip("#")
+            level = len(line) - len(title)
+            if not 1 <= level <= 6 or not title.startswith((" ", "\t")):
+                continue
+            title = title.strip()
+            if level <= depth or (settings.role == "context" and not required):
+                section = None
+            if level <= 2:
+                parent = title if level == 2 else ""
+            if settings.role == "context":
+                prefix, dot, rest = title.partition(".")
+                if dot and prefix.isascii() and prefix.isdigit():
+                    title = rest.lstrip()
+                if title == "Goals and targets" or title.startswith(("Goals and targets ", "Goals and targets\t")):
+                    if section is not doc.goals:
+                        section, depth = doc.goals, level
+            elif level == 3:
+                if title == "Method record" or title.startswith(("Method record ", "Method record\t")):
+                    section, depth = [], level
+                    doc.methods.append((number, section))
+                elif title == "Claim controls":
+                    section, depth = [], level
+                    doc.controls.append((number, parent.startswith(("4. ", "4.\t")), section))
+            continue
+        if section is None:
+            continue
+        if table is None:
+            table = []
+            section.append(table)
+        if unmatched:
+            doc.errors.append((number, "unmatched code delimiter in table"))
+        table.append((number, cells))
+    return doc
+
+
+def _prove_table(rows, errors, label):
+    """Keep row locations while validating the separator and every cell count."""
+    first, names = rows[0]
+    if len(rows) < 2 or not names:
+        errors.append((first, label + " needs a header and delimiter"))
+        return []
+    lineno, separator = rows[1]
+    if len(separator) != len(names) or any(set(c.removeprefix(":").removesuffix(":")) != {"-"} for c in separator):
+        errors.append((lineno, label + " has an invalid delimiter"))
+        return []
+    for n, cells in rows[2:]:
+        if cells == names:
+            errors.append((n, label + " has a repeated header"))
+            return []
+        if len(cells) != len(names):
+            errors.append((n, label + " row has missing or extra cells"))
+            return []
+    return rows[:1] + rows[2:]
+
+
+def _method_selection(doc, settings, proof):
+    """Share method identity and ambiguity policy between checking and facts."""
+    errors = list(doc.errors)
+    first, tables = doc.methods[0] if doc.methods else (proof.body_line, [])
+    ambiguous = doc.methods[1][0] if len(doc.methods) > 1 else 0
+    if len(tables) > 1:
+        ambiguous = tables[1][0][0]
+    fields = settings.fields
+    required = fields.get("challenge") == "required" or fields.get("claim_controls") == "required"
+    explicit = any(k.text != "trial_home" for k, _ in settings.occurrences)
+    expected = PROVE_HEADER + (["Trial id"] if proof.fields.get("prove_format") == "2" else [])
+    table = _prove_table(tables[0], errors, "Method record") if tables else []
+    if not errors and (not table or table[0][1] != expected):
+        errors.append((table[0][0] if table else first,
+                       "Method record requires the template's %d-column table" % len(expected)))
+    for number, cells in table[1:]:
+        if any(not c or "to fill" in c.lower() for c in cells):
+            errors.append((number, "method record row has empty, To fill or missing cells"))
+    return [cells for _, cells in table[1:]], errors, ambiguous, required, explicit
+
+
+_REPORT_ROOT = object()
+
+
+def _control_file(folder, name, expected=_REPORT_ROOT):
+    """Read exactly the bytes bound by the parent document."""
+    def unique(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError
+        return result
+
+    path = folder / name
+    if path.is_symlink() or not path.is_file():
+        raise ValueError
+    raw = path.read_bytes()
+    if not (name in ("challenge.json", "execution.json", "validation.json") and expected is _REPORT_ROOT) and hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError
+    obj = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    json.dumps(obj, allow_nan=False, ensure_ascii=False).encode()
+    if not isinstance(obj, dict):
+        raise ValueError
+    return obj
+
+
+def _claim_cases(folder, digest, goals):
+    """Validate the trial projection and return all observed discrepancies."""
+    def text(value):
+        return isinstance(value, str) and value.strip()
+
+    report = _control_file(folder, "controls.json", digest)
+    if (report.keys() != {"version", "trial", "inputs_sha256", "expectations_sha256", "claims"}
+            or type(report["version"]) is not int or report["version"] != 1
+            or report["trial"] != folder.name or not isinstance(report["claims"], list)):
+        raise ValueError
+    inputs = _control_file(folder, "inputs.json", report["inputs_sha256"])
+    labels = _control_file(folder, "expectations.json", report["expectations_sha256"])
+    if (inputs.keys() != labels.keys() or not all(map(text, inputs.values()))
+            or any(value not in ("allow", "deny") for value in labels.values())):
+        raise ValueError
+    seen, cases, problems = set(), set(), []
+    fields = {"goal", "hypothesis", "scope", "falsifier", "limits"}
+    for claim in report["claims"]:
+        if (not isinstance(claim, dict) or claim.keys() != fields | {"controls"}
+                or not all(text(claim[k]) for k in fields) or not isinstance(claim["controls"], list)):
+            raise ValueError
+        goal = claim["goal"]
+        if goal not in goals or goal in seen:
+            raise ValueError
+        seen.add(goal)
+        sides = set()
+        for control in claim["controls"]:
+            if not isinstance(control, dict) or control.keys() != {"id", "observed"}:
+                raise ValueError
+            key, observed = control["id"], control["observed"]
+            if not text(key) or key in cases or key not in labels:
+                raise ValueError
+            cases.add(key)
+            sides.add(labels[key])
+            if observed != labels[key]:
+                reason = "inconclusive" if observed == "unknown" else "mismatch"
+                problems.append(f"{goal} control {key}: {reason}")
+        if sides != {"allow", "deny"}:
+            problems.append(f"{goal} needs both allow and deny controls")
+    if seen != goals or cases != inputs.keys():
+        raise ValueError
+    return problems
+
+
+def _claim_bindings(text, methods, retained):
+    """Join methods to a single controls table under section 4."""
+    if len(text.controls) != 1:
+        raise ValueError
+    _, parent, tables = text.controls[0]
+    if not parent or len(tables) != 1:
+        raise ValueError
+    table = _prove_table(tables[0], [], "Claim controls")
+    if not table or table[0][1] != ["Goal", "Trial id", "SHA256"]:
+        raise ValueError
+    wanted = {row[0]: literal_cell(row[-1]) for row in methods}
+    if len(wanted) != len(methods) or wanted.keys() != retained:
+        raise ValueError
+    bindings = {}
+    for _, (goal, trial, digest) in table[1:]:
+        if wanted.pop(goal, None) != trial or not _pin_digest(digest):
+            raise ValueError
+        first, goals = bindings.setdefault(trial, (digest, set()))
+        if first != digest:
+            raise ValueError
+        goals.add(goal)
+    if wanted:
+        raise ValueError
+    return bindings
+
+
+def check_claim_controls(pl: Planning, nn: str, methods: list, *, facts, retained, text, path) -> list:
+    """Use the same trial facts even when the plain-folder rule judge is unavailable."""
+    def problem(message):
+        return issue(rel(pl.root, path), text.controls[0][0] if text.controls else 1, "prove", "Claim controls: " + message)
+
+    home = trial_home(pl, nn)
+    try:
+        bindings = _claim_bindings(text, methods, retained)
+    except ValueError:
+        return [problem("expected one section 4 binding per retained method with a trial id and SHA256")]
+    if len(facts.get("method_inside_home", [])) != len(methods):
+        return [problem("method evidence must be inside the trial home")]
+    problems = []
+    for trial, (digest, goals) in bindings.items():
+        required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
+                    "answered_trial", "unchanged_conclusions")
+        if not all({"trial": trial} in facts.get(key, []) for key in required):
+            problems.append(problem(f"{trial} needs a kept, unchanged close in phase {nn}"))
+            continue
+        try:
+            discrepancies = _claim_cases(home / trial, digest, goals)
+        except (OSError, ValueError, RecursionError):
+            problems.append(problem(f"{trial} invalid claim files or digests for {', '.join(sorted(goals))}"))
+        else:
+            problems.extend(problem(f"{trial} {message}") for message in discrepancies)
+    return problems
+
+
+def _challenge_digest(value):
+    raw = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def _execution_require(condition):
+    if not condition:
+        raise ValueError("invalid execution evidence")
+
+
+def _execution_fields(value, keys):
+    _execution_require(isinstance(value, dict) and value.keys() == set(keys.split()))
+
+
+def _execution_source(folder, name, expected):
+    path = folder / name
+    _execution_require(path.is_file() and not path.is_symlink()
+                       and hashlib.sha256(path.read_bytes()).hexdigest() == expected)
+
+
+def _replay_deletions(value, steps):
+    """Check the saved deletion sequence without loading any subject code."""
+    _execution_require(isinstance(steps, list))
+    result = dict(value)
+    for step in steps:
+        if step == "remove-note":
+            del result["note"]
+        else:
+            _execution_require(isinstance(step, str) and step.startswith("remove-event-"))
+            digits = step.removeprefix("remove-event-")
+            events = result.get("events")
+            _execution_require(isinstance(events, list) and len(digits) <= len(str(len(events)))
+                               and digits.isascii() and digits.isdigit()
+                               and (digits == "0" or not digits.startswith("0")))
+            index = int(digits)
+            _execution_require(index < len(events))
+            result["events"] = events[:index] + events[index + 1:]
+    return result
+
+
+def _execution_variants(folder, report, manifest, labels):
+    frozen = _control_file(folder, "variations.json", report["variations_sha256"])
+    _execution_fields(frozen, "version manifest_sha256 adapter_sha256 inputs_sha256 expectations_sha256 required cases")
+    digest, adapter = report["manifest_sha256"], frozen["adapter_sha256"]
+    _execution_require(type(frozen["version"]) is int and frozen["version"] == 1
+                       and frozen["manifest_sha256"] == digest)
+    _execution_source(folder, "experiment.py", adapter)
+    inputs = _control_file(folder, "variation-inputs.json", frozen["inputs_sha256"])
+    answers = _control_file(folder, "variation-expectations.json", frozen["expectations_sha256"])
+    required = frozen["required"]
+    _execution_require(isinstance(required, list) and required and "base" not in required
+                       and all(isinstance(v, str) and v.strip() for v in required)
+                       and len(set(required)) == len(required) and isinstance(frozen["cases"], list))
+    sources = {row["id"]: row["obligation"] for row in manifest["cases"]}
+    cases, pairs, bases, rendered = {}, set(), set(), set()
+    for row in frozen["cases"]:
+        _execution_fields(row, "id source variant relation input_sha256")
+        key, source, variant = row["id"], row["source"], row["variant"]
+        fields = {k: v for k, v in row.items() if k != "id"}
+        identity = dict(**fields, manifest_sha256=digest, adapter_sha256=adapter)
+        _execution_require(key == _challenge_digest(identity) and key not in cases and source in sources
+                           and (source, variant) not in pairs and isinstance(inputs[key], dict) and inputs[key]
+                           and _challenge_digest(inputs[key]) == row["input_sha256"])
+        payload = source, row["input_sha256"]
+        _execution_require(payload not in rendered)
+        rendered.add(payload)
+        expected = labels[source]
+        if variant == "base":
+            _execution_require(row["relation"] == "identity")
+            bases.add(source)
+        else:
+            _execution_require(variant in required and row["relation"] in ("preserve", "reverse"))
+            if row["relation"] == "reverse":
+                expected = {"allow": "deny", "deny": "allow"}[expected]
+        _execution_require(answers[key] == expected)
+        cases[key] = row
+        pairs.add((source, variant))
+    _execution_require(cases.keys() == answers.keys() == inputs.keys())
+    _execution_require(all(row["source"] in bases for row in cases.values()))
+    coverage, complete = [], True
+    for ob in manifest["obligations"]:
+        name = ob["id"]
+        group = {k for k, v in sources.items() if v == name}
+        covered = len(group & bases)
+        complete &= bool(group) and covered == len(group)
+        coverage.append(f"{name}/base {covered}/{len(group)}" + (" missing" if covered < len(group) else ""))
+        for variant in required:
+            count = int(any((k, variant) in pairs for k in group))
+            complete &= bool(count)
+            coverage.append(f"{name}/{variant} {count}/1" + ("" if count else " missing"))
+    return cases, inputs, answers, coverage, complete, frozen
+
+
+_VALIDATION_FILES = ("validation.json", "fault-plan.json", "fault-observations.json")
+
+
+def _has_validation(folder):
+    return any((folder / name).exists() or (folder / name).is_symlink() for name in _VALIDATION_FILES)
+
+
+def _fault_score(controls, keys, observations, answers):
+    """Count only a designated difference with an independently confirmed reference."""
+    detected, details = 0, []
+    for control in controls:
+        fault, key = control["fault"], control["case"]
+        actual = observations.get((key, fault))
+        if key not in keys:
+            retained = [k for k in keys if (k, fault) in observations
+                        and observations.get((k, "reference")) == answers[k]]
+            if retained and len(retained) == len(keys) and all(observations[k, fault] == answers[k] for k in keys):
+                details.append(f"{fault} survived")
+            else:
+                details.append(f"{fault} untested")
+        elif actual is None or observations.get((key, "reference")) != answers[key]:
+            details.append(f"{fault} untested")
+        elif actual == control["faulty"]:
+            detected += 1
+            details.append(f"{fault} detected")
+        else:
+            details.append(f"{fault} survived")
+    return detected, ", ".join(details)
+
+
+def _challenge_validation(folder: Path, *, execution: dict, cases: dict, answers: dict, observations: dict) -> dict:
+    """Verify the score from saved observations, never from subject code or submitted totals."""
+    report = _control_file(folder, "validation.json")
+    _execution_fields(report, "version trial execution_sha256 plan_sha256 observations_sha256 withheld")
+    plan = _control_file(folder, "fault-plan.json", report["plan_sha256"])
+    _execution_fields(plan, "version trial manifest_sha256 variations_sha256 subjects_sha256 candidate controls")
+    for doc in (report, plan):
+        _execution_require(type(doc["version"]) is int and doc["version"] == 1 and doc["trial"] == folder.name)
+    _execution_require(_control_file(folder, "execution.json", report["execution_sha256"]) == execution)
+    for field in ("manifest_sha256", "variations_sha256", "subjects_sha256"):
+        _execution_require(plan[field] == execution[field])
+    candidate, controls = plan["candidate"], plan["controls"]
+    _execution_require(isinstance(candidate, str) and candidate.strip() and candidate == candidate.strip()
+                       and candidate != "ignore-branch" and isinstance(controls, list) and controls)
+    names = set()
+    decisions = ("allow", "deny", "unknown")
+    for control in controls:
+        _execution_fields(control, "fault case expected faulty")
+        fault, key = control["fault"], control["case"]
+        _execution_require(isinstance(fault, str) and fault.strip() and fault == fault.strip()
+                           and fault not in names and fault not in ("reference", candidate)
+                           and key in cases and control["expected"] == answers[key]
+                           and control["faulty"] in decisions and control["faulty"] != answers[key])
+        names.add(fault)
+    withheld = report["withheld"]
+    _execution_require(isinstance(withheld, list) and len(set(withheld)) == len(withheld)
+                       and set(withheld) <= cases.keys())
+    extra = _control_file(folder, "fault-observations.json", report["observations_sha256"])
+    _execution_fields(extra, "rows")
+    _execution_require(isinstance(extra["rows"], list))
+    required = names | {"reference", candidate}
+    for row in extra["rows"]:
+        _execution_fields(row, "id subject observed")
+        pair = row["id"], row["subject"]
+        _execution_require(pair[0] in cases and pair[1] in required and pair[1] not in ("reference", "ignore-branch")
+                           and pair not in observations and row["observed"] in decisions)
+        observations[pair] = row["observed"]
+    keys = cases.keys()
+    missing = [(key, subject) for key in keys for subject in sorted(required) if (key, subject) not in observations]
+    def errors(subject, selected):
+        return sum(observations[k, subject] != answers[k] for k in selected if (k, subject) in observations)
+
+    reference, product = errors("reference", keys), errors(candidate, keys)
+    score, details = _fault_score(controls, keys, observations, answers)
+    total = len(controls)
+    counts = [f"{score}/{total} detected", details, f"{reference} reference mismatches",
+              f"{product} candidate mismatches", f"{len(missing)} missing results"]
+    counts.extend(f"{key}/{subject} untested" for key, subject in missing)
+    result = dict(pin=report["plan_sha256"], adequate=bool(keys) and score == total and not reference and not missing,
+                  product=product, summary=", ".join(counts))
+    if withheld:
+        retained = keys - set(withheld)
+        subset, outcomes = _fault_score(controls, retained, observations, answers)
+        sufficient = (bool(retained) and subset == total and not errors("reference", retained)
+                      and not any(key in retained for key, _ in missing))
+        result["withheld"] = dict(summary=f"withheld {subset}/{total}", details=outcomes,
+                                  adequate=sufficient, product=errors(candidate, retained))
+    return result
+
+
+def _measurement_verdict(adequate, mismatches):
+    if not adequate:  # validation priority
+        return "inadequate_measurement"
+    return "product_defect" if mismatches else "supported"
+
+
+def _validation_status(execution, pin, gaps):
+    validation = execution.get("validation")
+    if not validation:
+        _execution_require(pin is None)
+        return "inadequate_measurement"
+    _execution_require(pin is None or pin == validation["pin"])
+    eligible = pin and execution["complete"] and not gaps
+    if "withheld" in validation:
+        view = validation["withheld"]
+        status = _measurement_verdict(eligible and view["adequate"], view["product"])
+        execution["summary"] += f", {view['summary']} {status}, {view['details']}"
+    return _measurement_verdict(eligible and validation["adequate"], validation["product"])
+
+
+def _replay_proposal(*, manifest: dict, execution: dict, variations: dict, reduction: dict) -> dict:
+    """Freeze the lineage of a checked discrepancy without copying run timing."""
+    source = next(c for c in manifest["cases"] if c["id"] == reduction["source"])
+    rule = next(o for o in manifest["obligations"] if o["id"] == source["obligation"])
+    return dict(version=1, trial=execution["trial"], seed=manifest["seed"],
+                obligation=rule["id"], rule_sha256=rule["rule_sha256"], dependencies=rule["dependencies"],
+                manifest_sha256=execution["manifest_sha256"], variations_sha256=execution["variations_sha256"],
+                adapter_sha256=variations["adapter_sha256"], subjects_sha256=execution["subjects_sha256"],
+                reductions_sha256=execution["reductions_sha256"], expectations_sha256=variations["expectations_sha256"],
+                replay_sha256=_challenge_digest(reduction), expected_sha256=_challenge_digest(reduction["expected"]),
+                replay=reduction)
+
+
+_EXECUTION_FILES = ("experiment.py", "subjects.py", "execution.json", "variations.json", "variation-inputs.json",
+                 "variation-expectations.json", "observations.json", "reductions.json")
+
+
+def _challenge_execution(folder: Path, manifest: dict, inputs: dict, labels: dict) -> dict:
+    """Count both subjects, retaining each discrepancy even when measurement is incomplete."""
+    if not any((folder / n).exists() or (folder / n).is_symlink() for n in _EXECUTION_FILES):
+        _execution_require(not _has_validation(folder))
+        return dict(summary="0 executed")
+    report = _control_file(folder, "execution.json")
+    _execution_fields(report, "version trial manifest_sha256 variations_sha256 subjects_sha256 "
+                              "observations_sha256 reductions_sha256 truncated seconds")
+    _execution_require(type(report["version"]) is int and report["version"] == 1
+                       and report["trial"] == folder.name and type(report["truncated"]) is bool
+                       and type(report["seconds"]) in (int, float) and report["seconds"] >= 0)
+    digest = report["manifest_sha256"]
+    _execution_require(_control_file(folder, "manifest.json", digest) == manifest and inputs.keys() == labels.keys())
+    _execution_source(folder, "subjects.py", report["subjects_sha256"])
+    cases, values, answers, coverage, complete, variations = _execution_variants(folder, report, manifest, labels)
+
+    def rows(name):
+        data = _control_file(folder, name + ".json", report[name + "_sha256"])
+        _execution_fields(data, "rows")
+        _execution_require(isinstance(data["rows"], list))
+        return data["rows"]
+
+    pairs, failures = {}, {}
+    subjects = ("reference", "ignore-branch")
+    for row in rows("observations"):
+        _execution_fields(row, "id subject manifest_sha256 observed")
+        key = row["id"]
+        pair = key, row["subject"]
+        _execution_require(key in cases and pair not in pairs and row["subject"] in subjects
+                           and row["manifest_sha256"] == digest and row["observed"] in ("allow", "deny", "unknown"))
+        pairs[pair] = row["observed"]
+        if row["observed"] != answers[key]:
+            failures[pair] = row["observed"]
+    reduced, incomplete = set(), set()
+    candidates = {}
+    for row in rows("reductions"):
+        keys = "id source original_input_sha256 subject transformations reduced expected observed"
+        if "incomplete" in row:
+            _execution_require(report["truncated"] and row["incomplete"] is True)
+            keys += " incomplete"
+            incomplete.add((row["id"], row["subject"]))
+        _execution_fields(row, keys)
+        key = row["id"]
+        pair = key, row["subject"]
+        _execution_require(pair in failures and pair not in reduced and row["source"] == cases[key]["source"]
+                           and row["original_input_sha256"] == cases[key]["input_sha256"]
+                           and row["expected"] == answers[key] and row["observed"] == failures[pair])
+        replay = _replay_deletions(values[key], row["transformations"])
+        _execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))
+        reduced.add(pair)
+        if not report["truncated"] and row["subject"] != "reference" and pairs.get((key, "reference")) == answers[key]:
+            candidates[pair] = row
+    _execution_require(reduced == failures.keys())
+    total = len(subjects) * len(cases)
+    counts = [f"{len(pairs)}/{total} executed", f"{len(failures)} mismatches", f"{len(reduced - incomplete)} reductions"]
+    if incomplete:
+        counts.append(f"{len(incomplete)} incomplete reductions")
+    if len(pairs) < total:
+        counts.append("missing observations")
+        for key, row in cases.items():
+            for subject in subjects:
+                if (key, subject) not in pairs:
+                    counts.append(f"{row['source']}/{row['variant']}/{subject} missing")
+    if report["truncated"]:
+        counts.append("truncated")
+    complete = complete and len(pairs) == total and not report["truncated"]
+    validation = None
+    if _has_validation(folder):
+        validation = _challenge_validation(folder, execution=report, cases=cases, answers=answers, observations=pairs)
+        coverage.append(validation["summary"])
+    return dict(summary=", ".join(counts + coverage), complete=complete, validation=validation,
+                candidates=candidates, report=report, variations=variations)
+
+
+def _obligations(rows):
+    """Validate the common requested and measured obligation schema."""
+    _execution_require(isinstance(rows, list) and rows)
+    result = {}
+    for row in rows:
+        _execution_fields(row, "id rule_sha256 scope dependencies required")
+        name, scope, deps, variants = (row[k] for k in ("id", "scope", "dependencies", "required"))
+        _execution_require(isinstance(name, str) and name.strip() and name not in result)
+        _execution_require(isinstance(scope, dict) and scope and all(k.strip() for k in scope))
+        _challenge_digest(scope)
+        _execution_fields(deps, "model generator adapter decisions gnd")
+        _execution_require(all(_pin_digest(v)
+                               for v in [row["rule_sha256"], *deps.values()]))
+        _execution_require(isinstance(variants, list) and variants
+                           and all(isinstance(v, str) and v.strip() for v in variants)
+                           and len(set(variants)) == len(variants))
+        result[name] = row
+    return result
+
+
+def _scope_changes(source, target):
+    fields = [] if source["rule_sha256"] == target["rule_sha256"] else ["rule_sha256"]
+    if set(source["required"]) != set(target["required"]):
+        fields.append("required")
+    for group in ("dependencies", "scope"):
+        old, new = source[group], target[group]
+        for key in sorted(old.keys() | new.keys()):
+            if key not in old or key not in new or _challenge_digest(old[key]) != _challenge_digest(new[key]):
+                fields.append(f"{group}.{key}")
+    return fields
+
+
+def _unknown_dimension(value):
+    if isinstance(value, dict):
+        return any(map(_unknown_dimension, value.values()))
+    if isinstance(value, list):
+        return any(map(_unknown_dimension, value))
+    return value is None
+
+
+def _scope_match(source: dict | None, target: dict) -> str:
+    if _unknown_dimension(target["scope"]):
+        return "unknown"
+    if source is None:
+        return "untested"
+    if _unknown_dimension(source["scope"]):
+        return "unknown"
+    if _scope_changes(source, target):
+        return "changed"
+    return "covered"
+
+
+def _has_import(folder):
+    return any((folder / name).exists() or (folder / name).is_symlink()
+               for name in ("inheritance.json", "inherited"))
+
+
+def _challenge_inheritance(folder: Path, *, phase: str, pin: str, local_pin: str | None,
+                           proposals: list | None) -> tuple[str, str]:
+    """Rejudge a pinned prior snapshot and any focused local measurement separately."""
+    report = _control_file(folder, "inheritance.json", pin)
+    _execution_fields(report, "version trial source obligations")
+    _execution_require(type(report["version"]) is int and report["version"] == 1 and report["trial"] == folder.name)
+    meta = report["source"]
+    _execution_fields(meta, "phase trial revision challenge_sha256 validation_sha256 plan_sha256")
+    previous, trial = meta["phase"], meta["trial"]
+    _execution_require(_prior_phase(previous, phase))
+    _execution_require(_trial_id(trial) and _prove_hex(meta["revision"], (40, 64)))
+    home = folder / "inherited"
+    _execution_require(trial_directory(folder, "inherited") and trial_directory(home, trial))
+    snapshot = home / trial
+    _execution_require(not _has_import(snapshot))
+    for name in ("challenge", "validation", "plan"):
+        _execution_source(snapshot, "fault-plan.json" if name == "plan" else name + ".json", meta[name + "_sha256"])
+    prior = {}
+    status, counts = _challenge_manifest(snapshot, trial, meta["plan_sha256"], details=prior)
+    rows = report["obligations"]
+    _execution_require(isinstance(rows, list))
+    for row in rows:
+        _execution_fields(row, "id rule_sha256 scope dependencies required source_sha256")
+        old = prior.get(row["id"])
+        expected = _challenge_digest(dict(source=meta, obligation=old)) if old else None
+        _execution_require(row["source_sha256"] == expected)
+    requested = _obligations([{k: v for k, v in row.items() if k != "source_sha256"} for row in rows])
+
+    local, local_status, local_counts = {}, None, ""
+    artifacts = ("challenge.json", "manifest.json", "challenge-inputs.json", "challenge-expectations.json",
+                 "challenge-model.json", "conforming.json", "violating.json", "conforming.meta.json",
+                 "violating.meta.json", *_EXECUTION_FILES, *_VALIDATION_FILES)
+    if local_pin or any((folder / name).exists() or (folder / name).is_symlink() for name in artifacts):
+        local_status, local_counts = _challenge_manifest(folder, folder.name, local_pin, proposals=proposals,
+                                                          details=local)
+        for name, observed in local.items():
+            _execution_require(name in requested and _scope_match(observed, requested[name]) == "covered")
+
+    summary = [f"source {previous}/{trial} revision {meta['revision']} {status} ({counts})"]
+    if local_status:
+        summary.append(f"local={local_status} ({local_counts})")
+    reused, remaining = 0, []
+    for name, target in sorted(requested.items()):
+        old = prior.get(name)
+        kind = _scope_match(old, target)
+        if kind == "covered" and status == "inadequate_measurement":
+            kind = "untested"
+        label = f"{name}={kind}"
+        if kind == "changed":
+            label += " (" + ", ".join(_scope_changes(old, target)) + ")"
+        summary.append(label)
+        if kind == "covered":
+            reused += 1
+        elif name not in local:
+            remaining.append(name)
+        if name in local and local_status == "inadequate_measurement":
+            remaining.append(name)
+    summary.extend([f"reused={reused}/{len(requested)}", "remaining=" + (",".join(remaining) or "none")])
+    defect = local_status == "product_defect" or (reused and status == "product_defect")
+    return _measurement_verdict(not remaining, defect), ", ".join(summary)
+
+
+def _challenge_manifest(folder, trial, pin=None, *, proposals=None, details=None):
+    """Validate the frozen projection. No application or generator runs during prove."""
+    def require(condition):
+        if not condition:
+            raise ValueError
+
+    def fields(obj, names):
+        require(isinstance(obj, dict) and obj.keys() == set(names.split()))
+
+    def name(value):
+        return isinstance(value, str) and value.strip()
+
+    report = _control_file(folder, "challenge.json")
+    fields(report, "version trial manifest_sha256 inputs_sha256 expectations_sha256")
+    require(report["trial"] == trial)
+    manifest = _control_file(folder, "manifest.json", report["manifest_sha256"])
+    inputs = _control_file(folder, "challenge-inputs.json", report["inputs_sha256"])
+    labels = _control_file(folder, "challenge-expectations.json", report["expectations_sha256"])
+    fields(manifest, "version seed obligations cases uncovered")
+    for doc in (report, manifest):
+        require(type(doc["version"]) is int and doc["version"] == 1)
+    seed = manifest["seed"]
+    require(type(seed) is int and seed >= 0)
+    for key in ("obligations", "cases", "uncovered"):
+        require(isinstance(manifest[key], list))
+    obligations = _obligations(manifest["obligations"])
+    required = {(name, v) for name, ob in obligations.items() for v in ob["required"]}
+    seen, covered, generated = set(), set(), set()
+    for case in manifest["cases"]:
+        require(isinstance(case, dict))
+        keys = "id obligation variant origin input_sha256"
+        if case["origin"] == "generated":
+            keys += " class constraint population_sha256 sidecar_sha256"
+            kind = case["class"]
+            require(kind in ("conforming", "violating") and kind not in generated and name(case["constraint"]))
+            pop = _control_file(folder, kind + ".json", case["population_sha256"])
+            meta = _control_file(folder, kind + ".meta.json", case["sidecar_sha256"])
+            source_seed = meta["baseline_seed" if kind == "violating" else "seed"]
+            constraint = case["constraint"]
+            facts = pop["facts"]
+            require(isinstance(facts, dict) and any(facts.values()) and all(
+                isinstance(rows, list) and all(isinstance(row, dict) and row for row in rows)
+                for rows in facts.values()))
+            require(meta["population_sha256"] == case["population_sha256"] and meta["class"] == kind
+                    and type(source_seed) is int and source_seed == seed and pop["population"]["label"] == kind)
+            if kind == "violating":
+                require(meta["target"] == constraint and meta["isolation_verified"] is True)
+            verdict = "fail" if kind == "violating" else "pass"
+            require(isinstance(meta["expectations"], dict)
+                    and meta["expectations"][constraint]["expected_verdict"] == verdict)
+            generated.add(kind)
+        else:
+            require(case["origin"] == "authored")
+        fields(case, keys)
+        ident, pair = case["id"], (case["obligation"], case["variant"])
+        require(pair in required and _pin_digest(ident) and ident not in seen)
+        require(isinstance(inputs[ident], dict) and inputs[ident]
+                and case["input_sha256"] == _challenge_digest(inputs[ident]))
+        require(labels[ident] in ("allow", "deny", "unknown"))
+        identity = {k: v for k, v in case.items() if k not in ("id", "population_sha256", "sidecar_sha256")}
+        require(ident == _challenge_digest(dict(**identity, seed=seed, dependencies=obligations[pair[0]]["dependencies"])))
+        seen.add(ident)
+        covered.add(pair)
+    require(seen == inputs.keys() == labels.keys())
+    missing = required - covered
+    gaps = []
+    for gap in manifest["uncovered"]:
+        fields(gap, "obligation variant reason count denominator")
+        pair = gap["obligation"], gap["variant"]
+        require(pair in missing and name(gap["reason"]))
+        total = len(obligations[pair[0]]["required"])
+        require(type(gap["count"]) is int and gap["count"] == 0
+                and type(gap["denominator"]) is int and gap["denominator"] == total)
+        missing.remove(pair)
+        gaps.append(f"{pair[0]}/{pair[1]} 0/{total} {gap['reason']}")
+    require(not missing)
+    execution = _challenge_execution(folder, manifest, inputs, labels)
+    require(isinstance(execution, dict))
+    status = _validation_status(execution, pin, gaps)
+    unit = "case" if len(seen) == 1 else "cases"
+    counts = (f"{len(seen)} {unit}, {len(generated)} generated, {len(covered)}/{len(required)} variants, "
+              + execution["summary"] + "".join(", " + gap for gap in gaps))
+    if execution.get("validation") and not pin:
+        counts += ", unbound fault plan"
+    if proposals is not None:
+        proposals.extend(_replay_proposal(manifest=manifest, execution=execution["report"],
+                                          variations=execution["variations"], reduction=row)
+                         for _, row in sorted(execution.get("candidates", {}).items()))
+    if details is not None:
+        details.update(obligations)
+    return status, counts
+
+
+def check_challenge(pl: Planning, nn: str, methods: list, *, facts: dict, notes: list | None) -> list:
+    """Report supplied evidence by default. A frozen corpus has no subject observations."""
+    phase = pl.phase_dir(nn)
+    context = phase / (nn + "-CONTEXT.md") if phase else None
+    if not context or not context.is_file():
+        return []
+    _, settings = _prove_document(pl, context, "context")
+    location = rel(pl.root, context)
+    if settings.errors:
+        return [issue(location, e.line, "prove", e.message) for e in settings.errors]
+    replay_settings = settings.fields.get("challenge_replays")
+    mode = settings.fields.get("challenge", "advisory")
+    home = trial_home(pl, nn)
+    messages = []
+    inside = {row["method"] for row in facts.get("method_inside_home", [])}
+    if mode == "required" and (not home or not methods or len(inside) != len(methods)):
+        messages.append("challenge needs a registered method inside the trial home")
+    trials = {row["trial"] for row in facts.get("method_trial", []) if row["method"] in inside}
+    bindings = _resolve_pins(settings, trials=trials)
+    imports, pins = bindings.imports, bindings.faults
+    allow_proposals = replay_settings and notes is not None and all(e.trial for e in bindings.errors)
+    problems = [issue(location, e.line, "prove", e.message) for e in bindings.errors]
+    if home:
+        for trial in sorted(trials):
+            required = ("trial", "trial_folder", "closed_trial", "closable_trial", "kept_trial",
+                        "answered_trial", "unchanged_conclusions")
+            if not _trial_id(trial) or not trial_directory(home, trial):
+                if mode == "required" or trial in imports:
+                    messages.append("challenge needs a phase-local trial directory")
+                continue
+            folder = home / trial
+            if trial in bindings.invalid:
+                continue
+            importing = trial in imports or _has_import(folder)
+            report = folder / "challenge.json"
+            if (not importing and not report.exists() and not report.is_symlink() and mode == "advisory"
+                    and trial not in pins and not _has_validation(folder)):
+                continue
+            if not all({"trial": trial} in facts.get(key, []) for key in required):
+                messages.append(f"challenge {trial} needs an unchanged kept trial in phase {nn}")
+                continue
+            try:
+                proposals = [] if allow_proposals else None
+                if importing:
+                    _execution_require(trial in imports)
+                    status, counts = _challenge_inheritance(folder, phase=nn, pin=imports[trial],
+                                                            local_pin=pins.get(trial), proposals=proposals)
+                else:
+                    status, counts = _challenge_manifest(folder, trial, pins.get(trial), proposals=proposals)
+            except (OSError, ValueError, TypeError, KeyError, RecursionError):
+                messages.append(f"challenge {trial} missing or invalid evidence")
+            else:
+                if proposals:
+                    notes.extend("replay proposal " + json.dumps(p, sort_keys=True, separators=(",", ":"))
+                                 for p in proposals)
+                message = f"challenge {trial} {status}, {counts}"
+                if status != "supported":
+                    messages.append(message)
+                elif notes is not None:
+                    notes.append(message)
+    if mode == "required":  # enforce challenge
+        return problems + [issue(location, 0, "prove", message) for message in messages]
+    if notes is not None:
+        notes.extend(f"{e.message} at line {e.line}" for e in bindings.errors)
+        notes.extend(messages)
+    return []
+
+
+def _measured_verdict(value):
+    if value.startswith("Pivot:"):
+        return bool(value[len("Pivot:"):].strip())
+    if value.startswith("Kill"):
+        return len(value) == 4 or not (value[4].isalnum() or value[4] == "_")
+    return value == "Go"
+
+
+def _selected_goals(context_text, goals, location, issues, *, required):
+    """Check target coverage and return measured verdicts for required controls."""
+    selected = {}
+    errors = list(context_text.errors)
+    for rows in context_text.goals:
+        if "Verdict" not in rows[0][1]:
+            continue
+        table = _prove_table(rows, errors, "Goals and targets")
+        if not table or "Verdict" not in table[0][1]:
+            continue
+        verdict = table[0][1].index("Verdict")
+        for number, cells in table[1:]:
+            if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
+                issues.append(issue(location, number, "prove", "missing method record for " + cells[0]))
+            if required:
+                value = cells[verdict] if len(cells) > verdict else ""
+                if not cells[0] or cells[0] in selected or not _measured_verdict(value):
+                    issues.append(issue(location, number, "prove", "expected a unique goal and measured verdict"))
+                selected[cells[0]] = value
+    issues.extend(issue(location, n, "prove", message) for n, message in errors)
+    return selected, errors
+
+
+def _check_trial_evidence(pl, nn, methods, *, mode, selected, doc, path, ambiguous, notes):
+    """Evaluate format 2 only after method and goal selection."""
+    issues = []
+    facts = trial_facts(pl, nn, methods)
+    if not ambiguous:
+        issues.extend(check_challenge(pl, nn, methods, facts=facts, notes=notes))
+    if mode == "required":
+        if not facts.get("trial_log"):
+            return issues + [issue(rel(pl.root, path), 0, "prove", "Claim controls require a trial home and log")]
+        if not selected:
+            issues.append(issue(rel(pl.root, path), 0, "prove", "expected goal verdicts and one method table"))
+        retained = {goal for goal, value in selected.items() if value.startswith(("Go", "Pivot"))}
+        issues.extend(check_claim_controls(pl, nn, methods, facts=facts, retained=retained, text=doc, path=path))
+    # Plain, unpaid registrations keep the original structural prove gate on a machine
+    # without GND. An enabled requirement or native experiment still needs its judge.
+    if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
+            or not facts.get("trial_home") or not facts.get("trial_log")):
+        issues.extend(judge_phase_facts(pl, facts))
+    elif notes is not None:
+        notes.append("GND is unavailable. The method table was checked. The trial rules were not judged.")
+    return issues
+
+
+class ProveSelection(NamedTuple):
+    settings: ProveSettings
+    version: str | None
+    doc: ProveBlocks
+    methods: list
+    selected: dict
+    ambiguous: int
+
+
+def _select_prove_evidence(pl, nn, context, path, notes, *, has_phase):
+    """Return a complete selection or stop before consulting trial results."""
+    text, proof = _prove_document(pl, path, "proof")
+    context_text, settings = _prove_document(pl, context if has_phase else None, "context")
+    errors = [issue(rel(pl.root, source), e.line, "prove", e.message)
+              for source, doc in ((context, settings), (path, proof)) for e in doc.errors]
+    if errors:
+        return None, errors
+    mode = settings.fields.get("claim_controls")
+    version = proof.fields.get("prove_format")
+    doc = _prove_blocks(text, proof)
+    targets = _prove_blocks(context_text, settings, required=mode == "required")
+    methods, errors, ambiguous, required, explicit = _method_selection(doc, settings, proof)
+    location = rel(pl.root, path)
+    issues = premise_issues(pl, nn)
+    if version is None and trial_home(pl, nn) is not None:
+        issues.append(issue(location, 1, "prove", "a phase with a trial home requires prove_format: 2"))
+    issues.extend(issue(location, n, "prove", message) for n, message in errors)
+    if errors:
+        return None, issues
+    goals = {row[0] for row in methods}
+    selected, goal_errors = _selected_goals(targets, goals, rel(pl.root, context), issues, required=mode == "required")
+    if goal_errors:
+        return None, issues
+    if ambiguous:
+        message = "ambiguous method record"
+        if required:
+            issues.append(issue(location, ambiguous, "prove", message))
+        elif notes is not None:
+            notes.append(f"{message} at line {ambiguous}")
+        if explicit:
+            return None, issues
+    if mode is not None and (mode != "required" or version != "2"):
+        issues.append(issue(rel(pl.root, path), 0, "prove", "claim_controls needs required and prove_format: 2"))
+        return None, issues
+    return ProveSelection(settings, version, doc, methods, selected, ambiguous), issues
 
 
 def check_prove(pl: Planning, nn: str, notes=None) -> list:
@@ -3308,42 +4599,16 @@ def check_prove(pl: Planning, nn: str, notes=None) -> list:
         _, context, path = _premise_notes(pl, folder, nn)
     except (OSError, ValueError, RuntimeError) as exc:
         return [issue(rel(pl.root, folder), 0, "premise", f"premise: {exc}")]
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    heading, tables = method_table(text)
-    version = parse_frontmatter(text).get("prove_format")
-    expected = PROVE_HEADER + (["Trial id"] if version == "2" else [])
-    issues, goals = premise_issues(pl, nn), set()
-    if version not in (None, "2") or (version is None and trial_home(pl, nn) is not None):
-        issues.append(issue(rel(pl.root, path), 0, "prove", "a phase with a trial home requires prove_format: 2"))
-    if not heading or not tables or not tables[0] or tables[0][0][1] != expected:
-        issues.append(issue(rel(pl.root, path), 0, "prove", "Method record requires the template's %d-column table" % len(expected)))
-    else:
-        offset = text[:heading.end()].count("\n")
-        for lineno, cells in tables[0][1:]:
-            goals.add(cells[0])
-            if len(cells) != len(expected) or any(not c or "to fill" in c.lower() for c in cells):
-                issues.append(issue(rel(pl.root, path), offset + lineno, "prove",
-                                    "method record row has empty, To fill or missing cells"))
-    context_text = context.read_text(encoding="utf-8") if pdir and context.is_file() else ""
-    goal_heading = re.search(r"^#{1,6} (?:[0-9]+\. )?Goals and targets[^\n]*$", context_text, re.M)
-    goal_section = re.split(r"^#{1,6} ", context_text[goal_heading.end():], maxsplit=1, flags=re.M)[0] if goal_heading else ""
-    for table in markdown_tables(goal_section):
-        if not table or "Verdict" not in table[0][1]:
-            continue
-        verdict = table[0][1].index("Verdict")
-        for _, cells in table[1:]:
-            if len(cells) > verdict and cells[verdict].startswith(("Go", "Pivot")) and cells[0] not in goals:
-                issues.append(issue(rel(pl.root, path), 0, "prove", "missing method record for " + cells[0]))
+    selection, issues = _select_prove_evidence(pl, nn, context, path, notes, has_phase=bool(pdir))
+    if selection is None:
+        return issues
+    settings, version, doc, methods, selected, ambiguous = selection
+    mode = settings.fields.get("claim_controls")
+    if version != "2" and any(key.text != "trial_home" for key, _ in settings.occurrences):
+        issues.extend(check_challenge(pl, nn, [], facts={}, notes=notes))
     if version == "2":
-        methods = [cells for _, cells in tables[0][1:]] if tables and tables[0][0][1] == expected else []
-        facts = trial_facts(pl, nn, methods)
-        # Plain, unpaid registrations keep the original structural prove gate on a machine
-        # without GND. An enabled requirement or native experiment still needs its judge.
-        if (trial_gnd(pl) or SETTINGS.get("paid_entry_points") or facts.get("paid_trial")
-                or not facts.get("trial_home") or not facts.get("trial_log")):
-            issues.extend(judge_phase_facts(pl, facts))
-        elif notes is not None:
-            notes.append("GND is unavailable. The method table was checked. The trial rules were not judged.")
+        issues.extend(_check_trial_evidence(pl, nn, methods, mode=mode, selected=selected,
+                                            doc=doc, path=path, ambiguous=ambiguous, notes=notes))
     return issues
 
 
@@ -5669,7 +6934,7 @@ def cmd_check(pl: Planning, args) -> dict:
     if args.context:
         run("context", lambda: check_doc_file(pl.root, Path(args.context).resolve(), "context", False))
     if args.prove:
-        run("prove", lambda: check_prove(pl, norm_phase(args.prove), notes))
+        run("prove", lambda: check_prove(pl, _prove_phase(args.prove), notes))
     if args.plan:
         run("plan", lambda: check_doc_file(pl.root, Path(args.plan).resolve(), "plan", True))
     if getattr(args, "probe", None):
@@ -6099,7 +7364,7 @@ def branch_facts(pl, nn, state, trials=None):
             raise ToolError("BRANCH_SCAN", f"cannot verify branch registration for missing trial folder {ident}", exit_code=2)
         branch = trial.get("branch")
         if branch:
-            if branch != f"trial/{nn}/{TRIAL_ID.fullmatch(ident)[1]}":
+            if branch != f"trial/{nn}/{ident[4:7]}":
                 raise ToolError("BRANCH_SCAN", f"branch {branch} does not match registration {ident}", exit_code=2)
             trial_refs.add(branch)
     directory = pl.phase_dir(nn)
@@ -6881,7 +8146,7 @@ def cmd_facts(pl: Planning, args) -> dict:
     `task_names_file` holds `files` and `unit_tests` as written: a path, a folder ending in /,
     or a pattern with *. The plan file behind each plan is under `evidence`, for printing."""
     pl.require()
-    nn = norm_phase(args.phase)
+    nn = _prove_phase(args.phase) if getattr(args, "trials", False) else norm_phase(args.phase)
     if getattr(args, "branches", False):
         return {"phase": nn, "facts": branch_facts(pl, nn, pl.state())}
     if getattr(args, "trials", False):

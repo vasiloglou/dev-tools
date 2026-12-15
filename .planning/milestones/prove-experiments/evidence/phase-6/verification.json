@@ -1,0 +1,65 @@
+{
+  "head": "d05e27316eeac5fdb1aec42c489c5eaa18971483",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q",
+      "exit": 0,
+      "output": "........................................................................ [ 20%]\n........................................................................ [ 41%]\n........................................................................ [ 62%]\n........................................................................ [ 82%]\n............................................................             [100%]\n348 passed in 166.65s (0:02:46)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 181 paths, 44 executable pairs, 0 skipped, sha256=905aa730fd0fb955b17c100c71b1fdf48eac3e6a83e8e0d0e006add522c41bf7"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugins.py -k 'paired or prove_lending' -q",
+      "exit": 0,
+      "output": "........................................................................ [ 81%]\n................                                                         [100%]\n88 passed, 139 deselected in 18.90s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_release_plugins.py tests/test_ci_local.py -k parity -q",
+      "exit": 0,
+      "output": "............................................................             [100%]\n60 passed, 11 deselected in 304.39s (0:05:04)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py -k 'challenge or inheritance' -q",
+      "exit": 0,
+      "output": "..........................                                               [100%]\n26 passed, 145 deselected in 142.89s (0:02:22)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base 378d6ef2",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "python ../reach_gate.py phase --target codex/prove-base-378d6ef2 --state .planning/milestones/prove-experiments/notes/phase-6-REACH-START.json --output ../p6reach.json --summary",
+      "exit": 0,
+      "output": "enforced cumulative: 0 obligations, 0 missing\nenforced local: 6 obligations, 0 missing"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/release_plugins.py status",
+      "exit": 1,
+      "output": "version in the tree: 0.2.28\nreleased: none yet\na release is due: run `release_plugins.py tag` on main"
+    }
+  ],
+  "slow": {
+    "command": "devtools/ci_local.sh",
+    "trigger": "milestone close",
+    "reason": "full platform matrix once at close"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Share obligation parsing and measurement priority across original and inherited trials. Keep scope comparison separate from validation of pinned sources. Exercise both installed commands with one offline recipe."
+  },
+  "round": 1
+}

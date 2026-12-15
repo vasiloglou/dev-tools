@@ -1,0 +1,4 @@
+dvtp process-phase two-trial isolation OK
+dvtp process-roadmap-phase two-trial isolation OK
+dvtm process-phase two-trial isolation OK
+dvtm process-roadmap-phase two-trial isolation OK

@@ -235,6 +235,66 @@ override: None
 
 <section><div class="wrap">
   <div class="section-head">
+    <h2>Checking both sides of a claim</h2>
+    <p>An active member gets a loan. Would an inactive member get one too?
+      To require both cases, set <code>claim_controls: required</code> alongside
+      <code>trial_home</code> in CONTEXT. Use format 2 and the Claim controls
+      table in section 4 of <code>prove.md</code>. Bind each Go or measured Pivot
+      to its kept trial and the SHA-256 of <code>controls.json</code>.</p>
+    <p>Put settings between <code>---</code> lines at the top of the file.
+      Quoted keys and values work too. For example,
+      <code>'claim_controls': 'required'</code> checks the same pair.
+      A repeated selector stops the check. A conflicting trial pin blocks
+      support and replay proposals for that trial.</p>
+      <p>Keep one visible <code>### Method record</code> and one table.
+      A fenced example before a failed method could previously hide the
+      failure. Trial facts and checks now read the visible table. Put a
+      literal pipe inside a code span or escape it with a backslash.
+      Required controls reject competing records, even identical copies.</p>
+      <p>Use ASCII phase numbers, counters and decision IDs. For example, the old reader
+      counted <code>DEC-００７</code> as a decision. Write <code>DEC-007</code>
+      in the first cell instead. Inherited evidence cites a canonical earlier
+      phase such as <code>03.1</code> and a lowercase hexadecimal revision.
+      The installed probes now compare detection counts and check both
+      advisory and required inheritance.</p>
+    <p>A pair can miss branch boundaries. Freeze required variants, separate
+      answers and uncovered counts in each trial before execution. By default
+      <code>challenge: advisory</code> reports supplied challenges in notes.
+      With <code>challenge: required</code>, missing or incomplete evidence
+      exits 1. A generated corpus with zero observations still reports
+      <code>inadequate_measurement</code>.</p>
+    <p>Renaming a patron should preserve the decision. Moving activation
+      past checkout should change it. Compare both subjects against frozen
+      answers and count missing variations separately from unknown outcomes.
+      Keep the original failure and the shortest replay that reproduces the
+      same wrong answer. <code>execution.json</code> links the observations
+      and reductions. Execution alone cannot establish fault sensitivity.</p>
+    <p>A faulty subject must give the predicted wrong answer on its
+      designated case. Bind the plan digest before measuring. Withhold
+      the relevant controls to see which faults survive. A perfect fault
+      score still cannot cover missing cases. Once measurement is adequate,
+      compare the candidate separately from the deliberate faults.</p>
+    <p>Two failures can reduce to the same input. Set
+      <code>challenge_replays: propose</code> in phase context to keep
+      each origin with its replay in <code>check --prove</code> notes.
+      Review the expected decision, reproduce the failure and approve the
+      test, helper and fixture before locking them. Run the same test on the
+      reference. A proposal leaves the verdict and existing lock unchanged.</p>
+    <p>A new policy can leave earlier measurements useful. Register a
+      local trial, pin <code>inheritance.json</code> and compare each requested
+      rule, scope and dependency with the reviewed source revision. The proof
+      check lists covered, changed, unknown and untested obligations. Measure
+      the remaining scope and keep earlier defects visible.
+      The <a href="https://github.com/vasiloglou/dev-tools/tree/main/examples/prove-lending">offline
+      lending walkthrough</a> shows why two known gaps still prevent support.</p>
+    <p>Write <code>inputs.json</code> and independent <code>expectations.json</code>
+      first. Record observations and both file hashes in <code>controls.json</code>.
+      <code>check --prove NN</code> requires matching allow and deny cases per claim.
+      A missing case, mismatch or unknown observation exits 1. The check compares
+      saved files without running the application or verifying authorship.
+      Omit the setting to keep existing behavior.</p>
+  </div>
+  <div class="section-head">
     <h2>Rehearsing a paid launch</h2>
     <p>A project can require a rehearsal for a specific request and set of code paths. Its launcher checks the receipt on both start and resume. In this local fixture, each mode dispatched once. Editing the launcher required a fresh rehearsal.</p>
   </div>

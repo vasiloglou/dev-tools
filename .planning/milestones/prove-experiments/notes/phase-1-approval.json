@@ -1,0 +1,83 @@
+{
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "prove-experiments",
+  "phase": "phase-1",
+  "plan_sha256": "3d43bdb5c656de4bf077a48c66147436d244dafacbd5b43c616c74b6c43bf1b7",
+  "spec_sha256": "0ae642001d80d6b3de43e38d34ec1b22d022752481840cf9d142446a9be91173",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "907eef7956ca0ae2a86e0cc701f649eb1bf2d5d196626b918b26c0399200124a",
+  "hook_exception": null,
+  "format": "milestone-phase/2",
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "plan_record": "001-plan.md",
+  "plan_record_sha256": "480f08f90cac9868831968cf5d870eb3e2b740d2c709b12237d08caa113fdc97",
+  "ruling_sha256": "7a7a8552fa13bc00248ac94570f82d6486e1739130f5ae56d1f6806026435a0d",
+  "branch": "codex/prove-experiments",
+  "base_branch": "codex/prove-base-378d6ef2",
+  "previous": "5bb561c9e2965ea2a33f321f3664229360f120fdc3df800e10b09ecb4f49a3ef",
+  "dependencies": {},
+  "paths": [
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/references/trials.md",
+    "skills/phase/process-phase/references/discuss.md",
+    "skills/phase/process-phase/templates/PROVE.md",
+    "tests/test_phase_trials.py",
+    "tests/test_phase_trial_rules.py",
+    "devtools/plugin_inventory.json",
+    "tests/fixtures/plugin-parity/cells.json",
+    "docs/phase.html",
+    "plugins/dvtp",
+    "plugins/dvtm",
+    ".devtools/components",
+    "devtools/plugin_parity.py",
+    "devtools/ci_local.sh",
+    "devtools/release_plugins.py",
+    "devtools/PLUGIN_VERSION",
+    ".claude-plugin/marketplace.json",
+    "tests/test_plugin_parity.py"
+  ],
+  "obligations": {
+    "C1": [
+      "FOCUS",
+      "BUILD",
+      "INDEX",
+      "PARITY"
+    ],
+    "T1": [
+      "FOCUS"
+    ],
+    "T2": [
+      "FOCUS"
+    ],
+    "T3": [
+      "FOCUS"
+    ],
+    "T4": [
+      "FOCUS"
+    ],
+    "T5": [
+      "FOCUS"
+    ],
+    "T6": [
+      "FOCUS"
+    ],
+    "T7": [
+      "PARITY"
+    ]
+  },
+  "requirements": {
+    "FOCUS": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q",
+    "BUILD": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+    "INDEX": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+    "PARITY": "bash devtools/ci_local.sh parity"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "devtools/ci_local.sh",
+      "trigger": "milestone close",
+      "reason": "full platform matrix once at close"
+    }
+  }
+}

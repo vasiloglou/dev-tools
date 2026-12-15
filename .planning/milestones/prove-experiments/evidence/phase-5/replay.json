@@ -1,0 +1,138 @@
+[
+  {
+    "proposal": {
+      "adapter_sha256": "074e9e65a04d8a2c80fd5eee0c2999c1a264b57c107ff02e2b284b5543db205a",
+      "dependencies": {
+        "adapter": "aab824c126d9dfeb3b12b2e9d2c07a5fe7b714391b85564f38b328e9d125ac34",
+        "decisions": "33d9acd3a56fa78096feb1df2e249bc3951d7986d3c5839ca919ba90a76fff15",
+        "generator": "aab824c126d9dfeb3b12b2e9d2c07a5fe7b714391b85564f38b328e9d125ac34",
+        "gnd": "4444246c3b010613c05fd534e714fadabc3072e29886aac93f3ad34c81d60b26",
+        "model": "be8a2323198e3d28a2fa570101666ec3324fac9bbc15274cc6b3d9825f583b54"
+      },
+      "expectations_sha256": "9cbdac1b7299ac60dd689a3088287661e8b6d8130c6e799ee6609d78aa3471f4",
+      "expected_sha256": "d2a00b488ac374247aa72cf83ed3a7637985deb3f6f282a4c420af0cc45c5277",
+      "manifest_sha256": "d941d4cd13caa4bc2a175ad5070c9ca718822c8d5ebb6eba976969f7f9edd611",
+      "obligation": "checkout",
+      "reductions_sha256": "6a318a9a5708aa7d59862c2ba6379523200379aaf1497599f4a578608b2b37fc",
+      "replay": {
+        "expected": "deny",
+        "id": "e2069d6cf1af1e3ff56a632d4e69c1922ec17a5821ffec1c035f7357fa783961",
+        "observed": "allow",
+        "original_input_sha256": "518eea334244e4bc6b91245a6276e5e8683f3659e97bfb909b564e04675483bd",
+        "reduced": {
+          "checkout": 10,
+          "desk": 1,
+          "events": [
+            [
+              "grant",
+              2,
+              7,
+              9
+            ]
+          ],
+          "local": 7
+        },
+        "source": "ff2ed2d54c28199ef1545be1fb2254095c1065d5d1feadc96a3ff71067a44aba",
+        "subject": "ignore-branch",
+        "transformations": [
+          "remove-note",
+          "remove-event-0"
+        ]
+      },
+      "replay_sha256": "9eb256ea7fd727c277a0b7c34f3aec67931a0a69283dce5694070ab65d3ad392",
+      "rule_sha256": "a2c0eb9503ef8b7d76cca3be7cedf13f9d9b044d3a18f84df11a1df6dcf87669",
+      "seed": 17,
+      "subjects_sha256": "09bb98bf896b3e8391b889f9bf106bdce5423f6a62be3d9d17c2f1687adae2a2",
+      "trial": "EXP-001-trial",
+      "variations_sha256": "71c53d9a7b4cf443707d1c534574d560153b103397a0bcd53f5c139869a11e40",
+      "version": 1
+    },
+    "inventory": {
+      "tests/acceptance/p04_replay/p04_helpers.py": "972976fb073c6ca6c790aa7906af73516df7a654ff14ccd2f37235dbd8b8799d",
+      "tests/acceptance/p04_replay/test_checkout.py": "05517f1fb90ffdbc5ecb355399557dcb293e08b41f304e498fc6d82acc814e8d",
+      "tests/fixtures/p04_replay/checkout.json": "b17f24cf8921d44414aba6835f3abf6db32a2d02beff2b6b8b77925aaa21ae7a"
+    },
+    "runs": [
+      {
+        "subject": "ignore-branch",
+        "exit": 1,
+        "output": "AssertionError: expected deny, observed allow"
+      },
+      {
+        "subject": "reference",
+        "exit": 0,
+        "output": "No output."
+      }
+    ],
+    "seconds": 0.4880406251177192,
+    "truncated": false
+  },
+  {
+    "proposal": {
+      "adapter_sha256": "074e9e65a04d8a2c80fd5eee0c2999c1a264b57c107ff02e2b284b5543db205a",
+      "dependencies": {
+        "adapter": "aab824c126d9dfeb3b12b2e9d2c07a5fe7b714391b85564f38b328e9d125ac34",
+        "decisions": "33d9acd3a56fa78096feb1df2e249bc3951d7986d3c5839ca919ba90a76fff15",
+        "generator": "aab824c126d9dfeb3b12b2e9d2c07a5fe7b714391b85564f38b328e9d125ac34",
+        "gnd": "4444246c3b010613c05fd534e714fadabc3072e29886aac93f3ad34c81d60b26",
+        "model": "be8a2323198e3d28a2fa570101666ec3324fac9bbc15274cc6b3d9825f583b54"
+      },
+      "expectations_sha256": "2889b9c2c87c3d6228c8d7e9fc6f55fe6a0e46887aea7857ee4ee21624528179",
+      "expected_sha256": "d2a00b488ac374247aa72cf83ed3a7637985deb3f6f282a4c420af0cc45c5277",
+      "manifest_sha256": "bf43b6df0271fb1062fd6ba7af19ce1a18aea10d8a65a4ee354715c7e2b30c30",
+      "obligation": "checkout",
+      "reductions_sha256": "c2eba01ca056a10dc62dbb15769eca7a8dcd1790d00a561bdc5826e2578e51eb",
+      "replay": {
+        "expected": "deny",
+        "id": "a1c0d2095c96fb726af745eb6039cfd192365a15737fb83fecbd5952e2599063",
+        "observed": "allow",
+        "original_input_sha256": "518eea334244e4bc6b91245a6276e5e8683f3659e97bfb909b564e04675483bd",
+        "reduced": {
+          "checkout": 10,
+          "desk": 1,
+          "events": [
+            [
+              "grant",
+              2,
+              7,
+              9
+            ]
+          ],
+          "local": 7
+        },
+        "source": "51fa06022b4fa57fd0d40799f02ccfdc188d54924e8728af679de95f725eb5ad",
+        "subject": "ignore-branch",
+        "transformations": [
+          "remove-note",
+          "remove-event-0"
+        ]
+      },
+      "replay_sha256": "4ec489345912fad128ca8cd45c96760a0dfb0e9f4e736a986267de1733fe6d4e",
+      "rule_sha256": "a2c0eb9503ef8b7d76cca3be7cedf13f9d9b044d3a18f84df11a1df6dcf87669",
+      "seed": 29,
+      "subjects_sha256": "09bb98bf896b3e8391b889f9bf106bdce5423f6a62be3d9d17c2f1687adae2a2",
+      "trial": "EXP-001-trial",
+      "variations_sha256": "e249e6b77ac84d5c8c101548dcad847422b53f2e431604c536c7bd82a4337c70",
+      "version": 1
+    },
+    "inventory": {
+      "tests/acceptance/p04_replay/p04_helpers.py": "972976fb073c6ca6c790aa7906af73516df7a654ff14ccd2f37235dbd8b8799d",
+      "tests/acceptance/p04_replay/test_checkout.py": "05517f1fb90ffdbc5ecb355399557dcb293e08b41f304e498fc6d82acc814e8d",
+      "tests/fixtures/p04_replay/checkout.json": "6e91b3a5cee6a090683383c30258ebab9a0adf936ce093500de827b47539f138"
+    },
+    "runs": [
+      {
+        "subject": "ignore-branch",
+        "exit": 1,
+        "output": "AssertionError: expected deny, observed allow"
+      },
+      {
+        "subject": "reference",
+        "exit": 0,
+        "output": "No output."
+      }
+    ],
+    "seconds": 0.4826127076521516,
+    "truncated": false
+  }
+]

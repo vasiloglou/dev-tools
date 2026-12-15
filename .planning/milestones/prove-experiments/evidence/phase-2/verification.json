@@ -1,0 +1,55 @@
+{
+  "head": "1e52b20acd94cb3a16dc6bf476503c12e0326262",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_phase_trials.py tests/test_phase_trial_rules.py -q",
+      "exit": 0,
+      "output": "........................................................................ [ 53%]\n...............................................................          [100%]\n135 passed in 75.55s (0:01:15)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 181 paths, 44 executable pairs, 0 skipped, sha256=20fd558add2b0a2d8cf4fcc05201c7a0b72279c3fb1df50b2d9ad6b862da25cb"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py -k challenge -q",
+      "exit": 0,
+      "output": "....                                                                     [100%]\n4 passed, 145 deselected in 19.34s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base 378d6ef2",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "python ../reach_gate.py phase --target codex/prove-base-378d6ef2 --state .planning/milestones/prove-experiments/notes/phase-2-REACH-START.json --output ../p2reach.json --summary",
+      "exit": 0,
+      "output": "enforced cumulative: 0 obligations, 0 missing\nenforced local: 1 obligations, 0 missing"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/release_plugins.py status",
+      "exit": 1,
+      "output": "version in the tree: 0.2.24\nreleased: none yet\na release is due: run `release_plugins.py tag` on main"
+    }
+  ],
+  "slow": {
+    "command": "devtools/ci_local.sh",
+    "trigger": "milestone close",
+    "reason": "full platform matrix once at close"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Extract the installed challenge probe from paired controls. Keep registration and command setup shared. Consume method keys from trial_facts. The milestone tests reader checks pytest calls and cannot validate frozen trial reports. The release pin update leaves the existing inventory check intact."
+  },
+  "round": 2
+}
