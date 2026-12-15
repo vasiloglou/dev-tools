@@ -1,0 +1,61 @@
+{
+  "base": "a72786bf7f36ea9d5da292786c059fa07a557c9e",
+  "base_commit": "a72786bf7f36ea9d5da292786c059fa07a557c9e",
+  "claims": [],
+  "created": "2026-12-15T05:57:23.991779+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "561d69f6f40e16b1c0558db49cde4e05930071d5caca6352895be1411ff34b22"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2/executed.txt",
+      "sha256": "28acdb655490e97ca2f64de5d509d59d832f1fabc54a2fd7d2341c6c1c22b818"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2/trials.md",
+      "sha256": "beff5d4fc51ae6776e3eb9b944ac4ec5370a4be15cbcf8447daada18e154af17"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2/verification.md",
+      "sha256": "9f918e3b7dad824bd0beaeddd518e3d9ef5773348f55395631b985374d1df249"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "ae1091e5adacb9bbedcb46167ee873b7ba6bb473cf3642630bdda5172c9f5b8f"
+    },
+    {
+      "path": "tests/fixtures/gnd-existing-applications/library/policy/src/renewal.py",
+      "sha256": "df0a08fd2fc64851efe70ccf60e507dec836dddd191afe97a9348acf56f506c8"
+    },
+    {
+      "path": "tests/test_gnd_application_adoption.py",
+      "sha256": "3dc22e269484cad064bbfd0349f12c7e518af56f7f33f237effa171af1098960"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/gnd-application-adoption-plan.md",
+      "sha256": "e1c9253947aabd1cd0a7a2fbc74cb701cedb7d6c037580876d36594e0fa85cc7"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2-spec.md",
+      "sha256": "d40d689d7829ed8a9c4c0c5d2db771be051c96582c1a4100e4269d86e99e62b7"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/reviews/phase-2-r1/review.md",
+      "sha256": "5efc263d44cb279db89690fced867dc7d043f4363330c9526bb048cbe9ad1275"
+    },
+    {
+      "path": ".planning/milestones/gnd-application-adoption/notes/phase-2/review-controls.md",
+      "sha256": "b5f7ec4d27ff02c2f9c8766b12b4283fe8194b9e42452faca70b510ad3fdc858"
+    }
+  ],
+  "head": "5aeac977718698e419f6c0ceb250ef2292f90c1e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently review gnd-application-adoption phase-2 against the approved plan, in particular Try to refute F1 and F2 repairs against the first review. The previous review covered the entire implementation diff since 3a422eb3. This packet contains all repairs from a72786bf7f36ea9d5da292786c059fa07a557c9e, the phase 2 plan, spec, updated fixture and tests. Inspect malformed reports and ownership, the difference between published effects and the hypothetical post-state that real pinned GND actually computes on violations, reversed evidence, connected versus partial integrations and zero writes. Recheck the actual cases and regression ability. The four larger JSON captures are compared separately by the supervisor. The owner selected auto=true and Gemini through close. Inspect the scoped artifacts read-only. Do not edit or run tests. Seek counterexamples and distinguish genuine defects from preferences. Give concrete reproductions and line references for material findings, each starting F1. or F2. etc. If none say No findings. End with a single verdict APPROVE or REQUEST CHANGES.",
+  "subject": "phase",
+  "version": 1
+}

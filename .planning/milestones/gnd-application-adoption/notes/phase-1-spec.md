@@ -1,10 +1,10 @@
 # Phase 1 · Recover a library renewal decision
 
-Awaiting owner review. Blocked on the extension close, integrated skill, adoption plan gate and a fresh comparison with the landed contracts.
+Approved by delegated ruling under auto=true on 2026-12-14. See [execution authority](auto-intake.md).
 
 ## 2. Provenance
 
-[Adoption plan](gnd-application-adoption-plan.md) §§0–10 at SHA-256 `5b84e6ca0cb7c1afa3b86f1a0389a7939fb723619cabe7d2a9b8da58ed8ffbc6`. Draft based on dev-tools `22393e38`, 2026-12-14 and the [pinned GND guide](https://github.com/vasiloglou/gnd-public/blob/391db8dea8f0fd488d1e07fce7fae34d3579bb52/docs/guides/evolution-and-recovery.md). No independent review has run. The extension milestone has no close record yet. Re-harvest its records, changed paths, exact evidence format and unresolved questions before approval.
+[Adoption plan](gnd-application-adoption-plan.md) §§0–10 at SHA-256 `e1c9253947aabd1cd0a7a2fbc74cb701cedb7d6c037580876d36594e0fa85cc7`. Based on dev-tools `22393e38`, 2026-12-14 and the [pinned GND guide](https://github.com/vasiloglou/gnd-public/blob/391db8dea8f0fd488d1e07fce7fae34d3579bb52/docs/guides/evolution-and-recovery.md). The owner approved parallel experiments. Phase 2 alone owns the integration gate.
 
 ## 3. Obligations
 
@@ -13,7 +13,7 @@ Awaiting owner review. Blocked on the extension close, integrated skill, adoptio
 | #160 criterion 1, plan §§1–4 and 9 A1 | Approved boundary, GND-free app, tests, public interface and original evidence | §6 fixture, T1 and T2 |
 | #160 criterion 2, recovery guide and A1 | Account for the source behind every recovered claim and every approved requirement | §6 mapping, T2 and T6 |
 | #160 criterion 3, A2 and plan §6 | Preserve original results and unrelated files while moving a decision | §6 integration and T3–T5. A3 changes behavior later. |
-| #160 criterion 4, extension dependency | Inherit comparison and refusal rules after checking the actual implementation | T5–T6 and D3. A4 owns both installed runs. |
+| #160 criterion 4, standalone refusals | Check local comparison and refusal rules before integration | T5–T6 and D3. A4 owns both installed runs. |
 | Plan §§0, 5, 8 and 10 | Standing rules, private checks and approval | §§4, 7, 9–11 |
 
 ## 4. Standing rules
@@ -42,7 +42,7 @@ The focused gate exits 0. Four renewal cases, one unrelated summary and one malf
 | Capability | Component searches and fallback | Decision |
 |---|---|---|
 | Static recovery | `gnd application model predicate`, `transition conformance population`, Git search for `recovery inventory` and `recovery verify` | Use upstream recovery. `components.reach` establishes paths through Python, not business meaning. |
-| Isolated baseline and ownership | `incremental adoption baseline`, `overwrite manifest preserve`, Git search for `def snapshot` | Adapt the delivered extension comparisons after reinspection. `sync.copies` is limited to managed units. |
+| Isolated baseline and ownership | `incremental adoption baseline`, `overwrite manifest preserve`, Git search for `def snapshot` | Compare against the frozen host independently. `sync.copies` is limited to managed units. |
 | Existing application | Same searches and [prior example](../../../../examples/gnd-application/README.md) | New small GND-free fixture. The prime and badge applications already contain models. |
 
 **Order.** This section defines the experiment. Establish a standalone host and independent tests, freeze their revision and expected outputs, then start adoption in a copy. Separate the fixture authoring and recovery evidence. Keep the answer table and original files outside the candidate. A GND dependency in the baseline invalidates the trial.
@@ -68,21 +68,21 @@ gnd recovery inventory . --source src --tests tests --docs docs --out recovery-i
 gnd recovery verify . model.recovery.json --model model.orm.yaml --verbalization model.verbalization.txt
 ```
 
-**Integrate.** Preserve `renew(loan)` and replace its policy body only in the candidate. Add a fresh `renewal_gnd/` subtree with an authored model and separately generated project. Name the operation `renew_loan` with a bound loan ID, a positive native current-loan condition and a renewal effect. Map the explicit overdue Boolean to the complete native input, keeping reserved independent. No provider is necessary. Keep formatting and validation in the host. A missing model or checker failure makes renewal unavailable, exit 2 with empty stdout and a distinct diagnostic. The summary path must remain independent. Require real validation, population verification, conformance and actual transitions. Confirm exact commands, layout, module imports, data types and report fields against the landed workflow at D3 before execution.
+**Integrate.** Preserve `renew(loan)` and replace its policy body only in the candidate. Add a fresh `renewal_gnd/` subtree with an authored model and separately generated project. Name the operation `renew_loan` with a bound loan ID, a positive native current-loan condition and a renewal effect. Map the explicit overdue Boolean to the complete native input, keeping reserved independent. No provider is necessary. Keep formatting and validation in the host. A missing model or checker failure makes renewal unavailable, exit 2 with empty stdout and a distinct diagnostic. The summary path must remain independent. Require real validation, population verification, conformance and actual transitions. Use the pinned CLI and library contracts, recording observed fields and commands.
 
-**Observe.** In `tests/test_gnd_existing_applications.py` add `run_library(root, *, command, loan)` and `compare_library(original, candidate, *, cases)` only if no equivalent landed. Use the same immutable inputs, compare exit, both streams, effects and file inventory, and preserve evidence per ID. Record pin, cwd, invocation, source hashes, recovery bundle and actual reports. No speculative success on missing evidence.
+**Observe.** In `tests/test_gnd_application_adoption.py` add `run_library(root, *, command, loan)` and `compare_library(original, candidate, *, cases)` for the isolated library fixture. Use the same immutable inputs, compare exit, both streams, effects and file inventory, and preserve evidence per ID. Record pin, cwd, invocation, source hashes, recovery bundle and actual reports. No speculative success on missing evidence.
 
 ## 7. Decisions
 
-| ID | Open proposal | Alternative and cost |
+| ID | Delegated approval | Alternative and cost |
 |---|---|---|
 | D1 | Approve the small Python CLI and L1–L5 as the baseline | A real application requires separately selected inputs, permissions and a new case table. |
 | D2 | Require zero behavior changes before adding the reservation policy | Combining the two makes a change to an existing outcome harder to attribute. |
-| D3 | Bind the actual extension verdict, path and replay contracts after close | Guessing these now risks incompatible evidence. This is a blocking prerequisite. |
+| D3 | Use a standalone fixture and independent comparisons | Sharing extension files now would prevent parallel execution. Reconcile both verified revisions before the phase 2 ruling. |
 
 ## 8. Tests
 
-Proposed additions to `tests/test_gnd_existing_applications.py`. Require all rows to execute on beast-3 with the pinned GND environment and pytest exit 0. Check the executed case IDs and JUnit outcomes, including each Boolean pair. No required skips.
+Proposed additions to `tests/test_gnd_application_adoption.py`. Require all rows to execute on beast-3 with the pinned GND environment and pytest exit 0. Check the executed case IDs and JUnit outcomes, including each Boolean pair. No required skips.
 
 | ID and test | Expected observation |
 |---|---|
@@ -94,7 +94,7 @@ Proposed additions to `tests/test_gnd_existing_applications.py`. Require all row
 | T6 `test_adoption_coverage` | Exactly L1–L5, no unresolved items for success. Missing, duplicate, invented and unsupported rows each prevent complete. |
 
 ```sh
-uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_existing_applications.py -q
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_gnd_application_adoption.py -q
 ```
 
 ## 9. Out of scope
@@ -103,11 +103,22 @@ No change to reservation policy, public skill, generated packages, live user app
 
 ## 10. Size
 
-Estimate 48 original host lines, 40 fixture test lines, 12 documentation lines, 90 authored model and adapter lines and 180 comparison test lines. Count generated output separately. Remeasure after the extension close and at the phase record.
+Estimate 48 original host lines, 40 fixture test lines, 12 documentation lines, 90 authored model and adapter lines and 180 comparison test lines. Count generated output separately. Remeasure at the phase record.
 
 ## 11. Approval instrument
 
-The instrument is this prose and the proposed cases in §8. No independent review or ruling is implied. Before work, bind the approved plan and exact spec, rule on every decision, confirm the actual driver and gates, complete phase admission and hook readiness, and require private token entry and completed checks under plan §8. Keep failed observations. Recheck neighboring cases after repair. One reviewer is one reviewer.
+The prose and exact case table are the instrument for this experiment on an existing CLI. The executable examples first establish the original behavior and a failing control. This phase introduces no shared software interface. D1–D3 are approved under the owner's delegation. The measured driver is Codex. Gemini independently reviews the phase diff. One reviewer is one reviewer.
+
+### Verification selection
+
+Run §8 on beast-3 against the pinned runtime and the complete fixture after every material repair. Check collected IDs against the executed report. Missing coverage, a changed pin, a skipped case or changed trial inputs invalidate the result. Keep failed observations and recheck neighboring cases. No inherited outcomes. The corpus covers callers, ownership and adverse inputs together. The host, model and effects are independently observable. Distribution checks belong to phase 2. The broad suite runs once at close.
+
+Run the following repository gates with expected exit 0. Refresh the index if indexed code changes. Use the released helpers for the phase reachability comparison and coder attribution against the start revision.
+
+```sh
+uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict
+uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base cf581af6 --strict
+```
 
 ```text
 dvt-verification {"driver":"codex","slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"milestone close","reason":"Focused application and delivery gates cover each phase."}}

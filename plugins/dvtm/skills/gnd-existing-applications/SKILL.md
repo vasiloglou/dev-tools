@@ -1,16 +1,16 @@
 ---
 name: gnd-existing-applications
-description: Use on explicit request to extend an existing GND application with an approved change plan, preserve its public behavior and verify the applied diff.
+description: Use on explicit request for first adoption of GND in one part of an existing application or to extend a modeled application under an approved plan.
 disable-model-invocation: true
 ---
 
 > **Installed from the `dvtm` plugin.** This copy is shared by every project, so the project's own files live in the project: its rules for these skills in `.devtools/project.md`, and each script's settings in `.devtools/<script>.settings.json` (the same keys a synced copy keeps beside the script; a missing file means the defaults). The scripts are under `${CLAUDE_PLUGIN_ROOT}/skills/` and are run from the project root. `${CLAUDE_PLUGIN_ROOT}` is the plugin's folder, two levels above this file (`<plugin>/skills/<skill>/SKILL.md`): Claude Code fills it in, Codex leaves it empty, so under Codex write that folder's path in its place. The planning folder is `.planning`.
 
-# Extend a modeled application
+# Adopt or extend GND in an existing application
 
 Start only when the user selects this skill. Obtain the approved plan, target,
-GND revision and permitted changes. Stop if the authoritative model is missing
-or conflicting. Keep the empty-directory rule for new applications.
+GND revision, selected behavior and permitted changes. Keep the empty-directory
+rule for new applications.
 
 ## Freeze the baseline
 
@@ -18,16 +18,43 @@ or conflicting. Keep the empty-directory rule for new applications.
    get-nick-done distribution's direct_url.json against the approved repository
    and commit. Locate the pinned procedures with
    `python -c "from importlib.resources import files; print(files('gnd') / 'skills')"`.
-2. Trace public commands, callers and tests to the model, populations, operations,
-   bindings and generated outputs. Check generator provenance, the manifest and
-   authored extensions. Snapshot the whole target, including modes, links, hidden
-   and untracked files. Stop before writing for local edits, ambiguous ownership,
-   aliases, path escapes or collisions.
+2. Trace public commands, callers, sources and tests. Inspect any model,
+   populations, operations, bindings, generated outputs, manifest, generator
+   provenance and authored extensions. Snapshot the whole target, including
+   modes, links, hidden and untracked files. Stop before writing for local
+   edits, ambiguous ownership, aliases, path escapes or collisions.
 3. For each approved ID, record what to preserve or change, implementation paths,
-   model elements, fixed inputs, expected exits, diagnostics and effects. On an
-   isolated copy run validation, conformance, required tests and the old commands.
-   Stop on a broken baseline. Record expected failures of new cases separately.
-   Keep evidence and disposable work outside the target.
+   source evidence, model elements, fixed inputs, expected exits, diagnostics
+   and effects. Run required tests and old commands on an isolated copy.
+   Stop on a missing or failing baseline. Record expected failures of new
+   cases separately. Keep evidence and disposable work outside the target.
+
+## Choose the requested route
+
+- For a connected model, verify ownership, validation, conformance and the
+  actual operation behind the public call. On a first adoption request,
+  report that extension applies and stop without writes. Proceed to the
+  approved change only on an explicit extension request.
+- With no model or integration artifacts, require explicit first adoption
+  and a fresh destination for generated files. Follow recovery below.
+- Stop without writes on partial, conflicting or ambiguous evidence, an
+  occupied destination without a working integration, or a missing model
+  for extension. Identify the conflict.
+
+## Recover before changing policy
+
+Follow the pinned gnd-model-from-code procedure and recovery contract on
+the original copy. Run `gnd recovery inventory` for the approved roots.
+Review the original claims and their limits. Require `gnd recovery verify`
+to exit 0. Freeze the sources, model, verbalization and report together.
+
+On a separate copy generate into the fresh subtree. Replace only the
+selected decision with the recovered operation. Bind native facts from
+validated inputs. Leave no fallback in the host. Format denials by failed
+obligation ID in the approved priority order, independent of report order.
+Validate, check conformance and match every original result and effect
+before changing any rule. Prove the model controls the decision by changing
+and removing it on disposable copies. Keep this evidence separate.
 
 ## Prepare the approved change
 
@@ -43,7 +70,10 @@ contract on a copy. Prepare the complete candidate and exact declared delta.
 Run `gnd evolve preview` with the approved inputs and options. Review the preview
 against the plan, including source, proposal and candidate digests, validation,
 verbalization, references, effects and downstream impact. Check that unrelated
-elements are unchanged. Stop on unsupported changes or unexpected impact.
+elements are unchanged. For a new policy add a separate operation with
+compatible references and switch the public caller after evolution. Stop
+on destructive changes, in-place operation edits, unsupported changes or
+unexpected impact.
 Recheck every input and the reviewed preview immediately before
 `gnd evolve apply`. Discard stale previews. Inspect publication and finalization
 separately, since a failed check can follow a write. Stop on partial application.
@@ -61,8 +91,9 @@ expected effect. Withhold hypothetical effects on every failure.
 
 Compare the whole candidate tree with the baseline. Before the first target
 write, recheck ownership, every path, the approved diff and the unchanged
-target. Stop on drift. Apply only that diff. Repeat validation, conformance,
-public cases and the tree comparison on the result.
+target. For adoption confirm the destination is still free. Stop on drift.
+Apply only that diff. Repeat validation, conformance, public cases and the
+tree comparison on the result.
 
 Keep the pin, inputs, working directories, commands, exits, streams, reports
 and file differences. Link each ID to its replay, actual outcome and status.

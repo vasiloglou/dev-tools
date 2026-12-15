@@ -1,0 +1,109 @@
+{
+  "files": {
+    "docs": [
+      16832,
+      null
+    ],
+    "docs/behavior.md": [
+      33152,
+      "6facc349d3b54b94c9295e2a57c973b933a32d3c9263596081dcd26c51b1b299"
+    ],
+    "src": [
+      16832,
+      null
+    ],
+    "src/library.py": [
+      33152,
+      "81d0c4c6a9e4b030b34d226466cc5dbed20f8d7ede8386416adb8d3d92da4cea"
+    ],
+    "src/renewal.py": [
+      33152,
+      "14df20bb542480ce1e8fa392a962b878029aeac844941a4745726befd673261d"
+    ],
+    "src/summary.py": [
+      33152,
+      "441d532f714a544ff573c7095ff7ccdd67c2f638ecf347266d3d87ce87b13bad"
+    ],
+    "tests": [
+      16832,
+      null
+    ],
+    "tests/test_library.py": [
+      33152,
+      "7c0e4b8e5aaaa6971e44bc1dbc11f057b3f3dfac4247ef9c57d9086487327333"
+    ]
+  },
+  "cases": {
+    "current-free": [
+      "L1",
+      "renew",
+      {
+        "id": "L7",
+        "overdue": false,
+        "reserved": false
+      },
+      0,
+      "renewed L7\n",
+      ""
+    ],
+    "current-reserved": [
+      "L1",
+      "renew",
+      {
+        "id": "L7",
+        "overdue": false,
+        "reserved": true
+      },
+      0,
+      "renewed L7\n",
+      ""
+    ],
+    "overdue-free": [
+      "L2",
+      "renew",
+      {
+        "id": "L7",
+        "overdue": true,
+        "reserved": false
+      },
+      1,
+      "denied overdue\n",
+      ""
+    ],
+    "overdue-reserved": [
+      "L2",
+      "renew",
+      {
+        "id": "L7",
+        "overdue": true,
+        "reserved": true
+      },
+      1,
+      "denied overdue\n",
+      ""
+    ],
+    "summary": [
+      "L3",
+      "summary",
+      {
+        "id": "L7",
+        "overdue": false,
+        "reserved": true
+      },
+      0,
+      "L7 reserved\n",
+      ""
+    ],
+    "invalid": [
+      "L4",
+      "renew",
+      {
+        "id": "L7",
+        "reserved": true
+      },
+      2,
+      "",
+      "invalid loan\n"
+    ]
+  }
+}
