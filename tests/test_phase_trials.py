@@ -2357,6 +2357,8 @@ def test_visible_methods(project, client, monkeypatch):
         else:
             status = "supported" if visible == "A" else "product_defect"
             assert f"challenge {ids[visible]} {status}," in result, name
+            for hidden in set(order) - {visible}:
+                assert f"challenge {ids[hidden]} " not in result, name
         facts = run("facts", "--phase", "04", "--trials", plain=True, code=expected["facts"])
         if expected["facts"]:
             assert "ambiguous" in str(facts["error"]) and "method_trial" not in str(facts)
@@ -2383,3 +2385,46 @@ def test_prove_literal_rows(project):
         result = run("check", "--prove", "04", plain=True, code=1)
         assert result["data"]["issues"][0]["line"] > 0
         run("facts", "--phase", "04", "--trials", plain=True, code=1)
+
+
+@pytest.mark.parametrize("case", ["comment", "escape", "goals", "context", "draft", "tabs", "fence", "after"])
+def test_prove_document_edges(project, case):
+    repo, run = project
+    trial, pin = fault_fixture(project, "ok")
+    phase = repo / ".planning/phases/04-local"
+    context, proof = phase / "04-CONTEXT.md", phase / "04-EVIDENCE/prove.md"
+    settings = f"---\ntrial_home: trials/04\nchallenge: required\nfault_plan_{trial}: {pin}\n---\n"
+    context.write_text(settings)
+    original = proof.read_text()
+    if case in ("draft", "context"):
+        context.write_text("---\ntrial_home: trials/04\n" + ("challenge: bad\n" if case == "context" else "") + "---\n")
+        if case == "draft":
+            proof.write_text("# Draft\n")
+        result = run("facts", "--phase", "04", "--trials", plain=True, code=int(case == "context"))
+        assert "method_trial" not in str(result)
+        return
+    if case == "after":
+        other, _ = fault_fixture(project, "defect")
+        hidden = proof.read_text().partition("### Method record")[2]
+        context.write_text(settings)
+        proof.write_text(original + "\n~~~\n### Method record" + hidden + "\n~~~\n")
+        assert other not in str(run("check", "--prove", "04", plain=True)["data"])
+        facts = run("facts", "--phase", "04", "--trials", plain=True)["data"]["facts"]
+        assert [row["trial"] for row in facts["method_trial"]] == [trial]
+        return
+    if case == "goals":
+        context.write_text(settings + "## Goals and targets\n| Goal | Verdict |\n|--|bad|\n| G1 | Go |\n")
+    elif case == "tabs":
+        context.write_text(settings + "## Goals and targets\t(test)\n| Goal | Verdict |\n|--|--|\n| G9 | Go |\n")
+    elif case == "escape":
+        proof.write_text(original.replace("none", "\\``a|b`", 1))
+    else:
+        proof.write_text(original + ("\n<!-- note --> `\n" if case == "comment" else "\n~~~\n~~~\u00a0\n"))
+    bad = case in ("goals", "tabs", "fence")
+    data = run("check", "--prove", "04", plain=True, code=int(bad))["data"]
+    if case in ("goals", "fence"):
+        assert " supported," not in str(data) and "replay proposal " not in str(data)
+    elif case == "tabs":
+        assert "missing method record for G9" in str(data)
+    else:
+        assert " supported," in str(data)

@@ -3413,6 +3413,9 @@ def trial_facts(pl, nn, methods=None):
         _, settings = _prove_document(pl, context, "context")
         if proof.errors:
             raise ToolError("PROVE", f"prove.md line {proof.errors[0].line}: {proof.errors[0].message}")
+        if proof.fields.get("prove_format") != "2" and not any(
+                key.text != "trial_home" for key, _ in settings.occurrences):
+            return facts
         doc = _prove_blocks(text, proof)
         methods, errors, ambiguous, _, explicit = _method_selection(doc, settings, proof)
         if ambiguous and explicit:
@@ -3558,7 +3561,7 @@ class ProveBlocks(NamedTuple):
 
 def _tick_pairs(line):
     """Link each maximal backtick run to its next equal-width run."""
-    pairs, previous = {}, {}
+    pairs, runs = {}, []
     pos = 0
     while pos < len(line):
         if line[pos] != "`":
@@ -3568,9 +3571,16 @@ def _tick_pairs(line):
         while pos < len(line) and line[pos] == "`":
             pos += 1
         width = pos - begin
-        if width in previous:
-            pairs[previous[width]] = pos
-        previous[width] = begin
+        runs.append((begin, width))
+    following = {}
+    for begin, width in reversed(runs):
+        if width in following:
+            pairs[begin] = following[width]
+        # An escaped first tick can leave a shorter opener. Inside a span
+        # only the full run can close it, even after a backslash.
+        if width > 1 and width - 1 in following:
+            pairs[begin + 1] = following[width - 1]
+        following[width] = begin + width
     return pairs
 
 
@@ -3612,7 +3622,7 @@ def _inline_row(line, number, comment):
         visible.append(line[start:pos])
     if row and "".join(cell).strip():
         cells.append("".join(cell).strip())
-    return "" if block else "".join(visible).rstrip(), cells if row else None, comment, unmatched
+    return "" if block else "".join(visible).rstrip(), cells if row else None, comment, row and unmatched
 
 
 def _prove_lines(text, body_line):
@@ -3626,7 +3636,7 @@ def _prove_lines(text, body_line):
         if fence:
             marker, width, _ = fence
             tail = line.lstrip(marker)
-            if indent <= 3 and len(line) - len(tail) >= width and not tail.strip():
+            if indent <= 3 and len(line) - len(tail) >= width and not tail.strip(" \t"):
                 fence = None
             continue
         if not comment and indent > 3:
@@ -3669,7 +3679,7 @@ def _prove_blocks(text, settings, *, required=False):
                 prefix, dot, rest = title.partition(".")
                 if dot and prefix.isascii() and prefix.isdigit():
                     title = rest.lstrip()
-                if title == "Goals and targets" or title.startswith("Goals and targets "):
+                if title == "Goals and targets" or title.startswith(("Goals and targets ", "Goals and targets\t")):
                     section, depth = doc.goals, level
             elif level == 3:
                 if title == "Method record" or title.startswith(("Method record ", "Method record\t")):
@@ -3677,7 +3687,7 @@ def _prove_blocks(text, settings, *, required=False):
                     doc.methods.append((number, section))
                 elif title == "Claim controls":
                     section, depth = [], level
-                    doc.controls.append((number, parent.startswith("4. "), section))
+                    doc.controls.append((number, parent.startswith(("4. ", "4.\t")), section))
             continue
         if section is None:
             continue
@@ -4456,7 +4466,7 @@ def _selected_goals(context_text, goals, location, issues, *, required):
                     issues.append(issue(location, number, "prove", "expected a unique goal and measured verdict"))
                 selected[cells[0]] = value
     issues.extend(issue(location, n, "prove", message) for n, message in errors)
-    return selected
+    return selected, errors
 
 
 def _check_trial_evidence(pl, nn, methods, *, mode, selected, doc, path, ambiguous, notes):
@@ -4512,8 +4522,8 @@ def _select_prove_evidence(pl, nn, context, path, notes, *, has_phase):
     if errors:
         return None, issues
     goals = {row[0] for row in methods}
-    selected = _selected_goals(targets, goals, rel(pl.root, context), issues, required=mode == "required")
-    if targets.errors:
+    selected, goal_errors = _selected_goals(targets, goals, rel(pl.root, context), issues, required=mode == "required")
+    if goal_errors:
         return None, issues
     if ambiguous:
         message = "ambiguous method record"
