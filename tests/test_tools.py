@@ -4046,6 +4046,13 @@ def test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch(tmp_pa
                 assert data.pop("hook_exception", None) is None, envelope
                 if args == ("status",):
                     assert readiness is not None, envelope
+                    # The unsynced script's settings path is outside the legacy project, leaving policy unresolved.
+                    assert data.pop("usage") == {
+                        "policy": "pending",
+                        "verification": "unverified",
+                        "action": "resolve_policy",
+                        "binding": "present" if os.environ.get("DVT_CURRENT_TURN") else "missing",
+                    }
             outcomes.append((result.returncode, envelope, result.stderr, state_file.read_bytes(),
                              (checkout / ".planning/ROADMAP.md").read_bytes()))
         assert outcomes[0] == outcomes[1], args
