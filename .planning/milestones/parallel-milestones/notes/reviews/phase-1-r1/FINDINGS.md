@@ -6,4 +6,4 @@ The full [patch](diff.patch) matches the 69 changed paths from `bee7427f` to `e0
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | The client truncated the review before the spec, source and tests. | yes | blocking | open | — | Retry the same subject with a smaller patch and verify receipt of the final fixture line. |
+| F1 | The client truncated the review before the spec, source and tests. | yes | blocking | fixed | b494456d | The [compact review](../phase-1-r4/review.md) quotes the final three fixture fields and cites the reader and tests. This resolves delivery for this review only. The client limit remains. |
