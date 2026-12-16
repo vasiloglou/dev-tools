@@ -19,3 +19,9 @@ The 17 selected [verification commands](../evidence/phase-1/focused.md) exited 0
 Resume requires an available authorized reviewer, a current tested revision and a completed independent diff review. Preserve this attempt separately. Recheck the grant and current evidence before resuming. Defer the refactoring decision, attestation, phase record, phase 2 and close. The prior delegation and limits remain unchanged.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"python-regex-review","phase":"phase-1","plan_sha256":"dd60fba2d8e5b424ed2225534138624d6eba8397091037b303bf04c6ec35b7c4","spec_sha256":"adb90d062fa0de6799cf868ba3edb5a25476676f6ed8a59dbc95254d66200d38","scope":"spec","decision":"owner delegated (auto=true)"}
+
+## Gemini review authority · 2026-12-16
+
+The owner selected Gemini via agy for all gates and authorized the local dvtm build for verification. This replaces the earlier Claude route for outstanding reviews. Continue auto=true, the same two verified measurement handlers and the existing private journal through both phases. Use read-only packets, one review and at most one repair recheck per gate. Stop on quota or repeated findings. No added credits, publication, changes to the global installation or more plan reviews. Retain the failed attempt separately.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"python-regex-review","phase":"phase-1","plan_sha256":"dd60fba2d8e5b424ed2225534138624d6eba8397091037b303bf04c6ec35b7c4","spec_sha256":"adb90d062fa0de6799cf868ba3edb5a25476676f6ed8a59dbc95254d66200d38","scope":"spec","decision":"owner delegated (auto=true)"}
