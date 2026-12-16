@@ -1891,3 +1891,92 @@ def main(argv=None):
     script.write_text(body + mutant + entry + tail)
     changed = run_installed_probe(repo, side, path, probe, expected)
     assert changed.returncode == 1 and path in changed.stderr, (changed.stdout, changed.stderr)
+
+
+LAUNCH_CAPTURE = "skills/coders/scripts/usage_capture.py"
+LAUNCH_ACCOUNTING = "skills/coders/scripts/usage_accounting.py"
+LAUNCH_REVIEW = "skills/process-milestone-phase/scripts/review_tool.py"
+
+
+def assert_launch_mutation(repo, path, mutant):
+    side = "dvtm"
+    probe = Path(path).stem
+    expected = json.loads((repo / CELLS).read_bytes())["observations"][probe]
+    control = run_installed_probe(repo, side, path, probe, expected)
+    assert control.returncode == 0, control.stderr
+
+    script = repo / "plugins" / side / path
+    body, entry, tail = script.read_text().rpartition('if __name__ == "__main__":')
+    assert entry
+    script.write_text(body + mutant + "\n\n" + entry + tail)
+    changed = run_installed_probe(repo, side, path, probe, expected)
+    assert changed.returncode == 1 and path in changed.stderr, (changed.stdout, changed.stderr)
+
+
+@pytest.mark.parametrize(("path", "mutant"), [
+    (LAUNCH_CAPTURE, """
+def finish_launch(repo, scope, attempt, *, at, outcome, observations, issues):
+    if outcome != "completed":
+        settle_receipt(repo, scope, attempt, dict(ended=history.delegated_time(at), outcome=outcome,
+                                                  observations=observations, issues=dict(issues)))
+"""),
+    (LAUNCH_ACCOUNTING, """
+original_report = report
+
+def report(snapshot):
+    result = original_report(snapshot)
+    if snapshot["schema_version"] == 3:
+        retained = [row for row in snapshot["observations"] if row["role"] not in {"helper", "review"}]
+        result["totals"] = summarize(retained)
+    return result
+"""),
+    (LAUNCH_REVIEW, """
+original_command = reviewer_command
+
+def reviewer_command(argv, root, journal, run, sink, log, **options):
+    code = original_command(argv, root, journal, run, sink, log, **options)
+    launch = options.get("launch")
+    if code == 0 and launch is not None and run.get("usage_capture") == "observed":
+        capture = scoped_capture()
+        with capture.launch_state(root, launch["scope"]) as (state, binding, _):
+            row = capture.claimed_attempt(state, binding, launch["attempt"])
+            row.update(observations=[], issues={"missing": 1})
+    return code
+"""),
+], ids=["capture", "accounting", "review"])
+def test_parity_launch_lost_success(repo, path, mutant):
+    assert_launch_mutation(repo, path, mutant)
+
+
+@pytest.mark.parametrize(("path", "option"), [
+    (LAUNCH_CAPTURE, "--launch-scope"), (LAUNCH_ACCOUNTING, "--launch-journal"),
+    (LAUNCH_REVIEW, "--launch-scope"),
+])
+def test_parity_launch_permissive_refusal(repo, path, option):
+    mutant = f"""
+original_main = main
+
+def main(argv=None, **options):
+    args = sys.argv[1:] if argv is None else argv
+    code = original_main(argv, **options)
+    return 0 if code == 1 and {option!r} in args else code
+"""
+    assert_launch_mutation(repo, path, mutant)
+
+
+@pytest.mark.parametrize("workflow", ["process-phase", "process-milestone-phase"])
+def test_parity_launch_duplicate_legacy_write(repo, workflow):
+    # Exercise both flags with a single dispatch and a second journal writer.
+    mutant = """
+original_command = reviewer_command
+
+def reviewer_command(argv, root, journal, run, sink, log, **options):
+    code = original_command(argv, root, journal, run, sink, log, **options)
+    if code == 0 and journal is not None and options.get("launch") is not None:
+        capture = scoped_capture()
+        with capture.transaction(journal, root) as state:
+            checkout = capture.history.digest(str(root.resolve()))
+            capture.start_run(state, checkout, run["reviewer"], None, None, capture.now(), "review")
+    return code
+"""
+    assert_launch_mutation(repo, f"skills/{workflow}/scripts/review_tool.py", mutant)

@@ -3328,9 +3328,23 @@ else:
     if review:
         Path(args[args.index("-o") + 1]).write_text(answer + "\n")
     if "--json" in args:
-        usage = clients["codex_review" if review else "helper"]
-        print(json.dumps(dict(type="thread.started", thread_id=session)))
-        print(json.dumps(dict(type="turn.completed", usage=usage)))
+        wire = binary.with_name("stdout.bin")
+        if wire.exists():
+            sys.stdout.buffer.write(wire.read_bytes())
+            if clients.get("echo_stdin"):
+                sys.stderr.buffer.write(sys.stdin.buffer.read())
+        else:
+            usage = clients["codex_review" if review else "helper"]
+            print(json.dumps(dict(type="thread.started", thread_id=session)))
+            print(json.dumps(dict(type="turn.completed", usage=usage)))
+sys.stdout.flush()
+sys.stderr.flush()
+if clients.get("signal"):
+    os.kill(os.getpid(), clients["signal"])
+if clients.get("delay"):
+    import time
+    time.sleep(clients["delay"])
+sys.exit(clients.get("exit", 0))
 '''
 
 
@@ -3358,20 +3372,24 @@ def install_launch_clients(cli):
     (cli.repo / "subject.txt").write_text("Synthetic review subject\n")
 
 
-def launch_review(cli, workflow, reviewer, folder, *flags, background=False):
+def configure_launch_client(cli, **values):
+    path = cli.bin / "clients.json"
+    path.write_text(json.dumps({**json.loads(path.read_bytes()), **values}))
+
+
+def prepare_launch_round(cli, workflow, folder):
     watcher = ROOT / "plugins" / cli.plugin / "skills" / workflow / "scripts/review_tool.py"
     cli.call(watcher, "brief", folder, "--subject", "spec", "--question", "Is the subject correct?",
              "--file", "subject.txt")
+    return watcher
+
+
+def launch_review(cli, workflow, reviewer, folder, *flags, background=False):
+    watcher = prepare_launch_round(cli, workflow, folder)
     cli.call(watcher, "run", folder, "--reviewer", reviewer, *flags,
              *([] if background else ["--wait"]), clock=None if background else OBSERVED)
     out = cli.repo / folder
-    deadline = time.monotonic() + 20
-    while True:
-        run = json.loads((out / "run.json").read_bytes())
-        if run["state"] not in ("starting", "running"):
-            break
-        assert time.monotonic() < deadline, f"watcher still {run['state']}"
-        time.sleep(0.05)
+    run = wait_for_launch_review(out)
     assert (run["state"], run["exit"]) == ("done", 0), run
     answer = (out / "review.md").read_bytes()
     assert answer == (LAUNCH_ANSWER + "\n").encode()
@@ -3447,3 +3465,144 @@ def test_delegated_launch_review_routes(delegation, workflow, reviewer, with_dri
     assert legacy["usage_capture"] == ("observed" if with_driver and reviewer != "agy" else "setup_unavailable")
     assert cli.launch_journal.read_bytes() == before
     assert (cli.bin / "dispatches").read_text().splitlines() == [reviewer] * 4
+
+
+
+def wait_for_launch_review(out):
+    deadline = time.monotonic() + 20
+    while True:
+        run = json.loads((out / "run.json").read_bytes())
+        if run["state"] not in ("starting", "running"):
+            return run
+        assert time.monotonic() < deadline, f"watcher still {run['state']}"
+        time.sleep(0.05)
+
+
+@pytest.mark.parametrize("background", [False, True], ids=["foreground", "background"])
+def test_delegated_launch_review_setup_refusal(delegation, background):
+    cli = delegation
+    install_launch_clients(cli)
+    cli.harness = "codex"
+    activation = "2000-01-01T00:00:00+00:00"
+    cli.arm("phase-2", at=activation)
+    cli.hook("UserPromptSubmit", activation)
+    driver = cli.driver.read_bytes()
+    cli.authorize_launch(["codex-exec"], driver=cli.driver, activation=activation)
+    workflow = "process-phase" if background else "process-milestone-phase"
+    watcher = prepare_launch_round(cli, workflow, "round")
+    args = ("run", "round", "--reviewer", "codex", "--usage-journal", cli.driver)
+    flags = ("--launch-scope", cli.launch_scope, "--attempt", "private-review")
+    out = cli.repo / "round"
+    before = {p.name: p.read_bytes() for p in out.iterdir() if p.is_file()}
+    wait = () if background else ("--wait",)
+    cli.call(watcher, *args, *flags, "--dry-run", *wait)
+    for incomplete in (flags[:2], flags[2:]):
+        cli.call(watcher, *args, *incomplete, *wait, status=1)
+    assert {p.name: p.read_bytes() for p in out.iterdir() if p.is_file()} == before
+    assert not cli.launch_journal.exists() and not (cli.bin / "dispatches").exists()
+    cli.call(watcher, *args, *flags, *wait, clock=None if background else OBSERVED,
+             status=0 if background else 1)
+    run = wait_for_launch_review(out)
+    assert (run["state"], run["exit"], run["usage_capture"]) == ("failed", 1, "setup_unavailable")
+    assert not (cli.bin / "dispatches").exists() and not cli.launch_journal.exists()
+    assert all(value not in json.dumps(run) for value in (str(cli.launch_scope), "private-review"))
+    assert cli.driver.read_bytes() == driver
+
+
+@pytest.mark.parametrize("change", ["attempt", "scope-bytes", "scope-path", "direct"])
+def test_delegated_launch_pending_binding(delegation, change):
+    cli = delegation
+    install_launch_clients(cli)
+    cli.authorize_launch(["review-codex"])
+    watcher = prepare_launch_round(cli, "process-phase", "bound")
+    # Hold the parent's frame before the detached watcher reads it.
+    frame = cli.base / "pending.bin"
+    hold = f"""
+import subprocess
+from types import SimpleNamespace
+popen = subprocess.Popen
+def hold(argv, *args, **kwargs):
+    if '_watch' in argv and kwargs.get('start_new_session'):
+        return SimpleNamespace(stdin=open({str(frame)!r}, 'wb'))
+    return popen(argv, *args, **kwargs)
+subprocess.Popen = hold
+"""
+    cli.call(watcher, "run", "bound", "--reviewer", "codex", "--launch-scope", cli.launch_scope,
+             "--attempt", "bound-key", clock=OBSERVED, after_load=hold)
+    pending = frame.read_bytes()
+    assert json.loads((cli.repo / "bound/run.json").read_bytes())["state"] == "starting"
+    if change == "direct":
+        cli.call(watcher, "_watch", "bound", stdin_bytes=pending, status=2)
+    else:
+        description = json.loads(pending[32:])
+        if change == "attempt":
+            description["attempt"] = "replacement"
+        elif change == "scope-path":
+            other = cli.launch_scope.with_name("other.json")
+            other.write_bytes(cli.launch_scope.read_bytes())
+            other.chmod(0o600)
+            description["scope"] = str(other)
+        else:
+            with cli.launch_scope.open("ab") as scope:
+                scope.write(b"\n")
+        # The detached entry point receives the original digest and proposed bytes.
+        invoke = "main = main.__globals__['background_main']; sys.exit(main(sys.argv[1:], sys.stdin.buffer))"
+        refused = cli.call(watcher, "_watch", "bound", clock=OBSERVED, after_load=invoke,
+                           stdin_bytes=pending[:32] + json.dumps(description).encode(),
+                           status=1 if change == "scope-bytes" else 2)
+        if change == "scope-bytes":
+            run = json.loads((cli.repo / "bound/run.json").read_bytes())
+            assert (run["state"], run["usage_capture"]) == ("failed", "setup_unavailable")
+        else:
+            assert b"pending review" in refused.stderr
+    assert not cli.launch_journal.exists() and not (cli.bin / "dispatches").exists()
+
+
+@pytest.mark.parametrize("reviewer,fault", [
+    ("codex", "exit"), ("claude", "exit"), ("codex", "timeout"), ("agy", "verdict"),
+])
+def test_delegated_launch_review_failure_matches_control(delegation, reviewer, fault):
+    cli = delegation
+    install_launch_clients(cli)
+    cli.authorize_launch(["review-" + reviewer])
+    if fault == "exit":
+        configure_launch_client(cli, exit=23)
+    elif fault == "timeout":
+        configure_launch_client(cli, delay=12)
+    else:
+        events = agy_events()
+        events[0]["init"]["agent"] = "dvt-review"
+        events[-1]["result"]["response"] = "A result without a verdict.\n"
+        configure_launch_client(cli, agy=agy_stdout(events))
+    results = []
+    for scoped in (False, True):
+        folder = "scoped" if scoped else "control"
+        watcher = prepare_launch_round(cli, "process-milestone-phase", folder)
+        flags = ("--launch-scope", cli.launch_scope, "--attempt", "private-outcome") if scoped else ()
+        # Shorten only the synthetic watcher's deadline for the timeout control.
+        deadline = "main.__globals__['DEFAULT_SETTINGS']['timeout_minutes'] = 0.025" if fault == "timeout" else ""
+        cli.call(watcher, "run", folder, "--reviewer", reviewer, *flags, "--wait", clock=OBSERVED,
+                 after_load=deadline, status=1)
+        out = cli.repo / folder
+        run = json.loads((out / "run.json").read_bytes())
+        answer = out / "review.md"
+        data = answer.read_bytes() if answer.exists() else None
+        assert run["review_sha256"] == (hashlib.sha256(data).hexdigest() if data is not None else None)
+        assert run["state"] == "failed"
+        results.append((data, run["review_sha256"], run["exit"], run.get("note")))
+        if not scoped:
+            assert not cli.launch_journal.exists()
+    assert results[0] == results[1]
+    assert run["exit"] == {"exit": 23, "timeout": None, "verdict": 1}[fault]
+    assert (cli.bin / "dispatches").read_text().splitlines() == [reviewer, reviewer]
+    attempt, = json.loads(cli.launch_journal.read_bytes())["attempts"]
+    assert attempt["status"] == {"exit": "failed", "timeout": "interrupted", "verdict": "completed"}[fault]
+    source, = cli.launch_report()["coverage"]["launches"]
+    if reviewer == "agy":
+        assert run["usage_capture"] == "unsupported" and source["measured"] == 0
+        assert source["gaps"]["unsupported"] == 1 and not attempt["observations"]
+    else:
+        assert source["measured"] == 1 and source["gaps"][attempt["status"]] == 1
+        assert run["usage_capture"] == "observed"
+        row, = attempt["observations"]
+        assert row["tokens"]["fresh_input"] == 8

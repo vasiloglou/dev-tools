@@ -16,7 +16,7 @@ from unittest import mock
 import pytest
 
 import test_usage_capture as native
-from test_usage_capture import delegation
+from test_usage_capture import delegation, launch_cli
 
 
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/coders/scripts/usage_accounting.py"
@@ -469,7 +469,7 @@ def test_delegated_disputed_overlap_keeps_disjoint_buckets(delegation):
     assert all(s["basis"] == "disputed" and s["total"] is None for s in report["summaries"])
 
 
-def cross_phase_report(cli, *, conflicting_binding):
+def cross_phase_report(cli, *, conflicting_binding, launches=False):
     for phase, name in [("phase-1", "first"), ("phase-2", "second")]:
         start, observed, stop = (native.START, native.OBSERVED, native.STOP) if name == "first" else (
             native.DAY + "T11:00:00+00:00", native.DAY + "T11:01:00+00:00", native.DAY + "T11:02:00+00:00")
@@ -478,11 +478,15 @@ def cross_phase_report(cli, *, conflicting_binding):
         if conflicting_binding and name == "second":
             trace.write_text(trace.read_text().replace("response-second", "response-first"))
         cli.delegate(dict(event="stop", attempt=name, parent=cli.parent, at=stop, trace=str(trace)))
+        if launches:
+            cli.authorize_launch(["codex-exec"], native=cli.delegated, activation=start, phase=phase)
+            cli.close_launches([], at=stop)
     if not conflicting_binding:
         members = ["first", "second", "missing"]
         cli.delegate(dict(event="close", expected=members, at=stop,
                           summaries=[dict(covers=members, input_tokens=150)]))
-    report = cli.report()
+    sources = ("--launch-journal", cli.launch_journal) if launches else ()
+    report = cli.report(*sources)
     rollups = report["rollups"]
     assert {row["phase"] for row in rollups["phases"]} == {"phase-1", "phase-2"}
     return report
@@ -615,3 +619,174 @@ def test_delegated_review_f5(delegation):
         assert group["tokens"]["output"] == {"known": 5, "unknown_rows": 0}
     stored, = json.loads(cli.snapshot().read_text())["summaries"]
     assert stored["bucket"] == "inclusive_input" and stored["amount"] is None and stored["basis"] == "disputed"
+
+
+
+@pytest.mark.parametrize("variant, inclusive, output, gap", [
+    ("full", 50, 8, None), ("reversed", 50, 8, None), ("truncated", 20, 3, "truncated"),
+    ("uncertain", 50, 8, "uncertain_overlap"), ("dispute", 0, 8, "conflicting_summary"),
+    ("partial", 150, 8, None), ("no-boundary", 20, 3, "uncertain_overlap"), ("cache", 20, 3, "invalid_usage"), ("reasoning", 20, 3, "invalid_usage"),
+])
+def test_delegated_launch_stream_reconciliation(launch_cli, variant, inclusive, output, gap):
+    cli = launch_cli
+    stream = native.LAUNCH_CASES["stream"]
+    a, b = (native.stream_turn(name, amounts) for name, amounts in zip(("a", "b"), stream["turns"], strict=True))
+    summary = dict(type="usage.summary", covers=["a", "b"], usage=native.stream_turn("sum", stream["summary"])["usage"])
+    events = [a, b, summary]
+    tail = b""
+    if variant == "reversed":
+        events = [b, a, summary]
+    elif variant == "truncated":
+        events, tail = [a, dict(type="turn.started", turn_id="b")], json.dumps(b).encode()
+    elif variant == "no-boundary":
+        for event in (a, b):
+            del event["turn_id"], event["response_id"]
+        events.pop()
+    elif variant == "uncertain":
+        del summary["covers"]
+    elif variant == "dispute":
+        summary["usage"] = {"input_tokens": 60}
+        events.append(summary.copy())
+    elif variant == "partial":
+        a["usage"]["input_tokens"] = 40
+        del b["usage"]["input_tokens"]
+        summary["usage"] = {"input_tokens": 150}
+    elif variant in ("cache", "reasoning"):
+        b["usage"]["cached_input_tokens" if variant == "cache" else "reasoning_output_tokens"] = 999
+        events.pop()
+    native.stream_wire(cli, events, tail)
+    cli.helper("stream")
+    report = cli.launch_report()
+    source, = report["coverage"]["launches"]
+    assert source["attempts"] == source["measured"] == 1
+    if gap:
+        assert source["gaps"][gap] == 1
+    else:
+        assert not source["gaps"].keys() - {"unknown_counters"}
+    phase, = report["rollups"]["phases"]
+    for tokens in (phase["tokens"], report["totals"]):
+        assert tokens["inclusive_input"]["known"] == inclusive
+        assert tokens["output"] == {"known": output, "unknown_rows": 0}
+    if variant == "dispute":
+        assert report["totals"]["inclusive_input"]["unknown_rows"] == 1
+        assert len([s for s in report["summaries"] if s["basis"] == "disputed"]) == 1
+    elif variant == "partial":
+        covered, = report["summaries"]
+        assert (covered["total"], covered["non_additive_detail"]) == (150, 40)
+    assert phase["observations"] == (1 if variant in ("truncated", "cache", "reasoning", "no-boundary") else 2)
+
+
+@pytest.mark.parametrize("variant", native.LAUNCH_CASES["collision"]["variants"])
+def test_delegated_launch_history_collision(launch_cli, variant):
+    cli = launch_cli
+    case = native.LAUNCH_CASES["collision"]
+    turn = native.stream_turn("shared", case["helper"])
+    native.stream_wire(cli, [turn], session="shared")
+    cli.helper("first")
+    trace = Path(cli.trace("shared", case["history"], history=True))
+    history = [json.loads(line) for line in trace.read_text().splitlines()]
+    if variant == "different_amount":
+        history[-1]["payload"]["usage"]["input_tokens"] += 1
+    elif variant == "distinct_call":
+        history[-1]["payload"]["response_id"] = "another-proven-call"
+    elif variant == "different_phase":
+        cli.authorize_launch(["codex-exec"], phase="phase-3", activation=native.STOP)
+        cli.helper("other-binding", clock=native.STOP)
+    rows(trace, *history)
+    report = cli.launch_report("--codex-root", cli.traces)
+    expected = {"same": 1, "different_amount": 0, "different_phase": 1, "distinct_call": 2}[variant]
+    assert report["coverage"]["observations"] == expected
+    assert report["totals"].get("inclusive_input", {}).get("known", 0) == 50 * expected
+    assert report["totals"]["output"]["known"] == 8 * expected
+    if variant == "different_amount":
+        assert report["coverage"]["issues"]["conflicting_identity"] == 1
+    elif variant == "different_phase":
+        assert report["coverage"]["issues"]["conflicting_binding"] == 1
+        assert report["rollups"]["unassigned"]["tokens"]["output"]["known"] == 8
+        assert all(p["measured"] == 0 for p in report["coverage"]["phases"])
+
+
+def test_delegated_launch_cross_phase_summary(delegation):
+    result = cross_phase_report(delegation, conflicting_binding=False, launches=True)
+    assert result["schema_version"] == 3
+    rollups = result["rollups"]
+    assert rollups["project"]["tokens"]["inclusive_input"] == {"known": 150, "unknown_rows": 0}
+    assert rollups["project"]["summaries"][0]["non_additive_detail"] == 80
+    assert all(group["tokens"]["inclusive_input"]["known"] == 0
+               for group in rollups["milestones"] + rollups["phases"])
+    assert [group["tokens"]["output"]["known"] for group in rollups["phases"]] == [5, 5]
+
+
+@pytest.mark.parametrize("observed_output", [None, 0])
+def test_delegated_launch_mixed_providers(launch_cli, observed_output):
+    from test_review_tool import configure_launch_client, launch_review
+
+    cli = launch_cli
+    case = native.LAUNCH_CASES["mixed"]
+    cli.authorize({"id": "mixed", "driver": case["driver"]}, phase="phase-2")
+    cli.hook("Stop", native.STOP, cli.trace("driver", case["driver"]))
+    original = cli.driver.read_bytes()
+    cli.authorize_launch(["review-claude"], parent=cli.parent, driver=cli.driver)
+    configure_launch_client(cli, claude={"claude-opus-4-8": dict(case["claude"], outputTokens=observed_output)})
+    launch_review(cli, "process-phase", "claude", "mixed", "--launch-scope", cli.launch_scope, "--attempt", "review")
+    report = cli.launch_report("--journal", cli.driver)
+    rollups = report["rollups"]
+    for totals in [report["totals"], *(r["tokens"] for r in [rollups["project"], *rollups["milestones"], *rollups["phases"]])]:
+        assert "inclusive_input" not in totals
+        assert [totals[k]["known"] for k in ("fresh_input", "cache_read", "cache_write")] == [88, 23, 2]
+        assert totals["output"] == {"known": 12, "unknown_rows": int(observed_output is None)}
+    models = {r["provider"]: r for r in report["by_model"]}
+    assert models["openai"]["tokens"]["inclusive_input"] == {"known": 100, "unknown_rows": 0}
+    assert "inclusive_input" not in models["anthropic"]["tokens"]
+    assert cli.driver.read_bytes() == original
+
+
+def test_delegated_launch_ambiguous_interval(launch_cli):
+    from test_review_tool import launch_review
+
+    cli = launch_cli
+    cli.authorize_launch(["review-claude"])
+    launch_review(cli, "process-phase", "claude", "round", "--launch-scope", cli.launch_scope, "--attempt", "review")
+    directory = cli.traces / "projects" / re.sub(r"[^A-Za-z0-9-]", "-", str(cli.repo))
+    nearby = dict(claude_message(cli.repo), timestamp=native.OBSERVED, sessionId="session-1")
+    separate = dict(claude_message(cli.repo, "disjoint", 7), timestamp=native.OBSERVED, sessionId="other")
+    rows(directory / "calls.jsonl", nearby, separate)
+    result = cli.launch_report("--claude-root", cli.traces)
+    assert result["totals"]["fresh_input"] == {"known": 7, "unknown_rows": 1}
+    source, = result["coverage"]["launches"]
+    assert source["gaps"]["uncertain_overlap"] == 1
+
+
+def test_delegated_launch_unknown_and_closed_inventory(launch_cli):
+    cli = launch_cli
+    cli.authorize({"id": "measured", "driver": True}, phase="phase-2")
+    cli.hook("Stop", native.STOP, cli.trace("driver", [100, 20, 12, 4]))
+    cli.authorize_launch(["codex-exec", "review-agy"], driver=cli.driver, parent=cli.parent)
+    turn = native.stream_turn("zero", [0, 0, 0, 0])
+    turn["usage"]["cache_write_input_tokens"] = 0
+    native.stream_wire(cli, [turn])
+    cli.helper("zero")
+    for closed in (False, True):
+        if closed:
+            cli.close_launches(["zero"])
+        report = cli.launch_report("--journal", cli.driver)
+        phase, = report["coverage"]["phases"]
+        assert (phase["attempts"], phase["measured"], phase["coverage"], phase["gaps"]) == (
+            2, 2, "complete" if closed else "unknown", {})
+        sources = {r["source"]: r for r in report["coverage"]["launches"]}
+        assert sources["review-agy"]["attempts"] == 0 and sources["review-agy"]["inventory_closed"] is closed
+        attempt, = json.loads(cli.snapshot().read_bytes())["launch_attempts"]
+        assert set(attempt["tokens"].values()) == {0}
+
+
+@pytest.mark.parametrize("events,gap", [([], "missing"), ([{"type": "future.adapter"}], "unsupported")])
+def test_delegated_launch_missing_measurement(launch_cli, events, gap):
+    cli = launch_cli
+    wire = b"".join(json.dumps(event).encode() + b"\n" for event in events)
+    (cli.bin / "stdout.bin").write_bytes(wire)
+    cli.helper("no-counters")
+    result = cli.launch_report()
+    phase, = result["coverage"]["phases"]
+    assert (phase["attempts"], phase["measured"], phase["coverage"], phase["gaps"]) == (1, 0, "partial", {gap: 1})
+    attempt, = json.loads(cli.snapshot().read_bytes())["launch_attempts"]
+    assert attempt["status"] == "completed" and attempt["tokens"] is None
