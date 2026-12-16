@@ -1716,6 +1716,158 @@ def test_regex_review_transfers(regex_project):
             assert f"parse {name} occurrence 1 of 1 uncertain" in out
 
 
+@pytest.mark.parametrize("body, site", [
+    (r"""    for _ in s:
+        try:
+            break
+        finally:
+            import re
+        re = None
+    return re.compile(r"\bexample\b")""", "8:12"),
+    (r"""    ready = False
+    for _ in s:
+        if ready:
+            return re.compile(r"\bexample\b")
+        try:
+            ready = True
+            continue
+        finally:
+            import re
+        re = None""", "5:20"),
+    (r"""    res = None
+    try:
+        raise ExceptionGroup("eg", [ValueError(), TypeError()])
+    except* ValueError:
+        import re
+    except* TypeError:
+        res = re.compile(r"\bexample\b")
+    return res""", "8:15"),
+], ids=["break", "continue", "except_star"])
+def test_regex_review_transfer_imports(regex_project, body, site):
+    root = regex_project()
+    put(root, REGEX_SOURCE, "def parse(s):\n" + body + "\n")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 1
+        assert f"{REGEX_SOURCE}:{site} parse compile occurrence 1 of 1 uncertain" in out
+
+
+def test_regex_review_transfer_shadowing(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """def stopped(s):
+    for i in s:
+        try:
+            import re
+            break
+        finally:
+            re = None
+    return re.compile('shadow')
+def repeated(s):
+    for i in s:
+        if i:
+            return f('shadow')
+        try:
+            from re import compile as f
+            continue
+        finally:
+            f = None
+def exclusive(s):
+    try:
+        risky(s)
+    except ValueError:
+        import re
+    except TypeError:
+        return re.compile('shadow')
+def overridden(s):
+    for _ in s:
+        try:
+            import re
+            break
+        finally:
+            continue
+    else:
+        re = None
+    return re.compile('shadow')
+def separate(s):
+    for i in s:
+        try:
+            if i:
+                from re import search
+                continue
+            search = None
+            break
+        finally:
+            cleanup()
+    else:
+        search = None
+    search('shadow', s)
+""")
+    for out in regex_views(root, 0):
+        assert "occurrence" not in out
+
+
+def test_regex_review_nested_transfers(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """def parse(s):
+    for i in s:
+        if i:
+            f('later', s)
+        try:
+            try:
+                risky(s)
+            except ValueError:
+                break
+            else:
+                continue
+            finally:
+                from re import search as f
+            f = None
+        finally:
+            f('cleanup', s)
+            from re import match as g
+        f = g = None
+    else:
+        g = None
+    g('done', s)
+def groups(s):
+    try:
+        risky(s)
+    except* ValueError:
+        from re import fullmatch as m
+    except* TypeError:
+        m = None
+    except* RuntimeError:
+        m('x', s)
+""")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 4
+        assert out.count("parse search occurrence 1 of 1") == 2
+        assert "parse match occurrence 1 of 1 uncertain" in out
+        assert "groups fullmatch occurrence 1 of 1 uncertain" in out
+
+
+def test_regex_review_finally_visits():
+    import ast
+    import runpy
+    import textwrap
+
+    reader = runpy.run_path(str(CHECK.with_name("regex_review.py")))["Reader"](REGEX_SOURCE)
+    visits = []
+    visit = reader.visit_Call
+
+    def count(node):
+        visits.append(node.lineno)
+        visit(node)
+
+    reader.visit_Call = count
+    source = "compile('once', flag)\n"
+    for i in range(8):
+        source = f"try:\n    import re as r{i}\nfinally:\n" + textwrap.indent(source, "    ")
+    reader.visit(ast.parse("from re import compile, I as flag\n" + source))
+    assert len(reader.rows) == len(visits) == 1
+    assert reader.rows[0]["flags"] == ("int", 2)
+    assert not reader.rows[0]["uncertain"]
+
+
 @pytest.mark.parametrize("prior", ["", "import re"])
 def test_regex_review_dotted_import(regex_project, prior):
     root = regex_project()

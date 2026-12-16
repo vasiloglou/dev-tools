@@ -208,11 +208,32 @@ FLAGS = {"NOFLAG": 0, "T": 1, "TEMPLATE": 1, "I": 2, "IGNORECASE": 2, "L": 4, "L
 UNKNOWN = frozenset({None})
 
 
+class _FinallyInput:
+    """Stand for a preserved binding while walking one finally suite."""
+
+    def __init__(self, incoming):
+        self.incoming = incoming
+
+    def resume(self, state, source):
+        """Substitute just the values from the path being resumed."""
+        return {name: (values - {self}) | source.get(name, UNKNOWN) if self in values else values
+                for name, values in state.items()}
+
+
+def _values(bindings, name):
+    """Calls in cleanup can see all incoming paths, including exceptions."""
+    values = bindings.get(name, UNKNOWN)
+    for value in values:
+        if isinstance(value, _FinallyInput):
+            values = (values - {value}) | _values(value.incoming, name)
+    return values
+
+
 def resolved(node, bindings):
     if isinstance(node, ast.Name):
-        return bindings.get(node.id, UNKNOWN)
+        return _values(bindings, node.id)
     if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
-        return {node.attr if name == "re" else None for name in bindings.get(node.value.id, UNKNOWN)}
+        return {node.attr if name == "re" else None for name in _values(bindings, node.value.id)}
     return UNKNOWN
 
 
@@ -307,6 +328,9 @@ class Locals(ast.NodeVisitor):
 
 def joined(*states):
     """Collect possible imports, including absence on any incoming path."""
+    states = [state for state in states if state is not None]
+    if not states:
+        return None
     return {key: set().union(*(state.get(key, UNKNOWN) for state in states))
             for key in set().union(*states)}
 
@@ -324,9 +348,12 @@ class Reader(ast.NodeVisitor):
         self.interrupted = []
         self.breaks = []
         self.continues = []
+        self.falls_through = True
 
     def block(self, statements):
         for statement in statements:
+            if not self.falls_through:
+                break
             self.visit(statement)
 
     def bind(self, name, value=None):
@@ -407,6 +434,7 @@ class Reader(ast.NodeVisitor):
         self.scope.pop()
         self.bindings, self.class_outer = outer, enclosing
         self.interrupted = interrupted
+        self.falls_through = True
 
     def visit_FunctionDef(self, node):
         self.block(node.decorator_list)
@@ -438,7 +466,13 @@ class Reader(ast.NodeVisitor):
 
     visit_DictComp = visit_SetComp = visit_GeneratorExp = visit_ListComp
 
+    def outcome(self):
+        return self.bindings.copy() if self.falls_through else None
+
     def restore(self, state):
+        self.falls_through = state is not None
+        if not self.falls_through:
+            return
         # Keep the module dictionary shared with nested global declarations.
         self.bindings.clear()
         self.bindings.update(state)
@@ -449,7 +483,7 @@ class Reader(ast.NodeVisitor):
         for branch in branches:
             self.restore(start)
             self.block(branch)
-            outcomes.append(self.bindings.copy())
+            outcomes.append(self.outcome())
         self.restore(joined(*outcomes))
 
     def visit_If(self, node):
@@ -476,9 +510,11 @@ class Reader(ast.NodeVisitor):
 
     def visit_Break(self, node):
         self.breaks.append(self.bindings.copy())
+        self.falls_through = False
 
     def visit_Continue(self, node):
         self.continues.append(self.bindings.copy())
+        self.falls_through = False
 
     def loop(self, node, body, test=None):
         outer_breaks, outer_continues = self.breaks, self.continues
@@ -494,7 +530,7 @@ class Reader(ast.NodeVisitor):
             self.block(body)
             if iteration:
                 break
-            header = joined(entry, self.bindings, *self.continues)
+            header = joined(entry, self.outcome(), *self.continues)
             if header == entry:
                 break
             del self.rows[first_row:]
@@ -504,35 +540,53 @@ class Reader(ast.NodeVisitor):
         self.restore(exhausted)
         self.block(node.orelse)
         if breaks:
-            self.restore(joined(self.bindings, *breaks))
+            self.restore(joined(self.outcome(), *breaks))
 
     def visit_Try(self, node):
+        first_break, first_continue = len(self.breaks), len(self.continues)
         interrupted = self.bindings.copy()
         self.interrupted.append(interrupted)
         self.block(node.body)
         handler_entry = interrupted.copy()
         self.block(node.orelse)
-        outcomes = [self.bindings.copy()]
+        outcomes = [self.outcome()]
+        # A subgroup can run after earlier except* handlers, even if one
+        # raised partway through. Ordinary handlers share only the try input.
+        if isinstance(node, ast.TryStar):
+            self.interrupted.append(handler_entry)
         for handler in node.handlers:
             self.restore(handler_entry)
             self.visit(handler)
-            outcomes.append(self.bindings.copy())
+            outcomes.append(self.outcome())
+        if isinstance(node, ast.TryStar):
+            self.interrupted.pop()
         self.interrupted.pop()
         normal = joined(*outcomes)
-        self.restore(normal)
         if node.finalbody:
-            # Propagating exceptions reach finally but cannot reach the
-            # following statement. Only the combined visit reports calls.
-            first_row = len(self.rows)
-            self.block(node.finalbody)
-            if interrupted != normal:
-                resumed = self.bindings.copy()
-                del self.rows[first_row:]
-                self.restore(joined(normal, interrupted))
-                self.block(node.finalbody)
-                self.restore(resumed)
+            self._cleanup(node.finalbody, normal, interrupted, first_break, first_continue)
+        else:
+            self.restore(normal)
 
     visit_TryStar = visit_Try
+
+    def _cleanup(self, body, normal, interrupted, first_break, first_continue):
+        # Only transfers from this try cross its cleanup. Read calls once
+        # against all inputs, but keep each outgoing path's bindings separate.
+        breaks, continues = self.breaks[first_break:], self.continues[first_continue:]
+        del self.breaks[first_break:]
+        del self.continues[first_continue:]
+        incoming = joined(normal, interrupted, *breaks, *continues)
+        marker = _FinallyInput(incoming)
+        self.restore({name: {marker} for name in incoming})
+        self.block(body)
+
+        # Transfers originating in finally replace the pending destination.
+        for exits, start in ((self.breaks, first_break), (self.continues, first_continue)):
+            exits[start:] = [marker.resume(state, incoming) for state in exits[start:]]
+        if self.falls_through:
+            self.breaks.extend(marker.resume(self.bindings, state) for state in breaks)
+            self.continues.extend(marker.resume(self.bindings, state) for state in continues)
+            self.restore(marker.resume(self.bindings, normal) if normal is not None else None)
 
     def visit_Match(self, node):
         self.visit(node.subject)
