@@ -808,7 +808,7 @@ class _RoadmapProbe:
 
 
 class Probes:
-    """One isolated interpreter and Git fixture per installed provider.
+    """One isolated interpreter and Git fixture per installed probe batch.
 
     Each method returns two observed signals. A zero exit, import or help
     message alone never satisfies a probe.
@@ -3026,6 +3026,28 @@ def route_observations(lane, cell, result):
     require(actual == expected and len(effects) == 7, f"incomplete route observations: {lane} {cell}")
 
 
+def probe_batches(requests):
+    """Keep each workflow and the shared checks in separate private installations."""
+    batches = {}
+    for path, request in requests.items():
+        _, mode = request
+        batches.setdefault(mode, {})[path] = request
+    return batches
+
+
+def collect_probes(batches, workers):
+    """Reject a misplaced result before a later batch can overwrite it."""
+    tools = {}
+    for provider in PROVIDERS:
+        results = {}
+        for mode, batch in batches.items():
+            completed = workers[provider, mode].result()
+            require(completed.keys() == batch.keys(), f"{provider}: incomplete probe results for {mode}")
+            results.update(completed)
+        tools[provider] = results
+    return tools
+
+
 def verified_probe_paths(requests, observations, tools):
     """Validate both installations against independent observations in request order."""
     for provider in PROVIDERS:
@@ -3046,14 +3068,16 @@ def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
     require(len(requests) == 56, "coverage: expected 56 executable probes")
+    batches = probe_batches(requests)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
+        workers = {(p, mode): pool.submit(installed_probes, p, batch)
+                   for mode, batch in batches.items() for p in PROVIDERS}
         routes = {lane: {cell: pool.submit(route_cell, cell, lane == "dual") for cell in cases[lane]}
                   for lane in ("solo", "dual")}
         futures = [*workers.values(), *(future for pending in routes.values() for future in pending.values())]
         try:
             # Consume in canonical order, independent of completion order.
-            tools = {p: worker.result() for p, worker in workers.items()}
+            tools = collect_probes(batches, workers)
             verified = verified_probe_paths(requests, cases["observations"], tools)
             evidence = {"inputs": inputs, "tools": tools}
             for lane in ("solo", "dual"):

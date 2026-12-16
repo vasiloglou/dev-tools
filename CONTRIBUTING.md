@@ -205,8 +205,11 @@ Its additional units and overhead are synthetic and provide no platform speed cl
 
 For parity, alternate baseline/candidate order across three idle beast-3 pairs using
 `/usr/bin/time -p bash devtools/ci_local.sh parity` with identical packages and caches.
-The two sequential provider probes and independent routes share four workers.
-Validation stays in catalog order. Compare full observations and refusals separately
+For each provider, the shared, phase and milestone probes run in separate
+installations. Those groups and the independent routes share four workers.
+Each group runs sequentially in a private project, with the staged mismatch
+last in its project. Group results must match their assigned paths exactly.
+Validation of the merged observations stays in catalog order. Compare full observations and refusals separately
 from input digests. Record median parity wall time, maximum pytest group time, total
 compute and queues separately. Require the plan's targets on each qualifying platform
 before activating new assignments or claiming speed gains. Review the workflow before

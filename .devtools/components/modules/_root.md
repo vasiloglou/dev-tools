@@ -178,7 +178,7 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `command(path, *args, **kwargs)` | function | 718 | (no docstring) |
 | `feature_project(home, plugin, installer)` | function | 724 | Prepare a second, disposable checkout with all nine features selected. |
 | `sync_feature_tools(project, plugin)` | function | 758 | Retain the installed checks and select a native phase sync for Codex. |
-| `Probes` | class | 810 | One isolated interpreter and Git fixture per installed provider. |
+| `Probes` | class | 810 | One isolated interpreter and Git fixture per installed probe batch. |
 | `Probes.dvt_python(self, path)` | method | 830 | (no docstring) |
 | `Probes.setup(self, path)` | method | 845 | (no docstring) |
 | `Probes.startup(self, path)` | method | 859 | (no docstring) |
@@ -240,9 +240,11 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `worker()` | function | 2934 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
 | `installed_probes(provider, requests)` | function | 2970 | (no docstring) |
 | `route_observations(lane, cell, result)` | function | 2993 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `verified_probe_paths(requests, observations, tools)` | function | 3029 | Validate both installations against independent observations in request order. |
-| `check()` | function | 3045 | (no docstring) |
-| `main()` | function | 3083 | (no docstring) |
+| `probe_batches(requests)` | function | 3029 | Keep each workflow and the shared checks in separate private installations. |
+| `collect_probes(batches, workers)` | function | 3038 | Reject a misplaced result before a later batch can overwrite it. |
+| `verified_probe_paths(requests, observations, tools)` | function | 3051 | Validate both installations against independent observations in request order. |
+| `check()` | function | 3067 | (no docstring) |
+| `main()` | function | 3107 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

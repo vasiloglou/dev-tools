@@ -1628,7 +1628,7 @@ def test_parity_result_replay_without_installation(tmp_path):
         validate(requests, observations, tools)
 
 
-@pytest.mark.parametrize("fault", [None, "dvtp", "dvtm", "both", "missing", "substitute", "paired-substitute", "route"])
+@pytest.mark.parametrize("fault", [None, "dvtp", "dvtm", "both", "missing", "substitute", "paired-substitute", "cross-batch", "route"])
 def test_parity_pool_overlaps_and_validates_in_canonical_order(tmp_path, monkeypatch, fault):
     from concurrent.futures import ThreadPoolExecutor
     from threading import Barrier, Event, Lock
@@ -1647,21 +1647,32 @@ def test_parity_pool_overlaps_and_validates_in_canonical_order(tmp_path, monkeyp
         pools.append(executor)
         return executor
 
+    submitted = []
+
     def provider(side, selected):
-        assert selected == requests
+        mode, = {kind for _, kind in selected.values()}
+        assert selected == {path: item for path, item in requests.items() if item[1] == mode}
         with TemporaryDirectory(dir=tmp_path) as folder:
             with lock:
                 folders.append(folder)
-            barrier.wait(timeout=5)
-            if side == "dvtp":
-                assert second_done.wait(5)
-            with lock:
-                finished.append(side)
-            if side == "dvtm":
-                second_done.set()
-            if fault in (side, "both"):
-                raise ValueError(f"{side}: controlled failure")
-            result = dict(expected)
+                submitted.append((side, mode))
+            if mode == "both":
+                # Keep both shared workers live while the other two process
+                # workflow-specific batches and start the first route cells.
+                barrier.wait(timeout=5)
+                if side == "dvtp":
+                    assert second_done.wait(5)
+                with lock:
+                    finished.append(side)
+                if side == "dvtm":
+                    second_done.set()
+                if fault in (side, "both"):
+                    raise ValueError(f"{side}: controlled failure")
+            result = {path: expected[path] for path in selected}
+            if fault == "cross-batch":
+                # An extra result in one batch can disappear in a plain dict merge.
+                extra = next(path for path in requests if path not in selected)
+                result[extra] = expected[extra]
             if (side == "dvtm" and fault in ("missing", "substitute")) or fault == "paired-substitute":
                 result.pop(next(iter(result)))
                 if fault in ("substitute", "paired-substitute"):
@@ -1703,6 +1714,7 @@ def test_parity_pool_overlaps_and_validates_in_canonical_order(tmp_path, monkeyp
         assert summary == ("8 solo, 12 dual, 196 paths, 56 executable pairs, "
                            f"0 skipped, sha256={checksum}")
         assert validated == [(lane, cell) for lane in ("solo", "dual") for cell in cases[lane]]
+    assert sorted(submitted) == sorted((side, mode) for side in SIDES for mode in runner["MODES"])
     assert finished == ["dvtm", "dvtp"]
     assert folders and all(not Path(folder).exists() for folder in folders)
     assert all(not thread.is_alive() for executor in pools for thread in executor._threads)
