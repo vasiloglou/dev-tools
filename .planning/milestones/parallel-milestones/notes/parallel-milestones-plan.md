@@ -1,6 +1,6 @@
 # Run independent milestones in parallel
 
-**Draft · December 15, 2026 · Four required phases · auto=false.** The owner requested planning for [dev-tools #171](https://github.com/vasiloglou/dev-tools/issues/171). At draft time the independent Gemini review awaits this commit. The plan gate is outstanding. No phase has started.
+**Revised draft · Four required phases · auto=false.** [Gemini requested changes](reviews/plan-r1/review.md) to `2d2e8c6e` (SHA-256 `82a7e288f8547897c32bb0d565d96c801403ff09b286796858e62ca09318ff92`). The owner requested the four blocking repairs in the [findings ledger](reviews/plan-r1/FINDINGS.md) for [dev-tools #171](https://github.com/vasiloglou/dev-tools/issues/171). This revision has no independent opinion. The plan gate is outstanding. No phase has started.
 
 **Goal.** Let the owner select milestones, see exactly what can proceed and authorize a bounded run. When DuckDB qualifies, use its free worker slot to begin the constraints milestone while PyRel and Soufflé continue. Stop before the first phase that needs their decisions.
 
@@ -52,9 +52,20 @@ Proposed skill invocations for a project with the sample manifest installed foll
 /dvtm:process-roadmap derivation-backends resume
 ~~~
 
-**Selection.** One versioned JSON manifest under the configured planning root at `roadmaps/<name>.json` names the selected milestone slugs, producer outputs, consuming phases, ordered tie breakers and allowed write paths per phase. Allow a subset by explicit slug. A known, unselected producer can supply verified evidence but cannot be launched. Bind the run to the selected set, manifest digest, project, provider, plan identities and positive integer limit. Show changes and obtain authority for a changed selection. Never infer edges from prose, milestone numbers or directory order.
+**Selection and authority (F4).** A committed versioned JSON manifest at `roadmaps/<name>.json` under the configured planning root defines milestone slugs in tie-break order, refs, outputs, consuming phases and write scopes. The run grant binds project, provider, manifest digest, selected slugs and positive worker limit. Changing any of those requires fresh run authority. Allow selection of a subset by slug. A known unselected producer can supply verified evidence but cannot launch. Never infer edges from prose, names or numbers.
 
-**Dependencies.** Each output names a producer phase or close, its required evidence path and the proof to check in the committed record. Read the producer's verified revision and content digest. Use the phase order in its effective plan. Reject unknown or duplicate identities, ambiguous outputs, unsafe paths, self-dependencies and cycles including implicit phase order before any launch. Report missing plans, unruled drafts, absent records or incompatible proof as blockers with a next action. Preserve ordinary and native evidence rules. If an ordinary record cannot be verified automatically, require the existing workflow's verified decision.
+Bind each milestone separately to its approved plan digest, checkout, branch, delegation and remaining limits. Check that binding at admission, before effects, at acceptance and on resume. A changed plan suspends that milestone and consumers relying on its invalidated proofs. Keep other grants and capacity intact. Reconcile in-flight effects, obtain the amended plan ruling and fresh authority for that milestone, then recheck affected inputs. Never reset counters or carry approval to changed bytes.
+
+**Evidence across branches (F1).** Each milestone names one exact local topic ref under `refs/heads/` and a starting base for a new branch. Resolve tips to commit IDs for a single observation. Read plans, records and artifacts from those commits, even with no active checkout. For a branch that has yet to be created, preview the plan and its gates at the declared base, which may be a named predecessor output. Never credit output from a missing producer ref. Verify record ancestry and artifact bytes, then recheck tips before publishing a result. On a moved tip retry a consistent read or report a wait. Hold ambiguous, deleted or rewritten history for reconciliation.
+
+Each edge names its producer phase or close, output, evidence path, proof and one consumption mode. Preview checks both modes without staging. At admission use the verified snapshot below.
+
+| Mode | Required proof and effect |
+|---|---|
+| `base` | The consumer base must contain the verified producer commit and the required bytes must still match. Start a new branch at the declared revision. A diverged existing checkout waits for an authorized refresh and fresh checks. |
+| `artifact` | Read a regular data blob at the verified producer commit. Check its record and SHA-256. After reservation and explicit write authority, copy exactly those bytes to a distinct declared input path in the consumer checkout. Verify the copy again before use and acceptance. Refuse unsafe, aliased or conflicting destinations. No merge is needed. |
+
+**Dependencies.** Use each milestone's effective phase order. Reject unknown or duplicate identities, ambiguous outputs, unsafe paths, self-dependencies and cycles including implicit phase order before any launch. Report missing plans, unruled drafts, absent records or incompatible proof as blockers with a next action. Preserve ordinary and native evidence rules. If an ordinary record cannot be verified automatically, require the existing workflow's verified decision.
 
 | Fixture slug and phase count | Earliest eligibility, subject to that milestone's gates |
 |---|---|
@@ -62,6 +73,12 @@ Proposed skill invocations for a project with the sample manifest installed foll
 | 27 · `derivation-backends` · 2 | Both outputs from 26. Produce one verified contract and comparison corpus. |
 | 28 · `duckdb-derivations` · 3, 29 · `pyrel-derivations` · 2, 30 · `souffle-derivations` · 2 | Branch independently from the same verified 27 revision. Each produces its own support decision. |
 | 31 · `rule-backends` · 3 | Phase 1 requires 27 and qualified 28. Phase 2 follows phase 1. Phase 3 also requires both final support decisions from 29 and 30. A verified refusal can be a decision. Failure or silence cannot. |
+
+For the fixture use `base` edges through 26 → 27 → 28/29/30. Start 31 at the qualifying 28 revision containing 27, with both base proofs checked. Use `artifact` edges from 29 and 30 to 31 phase 3 at separate reserved `inputs/pyrel.json` and `inputs/souffle.json` paths under 31's phase evidence directory. Include those copies in the approved scope. For this fixture 28 qualifies at verified close and releases its slot on confirmed stop. A real occupied slot still counts.
+
+**Durable input history (F3).** From the first scheduled unit, commit an input manifest with its evidence and cite its digest in the phase or close record under the existing workflow. Bind consumer identity, unit, plan and base to each producer ref, exact record revision and digest, output path, content digest, mode and checked destination. Include predecessor proof links. Keep this evidence outside private usage data. Preview and takeover traverse those links from committed records. Missing or unverifiable links block the affected claim.
+
+An edited file cannot publish a replacement. Accept B only through a new workflow-authorized record that names the superseded proof A, binds B's bytes and cites fresh checks and rulings. Verify a unique unbroken successor chain on the declared ref. Hold conflicting successors. A closed producer or consumer stays closed until an owner-authorized follow-up supplies that evidence. Where the workflow cannot issue a replacement, report the missing ruling or integration. Recheck descendants in dependency order even if their output bytes are unchanged. Never overwrite the old proof.
 
 **Preview and status.** Show selected and evidence-only milestones, current phase, verified inputs, last committed result, pending owner gates, active worker, capacity or path waits, missing evidence and next action. Distinguish dependency readiness from permission to implement. Display stale or unavailable live observations explicitly. Neither command creates a lock, branch, journal, admission, grant or worker.
 
@@ -74,11 +91,15 @@ Proposed skill invocations for a project with the sample manifest installed foll
 | `skills/milestone/process-roadmap/` (proposed) | Skill instructions and a small deterministic reader and scheduler. Expose preview independently from the authorized host operations. |
 | `skills/milestone/process-milestone/SKILL.md` and `skills/coders/scripts/usage_controller.py` | Existing milestone protocol and trusted supervisor callbacks. Reuse the full approved selection and check the current phase before each admission. |
 | `skills/phase/process-phase/scripts/milestone_state.py` and `milestone_execution.py` | Reuse proof verification, path comparison and reservation controls. Preserve installed resource paths and prior receipt formats. |
-| Project planning root and linked Git worktrees | One committed manifest. Each milestone keeps its own canonical plan, records and evidence. Bind each consumed output to the actual worker base or verified materialized input. Hold incompatible bases for authorized integration. |
+| Project planning root and linked Git worktrees | One committed manifest. Each milestone keeps its own canonical plan, records and evidence. Keep the §2 input manifests and replacement evidence with their respective units. Resolve each proof at its declared ref. |
 | Git common directory and trusted host | Shared local reservations and atomic checkpoints across worktrees. Keep live worker identity, private usage and authorization in the host. Reconstruct public progress from verified evidence. |
 | `tests/fixtures/process-roadmap/` and `tests/test_process_roadmap.py` (proposed) | Small synthetic Git histories, independent expected states and controllable worker events. Include the alternate `.gnd-planning` root. No network, database engine or paid model required. |
 
-The existing controller's `scope="roadmap"` selects one numbered roadmap phase. Keep that meaning. For this feature each worker runs `process-milestone` with its own milestone selection. On the measured route the trusted supervisor checks external prerequisites inside `authorize` at phase admission and before effects. Record the precise wait reason before the controller returns its generic pending result. Resume with the same selection and verified prefix. This preserves milestone close even when a worker yields between phases.
+**Worker transitions (F2).** Keep `scope="roadmap"` for the existing single numbered roadmap phase. Each new worker runs the full `process-milestone` selection. Declare write sets separately for each phase and close, including each milestone's planning files, reviews, evidence, input copies, records and any shared files. Undeclared writes are refused.
+
+1. Under the shared reservation lock, check authority, capacity, dependencies and the complete path set. Reserve all or none and pin fresh inputs before launch. Repeat on every phase admission inside `authorize`, including after resumption. In the supervisor's close callback, reserve before any effect of `reconcile(None)`, even on resume after the last phase. Keep the same protection through the final record and verified receipt.
+2. Once the previous unit's effects and receipt reconcile, exchange its paths for the next unit's paths under the same lock. Reuse the worker slot without double charging. If blocked, release the completed unit's paths, persist the wait reason and yield without holding the lock. Release capacity only after verified worker stop. Uncertain effects retain their reservations.
+3. Before each effect and at acceptance verify ownership, input snapshot and current authorization. A denied transition must make no edits. Resume from the verified prefix and repeat admission before any effect.
 
 ## 4. Phases, deliverables and named criteria
 
@@ -86,7 +107,7 @@ The existing controller's `scope="roadmap"` selects one numbered roadmap phase. 
 
 **Core.** Within the first 90 minutes of authorized implementation, exercise the public preview on a small committed fixture. First show the six unreviewed plans, with 26 waiting at plan review and zero implementation-ready phases. Then supply synthetic verified 26, 27 and 28 outputs, active 29 and 30, and satisfied gates for 31 phase 1. Assert exactly that phase is newly eligible. Show the predecessor wait for phase 2 and both missing decisions for phase 3. Print the result and preserve the invocation, elapsed time and observations.
 
-G1 also exercises all invalid graph classes, missing and changed evidence, a selected subset and a nondefault planning root. Compare files, Git refs, worktrees and host calls before and after preview. A missed checkpoint holds additions pending the shortest repair or an owner ruling. No worker implementation is needed for this proof.
+G1 reads diverged sibling refs from a separate checkout. Verify a missing ref blocks its edge, a stale base waits and both decisions are readable without copying. Include invalid graphs, a selected subset and a nondefault planning root. Compare files, Git refs, worktrees and host calls before and after preview. A missed checkpoint holds additions pending the shortest repair or an owner ruling. No worker implementation is needed for this proof.
 
 dvt-obligation {"id":"O1","producer":"phase-1","consumer":"phase-1"}
 dvt-obligation {"id":"O2","producer":"phase-1","consumer":"phase-1"}
@@ -96,9 +117,9 @@ dvt-obligation {"id":"O8","producer":"phase-1","consumer":"phase-1"}
 
 **Requires phase 1.** Under a shared lock, recheck the current evidence and reserve the milestone, paths and available worker and account capacity durably before launch. Coordinate both directions with existing wave reservations. Use a distinct process per active checkout because the controller verifies its current working directory. Verify branch, base, driver, single capture producer, live entry and matching completed run. If the route or authority is missing, show the specific prerequisite.
 
-Use controlled worker barriers to observe peak concurrency of 1, 2 and 3 for three ready backends at the corresponding limits. At limit 3, release 28 first. Admit 31 phases 1 and 2 in sequence while 29 and 30 remain active. Demonstrate no phase 3 admission with zero or one support decision and exactly one with both. Enforce exclusive ownership for overlapping files and directories, including case and Unicode aliases. Test two coordinators competing for one slot. Check actual changes against declared paths before acceptance.
+Use controlled worker barriers to observe peak concurrency of 1, 2 and 3 for three ready backends at the corresponding limits. At limit 3, release 28 first. Admit 31 phases 1 and 2 in sequence while 29 and 30 remain active. Demonstrate no phase 3 admission with zero or one support decision and exactly one with both. Enforce exclusive ownership for overlapping files and directories, including case and Unicode aliases. Race two coordinators for one slot and audit actual writes. While 29 owns the registry, advance 31 to a phase needing it. Assert zero writes, a yielded slot and fresh pins on retry. Race two closes for one shared path and verify only its owner writes. Exercise both artifact copies on diverged refs.
 
-Require current per-milestone permissions for every effect, including independent reviews, repairs, spending and local commits. Preserve `auto=false` unless explicitly delegated for that milestone. Denied, exhausted and revoked cases produce zero unauthorized effects. Persist reservations before dispatch and hold ambiguous attempts. Until phase 3, stop consumption on changed inputs. Until phase 4, leave interrupted runs pending.
+Require current per-milestone permissions for every effect, including independent reviews, repairs, spending and local commits. Preserve `auto=false` unless explicitly delegated for that milestone. Denied, exhausted and revoked cases produce zero unauthorized effects. Persist reservations before dispatch and hold ambiguous attempts. Commit the §2 input manifests. Until phase 3, stop consumption on changed inputs. Until phase 4, leave interrupted runs pending.
 
 dvt-obligation {"id":"O3","producer":"phase-2","consumer":"phase-2"}
 dvt-obligation {"id":"O4","producer":"phase-2","consumer":"phase-2"}
@@ -106,9 +127,9 @@ dvt-obligation {"id":"O5","producer":"phase-2","consumer":"phase-2"}
 
 ### Phase 3 · Recheck changed inputs
 
-**Requires phase 2.** Record producer, output, commit, digest and consumer phase at dispatch. Compare again before further effects and acceptance, including the interval between verification and recording. When an input changes, trace its actual direct and transitive consumers. Send an ordinary coordinator message naming the changed artifact, old and new revision, required comparisons and next action. Keep the wait visible if the message is missed.
+**Requires phase 2.** Replay §2 input history and recheck pins through recording and acceptance. When an input changes, trace its actual direct and transitive consumers. Send an ordinary coordinator message naming the changed artifact, old and new revision, required comparisons and next action. Keep the wait visible if the message is missed.
 
-Exercise two consumers on revision A, publish B mid-run and keep an unrelated worker progressing. Reject old results and message-only acknowledgements. Require the updated bytes in the consumer checkout and fresh affected checks under that milestone's review and amendment rules. Re-evaluate downstream evidence without editing historical records or silently reopening a closed run. Duplicate and reordered notices must converge on the verified revision.
+With two consumers on A, publish B mid-run. Refuse stale results and message-only acknowledgements. Refresh by edge mode and rerun affected checks. Duplicate or reordered notices must converge. Amend only 29's plan and deny its old grant while an independent control advances. Resume 29 only after its new ruling and grant. Verify unchanged spend history.
 
 dvt-obligation {"id":"O6","producer":"phase-3","consumer":"phase-3"}
 
@@ -133,7 +154,7 @@ Each increment owns corresponding inventory, component documentation and paired 
 | Risk | Control and observable failure |
 |---|---|
 | A milestone runs past a blocked phase | Check every successor, including after takeover. Assert zero preparation or implementation effects beyond that boundary. |
-| Common files serialize the entire roadmap | Reserve only approved writes for the current phase. Keep engine work disjoint. Serialize registry, metadata, layer map, disclosure and documentation edits, refresh bases and rerun affected comparisons before accepting integration. |
+| Common files serialize the entire roadmap | Reserve only approved writes for the current phase or close. Keep engine work disjoint. Serialize registry, metadata, layer map, disclosure and documentation edits, refresh bases and rerun affected comparisons before accepting integration. |
 | Conflicting or uncertain writers | Reserve by project and milestone across roadmap selections. Never count an unacknowledged launch as free. Detect out-of-scope changes and withhold acceptance. |
 | A worker reports a stale result after a revision race | Recheck evidence under the acceptance lock and hold a changed generation. A historical close remains historical. |
 | A live route is assumed from an offline test | [#145's sweep](../../unattended-phase-progress/notes/close-question-sweep.md) leaves review packet coverage and Codex configuration drift with their named owners. Requalify changed routes. A manual chat, passive hook or simulator cannot establish unattended support. |
@@ -144,7 +165,7 @@ Implementing or running GND backends, inferring dependencies from natural langua
 
 ## 8. Execution, approval and review protocol
 
-The owner authorized a local draft commit and one independent Gemini plan review. Use the released review helper with `--subject plan`, only the canonical plan and the configured `agy` route (`gemini-4-neon-high`, high effort). Retain the brief, answer and findings ledger in `notes/reviews/plan-r1/`. Reproduce and classify findings before repair. Preserve reviewed and amended digests and the owner's ruling in the numbered plan record. No second round without explicit selection, budget and stop criterion.
+The released review helper reviewed the draft alone through `agy` (`gemini-4-neon-high`, high effort). Commit `b223d038` retains the complete answer and classifications before repair. F1–F4 amend O2, O3, O6 and O5 respectively. Carry F5 to G2 and F7 to G4. F6 was rejected. At the plan gate record the owner's ruling with `dvt-plan-delta`, both digests and the reason for accepting any changed bytes. No second round without explicit selection, budget and stop criterion.
 
 After the plan gate, each separately authorized phase follows harvest, spec, owner gate, tests first, implementation, focused verification, independent diff review, refactoring review and numbered record. Bind driver, focused commands, size estimate and slow cadence at the spec gate. Check ontology admission and record component search and reuse decisions before new modules. Require private capture, arm and live driver entry before edits and verified completed usage before accepting a phase. Review actual costs and unanswered questions before the next addition.
 
@@ -163,7 +184,7 @@ Run local CI on beast-3 via SSH with the project environment and pinned GND. Kee
 | G1 | 1 · Exact MVP command above, then all of `tests/test_process_roadmap.py` | Compare every fixture phase against a hand-authored table. Reject a cycle through an internal predecessor and an unknown prerequisite before effects. |
 | G2 | 2 · Extend that file. Run `tests/test_usage_progress.py`, `tests/test_usage_controller.py`, `tests/test_milestone_actions.py` and affected wave cases in `tests/test_tools.py`. | Real disposable Git worktrees with controlled worker barriers. Verify event order, peak counts, distinct usage bindings, contention, owner stops and no cross-credit. |
 | G3 | 3 · Extend the roadmap tests with contract changes before launch, during work and immediately before acceptance. | No stale acceptance. Fresh proof releases just the affected consumers. An independent control completes. |
-| G4 | 4 · Full roadmap fixture plus `tests/test_handoff.py`, `tests/test_usage_progress.py`, `tests/test_plugins.py` and `tests/test_sync.py`. | Compare uninterrupted and resumed outcomes, retained attempts and effects. No duplicate active or completed launches. Verify the documented usage in isolated installations. |
+| G4 | 4 · Full roadmap fixture plus `tests/test_handoff.py`, `tests/test_usage_progress.py`, `tests/test_plugins.py` and `tests/test_sync.py`. | Discard local scheduling state after 28 used 27@A. Publish B. Hold 31 until 28 has a verified successor proof against B. Refuse an unproved edit or forked proof. Compare resumed effects with an uninterrupted run. No duplicate active or completed launches. Verify the documented usage in isolated installations. |
 | G5 | Every phase · Focused plugin parity regression, build check, merge-base parity, `bash devtools/ci_local.sh parity`, strict index and applicable reachability, release and commit checks. | Paired effects and refusals, no skipped cases, generated exports current and no lost legacy invocation. |
 
 Close after all four records. Verify A1–A6 per installation against the redacted trace, gate exits and named artifacts. Sweep all inherited and new questions, obtain the independent close review and separate owner ruling, then record the close. Run the slow matrix once at the project trigger. No automatic PR, tag or merge.
@@ -173,7 +194,7 @@ Close after all four records. Verify A1–A6 per installation against the redact
 Proposals for the plan gate remain open.
 
 - **D1 · Selection.** Adopt the versioned manifest under the configured planning root and require explicit producer evidence for every cross-milestone edge. Allow evidence-only prerequisites outside the selected set.
-- **D2 · Dispatch.** Start with one Git common directory, a required positive worker limit and ordinary coordinator messages. Keep the full milestone supervisor selection, with a check at each phase boundary.
+- **D2 · Dispatch.** Start with one Git common directory, a required positive worker limit and ordinary coordinator messages. Keep the full milestone selection. Renew reservations at each phase boundary and close.
 - **D3 · Qualification.** Require deterministic installed tests for both plugins. Report supported routes separately. A live multi-worker trial needs a separate owner decision on provider, worktrees, calls, spend and stop conditions.
 
 The close questions in §8 remain unanswered until implementation produces evidence.
