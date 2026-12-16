@@ -15,3 +15,9 @@ Each review followed an action-free two-message exchange. The owner extended the
 The final regression selection on beast-3 first demonstrated 24 failures. The repair also addressed related expression ordering in boolean operands, annotations, defaults, assertion messages and flags. The regex-focused command across the selected consumers exited 0 with 193 cases and no skips. Earlier checks in [focused.md](focused.md) describe their original revision. Superseded or interrupted shipping runs do not count toward the current revision.
 
 The fifth ledger records the repairs. The changed files need an independent review on the new head. The phase 1 review allowance is exhausted. Keep phase 1 active pending that gate. No attestation, numbered completion record, dependent phase start or close is claimed.
+
+## Tested revision
+
+The [17 selected commands](repair-checks.json) exited 0 on beast-3 for the repairs through 3c9a3701, including 477 checker tests, 339 shipping tests and 57 parity pairs with zero skips. The [planning reach investigation](repair-reach.json) used the original planning state in its own checkout. The native state also exited 0. The staged tree preceded the code commit. The range included the fifth ledger. The broader suite is reserved for close.
+
+An earlier concurrent copy truncated a reader during a test. The isolated rerun on the complete preceding tree exited 0 with 159 cases. The final 193-case selection ran with the reader unchanged throughout. These checks do not supply the pending independent verdict.
