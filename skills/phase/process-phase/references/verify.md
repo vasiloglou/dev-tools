@@ -21,6 +21,12 @@ For a declared paid entry point, the transition into Verify reads previously rec
 3. Complete only the remaining static checks in `gates.md`. Reuse valid existing
    results; optional code review is not a blocking gate. Replays may be ordinary
    tests, not a separate validation campaign.
+   For a selected structured reader, check the installed
+   `phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME --format json`
+   result against the changed file, digest and function names. Retain the
+   command and exit with the focused cases. A refusal gives a reason and,
+   for a detected call, its line. Take unsupported syntax, indirect calls and
+   questions about runtime behavior to the owner.
 4. Write `NN-VERIFICATION.md` from `../templates/VERIFICATION.md`: acceptance
    outcomes, commands/results, remaining failures and dispositions. Link the
    focused results and final log; do not create per-round evidence packets or
@@ -66,11 +72,27 @@ does not change status or fix code.
 
 For an unattended roadmap, the trusted supervisor runs these checks as the installed coders loop’s gates, selected review and refactoring, regression, selected attestation and local close. Return the verified receipt for this full phase identifier. On refusal, reconcile the durable checkpoint before resuming this same phase.
 
+Compare the final changed paths with the owner-approved decisions in Specify.
+Verify all six duties with the focused results, including the first action,
+reuse evidence, reader audit where selected, and tests of allowed, refused
+and bypassed decisions. For each selected modeled repair run the **Selected
+repairs** command in `{{devtools:skill_root}}/components/references/rules.md`.
+Record the exit, rule bindings and observed outcomes beside their independent
+expectations. Resolve an uncovered change with the owner. Missing judgments
+and reproduced failures hold the affected change.
+
 ## Capture at entry and resume
 
 Full status reports `usage.policy`, `DVT_CURRENT_TURN` presence in `binding`,
 `verification: unverified` and the next `action`. Git hook readiness is separate.
 Offer setup for optional capture. Resolve pending policy before editing.
+An external source script using defaults checks the target project's committed
+settings. If it has its own settings or the planning directories differ, rerun
+with the installed or synced tool from the checkout. A pending result alone
+does not imply a missing decision.
+
+### Live checks after passive status
+
 For required or requested measurement, obtain scope and setup consent. Use
 the authorized producer and check the current implementation prompt privately
 with `usage_capture.py check --milestone roadmap.NN --phase phase-MAJOR --harness HARNESS --session SESSION`.

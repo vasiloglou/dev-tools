@@ -1,0 +1,41 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "An unselected upgrade leaves Legacy effective. Previewing an adoption and inspecting a matching permitted route do not write to the project or launch a skill.",
+    "Ordinary planning for both workflows checks the initial mode, binds affected scope and input through amendment and resume, and requires the existing GND evidence. Future defaults apply to new units.",
+    "Both packages deliver the advice and independent executable controls. Existing invocation, listing, filtering and estimate behavior remains available."
+  ],
+  "created": "2026-12-16T02:17:21.224980+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-2/authored.patch",
+      "sha256": "35f613e6a5997e44a957ca42a454f05cc1e2a55f8e0dc42bc0c0c0d243e5a104"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-2-spec.md",
+      "sha256": "45fe846fd7e68780207d43208d66fa68a8b0e39549029048db010a7805aadb7d"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-2/generated.sha256",
+      "sha256": "1e5c47625cd8f31847214ff2bc5030d090ff3777f5a8a25f69f30818c7ed3dd4"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-2/project-evidence.patch",
+      "sha256": "b6397dde8ba7c645e1cb507f72c12db1343c0cc88ace2244b54f80214d3dbcb3"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-2/results.md",
+      "sha256": "ea23124214373785537b4b579d650cfc1d6c01c69a86feead77b67349435d313"
+    }
+  ],
+  "head": "742566d4d66333a4e2082a9896336eda21e5db61",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Conduct the authorized phase 2 implementation DIFF review for C2 via explicit-file transport. Judge the full authored product diff against the approved spec, not the spec as a proposal. Confirm receipt by quoting the exact end marker from results.md or report INCOMPLETE. Examine initial approval versus resume and amendments, both workflows, valid legacy plans, project settings, missing evidence, permission boundaries, installed and copied delivery, and whether the tests would expose a broken decision. Look for example-specific code and give an input outside the fixtures for any such finding. Use unique F-numbers with severity, path and changed line, reproduction, consequence and a general remedy. State supported claims, limits and one verdict. Do not claim you ran commands.",
+  "subject": "spec",
+  "version": 1
+}

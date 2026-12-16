@@ -35,7 +35,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 197 paths, 56 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -76,9 +76,9 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 196
+    assert len(paths) == len(set(paths)) == 197
     assert len(cases["features"]) == 23
-    assert len(cases["documents"]) == 139 and len(cases["observations"]) == 43
+    assert len(cases["documents"]) == 140 and len(cases["observations"]) == 43
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -617,6 +617,125 @@ print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
 """
     return subprocess.run([python, "-I", "-S", "-B", "-c", script, RUNNER, name, provider, mutation],
                           cwd=repo, umask=umask, capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_gnd_first_selection_independent_adoption(repo, provider):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = json.loads((repo / CELLS).read_bytes())
+    name = "skills/workflow-routing/scripts/setup.py"
+    requests = {name: runner["probe_requests"](cases)[name]}
+    actual = runner["installed_probes"](provider, requests)[name]
+    selections, denials = actual[0][-1], actual[1][-1]
+    cells = {f"{workflow}/{delivery}" for workflow in ("phase", "milestone") for delivery in ("plugin", "sync")}
+    assert isinstance(selections, dict) and isinstance(denials, dict)
+    assert set(selections) == set(denials) == cells
+    assert actual == cases["observations"]["setup"]
+    reader = repo / "plugins" / provider / "skills/process-phase/scripts/phase_tool.py"
+    original = reader.read_text()
+    changed = original.replace('raise ToolError("BAD_ADOPTION",', 'raise ToolError("INTERNAL",')
+    assert changed != original
+    reader.write_text(changed)
+    with pytest.raises(ValueError, match="BAD_ADOPTION"):
+        runner["installed_probes"](provider, requests)
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_gnd_first_repair_installed_observations(repo, provider):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = json.loads((repo / CELLS).read_bytes())
+    selected = {p: req for p, req in runner["probe_requests"](cases).items()
+                if req[0] in ("rules_check", "review_tool")}
+    actual = runner["installed_probes"](provider, selected)
+    assert len(actual) == 3
+    for path, (positive, negative) in actual.items():
+        probe = selected[path][0]
+        assert [positive, negative] == cases["observations"][probe]
+        if probe == "rules_check":
+            assert positive[-1]["edge"]["repair_agrees_changed_model"] == 1
+            assert set(negative[-1]) == {"changed_input", "changed_model"}
+        else:
+            assert set(positive[-1]) == {"phase", "pr"}
+            assert set(negative[-1]) == {"spec", "plan", "close"}
+
+
+@pytest.mark.parametrize(("name", "old", "new"), [
+    ("rules_check", "return check_repairs(project, repair, args.format == 'json')",
+     "check_repairs(project, repair, args.format == 'json')\n            return 0"),
+    ("review_tool", "try a changed model", "keep the same model"),
+    ("review_tool", 'DIFF_SUBJECTS = ("phase", "pr")', 'DIFF_SUBJECTS = ("phase", "pr", "spec")'),
+])
+def test_gnd_first_repair_installed_mutation(repo, name, old, new):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = json.loads((repo / CELLS).read_bytes())
+    requests = runner["probe_requests"](cases)
+    path = next(p for p, request in requests.items() if request[0] == name)
+    script = repo / "plugins/dvtp" / path
+    source = script.read_text()
+    assert source.count(old) == 1
+    script.write_text(source.replace(old, new))
+    with pytest.raises(ValueError, match=name + r"\.py:"):
+        runner["installed_probes"]("dvtp", {path: requests[path]})
+
+
+def test_parity_prerequisite_refusal_in_one_installation(repo):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = runner["catalog"]()[0]
+    name = "skills/components/scripts/rules_check.py"
+    requests = {name: runner["probe_requests"](cases)[name]}
+    expected = {name: cases["observations"]["rules_check"]}
+    path = repo / "plugins/dvtp" / name
+    original = path.read_bytes()
+    dispatch = b"return prerequisite_rules(args.prerequisites, as_json=args.format == 'json')"
+    assert original.count(dispatch) == 1
+    try:
+        # Keep the report intact while allowing a rejected edge to exit 0.
+        permissive = dispatch.removeprefix(b"return ") + b"\n            return 0"
+        path.write_bytes(original.replace(dispatch, permissive))
+        with pytest.raises(ValueError, match=r"rules_check\.py: .*expected exit 1 .*got 0"):
+            runner["installed_probes"]("dvtp", requests)
+    finally:
+        path.write_bytes(original)
+    for side in SIDES:
+        assert runner["installed_probes"](side, requests) == expected
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_gnd_first_reader_parity(repo, provider):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = json.loads((repo / CELLS).read_bytes())
+    requests = {path: request for path, request in runner["probe_requests"](cases).items()
+                if request[0] == "milestone_state"}
+    entries = ("process-phase", "process-roadmap-phase")
+    assert set(requests) == {f"skills/{entry}/scripts/milestone_state.py" for entry in entries}
+    expected = cases["observations"]["milestone_state"]
+    for positive, negative in runner["installed_probes"](provider, requests).values():
+        assert [positive, negative] == expected
+        assert len(positive) == len(negative) == 5
+        assert positive[-2]["## Gate output (verbatim)"] == "sample output\n    # Claim"
+        assert set(positive[-1]) == {"headings", "index_report"}
+        assert "missing or ambiguous record section: # Claim" in negative[-2]
+        assert negative[-1] == "outline.py:3 (headings): regex call in structured reader"
+
+    # Change the delivered implementation after selecting its independently owned probe.
+    if provider == "dvtp":
+        entry, module = entries[0], "milestone_state.py"
+        anchor = 'len(matches) == 1 and (value or title == "## Open questions")'
+        replacement = "len(matches) >= 1"
+        diagnostic = "missing refusal: missing or ambiguous record section: # Claim"
+    else:
+        entry, module = entries[1], "phase_tool.py"
+        anchor = 'self.refuse(name, call, "regex call in structured reader")'
+        replacement = "pass"
+        diagnostic = "expected exit 1"
+    path = f"skills/{entry}/scripts/milestone_state.py"
+    target = (repo / "plugins" / provider / path).with_name(module)
+    source = target.read_text()
+    assert source.count(anchor) == 1
+    target.write_text(source.replace(anchor, replacement))
+    with pytest.raises(ValueError) as failure:
+        runner["installed_probes"](provider, {path: requests[path]})
+    assert path in str(failure.value) and diagnostic in str(failure.value)
 
 
 def test_parity_mvp_first_missing_proof(repo):

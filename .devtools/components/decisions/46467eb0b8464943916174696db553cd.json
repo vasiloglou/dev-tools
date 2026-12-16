@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use the existing document inventory and both installed probes. Refresh the reviewed inventory pin for the rollback guidance.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "6d60dc7d681648c693262fe3a7d33345",
+    "8cf9b564c5154a7aa0a31a03179a0a6a"
+  ],
+  "version": 1,
+  "id": "46467eb0b8464943916174696db553cd"
+}

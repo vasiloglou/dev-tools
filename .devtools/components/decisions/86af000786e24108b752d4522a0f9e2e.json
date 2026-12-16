@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Reuse guarded judgments, binding counts and structured findings with scoped evidence for repair challenges.",
+  "files": [
+    "skills/components/scripts/rules_check.py"
+  ],
+  "receipts": [
+    "ce46508894534b9aacf98fb526f59563",
+    "7eb897582f8c4cf1864d2fcecd49ee1a",
+    "4872b07493a149c1917de0d414652937"
+  ],
+  "version": 1,
+  "id": "86af000786e24108b752d4522a0f9e2e"
+}

@@ -16,6 +16,15 @@ Use the same frozen input and compare the observed result with the expected
 one. Keep a readable Traceability row for every retained case. Distinguish
 guards, which must already succeed, from cases a plan must turn green.
 
+At the spec gate the owner selects new and materially changed decisions against
+the approved baseline. Record the paths, decision IDs and all six duties in the
+installed components reference, `${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md`
+under **Selected repairs**. Bind the single guarded decision owner, first real
+input and checkpoint, typed reader and consumer audit, reuse choice with evidence,
+and any scoped exception. Lock independent expected public results for the allow,
+refusal and bypass controls. For a modeled repair plan separate input and model
+changes. Unaffected legacy decisions stay outside this selection.
+
 ## 2. Who writes
 
 - Small phase: the main context reads `prove.md` and the evidence it cites, then follows the `phase-tests` skill.

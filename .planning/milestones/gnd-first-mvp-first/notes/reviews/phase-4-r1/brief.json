@@ -1,0 +1,41 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Both workflows carry the six rules through spec, implementation, diff review and verification. The existing ledger and stop rules remain in effect.",
+    "The selected repair checker binds observations, compares outcomes with GND and holds on incomplete evidence or an unsupported exception.",
+    "A changed input and changed model expose two different seeded patches. The general repair and bounded predicate satisfy the selected checks in the installed paths."
+  ],
+  "created": "2026-12-16T03:38:02.587233+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-4/authored.patch",
+      "sha256": "73278a02d0d83b38ee2194414775f121073ebc860dd6ee760d50e9eb93bc7f39"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-4-spec.md",
+      "sha256": "c6d4fbf024fdf459caca6abe35186dc39122bc860dae585701db5a2ab9ff616f"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-4/generated.sha256",
+      "sha256": "3a19ce56e8567cea3cdb8e5c0190bf00641d4619eeda487dd38149e7ae64db0e"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-4/project-evidence.patch",
+      "sha256": "82bf573dc09e626ace53438e1dda822d558b6e39291dd3091f4b1f32003a6c93"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-4/results.md",
+      "sha256": "ce454e8694fd396aee90189376303d1a5c70785a7a9948498686616582503d25"
+    }
+  ],
+  "head": "3ec452f40312b1caed9ea03bcb6a3a5e86cc019a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Conduct the authorized phase 4 implementation DIFF review for C4 via explicit-file transport. Judge the full authored product diff against the approved spec, not the spec as a proposal. Confirm receipt by quoting the exact end marker from results.md or report INCOMPLETE. Examine GND judgments, axes, authorization and result binding, stale evidence, exception handling, test mutations, diff-only selection and existing review stop rules. Separate human responsibilities from machine checks. Look for example-specific code and give an input outside the fixtures for any such finding. Use unique F-numbers with severity, path and changed line, reproduction, consequence and a general remedy. State supported claims, limits and one verdict. Do not claim you ran commands.",
+  "subject": "spec",
+  "version": 1
+}

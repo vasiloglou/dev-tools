@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Share declaration reading with roadmap admission",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "1bfacf069abb40368f26b3627cd8e0e2"
+  ],
+  "version": 1,
+  "id": "b30925b8587e4fa18f685ba6c2f9091f"
+}

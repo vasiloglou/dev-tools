@@ -49,7 +49,9 @@ roadmap commands, trial registrations and approvals with their own history.
 At entry and resume, read `phase_tool.py status --phase NN --format json`.
 If `usage.action` is `continue_unmeasured`, offer capture setup before edits.
 If measurement is requested, obtain the scoped owner decision and check fresh
-entry. For `resolve_policy`, restore the committed decision before implementation.
+entry. For `resolve_policy`, rerun status from the target checkout with the
+installed or synced tool. Check the planning directory and committed settings.
+Restore a missing decision only if the project previously selected one.
 For `arrange_capture` or `check_entry`, wait for a matching live check before
 edits. Follow the [entry and stop checks](references/verify.md#capture-at-entry-and-resume).
 
@@ -283,6 +285,11 @@ Check the whole set. Hold outside scope for the owner. Treat growth as advice.
 Details: `references/plan.md`; template: `templates/PLAN.md`.
 
 ## Step 4 — Implement
+
+For a phase whose CONTEXT selects `dvt-prerequisites`, use
+`phase_tool.py check --prerequisites --phase NN` to inspect a refusal before
+accepting or adopting a wave. Restore the approved evidence or return a
+changed plan for approval. Check the prototype proof and execution permission.
 
 For version 1, accept wave 1 with `wave-accept NN 1 --candidate FULL_SHA --run-pytest`
 only with permission to execute project tests. Show the result at the first

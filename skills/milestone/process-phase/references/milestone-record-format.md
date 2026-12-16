@@ -108,12 +108,28 @@ for an exit code -- write "exited 0", not "passed"; "exited 3", not "failed".
 
 ## Refactoring review
 
-- Required for phase-scoped records (station: "phase-N"); optional
-  elsewhere. Exactly two honest answers: refactors EXECUTED, each named
+- The native reader requires this section for every scope except `plan`.
+  Exactly two honest answers: refactors EXECUTED, each named
   and behavior-preserving, or "none needed" argued from what the work
   actually touched. A deferred refactor is an open question with a named
   target, never silent debt.
 ```
+
+The native record check and question sweep use the same section reader.
+It accepts a leading UTF-8 BOM and CRLF at the record boundary. In the body,
+any physical line starting with `#` ends the preceding section. The required
+titles shown above can appear in any order. A title must start at column zero
+and match exactly, optionally followed by a literal space and a suffix, as
+in `## Boundary of this run`. Each required title must occur once. Content
+is trimmed at the section edges. Only `## Open questions` may be empty.
+
+A fence opens with three or more backticks or tildes after zero to three
+spaces. A closer allows the same indentation range and must use the same
+character at least as many times, followed only by optional spaces. Fence
+markers and blank captured lines are omitted. Each nonblank captured line
+keeps its indentation and gains four spaces, so a heading printed in gate
+output stays in that section. An unclosed fence, a missing or repeated
+required heading, or missing required content produces `BAD_RECORD`.
 
 Rules the shape carries:
 

@@ -779,6 +779,16 @@ PY</pre>
     </li>
     <li>
       <h3>Implement and verify</h3>
+      <p>A numbered record can quote <code># Claim</code> inside fenced gate output.
+        Remove the fence and the duplicate heading makes the record ambiguous.
+        Verification and the question sweep read those sections the same way.</p>
+      <p>When a Python reader changes, select its project-relative file and direct
+        consumer at the owner gate. The installed
+        <code>phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME</code>
+        checks the named functions and direct local reader helpers. For a reader
+        with several inputs, <code>--body-parameter NAME</code> selects the input
+        to check for a second parse in the consumer. The owner
+        reviews indirect calls and the meaning of the parsed result.</p>
       <p>Run focused tests for the change and its affected consumers. <strong>A declared behaviour needs a test that can fail it.</strong> After the example works, choose the smallest ready addition within the approved scope. Check its effect and rerun the original example. Optional additions need your selection. Keep all required verification, review and close gates, even when a single phase delivers everything.</p>
     </li>
     <li>
@@ -808,6 +818,24 @@ PY</pre>
   <pre class="code">"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" \
   "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" \
   milestone status --name reader --phase phase-1 --harness claude --format json</pre>
+  <p>Before the first plan ruling, run <code>phase_tool.py adoption</code> and
+    review the mode and source with the owner. For Incremental or Native, declare
+    the scoped decision IDs, first consumer and requested application action with
+    the prerequisite evidence. The original ruling retains the selection when
+    the milestone resumes or the owner amends its plan.
+    <a href="adopt.html#gnd-adoption">Preview or change the future default</a></p>
+  <p>At the phase spec gate, compare the planned paths with the approved baseline and select
+    the decisions the change affects. Follow the first public result through its reader,
+    reused component and guarded rule. During implementation and diff review, challenge a repair
+    by changing the input and model independently. Verification keeps the expected and observed
+    results. An open failure holds the affected change.
+    <a href="components.html#selected-repairs">Selected repair evidence</a></p>
+
+  <p>To check what the first result requires, add one unfenced <code>dvt-prerequisites</code>
+    line to the milestone plan. Before approval run <code>phase_tool.py check --prerequisites --milestone NAME</code>.
+    Defer an edge that lacks a bound omission result or scoped owner ruling. Before an addition,
+    recheck the approved inputs, the core result and the separate authority to proceed.
+    <a href="components.html#first-result-prerequisites">Prerequisite evidence</a></p>
   <p>New plans put one <code>dvt-mvp</code> declaration on its own line.
     In native progress its core phases come first in <code>dvt-close</code> order.
     Each depends on its predecessor. The last core phase binds the exact requirement

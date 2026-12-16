@@ -1,0 +1,19 @@
+tests/test_review_tool.py::test_gnd_first_repair_baseline_installed
+tests/test_review_tool.py::test_gnd_first_repair_delivered_and_seeded_ledger[dvtp]
+tests/test_review_tool.py::test_gnd_first_repair_delivered_and_seeded_ledger[dvtm]
+tests/test_review_tool.py::test_gnd_first_repair_installed_brief_aliases[dvtp]
+tests/test_review_tool.py::test_gnd_first_repair_installed_brief_aliases[dvtm]
+tests/test_review_tool.py::test_gnd_first_repair_synced
+tests/test_review_tool.py::test_gnd_first_repair_requires_bound_complete_evidence
+tests/test_review_tool.py::test_gnd_first_repair_decision_and_replay_identity
+tests/test_review_tool.py::test_gnd_first_repair_review_invalid_id_after_good_decision
+tests/test_review_tool.py::test_gnd_first_repair_review_invalid_gnd_settings
+tests/test_review_tool.py::test_gnd_first_repair_strict_json_and_missing_judgment
+tests/test_review_tool.py::test_gnd_first_repair_scoped_external_predicate
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_observations[dvtp]
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_observations[dvtm]
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_mutation[rules_check-return check_repairs(project, repair, args.format == 'json')-check_repairs(project, repair, args.format == 'json')\n            return 0]
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_mutation[review_tool-try a changed model-keep the same model]
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_mutation[review_tool-DIFF_SUBJECTS = ("phase", "pr")-DIFF_SUBJECTS = ("phase", "pr", "spec")]
+
+17/533 tests collected (516 deselected) in 0.04s

@@ -1,0 +1,45 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "GND judges prerequisite support and complete inventory. Export is refused, the necessary reader accepted, and selected work requires a determinate verdict.",
+    "Both workflows retain approved input bindings, reject changed evidence on entry and preserve separate proof and execution authority.",
+    "Unselected and historical projects preserve compatibility, and both packages deliver the same verified behavior with executable controls."
+  ],
+  "created": "2026-12-16T01:06:19.611822+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-1/authored.patch",
+      "sha256": "215354ba8085db1a9183ebce99a2a27a448a3ba10047330b95612fb31149587b"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-1-spec.md",
+      "sha256": "3a822586e3dbeef028c360c327ef89be19f8f48f50573751540e07cdb172aabb"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-1/verification.md",
+      "sha256": "b9580f3be8aaa5d7a5e96abeedc3deb520391a883e3060a1839d9db36fa695f1"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-1/generated.sha256",
+      "sha256": "8e519fbc2a6fb6a23c1a556800d18155af16f9934416b6d5e2b588c2e06a726d"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-1/project-evidence.patch",
+      "sha256": "5b2aab77a4312fddc65b912f3a71f80dee9a3696100d29b39ca9ec3a3de5ee1a"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-1/results.md",
+      "sha256": "aeeea9af686560a7e90bb62a991175d4aca69e19194031bedf9cf1dac81c0e41"
+    }
+  ],
+  "head": "a6a267922092557271bf6041fd4fbf3dfd9fe260",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "This is the authorized replacement phase 1 implementation DIFF REVIEW via explicit-file transport, not a spec review. Try to refute the claims against the complete authored product diff b1bc7e9a to a6a26792, approved spec and C1. Confirm receipt by quoting the exact coverage marker at the end of results.md in your answer, or say INCOMPLETE if unavailable. Examine selected and historical projects, evidence changes, runtime behavior, omission and constraint semantics, empty inventories, permission boundaries and both workflows. Look for code fitted to its examples. Give a legal input outside the fixtures for any such finding. For each concrete finding name a unique F-number, severity, changed path and line, reproduction and impact. List supported claims, review limits and one verdict. Do not attribute execution to yourself. The prior round saw no product code.",
+  "subject": "spec",
+  "version": 1
+}

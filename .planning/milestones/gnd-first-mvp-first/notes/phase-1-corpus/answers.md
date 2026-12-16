@@ -1,0 +1,8 @@
+# Expected observations frozen before implementation
+
+1. Refuse export → listing with exit 1, rule `prerequisite_supported`, both endpoints and the source. The scanner without export exits 0 and prints `a.txt` then `b.csv`, one per line. Omitting the reader must demonstrably break the frozen listing check. Retain that edge. The corrected plan exits 0. Renaming and order leave the same verdicts under the corresponding mapping.
+2. The applicable approved constraint permits the same edge. Wrong scope, missing evidence, stale bytes, changed bindings and malformed inputs exit 1. Unavailable GND cannot succeed. An explicitly complete edge-free list still needs a real outcome and a judged inventory. Missing or vacuous observations cannot count as evidence. A fenced example alone never selects the gate.
+3. A rule that no longer accepts the genuine reader must change the public result. A missing required rule must stop the check. The unselected project's usual gates and resumable state stay unchanged with and without GND. Neither planning result grants execution or changes project files.
+4. The incomplete listing keeps filtering blocked even though the process exited 0. Only full proof with current approved inputs permits the otherwise authorized addition. After filtering, `python scan.py sample` still prints both names and `python scan.py sample --suffix .txt` prints only `a.txt`. Both exit 0. The always-filtering mutation fails the original listing test.
+
+Count each dvtm/dvtp × milestone/roadmap × Codex/Claude Code routing case separately. Exercise the installed commands offline. No client launch is implied.

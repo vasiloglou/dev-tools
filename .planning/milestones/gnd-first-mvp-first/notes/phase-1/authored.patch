@@ -1,0 +1,1626 @@
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 16c9e92a..61461050 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.45
++0.2.46
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 330587e6..0cd4bbeb 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -40,14 +40,14 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "821f1fcdec48b540e50de7b056c31acdcef82955105d3003a6adacabdc3ff80e",
+-    "tests/fixtures/plugin-parity/cells.json": "2b8d9fea74e4abd9f4b5f023d66a2245d9f32b592794bcc9d9bae04062e794e4",
++    "devtools/plugin_parity.py": "a31ba9f67ed6674f9e1bfeffee131fddfe5c4946113999bb37187bcf147f76e7",
++    "tests/fixtures/plugin-parity/cells.json": "58697f7554a742cc7798ce2cb5b9b0aa433923610e285f360c439e523d4a2638",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+         sys.exit(f"plugin parity: missing or unreviewed {name}")
+ PY
+-  expected='^plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
++  expected='^plugin parity: 8 solo, 12 dual, 197 paths, 56 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
+     echo "plugin parity failed or returned incomplete evidence" >&2
+     exit 1
+diff --git a/devtools/plugin_inventory.json b/devtools/plugin_inventory.json
+index b3abb787..ecbf3981 100644
+--- a/devtools/plugin_inventory.json
++++ b/devtools/plugin_inventory.json
+@@ -38,6 +38,7 @@
+     "skills/components/references/build.md",
+     "skills/components/references/handoff-rules.json",
+     "skills/components/references/phase-branch-rules.json",
++    "skills/components/references/phase-prerequisite-rules.json",
+     "skills/components/references/phase-trial-rules.json",
+     "skills/components/references/reach.md",
+     "skills/components/references/reader-brief.md",
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index aa8684aa..342a7e6f 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "2b8d9fea74e4abd9f4b5f023d66a2245d9f32b592794bcc9d9bae04062e794e4"
++CASE_SHA256 = "58697f7554a742cc7798ce2cb5b9b0aa433923610e285f360c439e523d4a2638"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+@@ -119,6 +119,7 @@ ADDITIONS.update({"skills/coders/scripts/trial_comparison.py",
+ ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
+               for entry in ("process-phase", "process-milestone-phase")
+               for name in ("milestone_permissions", "milestone_grants", "milestone_intake", "local_review")}
++ADDITIONS.add("skills/components/references/phase-prerequisite-rules.json")
+ ADDITIONS.add("skills/coders/scripts/usage_controller.py")
+ ADDITIONS.update({"skills/gnd-existing-applications/SKILL.md", "skills/gnd-existing-applications/agents/openai.yaml"})
+ ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml",
+@@ -1722,6 +1723,67 @@ print(sys.argv[1])
+             settings.unlink()
+             return [s.strip() for s in out.splitlines() if s.strip().startswith(("component ", "symbol "))], err.strip()
+ 
++    def prerequisite_probe(self, path):
++        """Exercise the installed report consumer offline. The focused lane uses real GND."""
++        pack = path.parents[1] / "references/phase-prerequisite-rules.json"
++        rules = json.loads(pack.read_bytes())["rules"]
++        with tempfile.TemporaryDirectory() as tmp:
++            root = Path(tmp)
++            settings = root / ".devtools/rules_check.settings.json"
++            settings.parent.mkdir()
++            population = root / "population.json"
++            args = ("--root", root, "check", "--prerequisites", population, "--format", "json")
++
++            # A protocol double for these two single-antecedent guards. Derive
++            # bindings from the model and population actually sent by the CLI.
++            judge = root / "fixture_judge.py"
++            judge.write_text("""import json, sys
++from pathlib import Path
++
++cmd, model, population, *flags = sys.argv[1:]
++if cmd != "check" or flags != ["--rule-ids", "--allow-vacuous", "--guarded-diagnostics", "--format", "json"]:
++    sys.exit("unexpected judge invocation")
++facts = json.loads(Path(population).read_bytes())["facts"]
++verdicts = []
++for rule in json.loads(Path(model).read_bytes())["constraints"]:
++    antecedent, = rule["antecedent"]
++    rows = facts[antecedent["fact_type"]]
++    condition = rule["consequent"]
++    alternatives = [term["atom"] for term in condition.get("any_of", [condition])]
++    missing = []
++    for row in rows:
++        bound = {var: row[key] for key, var in antecedent["bind"].items()}
++        if not any({key: bound[var] for key, var in atom["bind"].items()} in facts[atom["fact_type"]]
++                   for atom in alternatives):
++            missing.append(bound)
++    verdict = "pass" if rows else "vacuous"
++    if missing:
++        verdict = "fail"
++    verdicts.append(dict(address="constraint:" + rule["id"], offending_facts=missing,
++                         verdict=verdict, guarded_antecedent=dict(binding_count=len(rows))))
++states = {row["verdict"] for row in verdicts}
++code = 2 if "vacuous" in states else 0
++if "fail" in states:
++    code = 1
++print(json.dumps(dict(schema_version=16, exit_code=code, verdicts=verdicts)))
++sys.exit(code)
++""")
++            settings.write_text(json.dumps({"gnd_command": shlex.join([sys.executable, "-I", "-S", str(judge)])}))
++            accepted, refused = {}, {}
++            for rule in rules:
++                for kind, expected_exit, answers in (("passes", 0, accepted), ("fails", 1, refused)):
++                    population.write_text(json.dumps({"facts": rule["examples"][kind]}))
++                    output, _ = command(path, *args, code=expected_exit)
++                    answers[rule["id"]] = json.loads(output)
++
++            # Replay a supported, nonempty population with an absent runtime.
++            edge = next(rule for rule in rules if rule["id"] == "prerequisite_supported")
++            population.write_text(json.dumps({"facts": edge["examples"]["passes"]}))
++            settings.write_text(json.dumps({"gnd_command": shlex.quote(str(root / "missing-gnd"))}))
++            output, _ = command(path, *args, code=1)
++            refused["runtime_unavailable"] = json.loads(output)
++            return accepted, refused
++
+     def rules_check(self, path):
+         tool = load(path)
+         starter, _ = command(path, "init", "--print")
+@@ -1734,11 +1796,12 @@ print(sys.argv[1])
+             kinds = {kind for rule in rules for kind, _, _ in examples(rule)}
+             observed(kinds, {"passes", "fails"})
+             seen[file.name] = len(rules)
+-        require(len(seen) == 4 and all(seen.values()), "missing rule examples")
++        require(len(seen) == 5 and all(seen.values()), "missing rule examples")
+         malformed = examples({"examples": {"fails": {"fact": "invalid"}}})
+         observed(malformed is None, True)
+         _, err = command(path, "check", "--phase", "01", "--base", "HEAD", code=2, reason="leave out --base")
+-        return [seen, active], err.strip().split(": ")[-1]
++        accepted, denied = self.prerequisite_probe(path)
++        return [seen, active, accepted], [err.strip().split(": ")[-1], denied]
+ 
+     def handoff(self, path):
+         listing = ["list", "--json"]
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 5b82b9a9..58b2bce0 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "821f1fcdec48b540e50de7b056c31acdcef82955105d3003a6adacabdc3ff80e",
+-        "tests/fixtures/plugin-parity/cells.json": "2b8d9fea74e4abd9f4b5f023d66a2245d9f32b592794bcc9d9bae04062e794e4",
++        runner: "a31ba9f67ed6674f9e1bfeffee131fddfe5c4946113999bb37187bcf147f76e7",
++        "tests/fixtures/plugin-parity/cells.json": "58697f7554a742cc7798ce2cb5b9b0aa433923610e285f360c439e523d4a2638",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+@@ -217,7 +217,7 @@ def check_behavior(head: str) -> None:
+         done = subprocess.run([sys.executable, "-I", "-S", "-B", runner], cwd=folder, env=env,
+                               capture_output=True, text=True)
+         if done.returncode or not re.fullmatch(
+-                r"plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
++                r"plugin parity: 8 solo, 12 dual, 197 paths, 56 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                 done.stdout):
+             raise Stop("plugin parity: " + (done.stderr.strip() or "missing or incomplete evidence"))
+         print(done.stdout, end="")
+diff --git a/docs/components.html b/docs/components.html
+index cdd690b0..c082ea5f 100644
+--- a/docs/components.html
++++ b/docs/components.html
+@@ -200,6 +200,13 @@ changed against develop (d74dcb8): 5 file(s) differ; 0 to fix, 0 warning(s), 0 t
+       <p>The rules are judged by <a href="https://github.com/vasiloglou/gnd-public">GND</a>, a checker of facts against rules that the project installs separately. Without it the check says so and passes; the catalog commands work independently. This check is a trial: it has run on two codebases and no project has adopted it yet.</p>
+       <p>For a Python refactoring, <code>reach reverse --target package.module:function</code> finds selected entry points that may call the function. Each result includes the source sites supporting that path. The query reads the checkout and runs GND in a separate interpreter. The query follows explicit calls in context manager expressions, match guards and case bodies. Paths through functools.cache identify where a cache miss is required. Calls to the same function keep separate witnesses when their modeled arguments differ. Dead-code findings are advisory. Candidate reports label unresolved dispatch, observed uses and functions reached only from another profile.</p>
+       <p>For example, on packaging 24.2, select <code>packaging.utils:parse_wheel_filename</code> and <code>packaging.utils:parse_sdist_filename</code> as entries and reverse-query <code>packaging.tags:parse_tag</code>. The wheel parser imports the function at line 11 of <code>utils.py</code> and calls it at line 133. The sdist parser has 196 reported gaps and no site linked to that target. An empty result for that root leaves the deletion decision open.</p>
++      <p id="first-result-prerequisites">A milestone plan or roadmap phase can select
++        <code>dvt-prerequisites</code> for one first result. List every proposed edge, including
++        an empty list if none are needed. Keep an edge when a completed omission trial misses the
++        locked output or a prior owner ruling binds it to this input and command. The components
++        skill’s <code>references/rules.md</code> gives the declaration and digest formats.
++        <code>rules_check.py check --prerequisites POPULATION --format json</code> judges the
++        observed inventory. A selected check requires GND and exits 1 if the runtime is unavailable.</p>
+       <p><a href="rules.html">What GND adds, and what a pass does not show →</a></p>
+     </div>
+     <div>
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 92b9306f..f0165337 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -808,6 +808,11 @@ PY</pre>
+   <pre class="code">"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" \
+   "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" \
+   milestone status --name reader --phase phase-1 --harness claude --format json</pre>
++  <p>To check what the first result requires, add one unfenced <code>dvt-prerequisites</code>
++    line to the milestone plan. Before approval run <code>phase_tool.py check --prerequisites --milestone NAME</code>.
++    Defer an edge that lacks a bound omission result or scoped owner ruling. Before an addition,
++    recheck the approved inputs, the core result and the separate authority to proceed.
++    <a href="components.html#first-result-prerequisites">Prerequisite evidence</a></p>
+   <p>New plans put one <code>dvt-mvp</code> declaration on its own line.
+     In native progress its core phases come first in <code>dvt-close</code> order.
+     Each depends on its predecessor. The last core phase binds the exact requirement
+diff --git a/docs/phase.html b/docs/phase.html
+index da8efe2e..78323d1a 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -105,6 +105,12 @@
+     </li>
+     <li>
+       <h3>Plan <span class="gate">you approve</span></h3>
++      <p>To check prerequisites, put one unfenced <code>dvt-prerequisites</code> line in
++        <code>NN-CONTEXT.md</code> and run <code>phase_tool.py check --prerequisites --phase NN</code>
++        before approval. Defer unsupported work or supply scoped evidence. Wave acceptance
++        and adoption recheck the approved inputs. Starting an addition still requires the
++        full prototype result and execution permission.
++        <a href="components.html#first-result-prerequisites">Prerequisite evidence</a></p>
+       <p>Before planning new code, the agent searches the <a href="components.html">component index</a> for every capability the phase needs and writes down what it found. Each task in the plan names the tests it turns green and the files it may touch. For newly initialized phases, approval checks all plans together. Every retained contract test needs a task that turns it green. Guards already succeed and need no task. In wave 1, plan <code>NN-01</code> names the first locked example in <code>mvp_case</code>. Only independent leaves such as documentation can start alongside it.</p>
+       <p>If a plan is added after approval, run <code>phase_tool.py advance --to gaps_found</code>, register the plan with <code>dedup-init NN --gap-plan NN-MM --base COMMIT</code>, and get the updated plan set approved. Put added plans in waves after any accepted waves.</p>
+       <p>When Verify finds the gap, commit the active phase’s verification report before entering <code>gaps_found</code>. The newly approved plan allows its wave to start with a new or updated report, a new discussion log or an append to the existing log, and new component search receipts whose IDs and contents match the plan approval. Keep the receipts in the configured index’s <code>receipts/</code> directory. Without <code>require_search</code>, a new receipt that the plan names on its <code>searched:</code> line is admitted when it is unchanged since the plan’s approval. An unrelated product edit blocks admission.</p>
+diff --git a/skills/components/references/phase-prerequisite-rules.json b/skills/components/references/phase-prerequisite-rules.json
+new file mode 100644
+index 00000000..325c57dd
+--- /dev/null
++++ b/skills/components/references/phase-prerequisite-rules.json
+@@ -0,0 +1,70 @@
++{
++  "types": {
++    "values": {"outcome": "String", "prerequisite": "String"},
++    "facts": {
++      "selected_outcome": {"reading": "{Outcome} is selected", "roles": [["outcome", "outcome"]]},
++      "edge_scan": {"reading": "{Outcome} has a completed edge scan", "roles": [["outcome", "outcome"]]},
++      "proposed_edge": {
++        "reading": "{Outcome} requires {Prerequisite}",
++        "roles": [["outcome", "outcome"], ["requires", "prerequisite"]]
++      },
++      "failed_omission": {
++        "reading": "{Outcome} missed the locked output without {Prerequisite}",
++        "roles": [["outcome", "outcome"], ["requires", "prerequisite"]]
++      },
++      "approved_constraint": {
++        "reading": "{Outcome} has a scoped ruling for {Prerequisite}",
++        "roles": [["outcome", "outcome"], ["requires", "prerequisite"]]
++      }
++    }
++  },
++  "rules": [
++    {
++      "id": "prerequisite_supported",
++      "type": "guarded",
++      "remedy": "Defer the prerequisite or supply a bound omission result or scoped owner ruling.",
++      "antecedent": [{"fact_type": "proposed_edge", "bind": {"outcome": "$outcome", "requires": "$requires"}}],
++      "consequent": {
++        "any_of": [
++          {"atom": {"fact_type": "failed_omission", "bind": {"outcome": "$outcome", "requires": "$requires"}}},
++          {"atom": {"fact_type": "approved_constraint", "bind": {"outcome": "$outcome", "requires": "$requires"}}}
++        ]
++      },
++      "examples": {
++        "passes": {
++          "selected_outcome": [{"outcome": "list"}],
++          "edge_scan": [{"outcome": "list"}],
++          "proposed_edge": [{"outcome": "list", "requires": "reader"}],
++          "failed_omission": [{"outcome": "list", "requires": "reader"}],
++          "approved_constraint": []
++        },
++        "fails": {
++          "selected_outcome": [{"outcome": "list"}],
++          "edge_scan": [{"outcome": "list"}],
++          "proposed_edge": [{"outcome": "list", "requires": "reader"}, {"outcome": "list", "requires": "export"}],
++          "failed_omission": [{"outcome": "list", "requires": "reader"}],
++          "approved_constraint": []
++        }
++      }
++    },
++    {
++      "id": "outcome_inventory_complete",
++      "type": "guarded",
++      "remedy": "Supply the complete edge inventory for the selected outcome.",
++      "antecedent": [{"fact_type": "selected_outcome", "bind": {"outcome": "$outcome"}}],
++      "consequent": {"atom": {"fact_type": "edge_scan", "bind": {"outcome": "$outcome"}}},
++      "examples": {
++        "passes": {
++          "selected_outcome": [{"outcome": "list"}],
++          "edge_scan": [{"outcome": "list"}],
++          "proposed_edge": [], "failed_omission": [], "approved_constraint": []
++        },
++        "fails": {
++          "selected_outcome": [{"outcome": "list"}],
++          "edge_scan": [],
++          "proposed_edge": [], "failed_omission": [], "approved_constraint": []
++        }
++      }
++    }
++  ]
++}
+diff --git a/skills/components/references/rules.md b/skills/components/references/rules.md
+index 195c6b99..98445c43 100644
+--- a/skills/components/references/rules.md
++++ b/skills/components/references/rules.md
+@@ -315,6 +315,58 @@ rule only when someone means it. `--format json` lists every near miss with the
+ it. Exit 0 when it ran, 2 when it could not; without such a GND it prints `skip:` (exit 1 with
+ `--require`).
+ 
++## Prerequisites for a first result
++
++To select a milestone or roadmap phase, put one unfenced declaration on its
++own line in the canonical milestone plan or the phase’s `NN-CONTEXT.md`.
++Replace REV with the full lowercase Git ID of the input commit and TREE and
++DIGEST with lowercase SHA-256 values.
++
++```text
++dvt-prerequisites {"version":1,"outcome":"list","input":{"revision":"REV","path":"sample","sha256":"TREE"},"command":"python scan.py sample","edges":[{"requires":"reader","proof":{"path":"evidence/reader.json","sha256":"DIGEST"}}]}
++```
++
++List every proposed prerequisite once in `edges`. Each nonblank `requires`
++names a prerequisite of this outcome. Use `"proof":null` for an unsupported
++edge and `"edges":[]` for a completed scan that found none. Use strict JSON
++with unique keys and literal project-relative paths free of symlinks.
++
++Bind the tracked input directory at an ancestor commit (which may be HEAD).
++For each file, pair its path relative to that directory with the SHA-256 of
++its bytes. Sort the pairs by path and hash their compact UTF-8 JSON array
++(Python `json.dumps(pairs, separators=(",", ":")).encode()`). The current
++input must match in membership and bytes.
++
++Each proof is a regular file outside the input directory. Its JSON object
++repeats `outcome`, `requires`, `input` and `command` exactly. Add the fields
++for one kind of proof. Every file reference binds a path and its byte digest.
++
++- **Omission.** Add the fields shown below. Freeze the required output, run
++  the same comparison with and without the prerequisite, and retain the
++  expected bytes and both stdout captures at distinct paths. The baseline
++  must exit 0 and match exactly. The completed omission must miss those bytes
++  with exit 0, or exit 1 from the locked comparison with a recorded mismatch.
++  A matching omission gives no support. Hold an incomplete trial or tool failure.
++- **Constraint.** Add `"kind":"constraint"` and
++  `"ruling":{"path":"evidence/constraint.md","sha256":"R"}`. Commit the prior
++  scoped ruling with one unfenced `dvt-constraint` line. Its JSON object
++  repeats the same four fields and adds `"decision":"owner approved"` and a
++  nonblank `reason`. The owner authenticates the ruling.
++
++```json
++{"kind":"omission","expected":{"path":"evidence/expected","sha256":"E"},"baseline":{"exit":0,"stdout":{"path":"evidence/full","sha256":"B"}},"omitted":{"exit":0,"stdout":{"path":"evidence/without","sha256":"O"}}}
++```
++
++Before approval, run the phase tool’s `check --prerequisites --milestone NAME`
++or `check --prerequisites --phase NN` from the project root. The direct check
++requires the declaration. The installed checker accepts the observed facts via
++`rules_check.py check --prerequisites POPULATION --format json`. GND must judge
++the complete inventory even for zero edges. An unsupported edge, stale input or
++unavailable judge exits 1. Defer the edge or correct its evidence and recheck.
++CLI usage errors exit 2. Exit 0 completes the planning check. Entry still requires the approved inputs,
++current core proof and separate authority. Treat the command in evidence as
++data. Only the unfenced declaration selects this check for ordinary workflow gates.
++
+ ## Rules about plans
+ 
+ For a project that uses the phase workflow. The same rules file can hold rules about the
+diff --git a/skills/components/scripts/rules_check.py b/skills/components/scripts/rules_check.py
+index a236031d..3773ab90 100755
+--- a/skills/components/scripts/rules_check.py
++++ b/skills/components/scripts/rules_check.py
+@@ -1136,6 +1136,68 @@ def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
+     return int(pop_path is not None and bool(results))
+ 
+ 
++def prerequisite_counts(facts, types):
++    """Validate the supplied inventory before comparing GND's binding counts."""
++    if not isinstance(facts, dict) or facts.keys() != types['facts'].keys():
++        raise Problem('incomplete prerequisite population')
++    inventories = {}
++    for name, rows in facts.items():
++        roles = [role for role, _ in types['facts'][name]['roles']]
++        if not isinstance(rows, list) or any(
++                not isinstance(row, dict) or row.keys() != set(roles)
++                or any(not isinstance(v, str) or not v.strip() for v in row.values()) for row in rows):
++            raise Problem(f'invalid rows for {name}')
++        inventories[name] = {tuple(row[k] for k in roles) for row in rows}
++        if len(inventories[name]) != len(rows):
++            raise Problem(f'duplicate rows for {name}')
++    outcomes = inventories['selected_outcome']
++    if not outcomes or any((row['outcome'],) not in outcomes for rows in facts.values() for row in rows):
++        raise Problem('missing selected outcome')
++    return {'outcome_inventory_complete': len(outcomes), 'prerequisite_supported': len(facts['proposed_edge'])}
++
++
++def prerequisite_rules(pop_path, *, as_json):
++    """Require both installed guarded rules and a verdict over every supplied binding."""
++    try:
++        path = Path(__file__).resolve().parents[1] / 'references/phase-prerequisite-rules.json'
++        pack = json.loads(path.read_bytes())
++        types, rules = pack['types'], pack['rules']
++        facts = json.loads(pop_path.read_bytes())['facts']
++        counts = prerequisite_counts(facts, types)
++        if len(rules) != len(counts) or {r['id'] for r in rules if r['type'] == 'guarded'} != counts.keys():
++            raise Problem('incomplete installed prerequisite rules')
++        gnd, available = trial_gnd_command()
++        if not available:
++            raise Problem(f'prerequisite rules require GND at {GND_REVISION}')
++        with tempfile.TemporaryDirectory() as tmp:
++            folder = Path(tmp)
++            (folder / 'model.json').write_text(json.dumps(model(types, rules)), encoding='utf-8')
++            report = judge(gnd, folder, {'facts': facts}, None, diagnose=True)
++        broken, unclear = findings(report, rules)
++        observed = bindings(report)
++        if (len(report['verdicts']) != len(counts) or observed != counts
++                or any(type(value) is not int for value in observed.values())):
++            raise Problem('GND gave incomplete prerequisite binding counts')
++        for row in report['verdicts']:
++            name = row['address'].removeprefix('constraint:')
++            if row['verdict'] == 'vacuous' and counts[name] == 0:
++                continue
++            if row['verdict'] not in ('pass', 'fail') or (row['verdict'] == 'fail' and not broken):
++                raise Problem(f'GND could not judge {name}')
++        results = [dict(rule=r['id'], binding=b, remedy=r['remedy']) for _, r, b, _ in broken]
++        allowed = (0,) if counts['prerequisite_supported'] else (0, 2)
++        if unclear or (not results and report['exit_code'] not in allowed):
++            raise Problem('inconsistent prerequisite verdict')
++    except (Problem, OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
++        results = [dict(rule='prerequisites', binding=None, remedy=str(exc))]
++    if as_json:
++        print(json.dumps(dict(ok=not results, results=results)))
++    else:
++        print('\n'.join(f"{row['rule']}: {describe(row['binding'])} {row['remedy']}" for row in results)
++              or 'prerequisites: no findings')
++    return int(bool(results))
++
++
+ def handoff_rules(pop_path: Path | None, as_json: bool) -> int:
+     """Judge observed hand-off facts or check every required rule on both its examples."""
+     gnd = shutil.which('gnd')
+@@ -1313,6 +1375,7 @@ def main(argv: list[str] | None = None) -> int:
+     search_view.add_argument('--working-tree', metavar='BASE', help='judge the working-tree search requirement against BASE')
+     search_view.add_argument('--staged', action='store_true', help='judge the staged search requirement')
+     search_view.add_argument('--range', dest='revision_range', help='judge each commit in BASE..TIP')
++    run_check.add_argument('--prerequisites', type=Path, metavar='POPULATION', help='judge prerequisite edges')
+     run_check.add_argument('--handoff', type=Path, metavar='POPULATION', help='judge a hand-off population')
+     run_check.add_argument('--trials', type=Path, metavar='POPULATION', help='judge phase trials or a paid launch')
+     run_check.add_argument('--branches', type=Path, metavar='POPULATION', help='judge local phase branch registrations')
+@@ -1330,17 +1393,28 @@ def main(argv: list[str] | None = None) -> int:
+     find.add_argument('--require', action='store_true', help='fail when GND, or its guarded-join family, is missing')
+     find.add_argument('--format', choices=('text', 'json', 'toml'), default='text')
+     args = parser.parse_args(argv)
+-    if PLUGIN:
+-        project = checkout_root() if args.root == Path.cwd() else args.root.resolve()
+-        SETTINGS_FILE = project / '.devtools' / 'rules_check.settings.json'
++    project = checkout_root() if args.root == Path.cwd() else args.root.resolve()
++    prerequisites = getattr(args, 'prerequisites', None)
++    project_settings = project / '.devtools' / 'rules_check.settings.json'
++    if PLUGIN or (prerequisites and project_settings.is_file()):
++        SETTINGS_FILE = project_settings
+         # Standalone component checks and shipped rule populations have no
+         # dependency on workflow delivery. Only plan facts need a phase tool.
+         plans = ((args.command == 'check' and bool(args.phase)) or
+                  (args.command == 'test' and not (args.handoff or args.trials or args.branches or args.search)))
+-        SETTINGS = load_settings(SETTINGS_FILE, plans=plans)
++        try:
++            SETTINGS = load_settings(SETTINGS_FILE, plans=plans)
++        except SystemExit:
++            if not prerequisites:
++                raise
++            result = dict(rule='prerequisites', binding=None, remedy=f'invalid GND settings: {SETTINGS_FILE}')
++            print(json.dumps(dict(ok=False, results=[result])) if args.format == 'json' else result['remedy'])
++            return 1
+     if args.command == 'check' and args.phase and args.base:
+         parser.error('--phase judges the plans as written: leave out --base')
+     try:
++        if getattr(args, 'prerequisites', None):
++            return prerequisite_rules(args.prerequisites, as_json=args.format == 'json')
+         if args.command == 'trial-gnd':
+             command, available = trial_gnd_command()
+             print(json.dumps({'command': command, 'available': available}))
+diff --git a/skills/milestone/process-milestone/SKILL.md b/skills/milestone/process-milestone/SKILL.md
+index f1ebd945..680e5f09 100644
+--- a/skills/milestone/process-milestone/SKILL.md
++++ b/skills/milestone/process-milestone/SKILL.md
+@@ -177,6 +177,11 @@ Observe `complete` after the record commit before dispatching dependents.
+ Keep all independent admission, capture, review and close gates. Installation
+ alone changes no existing project or synced workflow.
+ 
++When the approved plan selects `dvt-prerequisites`, recheck the selected
++milestone with `phase_tool.py check --prerequisites --milestone NAME` before
++an addition. Hold entry if the approved selection, input or evidence changed.
++Verify the terminal core proof and execution authority separately.
++
+ Start or resume with the approved `dvt-mvp` core. Finish plan review and
+ the plan ruling before detailing the first spec. Preserve prior drafts.
+ Before selecting an addition, verify the terminal core record and its
+diff --git a/skills/milestone/process-phase/SKILL.md b/skills/milestone/process-phase/SKILL.md
+index f3610960..196c803d 100644
+--- a/skills/milestone/process-phase/SKILL.md
++++ b/skills/milestone/process-phase/SKILL.md
+@@ -41,6 +41,11 @@ with `dvt-mvp` alongside `dvt-close`. Cite the preceding core record in
+ to the exact focused command. Later phases need the verified terminal
+ record directly or through completed dependencies.
+ 
++If the plan selected `dvt-prerequisites`, check the bound edges before
++detailing an addition with `phase_tool.py check --prerequisites --milestone NAME`.
++Resolve any refusal against the approved plan and check the current core proof
++and spec approval before entry.
++
+ Follow [plan rounds and approval](references/review-convergence.md#plan-rounds-and-approval)
+ for `dvt-plan-review`. Verify the retained round and any `dvt-plan-delta`
+ before proceeding. Preserve review history through resume and amendments.
+diff --git a/skills/milestone/start-milestone/SKILL.md b/skills/milestone/start-milestone/SKILL.md
+index 82a6ca23..379436fb 100644
+--- a/skills/milestone/start-milestone/SKILL.md
++++ b/skills/milestone/start-milestone/SKILL.md
+@@ -120,6 +120,16 @@ required addition or an authorized deferral with a destination. Keep each
+ input with its first mandatory consumer. Outline later outcomes, dependencies
+ and acceptance criteria until the preceding proof is available.
+ 
++For a selected milestone, put the complete `dvt-prerequisites` declaration in
++the plan using `{{devtools:skill_root}}/components/references/rules.md`. Before the
++plan gate, run this check from the project root.
++
++```sh
++".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" check --prerequisites --milestone NAME
++```
++
++Defer an unsupported edge or bind its evidence and recheck the amended plan.
++
+ ## Harvest, reconcile and partition
+ 
+ Build an obligations table citing source path and section for each deliverable,
+diff --git a/skills/phase/process-phase/SKILL.md b/skills/phase/process-phase/SKILL.md
+index 5fc0a353..05bf2edf 100644
+--- a/skills/phase/process-phase/SKILL.md
++++ b/skills/phase/process-phase/SKILL.md
+@@ -263,6 +263,11 @@ Details: `references/plan.md`; template: `templates/PLAN.md`.
+ 
+ ## Step 4 — Implement
+ 
++For a phase whose CONTEXT selects `dvt-prerequisites`, use
++`phase_tool.py check --prerequisites --phase NN` to inspect a refusal before
++accepting or adopting a wave. Restore the approved evidence or return a
++changed plan for approval. Check the prototype proof and execution permission.
++
+ For version 1, accept wave 1 with `wave-accept NN 1 --candidate FULL_SHA --run-pytest`
+ only with permission to execute project tests. Show the result at the first
+ checkpoint. If it fails, hold later product work and recover the prototype.
+diff --git a/skills/phase/process-phase/references/plan.md b/skills/phase/process-phase/references/plan.md
+index 395d2c2e..ef5cc187 100644
+--- a/skills/phase/process-phase/references/plan.md
++++ b/skills/phase/process-phase/references/plan.md
+@@ -98,6 +98,17 @@ Plan for parallelism explicitly. A strictly sequential chain is the most expensi
+ - Show the example at the first checkpoint. On a miss, report the blocker and smallest recovery. Once the case succeeds, choose the smallest ready approved addition and preserve the original example. Keep deferred work and its destination in the plan. Changing a required outcome needs an owner ruling.
+ - A task should normally land within one to two hours.
+ 
++To select prerequisite checks for this phase, put the complete
++`dvt-prerequisites` declaration in `NN-CONTEXT.md` using
++`{{devtools:skill_root}}/components/references/rules.md`. Before approving the plans,
++run this check from the project root.
++
++```sh
++".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" check --prerequisites --phase NN
++```
++
++Defer an unsupported edge or supply bound evidence and recheck.
++
+ ### 3.3 Retain a comparison
+ 
+ Give each obligation one stable ID across the phase's plans. Name the
+diff --git a/skills/phase/process-phase/scripts/milestone_state.py b/skills/phase/process-phase/scripts/milestone_state.py
+index 63496211..a610085c 100644
+--- a/skills/phase/process-phase/scripts/milestone_state.py
++++ b/skills/phase/process-phase/scripts/milestone_state.py
+@@ -333,6 +333,8 @@ class Checkout:
+         self.visiting = set()
+         self.inventories = {}
+         self.plan_reviews = {}
++        self.prerequisite_snapshots = set()
++        self.judged_prerequisites = set()
+ 
+     def history(self, rev, path):
+         """Follow the branch that introduced the file through ordinary merges."""
+@@ -765,6 +767,31 @@ class Milestone:
+             raise Refusal("LEGACY", message) from exc
+         require(common == before, "LEGACY", message)
+ 
++    def plan_prerequisites(self, plan, gate, rev):
++        """The plan ruling retains the declaration, input tree and transitive evidence digests."""
++        db = self.git
++        if b"dvt-prerequisites" not in plan or not db.tool.prerequisite_declarations(plan, "dvt-prerequisites"):
++            previous = [name for name in self.inventory(gate) if name[4:] == "plan.md"][:-1]
++            for name in reversed(previous):
++                earlier = self.introduction(gate, f"{self.home}/{name}")
++                raw = db.historical(earlier, self.plan, "NO_PLAN")
++                if b"dvt-prerequisites" in raw and db.tool.prerequisite_declarations(raw, "dvt-prerequisites"):
++                    raise Refusal("BAD_PREREQUISITE", f"{self.plan}: restore the approved prerequisite selection")
++            return
++        snapshots = [gate, rev]
++        if db.live and rev == db.head:
++            snapshots.append(None)
++        identity = digest(plan)
++        for snapshot in snapshots:
++            key = (identity, snapshot)
++            if key in db.prerequisite_snapshots:
++                continue
++            try:
++                db.tool.check_prerequisites(db.root, plan, revision=snapshot, verified=db.judged_prerequisites)
++            except (OSError, ValueError, subprocess.SubprocessError) as exc:
++                raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
++            db.prerequisite_snapshots.add(key)
++
+     def binding(self, rev, *, replay=False):
+         project = self.read(rev, self.project, "NO_PROJECT")
+         plan = self.read(rev, self.plan, "NO_PLAN")
+@@ -782,6 +809,7 @@ class Milestone:
+             decision_note(self.read(revision, self.intake, "BAD_APPROVAL"),
+                           dict(project=self.git.project, planning_dir=self.unit["planning_dir"], milestone=self.name,
+                                scope="plan", plan_sha256=digest(plan), decision="owner delegated (auto=true)"))
++        self.plan_prerequisites(plan, revision, rev)
+         self.contracts[rev] = core_contract(plan, None if replay else self.phase)
+         if self.legacy(rev, record, optional=self.contracts[rev] is not None):
+             self.legacy_reviews.add(rev)
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index 9adaaabf..ea71ab79 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -940,14 +940,22 @@ def roadmap_estimate(files, phase, revision):
+     folder, = folders
+     digest, hashes = roadmap_identity(plans)
+     state = parse_frontmatter(files.get(f"{PLANNING}/STATE.md", b"").decode())
+-    manifest = folder / f"{phase}-EVIDENCE/dedup/plan-sets/{digest}.json"
+     try:
+         pointers = json.loads(state.get("dedup_plan_sets", "{}"), object_pairs_hook=planning_fields)
++        ident = pointers.get(phase) if isinstance(pointers, dict) else None
++        if not isinstance(ident, str) or not re.fullmatch(r"[0-9a-f]{64}", ident):
++            return None
++        manifest = folder / f"{phase}-EVIDENCE/dedup/plan-sets/{ident}.json"
+         record = json.loads(files.get(manifest.as_posix(), b"null"), object_pairs_hook=planning_fields)
+     except ValueError:
+         return None
+-    if (not isinstance(pointers, dict) or pointers.get(phase) != digest
+-            or record != dict(version=1, phase=phase, files=hashes) or type(record["version"]) is not int):
++    expected = dict(version=1, phase=phase, files=hashes)
++    selection = record.get("prerequisites_sha256") if isinstance(record, dict) else None
++    if selection is not None:
++        if not isinstance(selection, str) or not re.fullmatch(r"[a-f0-9]{64}", selection):
++            return None
++        expected["prerequisites_sha256"] = selection
++    if record != expected or type(record["version"]) is not int or plan_set_id(hashes, selection) != ident:
+         return None
+     return frozen_estimate(revision, digest, plans.values())
+ 
+@@ -1689,6 +1697,213 @@ def _declaration_lines(data, label):
+             if any(_declaration_attempt(line[:m.start()], line[m.end():]) for m in marker.finditer(line))]
+ 
+ 
++def prerequisite_declarations(data, marker):
++    lines = (s for s in unfenced_lines(data.decode()) if s is not None)
++    selected = []
++    for line in lines:
++        if re.match(re.escape(marker) + r"(?=$|[\s:{\[])", line):
++            dedup_require(line.startswith(marker + " "), f"expected {marker} followed by a JSON object")
++            selected.extend(planning_rows(line, marker))
++    return selected
++
++
++def prerequisite_blob(root, revision, name):
++    source = dedup_source(root, revision, name)
++    dedup_require(source, f"missing committed prerequisite input {name} at {revision}")
++    return source[1]
++
++
++def prerequisite_tree(root, revision, name, helper):
++    entry = dedup_entry(root, revision, name)
++    dedup_require(entry and entry[1] == "tree", f"expected a tracked input directory: {name}")
++    listing = helper["git"](root, "ls-tree", "-rz", revision, "--", ":(literal)" + name)
++    pairs = []
++    for record in listing.split(b"\0"):
++        if record:
++            meta, path = record.split(b"\t", 1)
++            mode, kind, oid = meta.decode().split()
++            member = helper["literal_path"](root, path.decode()).relative_to(root / name)
++            dedup_require(kind == "blob" and mode in ("100644", "100755"), f"unsafe input member {member}")
++            pairs.append((member.as_posix(), dedup_digest(helper["git"](root, "cat-file", "blob", oid))))
++    return sorted(pairs)
++
++
++def prerequisite_input(root, asset, revision, helper):
++    dedup_require(isinstance(asset, dict) and asset.keys() == {"path", "revision", "sha256"},
++                  "bind the input directory, revision and tree digest")
++    helper["premise_revision"]({"revision": asset["revision"]}, root, revision or "HEAD")
++    name = asset["path"]
++    helper["literal_path"](root, name)
++    pairs = prerequisite_tree(root, asset["revision"], name, helper)
++    dedup_require(dedup_digest(json.dumps(pairs, separators=(",", ":")).encode()) == asset["sha256"],
++                  f"changed input digest: {name}")
++    if revision:
++        current = prerequisite_tree(root, revision, name, helper)
++    else:
++        folder = helper["safe"](root, name)
++        dedup_require(folder.is_dir(), f"missing input directory: {name}")
++        current = []
++        def unreadable(error):
++            raise error
++        for parent, dirs, files in os.walk(folder, onerror=unreadable):
++            for child in dirs + files:
++                path = Path(parent) / child
++                dedup_require(not path.is_symlink(), f"redirected prerequisite input: {path}")
++            for child in files:
++                path = Path(parent) / child
++                dedup_require(path.is_file(), f"expected a regular input file: {path}")
++                current.append((path.relative_to(folder).as_posix(), dedup_digest(path.read_bytes())))
++    dedup_require(sorted(current) == pairs, f"changed input directory: {name}")
++
++
++def omission_fact(proof, asset):
++    expected = asset(proof["expected"])
++    captures = []
++    for key, allowed in (("baseline", (0,)), ("omitted", (0, 1))):
++        row = proof[key]
++        dedup_require(isinstance(row, dict) and row.keys() == {"exit", "stdout"}
++                      and type(row["exit"]) is int and row["exit"] in allowed, f"incomplete {key} trial")
++        captures.append(asset(row["stdout"]))
++    baseline, omitted = captures
++    dedup_require(baseline == expected, "baseline missed the required output")
++    dedup_require(proof["omitted"]["exit"] == 0 or omitted != expected, "exit 1 without a recorded mismatch")
++    return "failed_omission" if omitted != expected else None
++
++
++def prerequisite_observation(root, edge, scope, revision, helper):
++    seen = set()
++    def asset(ref):
++        read = (lambda name: prerequisite_blob(root, revision, name)) if revision else None
++        data = helper["premise_asset"](root, ref, read)
++        name = ref["path"]
++        dedup_require(not Path(name).is_relative_to(scope["input"]["path"]) and name not in seen,
++                      f"expected a separate prerequisite evidence path: {name}")
++        seen.add(name)
++        return data
++
++    proof = helper["document"](asset(edge["proof"]), "BAD_PREREQUISITE")
++    kind = proof.get("kind")
++    fields = {"expected", "baseline", "omitted"} if kind == "omission" else {"ruling"}
++    dedup_require(kind in ("omission", "constraint") and proof.keys() == scope.keys() | fields | {"kind"}
++                  and all(proof[k] == v for k, v in scope.items()), "evidence does not bind this edge and input")
++    if kind == "omission":
++        return omission_fact(proof, asset)
++    ruling = asset(proof["ruling"])
++    name = proof["ruling"]["path"]
++    dedup_require(prerequisite_blob(root, revision + "^" if revision else "HEAD", name) == ruling, "commit the scoped owner ruling")
++    decisions = prerequisite_declarations(ruling, "dvt-constraint")
++    dedup_require(len(decisions) == 1, "expected one unfenced scoped owner ruling")
++    reason = decisions[0].get("reason")
++    dedup_require(isinstance(reason, str) and reason.strip()
++                  and decisions[0] == dict(scope, decision="owner approved", reason=reason), "invalid owner ruling")
++    return "approved_constraint"
++
++
++def prerequisite_facts(root, data, *, revision):
++    helper = native_adapter()
++    dedup_require(data.keys() == {"version", "outcome", "input", "command", "edges"}
++                  and type(data["version"]) is int and data["version"] == 1 and isinstance(data["edges"], list)
++                  and all(isinstance(data[k], str) and data[k].strip() for k in ("outcome", "command")),
++                  "expected prerequisite version 1, outcome, command, input and complete edges list")
++    prerequisite_input(root, data["input"], revision, helper)
++    outcome = dict(outcome=data["outcome"])
++    facts = dict(selected_outcome=[outcome], edge_scan=[outcome], proposed_edge=[], failed_omission=[],
++                 approved_constraint=[])
++    seen = set()
++    for edge in data["edges"]:
++        dedup_require(isinstance(edge, dict) and edge.keys() == {"requires", "proof"}
++                      and isinstance(edge["requires"], str) and edge["requires"].strip()
++                      and edge["requires"] not in seen, "expected one proof reference per unique prerequisite")
++        binding = dict(outcome, requires=edge["requires"])
++        facts["proposed_edge"].append(binding)
++        seen.add(edge["requires"])
++        if edge["proof"] is not None:
++            try:
++                scope = dict(binding, input=data["input"], command=data["command"])
++                observed = prerequisite_observation(root, edge, scope, revision, helper)
++            except (ValueError, OSError) as exc:
++                raise ValueError(f"{binding}: {exc}") from exc
++            if observed:
++                facts[observed].append(binding)
++    return facts
++
++
++def check_prerequisites(root, data, *, revision, required=False, verified=None):
++    declarations = prerequisite_declarations(data, "dvt-prerequisites")
++    if not declarations and not required:
++        return None
++    dedup_require(len(declarations) == 1, "expected one unfenced dvt-prerequisites declaration")
++    selected, = declarations
++    facts = prerequisite_facts(root, selected, revision=revision)
++    identity = dedup_digest(dedup_bytes(selected))
++    if verified is None or identity not in verified:
++        try:
++            findings = judge_phase_facts(Planning(root), facts, "prerequisites")
++        except ToolError as exc:
++            raise ValueError(exc.message) from exc
++        dedup_require(not findings, " ".join(f"{row['rule']}: {row['message']}" for row in findings))
++        if verified is not None:
++            verified.add(identity)
++    return identity
++
++
++def roadmap_prerequisites(pl, nn, *, required=False, revision=None, verified=None):
++    folder = pl.phase_dir(nn)
++    path = (folder or pl.dir / "phases" / nn) / f"{nn}-CONTEXT.md"
++    try:
++        dedup_require(path.resolve() == path and path.is_relative_to(pl.root), f"unsafe context path {path}")
++        if revision is None:
++            data = path.read_bytes() if path.is_file() else b""
++        else:
++            source = dedup_source(pl.root, revision, path.relative_to(pl.root).as_posix())
++            data = source[1] if source else b""
++        return check_prerequisites(pl.root, data, revision=revision, required=required, verified=verified)
++    except (ValueError, OSError, subprocess.SubprocessError) as exc:
++        raise ValueError(f"{path.relative_to(pl.root)}: {exc}") from exc
++
++
++def plan_set_id(files, selection):
++    bound = dict(files=files, prerequisites_sha256=selection) if selection is not None else files
++    return dedup_digest(json.dumps(bound, sort_keys=True).encode())
++
++
++def retained_prerequisites(pl, nn, catalog, candidate=None):
++    expected = catalog.get("prerequisites_sha256")
++    verified = set()
++    current = roadmap_prerequisites(pl, nn, verified=verified)
++    dedup_require(current == expected, "approved prerequisite selection changed")
++    if current and candidate:
++        dedup_require(isinstance(candidate, str) and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", candidate),
++                      "expected a full candidate commit ID")
++        observed = roadmap_prerequisites(pl, nn, revision=candidate, verified=verified)
++        dedup_require(observed == expected, "candidate changed the approved prerequisites")
++
++
++def prerequisite_catalog(pl, nn):
++    pointer = json.loads(pl.state().get("dedup_plan_sets", "{}")).get(nn)
++    if pointer is None:
++        return {}
++    dedup_require(isinstance(pointer, str) and re.fullmatch("[a-f0-9]{64}", pointer), "invalid plan-set identity")
++    _, evidence = dedup_locations(pl, nn)
++    catalog = dedup_read(pl.root, evidence / "plan-sets" / (pointer + ".json"))
++    dedup_require(catalog and plan_set_id(catalog["files"], catalog.get("prerequisites_sha256")) == pointer,
++                  "missing or changed approved plan set")
++    return catalog
++
++
++def prerequisite_proposal(pl, args):
++    if args.phase is not None:
++        return roadmap_prerequisites(pl, norm_phase(args.phase), required=True)
++    name = args.milestone
++    dedup_require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", name), "expected a milestone name")
++    path = pl.dir / "milestones" / name / "notes" / f"{name}-plan.md"
++    try:
++        dedup_require(path.resolve() == path and path.is_relative_to(pl.root), "unsafe milestone plan path")
++        return check_prerequisites(pl.root, path.read_bytes(), revision=None, required=True)
++    except (ValueError, OSError, subprocess.SubprocessError) as exc:
++        raise ValueError(f"{path.relative_to(pl.root)}: {exc}") from exc
++
++
+ def _premise_notes(pl, folder, nn):
+     """Allow aliases above the project, never a redirect inside it."""
+     root = pl.root.resolve()
+@@ -2587,7 +2802,7 @@ def check_prototype(pl, nn, plans, folder, rows):
+                           "only independent leaf plans without product claims may join the prototype in wave 1")
+ 
+ 
+-def check_plans(pl: Planning, nn: str) -> tuple:
++def check_plans(pl: Planning, nn: str, *, prerequisites=True) -> tuple:
+     """The plans of a phase together; returns (issues, warnings). Every contract test id in the
+     Traceability table of NN-TESTS.md is turned green by a task, the requirements the plans
+     name are the phase's, every plan names a requirement and gives each task a verify command,
+@@ -2608,6 +2823,12 @@ def check_plans(pl: Planning, nn: str) -> tuple:
+                   for name, plan in plans.items() for task in plan["tasks"] if not task["verify"])
+     tests = pdir / (nn + "-TESTS.md")
+     try:
++        if prerequisites:
++            catalog = prerequisite_catalog(pl, nn) if (pl.dir / "STATE.md").is_file() else {}
++            if catalog:
++                retained_prerequisites(pl, nn, catalog)
++            else:
++                roadmap_prerequisites(pl, nn)
+         current = roadmap_mvp(pl, nn)
+         folder, rows = traceability(tests.read_text(encoding="utf-8") if tests.is_file() else "", strict=current)
+         if current:
+@@ -5763,7 +5984,7 @@ def cmd_wave_exposure(pl, args):
+                         "Check the full commit ID, phase, wave, source root and numbered plans.") from exc
+ 
+ 
+-def wave_layout(pl, nn):
++def wave_layout(pl, nn, candidate=None):
+     marker, evidence = dedup_locations(pl, nn)
+     contract = dedup_read(pl.root, marker)
+     dedup_require(contract, f"initialize prior approvals with dedup-init {nn} --approved-rev COMMIT")
+@@ -5789,9 +6010,11 @@ def wave_layout(pl, nn):
+         catalog = dedup_read(pl.root,manifest)
+         current = {Path(name).name:dedup_digest((pl.root/name).read_bytes()) for name in inventory}
+         dedup_require(catalog and current == catalog["files"] and
+-                      dedup_digest(json.dumps(current,sort_keys=True).encode()) == pointer,
++                      plan_set_id(current, catalog.get("prerequisites_sha256")) == pointer,
+                       "approved plan inventory changed; run advance --to gaps_found to re-enter planning")
++        retained_prerequisites(pl, nn, catalog, candidate)
+     else:
++        retained_prerequisites(pl, nn, {})
+         known = {p.name for p in (evidence/"accepted").glob("*") if p.is_dir()}
+         known.update(Path(p).name.removesuffix("-PLAN.md") for p in contract.get("legacy",{}))
+         dedup_require(known <= {v["id"] for v in inventory.values()}, "approved plan missing from inventory")
+@@ -6391,7 +6614,7 @@ def wave_approved_plan_additions(pl, nn, old, current, changed):
+         catalog = json.loads(source[1])
+         files = catalog["files"]
+         if catalog.get("version") != 1 or catalog.get("phase") != nn or (
+-                dedup_digest(json.dumps(files, sort_keys=True).encode()) != ident):
++                plan_set_id(files, catalog.get("prerequisites_sha256")) != ident):
+             return set()
+         inventories.append(files)
+     previous, updated = inventories
+@@ -6677,7 +6900,7 @@ def cmd_wave_adopt(pl, args):
+         with dedup_lock(pl):
+             nn = norm_phase(args.phase)
+             ref, tip = wave_context(pl, nn)
+-            _, _, _, home = wave_layout(pl, nn)
++            _, _, _, home = wave_layout(pl, nn, args.head)
+             if args.propose:
+                 dedup_require(args.head is None, "--head is only used with --dec")
+                 return wave_adoption(pl, nn, ref, tip, tip)
+@@ -6761,7 +6984,7 @@ def cmd_wave(pl, args):
+         with dedup_lock(pl):
+             nn, w = norm_phase(args.phase), args.wave
+             ref, head = wave_context(pl, nn)
+-            plans, waves, legacy, home = wave_layout(pl,nn)
++            plans, waves, legacy, home = wave_layout(pl, nn, getattr(args, "candidate", None))
+             legacy_here = any(p["id"] in legacy and p["wave"] == w for p in phase_plans(pl,nn).values())
+             if w not in waves and legacy_here and args.cmd == "wave-start":
+                 dedup_require(not args.restart, "legacy waves have no audited admission to restart")
+@@ -6897,7 +7120,17 @@ def cmd_wave(pl, args):
+ 
+ 
+ def cmd_check(pl: Planning, args) -> dict:
++    if args.prerequisites != (args.phase is not None or args.milestone is not None):
++        raise ToolError("USAGE", "use --prerequisites with exactly one of --milestone or --phase", exit_code=2)
+     pl.require()
++    if args.prerequisites:
++        other = set(vars(args)) - {"cmd", "root", "format", "prerequisites", "phase", "milestone"}
++        if any(getattr(args, key) for key in other):
++            raise ToolError("USAGE", "run the prerequisite check on its own", exit_code=2)
++        try:
++            return dict(prerequisites_sha256=prerequisite_proposal(pl, args))
++        except (ValueError, OSError) as exc:
++            raise ToolError("BAD_PREREQUISITE", str(exc)) from exc
+     run_all = args.all or not any([args.context, args.plan, args.skill, args.ignored, args.testlock,
+                                    args.docs, args.roadmap, args.requirements, args.state, args.prove,
+                                    args.plans, args.scope, args.dedup, getattr(args, "probe", None)])
+@@ -7079,13 +7312,13 @@ def _plan_approval_problems(pl: Planning, nn: str, current: bool, accepted) -> l
+     problems = []
+     try:
+         if current:
+-            issues, _ = check_plans(pl, nn)
++            issues, _ = check_plans(pl, nn, prerequisites=False)
+             problems.extend("plans: " + i["message"] for i in issues)
+         marker, evidence = dedup_locations(pl, nn)
+         contract = dedup_read(pl.root, marker)
+         if current and not problems and pl.state()["phase_status"] == "gaps_found":
+             gap_prototype(pl, nn, phase_plans(pl, nn), evidence)
+-        if (contract or pl.state()["phase_status"] == "tests_approved"
++        if (contract or pl.prerequisite_selection or pl.state()["phase_status"] == "tests_approved"
+                 or (pl.state()["phase_status"] == "gaps_found" and phase_plans(pl, nn))):
+             dedup_require(contract, f"run dedup-init {nn} before plan approval")
+             paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
+@@ -7119,7 +7352,17 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
+     except (OSError, ValueError) as exc:
+         return [f"MVP initialization: {exc}"]
+     if target == "plan_approved":
++        try:
++            catalog = prerequisite_catalog(pl, nn)
++            pl.prerequisite_selection = roadmap_prerequisites(pl, nn, required="prerequisites_sha256" in catalog)
++        except (ValueError, OSError) as exc:
++            return [f"prerequisites: {exc}"]
+         problems.extend(_plan_approval_problems(pl, nn, current, accepted))
++    elif pdir and target in ("implemented", "verified"):
++        try:
++            retained_prerequisites(pl, nn, prerequisite_catalog(pl, nn))
++        except (ValueError, OSError) as exc:
++            return [f"prerequisites: {exc}"]
+     if (STATUSES.index(target) >= STATUSES.index("tests_approved")
+             and context and context.is_file()
+             and parse_frontmatter(context.read_text(encoding="utf-8")).get("evidence_gate") == "required"
+@@ -7274,8 +7517,11 @@ def advance_locked(pl: Planning, args) -> dict:
+                     dedup_publish(pl.root, evidence / "accepted" / result["plan"] /
+                                   (result["plan_sha256"] + ".json"), result)
+                 files = {Path(name).name:dedup_digest((pl.root/name).read_bytes()) for name in phase_plans(pl,nn)}
+-                set_id = dedup_digest(json.dumps(files,sort_keys=True).encode())
+-                dedup_publish(pl.root,evidence/"plan-sets"/(set_id+".json"),dict(version=1,phase=nn,files=files))
++                catalog = dict(version=1, phase=nn, files=files)
++                if pl.prerequisite_selection:
++                    catalog["prerequisites_sha256"] = pl.prerequisite_selection
++                set_id = plan_set_id(files, pl.prerequisite_selection)
++                dedup_publish(pl.root, evidence / "plan-sets" / (set_id + ".json"), catalog)
+                 pointers = json.loads(state.get("dedup_plan_sets","{}"))
+                 pointers[nn] = set_id
+                 approved_state["dedup_plan_sets"] = json.dumps(pointers,sort_keys=True)
+@@ -8113,7 +8359,8 @@ def trial_checker(pl: Planning) -> Path:
+ 
+ 
+ def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
+-    scope, code = ("branch", "BRANCH_JUDGE") if family == "branches" else ("trial", "TRIAL_JUDGE")
++    scope, code = {"branches": ("branch", "BRANCH_JUDGE"), "trials": ("trial", "TRIAL_JUDGE"),
++                   "prerequisites": ("prerequisite", "BAD_PREREQUISITE")}[family]
+     checker = trial_checker(pl)
+     if not checker.is_file():
+         raise ToolError(code, "the installed components rule checker is missing",
+@@ -8335,6 +8582,10 @@ def build_parser() -> Parser:
+     p.add_argument("action", choices=["list", "get"])
+     p.add_argument("phase", nargs="?")
+     p = sub.add_parser("check", parents=[common])
++    p.add_argument("--prerequisites", action="store_true")
++    subject = p.add_mutually_exclusive_group()
++    subject.add_argument("--phase", action=SingleValue)
++    subject.add_argument("--milestone", action=SingleValue)
+     for flag in ("--all", "--ignored", "--docs", "--roadmap", "--requirements", "--state"):
+         p.add_argument(flag, action="store_true")
+     for flag in ("--context", "--plan", "--skill", "--testlock", "--prove", "--plans", "--scope", "--base", "--candidate", "--dedup"):
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 8b2fa1d8..0cb4c0eb 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -249,8 +249,8 @@
+     },
+     "components": {
+       "mode": "both",
+-      "positive": "Search the installed index for an owned symbol and validate both kinds of rule examples",
+-      "negative": "Reject missing components, conflicting rule selectors and malformed examples",
++      "positive": "Search the installed index for an owned symbol, validate rule examples and accept supported prerequisites and a completed empty inventory",
++      "negative": "Reject missing components, conflicting rule selectors, malformed examples, unsupported prerequisites, incomplete inventories and an unavailable prerequisite judge",
+       "owners": {
+         "skills/components/SKILL.md": "components_index.py search",
+         "skills/components/scripts/components_index.py": "@components_index",
+@@ -263,6 +263,7 @@
+         "skills/components/references/search-rules.json": "module_search",
+         "skills/components/references/phase-trial-rules.json": "paid_trial_authorized",
+         "skills/components/references/phase-branch-rules.json": "phase_work_branch_registered",
++        "skills/components/references/phase-prerequisite-rules.json": "prerequisite_supported",
+         "skills/components/references/handoff-rules.json": "listed_present_or_waived",
+         "skills/gnd-application/SKILL.md": "Bind the plan to a model"
+       }
+@@ -414,11 +415,12 @@
+     "skills/components/references/build.md": "1098f1dd2f80107d85f951819f59553b9383ca32aa7d611e216ffa97f1ef1639",
+     "skills/components/references/handoff-rules.json": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36",
+     "skills/components/references/phase-branch-rules.json": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9",
++    "skills/components/references/phase-prerequisite-rules.json": "782aaacfb9af09ecd1712c61a4f5059b0397f95f29cb9e38bd31368259cf78c8",
+     "skills/components/references/phase-trial-rules.json": "c8cd9ad2b8150aa7e43ffd78a444983bc5d51d62eb757c46c74b63f2ef183b50",
+     "skills/components/references/reach.md": "75e063a29a552bce80a4f27b3e787a57634fcbd98d85b137a66497f362a9af4a",
+     "skills/components/references/reader-brief.md": "178981bfbcb93d394e17f5efb8e628f38180113bc9c947ff68cb06a3cf90adea",
+     "skills/components/references/review.md": "f08cc78ca94b6f41b0a9db592423e6e614aba48e7363ecad93b2f714485ecf4d",
+-    "skills/components/references/rules.md": "cf07ff56732e6a2e025835085824165a454483c65cf410280ee92a5146848251",
++    "skills/components/references/rules.md": "63367df4542b9f9531fb289f6b34f28915b51740d94af7f9c1f4b5289b6704d4",
+     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
+     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+     "skills/dev-handoff/SKILL.md": {
+@@ -464,8 +466,8 @@
+     },
+     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
+     "skills/process-milestone-phase/SKILL.md": {
+-      "dvtp": "63b1a4a33f763099f63ccc810e10fc3d4976cf31ce26e5624cbf4f41da5edd55",
+-      "dvtm": "f25c677b6b349f7dcca999239a86b9affb8126ad378b5c7c689b76b4dd83071d"
++      "dvtp": "3665aa2f9fde50b53705220e4c0cf1fec30776ba906520394cfdc4e6c473b96b",
++      "dvtm": "58541336af51ae2b247004e658a2187b2b51ad4debc6145aeaf0664eb79a51f2"
+     },
+     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
+     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+@@ -478,8 +480,8 @@
+     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
+     "skills/process-milestone-phase/references/verification-selection.md": "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
+     "skills/process-milestone/SKILL.md": {
+-      "dvtp": "f8f30bd17f2a743421de1ac7dd53901e442f3cd03b4004533bbe0269dd68a33c",
+-      "dvtm": "24ac7ce64c9e7dbcbdbf937416fe8cc05b809839396a50dadbb5a820fe286057"
++      "dvtp": "48dd39051df75a4ea4449c6ff3e021f835f615e16d01cc36482e13af8e49af9d",
++      "dvtm": "9ab8a9ede93d9272a2fed194004a58feb627fd2412cc4e1c3f993c7de38622fe"
+     },
+     "skills/process-phase/SKILL.md": {
+       "dvtp": "2fe93fdfcd6674eac54fee69b5ab8c7126067557c70891df259ff2ac5596e046",
+@@ -502,8 +504,8 @@
+     "skills/process-phase/references/milestone-record-format.md": "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
+     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
+     "skills/process-phase/references/plan.md": {
+-      "dvtp": "35ba47044628b3716b230913a320b4cfa800ebefcab1b05ad5df5a8b898beccd",
+-      "dvtm": "6ba0f8abc5cfa83e1c0ab31c627d2dc9e1dbe1ba6acf1edf6e835e046d9dc687"
++      "dvtp": "4b7fbe29e689e543a1a1e7216424d0d7a6fd3120dea87cd24580b5fb959346e7",
++      "dvtm": "104caff63408f9c2458dfcb3e687f2e3222dc365102aaaa6c9faad743b7141c8"
+     },
+     "skills/process-phase/references/review-and-record.md": "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720",
+     "skills/process-phase/references/review-convergence.md": "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb",
+@@ -546,8 +548,8 @@
+     "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
+     "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
+     "skills/process-roadmap-phase/SKILL.md": {
+-      "dvtp": "5542cf0715140d7b8b0645ee5e9ffa7688d37432c61515e27a23c1684aa0f4d9",
+-      "dvtm": "e0a1e37f2266c38c924a75bf0cf4519388eb5ce9198dd14b2c81b7cfc0e87b68"
++      "dvtp": "57ceb2840f940b76a335890e360940b7f3c9a5e79abc3b2b2d18252ddc07565c",
++      "dvtm": "2514a9565094554eed7d614d343349fd4460a8f0f8660f405bef8de483a69157"
+     },
+     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+     "skills/process-roadmap-phase/references/artifact-formats.md": "26eb5ca658d2f2e2426907d3adfae988d2751684181c7621aabe5c7ca167357a",
+@@ -560,8 +562,8 @@
+     },
+     "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
+     "skills/process-roadmap-phase/references/plan.md": {
+-      "dvtp": "35ba47044628b3716b230913a320b4cfa800ebefcab1b05ad5df5a8b898beccd",
+-      "dvtm": "6ba0f8abc5cfa83e1c0ab31c627d2dc9e1dbe1ba6acf1edf6e835e046d9dc687"
++      "dvtp": "4b7fbe29e689e543a1a1e7216424d0d7a6fd3120dea87cd24580b5fb959346e7",
++      "dvtm": "104caff63408f9c2458dfcb3e687f2e3222dc365102aaaa6c9faad743b7141c8"
+     },
+     "skills/process-roadmap-phase/references/specify.md": {
+       "dvtp": "dd227a7ba85d62d53846ff44bf4b60cc6fbda421d502248ba6aa9030ea744df7",
+@@ -610,8 +612,8 @@
+     },
+     "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
+     "skills/start-milestone/SKILL.md": {
+-      "dvtp": "2d04cde21d66fde855eb0bcf0504fa0dbd3e385d7bf0cbd7ad289cff4eed1c3b",
+-      "dvtm": "16d80f8b456ae821afc80af6caab27214342e78a531018d59e6b9b5c4e5a4aa9"
++      "dvtp": "7d2de70f77adfda08306b906867fafc22547e014e81e958400794ddb960310fa",
++      "dvtm": "f2bc981325d4e8b02293c8d750a039e9b88d8dfb14e052c550734ca8e4ae6349"
+     },
+     "skills/workflow-routing/SKILL.md": {
+       "dvtp": "01eb1cba77020d1f5071206a5911e98b3c48af4e72cab744be881ebf0bb775ff",
+@@ -1048,15 +1050,38 @@
+         {
+           "handoff-rules.json": 3,
+           "phase-branch-rules.json": 1,
++          "phase-prerequisite-rules.json": 2,
+           "phase-trial-rules.json": 21,
+           "search-rules.json": 9
+         },
+         [
+           true,
+           false
+-        ]
++        ],
++        {
++          "prerequisite_supported": {"ok": true, "results": []},
++          "outcome_inventory_complete": {"ok": true, "results": []}
++        }
+       ],
+-      "leave out --base"
++      [
++        "leave out --base",
++        {
++          "prerequisite_supported": {"ok": false, "results": [{
++            "rule": "prerequisite_supported",
++            "binding": {"$outcome": "list", "$requires": "export"},
++            "remedy": "Defer the prerequisite or supply a bound omission result or scoped owner ruling."
++          }]},
++          "outcome_inventory_complete": {"ok": false, "results": [{
++            "rule": "outcome_inventory_complete",
++            "binding": {"$outcome": "list"},
++            "remedy": "Supply the complete edge inventory for the selected outcome."
++          }]},
++          "runtime_unavailable": {"ok": false, "results": [{
++            "rule": "prerequisites", "binding": null,
++            "remedy": "prerequisite rules require GND at a3d23770ee9cff395b18614345e26040d0ffb7bf"
++          }]}
++        }
++      ]
+     ],
+     "ontology_admission": [
+       {
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index 40b4194e..ee2575a4 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -32,7 +32,7 @@ def gate(root):
+ 
+ def check_summary(done):
+     assert done.returncode == 0, done.stderr
+-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, "
++    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 197 paths, 56 executable pairs, "
+                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
+ 
+ 
+@@ -73,9 +73,9 @@ def test_offline_parity():
+ def test_independent_cases_cover_the_verified_union():
+     cases = json.loads((ROOT / CELLS).read_bytes())
+     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
+-    assert len(paths) == len(set(paths)) == 196
++    assert len(paths) == len(set(paths)) == 197
+     assert len(cases["features"]) == 23
+-    assert len(cases["documents"]) == 139 and len(cases["observations"]) == 43
++    assert len(cases["documents"]) == 140 and len(cases["observations"]) == 43
+     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
+     for side in SIDES:
+         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
+@@ -616,6 +616,28 @@ print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
+                           cwd=repo, umask=umask, capture_output=True, text=True)
+ 
+ 
++def test_parity_prerequisite_refusal_in_one_installation(repo):
++    runner = runpy.run_path(str(repo / RUNNER))
++    cases = runner["catalog"]()[0]
++    name = "skills/components/scripts/rules_check.py"
++    requests = {name: runner["probe_requests"](cases)[name]}
++    expected = {name: cases["observations"]["rules_check"]}
++    path = repo / "plugins/dvtp" / name
++    original = path.read_bytes()
++    dispatch = b"return prerequisite_rules(args.prerequisites, as_json=args.format == 'json')"
++    assert original.count(dispatch) == 1
++    try:
++        # Keep the report intact while allowing a rejected edge to exit 0.
++        permissive = dispatch.removeprefix(b"return ") + b"\n            return 0"
++        path.write_bytes(original.replace(dispatch, permissive))
++        with pytest.raises(ValueError, match=r"rules_check\.py: .*expected exit 1 .*got 0"):
++            runner["installed_probes"]("dvtp", requests)
++    finally:
++        path.write_bytes(original)
++    for side in SIDES:
++        assert runner["installed_probes"](side, requests) == expected
++
++
+ def test_parity_mvp_first_missing_proof(repo):
+     path = repo / "plugins/dvtp/skills/process-phase/scripts/milestone_state.py"
+     original = path.read_bytes()
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 94734b1b..b66a3088 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -1240,6 +1240,7 @@ def test_paired_catalog(installed, side):
+     paths["skills/commit-checks/scripts/governed.py"] = "100644"
+     paths["skills/commit-checks/scripts/feature_choices.py"] = "100644"
+     paths["skills/commit-checks/references/feature-inventory.json"] = "100644"
++    paths["skills/components/references/phase-prerequisite-rules.json"] = "100644"
+ 
+     for entry in ("process-phase", "process-milestone-phase"):
+         paths[f"skills/{entry}/scripts/local_review.py"] = "100644"
+@@ -1251,7 +1252,7 @@ def test_paired_catalog(installed, side):
+               if path.is_file() and "__pycache__" not in path.parts}
+     assert assets == paths
+     inventory = json.loads((ROOT / INVENTORY).read_bytes())
+-    assert len(inventory["shared"]) == 195 and len(inventory["executable"]) == 7
++    assert len(inventory["shared"]) == 196 and len(inventory["executable"]) == 7
+     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
+     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
+     assert len(list((package / "agents").glob("*.md"))) == 5
+@@ -1301,6 +1302,7 @@ def test_paired_invocation(installed, side):
+         assert b"dvt-obligation" in body and b"dvt-estimate" in body
+         assert b"--base BASE --candidate TIP" in body
+         if origin == "dvtm":
++            assert b"phase_tool.py check --prerequisites --milestone NAME" in body
+             # Check each permission addition independently of the full protocol.
+             start = b"## Required phase token recording\n"
+             driver = b"### Driver evidence for a private action\n"
+@@ -1352,8 +1354,9 @@ def test_paired_invocation(installed, side):
+             assert b"only with permission to execute project tests" in suffix
+             assert b"dvt-plan-review" in suffix and b"defaults to zero rounds" in suffix
+             assert b"status --planning --phase NN" in suffix
++            assert b"phase_tool.py check --prerequisites --phase NN" in suffix
+             assert hashlib.sha256(suffix).hexdigest() == (
+-                "40bcd8af264a049ccf74027a3996e54c9fc1ca8d42eadeaee6d4a6e518451b7a"
++                "5e8ffa2148c517b7fc31b9c6da2b6f3c6f6874bf7cb685b22732a71d249e1c61"
+             )
+         assert ("allowed-tools" in fields) == (origin == "dvtp")
+         policy = plugin / POLICY.replace("process-phase", entry)
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index 2b9939bb..a3327a41 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -304,7 +304,7 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
+     preview = release(repo, "tag", "--dry-run")
+     assert preview.returncode == 0 and not git(repo, "tag"), preview.stderr
+     evidence = preview.stdout.splitlines()[0]
+-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=")
++    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 197 paths, 56 executable pairs, 0 skipped, sha256=")
+     # The history before the first release predates the plugins: the notes do not list it.
+     assert preview.stdout.rstrip().endswith("- First release.") and "start" not in preview.stdout.split("\n\n", 2)[-1]
+     done = release(repo, "tag")
+@@ -561,7 +561,7 @@ def corrupt_behavior(repo, fault):
+         cases["features"]["usage"]["positive"] = "Skipped until later"
+         fixture.write_text(json.dumps(cases, indent=2) + "\n")
+     else:
+-        summary = "plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=" + "0" * 64
++        summary = "plugin parity: 8 solo, 12 dual, 197 paths, 56 executable pairs, 0 skipped, sha256=" + "0" * 64
+         if fault == "skipped":
+             summary = summary.replace("0 skipped", "1 skipped")
+         elif fault == "incomplete":
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index 59d344e1..a488d7d7 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -936,7 +936,7 @@ def layered(project, cli_imports_sizes=True):
+ 
+ 
+ def fake_gnd(project, report=None, exit_code=0, stderr="", newer=False, comparison=None, discovery=None, cases=None,
+-             synth_exit=0, synth_stderr=""):
++             synth_exit=0, synth_stderr="", settings=RULES_SETTINGS):
+     """A stand-in for gnd: it keeps the model and the facts it is given and prints the report prepared for it.
+     `check --help` names the flags of a GND newer than 0.3.0 when `newer`; with `--baseline-model` it keeps the
+     base edition and prints `comparison`. With `discovery`, `gnd discover` has the guarded-join family and
+@@ -984,7 +984,7 @@ def fake_gnd(project, report=None, exit_code=0, stderr="", newer=False, comparis
+     (folder / "report.json").write_text(report if isinstance(report, str) else json.dumps(report or gnd_report()))
+     (folder / "exit.txt").write_text(str(exit_code))
+     (folder / "stderr.txt").write_text(stderr)
+-    (project / RULES_SETTINGS).write_text(json.dumps({"gnd_command": str(script)}))
++    (project / settings).write_text(json.dumps({"gnd_command": str(script)}))
+     return folder
+ 
+ 
+@@ -8764,11 +8764,11 @@ class MvpProject(ProgressProject):
+         self.rule(3, delta=dict(reviewed=source["files"][0]["sha256"], ruled=progress_digest(self.plan),
+                                 reason="Bind the amended core and its acceptance command"))
+ 
+-    def declare(self, declaration=MVP, count=2):
++    def declare(self, declaration=MVP, count=2, *, extra=""):
+         self.notes.mkdir(parents=True)
+         close = dict(CLOSE, phases=[f"phase-{n}" for n in range(1, count + 1)], requirements={"exit": BOTH})
+         line = "" if declaration is None else "dvt-mvp " + json.dumps(declaration) + "\n"
+-        self.plan.write_text("# Scan\nOptional phase-4 CSV export deferred.\n" + line +
++        self.plan.write_text("# Scan\nOptional phase-4 CSV export deferred.\n" + line + extra +
+                              "dvt-close " + json.dumps(close) + "\n")
+         if declaration is not None:
+             self.review_plan(self.plan, self.harness)
+@@ -9441,6 +9441,310 @@ def roadmap_scan(tmp_path, request):
+     return p
+ 
+ 
++def prerequisite_line(data):
++    return "dvt-prerequisites " + json.dumps(data, separators=(",", ":")) + "\n"
++
++
++def prerequisite_scan(p, harness, *, renamed=False):
++    roadmap = isinstance(p, RoadmapScan)
++    workflow = "phase" if roadmap else "milestone"
++    launcher = p.plugin / "bin/dvt-python"
++    resolver = p.plugin / "skills/workflow-routing/scripts/setup.py"
++    route = subprocess.run([launcher, resolver, "resolve", "--project", ".", "--harness", harness,
++                            "--requested", workflow], cwd=p.root, env=p.env, capture_output=True, text=True)
++    assert (route.returncode, route.stdout.strip()) == (0, workflow), route.stderr
++    assert REAL_GND, "the prerequisite gate needs the pinned GND on PATH or in GND_COMMAND"
++    p.gnd_settings = p.root / ".devtools/rules_check.settings.json"
++    p.gnd_settings.write_text(json.dumps({"gnd_command": REAL_GND}))
++    if roadmap:
++        p.prepare_scan()
++        p.subject, p.selector = p.context, ("--phase", "01")
++        locked = "python -m pytest -q --phase 01 " + ROADMAP_NODE
++    else:
++        p.sample()
++        commit(p.root)
++        p.subject, p.selector = p.plan, ("--milestone", "reader")
++        locked = LIST
++    sample = p.root / "sample"
++    pairs = [(path.relative_to(sample).as_posix(), progress_digest(path)) for path in sorted(sample.rglob("*"))
++             if path.is_file()]
++    tree = hashlib.sha256(json.dumps(pairs, separators=(",", ":")).encode()).hexdigest()
++    outcome, reader, export = ("inventory", "load", "publish") if renamed else ("list", "reader", "export")
++    command = "python scan.py sample"
++    common = dict(outcome=outcome, input=dict(revision=git_in(p.root, "rev-parse", "HEAD"),
++                                              path="sample", sha256=tree), command=command)
++    evidence = p.root / "evidence"
++    evidence.mkdir()
++
++    def save(name, content):
++        path = evidence / name
++        path.write_bytes(content)
++        return dict(path=path.relative_to(p.root).as_posix(), sha256=progress_digest(path))
++
++    expected = save("expected", b"a.txt\nb.csv\n")
++    original = p.scanner.read_bytes() if p.scanner.exists() else None
++    export_csv = "Path('export.csv').write_text(','.join(names))\n"
++    trials = {}
++    for name, source in (("full", SCAN + export_csv), ("no-export", SCAN),
++                         ("no-reader", "from pathlib import Path\nnames = ['reader unavailable']\n" + export_csv)):
++        p.scanner.write_text(source + PRINT_NAMES)
++        result = subprocess.run(command.split(), cwd=p.root, env=p.env, capture_output=True)
++        assert result.returncode == 0, result.stderr
++        assert result.stdout == (b"reader unavailable\n" if name == "no-reader" else b"a.txt\nb.csv\n")
++        p.observe(locked, code=int(name == "no-reader"))
++        trials[name] = dict(exit=result.returncode, stdout=save(name, result.stdout))
++        (p.root / "export.csv").unlink(missing_ok=True)
++    if original is None:
++        p.scanner.unlink()
++    else:
++        p.scanner.write_bytes(original)
++
++    edges = []
++    for requirement, trial in ((reader, "no-reader"), (export, "no-export")):
++        proof = dict(common, requires=requirement, kind="omission", expected=expected,
++                     baseline=trials["full"], omitted=trials[trial])
++        edges.append(dict(requires=requirement, proof=save(requirement + ".json", json.dumps(proof).encode())))
++    ruling = dict(common, requires=reader, decision="owner approved", reason="Use the approved input reader.")
++    save("constraint.md", ("dvt-constraint " + json.dumps(ruling) + "\n").encode())
++    commit(p.root)
++    return dict(version=1, **common, edges=edges)
++
++
++def prerequisite_check(p, code, *diagnostics):
++    before = progress_files(p.root)
++    head = git_in(p.root, "rev-parse", "HEAD")
++    result = subprocess.run([p.plugin / "bin/dvt-python", p.plugin / "skills/process-phase/scripts/phase_tool.py",
++                             "--format", "json", "check", "--prerequisites", *p.selector],
++                            cwd=p.root, env=p.env, text=True, capture_output=True)
++    assert result.returncode == code, (result.stdout, result.stderr)
++    reply = json.loads(result.stdout)
++    assert reply["ok"] is (code == 0), reply
++    for value in diagnostics:
++        assert value in result.stdout, reply
++    assert progress_files(p.root) == before and git_in(p.root, "rev-parse", "HEAD") == head
++
++
++def prerequisite_planning(p, harness, case):
++    plan = prerequisite_scan(p, harness, renamed=case == "T1-renamed")
++    roadmap = isinstance(p, RoadmapScan)
++    selection = prerequisite_line(plan) if case.startswith("T1") else ""
++    if not roadmap:
++        p.declare(extra=selection)
++    original = p.subject.read_text()
++    if selection and not roadmap:
++        original = original.replace(selection, "")
++    reader, export = plan["edges"]
++    corrected = dict(plan, edges=[reader])
++
++    def propose(data, code, *diagnostics):
++        p.subject.write_text(original + prerequisite_line(data))
++        prerequisite_check(p, code, *diagnostics)
++
++    def unsupported(data, edge):
++        propose(data, 1, "prerequisite_supported", edge["requires"], plan["outcome"], p.subject.name)
++
++    if case.startswith("T1"):
++        for edges in ([reader, export], [export, reader]):
++            unsupported(dict(plan, edges=edges), export)
++        if roadmap:
++            p.blocked(".", *APPROVE_SCAN)
++        else:
++            # Bind the unsupported plan to a real ruling before asking to enter.
++            git_in(p.root, "restore", "--", str(p.subject.relative_to(p.root)))
++            p.approve()
++            p.refuse("check", ".")
++        unsupported(dict(plan, edges=[reader, dict(export, proof=None)]), export)
++        propose(corrected, 0)
++        propose(dict(plan, edges=[]), 0)
++        return
++
++    proof_path = p.root / reader["proof"]["path"]
++    proof = json.loads(proof_path.read_bytes())
++
++    def bind(obj):
++        proof_path.write_text(json.dumps(obj))
++        return dict(corrected, edges=[dict(reader, proof=dict(reader["proof"], sha256=progress_digest(proof_path)))])
++
++    if case == "T2-evidence":
++        propose(corrected, 0)
++        for delta in (dict(requires="other"), dict(outcome="other"), dict(command="python scan.py elsewhere"),
++                      dict(input=dict(plan["input"], sha256="0" * 64)),
++                      dict(input=dict(plan["input"], revision="0" * 40)),
++                      dict(baseline=proof["omitted"]), dict(omitted=dict(proof["omitted"], exit=2))):
++            propose(bind(dict(proof, **delta)), 1)
++        for change in (dict(revision="0" * 40), dict(sha256="0" * 64)):
++            stale = dict(plan["input"], **change)
++            propose(dict(bind(dict(proof, input=stale)), input=stale), 1)
++        propose(bind(proof), 0)
++        proof_path.unlink()
++        prerequisite_check(p, 1)
++        propose(bind(proof), 0)
++        store = p.root / "evidence"
++        removed = store.rename(p.root / "saved-evidence")
++        prerequisite_check(p, 1)
++        removed.rename(store)
++        captured = p.root / proof["omitted"]["stdout"]["path"]
++        saved = captured.read_bytes()
++        captured.write_bytes(saved + b"\n")
++        prerequisite_check(p, 1)
++        captured.write_bytes(saved)
++        extra = p.root / "sample/new.txt"
++        extra.touch()
++        prerequisite_check(p, 1)
++        extra.unlink()
++        ruling = p.root / "evidence/constraint.md"
++        scoped = dict(plan, requires=reader["requires"], kind="constraint")
++        for key in ("version", "edges"):
++            del scoped[key]
++
++        def constraint():
++            return bind(dict(scoped, ruling=dict(path="evidence/constraint.md", sha256=progress_digest(ruling))))
++
++        propose(constraint(), 0)
++        ruling.write_text(ruling.read_text().replace('"requires": "reader"', '"requires": "export"'))
++        commit(p.root)
++        propose(constraint(), 1)
++        return
++
++    if case == "T2-selection":
++        propose(dict(corrected, edges=[]), 0)
++        propose({k: v for k, v in corrected.items() if k != "edges"}, 1)
++        propose(dict(corrected, outcome="", edges=[]), 1)
++        line = prerequisite_line(corrected)
++        p.subject.write_text(original + line.replace('{"version":', '{"version":1,"version":', 1))
++        prerequisite_check(p, 1)
++        p.subject.write_text(original + "```text\n" + line + "```\n")
++        prerequisite_check(p, 1)
++        return
++
++    # Exercise the ordinary read-only gate on an unselected, approved subject.
++    ordinary = (("check", "--plans", "01") if roadmap else
++                ("milestone", "setup", "--name", "reader", "--phase", "phase-1", "--harness", harness))
++    before = progress_files(p.root)
++    baseline = p.run(*ordinary)
++    assert progress_files(p.root) == before
++    settings = p.gnd_settings.read_bytes()
++    p.gnd_settings.write_text('{"gnd_command":"no-such-gnd"}')
++    before = progress_files(p.root)
++    assert p.run(*ordinary) == baseline and progress_files(p.root) == before
++    propose(corrected, 1)
++    propose(dict(plan, edges=[]), 1)
++    p.gnd_settings.write_bytes(settings)
++    propose(corrected, 0)
++    pack = p.plugin / "skills/components/references/phase-prerequisite-rules.json"
++    saved = pack.read_bytes()
++    rules = json.loads(saved)
++    edge_rule = next(row for row in rules["rules"] if row["id"] == "prerequisite_supported")
++    edge_rule["consequent"] = {"absence": edge_rule["antecedent"][0]}
++    pack.write_text(json.dumps(rules))
++    unsupported(corrected, reader)
++    pack.write_bytes(saved)
++    prerequisite_check(p, 0)
++    rules["rules"].remove(edge_rule)
++    pack.write_text(json.dumps(rules))
++    prerequisite_check(p, 1)
++    pack.write_bytes(saved)
++    ids = ("prerequisite_supported", "outcome_inventory_complete")
++    for state, count in (("indeterminate", 1), ("pass", 0)):
++        rows = [dict(verdict(name, state if i == 0 else "pass"),
++                     guarded_antecedent=dict(binding_count=count if i == 0 else 1, first_empty_atom_index=None))
++                for i, name in enumerate(ids)]
++        fake_gnd(p.root, gnd_report(*rows, rules=ids, version=16), newer=True, settings=p.gnd_settings)
++        prerequisite_check(p, 1)
++    rows[1]["guarded_antecedent"]["binding_count"] = 0
++    fake_gnd(p.root, gnd_report(*rows, rules=ids, version=16), newer=True, settings=p.gnd_settings)
++    propose(dict(plan, edges=[]), 1)
++    p.gnd_settings.write_bytes(settings)
++    propose(dict(plan, edges=[]), 0)
++
++
++PREREQUISITE_CASES = ["T1-edges", "T1-renamed", "T2-evidence", "T2-selection", "T3-dependency"]
++
++
++@pytest.mark.parametrize("case", PREREQUISITE_CASES)
++def test_gnd_first_core_planning_milestone(mvp, case):
++    prerequisite_planning(mvp, mvp.harness, case)
++
++
++@pytest.mark.parametrize("case", PREREQUISITE_CASES)
++@pytest.mark.parametrize("harness", ["claude", "codex"])
++def test_gnd_first_core_planning_roadmap(roadmap_scan, harness, case):
++    prerequisite_planning(roadmap_scan, harness, case)
++
++
++def prerequisite_filter_outputs(p, locked):
++    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
++    p.observe("python scan.py sample --suffix .txt", output="a.txt\n")
++    p.observe(locked)
++    scanner = p.scanner.read_text()
++    assert FILTER in scanner
++    p.scanner.write_text(scanner.replace(FILTER, "names = [n for n in names if n.endswith('.txt')]\n"))
++    assert "b.csv" in p.observe(locked, code=1)
++
++
++def test_gnd_first_core_T4_milestone(mvp):
++    p = mvp
++    plan = prerequisite_scan(p, p.harness)
++    selected = prerequisite_line(dict(plan, edges=plan["edges"][:1]))
++    p.declare(extra=selected)
++    base = git_in(p.root, "rev-parse", "HEAD")
++    p.approve(legacy=True)
++    p.historical_start(p.notes)
++    p.scanner.write_text(SCAN + "print(names[0])\n")
++    p.observe("python scan.py sample", output="a.txt\n")
++    failed = p.prove(legacy=True, code=1)
++    assert "b.csv" in failed.read_text()
++    p.refuse("complete", "latest exit 0|successful LIST")
++    p.approve("phase-2", "FILTER", BOTH)
++    p.refuse("check", "LIST|core|phase-1", "phase-2")
++
++    git_in(p.root, "reset", "--hard", base)
++    p.approve()
++    p.transition("start")
++    p.scanner.write_text(SCAN + PRINT_NAMES)
++    first = p.prove()
++    assert p.unit("complete")["record_sha256"] == progress_digest(first)
++    p.approve("phase-2", "FILTER", BOTH, first)
++    token = p.unit("check", phase="phase-2")["token"]
++    proof = p.root / plan["edges"][0]["proof"]["path"]
++    for path, changed in ((proof, proof.read_text() + "\n"), (p.plan, p.plan.read_text().replace(selected, ""))):
++        saved = path.read_bytes()
++        path.write_text(changed)
++        p.refuse("start", ".", "phase-2", expect=token)
++        path.write_bytes(saved)
++    p.transition("start", "phase-2")
++    assert p.tests.read_text() == LIST_TEST
++    p.tests.write_text(LIST_TEST + FILTER_TEST)
++    p.scanner.write_text(SCAN + FILTER + PRINT_NAMES)
++    p.observe(BOTH)
++    prerequisite_filter_outputs(p, LIST)
++
++
++@pytest.mark.parametrize("harness", ["claude", "codex"])
++def test_gnd_first_core_T4_roadmap(roadmap_scan, harness):
++    p = roadmap_scan
++    plan = prerequisite_scan(p, harness)
++    selected = prerequisite_line(dict(plan, edges=plan["edges"][:1]))
++    original = p.context.read_text()
++    p.context.write_text(original + selected)
++    p.approve_scan()
++    partial = p.candidate(broken=True)
++    p.blocked("pytest exited 1|test_lists_files|failed", *partial, "--run-pytest")
++    p.blocked("missing wave accepted|prototype", *START_FILTER)
++    complete = p.candidate(retry=True)
++    p.run(*complete, "--run-pytest")
++    proof = p.root / plan["edges"][0]["proof"]["path"]
++    for path, changed in ((proof, proof.read_text() + "\n"), (p.context, original)):
++        saved = path.read_bytes()
++        path.write_text(changed)
++        p.blocked(".", *START_FILTER)
++        path.write_bytes(saved)
++    p.run(*p.candidate("2"))
++    p.run("check", "--testlock", "01")
++    p.observe("python -m pytest -q --phase 01")
++    prerequisite_filter_outputs(p, "python -m pytest -q --phase 01 " + ROADMAP_NODE)
++
++
+ PREMISE_ERROR = "premise|observation|hidden|listing[.]txt"
+ HIDDEN = dict(kind="assumption", statement="The existing scanner omits hidden files.")
+ 

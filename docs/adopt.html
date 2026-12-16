@@ -836,6 +836,33 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     To disable a route or move between plugin and sync, use that client's current setup script
     while it is still installed. Supply the other client's plugin root if it
     has one. Retire different installations one at a time.</p>
+  <h3 id="gnd-adoption">Preview GND adoption for future plans</h3>
+  <p>Run the delivered phase tool from the project root. The <code>adoption</code>
+    command shows the effective mode, its source and the decisions it covers.
+    With no selection, Legacy keeps existing gates and optional prerequisite checks.
+    Preview Incremental for an existing project to assess new and materially changed
+    decisions. Preview Native for a new project to assess all applicable decisions
+    in the new work.</p>
+  <pre class="code">"$P/bin/dvt-python" "$P/skills/process-phase/scripts/phase_tool.py" adoption --preview incremental --format json</pre>
+  <p>Set <code>P</code> to the installed plugin directory. For sync, use
+    <code>.devtools/bin/dvt-python</code> and the synced reader. If a milestone sync
+    omits it, add these entries to <code>.devtools.toml</code> for the selected
+    skill directory and apply sync. Match any custom planning directory in the
+    reader's settings. Selected plans also require the components rule checker
+    and its pinned GND runtime.</p>
+  <pre class="code">[[sync]]
+source = "skills/phase/process-phase/scripts/phase_tool.py"
+dest = ".claude/skills/process-phase/scripts/phase_tool.py"
+
+[[sync]]
+source = "skills/phase/process-phase/scripts/milestone_state.py"
+dest = ".claude/skills/process-phase/scripts/milestone_state.py"</pre>
+  <p>The preview shows the exact proposed contents and rollback. To accept, save
+    those contents in <code>.devtools/gnd-adoption.json</code> and commit. To
+    decline, leave the file as found. To reverse the selection, commit the former
+    contents or remove the file if it was originally absent. Setup and sync
+    leave this choice to the owner. Paused and amended work retains its approved
+    scope and evidence.</p>
   <h3 id="readiness-setup">Review setup and diagnose silent upgrades</h3>
   <p>An unchanged sync can ship a new release. Disabled hooks miss the signal.
     Use the selected external plugin as P, or run the trusted sync source's

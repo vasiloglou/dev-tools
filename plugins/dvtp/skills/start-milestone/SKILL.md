@@ -133,6 +133,26 @@ required addition or an authorized deferral with a destination. Keep each
 input with its first mandatory consumer. Outline later outcomes, dependencies
 and acceptance criteria until the preceding proof is available.
 
+Before a new plan gate, use the delivered `phase_tool.py adoption` from the
+project root. Show the mode and source. Offer `adoption --preview incremental`
+for an existing project or `--preview native` for a new one. If a milestone sync omits
+the reader, offer the workflow-routing skill's sync instructions. With no
+project selection or prior declaration, the owner can decline and continue
+under Legacy. A selected plan requires the reader and its evidence.
+For Incremental or Native, have the owner review the affected decision IDs,
+first consumer, input baseline and application action. On resume or amendment
+use the selection bound by the first plan ruling.
+
+For a selected milestone, put the complete `dvt-prerequisites` declaration in
+the plan using `${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md`. Before the
+plan gate, run this check from the project root.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" check --prerequisites --milestone NAME
+```
+
+Defer an unsupported edge or bind its evidence and recheck the amended plan.
+
 ## Harvest, reconcile and partition
 
 Build an obligations table citing source path and section for each deliverable,

@@ -44,6 +44,24 @@ hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
 After updating the delivered skills, preview and apply again. Resolve reported
 ownership conflicts before changing the installed copies.
 
+## Preview GND adoption for new work
+
+Run the delivered phase tool from the project root to see the current mode and
+its source. Preview Incremental for an existing project or Native for a new
+project. Legacy keeps prerequisite checks optional. For example,
+
+```sh
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" adoption --preview incremental --format json
+```
+
+For a milestone sync missing the reader, sync `phase_tool.py` and
+`milestone_state.py` from `skills/phase/process-phase/scripts/` into the
+delivered process-phase scripts directory. Use the project's planning root.
+Only on acceptance, save the proposed contents in `.devtools/gnd-adoption.json`
+and commit. To decline, leave the file as found. To reverse a selection, commit
+the previous contents or restore the file's absence. The original plan ruling
+or approved roadmap plan set continues to govern work in progress.
+
 ## Readiness setup and upgrade troubleshooting
 
 A keep-only sync can hide a new release. Disabled hooks can hide every startup

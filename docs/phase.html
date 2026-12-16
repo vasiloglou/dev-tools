@@ -105,6 +105,24 @@
     </li>
     <li>
       <h3>Plan <span class="gate">you approve</span></h3>
+      <p>Before approving new plans, run <code>phase_tool.py adoption</code> to see
+        the project mode and its source. For Incremental or Native, include the
+        affected decision IDs, first consumer and requested application action in
+        the declaration below. The approved plan set binds that scope on resume
+        and reapproval. <a href="adopt.html#gnd-adoption">Preview or change the future default</a></p>
+      <p>In Specify, select the decisions affected relative to the approved baseline and lock
+        their independent expected results. During Implement, trace the first action through its
+        typed reader to the reused component and sole decision owner. Inspect the diff for a
+        bypass, then verify the observed original, changed-input and changed-model results.
+        A missing proof holds the selected change.
+        <a href="components.html#selected-repairs">Selected repair evidence</a></p>
+
+      <p>To check prerequisites, put one unfenced <code>dvt-prerequisites</code> line in
+        <code>NN-CONTEXT.md</code> and run <code>phase_tool.py check --prerequisites --phase NN</code>
+        before approval. Defer unsupported work or supply scoped evidence. Wave acceptance
+        and adoption recheck the approved inputs. Starting an addition still requires the
+        full prototype result and execution permission.
+        <a href="components.html#first-result-prerequisites">Prerequisite evidence</a></p>
       <p>Before planning new code, the agent searches the <a href="components.html">component index</a> for every capability the phase needs and writes down what it found. Each task in the plan names the tests it turns green and the files it may touch. For newly initialized phases, approval checks all plans together. Every retained contract test needs a task that turns it green. Guards already succeed and need no task. In wave 1, plan <code>NN-01</code> names the first locked example in <code>mvp_case</code>. Only independent leaves such as documentation can start alongside it.</p>
       <p>If a plan is added after approval, run <code>phase_tool.py advance --to gaps_found</code>, register the plan with <code>dedup-init NN --gap-plan NN-MM --base COMMIT</code>, and get the updated plan set approved. Put added plans in waves after any accepted waves.</p>
       <p>When Verify finds the gap, commit the active phase’s verification report before entering <code>gaps_found</code>. The newly approved plan allows its wave to start with a new or updated report, a new discussion log or an append to the existing log, and new component search receipts whose IDs and contents match the plan approval. Keep the receipts in the configured index’s <code>receipts/</code> directory. Without <code>require_search</code>, a new receipt that the plan names on its <code>searched:</code> line is admitted when it is unchanged since the plan’s approval. An unrelated product edit blocks admission.</p>
@@ -137,6 +155,14 @@
     </li>
     <li>
       <h3>Verify</h3>
+      <p>For a changed structured Python reader, the owner selects its file and
+        the function that consumes it. From the project root use the installed
+        <code>phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME</code>
+        with a relative path. For a reader with several inputs, add
+        <code>--body-parameter NAME</code> when the body argument is ambiguous.
+        The audit inspects direct calls and can locate a multiline
+        regex in a reader or a second parse in the consumer. Keep a focused
+        example for runtime behavior and review indirect calls separately.</p>
       <p>For an installed plugin, an owner can select extra completion checks
         in <code>NN-DVT-VERIFICATION.json</code> under the planning root.
         Bind its digest in the phase decision. Keep the focused results and
@@ -160,7 +186,7 @@
         Replay checks the historical patch, review and findings against Git.
         Only live completion can check current panel eligibility and selected
         private observations or run the configured safety and reach gates.</p>
-      <p>At entry and resume, <code>phase_tool.py status --phase 01 --format json</code> reports capture policy separately from Git hook readiness. An active hook can coexist with optional capture and a missing turn binding. Offer setup before continuing unmeasured. Resolve pending policy before edits. Required capture needs a fresh matching entry check even when the turn variable is present.</p>
+      <p>At entry and resume, <code>phase_tool.py status --phase 01 --format json</code> reports capture policy separately from Git hook readiness. An active hook can coexist with optional capture and a missing turn binding. Offer setup before continuing unmeasured. For pending policy, check the committed settings and rerun status from the checkout with its installed or synced tool before edits. An external source script with its own settings cannot establish project policy. Required capture needs a fresh matching entry check even when the turn variable is present.</p>
       <p>Missing or stale entry leaves verification <code>unverified</code>. Arrange capture before required work. Only a fresh match allows implementation with verification <code>pending</code>. Report a driver turn after its observed stop. Reverify interrupted or child-only work in a measured turn. Passive status leaves Desktop hook delivery unverified.</p>
       <p>An explicit supervised roadmap runs one named phase from either standalone plugin. The trusted supervisor reads its saved verification choices, runs ordinary implementation when capture is absent and checks regression and local close. For selected capture it verifies a fresh measured turn before attestation. An inserted phase such as 02.1 keeps that identifier and uses phase-02 for capture. <a href="coders.html#advance-workflow">Supervisor interface and resume</a>.</p>
 

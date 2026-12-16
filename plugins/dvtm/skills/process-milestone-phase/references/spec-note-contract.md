@@ -43,6 +43,13 @@ specific function, layer or document the rule constrains here, and the test
 that shows it — or argued inapplicable in one sentence. See
 [`standing-rules.md`](standing-rules.md).
 
+Record the baseline, affected paths and owner-selected decision IDs here.
+For each, bind the first public result and checkpoint, sole rule owner, reuse
+choice and evidence, typed reader and consumer (including any reader audit),
+and planned input and model variations. Name the independent expected results,
+refusal and bypass control in §8. Scope any external predicate and its owner
+ruling before implementation. Use the six duties in [standing rules](standing-rules.md).
+
 ### 5. Goal
 
 One paragraph, in the vocabulary of the gate that will judge it. Exit codes and

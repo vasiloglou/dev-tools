@@ -1,0 +1,77 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "All five phases have independent reviews and committed records. The supplemental authored diff is included for review now.",
+    "The full suite exited 1. The three focused exit gates succeeded and all 81 failures or errors have focused recoveries with no required skip. Evaluate these claims independently.",
+    "The proposed local disposition retains the earlier nonzero exit and residual load sensitivity, covers the plan questions and carries no merge or publication authority."
+  ],
+  "created": "2026-12-16T06:22:18.757990+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/gnd-first-mvp-first-plan.md",
+      "sha256": "df4ea39f9d01c3dfe4cb73ab40a8765dc32853fdb838a1f1b69976388cee09b6"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/001-plan.md",
+      "sha256": "a7527e64ccae225edc496e9cc16658bb584702d68fc6ea59791d8add994bd9ed"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/002-plan.md",
+      "sha256": "6d7c98b1d0c3721b0e745aa760c52e4e1b6115c5b5303d62457110f6e5684c68"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/003-phase-1.md",
+      "sha256": "d4e70091938f830b3267f3b1bf2bf8964b03fda2bd561070e1fbaa4bd70bb91a"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/004-phase-2.md",
+      "sha256": "5c65387e0f09a6e0a0f222ef1ecc7848505fc049d87ac7b9232dcf48d3b9f852"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/005-phase-3.md",
+      "sha256": "3c5c95d8443e69da537933b73a7b02b78fa2a74cc3435c822aee7413d75eb267"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/006-phase-4.md",
+      "sha256": "84bdc48faa95efda2cd3434d592cb9636afc34b2a150d6ccdd3911be91b99366"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/007-phase-5.md",
+      "sha256": "f72cdd68104c80e4a3aa7e2feb7b6f37bc854624f346af35d7b4198473c02c60"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/008-phase-5.md",
+      "sha256": "f0ba5321333a6028f720570d19641dc85b7ac695d67184f9af55db2d1e0ade1e"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-5/compatibility.patch",
+      "sha256": "1dfa53a9542dd4843be2f333577c37a7e330d0301f00497a21b66a4e1d252669"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-5/compatibility.sha256",
+      "sha256": "5e5cdbf151e5cfc72533dc78d21faf24b999bba4288f18190e75726f7f356368"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/close-scheduling.md",
+      "sha256": "e70864defe71623957dffea08c08953955c1a9610d75326562dcbe65c67fe227"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/close/exceptions.tsv",
+      "sha256": "53fcc20ca0ae653bcb7c30a00ab242cdd1cbe5ce86813a927df33de9f228c3e6"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/close-verification.md",
+      "sha256": "fb30f5458862bb053ea9406b5e40ca1188082ab033f958428cb6b2b6f2259760"
+    }
+  ],
+  "head": "0499bd281e86f47a777e5bd73bb2f0454cb6f63a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Conduct the independent milestone CLOSE review. Quote the exact end marker of close-verification.md or report INCOMPLETE. Judge C1\u2013C5, O1\u2013O6, prior review coverage and dispositions, the question sweep, original suite failure versus focused recoveries, the two supplemental repairs including the entire authored compatibility.patch, and residual risk. Assess whether the ordinary delegated local close is supported under the approved once-at-close cadence. The owner authorized Gemini high via explicit compact files, a single replacement after truncation and local work only. The native Claude-only attestations and publication are not claimed. Give any concrete findings unique F-numbers, location, severity, reproduction or missing evidence, impact and remedy. State coverage, limits and verdict. Do not claim to have run commands.",
+  "subject": "close",
+  "version": 1
+}
