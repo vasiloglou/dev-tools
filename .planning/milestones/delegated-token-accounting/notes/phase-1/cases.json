@@ -1,0 +1,12 @@
+[
+  {"id":"family","driver":[100,20,12,4],"child":[40,10,5,1],"repeat":"child","missing":"sibling","closed":true},
+  {"id":"nested","driver":[100,20,12,4],"child":[40,10,5,1],"grandchild":[40,10,5,1],"order":["grandchild.stop","child.stop","driver.stop"],"reimport":"child","closed":true},
+  {"id":"partial","summary":{"input":150,"covers":["driver","child","sibling"]},"child":[40,10,5,1],"missing":"sibling"},
+  {"id":"full","summary":{"input":150,"covers":["driver","child"]},"driver":[100,20,12,4],"child":[50,10,5,0],"closed":true},
+  {"id":"conflict","child":[40,10,5,1],"same_response":[41,10,5,1]},
+  {"id":"midnight","register":"23:59:59","restart":true,"switch":"phase-2","next_day_stop":"00:00:01","child":[40,10,5,1]},
+  {"id":"unknown","driver":[100,20,12,4],"child":[0,0,0,0],"closed":false},
+  {"id":"helper","armed":true,"driver":null,"child":[40,10,5,1]},
+  {"id":"private","variants":["no-consent","new-root","foreign-checkout","forged-origin","implementation-role","cycle","symlink","hardlink","write-denied"]},
+  {"id":"claude","child":{"input_tokens":8,"cache_read_input_tokens":3,"cache_creation_input_tokens":2},"stop_only":true}
+]
