@@ -785,7 +785,9 @@ PY</pre>
       <p>When a Python reader changes, select its project-relative file and direct
         consumer at the owner gate. The installed
         <code>phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME</code>
-        checks the named functions and direct local reader helpers. The owner
+        checks the named functions and direct local reader helpers. For a reader
+        with several inputs, <code>--body-parameter NAME</code> selects the input
+        to check for a second parse in the consumer. The owner
         reviews indirect calls and the meaning of the parsed result.</p>
       <p>Run focused tests for the change and its affected consumers. <strong>A declared behaviour needs a test that can fail it.</strong> After the example works, choose the smallest ready addition within the approved scope. Check its effect and rerun the original example. Optional additions need your selection. Keep all required verification, review and close gates, even when a single phase delivers everything.</p>
     </li>

@@ -1960,20 +1960,20 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
 | `governed_target(root, branch)` | function | 8666 | (no docstring) |
 | `governed_phase(pl, args, action, phase, branch, milestone)` | function | 8674 | (no docstring) |
 | `governed_replay(root, rev, branch)` | function | 8692 | (no docstring) |
-| `ReaderAudit` | class | 8781 | Syntactic evidence for the named pair and direct local reader dependencies. |
-| `ReaderAudit.refuse(self, name, node, reason)` | method | 8791 | (no docstring) |
-| `ReaderAudit.function(self, name)` | method | 8796 | (no docstring) |
-| `ReaderAudit.calls(self, fn)` | method | 8808 | (no docstring) |
-| `ReaderAudit.inspect_reader(self, name)` | method | 8825 | (no docstring) |
-| `ReaderAudit.owner_call(self, fn, calls, reader)` | method | 8838 | (no docstring) |
-| `ReaderAudit.inspect_consumer(self, name, reader)` | method | 8865 | (no docstring) |
-| `cmd_reader_audit(pl, args)` | function | 8883 | (no docstring) |
-| `cmd_milestone(pl, args)` | function | 8905 | (no docstring) |
-| `SingleValue` | class(argparse.Action) | 8909 | Reject conflicting unit selectors instead of silently using the last. |
-| `governed_options(parser)` | function | 8931 | (no docstring) |
-| `build_parser() -> Parser` | function | 8937 | (no docstring) |
-| `render_md(env) -> str` | function | 9105 | (no docstring) |
-| `main(argv) -> int` | function | 9125 | (no docstring) |
+| `ReaderAudit` | class | 8884 | Syntactic evidence for the named pair and direct local reader dependencies. |
+| `ReaderAudit.refuse(self, name, node, reason)` | method | 8894 | (no docstring) |
+| `ReaderAudit.function(self, name)` | method | 8899 | (no docstring) |
+| `ReaderAudit.calls(self, fn)` | method | 8911 | (no docstring) |
+| `ReaderAudit.inspect_reader(self, name)` | method | 8937 | (no docstring) |
+| `ReaderAudit.owner_call(self, fn, calls, reader, parameter)` | method | 8950 | (no docstring) |
+| `ReaderAudit.inspect_consumer(self, name, reader, parameter)` | method | 8989 | (no docstring) |
+| `cmd_reader_audit(pl, args)` | function | 9007 | (no docstring) |
+| `cmd_milestone(pl, args)` | function | 9029 | (no docstring) |
+| `SingleValue` | class(argparse.Action) | 9033 | Reject conflicting unit selectors instead of silently using the last. |
+| `governed_options(parser)` | function | 9055 | (no docstring) |
+| `build_parser() -> Parser` | function | 9061 | (no docstring) |
+| `render_md(env) -> str` | function | 9230 | (no docstring) |
+| `main(argv) -> int` | function | 9250 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.phase_verification — `skills/phase/process-phase/scripts/phase_verification.py`
 Components: phase.state

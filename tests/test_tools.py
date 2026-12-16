@@ -6699,6 +6699,142 @@ def test_gnd_first_reader_mutations(tmp_path):
     inspect("def pieces(x): return []", reason="ambiguous", location="def pieces")
 
 
+def reader_review_result(tmp_path, source, reason=None, location=None, parameter=None):
+    path = tmp_path / "rows.py"
+    path.write_text(source)
+    args = ["reader-audit", "--source", path.name, "--reader", "read_rows", "--consumer", "consume"]
+    if parameter is not None:
+        args.extend(["--body-parameter", parameter])
+    code, out = tool(tmp_path, "--format", "json", *args, script=ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+    reply = json.loads(out)
+    assert (code, reply["ok"]) == ((0, True) if reason is None else (1, False)), reply
+    if reason:
+        assert reply["error"]["code"] == "READER_AUDIT"
+        assert reason in reply["error"]["message"]
+        assert location in source.splitlines()[reply["data"]["line"] - 1]
+
+
+@pytest.mark.parametrize(("imports", "loop"), [
+    ("import shlex", "out.append(shlex.split(line))"),
+    ("import operator as op", "out.append(op.sub(len(line), 1))"),
+    ("from os import path", "out.append(path.split(line))"),
+    ("import os.path as folders", "out.append(folders.split(line))"),
+    ("from re import match", "match = line.strip()\n        if match:\n            out.append(match.split(':'))"),
+    ("import re as fields", "fields = line.strip()\n        out.append(fields.split(':'))"),
+    ("from patterns import entry", "entry = line.strip()\n        out.append(entry.split(':'))"),
+])
+def test_gnd_first_reader_review_bindings(tmp_path, imports, loop):
+    reader_review_result(tmp_path, f"{imports}\ndef read_rows(body):\n    out = []\n"
+                         f"    for line in body.split('\\n'):\n        {loop}\n    return out\n"
+                         "def consume(body): return read_rows(body)\n")
+
+
+@pytest.mark.parametrize("header", [
+    "def consume(body: read_rows(body)):",
+    "def consume(body) -> read_rows(body):",
+    "def consume(body=read_rows('default')):",
+    "def consume(*, body=read_rows('default')):",
+])
+@pytest.mark.parametrize("statement", ["size = len(body)", "return read_rows(body)"])
+def test_gnd_first_reader_review_signature(tmp_path, header, statement):
+    source = ("from __future__ import annotations\ndef read_rows(body): return body.splitlines()\n"
+              f"{header}\n    {statement}\n")
+    reason = "expected one direct call" if statement.startswith("size") else None
+    reader_review_result(tmp_path, source, reason, header)
+
+
+@pytest.mark.parametrize(("binding", "use"), [
+    ("HEADING, FENCE = re.compile('(?m)^#'), re.compile('(?m)^~~~')", "HEADING.findall(text)"),
+    ("[plain, (item,)] = ['flat', (re.compile('^#'),)]", "item.search(text)"),
+    ("table = {'head': re.compile('^#')}", "table['head'].match(text)"),
+    ("table = [re.compile('^#')]\ncallback = table[0].split", "callback(text)"),
+    ("if (item := re.compile('^#')):\n    pass", "item.findall(text)"),
+    ("from external import matcher as item", "item.findall(text)"),
+])
+def test_gnd_first_reader_review_patterns(tmp_path, binding, use):
+    reader_review_result(tmp_path, f"import re\n{binding}\ndef read_rows(text): return {use}\n"
+                         "def consume(value): return read_rows(value)\n", "regex call", use)
+
+
+@pytest.mark.parametrize(("signature", "invoke", "extra", "parameter", "reason"), [
+    ("scope, body", "read_rows(scope, body)", "body.splitlines()", None, "second parse"),
+    ("scope, body", "read_rows(scope, body)", "scope.split('-')", None, None),
+    ("scope, /, *, body", "read_rows(scope, body=body)", "body.partition(':')", None, "second parse"),
+    ("scope, *, body", "read_rows(body=body, scope=scope)", "scope.split('-')", None, None),
+    ("scope, body", "read_rows(scope, body)", "scope.split('-')", "body", None),
+    ("scope, body", "read_rows(scope, body)", "body.splitlines()", "body", "second parse"),
+    ("scope, body", "read_rows(scope, body)", "0", "absent", "body parameter"),
+])
+def test_gnd_first_reader_review_positions(tmp_path, signature, invoke, extra, parameter, reason):
+    source = (f"def read_rows({signature}): return body.splitlines()\n"
+              f"def consume(scope, body):\n    sections = {invoke}\n    return sections, {extra}\n")
+    reader_review_result(tmp_path, source, reason, "def read_rows" if parameter == "absent" else extra, parameter)
+
+
+@pytest.mark.parametrize(("before", "argument", "extra", "reason"), [
+    ("alias = raw", "alias", "raw.splitlines()", "second parse"),
+    ("alias = raw\n    body = alias", "body", "scan('^#', raw)", "second parse"),
+    ("clean = raw.strip()", "raw", "clean.splitlines()", "second parse"),
+    ("clean = raw.replace('\\r', '')", "clean", "raw.splitlines()", "second parse"),
+    ("clean = raw[1:]", "raw", "clean.splitlines()", "second parse"),
+    ("clean = raw.splitlines()", "clean", "0", "second parse"),
+    ("raw = raw.split(':')", "raw", "0", "second parse"),
+    ("pass", "raw", "second_pass(raw.strip())", "second parse"),
+    ("pass", "raw", "second_pass(value=raw + '\\n')", "second parse"),
+    ("pass", "raw", "str(len(raw))", None),
+    ("pass", "raw", "isinstance(raw, str)", None),
+    ("pass", "raw", "raw.partition(':')", "second parse"),
+    ("other = raw.strip()\n    other = 'metadata'", "raw", "other.split('-')", None),
+])
+def test_gnd_first_reader_review_forwarding(tmp_path, before, argument, extra, reason):
+    source = ("from re import search as scan\ndef read_rows(body): return body.splitlines()\n"
+              "def second_pass(value): return value.splitlines()\n"
+              f"def consume(raw):\n    {before}\n    sections = read_rows({argument})\n    return sections, {extra}\n")
+    reader_review_result(tmp_path, source, reason, before if extra == "0" else extra)
+
+
+@pytest.mark.parametrize(("split", "extra", "reason"), [
+    ("header, _, body = body.partition('\\n---\\n')", "header.splitlines()", None),
+    ("header, body = body.split('\\n---\\n', 1)", "body.splitlines()", "second parse"),
+])
+def test_gnd_first_reader_review_boundary(tmp_path, split, extra, reason):
+    source = ("def read_rows(body): return body.splitlines()\ndef consume(raw):\n    body = raw.decode()\n"
+              f"    {split}\n    assert isinstance(body, str)\n    sections = read_rows(body)\n"
+              f"    return sections, {extra}\n")
+    reader_review_result(tmp_path, source, reason, extra)
+
+
+@pytest.mark.parametrize(("imports", "reader"), [
+    ("from re import match", "def read_rows(match): return match.strip().split(':')"),
+    ("import re", "def read_rows(body):\n    import shlex as re\n    return re.split(body)"),
+    ("import re\nplain, pat = 'a:b', re.compile('#')", "def read_rows(text): return plain.split(':')"),
+])
+def test_gnd_first_reader_review_local_scope(tmp_path, imports, reader):
+    reader_review_result(tmp_path, f"{imports}\n{reader}\ndef consume(body): return read_rows(body)\n")
+
+
+@pytest.mark.parametrize(("option", "extra", "reason", "location"), [
+    (None, "0", "select the body parameter", "def read_rows"),
+    ("text", "label.split('-')", None, None),
+    ("text", "text.splitlines()", "second parse", "text.splitlines()"),
+])
+def test_gnd_first_reader_review_selection(tmp_path, option, extra, reason, location):
+    source = ("def read_rows(label, text): return label.upper(), text.splitlines()\n"
+              f"def consume(label, text):\n    rows = read_rows(label, text)\n    return rows, {extra}\n")
+    reader_review_result(tmp_path, source, reason, location, option)
+
+
+@pytest.mark.parametrize(("statement", "reason"), [
+    ("header, _, body = body.partition('\\n---\\n')\n    return header, read_rows(body)", None),
+    ("hint: read_rows(body)\n    return len(body)", "direct call"),
+    ("read_rows(body)\n    return isinstance(body, str)", "second parse"),
+])
+def test_gnd_first_reader_review_call_context(tmp_path, statement, reason):
+    source = ("def read_rows(body): return body.splitlines()\ndef consume(raw, isinstance):\n"
+              f"    body = raw.decode()\n    {statement}\n")
+    reader_review_result(tmp_path, source, reason, "def consume" if reason == "direct call" else "return isinstance")
+
+
 def test_gnd_first_reader_audit_inputs(tmp_path):
     target = tmp_path / "reader.py"
     target.write_text("def read(text): return text.splitlines()\ndef consume(text): return read(text)\n")

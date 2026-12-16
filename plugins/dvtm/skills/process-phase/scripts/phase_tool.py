@@ -28,7 +28,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
     phase_tool.py wave-exposure NN W --base FULL_SHA [--source-root src] [--harness codex|claude]
                     [--missing-first | --candidate FULL_SHA --stage first|repair --manifest FILE --manifest-sha256 HEX]
     phase_tool.py facts --phase NN
-    phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME
+    phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME [--body-parameter NAME]
 
 Common options: --format json|md, --root DIR.
 Exit codes: 0 ok, 1 domain failure, 2 usage error or a settings file it cannot use.
@@ -8714,16 +8714,45 @@ def _reader_module_nodes(tree):
 
 
 def _reader_regex(expr, engines, imports):
-    """Recognize re bindings and the pattern API on an explicitly imported object."""
-    methods = {"search", "match", "fullmatch", "split", "findall", "finditer", "sub", "subn", "scanner"}
-    while isinstance(expr, (ast.Call, ast.Attribute)):
-        if isinstance(expr, ast.Call):
-            expr = expr.func
-        else:
-            if expr.attr in methods and isinstance(expr.value, ast.Name) and expr.value.id in imports:
-                return True
-            expr = expr.value
-    return isinstance(expr, ast.Name) and expr.id in engines
+    """Recognize known regex bindings and distinctive pattern methods on unknown imports."""
+    if isinstance(expr, ast.Name):
+        return expr.id in engines
+    if isinstance(expr, ast.Attribute):
+        if (expr.attr in {"findall", "finditer", "fullmatch", "subn", "scanner"}
+                and isinstance(expr.value, ast.Name) and expr.value.id in imports):
+            return True
+        return _reader_regex(expr.value, engines, imports)
+    if isinstance(expr, ast.Call):
+        return _reader_regex(expr.func, engines, imports)
+    if isinstance(expr, ast.Subscript):
+        return _reader_regex(expr.value, engines, imports)
+    if isinstance(expr, (ast.List, ast.Tuple, ast.Set, ast.Dict)):
+        values = expr.values if isinstance(expr, ast.Dict) else expr.elts
+        return any(_reader_regex(item, engines, imports) for item in values)
+    if isinstance(expr, ast.NamedExpr):
+        return _reader_regex(expr.value, engines, imports)
+    return False
+
+
+def _reader_pairs(target, value):
+    """Pair literal unpacking elementwise. An unknown unpacking shares the RHS."""
+    if isinstance(target, ast.Name):
+        yield target, value
+    elif isinstance(target, ast.Starred):
+        yield from _reader_pairs(target.value, value)
+    elif isinstance(target, (ast.Tuple, ast.List)):
+        aligned = (isinstance(value, (ast.Tuple, ast.List)) and len(target.elts) == len(value.elts)
+                   and not any(isinstance(item, ast.Starred) for item in (*target.elts, *value.elts)))
+        for index, item in enumerate(target.elts):
+            yield from _reader_pairs(item, value.elts[index] if aligned else value)
+
+
+def _reader_assignments(node):
+    if isinstance(node, ast.Assign):
+        for target in node.targets:
+            yield from _reader_pairs(target, node.value)
+    elif isinstance(node, (ast.AnnAssign, ast.NamedExpr)) and node.value is not None:
+        yield from _reader_pairs(node.target, node.value)
 
 
 def _reader_imports(nodes, inherited=((), ())):
@@ -8733,34 +8762,108 @@ def _reader_imports(nodes, inherited=((), ())):
         if isinstance(node, (ast.Import, ast.ImportFrom)):
             for alias in node.names:
                 name = alias.asname or alias.name.split(".")[0]
-                imports.add(name)
                 module = node.module if isinstance(node, ast.ImportFrom) else alias.name
-                if (module or "").split(".")[0] in {"re", "regex"}:
+                root = (module or "").split(".")[0]
+                if root in {"re", "regex"}:
                     engines.add(name)
-        elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value:
-            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
-            assignments.extend((target.id, node.value) for target in targets if isinstance(target, ast.Name))
+                if name == "*" or root not in sys.stdlib_module_names or getattr(node, "level", 0):
+                    imports.add(name)
+        else:
+            assignments.extend(_reader_assignments(node))
     # An imported matcher, a bound method and a compiled pattern can all be renamed.
     while True:
         sizes = len(engines), len(imports)
-        for name, value in assignments:
+        for target, value in assignments:
             if _reader_regex(value, engines, imports):
-                engines.add(name)
+                engines.add(target.id)
             elif isinstance(value, ast.Name) and value.id in imports:
-                imports.add(name)
+                imports.add(target.id)
         if sizes == (len(engines), len(imports)):
             return engines, imports
 
 
-def _reader_body_names(fn, body):
-    names = {body}
-    aliases = [(node.value.id, target.id) for node in ast.walk(fn)
-               if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.Name)
-               for target in (node.targets if isinstance(node, ast.Assign) else [node.target])
-               if isinstance(target, ast.Name)]
-    while more := {target for source, target in aliases if source in names} - names:
-        names.update(more)
-    return names
+def _reader_nodes(node):
+    """Walk statement code, skipping annotations on local variables."""
+    yield node
+    for child in ast.iter_child_nodes(node):
+        if isinstance(node, ast.AnnAssign) and child is node.annotation:
+            continue
+        yield from _reader_nodes(child)
+
+
+def _reader_value_names(expr):
+    """Names carried as text through simple transformations, as opposed to predicate results."""
+    if isinstance(expr, ast.Name):
+        yield expr
+    elif isinstance(expr, ast.Subscript):
+        yield from _reader_value_names(expr.value)
+    elif isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute):
+        if expr.func.attr in {"strip", "lstrip", "rstrip", "replace", "removeprefix", "removesuffix",
+                              "decode", "encode", "lower", "upper", "casefold", "translate", "expandtabs",
+                              "join", "format", "format_map", "capitalize", "swapcase", "title", "zfill",
+                              "center", "ljust", "rjust"}:
+            yield from _reader_value_names(expr.func.value)
+            for arg in (*expr.args, *(kw.value for kw in expr.keywords)):
+                yield from _reader_value_names(arg)
+    elif isinstance(expr, (ast.BinOp, ast.JoinedStr, ast.FormattedValue, ast.Tuple, ast.List, ast.Set, ast.Dict)):
+        for child in ast.iter_child_nodes(expr):
+            yield from _reader_value_names(child)
+    elif isinstance(expr, ast.IfExp):
+        yield from _reader_value_names(expr.body)
+        yield from _reader_value_names(expr.orelse)
+
+
+_READER_DIVISIONS = {"split", "rsplit", "splitlines", "partition", "rpartition"}
+
+
+def _reader_body_uses(fn, body):
+    """Track straight-line rebindings. Merge possible assignments inside compound statements."""
+    versions, loads, dependencies = {}, {}, {}
+    for stmt in fn.body:
+        nodes = list(_reader_nodes(stmt))
+        for node in nodes:
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+                loads[node] = versions.get(node.id, node.id)
+        for node in nodes:
+            for target, value in _reader_assignments(node):
+                if node is stmt:
+                    versions[target.id] = target
+                version = versions.get(target.id, target.id)
+                if (isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute)
+                        and value.func.attr in _READER_DIVISIONS):
+                    # Unpacked delimiter splits introduce separate header and body values.
+                    if (value.func.attr != "splitlines" and isinstance(node, ast.Assign)
+                            and value is node.value and target not in node.targets):
+                        continue
+                    value = value.func.value
+                dependencies.setdefault(version, set()).update(loads[n] for n in _reader_value_names(value))
+    # A call on an alias can share its input with an earlier name or with
+    # another derived value. Follow sources first, then users of those sources.
+    related = {loads[body]}
+    pending = list(related)
+    while pending:
+        for source in dependencies.get(pending.pop(), ()):
+            if source not in related:
+                related.add(source)
+                pending.append(source)
+    while more := {version for version, sources in dependencies.items() if sources & related} - related:
+        related.update(more)
+    return {node for node, version in loads.items() if version in related}
+
+
+def _reader_candidates(reader, parameters):
+    """Discard unused inputs and metadata used only in equality checks against literals."""
+    nodes = [node for stmt in reader.body for node in _reader_nodes(stmt)]
+    metadata = set()
+    for node in nodes:
+        if isinstance(node, ast.Compare) and len(node.ops) == 1 and isinstance(node.ops[0], (ast.Eq, ast.NotEq)):
+            left, right = node.left, node.comparators[0]
+            if isinstance(left, ast.Constant):
+                metadata.add(right)
+            if isinstance(right, ast.Constant):
+                metadata.add(left)
+    return {node.id for node in nodes if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
+            and node not in metadata and node.id in parameters}
 
 
 def _reader_eager(parent, child):
@@ -8806,20 +8909,29 @@ class ReaderAudit:
         return fn
 
     def calls(self, fn):
-        nodes = list(ast.walk(fn))
-        bindings = _reader_imports(nodes, self.imports)
+        nodes = [node for stmt in fn.body for node in _reader_nodes(stmt)]
+        comprehension_targets = {n for node in nodes if isinstance(node, ast.comprehension)
+                                 for n in ast.walk(node.target)}
+        local = {n.id for n in nodes if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del))
+                 and n not in comprehension_targets}
+        parameters = fn.args
+        local.update(n.arg for n in (*parameters.posonlyargs, *parameters.args, *parameters.kwonlyargs,
+                                     parameters.vararg, parameters.kwarg) if n is not None)
+        local.update(n.asname or n.name.split(".")[0] for n in nodes if isinstance(n, ast.alias))
+        local.update(n.name for n in nodes if isinstance(n, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and n.name)
+        local.difference_update(name for node in nodes if isinstance(node, ast.Global) for name in node.names)
+        bindings = _reader_imports(nodes, (names - local for names in self.imports))
         if "*" in bindings[1]:
             self.refuse(fn.name, fn, "unsupported wildcard import")
-        local = {n.id for n in nodes if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del))}
-        local.update(n.arg for n in nodes if isinstance(n, ast.arg))
-        local.update(n.asname or n.name.split(".")[0] for n in nodes if isinstance(n, ast.alias))
         for node in nodes:
-            if node is not fn and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
                 self.refuse(fn.name, node, "unsupported nested scope")
             if isinstance(node, ast.Call):
                 name = node.func.id if isinstance(node.func, ast.Name) else None
                 if name in self.functions and name in local:
                     self.refuse(fn.name, node, f"ambiguous local binding for {name}")
+                if name not in self.functions and (name in local or name in self.ambiguous):
+                    name = None
                 yield node, name, _reader_regex(node.func, *bindings)
 
     def inspect_reader(self, name):
@@ -8835,7 +8947,7 @@ class ReaderAudit:
                 if target in self.functions:
                     pending.append(target)
 
-    def owner_call(self, fn, calls, reader):
+    def owner_call(self, fn, calls, reader, parameter):
         owners = sorted((call for call, target, _ in calls if target == reader.name),
                         key=lambda n: (n.lineno, n.col_offset))
         if len(owners) != 1:
@@ -8847,36 +8959,48 @@ class ReaderAudit:
             for node in ast.walk(stmt):
                 if isinstance(node, ast.Return):
                     self.refuse(fn.name, node, "return can bypass reader")
+        else:
+            self.refuse(fn.name, fn, f"expected one direct call to {reader.name}")
         parents = {child: node for node in ast.walk(stmt) for child in ast.iter_child_nodes(node)}
         child = owner
         while parent := parents.get(child):
             if not _reader_eager(parent, child):
                 self.refuse(fn.name, owner, "unsupported call context can bypass reader")
             child = parent
-        parameters = reader.args.posonlyargs + reader.args.args
+        positional = [p.arg for p in reader.args.posonlyargs + reader.args.args]
+        parameters = positional + [p.arg for p in reader.args.kwonlyargs]
         if not parameters:
             self.refuse(reader.name, reader, "expected an explicit body parameter")
-        body = owner.args[0] if owner.args else next(
-            (k.value for k in owner.keywords if k.arg == parameters[0].arg), None)
-        if not isinstance(body, ast.Name):
+        if parameter is None:
+            candidates = set(parameters) if len(parameters) == 1 else _reader_candidates(reader, parameters)
+            if len(candidates) != 1:
+                self.refuse(reader.name, reader, "select the body parameter with --body-parameter")
+            parameter, = candidates
+        if parameter not in parameters:
+            self.refuse(reader.name, reader, "unknown body parameter")
+        if any(isinstance(arg, ast.Starred) for arg in owner.args) or any(kw.arg is None for kw in owner.keywords):
+            self.refuse(fn.name, owner, "unsupported argument unpacking in reader call")
+        values = [arg for param, arg in zip(positional, owner.args) if param == parameter]
+        values.extend(kw.value for kw in owner.keywords if kw.arg == parameter)
+        if len(values) != 1 or not isinstance(values[0], ast.Name):
             self.refuse(fn.name, owner, "expected a named body argument")
-        return owner, _reader_body_names(fn, body.id)
+        return owner, _reader_body_uses(fn, values[0])
 
-    def inspect_consumer(self, name, reader):
+    def inspect_consumer(self, name, reader, parameter):
         fn = self.function(name)
         calls = list(self.calls(fn))
-        owner, bodies = self.owner_call(fn, calls, self.functions[reader])
+        owner, uses = self.owner_call(fn, calls, self.functions[reader], parameter)
         for call, target, regex in calls:
             if call is owner:
                 continue
             arguments = [*call.args, *(kw.value for kw in call.keywords)]
-            mentions_body = any(isinstance(n, ast.Name) and n.id in bodies for n in ast.walk(call))
-            forwards_body = any(isinstance(arg, ast.Name) and arg.id in bodies for arg in arguments)
+            forwards_body = any(n in uses for arg in arguments for n in _reader_value_names(arg))
             method = call.func
             divides_body = (isinstance(method, ast.Attribute)
-                            and method.attr in {"split", "rsplit", "splitlines", "partition", "rpartition"}
-                            and any(isinstance(n, ast.Name) and n.id in bodies for n in ast.walk(method.value)))
-            if divides_body or regex and mentions_body or forwards_body and target not in {"len", "bool"}:
+                            and method.attr in _READER_DIVISIONS
+                            and any(n in uses for n in ast.walk(method.value)))
+            predicate = target in {"len", "bool", "isinstance"} and target not in self.functions
+            if divides_body or regex and any(n in uses for n in ast.walk(call)) or forwards_body and not predicate:
                 self.refuse(name, call, "possible second parse of the reader body")
 
 
@@ -8895,7 +9019,7 @@ def cmd_reader_audit(pl, args):
             raise ValueError("select two distinct module function names")
         audit = ReaderAudit(tree, data)
         audit.inspect_reader(args.reader)
-        audit.inspect_consumer(args.consumer, args.reader)
+        audit.inspect_consumer(args.consumer, args.reader, args.body_parameter)
     except (ValueError, OSError, RuntimeError, SyntaxError) as exc:
         line = getattr(exc, "lineno", None) or 0
         raise ToolError("READER_AUDIT", f"{args.source}:{line}: {exc}", data=dict(data, line=line)) from exc
@@ -8946,6 +9070,7 @@ def build_parser() -> Parser:
     p = sub.add_parser("reader-audit", parents=[common], allow_abbrev=False, help="inspect one reader and its consumer")
     for option in ("--source", "--reader", "--consumer"):
         p.add_argument(option, required=True, action=SingleValue)
+    p.add_argument("--body-parameter", action=SingleValue, help="reader parameter that receives the structured text")
     p = sub.add_parser("adoption", parents=[common], allow_abbrev=False, help="preview adoption or show a requested route")
     action = p.add_mutually_exclusive_group()
     action.add_argument("--preview", choices=ADOPTION_MODES, action=SingleValue)

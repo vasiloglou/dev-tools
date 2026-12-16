@@ -151,7 +151,9 @@
       <p>For a changed structured Python reader, the owner selects its file and
         the function that consumes it. From the project root use the installed
         <code>phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME</code>
-        with a relative path. It inspects direct calls and can locate a multiline
+        with a relative path. For a reader with several inputs, add
+        <code>--body-parameter NAME</code> when the body argument is ambiguous.
+        The audit inspects direct calls and can locate a multiline
         regex in a reader or a second parse in the consumer. Keep a focused
         example for runtime behavior and review indirect calls separately.</p>
       <p>For an installed plugin, an owner can select extra completion checks
