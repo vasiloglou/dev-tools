@@ -1,6 +1,6 @@
 # Numbered plan findings
 
-Draft for independent review. A reviewer who numbers two findings can have both accounted for in status and retained plan evidence without changing the answer. Close requires agreement on every accepted and refused case, independent review and the project gates.
+Draft. Claude Code returned a quota notice without reviewing 627aa0be636869ff8c9b5b3a54d6d62f48cf37f24d867328ea4acb2b86974e50. Independent review pending. A reviewer who numbers two findings can have both accounted for in status and retained plan evidence without changing the answer. Close requires agreement on every accepted and refused case, independent review and the project gates.
 
 dvt-plan-review {"driver":"codex"}
 dvt-mvp {"version":1,"outcome":"Match numbered findings to ledger rows in plan status","core":["phase-1"],"requirement":"REQ-178","command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py -q -k numbered_findings","expected":"Two numbered findings match F1 and F2 and a missing row fails","checkpoint":"first focused green run within 30 minutes of implementation entry"}
@@ -27,11 +27,11 @@ Component review.rounds owns declarations and plan_rows in skills/milestone/proc
 
 ### Phase 1
 
-| Source | Obligation | Evidence |
+| ID and source | Obligation | Evidence |
 |---|---|---|
-| #178 reproduction | REQ-178 match two items and twelve across headings | status accepts complete rows and names missing IDs |
-| #178 integrity and edge cases | REQ-179 reject ambiguity and preserve explicit and empty cases | retained evidence and status agree, hashes unchanged, tampering refused |
-| CONTRIBUTING.md and project gates | REQ-180 ship the documented contract in both plugins | paired success and refusal, build, parity, index, reachability and commit checks |
+| O1 #178 reproduction | REQ-178 match two items and twelve across headings | status accepts complete rows and names missing IDs |
+| O2 #178 integrity and edge cases | REQ-179 reject ambiguity and preserve explicit and empty cases | retained evidence and status agree, hashes unchanged, tampering refused |
+| O3 CONTRIBUTING.md and project gates | REQ-180 ship the documented contract in both plugins | paired success and refusal, build, parity, index, reachability and commit checks |
 
 dvt-obligation {"id":"REQ-178","producer":"phase-1","consumer":"phase-1"}
 dvt-obligation {"id":"REQ-179","producer":"phase-1","consumer":"phase-1"}
@@ -53,7 +53,7 @@ No provider changes, ledger migration, synthesized verdicts, general Markdown pa
 
 ## 8. Execution and review
 
-Commit draft, review independently with Claude Code, classify and reproduce findings, then record delegated plan and spec gates against exact digests. Require live capture before implementation, reachability evidence, focused red and green, diff and refactoring review, completed capture and phase record. Review close independently, sweep questions and record residuals. Keep within five calls and convergence limits.
+Commit draft, review independently with the authorized reviewer, classify and reproduce findings, then record delegated plan and spec gates against exact digests. Require live capture before implementation, reachability evidence, focused red and green, diff and refactoring review, completed capture and phase record. Review close independently, sweep questions and record residuals. Keep within five calls and convergence limits.
 
 ## 9. Verification
 
