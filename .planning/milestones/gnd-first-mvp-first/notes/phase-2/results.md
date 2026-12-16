@@ -1,0 +1,14 @@
+# Phase 2 candidate evidence
+
+Review the authored change from 50d00b10 to 742566d4d66333a4e2082a9896336eda21e5db61, tree 7fe5a31de3c22e30a5eeb6b9094b7b80d8413c7e. The product diff includes skills, source, tests, fixture, public guidance and pins. The project evidence diff includes the reviewed component descriptions and replay rows. The manifest lists the 28 changed generated paths. Both machines had the same staged tree. Exclude duplicate generated text, generated index pages, component search receipts and raw trace files. The approved compact transport is documented in phase-1/review-authority.md.
+
+## Observations on beast-3
+
+- The baseline selected 43 setup, upgrade and invocation tests at phase entry. They exited 0 before and after the change. A new 28-case scanner selection exited 1 on the prior product with 28 failures. Twelve saw a usage refusal. Eight accepted an invalid proposal and eight rejected a valid declaration. With the first implementation 24 succeeded. Four expected a missing acceptance even though there had been no admission. The product held wave 2 with “dedup: missing wave admitted evidence”. The test now requires that precise message and then exercises listing and filtering.
+- The separate delivery selection exited 1 on all 16 cases before adding the advice, docs and parity probes. Then all 16 exited 0. The combined selection in spec §8 exited 0 with 44 passed, 2077 deselected in 258.21s.
+- The phase 1 edge, T4, gap, estimate and growth selection exited 0 with 22 cases. Legacy roadmap, snapshot, listing, gap, compatibility and adoption controls exited 0 with 16. Setup, sync, startup and invocation controls exited 0 with 21. No required case skipped.
+- Installed parity exited 0 with 8 solo, 12 dual, 197 paths, 56 executable pairs and 0 skips. Digest 6e64ff7a13e358d82e74b3046918df12f3e901694e4d59f80392986ad00a1a79. The build, merge-base export comparison, strict and changed index, rule examples and staged checks exited 0 after eight descriptions were reviewed. Release status exited 1 with 0.2.47 ready after merge. Nothing was published.
+- Reachability initially required dispositions for 22 cumulative and 21 local obligations. With the attached rows, both comparisons exited 0. The configured build root does not prove direct execution of changed arms. Four local targets were unsupported by the static reader. Use focused cases for their actual behavior. The project does not configure the optional project rules or branch check in the staged hook.
+- The first consumer and completeness of the list of affected decisions are owner judgments. A route does not authorize application. These controls use isolated client layouts, not live clients. General no-debt enforcement and the real library exercise belong to later phases. Full CI is due at close.
+
+End of phase 2 evidence. Coverage marker GND2-44-197-56.
