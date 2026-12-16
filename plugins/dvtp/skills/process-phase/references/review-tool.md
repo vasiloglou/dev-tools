@@ -234,6 +234,17 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
 
 Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
 and Prior repair. Commit these classifications against the unchanged draft.
+
+Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
+illustrates two of the twelve numbered findings AGY returned. Record
+`1. **Title**` as `F1` and `2. **Title**` as `F2` for that seat. Retain the original answer.
+Numbered findings start at 1 in column zero, with a dot, a space and a
+nonempty bold title. Continue the sequence across severity headings.
+Continuation prose, indented fixes and fenced examples consume no numbers.
+A numbered explicit label such as `1. F7a. Missing check` keeps its ID.
+Mixed explicit and implicit findings, gaps, repeats, malformed items and
+competing lists make the answer ambiguous even under `APPROVE`.
+
 A review that found nothing gets the line `No findings.` in place of the table.
 The ledger is per round; across rounds over one artifact the convergence ledger
 of `review-convergence.md` still decides whether another round pays.

@@ -3415,7 +3415,8 @@ def test_verified_native_declarations(tmp_path, side):
     p = ProgressProject(tmp_path, side, "milestone")
     _, _, out = verified_candidate(p)
     private = fixture_driver(p)
-    for answer in ("- **F1.** An omitted finding.", "### F1: Missing row", "VERDICT: CHANGES_REQUESTED"):
+    for answer in ("- **F1.** An omitted finding.", "### F1: Missing row", "1. **Missing row**",
+                   "VERDICT: CHANGES_REQUESTED"):
         fixture_answer(out, answer + "\nVERDICT: APPROVE\n")
         commit(p.root, "inconsistent approval")
         attest(p, private, error="FINDINGS")
@@ -3666,3 +3667,110 @@ def test_verified_native_panel_retry(panel, tmp_path, side):
     coordinator.database.unlink()
     assert p.unit("complete")["verification"]["panel"]
     assert not seen
+
+
+
+@pytest.mark.parametrize("count", [2, 12])
+def test_plan_triage_numbered_findings_status_and_replay(project, panel, count):
+    folder = Path("notes/reviews/plan-r1")
+    lines = ["## Blocking", "1. **Missing boundary check**", "   1. **Suggested fix**",
+             "The empty input reaches the reader.", "2. **Incorrect total**"]
+    if count == 12:
+        lines += ["## Hardening", *(f"{n}. **Missing case {n}**" for n in range(3, 13))]
+    answer = "\n".join([*lines, "VERDICT: CHANGES_REQUESTED", ""])
+    assert plan_brief(project, folder)[0] == 0
+    assert review(project, "run", folder, "--wait", FAKE_REVIEW=answer)[0] == 0
+
+    out = project / folder
+    saved = out / "review.md"
+    run = (out / "run.json").read_bytes()
+    assert saved.read_bytes() == answer.encode()
+    assert json.loads(run)["review_sha256"] == sha(saved)
+    answers = {"codex": saved.read_text()}
+    rows = [plan_row(fid=f"F{n}") for n in range(1, count + 1)]
+    replay = panel[0]["plan_ledger"]
+    ledger = out / "FINDINGS.md"
+    ledger.write_text(plan_ledger(*rows[:-1]))
+    code, output = review(project, "status", folder, "--format", "json")
+    assert code == 1 and f"F{count}" in str(json.loads(output)["rounds"][0]["problems"]), output
+    with pytest.raises(panel[0]["Stop"], match=f"F{count}"):
+        replay(project, ledger.read_bytes(), answers, set(), True)
+
+    ledger.write_text(plan_ledger(*rows))
+    code, output = review(project, "status", folder)
+    assert code == 0, output
+    assert set(replay(project, ledger.read_bytes(), answers, set(), True)) == {
+        ("codex", row["Id"]) for row in rows}
+    assert saved.read_bytes() == answer.encode()
+    assert (out / "run.json").read_bytes() == run
+
+    saved.write_text(answer.replace("Incorrect total", "Incorrect sum"))
+    assert review(project, "status", folder)[0] == 1
+
+
+def test_plan_triage_numbered_findings_mixed_answer_status_and_replay(project, panel):
+    folder = Path("notes/reviews/plan-r1")
+    answer = "F2. Explicit finding\n1. **Numbered finding**\nVERDICT: APPROVE\n"
+    assert plan_brief(project, folder)[0] == 0
+    assert review(project, "run", folder, "--wait", FAKE_REVIEW=answer)[0] == 0
+    out = project / folder
+    ledger = out / "FINDINGS.md"
+    ledger.write_text(plan_ledger(plan_row(fid="F2")))
+    assert review(project, "status", folder)[0] == 1
+    with pytest.raises(panel[0]["Stop"]):
+        panel[0]["plan_ledger"](project, ledger.read_bytes(), {"codex": (out / "review.md").read_text()}, set(), True)
+
+
+@pytest.mark.parametrize(("items", "ids"), [
+    ("1. **First**\nF2. Second", ["F1", "F2"]),
+    ("F2. Second\n1. **First**", ["F1", "F2"]),
+    ("1. **First**\n## Hardening\n1. **Restart**", ["F1"]),
+    ("1. **First**\n2. **Second**\n2. **Duplicate**", ["F1", "F2"]),
+    ("1. **First**\n3. **Skipped**", ["F1", "F3"]),
+    ("1. **First**\n2. Plain list item", ["F1"]),
+    ("1. ****", []),
+    ("1. *****", []),
+    ("1. ** * **", ["F1"]),
+    ("1. **Fix**\n2. **F2** Second", ["F1", "F2"]),
+    ("1. **First**\n| F1 | hardening |", ["F1"]),
+    ("- Other item\n1. **First**", ["F1"]),
+    ("1. **First**\n- Other item", ["F1"]),
+    ("2. **Starts at two**", []),
+])
+def test_plan_triage_numbered_findings_ambiguity(tmp_path, panel, items, ids):
+    answers = {"agy": items + "\nVERDICT: APPROVE\n"}
+    ledger = plan_ledger(*(plan_row("agy", fid) for fid in ids)) if ids else "No findings.\n"
+    problems = panel[0]["check_ledger"](tmp_path, ledger, True, plan_answers=answers)[1]
+    assert any("ambiguous numbered findings" in problem for problem in problems), problems
+    with pytest.raises(panel[0]["Stop"], match="ambiguous numbered findings"):
+        panel[0]["plan_ledger"](tmp_path, ledger.encode(), answers, set(), True)
+
+
+def test_plan_triage_numbered_findings_compatibility_and_seats(tmp_path, panel):
+    check = panel[0]["check_ledger"]
+    answers = {
+        "agy": ("1. **Missing input**\n```md\n1. **Example**\nF9. Example\n"
+                "- Other item\n| F1 | hardening |\n```\n"
+                "2. **Incorrect total**\nVERDICT: CHANGES_REQUESTED\n"),
+        "codex": ("1. **F1. Missing input**\n2. F7a. Extra check\n`F8` is a code mention.\n"
+                  "| F7a | hardening |\nVERDICT: CHANGES_REQUESTED\n"),
+    }
+    rows = [plan_row("agy"), plan_row("agy", "F2"), plan_row(), plan_row(fid="F7a")]
+    assert not check(tmp_path, plan_ledger(*rows), True, plan_answers=answers)[1]
+    for invalid in (rows[1:], [*rows, rows[0]]):
+        assert check(tmp_path, plan_ledger(*invalid), True, plan_answers=answers)[1]
+    for verdict in ("", "VERDICT: MAYBE", "VERDICT: APPROVE\nVERDICT: CHANGES_REQUESTED"):
+        replies = dict(answers, agy=answers["agy"].replace("VERDICT: CHANGES_REQUESTED", verdict))
+        assert check(tmp_path, plan_ledger(*rows), True, plan_answers=replies)[1]
+    assert not check(tmp_path, "No findings.\n", True,
+                     plan_answers={"agy": "No findings.\nVERDICT: APPROVE\n"})[1]
+
+
+def test_plan_triage_numbered_findings_open_blocker(tmp_path, panel):
+    answers = {"agy": "1. **Incorrect total**\nVERDICT: CHANGES_REQUESTED\n"}
+    row = plan_row("agy", Class="blocking", Disposition="open", Action="add", Obligation="O1", Target="")
+    ledger = plan_ledger(row).encode()
+    replay = panel[0]["plan_ledger"]
+    assert replay(tmp_path, ledger, answers, {"O1"}, False)["agy", "F1"]["Disposition"] == "open"
+    with pytest.raises(panel[0]["Stop"]):
+        replay(tmp_path, ledger, answers, {"O1"}, True)

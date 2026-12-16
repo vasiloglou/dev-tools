@@ -2789,12 +2789,30 @@ def says_none(text: str) -> bool:
 
 
 def declarations(answer):
-    """Read finding labels at the start of Markdown items, never arbitrary prose references."""
-    labels, summaries = [], []
+    """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
+    labels, summaries, numbered = [], [], []
+    competing_list = False
+    fence = None
     for line in answer.splitlines():
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
+                fence = None
+            continue
+        if marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
+            fence = marker[1]
+            continue
         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
         if not label:
+            if re.match(r"[+-]?\d+(?:[.)](?!\d)|[ \t:-]*(?:\*\*|__))", line):
+                expected = str(len(numbered) + 1)
+                title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)
+                if not title or title[1] != expected or not re.search(r"[^\s*_]", title[3]):
+                    raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
+                numbered.append(f"F{expected}")
+            elif re.match(r"[-*+]\s+", line):
+                competing_list = True
             continue
         fid = label[1]
         # A code span in prose needs a label delimiter to introduce a finding.
@@ -2806,6 +2824,10 @@ def declarations(answer):
             summaries.append(fid)
         else:
             labels.append(fid)
+    if numbered:
+        if labels or summaries or competing_list:
+            raise ValueError("ambiguous numbered findings: competing list or explicit finding IDs")
+        return numbered
     # A class table can stand alone or summarize declarations anywhere in the report.
     declared = set(labels)
     return labels + [fid for fid in summaries if fid not in declared]
@@ -3346,7 +3368,11 @@ def plan_rows(text, rows, answers, obligations):
     """Compare each seat separately, even when a synthesis groups duplicate reports."""
     expected, problems = set(), []
     for seat, answer in answers.items():
-        labels = declarations(answer)
+        try:
+            labels = declarations(answer)
+        except ValueError as exc:
+            problems.append(f"{seat}: {exc}")
+            continue
         verdict = terminal_verdict(answer)
         if (verdict not in VERDICTS or sum(terminal_verdict(line.lstrip("# ")) in VERDICTS
                                            for line in answer.splitlines()) != 1

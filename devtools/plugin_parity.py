@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "494d2f93afe7675e3f2106ebb307248ba4ac33f022aeeec42a3497749ee0cc99"
+CASE_SHA256 = "91390488ba802ac0be8f954ef3a1125e52cad30887169e93e6605bcfddaf7137"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -3145,6 +3145,10 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         observed(problems, [])
         ids = observed([r["Id"] for r in rows], ["F1", "F2"])
         missing = check(self.root, header + first, True, plan_answers=replies)[1]
+        numbered = {"agy": "1. **Missing case**\n2. **Missing flag**\nVERDICT: CHANGES_REQUESTED\n"}
+        observed(check(self.root, complete.replace("| codex |", "| agy |"), True, plan_answers=numbered)[1], [])
+        partial = header + first.replace("| codex |", "| agy |")
+        observed(check(self.root, partial, True, plan_answers=numbered)[1], ["agy: missing F2"])
         diff, non_diff = repair_brief_probe(tool, self.root)
         return [observed(choices, ["claude", "codex"]), ids, diff], [err, observed(missing, ["codex: missing F2"]), non_diff]
 
