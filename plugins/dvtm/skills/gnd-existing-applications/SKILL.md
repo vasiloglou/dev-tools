@@ -12,6 +12,11 @@ Start only when the user selects this skill. Obtain the approved plan, target,
 GND revision, selected behavior and permitted changes. Keep the empty-directory
 rule for new applications.
 
+During selected planning, use `phase_tool.py adoption --permit first` for a
+requested first adoption or `--permit extend` for a requested extension. Add
+`--milestone NAME` or `--phase NN`. Review the returned baseline, decision IDs
+and first consumer. Obtain explicit permission to change the application.
+
 ## Freeze the baseline
 
 1. Confirm the Python library and CLI share an environment. Check the

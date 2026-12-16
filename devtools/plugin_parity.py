@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "83f90a2167e9e1099e0a7414669f0c67c6bb1e11ffa721c2b1ba9be69cad971e"
+CASE_SHA256 = "d6fa467ef2935254fe205eef783623b99382ce979aa3a2a8d3c4322da7f3949d"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -814,7 +814,59 @@ print(sys.argv[1])
             positive, refusal = self.startup(path)
         except Exception as exc:
             raise ValueError(f"startup {self.plugin.name}/phase/codex: {exc}") from exc
-        return [sorted([default, observed(explicit, other)]), positive], [err.strip(), refusal]
+        selected, denied = self.adoption_deliveries()
+        return [sorted([default, observed(explicit, other)]), positive, selected], [err.strip(), refusal, denied]
+
+    def adoption_deliveries(self):
+        selected, denied = {}, {}
+        scripts = self.plugin / "skills/process-phase/scripts"
+        with tempfile.TemporaryDirectory() as tmp:
+            project = project_at(Path(tmp))
+            invoke(project, "git", "add", ".devtools/project.md")
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", "Before selection")
+            with chdir(project):
+                for delivery in ("plugin", "sync"):
+                    folder = scripts
+                    if delivery == "sync":
+                        folder = project / ".agents/skills/process-phase/scripts"
+                        folder.mkdir(parents=True)
+                        for name in ("phase_tool.py", "milestone_state.py"):
+                            shutil.copy2(scripts / name, folder / name)
+                    for workflow in ENTRIES:
+                        route = dict(version=1, workflow=workflow, delivery=dict(codex=delivery, claude="disabled"))
+                        if delivery == "plugin":
+                            route["providers"] = {"codex": self.plugin.name}
+                        (project / CONFIG).write_text(json.dumps(route))
+                        cell = f"{workflow}/{delivery}"
+                        selected[cell], denied[cell] = self.adoption_case(project, folder / "phase_tool.py", workflow)
+        return selected, denied
+
+    @staticmethod
+    def adoption_case(project, reader, workflow):
+        mode = "incremental" if workflow == "milestone" else "native"
+        contents = json.dumps(dict(version=1, mode=mode)) + "\n"
+        setting = ".devtools/gnd-adoption.json"
+        (project / setting).write_text(contents)
+        if workflow == "milestone":
+            selector = ["--milestone", "sample"]
+            plan = project / ".planning/milestones/sample/notes/sample-plan.md"
+        else:
+            selector = ["--phase", "01"]
+            plan = project / ".planning/phases/01-list/01-CONTEXT.md"
+        plan.parent.mkdir(parents=True, exist_ok=True)
+        plan.write_text('dvt-prerequisites {"version":1,"outcome":"list","edges":[]}\n')
+        before = _snapshot(project)
+        args = ("adoption", "--format", "json")
+        preview = json.loads(command(reader, *args, "--preview", "legacy")[0])["data"]
+        observed(preview["source"], setting)
+        observed(preview["rollback"], dict(action="restore", contents=contents))
+        observed(json.loads(preview["preview"]["contents"]), dict(version=1, mode="legacy"))
+        require("route" not in preview, "preview offered an unrequested application")
+        denial = json.loads(command(reader, *args, *selector, "--permit", "first", code=1)[0])["error"]
+        require(f"expected dvt-prerequisites with {mode} adoption" in denial["message"], "wrong adoption refusal")
+        require(_snapshot(project) == before, "adoption inspection changed the project")
+        return observed(preview["mode"], mode), observed(denial["code"], "BAD_ADOPTION")
 
     def startup(self, path):
         with tempfile.TemporaryDirectory() as tmp:

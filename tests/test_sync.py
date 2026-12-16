@@ -1833,6 +1833,62 @@ def test_example_sync_preserves_existing_hooks_and_accepts_manual_wiring(tmp_pat
 
 
 
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+@pytest.mark.parametrize("saved", [None, '{ "mode": "native", "version": 1 }\n'])
+def test_gnd_first_selection_sync_upgrade(project, tmp_path, capsys, workflow, saved):
+    from test_workflow_routing_setup import snapshot
+
+    previous = tmp_path / "previous"
+    protocol = f"skills/{workflow}/process-phase/SKILL.md"
+    scripts = "skills/phase/process-phase/scripts"
+    dest = ".claude/skills/process-phase"
+    value = 'values = { planning_dir = ".planning" }\n' if workflow == "milestone" else ""
+    config = f'[[sync]]\nsource = "{protocol}"\ndest = "{dest}/SKILL.md"\n{value}'
+    write(previous / protocol, "Previous workflow " + ("{{devtools:planning_dir}}" if value else ""))
+    for name in ("phase_tool.py", "milestone_state.py"):
+        config += f'\n[[sync]]\nsource = "{scripts}/{name}"\ndest = "{dest}/scripts/{name}"\n'
+        write(previous / scripts / name, "# Previous delivery\n")
+    write(project / ".devtools.toml", config)
+    git(project, "init", "-qb", "main")
+    assert apply(previous, project, "--as-is") == 0
+    record = (".planning/milestones/reader/001-plan.md" if workflow == "milestone" else
+              ".planning/phases/01-reader/01-EVIDENCE/dedup/plan-sets/approved.json")
+    write(project / record, "# Approved plan\n" if workflow == "milestone" else '{"files":{}}\n')
+    (project / record).chmod(0o640)
+    selection = ".devtools/gnd-adoption.json"
+    if saved:
+        write(project / selection, saved)
+        (project / selection).chmod(0o600)
+    settings = f"{dest}/scripts/phase_tool.settings.json"
+    write(project / settings, '{ "planning_dir": ".planning" }\n')
+    head = commit(project, "Approved before upgrade")
+
+    def protected():
+        return {name: (sync.digest((project / name).read_bytes()), (project / name).stat().st_mode)
+                for name in (record, selection, settings, ".devtools.toml") if (project / name).exists()}
+
+    before = protected()
+    tree = snapshot(project)
+    assert apply(sync.SOURCE_ROOT, project, "--as-is", "--dry-run") == 0
+    assert snapshot(project) == tree
+    capsys.readouterr()
+    assert apply(sync.SOURCE_ROOT, project, "--as-is") == 0
+    assert "phase_tool.py adoption --preview" in capsys.readouterr().out
+    assert protected() == before and git(project, "rev-parse", "HEAD") == head
+    after = snapshot(project)
+    changed = {str(p) for p in tree.keys() | after.keys() if tree.get(p) != after.get(p)}
+    assert changed <= {f"{dest}/SKILL.md", f"{dest}/scripts/phase_tool.py", f"{dest}/scripts/milestone_state.py",
+                       sync.RECEIPT, sync.LAUNCHER_DEST}
+    tool = project / dest / "scripts/phase_tool.py"
+    result = subprocess.run([sys.executable, "-I", "-B", tool, "adoption", "--preview", "incremental",
+                             "--format", "json"], cwd=project, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    proposal = json.loads(result.stdout)["data"]
+    assert proposal["mode"] == ("native" if saved else "legacy")
+    assert proposal["rollback"]["contents"] == saved
+    assert snapshot(project) == after and git(project, "rev-parse", "HEAD") == head
+
+
 @pytest.mark.parametrize("custom", [False, True])
 def test_upgrade_preserves_custom_copied_gnd_pin_workflow(tmp_path, custom):
     source = tmp_path / "release"

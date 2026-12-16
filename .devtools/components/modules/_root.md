@@ -157,68 +157,70 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `Probes` | class | 770 | One isolated interpreter and Git fixture per installed provider. |
 | `Probes.dvt_python(self, path)` | method | 790 | (no docstring) |
 | `Probes.setup(self, path)` | method | 805 | (no docstring) |
-| `Probes.startup(self, path)` | method | 819 | (no docstring) |
-| `Probes.hook_setup(self, path)` | method | 894 | (no docstring) |
-| `Probes.prompt(self, path)` | method | 899 | (no docstring) |
-| `Probes.save_route(self, mode)` | method | 910 | (no docstring) |
-| `Probes.modes(self, reader)` | method | 915 | (no docstring) |
-| `Probes.coders_tool(self, path)` | method | 925 | (no docstring) |
-| `Probes.trial_inputs(project, phase, caller, compare)` | method | 934 | Exercise the installed roadmap reader and admission boundary without a provider. |
-| `Probes.trial_comparison(self, path)` | method | 966 | (no docstring) |
-| `Probes.usage_accounting(self, path)` | method | 1024 | (no docstring) |
-| `Probes.usage_controller(self, path)` | method | 1057 | (no docstring) |
-| `Probes.usage_capture(self, path)` | method | 1086 | (no docstring) |
-| `Probes.governed(self, path)` | method | 1115 | Exercise one protected PR and both clients without client hooks or settings. |
-| `Probes.check(self, path)` | method | 1158 | (no docstring) |
-| `Probes.pre_commit(self, path)` | method | 1171 | (no docstring) |
-| `Probes.worktree(self)` | method | 1191 | (no docstring) |
-| `Probes.feature_choices(self, path)` | method | 1196 | Compare actual installed decisions, persisted rows and independently scoped refusals. |
-| `Probes.choice_authority(self, project, path, run, saved)` | method | 1271 | Check scoped exceptions and drift after reconciling an installed phase client. |
-| `Probes.audit(self, path)` | method | 1330 | Judge the public projection independently of the private row generator. |
-| `Probes.install(self, path)` | method | 1411 | (no docstring) |
-| `Probes.python_contracts(self, path)` | method | 1582 | (no docstring) |
-| `Probes.reach_adopt(self, path)` | method | 1596 | (no docstring) |
-| `Probes.reach_upgrade(self, path)` | method | 1607 | (no docstring) |
-| `Probes.reach_changes(self, path)` | method | 1623 | (no docstring) |
-| `Probes.reach_evidence(self, path)` | method | 1633 | (no docstring) |
-| `Probes.reach_gate(self, path)` | method | 1653 | (no docstring) |
-| `Probes.reach_probe(self, path)` | method | 1663 | (no docstring) |
-| `Probes.python_reach(self, path)` | method | 1673 | (no docstring) |
-| `Probes.ontology_snapshot(self, path)` | method | 1682 | (no docstring) |
-| `Probes.ontology_admission(self, path)` | method | 1704 | (no docstring) |
-| `Probes.components_index(self, path)` | method | 1713 | (no docstring) |
-| `Probes.prerequisite_probe(self, path)` | method | 1726 | Exercise the installed report consumer offline. The focused lane uses real GND. |
-| `Probes.rules_check(self, path)` | method | 1787 | (no docstring) |
-| `Probes.handoff(self, path)` | method | 1806 | (no docstring) |
-| `Probes.disk_cleanup(self, path)` | method | 1822 | (no docstring) |
-| `Probes.phase_tool(self, path)` | method | 1841 | (no docstring) |
-| `Probes.planning_probe(self, path, project, plan)` | method | 2124 | Keep approval separate from both advisory thresholds and outside scope. |
-| `Probes.roadmap_approval(self, path, project)` | method | 2161 | Remove only one task claim, then restore it under the same test lock. |
-| `Probes.partition_forecast(self, path)` | method | 2310 | Score a direction separately from a repair reported with and without a pair. |
-| `Probes.local_review(self, path)` | method | 2377 | Exercise the strict response contract without any model, client or account. |
-| `Probes.milestone_grants(self, path)` | method | 2392 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
-| `Probes.action_limits(self, home, repo, path)` | method | 2453 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
-| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 2485 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
-| `Probes.grant_pair(ledger, witness, state)` | method | 2534 | (no docstring) |
-| `Probes.grant_fixture(self, home, repo, previous)` | method | 2544 | Provision independently of the code under test, in the isolated worker only. |
-| `Probes.milestone_intake(self, path)` | method | 2602 | Check signed comparisons, private exclusions and independent one-time consent. |
-| `Probes.milestone_permissions(self, path)` | method | 2710 | Check commit and review refusals while returning the published branch pair. |
-| `Probes.milestone_state(self, path)` | method | 2750 | (no docstring) |
-| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2780 | (no docstring) |
-| `Probes.coder_pool(self, path)` | method | 2822 | (no docstring) |
-| `Probes.codex_gate(self, path)` | method | 2838 | (no docstring) |
-| `Probes.milestone_execution(self, path)` | method | 2851 | (no docstring) |
-| `Probes.milestone_tests(self, path)` | method | 2861 | (no docstring) |
-| `Probes.phase_selection(self, path)` | method | 2877 | (no docstring) |
-| `Probes.review_tool(self, path)` | method | 2898 | (no docstring) |
-| `Probes.phase_verification(self, path)` | method | 2920 | (no docstring) |
-| `preview_install(provider)` | function | 2931 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
-| `probe_requests(cases)` | function | 2951 | (no docstring) |
-| `worker()` | function | 2956 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 2990 | (no docstring) |
-| `route_observations(lane, cell, result)` | function | 3013 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `check()` | function | 3049 | (no docstring) |
-| `main()` | function | 3087 | (no docstring) |
+| `Probes.adoption_deliveries(self)` | method | 820 | (no docstring) |
+| `Probes.adoption_case(project, reader, workflow)` | method | 846 | (no docstring) |
+| `Probes.startup(self, path)` | method | 871 | (no docstring) |
+| `Probes.hook_setup(self, path)` | method | 946 | (no docstring) |
+| `Probes.prompt(self, path)` | method | 951 | (no docstring) |
+| `Probes.save_route(self, mode)` | method | 962 | (no docstring) |
+| `Probes.modes(self, reader)` | method | 967 | (no docstring) |
+| `Probes.coders_tool(self, path)` | method | 977 | (no docstring) |
+| `Probes.trial_inputs(project, phase, caller, compare)` | method | 986 | Exercise the installed roadmap reader and admission boundary without a provider. |
+| `Probes.trial_comparison(self, path)` | method | 1018 | (no docstring) |
+| `Probes.usage_accounting(self, path)` | method | 1076 | (no docstring) |
+| `Probes.usage_controller(self, path)` | method | 1109 | (no docstring) |
+| `Probes.usage_capture(self, path)` | method | 1138 | (no docstring) |
+| `Probes.governed(self, path)` | method | 1167 | Exercise one protected PR and both clients without client hooks or settings. |
+| `Probes.check(self, path)` | method | 1210 | (no docstring) |
+| `Probes.pre_commit(self, path)` | method | 1223 | (no docstring) |
+| `Probes.worktree(self)` | method | 1243 | (no docstring) |
+| `Probes.feature_choices(self, path)` | method | 1248 | Compare actual installed decisions, persisted rows and independently scoped refusals. |
+| `Probes.choice_authority(self, project, path, run, saved)` | method | 1323 | Check scoped exceptions and drift after reconciling an installed phase client. |
+| `Probes.audit(self, path)` | method | 1382 | Judge the public projection independently of the private row generator. |
+| `Probes.install(self, path)` | method | 1463 | (no docstring) |
+| `Probes.python_contracts(self, path)` | method | 1634 | (no docstring) |
+| `Probes.reach_adopt(self, path)` | method | 1648 | (no docstring) |
+| `Probes.reach_upgrade(self, path)` | method | 1659 | (no docstring) |
+| `Probes.reach_changes(self, path)` | method | 1675 | (no docstring) |
+| `Probes.reach_evidence(self, path)` | method | 1685 | (no docstring) |
+| `Probes.reach_gate(self, path)` | method | 1705 | (no docstring) |
+| `Probes.reach_probe(self, path)` | method | 1715 | (no docstring) |
+| `Probes.python_reach(self, path)` | method | 1725 | (no docstring) |
+| `Probes.ontology_snapshot(self, path)` | method | 1734 | (no docstring) |
+| `Probes.ontology_admission(self, path)` | method | 1756 | (no docstring) |
+| `Probes.components_index(self, path)` | method | 1765 | (no docstring) |
+| `Probes.prerequisite_probe(self, path)` | method | 1778 | Exercise the installed report consumer offline. The focused lane uses real GND. |
+| `Probes.rules_check(self, path)` | method | 1839 | (no docstring) |
+| `Probes.handoff(self, path)` | method | 1858 | (no docstring) |
+| `Probes.disk_cleanup(self, path)` | method | 1874 | (no docstring) |
+| `Probes.phase_tool(self, path)` | method | 1893 | (no docstring) |
+| `Probes.planning_probe(self, path, project, plan)` | method | 2176 | Keep approval separate from both advisory thresholds and outside scope. |
+| `Probes.roadmap_approval(self, path, project)` | method | 2213 | Remove only one task claim, then restore it under the same test lock. |
+| `Probes.partition_forecast(self, path)` | method | 2362 | Score a direction separately from a repair reported with and without a pair. |
+| `Probes.local_review(self, path)` | method | 2429 | Exercise the strict response contract without any model, client or account. |
+| `Probes.milestone_grants(self, path)` | method | 2444 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
+| `Probes.action_limits(self, home, repo, path)` | method | 2505 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
+| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 2537 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
+| `Probes.grant_pair(ledger, witness, state)` | method | 2586 | (no docstring) |
+| `Probes.grant_fixture(self, home, repo, previous)` | method | 2596 | Provision independently of the code under test, in the isolated worker only. |
+| `Probes.milestone_intake(self, path)` | method | 2654 | Check signed comparisons, private exclusions and independent one-time consent. |
+| `Probes.milestone_permissions(self, path)` | method | 2762 | Check commit and review refusals while returning the published branch pair. |
+| `Probes.milestone_state(self, path)` | method | 2802 | (no docstring) |
+| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2832 | (no docstring) |
+| `Probes.coder_pool(self, path)` | method | 2874 | (no docstring) |
+| `Probes.codex_gate(self, path)` | method | 2890 | (no docstring) |
+| `Probes.milestone_execution(self, path)` | method | 2903 | (no docstring) |
+| `Probes.milestone_tests(self, path)` | method | 2913 | (no docstring) |
+| `Probes.phase_selection(self, path)` | method | 2929 | (no docstring) |
+| `Probes.review_tool(self, path)` | method | 2950 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 2972 | (no docstring) |
+| `preview_install(provider)` | function | 2983 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
+| `probe_requests(cases)` | function | 3003 | (no docstring) |
+| `worker()` | function | 3008 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 3042 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 3065 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `check()` | function | 3101 | (no docstring) |
+| `main()` | function | 3139 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release
@@ -273,43 +275,43 @@ Copy dev-tools skills and scripts into a project and keep the copies honest.
 | `advise_reachability(project, source_root) -> None` | function | 586 | Offer a project upgrade after a successful sync, including a no-op. |
 | `advice_document(root, relative) -> dict \| None` | function | 605 | Read optional public routing or inventory data without following links. |
 | `sync_scopes(project, clients) -> set[tuple[str, str]]` | function | 628 | Use public bindings for nonstandard destinations. Never load Python from a sync source. |
-| `advise_choices(project, source_root, wanted) -> bool` | function | 650 | Report omitted requirements separately from optional unit reminders and file drift. |
-| `cmd_apply(args) -> int` | function | 692 | (no docstring) |
-| `cmd_check(args) -> int` | function | 760 | (no docstring) |
-| `kept_lines(data) -> list[tuple[int, str]]` | function | 808 | (line number, stripped text) for the lines that say something; nothing for a binary file. |
-| `squeeze(text) -> str` | function | 818 | The text with every run of spaces and line breaks as one space, so a re-wrapped sentence still matches. |
-| `shared(shipped, local) -> float` | function | 823 | The share of the shipped file's lines that the local file also has (lines with a token left out). |
-| `shipped_files(directory) -> list[Path]` | function | 829 | (no docstring) |
-| `shipped_units(source_root) -> list[dict]` | function | 833 | What a project can take: each skill directory, the agents directory, and the scripts that stand alone. |
-| `covers(path, unit) -> bool` | function | 852 | ``path`` is the unit's source or a folder above it, compared by whole path segments. |
-| `takes(path, unit) -> bool` | function | 858 | A config path and a unit's source meet: equal, or either lies under the other. |
-| `declined_paths(config, units) -> tuple[list[str], list[str]]` | function | 863 | (the paths ``declined`` lists, those among them that cover no shipped unit). A value that is |
-| `unit_names(source_root, unit) -> set[str]` | function | 883 | What a file can call the unit: a skill's folder name; for `agents`, each file's name without |
-| `workflow_folder(unit) -> str \| None` | function | 892 | ``skills/<folder>`` for a unit deeper than one level under ``skills/``; else None. |
-| `names_in(text, name) -> bool` | function | 898 | The text names ``name`` alone between backticks, or as the folder a relative path climbs into. |
-| `unit_report(source_root, config, wanted, receipt) -> dict` | function | 903 | What to say about the units the config does not take. Reads only. |
-| `pending(project, wanted, receipt, source) -> dict \| None` | function | 942 | The files an apply would create, update and delete because the source differs from what the |
-| `short(commit) -> str` | function | 961 | (no docstring) |
-| `report_lines(report, behind) -> list[str]` | function | 965 | The lines to print about the units and about being current, in order; empty when there is |
-| `print_report(report, behind) -> None` | function | 997 | (no docstring) |
-| `default_source(root) -> Path \| None` | function | 1004 | The folder that holds this file, when it is a dev-tools source (every example config is |
-| `walk(top)` | function | 1010 | (regular files, symlinked directories) under a folder, skipping caches and nested checkouts. |
-| `walk_project(project)` | function | 1022 | (regular files, symlinked directories), skipping caches and checkouts nested in the project. |
-| `other_plans(project, planning) -> list[tuple[str, str]]` | function | 1063 | (path, tool) for each other planning tool whose files are here, and for a planning |
-| `related(name, shipped) -> bool` | function | 1085 | `acme-components` and `components-acme` are other names for `components`. |
-| `literals(script) -> dict` | function | 1090 | The top-level `NAME = <literal>` assignments of a script, read without running it. |
-| `survey(source_root, project) -> dict` | function | 1106 | Match what the project has against what dev-tools ships. Reads only. |
-| `covered(project) -> tuple[set[str], set[str], set[str]]` | function | 1170 | (paths the config delivers to, paths in the receipt, old copies it names); empty without a config. |
-| `tracked(project, path) -> bool` | function | 1180 | False only when git answers and knows no file at or under the path. |
-| `survey_text(source_root, project, result) -> list[str]` | function | 1186 | (no docstring) |
-| `unit_marks(source_root, project) -> dict[str, str]` | function | 1292 | Unit -> the mark survey adds to it: declined in the config, or named by a file the config |
-| `by_folder(paths) -> list[str]` | function | 1309 | One line per parent folder, with the names inside it. |
-| `toml_value(value) -> str` | function | 1317 | (no docstring) |
-| `token_values(source, copy) -> dict[str, tuple[str, str]]` | function | 1321 | Token -> (value, where it was read), for the tokens whose value the project's copy shows. |
-| `starter_config(source_root, project, result) -> list[str]` | function | 1349 | A .devtools.toml that puts each shipped unit where the project keeps its own copy. |
-| `cmd_survey(args) -> int` | function | 1465 | (no docstring) |
-| `headings(text) -> dict[int, str]` | function | 1476 | Line number -> the Markdown heading it sits under (its own text for a heading); code fences are skipped. |
-| `compare_rows(project, source_root, config, wanted) -> tuple[list[dict], list[str]]` | function | 1488 | One row per file an apply would touch, per file of an old copy, and per excluded file the project keeps. |
-| `row_note(row) -> str` | function | 1567 | (no docstring) |
-| `cmd_compare(args) -> int` | function | 1584 | (no docstring) |
-| `main(argv) -> int` | function | 1688 | (no docstring) |
+| `advise_choices(project, source_root, wanted, *, adoption) -> bool` | function | 650 | Report omitted requirements separately from optional unit reminders and file drift. |
+| `cmd_apply(args) -> int` | function | 695 | (no docstring) |
+| `cmd_check(args) -> int` | function | 763 | (no docstring) |
+| `kept_lines(data) -> list[tuple[int, str]]` | function | 811 | (line number, stripped text) for the lines that say something; nothing for a binary file. |
+| `squeeze(text) -> str` | function | 821 | The text with every run of spaces and line breaks as one space, so a re-wrapped sentence still matches. |
+| `shared(shipped, local) -> float` | function | 826 | The share of the shipped file's lines that the local file also has (lines with a token left out). |
+| `shipped_files(directory) -> list[Path]` | function | 832 | (no docstring) |
+| `shipped_units(source_root) -> list[dict]` | function | 836 | What a project can take: each skill directory, the agents directory, and the scripts that stand alone. |
+| `covers(path, unit) -> bool` | function | 855 | ``path`` is the unit's source or a folder above it, compared by whole path segments. |
+| `takes(path, unit) -> bool` | function | 861 | A config path and a unit's source meet: equal, or either lies under the other. |
+| `declined_paths(config, units) -> tuple[list[str], list[str]]` | function | 866 | (the paths ``declined`` lists, those among them that cover no shipped unit). A value that is |
+| `unit_names(source_root, unit) -> set[str]` | function | 886 | What a file can call the unit: a skill's folder name; for `agents`, each file's name without |
+| `workflow_folder(unit) -> str \| None` | function | 895 | ``skills/<folder>`` for a unit deeper than one level under ``skills/``; else None. |
+| `names_in(text, name) -> bool` | function | 901 | The text names ``name`` alone between backticks, or as the folder a relative path climbs into. |
+| `unit_report(source_root, config, wanted, receipt) -> dict` | function | 906 | What to say about the units the config does not take. Reads only. |
+| `pending(project, wanted, receipt, source) -> dict \| None` | function | 945 | The files an apply would create, update and delete because the source differs from what the |
+| `short(commit) -> str` | function | 964 | (no docstring) |
+| `report_lines(report, behind) -> list[str]` | function | 968 | The lines to print about the units and about being current, in order; empty when there is |
+| `print_report(report, behind) -> None` | function | 1000 | (no docstring) |
+| `default_source(root) -> Path \| None` | function | 1007 | The folder that holds this file, when it is a dev-tools source (every example config is |
+| `walk(top)` | function | 1013 | (regular files, symlinked directories) under a folder, skipping caches and nested checkouts. |
+| `walk_project(project)` | function | 1025 | (regular files, symlinked directories), skipping caches and checkouts nested in the project. |
+| `other_plans(project, planning) -> list[tuple[str, str]]` | function | 1066 | (path, tool) for each other planning tool whose files are here, and for a planning |
+| `related(name, shipped) -> bool` | function | 1088 | `acme-components` and `components-acme` are other names for `components`. |
+| `literals(script) -> dict` | function | 1093 | The top-level `NAME = <literal>` assignments of a script, read without running it. |
+| `survey(source_root, project) -> dict` | function | 1109 | Match what the project has against what dev-tools ships. Reads only. |
+| `covered(project) -> tuple[set[str], set[str], set[str]]` | function | 1173 | (paths the config delivers to, paths in the receipt, old copies it names); empty without a config. |
+| `tracked(project, path) -> bool` | function | 1183 | False only when git answers and knows no file at or under the path. |
+| `survey_text(source_root, project, result) -> list[str]` | function | 1189 | (no docstring) |
+| `unit_marks(source_root, project) -> dict[str, str]` | function | 1295 | Unit -> the mark survey adds to it: declined in the config, or named by a file the config |
+| `by_folder(paths) -> list[str]` | function | 1312 | One line per parent folder, with the names inside it. |
+| `toml_value(value) -> str` | function | 1320 | (no docstring) |
+| `token_values(source, copy) -> dict[str, tuple[str, str]]` | function | 1324 | Token -> (value, where it was read), for the tokens whose value the project's copy shows. |
+| `starter_config(source_root, project, result) -> list[str]` | function | 1352 | A .devtools.toml that puts each shipped unit where the project keeps its own copy. |
+| `cmd_survey(args) -> int` | function | 1468 | (no docstring) |
+| `headings(text) -> dict[int, str]` | function | 1479 | Line number -> the Markdown heading it sits under (its own text for a heading); code fences are skipped. |
+| `compare_rows(project, source_root, config, wanted) -> tuple[list[dict], list[str]]` | function | 1491 | One row per file an apply would touch, per file of an old copy, and per excluded file the project keeps. |
+| `row_note(row) -> str` | function | 1570 | (no docstring) |
+| `cmd_compare(args) -> int` | function | 1587 | (no docstring) |
+| `main(argv) -> int` | function | 1691 | (no docstring) |

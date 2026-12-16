@@ -181,6 +181,30 @@ def test_feature_instructions(installed, plugin):
             assert re.search(r"^capture\s+undecided\s+unknown\s+unverified\s+unread", result.stdout, re.M)
 
 
+@pytest.mark.parametrize("plugin", PLUGINS)
+def test_gnd_first_selection_installed_planning(installed, plugin):
+    from test_workflow_routing_setup import snapshot
+
+    release, project = installed(plugin)
+    units = release / "skills"
+    tool = units / "process-phase/scripts/phase_tool.py"
+    for guide in ("start-milestone/SKILL.md", "process-roadmap-phase/references/plan.md"):
+        assert "phase_tool.py adoption" in (units / guide).read_text()
+    for action, skill in (("first", "gnd-existing-applications"), ("extend", "gnd-existing-applications"),
+                          ("new", "gnd-application")):
+        body = (units / skill / "SKILL.md").read_text()
+        assert "disable-model-invocation: true" in body.split("---")[1].splitlines()
+        assert f"--permit {action}" in body
+    selection = project / ".devtools/gnd-adoption.json"
+    before = snapshot(release)
+    done = run(project, tool, "adoption", "--preview", "native", "--format", "json")
+    assert done.returncode == 0, done.stdout + done.stderr
+    data = json.loads(done.stdout)["data"]
+    assert data["mode"] == "legacy" and data["source"] == "default" and "route" not in data
+    assert json.loads(data["preview"]["contents"]) == {"version": 1, "mode": "native"}
+    assert not selection.exists() and snapshot(release) == before
+
+
 def test_the_plugins_are_what_a_build_writes():
     assert build_plugins.main(["--check"]) == 0, "plugins/ is stale: run python3 devtools/build_plugins.py"
 

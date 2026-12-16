@@ -9658,6 +9658,212 @@ def prerequisite_planning(p, harness, case):
     propose(dict(plan, edges=[]), 0)
 
 
+def selection_setting(p, mode):
+    path = p.root / ".devtools/gnd-adoption.json"
+    path.write_text(json.dumps(dict(version=1, mode=mode)))
+    commit(p.root)
+    return path
+
+
+def selection_scan(p, harness, mode):
+    validators = p.root / "validators.json"
+    inventory = {f"validator-{i:02d}": "v1" for i in range(50)}
+    validators.write_text(json.dumps(inventory))
+    commit(p.root)
+    plan = prerequisite_scan(p, harness)
+    validators.write_text(json.dumps(dict(inventory, **{"validator-04": "v2", "validator-39": "v2"})))
+    selection_setting(p, mode)
+    decisions = ["validator-04", "validator-39"]
+    return dict(plan, edges=plan["edges"][:1], adoption=dict(
+        mode=mode, decisions=decisions, consumer="scanner.list", application="first"))
+
+
+def test_gnd_first_selection_T1_preview(mvp):
+    p = mvp
+    path = p.root / ".devtools/gnd-adoption.json"
+    for prior in (None, '{ "version": 1, "mode": "native" }\n'):
+        if prior:
+            path.write_text(prior)
+        before = progress_files(p.root)
+        head = git_in(p.root, "rev-parse", "HEAD")
+        for mode in ("legacy", "incremental", "native"):
+            result = p.run("adoption", "--preview", mode)
+            assert set(result["modes"]) == {"legacy", "incremental", "native"}
+            assert result["mode"] == ("native" if prior else "legacy")
+            assert result["source"] == (".devtools/gnd-adoption.json" if prior else "default")
+            assert result["file"] == ".devtools/gnd-adoption.json"
+            assert json.loads(result["preview"]["contents"]) == dict(version=1, mode=mode)
+            assert result["rollback"]["contents"] == prior
+            assert result["rollback"]["action"] == ("restore" if prior else "remove")
+            assert "route" not in result
+        assert progress_files(p.root) == before and git_in(p.root, "rev-parse", "HEAD") == head
+
+    for invalid in ('{"version":true,"mode":"native"}', '{"version":1,"mode":"unknown"}',
+                    '{"version":1,"mode":"legacy","mode":"native"}', '{"version":1,"mode":"legacy","extra":1}'):
+        path.write_text(invalid)
+        p.run("adoption", error="BAD_ADOPTION")
+    path.unlink()
+    path.symlink_to(p.settings)
+    p.run("adoption", error="BAD_ADOPTION")
+
+
+def selection_routes(p, harness):
+    plan = selection_scan(p, harness, "incremental")
+    p.subject.parent.mkdir(parents=True, exist_ok=True)
+    original = p.subject.read_text() if p.subject.exists() else "# Scanner\n"
+    scope = plan["adoption"]
+    def declare(**changes):
+        p.subject.write_text(original + prerequisite_line(dict(plan, adoption=dict(scope, **changes))))
+
+    for invalid in (dict(decisions=[]), dict(decisions=[" ", "second"]), dict(decisions=["one", "one"]),
+                    dict(consumer=" "), dict(application="auto"), dict(mode="native")):
+        declare(**invalid)
+        prerequisite_check(p, 1)
+    routes = {"first": "gnd-existing-applications", "extend": "gnd-existing-applications", "new": "gnd-application"}
+    for action, skill in routes.items():
+        declare(application=action)
+        before = progress_files(p.root)
+        assert "route" not in p.run("adoption")
+        p.run("adoption", *p.selector, error="USAGE", code=2)
+        other = next(item for item in routes if item != action)
+        p.run("adoption", "--permit", other, *p.selector, error="BAD_ADOPTION")
+        route = p.run("adoption", "--permit", action, *p.selector)["route"]
+        assert route == dict(skill=skill, **dict(scope, application=action), input=plan["input"])
+        assert progress_files(p.root) == before
+    declare(application="none")
+    prerequisite_check(p, 0)
+    p.run("adoption", "--permit", "first", *p.selector, error="BAD_ADOPTION")
+    declare()
+    proof = p.root / plan["edges"][0]["proof"]["path"]
+    proof.unlink()
+    p.run("adoption", "--permit", "first", *p.selector, error="BAD_ADOPTION")
+
+
+def test_gnd_first_selection_T4_milestone(mvp):
+    selection_routes(mvp, mvp.harness)
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_gnd_first_selection_T4_roadmap(roadmap_scan, harness):
+    selection_routes(roadmap_scan, harness)
+
+
+def test_gnd_first_selection_T2_initial_milestone(mvp):
+    p = mvp
+    plan = selection_scan(p, p.harness, "native")
+    del plan["adoption"]
+    p.declare(extra=prerequisite_line(plan))
+    p.approve()
+    selection_setting(p, "legacy")
+    p.unit("check", error="BAD_PREREQUISITE", message="native")
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_gnd_first_selection_T2_initial_roadmap(roadmap_scan, harness):
+    p = roadmap_scan
+    plan = selection_scan(p, harness, "native")
+    original = p.context.read_text()
+    p.blocked("native", *APPROVE_SCAN)
+    p.context.write_text(original + prerequisite_line(dict(plan, adoption=dict(plan["adoption"], mode="incremental"))))
+    p.blocked("native", *APPROVE_SCAN)
+    p.context.write_text(original + prerequisite_line(plan))
+    runtime = p.gnd_settings.read_bytes()
+    p.gnd_settings.write_text('{"gnd_command":"no-such-gnd"}')
+    p.blocked("gnd|judgment unavailable", *APPROVE_SCAN)
+    p.gnd_settings.write_bytes(runtime)
+    p.approve_scan()
+
+
+def selection_amendment(p, plan):
+    reader, = plan["edges"]
+    proof = reader["proof"]
+    original = p.root / proof["path"]
+    renewed = original.with_name("reviewed-reader.json")
+    renewed.write_bytes(original.read_bytes() + b"\n")
+    ref = dict(path=renewed.relative_to(p.root).as_posix(), sha256=progress_digest(renewed))
+    return dict(plan, edges=[dict(reader, proof=ref)])
+
+
+def test_gnd_first_selection_T3_paused_milestone(mvp):
+    p = mvp
+    plan = selection_scan(p, p.harness, "incremental")
+    selected = prerequisite_line(plan)
+    p.declare(extra=selected)
+    p.approve()
+    runtime = p.gnd_settings.read_bytes()
+    p.gnd_settings.write_text('{"gnd_command":"no-such-gnd"}')
+    p.unit("check", error="BAD_PREREQUISITE")
+    p.gnd_settings.write_bytes(runtime)
+    p.transition("start")
+    p.transition("pause")
+    selection_setting(p, "legacy")
+    token = p.unit("status")["token"]
+    proof = p.root / plan["edges"][0]["proof"]["path"]
+    saved = proof.read_bytes()
+    proof.unlink()
+    p.unit("resume", expect=token, error="BAD_PREREQUISITE")
+    proof.write_bytes(saved)
+    p.transition("resume", token=token)
+    baseline = git_in(p.root, "rev-parse", "HEAD")
+    original = p.plan.read_text()
+    narrowed = dict(plan, adoption=dict(plan["adoption"], decisions=["validator-04"]))
+    legacy = {k: v for k, v in plan.items() if k != "adoption"}
+    for amendment in (narrowed, legacy):
+        p.plan.write_text(original.replace(selected, prerequisite_line(amendment)))
+        p.amend()
+        p.unit("setup", error="BAD_PREREQUISITE", message="adoption")
+        git_in(p.root, "reset", "--hard", baseline)
+    p.plan.write_text(original.replace(selected, prerequisite_line(selection_amendment(p, plan))))
+    p.amend()
+    p.unit("setup")
+    assert p.run("adoption", "--permit", "first", *p.selector)["route"]["mode"] == "incremental"
+
+    future = p.notes.parent.parent / "future/notes/future-plan.md"
+    future.parent.mkdir(parents=True)
+    p.selector = ("--milestone", "future")
+    future.write_text(selected)
+    prerequisite_check(p, 1, "legacy")
+    future.write_text(prerequisite_line(legacy))
+    prerequisite_check(p, 0)
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_gnd_first_selection_T3_amended_roadmap(roadmap_scan, harness):
+    p = roadmap_scan
+    plan = selection_scan(p, harness, "incremental")
+    original = p.context.read_text()
+    p.context.write_text(original + prerequisite_line(plan))
+    p.approve_scan()
+    selection_setting(p, "legacy")
+    p.run("check", "--plans", "01")
+    proof = p.root / plan["edges"][0]["proof"]["path"]
+    saved = proof.read_bytes()
+    proof.unlink()
+    p.blocked("evidence|asset", "wave-start", "01", "1")
+    proof.write_bytes(saved)
+    p.run("advance", "--to", "gaps_found")
+    amended = selection_amendment(p, plan)
+    for changes in (dict(adoption=dict(plan["adoption"], decisions=["validator-39"])),
+                    dict(input=dict(plan["input"], revision=git_in(p.root, "rev-parse", "HEAD")))):
+        p.context.write_text(original + prerequisite_line(dict(amended, **changes)))
+        p.blocked("adoption", *APPROVE_SCAN)
+    p.context.write_text(original + prerequisite_line(amended))
+    p.approve_scan()
+    future = p.folder.parent / "02-filter/02-CONTEXT.md"
+    future.parent.mkdir()
+    p.selector = ("--phase", "02")
+    future.write_text(prerequisite_line(plan))
+    prerequisite_check(p, 1, "legacy")
+    future.write_text(prerequisite_line({k: v for k, v in plan.items() if k != "adoption"}))
+    prerequisite_check(p, 0)
+    future.unlink()
+    future.parent.rmdir()
+    p.blocked(r"\Adedup: missing wave admitted evidence\Z", *START_FILTER)
+    p.run(*p.candidate(), "--run-pytest")
+    p.run(*p.candidate("2"))
+    prerequisite_filter_outputs(p, "python -m pytest -q --phase 01 " + ROADMAP_NODE)
+
+
 PREREQUISITE_CASES = ["T1-edges", "T1-renamed", "T2-evidence", "T2-selection", "T3-dependency"]
 
 

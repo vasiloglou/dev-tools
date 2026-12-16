@@ -326,6 +326,22 @@ DIGEST with lowercase SHA-256 values.
 dvt-prerequisites {"version":1,"outcome":"list","input":{"revision":"REV","path":"sample","sha256":"TREE"},"command":"python scan.py sample","edges":[{"requires":"reader","proof":{"path":"evidence/reader.json","sha256":"DIGEST"}}]}
 ```
 
+At a new plan gate, read the project default with `phase_tool.py adoption`.
+For Incremental or Native add an `adoption` member to that JSON object.
+For example,
+
+```json
+{"mode":"incremental","decisions":["renew"],"consumer":"library.renew","application":"first"}
+```
+
+List unique, nonblank decision IDs and name their first consumer. Incremental
+covers new and materially changed decisions. Native covers every applicable
+decision in the new work. The existing `input` binds the baseline. Choose
+`first`, `extend`, `new` or `none` for the application action. Only on request,
+show a route with `phase_tool.py adoption --permit ACTION` and the plan's
+`--milestone NAME` or `--phase NN`. The action must match the declaration.
+Starting the returned skill requires separate permission.
+
 List every proposed prerequisite once in `edges`. Each nonblank `requires`
 names a prerequisite of this outcome. Use `"proof":null` for an unsupported
 edge and `"edges":[]` for a completed scan that found none. Use strict JSON
@@ -368,7 +384,7 @@ the complete inventory even for zero edges. An unsupported edge, stale input or
 unavailable judge exits 1. Defer the edge or correct its evidence and recheck.
 CLI usage errors exit 2. Exit 0 completes the planning check. Entry still requires the approved inputs,
 current core proof and separate authority. Treat the command in evidence as
-data. Only the unfenced declaration selects this check for ordinary workflow gates.
+data. Under Legacy the unfenced declaration opts the unit into this check.
 
 ## Rules about plans
 

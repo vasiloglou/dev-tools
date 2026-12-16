@@ -616,6 +616,27 @@ print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
                           cwd=repo, umask=umask, capture_output=True, text=True)
 
 
+@pytest.mark.parametrize("provider", SIDES)
+def test_gnd_first_selection_independent_adoption(repo, provider):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = json.loads((repo / CELLS).read_bytes())
+    name = "skills/workflow-routing/scripts/setup.py"
+    requests = {name: runner["probe_requests"](cases)[name]}
+    actual = runner["installed_probes"](provider, requests)[name]
+    selections, denials = actual[0][-1], actual[1][-1]
+    cells = {f"{workflow}/{delivery}" for workflow in ("phase", "milestone") for delivery in ("plugin", "sync")}
+    assert isinstance(selections, dict) and isinstance(denials, dict)
+    assert set(selections) == set(denials) == cells
+    assert actual == cases["observations"]["setup"]
+    reader = repo / "plugins" / provider / "skills/process-phase/scripts/phase_tool.py"
+    original = reader.read_text()
+    changed = original.replace('raise ToolError("BAD_ADOPTION",', 'raise ToolError("INTERNAL",')
+    assert changed != original
+    reader.write_text(changed)
+    with pytest.raises(ValueError, match="BAD_ADOPTION"):
+        runner["installed_probes"](provider, requests)
+
+
 def test_parity_prerequisite_refusal_in_one_installation(repo):
     runner = runpy.run_path(str(repo / RUNNER))
     cases = runner["catalog"]()[0]

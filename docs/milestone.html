@@ -808,6 +808,12 @@ PY</pre>
   <pre class="code">"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" \
   "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" \
   milestone status --name reader --phase phase-1 --harness claude --format json</pre>
+  <p>Before the first plan ruling, run <code>phase_tool.py adoption</code> and
+    review the mode and source with the owner. For Incremental or Native, declare
+    the scoped decision IDs, first consumer and requested application action with
+    the prerequisite evidence. The original ruling retains the selection when
+    the milestone resumes or the owner amends its plan.
+    <a href="adopt.html#gnd-adoption">Preview or change the future default</a></p>
   <p>To check what the first result requires, add one unfenced <code>dvt-prerequisites</code>
     line to the milestone plan. Before approval run <code>phase_tool.py check --prerequisites --milestone NAME</code>.
     Defer an edge that lacks a bound omission result or scoped owner ruling. Before an addition,

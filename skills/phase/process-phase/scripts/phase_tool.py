@@ -1697,6 +1697,73 @@ def _declaration_lines(data, label):
             if any(_declaration_attempt(line[:m.start()], line[m.end():]) for m in marker.finditer(line))]
 
 
+ADOPTION_FILE = ".devtools/gnd-adoption.json"
+ADOPTION_MODES = {
+    "legacy": "Keep existing planning gates and optional prerequisite checks.",
+    "incremental": "Assess new and materially changed decisions in the new work.",
+    "native": "Assess all applicable decisions in the new work.",
+}
+APPLICATION_ROUTES = {"first": "gnd-existing-applications", "extend": "gnd-existing-applications",
+                      "new": "gnd-application"}
+
+
+def adoption_setting(root, revision=None):
+    if revision is None:
+        path = root / ADOPTION_FILE
+        dedup_require(path.resolve() == path and (not path.exists() or path.is_file()),
+                      f"expected a regular file: {ADOPTION_FILE}")
+        raw = path.read_bytes() if path.exists() else None
+    else:
+        parent = dedup_entry(root, revision, ".devtools")
+        dedup_require(not parent or parent[1] == "tree", f"unsafe parent of {ADOPTION_FILE}")
+        source = dedup_source(root, revision, ADOPTION_FILE)
+        raw = source[1] if source else None
+    if raw is None:
+        return "legacy", None
+    contents = raw.decode("utf-8")
+    value = json.loads(contents, object_pairs_hook=planning_fields)
+    dedup_require(isinstance(value, dict) and value.keys() == {"version", "mode"}
+                  and type(value["version"]) is int and value["version"] == 1
+                  and isinstance(value["mode"], str) and value["mode"] in ADOPTION_MODES,
+                  f"expected version 1 and one adoption mode in {ADOPTION_FILE}")
+    return value["mode"], contents
+
+
+def adoption_policy(selected, expected):
+    """Compare a declaration with a prospective mode or a previously approved scope."""
+    mode = expected["mode"] if isinstance(expected, dict) else expected
+    if selected is None or "adoption" not in selected:
+        dedup_require(mode == "legacy", f"expected dvt-prerequisites with {mode} adoption")
+        return "legacy"
+    scope = selected["adoption"]
+    dedup_require(isinstance(scope, dict) and scope.keys() == {"mode", "consumer", "decisions", "application"}
+                  and mode != "legacy" and scope["mode"] == mode, f"adoption conflicts with {mode} selection")
+    decisions = scope["decisions"]
+    dedup_require(isinstance(decisions, list) and decisions
+                  and all(isinstance(v, str) and v.strip() for v in decisions)
+                  and len({v.strip() for v in decisions}) == len(decisions), "adoption needs unique nonblank decision IDs")
+    dedup_require(isinstance(scope["consumer"], str) and scope["consumer"].strip()
+                  and scope["application"] in (*APPLICATION_ROUTES, "none"), "invalid adoption consumer or action")
+    bound = dict(scope, input=selected.get("input"))
+    if isinstance(expected, dict):
+        prior = dict(expected, decisions=sorted(expected["decisions"]))
+        dedup_require(prior == dict(bound, decisions=sorted(decisions)), "restore the approved adoption scope and input")
+    return bound
+
+
+def prerequisite_selection(data, required=False):
+    rows = prerequisite_declarations(data, "dvt-prerequisites")
+    if not rows and not required:
+        return None
+    dedup_require(len(rows) == 1, "expected one unfenced dvt-prerequisites declaration")
+    return rows[0]
+
+
+class PrerequisiteCheck(NamedTuple):
+    identity: str | None
+    policy: str | dict
+
+
 def prerequisite_declarations(data, marker):
     lines = (s for s in unfenced_lines(data.decode()) if s is not None)
     selected = []
@@ -1808,7 +1875,8 @@ def prerequisite_observation(root, edge, scope, revision, helper, approval):
 
 def prerequisite_facts(root, data, *, revision, approval=False):
     helper = native_adapter()
-    dedup_require(data.keys() == {"version", "outcome", "input", "command", "edges"}
+    fields = {"version", "outcome", "input", "command", "edges"}
+    dedup_require(data.keys() in (fields, fields | {"adoption"})
                   and type(data["version"]) is int and data["version"] == 1 and isinstance(data["edges"], list)
                   and all(isinstance(data[k], str) and data[k].strip() for k in ("outcome", "command")),
                   "expected prerequisite version 1, outcome, command, input and complete edges list")
@@ -1835,12 +1903,13 @@ def prerequisite_facts(root, data, *, revision, approval=False):
     return facts
 
 
-def check_prerequisites(root, data, *, revision, required=False, verified=None, approval=False):
-    declarations = prerequisite_declarations(data, "dvt-prerequisites")
-    if not declarations and not required:
-        return None
-    dedup_require(len(declarations) == 1, "expected one unfenced dvt-prerequisites declaration")
-    selected, = declarations
+def check_prerequisites(root, data, *, revision, required=False, verified=None, approval=False, policy=None):
+    selected = prerequisite_selection(data, required)
+    if policy is None:
+        policy, _ = adoption_setting(root, revision)
+    policy = adoption_policy(selected, policy)
+    if selected is None:
+        return PrerequisiteCheck(None, policy)
     facts = prerequisite_facts(root, selected, revision=revision, approval=approval)
     identity = dedup_digest(dedup_bytes(selected))
     if verified is None or identity not in verified:
@@ -1851,10 +1920,10 @@ def check_prerequisites(root, data, *, revision, required=False, verified=None, 
         dedup_require(not findings, " ".join(f"{row['rule']}: {row['message']}" for row in findings))
         if verified is not None:
             verified.add(identity)
-    return identity
+    return PrerequisiteCheck(identity, policy)
 
 
-def roadmap_prerequisites(pl, nn, *, required=False, revision=None, verified=None, approval=False):
+def roadmap_prerequisites(pl, nn, *, required=False, revision=None, verified=None, approval=False, policy=None):
     folder = pl.phase_dir(nn)
     path = (folder or pl.dir / "phases" / nn) / f"{nn}-CONTEXT.md"
     try:
@@ -1865,7 +1934,7 @@ def roadmap_prerequisites(pl, nn, *, required=False, revision=None, verified=Non
             source = dedup_source(pl.root, revision, path.relative_to(pl.root).as_posix())
             data = source[1] if source else b""
         return check_prerequisites(pl.root, data, revision=revision, required=required,
-                                   verified=verified, approval=approval)
+                                   verified=verified, approval=approval, policy=policy)
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         raise ValueError(f"{path.relative_to(pl.root)}: {exc}") from exc
 
@@ -1875,26 +1944,67 @@ def plan_set_id(files, selection):
     return dedup_digest(json.dumps(bound, sort_keys=True).encode())
 
 
-def retained_prerequisites(pl, nn, catalog, candidate=None, *, proposal=False):
+def roadmap_approval(pl, nn, catalog, verified):
+    """Read the original mode at approval and the last declaration before an amendment."""
+    pattern = f":(glob){glob.escape(PLANNING)}/phases/{nn}-*/{nn}-EVIDENCE/dedup/plan-sets/*.json"
+    history = git(pl.root, "log", "--full-history", "--simplify-merges", "--no-renames", "--reverse",
+                  "--format=%H", "HEAD", "--", pattern)
+    if not history:
+        dedup_require(history == "" or (not catalog and not git(pl.root, "rev-parse", "--verify", "HEAD")),
+                      "cannot identify the plan-set approval")
+        return None
+    dedup_require(catalog, "restore the approved plan-set binding")
+    _, evidence = dedup_locations(pl, nn)
+    sets = evidence / "plan-sets"
+    first = history.split()[0]
+    state = prerequisite_blob(pl.root, first, rel(pl.root, pl.dir / "STATE.md"))
+    pointers = json.loads(parse_frontmatter(state.decode()).get("dedup_plan_sets", "{}"))
+    ident = pointers.get(nn)
+    dedup_require(isinstance(ident, str) and re.fullmatch("[a-f0-9]{64}", ident), "missing original plan-set approval")
+    manifest = sets / (ident + ".json")
+    record = json.loads(prerequisite_blob(pl.root, first, rel(pl.root, manifest)))
+    original = roadmap_prerequisites(pl, nn, revision=first, approval=True, verified=verified)
+    dedup_require(record.get("prerequisites_sha256") == original.identity
+                  and plan_set_id(record["files"], original.identity) == ident,
+                  "approved prerequisite selection changed at the original plan-set approval")
+    expected = catalog.get("prerequisites_sha256")
+    dedup_require(not original.identity or expected, "restore the approved prerequisite selection")
+    if not expected:
+        return original.policy
+    manifest = sets / (plan_set_id(catalog["files"], expected) + ".json")
+    history = git(pl.root, "log", "--full-history", "--simplify-merges", "--no-renames",
+                  "--format=%H", "HEAD", "--", ":(literal)" + rel(pl.root, manifest))
+    dedup_require(history is not None and len(history.split()) <= 1, "cannot identify the plan-set approval")
+    if history.strip() == first:
+        dedup_require(original.identity == expected, "approved prerequisite selection changed")
+        return original.policy
+    if history.strip():
+        approved = roadmap_prerequisites(pl, nn, revision=history.strip(), approval=True, verified=verified,
+                                         policy=original.policy)
+        dedup_require(approved.identity == expected, "approved prerequisite selection changed at the plan-set approval")
+        return approved.policy
+    return original.policy
+
+
+def retained_prerequisites(pl, nn, catalog, candidate=None, *, proposal=False, required=False, approving=False):
     expected = catalog.get("prerequisites_sha256")
     verified = set()
-    if expected:
-        _, evidence = dedup_locations(pl, nn)
-        manifest = evidence / "plan-sets" / (plan_set_id(catalog["files"], expected) + ".json")
-        history = git(pl.root, "log", "--full-history", "--simplify-merges", "--no-renames",
-                      "--format=%H", "HEAD", "--", ":(literal)" + rel(pl.root, manifest))
-        dedup_require(history is not None and len(history.split()) <= 1, "cannot identify the plan-set approval")
-        if history.strip():  # A newly published plan set may still await its first commit.
-            approved = roadmap_prerequisites(pl, nn, revision=history.strip(), approval=True, verified=verified)
-            dedup_require(approved == expected, "approved prerequisite selection changed at the plan-set approval")
-    current = roadmap_prerequisites(pl, nn, required=proposal and expected is not None, verified=verified)
-    if not proposal:
-        dedup_require(current == expected, "approved prerequisite selection changed")
-    if current and candidate:
+    policy = roadmap_approval(pl, nn, catalog, verified)
+    awaiting_commit = catalog and policy is None
+    if approving and policy is None:
+        policy, committed = adoption_setting(pl.root, "HEAD")
+        dedup_require(adoption_setting(pl.root)[1] == committed, f"commit or restore {ADOPTION_FILE} before approval")
+    if not catalog and not proposal:
+        policy = "legacy"  # A pre-plan-set phase can already be in progress.
+    current = roadmap_prerequisites(pl, nn, required=required or (proposal and expected is not None),
+                                    verified=verified, policy=policy)
+    if not proposal or awaiting_commit:
+        dedup_require(current.identity == expected, "approved prerequisite selection changed")
+    if current.identity and candidate:
         dedup_require(isinstance(candidate, str) and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", candidate),
                       "expected a full candidate commit ID")
-        observed = roadmap_prerequisites(pl, nn, revision=candidate, verified=verified)
-        dedup_require(observed == expected, "candidate changed the approved prerequisites")
+        observed = roadmap_prerequisites(pl, nn, revision=candidate, verified=verified, policy=current.policy)
+        dedup_require(observed.identity == expected, "candidate changed the approved prerequisites")
     return current
 
 
@@ -1912,15 +2022,47 @@ def prerequisite_catalog(pl, nn):
 
 def prerequisite_proposal(pl, args):
     if args.phase is not None:
-        return roadmap_prerequisites(pl, norm_phase(args.phase), required=True)
+        nn = norm_phase(args.phase)
+        catalog = prerequisite_catalog(pl, nn) if (pl.dir / "STATE.md").is_file() else {}
+        return retained_prerequisites(pl, nn, catalog, proposal=True, required=True)
     name = args.milestone
     dedup_require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", name), "expected a milestone name")
     path = pl.dir / "milestones" / name / "notes" / f"{name}-plan.md"
     try:
         dedup_require(path.resolve() == path and path.is_relative_to(pl.root), "unsafe milestone plan path")
-        return check_prerequisites(pl.root, path.read_bytes(), revision=None, required=True)
+        adapter = native_adapter()
+        db = adapter["Checkout"](pl.root, sys.modules[__name__], revision=dedup_revision(pl.root))
+        unit = adapter["Milestone"](db, PLANNING, name, "phase-1")
+        policy, _ = unit.prerequisite_policy(db.head)
+        return check_prerequisites(pl.root, path.read_bytes(), revision=None, required=True, policy=policy)
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         raise ValueError(f"{path.relative_to(pl.root)}: {exc}") from exc
+
+
+def cmd_adoption(pl, args):
+    unit = args.phase is not None or args.milestone is not None
+    if unit != (args.permit is not None):
+        raise ToolError("USAGE", "use --permit with one --phase or --milestone", exit_code=2)
+    try:
+        if args.permit:
+            checked = prerequisite_proposal(pl, args)
+            scope = checked.policy
+            dedup_require(isinstance(scope, dict) and scope["application"] == args.permit,
+                          "permission must match the checked adoption action")
+            return dict(route=dict(scope, skill=APPLICATION_ROUTES[args.permit]),
+                        prerequisites_sha256=checked.identity)
+        mode, contents = adoption_setting(pl.root)
+        result = dict(mode=mode, source=ADOPTION_FILE if contents is not None else "default", file=ADOPTION_FILE,
+                      modes=ADOPTION_MODES, scope=ADOPTION_MODES[mode])
+        if args.preview:
+            proposed = json.dumps(dict(version=1, mode=args.preview), separators=(",", ":")) + "\n"
+            result.update(preview=dict(mode=args.preview, scope=ADOPTION_MODES[args.preview], contents=proposed,
+                                       action="create" if contents is None else "replace"),
+                          rollback=dict(action="remove" if contents is None else "restore", contents=contents),
+                          instruction="Save and commit the preview contents to select the default for new work.")
+        return result
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        raise ToolError("BAD_ADOPTION", str(exc)) from exc
 
 
 def _premise_notes(pl, folder, nn):
@@ -2849,7 +2991,7 @@ def check_plans(pl: Planning, nn: str, *, prerequisites=True) -> tuple:
                 amendment = state.get("phase_status") == "gaps_found" and norm_phase(state["current_phase"]) == nn
                 retained_prerequisites(pl, nn, catalog, proposal=amendment)
             else:
-                roadmap_prerequisites(pl, nn)
+                retained_prerequisites(pl, nn, catalog, proposal=True)
         current = roadmap_mvp(pl, nn)
         folder, rows = traceability(tests.read_text(encoding="utf-8") if tests.is_file() else "", strict=current)
         if current:
@@ -7149,7 +7291,7 @@ def cmd_check(pl: Planning, args) -> dict:
         if any(getattr(args, key) for key in other):
             raise ToolError("USAGE", "run the prerequisite check on its own", exit_code=2)
         try:
-            return dict(prerequisites_sha256=prerequisite_proposal(pl, args))
+            return dict(prerequisites_sha256=prerequisite_proposal(pl, args).identity)
         except (ValueError, OSError) as exc:
             raise ToolError("BAD_PREREQUISITE", str(exc)) from exc
     run_all = args.all or not any([args.context, args.plan, args.skill, args.ignored, args.testlock,
@@ -7375,7 +7517,8 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
     if target == "plan_approved":
         try:
             catalog = prerequisite_catalog(pl, nn)
-            pl.prerequisite_selection = retained_prerequisites(pl, nn, catalog, proposal=True)
+            checked = retained_prerequisites(pl, nn, catalog, proposal=True, approving=True)
+            pl.prerequisite_selection = checked.identity
         except (ValueError, OSError) as exc:
             return [f"prerequisites: {exc}"]
         problems.extend(_plan_approval_problems(pl, nn, current, accepted))
@@ -8539,6 +8682,7 @@ class SingleValue(argparse.Action):
 
 
 COMMANDS = {
+    "adoption": cmd_adoption,
     "milestone": cmd_milestone,
     "wave-exposure": cmd_wave_exposure,
     "wave-start": cmd_wave, "wave-accept": cmd_wave, "wave-adopt": cmd_wave_adopt, "dedup-audit": cmd_dedup_audit, "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
@@ -8564,6 +8708,13 @@ def build_parser() -> Parser:
     common.add_argument("--format", choices=["json", "md"], default=argparse.SUPPRESS)
     common.add_argument("--root", default=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="cmd", required=True, parser_class=Parser)
+    p = sub.add_parser("adoption", parents=[common], allow_abbrev=False, help="preview adoption or show a requested route")
+    action = p.add_mutually_exclusive_group()
+    action.add_argument("--preview", choices=ADOPTION_MODES, action=SingleValue)
+    action.add_argument("--permit", choices=APPLICATION_ROUTES, action=SingleValue)
+    subject = p.add_mutually_exclusive_group()
+    subject.add_argument("--phase", action=SingleValue)
+    subject.add_argument("--milestone", action=SingleValue)
     p = sub.add_parser("milestone", parents=[common], allow_abbrev=False,
                        help="check native milestone evidence or checkpoint a phase")
     p.add_argument("action", choices=("setup", "status", "check", "branch", "start", "pause", "resume", "amend",

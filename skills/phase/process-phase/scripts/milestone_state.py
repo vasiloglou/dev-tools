@@ -767,22 +767,33 @@ class Milestone:
             raise Refusal("LEGACY", message) from exc
         require(common == before, "LEGACY", message)
 
+    def prerequisite_policy(self, rev):
+        """Follow plan rulings in order. Only the first ruling reads a project default."""
+        db = self.git
+        policy = None
+        required = False
+        for name in self.inventory(rev):
+            if name[4:] != "plan.md":
+                continue
+            gate = self.introduction(rev, f"{self.home}/{name}")
+            plan = db.historical(gate, self.plan, "NO_PLAN")
+            selected = db.tool.prerequisite_selection(plan)
+            if required and selected is None:
+                raise ValueError("restore the approved prerequisite selection")
+            if policy is None:
+                policy, _ = db.tool.adoption_setting(db.root, gate)
+            policy = db.tool.adoption_policy(selected, policy)
+            required = selected is not None
+        return policy, required
+
     def plan_prerequisites(self, plan, gate, rev):
         """The plan ruling retains the declaration, input tree and transitive evidence digests."""
         db = self.git
-        def selected(raw):
-            try:
-                return b"dvt-prerequisites" in raw and db.tool.prerequisite_declarations(raw, "dvt-prerequisites")
-            except ValueError as exc:
-                raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
-
-        if not selected(plan):
-            previous = [name for name in self.inventory(gate) if name[4:] == "plan.md"][:-1]
-            for name in reversed(previous):
-                earlier = self.introduction(gate, f"{self.home}/{name}")
-                raw = db.historical(earlier, self.plan, "NO_PLAN")
-                if selected(raw):
-                    raise Refusal("BAD_PREREQUISITE", f"{self.plan}: restore the approved prerequisite selection")
+        try:
+            policy, selected = self.prerequisite_policy(gate)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
+        if not selected:
             return
         snapshots = [gate, rev]
         if db.live and rev == db.head:
@@ -795,7 +806,7 @@ class Milestone:
                 continue
             try:
                 db.tool.check_prerequisites(db.root, plan, revision=snapshot, verified=db.judged_prerequisites,
-                                            approval=approval)
+                                            approval=approval, policy=policy)
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
                 raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
             db.prerequisite_snapshots.add(key)

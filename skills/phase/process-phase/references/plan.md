@@ -98,7 +98,13 @@ Plan for parallelism explicitly. A strictly sequential chain is the most expensi
 - Show the example at the first checkpoint. On a miss, report the blocker and smallest recovery. Once the case succeeds, choose the smallest ready approved addition and preserve the original example. Keep deferred work and its destination in the plan. Changing a required outcome needs an owner ruling.
 - A task should normally land within one to two hours.
 
-To select prerequisite checks for this phase, put the complete
+Before approving a new plan set, run the delivered `phase_tool.py adoption`
+and show the mode and source. Offer `adoption --preview incremental` for an
+existing project or `--preview native` for a new one. Review the named
+decisions, first consumer, input baseline and application action with the
+owner. On resume or gap-plan reapproval, retain the original selection.
+
+For Incremental, Native or a Legacy phase selecting prerequisite checks, put the complete
 `dvt-prerequisites` declaration in `NN-CONTEXT.md` using
 `{{devtools:skill_root}}/components/references/rules.md`. Before approving the plans,
 run this check from the project root.

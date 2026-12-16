@@ -36,8 +36,8 @@
     },
     "routing": {
       "mode": "both",
-      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider. Apply approved SessionStart once and honor local refusal. Bind public setup facts and preserve duplicate effective handlers",
-      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes. Refuse stale setup and missing permission. Reject changed graph status, forged startup ownership, dropped producers and extra startup handlers",
+      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider. Apply approved SessionStart once and honor local refusal. Bind public setup facts and preserve duplicate effective handlers. Preview a prospective Legacy default through the installed and copied adoption readers for both workflows",
+      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes. Refuse stale setup and missing permission. Reject changed graph status, forged startup ownership, dropped producers and extra startup handlers. Refuse an application route for a plan missing its selected adoption scope",
       "owners": {
         "skills/workflow-routing/SKILL.md": "--replace-provider",
         "skills/workflow-routing/scripts/setup.py": "@setup",
@@ -420,7 +420,7 @@
     "skills/components/references/reach.md": "75e063a29a552bce80a4f27b3e787a57634fcbd98d85b137a66497f362a9af4a",
     "skills/components/references/reader-brief.md": "178981bfbcb93d394e17f5efb8e628f38180113bc9c947ff68cb06a3cf90adea",
     "skills/components/references/review.md": "f08cc78ca94b6f41b0a9db592423e6e614aba48e7363ecad93b2f714485ecf4d",
-    "skills/components/references/rules.md": "00e59e693f4fa047cdf5c357ba60031d25fdb03c22789500d7b10b4f533a4ea0",
+    "skills/components/references/rules.md": "83352d3e154508f9cff5cc2d035181884eb32f59706bed8db326519f9c691527",
     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
     "skills/dev-handoff/SKILL.md": {
@@ -444,12 +444,12 @@
       "dvtm": "499bab469a3c610623333c8859c011cbf8c01deef75fe68c4a290504dff6c119"
     },
     "skills/gnd-application/SKILL.md": {
-      "dvtp": "b544072210f6df46890e65e41667913d728cf512ee24c5efcd8a3a615a2b9a28",
-      "dvtm": "1c99182376a02c56a043aafdc60345f4898aace722d6ed2554a6b35bd7d3d2de"
+      "dvtp": "2c3d14d4b52687761c66cf16de25c1ba6286c8a20b4de176ea402d6f96ef6896",
+      "dvtm": "2331dae142d75ac1eea4f4c562031696707774eff48b3c24b93cb1df01bd0ba9"
     },
     "skills/gnd-existing-applications/SKILL.md": {
-      "dvtp": "71764c6dc07788ffcc4dfc286bd610c39a84f9ea61faa84ff820b72af67672c8",
-      "dvtm": "de05ad3f53f855397c9f85bef7447f048ca1154973b4671ca4f63a70888e1d8e"
+      "dvtp": "e699c195792a68fabc6fea5a78d2f5a95a831b9909a418dfe4adb09e7244b696",
+      "dvtm": "e1374289b47a6db137f94ff965c35f7570960aa7069ee827191640cc5e6c2126"
     },
     "skills/gnd-existing-applications/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/handle-issue/SKILL.md": {
@@ -504,8 +504,8 @@
     "skills/process-phase/references/milestone-record-format.md": "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
     "skills/process-phase/references/plan.md": {
-      "dvtp": "4b7fbe29e689e543a1a1e7216424d0d7a6fd3120dea87cd24580b5fb959346e7",
-      "dvtm": "104caff63408f9c2458dfcb3e687f2e3222dc365102aaaa6c9faad743b7141c8"
+      "dvtp": "0afeb4cf6464f7b0959f7f0d47b99d4e8b74e9c5411855e42d3c6a473ac0a4d4",
+      "dvtm": "ab660569b59ae8b01f3a75460be662c749c41b0c5b6769f65916b94c8dfb47ab"
     },
     "skills/process-phase/references/review-and-record.md": "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720",
     "skills/process-phase/references/review-convergence.md": "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb",
@@ -562,8 +562,8 @@
     },
     "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
     "skills/process-roadmap-phase/references/plan.md": {
-      "dvtp": "4b7fbe29e689e543a1a1e7216424d0d7a6fd3120dea87cd24580b5fb959346e7",
-      "dvtm": "104caff63408f9c2458dfcb3e687f2e3222dc365102aaaa6c9faad743b7141c8"
+      "dvtp": "0afeb4cf6464f7b0959f7f0d47b99d4e8b74e9c5411855e42d3c6a473ac0a4d4",
+      "dvtm": "ab660569b59ae8b01f3a75460be662c749c41b0c5b6769f65916b94c8dfb47ab"
     },
     "skills/process-roadmap-phase/references/specify.md": {
       "dvtp": "dd227a7ba85d62d53846ff44bf4b60cc6fbda421d502248ba6aa9030ea744df7",
@@ -612,12 +612,12 @@
     },
     "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
     "skills/start-milestone/SKILL.md": {
-      "dvtp": "7d2de70f77adfda08306b906867fafc22547e014e81e958400794ddb960310fa",
-      "dvtm": "f2bc981325d4e8b02293c8d750a039e9b88d8dfb14e052c550734ca8e4ae6349"
+      "dvtp": "9438abb176675a298238d600a7faf6d00c1a25e1cac881f7ebca1b3de59a4603",
+      "dvtm": "402dcbf3ed8be56b4b57899ce78ab2d309e02b6081ea34b5d0feaa2a58ff5c7a"
     },
     "skills/workflow-routing/SKILL.md": {
-      "dvtp": "01eb1cba77020d1f5071206a5911e98b3c48af4e72cab744be881ebf0bb775ff",
-      "dvtm": "49a15e055cc0edf4c8c397c0c6815eaf6ab2d017b41a5c311a9ec8434d699ab5"
+      "dvtp": "9f92c3de55b85581761e8e35dd07d858aafa1bbbb30b2835d09ecd0e4dd6a003",
+      "dvtm": "80074aaa8b0c1d18c9efde1048cd200c944c8602692b5064f0737e0a40d60cf9"
     },
     "skills/commit-checks/references/feature-inventory.json": "8b27875f16a1c619d85790611e8821631f0819e6f25c3a2f13c7eed2c0679ca7"
   },
@@ -639,7 +639,13 @@
           ],
           "Review release choices and installed units with feature choices preview.",
           2
-        ]
+        ],
+        {
+          "phase/plugin": "native",
+          "phase/sync": "native",
+          "milestone/plugin": "incremental",
+          "milestone/sync": "incremental"
+        }
       ],
       [
         "roadmap routing is not enabled for this harness",
@@ -650,7 +656,13 @@
           "invalid managed startup definition",
           "Inspect effective session handlers before adding any capture producer.",
           "Inspect effective session handlers before adding any capture producer."
-        ]
+        ],
+        {
+          "phase/plugin": "BAD_ADOPTION",
+          "phase/sync": "BAD_ADOPTION",
+          "milestone/plugin": "BAD_ADOPTION",
+          "milestone/sync": "BAD_ADOPTION"
+        }
       ]
     ],
     "hook_setup": [
