@@ -1,0 +1,28 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The first example tests the prerequisite and the proof for filtering independently in both workflows and installations, with a bounded checkpoint.",
+    "The selection contract preserves existing work through upgrade, amendment and resume.",
+    "The reader migration can show historical compatibility and ambiguity refusal.",
+    "The review controls distinguish general repairs from the seeded patches.",
+    "The library example can establish equivalence, isolate the policy change and demonstrate rollback.",
+    "The declarations, obligations, phase dependencies, paired delivery and close checks cover the proposed outcomes."
+  ],
+  "created": "2026-12-16T00:15:24.132786+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/gnd-first-mvp-first-plan.md",
+      "sha256": "df4ea39f9d01c3dfe4cb73ab40a8765dc32853fdb838a1f1b69976388cee09b6"
+    }
+  ],
+  "head": "a964825965f0d5ae5d7addd6ad803112427472da",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can each phase be implemented and its outcomes falsified in the proposed order? Identify any decisions that must be resolved before the plan gate, distinguishing them from decisions assigned to later spec gates. Review only the supplied plan. The owner selected Gemini for this review in place of Claude after a quota refusal, with no other change of scope. Use one unique F-number at the start of each finding, for example F1. Cite plan line numbers, consequences and reproduction. Give exactly one final verdict.",
+  "subject": "plan",
+  "version": 1
+}
