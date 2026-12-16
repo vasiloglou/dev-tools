@@ -28,6 +28,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
     phase_tool.py wave-exposure NN W --base FULL_SHA [--source-root src] [--harness codex|claude]
                     [--missing-first | --candidate FULL_SHA --stage first|repair --manifest FILE --manifest-sha256 HEX]
     phase_tool.py facts --phase NN
+    phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME
 
 Common options: --format json|md, --root DIR.
 Exit codes: 0 ok, 1 domain failure, 2 usage error or a settings file it cannot use.
@@ -8702,6 +8703,205 @@ def governed_replay(root, rev, branch):
     return False
 
 
+def _reader_module_nodes(tree):
+    """Only bindings in module code can supply globals to the selected functions."""
+    pending = list(tree.body)
+    while pending:
+        node = pending.pop()
+        yield node
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            pending.extend(ast.iter_child_nodes(node))
+
+
+def _reader_regex(expr, engines, imports):
+    """Recognize re bindings and the pattern API on an explicitly imported object."""
+    methods = {"search", "match", "fullmatch", "split", "findall", "finditer", "sub", "subn", "scanner"}
+    while isinstance(expr, (ast.Call, ast.Attribute)):
+        if isinstance(expr, ast.Call):
+            expr = expr.func
+        else:
+            if expr.attr in methods and isinstance(expr.value, ast.Name) and expr.value.id in imports:
+                return True
+            expr = expr.value
+    return isinstance(expr, ast.Name) and expr.id in engines
+
+
+def _reader_imports(nodes, inherited=((), ())):
+    engines, imports = map(set, inherited)
+    assignments = []
+    for node in nodes:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                name = alias.asname or alias.name.split(".")[0]
+                imports.add(name)
+                module = node.module if isinstance(node, ast.ImportFrom) else alias.name
+                if (module or "").split(".")[0] in {"re", "regex"}:
+                    engines.add(name)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value:
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            assignments.extend((target.id, node.value) for target in targets if isinstance(target, ast.Name))
+    # An imported matcher, a bound method and a compiled pattern can all be renamed.
+    while True:
+        sizes = len(engines), len(imports)
+        for name, value in assignments:
+            if _reader_regex(value, engines, imports):
+                engines.add(name)
+            elif isinstance(value, ast.Name) and value.id in imports:
+                imports.add(name)
+        if sizes == (len(engines), len(imports)):
+            return engines, imports
+
+
+def _reader_body_names(fn, body):
+    names = {body}
+    aliases = [(node.value.id, target.id) for node in ast.walk(fn)
+               if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.Name)
+               for target in (node.targets if isinstance(node, ast.Assign) else [node.target])
+               if isinstance(target, ast.Name)]
+    while more := {target for source, target in aliases if source in names} - names:
+        names.update(more)
+    return names
+
+
+def _reader_eager(parent, child):
+    """Which subexpressions of this statement must be evaluated on entry?"""
+    if isinstance(parent, (ast.If, ast.IfExp, ast.While)):
+        return child is parent.test
+    if isinstance(parent, ast.For):
+        return child is parent.iter
+    if isinstance(parent, ast.BoolOp):
+        return child is parent.values[0]
+    if isinstance(parent, ast.Compare):
+        return child in (parent.left, parent.comparators[0])
+    if isinstance(parent, ast.stmt):
+        return isinstance(parent, (ast.Expr, ast.Return, ast.Assign, ast.AnnAssign)) and child is parent.value
+    return not isinstance(parent, (ast.ListComp, ast.DictComp, ast.SetComp, ast.GeneratorExp))
+
+
+class ReaderAudit:
+    """Syntactic evidence for the named pair and direct local reader dependencies."""
+
+    def __init__(self, tree, data):
+        self.data = data
+        nodes = list(_reader_module_nodes(tree))
+        self.functions = {n.name: n for n in nodes if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        _, self.ambiguous = _exposure_bindings(tree)
+        self.imports = _reader_imports(nodes)
+
+    def refuse(self, name, node, reason):
+        line = getattr(node, "lineno", 1)
+        message = f"{self.data['source']}:{line} ({name}): {reason}"
+        raise ToolError("READER_AUDIT", message, data=dict(self.data, line=line, function=name))
+
+    def function(self, name):
+        fn = self.functions.get(name)
+        if fn is None or name in self.ambiguous:
+            self.refuse(name, fn, "missing or ambiguous module function")
+        if not isinstance(fn, ast.FunctionDef) or fn.decorator_list:
+            self.refuse(name, fn, "expected an undecorated module function")
+        if all(isinstance(stmt, ast.Pass) or isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant)
+               for stmt in fn.body):
+            self.refuse(name, fn, "empty function")
+        self.data["inspected"][name] = fn.lineno
+        return fn
+
+    def calls(self, fn):
+        nodes = list(ast.walk(fn))
+        bindings = _reader_imports(nodes, self.imports)
+        if "*" in bindings[1]:
+            self.refuse(fn.name, fn, "unsupported wildcard import")
+        local = {n.id for n in nodes if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del))}
+        local.update(n.arg for n in nodes if isinstance(n, ast.arg))
+        local.update(n.asname or n.name.split(".")[0] for n in nodes if isinstance(n, ast.alias))
+        for node in nodes:
+            if node is not fn and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                self.refuse(fn.name, node, "unsupported nested scope")
+            if isinstance(node, ast.Call):
+                name = node.func.id if isinstance(node.func, ast.Name) else None
+                if name in self.functions and name in local:
+                    self.refuse(fn.name, node, f"ambiguous local binding for {name}")
+                yield node, name, _reader_regex(node.func, *bindings)
+
+    def inspect_reader(self, name):
+        pending = [name]
+        while pending:
+            name = pending.pop()
+            if name in self.data["inspected"]:
+                continue
+            fn = self.function(name)
+            for call, target, regex in self.calls(fn):
+                if regex:
+                    self.refuse(name, call, "regex call in structured reader")
+                if target in self.functions:
+                    pending.append(target)
+
+    def owner_call(self, fn, calls, reader):
+        owners = sorted((call for call, target, _ in calls if target == reader.name),
+                        key=lambda n: (n.lineno, n.col_offset))
+        if len(owners) != 1:
+            self.refuse(fn.name, owners[1] if owners else fn, f"expected one direct call to {reader.name}")
+        owner, = owners
+        for stmt in fn.body:
+            if owner in ast.walk(stmt):
+                break
+            for node in ast.walk(stmt):
+                if isinstance(node, ast.Return):
+                    self.refuse(fn.name, node, "return can bypass reader")
+        parents = {child: node for node in ast.walk(stmt) for child in ast.iter_child_nodes(node)}
+        child = owner
+        while parent := parents.get(child):
+            if not _reader_eager(parent, child):
+                self.refuse(fn.name, owner, "unsupported call context can bypass reader")
+            child = parent
+        parameters = reader.args.posonlyargs + reader.args.args
+        if not parameters:
+            self.refuse(reader.name, reader, "expected an explicit body parameter")
+        body = owner.args[0] if owner.args else next(
+            (k.value for k in owner.keywords if k.arg == parameters[0].arg), None)
+        if not isinstance(body, ast.Name):
+            self.refuse(fn.name, owner, "expected a named body argument")
+        return owner, _reader_body_names(fn, body.id)
+
+    def inspect_consumer(self, name, reader):
+        fn = self.function(name)
+        calls = list(self.calls(fn))
+        owner, bodies = self.owner_call(fn, calls, self.functions[reader])
+        for call, target, regex in calls:
+            if call is owner:
+                continue
+            arguments = [*call.args, *(kw.value for kw in call.keywords)]
+            mentions_body = any(isinstance(n, ast.Name) and n.id in bodies for n in ast.walk(call))
+            forwards_body = any(isinstance(arg, ast.Name) and arg.id in bodies for arg in arguments)
+            method = call.func
+            divides_body = (isinstance(method, ast.Attribute)
+                            and method.attr in {"split", "rsplit", "splitlines", "partition", "rpartition"}
+                            and any(isinstance(n, ast.Name) and n.id in bodies for n in ast.walk(method.value)))
+            if divides_body or regex and mentions_body or forwards_body and target not in {"len", "bool"}:
+                self.refuse(name, call, "possible second parse of the reader body")
+
+
+def cmd_reader_audit(pl, args):
+    data = dict(source=args.source, reader=args.reader, consumer=args.consumer, inspected={})
+    try:
+        path = pl.root / dedup_path(args.source)
+        if (path.suffix != ".py" or Path(args.source).anchor or not path.is_relative_to(pl.root)
+                or path.resolve() != path or not path.is_file()):
+            raise ValueError("expected a project-relative regular Python file")
+        raw = path.read_bytes()
+        data["sha256"] = dedup_digest(raw)
+        tree = ast.parse(raw, filename=args.source)
+        compile(tree, args.source, "exec")  # Check scope errors that ast.parse alone accepts.
+        if args.reader == args.consumer or not all(n.isidentifier() for n in (args.reader, args.consumer)):
+            raise ValueError("select two distinct module function names")
+        audit = ReaderAudit(tree, data)
+        audit.inspect_reader(args.reader)
+        audit.inspect_consumer(args.consumer, args.reader)
+    except (ValueError, OSError, RuntimeError, SyntaxError) as exc:
+        line = getattr(exc, "lineno", None) or 0
+        raise ToolError("READER_AUDIT", f"{args.source}:{line}: {exc}", data=dict(data, line=line)) from exc
+    return data
+
+
 def cmd_milestone(pl, args):
     return native_adapter()["run"](pl, args, sys.modules[__name__])
 
@@ -8716,6 +8916,7 @@ class SingleValue(argparse.Action):
 
 
 COMMANDS = {
+    "reader-audit": cmd_reader_audit,
     "adoption": cmd_adoption,
     "milestone": cmd_milestone,
     "wave-exposure": cmd_wave_exposure,
@@ -8742,6 +8943,9 @@ def build_parser() -> Parser:
     common.add_argument("--format", choices=["json", "md"], default=argparse.SUPPRESS)
     common.add_argument("--root", default=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="cmd", required=True, parser_class=Parser)
+    p = sub.add_parser("reader-audit", parents=[common], allow_abbrev=False, help="inspect one reader and its consumer")
+    for option in ("--source", "--reader", "--consumer"):
+        p.add_argument(option, required=True, action=SingleValue)
     p = sub.add_parser("adoption", parents=[common], allow_abbrev=False, help="preview adoption or show a requested route")
     action = p.add_mutually_exclusive_group()
     action.add_argument("--preview", choices=ADOPTION_MODES, action=SingleValue)

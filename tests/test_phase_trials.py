@@ -2550,6 +2550,21 @@ def test_prove_parser_contract_decision_lines():
     assert api["_trial_decisions"]("prose\r\n| DEC-123 |") == {"DEC-123"}
 
 
+def test_gnd_first_reader_flat_identifier(project):
+    repo, run = project
+    path = repo / "registry.py"
+    path.write_text("from re import fullmatch as token\n"
+                    "def rows(block): return block.splitlines()\n"
+                    "def register(block, key):\n"
+                    "    assert token(r'EXP-[0-9]{3}', key)\n"
+                    "    return rows(block)\n")
+    args = ("reader-audit", "--reader", "rows", "--consumer", "register", "--source", path.name)
+    assert run(*args, plain=True)["ok"]
+    path.write_text(path.read_text().replace("}', key)", "}', block)"))
+    refusal = run(*args, plain=True, code=1)
+    assert refusal["data"]["line"] == 4 and "second parse" in refusal["error"]["message"]
+
+
 def test_prove_parser_contract_missing_events():
     import runpy
     with pytest.raises(ValueError):

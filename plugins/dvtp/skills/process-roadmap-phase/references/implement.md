@@ -291,6 +291,14 @@ coders round --phase-dir "$phase_folder" --task "$task_id" --coder "$actual_tool
 
 Use a project-unique id such as NN-MM-T1 in every round and commit for that task. Choose accepted, scope-refused, test-failed or failed. Use `--discarded` when none of the round's edits survive. If later work discards an earlier round's edits, repeat that row with `--replace --discarded` before the task commit. If the supervisor edits the task itself, including when it takes over discarded work, treat that edit as the next primary round. Measure elapsed seconds, run the same scope gate and focused tests, and log the supervisor's actual tool/model and retention decision before committing. Include its trailer alongside any earlier coder whose edits survived. Stage the phase's coders-rounds.jsonl after collecting the track results. SUMMARY still records stuck-task approvals.
 
+When changing a structured Python reader, identify the reader and its direct
+consumer in the diff. Use one reader for the body. For example, exercise a
+heading inside captured output, then remove the fence to expose a duplicate.
+For an owner-selected pair, run the installed
+`phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME --format json`
+from the project root with the actual relative path and module function names.
+
+
 ### 2.4 Corrective work
 
 A failing test drives the next focused fix. Normal fixes within approved scope

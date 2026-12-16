@@ -35,6 +35,13 @@ input the tests and fixtures lack. The review helper writes it into every
 `phase` and `pr` brief; a project's own instrument carries the same
 instruction.
 
+For a changed structured reader, compare the selected reader and consumer with
+the diff. Check a legal input that resembles a delimiter inside quoted output,
+then expose that delimiter and check the expected result. Record the audit's
+source digest, inspected names and exit alongside the behavioral evidence.
+Identify any indirect calls or other consumers that still need owner review.
+
+
 ### The rules that make a review evidence
 
 - **Reproduce before believing.** Every finding is reproduced against the code

@@ -21,6 +21,12 @@ For a declared paid entry point, the transition into Verify reads previously rec
 3. Complete only the remaining static checks in `gates.md`. Reuse valid existing
    results; optional code review is not a blocking gate. Replays may be ordinary
    tests, not a separate validation campaign.
+   For a selected structured reader, check the installed
+   `phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME --format json`
+   result against the changed file, digest and function names. Retain the
+   command and exit with the focused cases. A refusal gives a reason and,
+   for a detected call, its line. Take unsupported syntax, indirect calls and
+   questions about runtime behavior to the owner.
 4. Write `NN-VERIFICATION.md` from `../templates/VERIFICATION.md`: acceptance
    outcomes, commands/results, remaining failures and dispositions. Link the
    focused results and final log; do not create per-round evidence packets or

@@ -206,21 +206,22 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `Probes.milestone_intake(self, path)` | method | 2654 | Check signed comparisons, private exclusions and independent one-time consent. |
 | `Probes.milestone_permissions(self, path)` | method | 2762 | Check commit and review refusals while returning the published branch pair. |
 | `Probes.milestone_state(self, path)` | method | 2802 | (no docstring) |
-| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2832 | (no docstring) |
-| `Probes.coder_pool(self, path)` | method | 2874 | (no docstring) |
-| `Probes.codex_gate(self, path)` | method | 2890 | (no docstring) |
-| `Probes.milestone_execution(self, path)` | method | 2903 | (no docstring) |
-| `Probes.milestone_tests(self, path)` | method | 2913 | (no docstring) |
-| `Probes.phase_selection(self, path)` | method | 2929 | (no docstring) |
-| `Probes.review_tool(self, path)` | method | 2950 | (no docstring) |
-| `Probes.phase_verification(self, path)` | method | 2972 | (no docstring) |
-| `preview_install(provider)` | function | 2983 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
-| `probe_requests(cases)` | function | 3003 | (no docstring) |
-| `worker()` | function | 3008 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 3042 | (no docstring) |
-| `route_observations(lane, cell, result)` | function | 3065 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `check()` | function | 3101 | (no docstring) |
-| `main()` | function | 3139 | (no docstring) |
+| `Probes.reader_audit(self, tool, project)` | method | 2846 | (no docstring) |
+| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2872 | (no docstring) |
+| `Probes.coder_pool(self, path)` | method | 2914 | (no docstring) |
+| `Probes.codex_gate(self, path)` | method | 2930 | (no docstring) |
+| `Probes.milestone_execution(self, path)` | method | 2943 | (no docstring) |
+| `Probes.milestone_tests(self, path)` | method | 2953 | (no docstring) |
+| `Probes.phase_selection(self, path)` | method | 2969 | (no docstring) |
+| `Probes.review_tool(self, path)` | method | 2990 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 3012 | (no docstring) |
+| `preview_install(provider)` | function | 3023 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
+| `probe_requests(cases)` | function | 3043 | (no docstring) |
+| `worker()` | function | 3048 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 3082 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 3105 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `check()` | function | 3141 | (no docstring) |
+| `main()` | function | 3179 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

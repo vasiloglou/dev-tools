@@ -6541,6 +6541,180 @@ def test_progress_record_sections(native_progress):
     p.unit("complete", error="BAD_RECORD")
 
 
+@pytest.mark.parametrize("mark", ["`", "~"])
+def test_gnd_first_reader_sections(mvp_reader, mark):
+    read = mvp_reader["check_sections"]
+    claim, gates, boundary, questions = "# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"
+    capture = f"   {mark * 4}output\n# Claim\n  \n  indented\n{mark * 3}\n  {mark * 5}  "
+    body = (f"{boundary} of the trial\nlocal\n### Nested\nomit\n{gates}\nstart\n{capture}\nend\n"
+            f"{claim}\n  observed\u2028# Claim\n\n    still here  \n# Claimant\nomit\n{questions}")
+    expected = {claim: "observed\u2028# Claim\n\n    still here",
+                gates: f"start\n    # Claim\n      indented\n    {mark * 3}\nend",
+                boundary: "local", questions: ""}
+    assert read(body, "plan") == expected
+    review = "## Refactoring review"
+    assert read(body + f"\n{review}\nreviewed", "phase-7") == {**expected, review: "reviewed"}
+    for changed, scope, reason in (
+        (body + "\n# Claim again\nseen", "plan", claim),
+        (body.replace("local\n", " \n"), "plan", boundary),
+        (body.replace("local\n", f"{mark * 3}\n \t\n{mark * 3}\n"), "plan", boundary),
+        (body.replace(f"  {mark * 5}  ", f"    {mark * 5}"), "plan", "unterminated output fence"),
+        (body.replace(f"  {mark * 5}  ", f"{mark * 5}\t"), "plan", "unterminated output fence"),
+        (body.replace(" of the trial", "\tof the trial"), "plan", boundary),
+        (body.replace(f"  {mark * 5}  ", mark * 3), "plan", "unterminated output fence"),
+        (body.replace(f"  {mark * 5}  ", "~~~" if mark == "`" else "```"), "plan", "unterminated output fence"),
+        (body.replace(f"{gates}\n", ""), "plan", gates),
+        (body, "phase-7", review),
+    ):
+        with pytest.raises(mvp_reader["Refusal"]) as error:
+            read(changed, scope)
+        message = reason if reason.startswith("unterminated") else f"missing or ambiguous record section: {reason}"
+        assert error.value.args == ("BAD_RECORD", message)
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("entry", ["process-phase", "process-roadmap-phase"])
+def test_gnd_first_reader_history(side, entry):
+    import runpy
+    state = runpy.run_path(str(ROOT / "plugins" / side / "skills" / entry / "scripts/milestone_state.py"))
+    manifest = ROOT / ".planning/milestones/gnd-first-mvp-first/notes/phase-3/history.json"
+    assert progress_digest(manifest) == "3b6d273cd2452d25b9c879f1fb282883bfe388c317d07228d7c4fa5a14080b83"
+    expected = json.loads(manifest.read_bytes())
+    assert len(expected) == 244
+    actual = {}
+    for name in expected:
+        path = ROOT / name
+        raw = path.read_bytes()
+        body = raw.decode().removeprefix("\ufeff").replace("\r\n", "\n").partition("\n---\n")[2]
+        try:
+            result = state["check_sections"](body, path.stem[4:])
+            disposition = "accepted"
+        except state["Refusal"] as exc:
+            result = list(exc.args)
+            disposition = result[-1]
+        digest = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
+        actual[name] = [hashlib.sha256(raw).hexdigest(), digest, disposition]
+    assert actual == expected
+
+
+def test_gnd_first_reader_record_boundary(native_progress):
+    import runpy
+    p = native_progress
+    (p.planning / "milestones/sample").mkdir(parents=True)
+    path = p.record("sample", "phase-2", 2, "collect rows", [p.settings], output="collected")
+    raw = path.read_text().replace('output: "collected"', "output: >\n    collected\n    two rows")
+    raw = raw.replace("    collected\n\n## Boundary", "~~~\n# Claim\n~~~\n\n## Boundary")
+    assert "\n# Claim\n~~~" in raw
+    state = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/milestone_state.py"))
+    read = state["record_fields"]
+    gates = ([("collect rows", "0")], {p.settings.relative_to(p.root).as_posix(): progress_digest(p.settings)})
+    assert read(("\ufeff" + raw.replace("\n", "\r\n")).encode(), "sample", "phase-2") == gates
+    with pytest.raises(state["Refusal"]) as exc:
+        read(raw.replace("~~~\n", "").encode(), "sample", "phase-2")
+    assert exc.value.args == ("BAD_RECORD", "missing or ambiguous record section: # Claim")
+
+
+def test_gnd_first_reader_installed(native_progress):
+    p = native_progress
+    for entry in ("process-phase", "process-roadmap-phase"):
+        script = p.plugin / "skills" / entry / "scripts/milestone_state.py"
+        target = p.root / "record.py"
+        shutil.copyfile(script, target)
+        args = ("reader-audit", "--source", target.name, "--reader", "check_sections", "--consumer", "record_fields")
+        data = p.run(*args, entry=entry)
+        assert (data["source"], data["sha256"]) == (target.name, progress_digest(script))
+        assert {"record_fields", "check_sections"} <= data["inspected"].keys()
+        before = target.read_text()
+        owner_call = "    check_sections(body, scope)\n"
+        assert before.count(owner_call) == 1
+        for extra in ("    body.splitlines()\n", "    re.findall('^#', body, re.M)\n"):
+            target.write_text(before.replace(owner_call, owner_call + extra))
+            refusal = p.run(*args, entry=entry, error="READER_AUDIT", message="record_fields")
+            assert refusal["line"] == target.read_text().splitlines().index(extra.strip("\n")) + 1
+
+
+@pytest.mark.parametrize("client", ["claude", "agents"])
+def test_gnd_first_reader_copied(project, tmp_path, client):
+    if client == "agents":
+        from test_dependency_exposure import installed_reader
+        script = installed_reader(tmp_path, "sync")
+    else:
+        script = project / ".claude/skills/process-phase/scripts/phase_tool.py"
+    target = project / "edited.py"
+    target.write_text("raise AssertionError('source executed')\n"
+                      "def collect(lines): return lines.splitlines()\n"
+                      "def verify(text): return collect(text)\n")
+    args = ("--format", "json", "reader-audit", "--source", target.name, "--reader", "collect", "--consumer", "verify")
+    for clean in (True, False):
+        if not clean:
+            target.write_text(target.read_text().replace("return collect(text)", "return text.splitlines()"))
+        code, out = tool(project, *args, script=script)
+        assert code == (0 if clean else 1), out
+        assert json.loads(out)["ok"] is clean
+
+
+def test_gnd_first_reader_mutations(tmp_path):
+    name = "renamed.py"
+    source = tmp_path / name
+    args = ("--format", "json", "reader-audit", "--source", name, "--reader", "unfold", "--consumer", "inspect_rows")
+    prefix = "raise AssertionError('never import me')\n"
+
+    def inspect(declaration="", helper="return part.splitlines()", consumer="return unfold(payload)",
+                reason=None, location=None):
+        raw = (f"{prefix}{declaration}\ndef pieces(part):\n    {helper}\n"
+               f"def unfold(value):\n    return pieces(value)\ndef inspect_rows(payload):\n    {consumer}\n")
+        source.write_text(raw)
+        code, out = tool(tmp_path, *args, script=ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+        reply = json.loads(out)
+        assert reply["ok"] is (reason is None) and code == (0 if reason is None else 1), reply
+        data = reply["data"]
+        assert (data["source"], data["sha256"], data["reader"], data["consumer"]) == (
+            name, progress_digest(source), "unfold", "inspect_rows")
+        if reason:
+            assert reason in reply["error"]["message"]
+            assert location in raw.splitlines()[data["line"] - 1]
+        else:
+            assert data["inspected"].keys() == {"pieces", "unfold", "inspect_rows"}
+
+    inspect()
+    for declaration, call in (
+        ("import re as engine", "engine.findall('^#', part, engine.M)"),
+        ("from re import search as seek", "seek('(?m)^#', part)"),
+        ("from re import compile as build\nrows = build('(?m)^#')", "rows.search(part)"),
+        ("from patterns import headings as compiled", "compiled.findall(part)"),
+    ):
+        inspect(declaration, helper=f"return {call}", reason="regex", location=call)
+    for consumer, reason, location in (
+        ("return payload.splitlines()", "direct call", "def inspect_rows"),
+        ("unfold(payload)\n    return unfold(payload)", "direct call", "return unfold"),
+        ("if payload:\n        return []\n    return unfold(payload)", "bypass", "return []"),
+        ("return unfold(payload) if payload else []", "bypass", "if payload"),
+        ("if False:\n        unfold(payload)\n    return []", "bypass", "unfold(payload)"),
+        ("unfold = pieces\n    return unfold(payload)", "ambiguous", "return unfold"),
+        ("unfold(payload)\n    return pieces(payload)", "second parse", "return pieces"),
+        ("unfold(payload)\n    alias = payload\n    return alias.split('\\n')", "second parse", "alias.split"),
+        ("unfold(payload)\n    return scan('(?m)^#', payload)", "second parse", "return scan"),
+    ):
+        inspect("from re import search as scan", consumer=consumer, reason=reason, location=location)
+    inspect("def pieces(x): return []", reason="ambiguous", location="def pieces")
+
+
+def test_gnd_first_reader_audit_inputs(tmp_path):
+    target = tmp_path / "reader.py"
+    target.write_text("def read(text): return text.splitlines()\ndef consume(text): return read(text)\n")
+    (tmp_path / "link.py").symlink_to(target)
+    (tmp_path / "broken.py").write_text("def read(:\n")
+    for path, reader, consumer in ((str(target), "read", "consume"), ("../reader.py", "read", "consume"),
+                                   ("link.py", "read", "consume"), ("broken.py", "read", "consume"),
+                                   ("missing.py", "read", "consume"), ("reader.py", "read", "read"),
+                                   ("reader.py", "read", "missing"), ("reader.py", "obj.read", "consume")):
+        code, out = tool(tmp_path, "--format", "json", "reader-audit", "--source", path, "--reader", reader,
+                         "--consumer", consumer, script=ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+        reply = json.loads(out)
+        assert code == 1 and reply["error"]["code"] == "READER_AUDIT", reply
+        assert reply["data"]["source"] == path
+
+
 def test_progress_output_must_follow_start(native_progress):
     p = native_progress
     notes = p.prepare()

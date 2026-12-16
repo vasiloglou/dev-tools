@@ -137,8 +137,8 @@
     },
     "milestone": {
       "mode": "milestone",
-      "positive": "Resolve the two coordinators, read the gate of a native numbered record, verify the independent plan round, bind the first listing check and accept a spec with a matching authorized observation. Match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path. Keep only matched actions and verify separate one-time consent after revocation",
-      "negative": "Refuse duplicate record fields, missing review evidence, missing spec or ruling instructions, unselected phases, additions without core proof and spec approval relying on an assumption. Refuse an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation. Block omitted actions, total refusals, standing fallback and one-time resume without proof",
+      "positive": "Resolve the two coordinators, read the gate of a native numbered record, verify the independent plan round, bind the first listing check and accept a spec with a matching authorized observation. Match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path. Keep only matched actions and verify separate one-time consent after revocation. Preserve a captured heading as gate output and identify the named Python reader and its consumer",
+      "negative": "Refuse duplicate record fields, missing review evidence, missing spec or ruling instructions, unselected phases, additions without core proof and spec approval relying on an assumption. Refuse an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation. Block omitted actions, total refusals, standing fallback and one-time resume without proof. Refuse an exposed duplicate heading and locate the multiline regex substituted for a structured reader",
       "owners": {
         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
         "skills/process-milestone/SKILL.md": "attest-close",
@@ -471,14 +471,14 @@
     },
     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
-    "skills/process-milestone-phase/references/milestone-record-format.md": "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
-    "skills/process-milestone-phase/references/review-and-record.md": "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720",
+    "skills/process-milestone-phase/references/milestone-record-format.md": "5b6bc47a431f4d678acf0000542a424f22f679199ea7cd36486ffa96ccd6bd46",
+    "skills/process-milestone-phase/references/review-and-record.md": "5d83c46e31ad31d03d9904ecd61ed68dbd8c715d7d5d9dde4f6bde563b9e22f1",
     "skills/process-milestone-phase/references/review-convergence.md": "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb",
     "skills/process-milestone-phase/references/review-tool.md": "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01",
     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
     "skills/process-milestone-phase/references/spec-note-contract.md": "8af40d405f35f0a3a7dc7fdf36a19b287b2e39219e06ce85191a05ab7f2ca209",
-    "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
-    "skills/process-milestone-phase/references/verification-selection.md": "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
+    "skills/process-milestone-phase/references/standing-rules.md": "c9dbd774733846aa29d673fa02fd0d57cd3424e159038c69a8ac6963be17dd46",
+    "skills/process-milestone-phase/references/verification-selection.md": "a876320d7a295b0d9f75a45cda25c8c2a1e968eeceb2e3bb907b23a9477900e3",
     "skills/process-milestone/SKILL.md": {
       "dvtp": "48dd39051df75a4ea4449c6ff3e021f835f615e16d01cc36482e13af8e49af9d",
       "dvtm": "9ab8a9ede93d9272a2fed194004a58feb627fd2412cc4e1c3f993c7de38622fe"
@@ -498,16 +498,16 @@
     "skills/process-phase/references/discuss.md": "99527017f799ca07440c879f6ecf2d4aa1401477727ed39ff9005200dbeb06f6",
     "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-phase/references/implement.md": {
-      "dvtp": "e56ecf4a08e47219221474fa988b62124a20e4a70842b6e5114420738172185d",
-      "dvtm": "42a053398560f7081762cc72e4f4acf66dbe8e276980a299d14e088e88eb2c63"
+      "dvtp": "105ff9b1850d8ebf6260725e76491cdbd65e451fc7af80f84ace151c51c5a3b3",
+      "dvtm": "02e47260592b51cbae6ccd17da1fd44fc037f03b12baf1e6ef02a576dba9d4a0"
     },
-    "skills/process-phase/references/milestone-record-format.md": "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
+    "skills/process-phase/references/milestone-record-format.md": "5b6bc47a431f4d678acf0000542a424f22f679199ea7cd36486ffa96ccd6bd46",
     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
     "skills/process-phase/references/plan.md": {
       "dvtp": "0afeb4cf6464f7b0959f7f0d47b99d4e8b74e9c5411855e42d3c6a473ac0a4d4",
       "dvtm": "ab660569b59ae8b01f3a75460be662c749c41b0c5b6769f65916b94c8dfb47ab"
     },
-    "skills/process-phase/references/review-and-record.md": "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720",
+    "skills/process-phase/references/review-and-record.md": "5d83c46e31ad31d03d9904ecd61ed68dbd8c715d7d5d9dde4f6bde563b9e22f1",
     "skills/process-phase/references/review-convergence.md": "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb",
     "skills/process-phase/references/review-tool.md": "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01",
     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
@@ -516,12 +516,12 @@
       "dvtp": "dd227a7ba85d62d53846ff44bf4b60cc6fbda421d502248ba6aa9030ea744df7",
       "dvtm": "f921fb1983d3bbc1bbd1e8e19fd456b998e32bc7c9355c02a84f8467e5284e26"
     },
-    "skills/process-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
+    "skills/process-phase/references/standing-rules.md": "c9dbd774733846aa29d673fa02fd0d57cd3424e159038c69a8ac6963be17dd46",
     "skills/process-phase/references/trials.md": "3d94f3e8d1f140755dcbf235a810b0b3276a3b1840ce855acbf18e40a5d42f7a",
-    "skills/process-phase/references/verification-selection.md": "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
+    "skills/process-phase/references/verification-selection.md": "a876320d7a295b0d9f75a45cda25c8c2a1e968eeceb2e3bb907b23a9477900e3",
     "skills/process-phase/references/verify.md": {
-      "dvtp": "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
-      "dvtm": "0753791d7d554b4254c204d7edadfdc5fc6e9d8dd12225d9ab571aa2a11053a3"
+      "dvtp": "dc5097bbbff879e810a63c1d1ad28634407cb67b861d903679f755e95b4a7dcb",
+      "dvtm": "5e854d8988a862ba21031e24d6c6d650ed39aa62e0b23beff17827ee3548f4b0"
     },
     "skills/process-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
     "skills/process-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",
@@ -557,8 +557,8 @@
     "skills/process-roadmap-phase/references/discuss.md": "99527017f799ca07440c879f6ecf2d4aa1401477727ed39ff9005200dbeb06f6",
     "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-roadmap-phase/references/implement.md": {
-      "dvtp": "e56ecf4a08e47219221474fa988b62124a20e4a70842b6e5114420738172185d",
-      "dvtm": "42a053398560f7081762cc72e4f4acf66dbe8e276980a299d14e088e88eb2c63"
+      "dvtp": "105ff9b1850d8ebf6260725e76491cdbd65e451fc7af80f84ace151c51c5a3b3",
+      "dvtm": "02e47260592b51cbae6ccd17da1fd44fc037f03b12baf1e6ef02a576dba9d4a0"
     },
     "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
     "skills/process-roadmap-phase/references/plan.md": {
@@ -571,8 +571,8 @@
     },
     "skills/process-roadmap-phase/references/trials.md": "3d94f3e8d1f140755dcbf235a810b0b3276a3b1840ce855acbf18e40a5d42f7a",
     "skills/process-roadmap-phase/references/verify.md": {
-      "dvtp": "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
-      "dvtm": "0753791d7d554b4254c204d7edadfdc5fc6e9d8dd12225d9ab571aa2a11053a3"
+      "dvtp": "dc5097bbbff879e810a63c1d1ad28634407cb67b861d903679f755e95b4a7dcb",
+      "dvtm": "5e854d8988a862ba21031e24d6c6d650ed39aa62e0b23beff17827ee3548f4b0"
     },
     "skills/process-roadmap-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
     "skills/process-roadmap-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",
@@ -872,12 +872,24 @@
           ]
         },
         "LIST",
-        "ready"
+        "ready",
+        {
+          "# Claim": "indexed",
+          "## Gate output (verbatim)": "sample output\n    # Claim",
+          "## Boundary": "one report",
+          "## Open questions": ""
+        },
+        {
+          "headings": 2,
+          "index_report": 4
+        }
       ],
       [
         "('BAD_RECORD', 'duplicate or misplaced record field: station')",
         "DEPENDENCY",
-        "BAD_PREMISE"
+        "BAD_PREMISE",
+        "('BAD_RECORD', 'missing or ambiguous record section: # Claim')",
+        "outline.py:3 (headings): regex call in structured reader"
       ]
     ],
     "phase_selection": [

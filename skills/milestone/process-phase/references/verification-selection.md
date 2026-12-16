@@ -185,6 +185,15 @@ what the phase is and is not claiming.
    when the remainder stays on its broader cadence. Delete or consolidate a
    redundant assertion only after identifying the surviving protective case.
 
+For a changed structured Python reader, name the selected project-relative
+file, reader and consumer in the ledger. Run the installed
+`phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME --format json`
+on those bytes. Retain the reported names and digest, and the line and reason
+for a refusal. Pair the syntax check with a valid input and a mutation that
+the reader must refuse. An empty or unsupported inspection leaves the
+obligation open for the owner.
+
+
 ## Exhaustive historical replays — explicit request only
 
 An exhaustive historical replay is outside the reduced phase selection. Changes

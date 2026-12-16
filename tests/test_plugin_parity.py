@@ -659,6 +659,44 @@ def test_parity_prerequisite_refusal_in_one_installation(repo):
         assert runner["installed_probes"](side, requests) == expected
 
 
+@pytest.mark.parametrize("provider", SIDES)
+def test_gnd_first_reader_parity(repo, provider):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = json.loads((repo / CELLS).read_bytes())
+    requests = {path: request for path, request in runner["probe_requests"](cases).items()
+                if request[0] == "milestone_state"}
+    entries = ("process-phase", "process-roadmap-phase")
+    assert set(requests) == {f"skills/{entry}/scripts/milestone_state.py" for entry in entries}
+    expected = cases["observations"]["milestone_state"]
+    for positive, negative in runner["installed_probes"](provider, requests).values():
+        assert [positive, negative] == expected
+        assert len(positive) == len(negative) == 5
+        assert positive[-2]["## Gate output (verbatim)"] == "sample output\n    # Claim"
+        assert set(positive[-1]) == {"headings", "index_report"}
+        assert "missing or ambiguous record section: # Claim" in negative[-2]
+        assert negative[-1] == "outline.py:3 (headings): regex call in structured reader"
+
+    # Change the delivered implementation after selecting its independently owned probe.
+    if provider == "dvtp":
+        entry, module = entries[0], "milestone_state.py"
+        anchor = 'len(matches) == 1 and (value or title == "## Open questions")'
+        replacement = "len(matches) >= 1"
+        diagnostic = "missing refusal: missing or ambiguous record section: # Claim"
+    else:
+        entry, module = entries[1], "phase_tool.py"
+        anchor = 'self.refuse(name, call, "regex call in structured reader")'
+        replacement = "pass"
+        diagnostic = "expected exit 1"
+    path = f"skills/{entry}/scripts/milestone_state.py"
+    target = (repo / "plugins" / provider / path).with_name(module)
+    source = target.read_text()
+    assert source.count(anchor) == 1
+    target.write_text(source.replace(anchor, replacement))
+    with pytest.raises(ValueError) as failure:
+        runner["installed_probes"](provider, {path: requests[path]})
+    assert path in str(failure.value) and diagnostic in str(failure.value)
+
+
 def test_parity_mvp_first_missing_proof(repo):
     path = repo / "plugins/dvtp/skills/process-phase/scripts/milestone_state.py"
     original = path.read_bytes()

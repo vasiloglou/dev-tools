@@ -531,31 +531,46 @@ def record_header(header):
     return fields
 
 
+def _record_lines(body):
+    """Yield visible physical lines, indenting nonblank captured output."""
+    fence = None
+    for line in body.split("\n"):
+        marker = line.lstrip(" ")
+        fence_indent = len(line) - len(marker) <= 3
+        if fence:
+            if fence_indent and marker.startswith(fence) and not marker.rstrip(" ").strip(fence[0]):
+                fence = None
+            elif line.strip():
+                yield "    " + line
+        elif fence_indent and marker.startswith(("```", "~~~")):
+            fence = marker[:len(marker) - len(marker.lstrip(marker[0]))]
+        else:
+            yield line
+    require(not fence, "BAD_RECORD", "unterminated output fence")
+
+
 def check_sections(body, scope):
     sections = ["# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"]
     if scope != "plan":
         sections.append("## Refactoring review")
-    # Example headings in captured stdout do not begin or duplicate a section.
-    fence = None
-    visible = []
-    for line in body.split("\n"):
-        if fence:
-            if re.fullmatch(r" {0,3}" + fence + r" *", line):
-                fence = None
-            elif line.strip():
-                visible.append("    " + line)
-        elif match := re.match(r" {0,3}(`{3,}|~{3,})", line):
-            fence = match[1][0] + "{%d,}" % len(match[1])
-        else:
-            visible.append(line)
-    require(not fence, "BAD_RECORD", "unterminated output fence")
-    body = "\n".join(visible) + "\n"
+    occurrences = {title: [] for title in sections}
+    lines = None
+    for line in _record_lines(body):
+        if line.startswith("#"):
+            lines = None
+            for title in sections:
+                if line == title or line.startswith(title + " "):
+                    lines = []
+                    occurrences[title].append(lines)
+                    break
+        elif lines is not None:
+            lines.append(line)
     content = {}
-    for title in sections:
-        matches = re.findall(r"^" + re.escape(title) + r"(?: [^\n]*)?\n((?:(?!^#).)*)", body, re.M | re.S)
-        require(len(matches) == 1 and (matches[0].strip() or title == "## Open questions"),
+    for title, matches in occurrences.items():
+        value = "\n".join(matches[0]).strip() if len(matches) == 1 else ""
+        require(len(matches) == 1 and (value or title == "## Open questions"),
                 "BAD_RECORD", f"missing or ambiguous record section: {title}")
-        content[title] = matches[0].strip()
+        content[title] = value
     return content
 
 

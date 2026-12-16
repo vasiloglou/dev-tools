@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "d6fa467ef2935254fe205eef783623b99382ce979aa3a2a8d3c4322da7f3949d"
+CASE_SHA256 = "e68a3ff5e993a32b2c5d55f948276b4331e7aab99623cccc7d93a821426ce009"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -2819,6 +2819,15 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             missing = observed(exc.args[0], "DEPENDENCY")
         else:
             raise ValueError("missing refusal: DEPENDENCY")
+        body = ("## Boundary of this run\none report\n# Claim\nindexed\n"
+                "## Gate output (verbatim)\nsample output\n~~~stdout\n# Claim\n~~~~\n## Open questions\n")
+        sections = observed(state["check_sections"](body, "plan"), {
+            "# Claim": "indexed", "## Gate output (verbatim)": "sample output\n    # Claim",
+            "## Boundary": "one report", "## Open questions": "",
+        })
+        exposed = body.replace("~~~stdout\n", "").replace("~~~~\n", "")
+        ambiguous = refused("missing or ambiguous record section: # Claim", state["check_sections"],
+                            exposed, "plan", error=state["Refusal"])
         with tempfile.TemporaryDirectory(dir=self.root.parent) as scratch:
             project = project_at(Path(scratch))
             client = "codex" if path.parents[1].name == "process-phase" else "claude"
@@ -2826,8 +2835,39 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                          delivery=dict.fromkeys(CLIENTS, "disabled") | {client: "plugin"})
             (project / CONFIG).write_text(json.dumps(route))
             with chdir(project):
-                ready, refusal = self.premise_approval(path.with_name("phase_tool.py"), project, client, receipt, spec)
-        return [good, first.contracts[db.head]["requirement"], ready], [duplicate, missing, refusal]
+                tool = path.with_name("phase_tool.py")
+                ready, refusal = self.premise_approval(tool, project, client, receipt, spec)
+                route["workflow"] = "phase" if path.parents[1].name == "process-roadmap-phase" else "milestone"
+                (project / CONFIG).write_text(json.dumps(route))
+                inspected, regex = self.reader_audit(tool, project)
+        return ([good, first.contracts[db.head]["requirement"], ready, sections, inspected],
+                [duplicate, missing, refusal, ambiguous, regex])
+
+    def reader_audit(self, tool, project):
+        source = project / "outline.py"
+        parse = "return [line[2:] for line in text.splitlines() if line.startswith('# ')]"
+        clean = ("from re import findall as collect\n"
+                 f"def headings(text):\n    {parse}\n"
+                 "def index_report(payload):\n    return headings(payload)\n")
+        substituted = clean.replace(parse, "return collect(r'(?m)^# (.+)$', text)")
+        args = ("reader-audit", "--source", source.name, "--reader", "headings", "--consumer", "index_report",
+                "--format", "json")
+
+        def audit(raw, code):
+            source.write_bytes(raw.encode())
+            reply = json.loads(command(tool, *args, code=code)[0])
+            observed(reply["ok"], code == 0)
+            data = reply["data"]
+            observed([data["source"], data["sha256"], data["reader"], data["consumer"]],
+                     [source.name, digest(raw.encode()), "headings", "index_report"])
+            return reply
+
+        accepted = audit(clean, 0)["data"]
+        inspected = observed(accepted["inspected"], {"headings": 2, "index_report": 4})
+        denied = audit(substituted, 1)
+        observed(denied["error"]["code"], "READER_AUDIT")
+        observed([denied["data"]["function"], denied["data"]["line"]], ["headings", 3])
+        return inspected, observed(denied["error"]["message"], "outline.py:3 (headings): regex call in structured reader")
 
     def premise_approval(self, tool, project, client, receipt, spec):
         # Background packing after a fixture commit can change .git/objects

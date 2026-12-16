@@ -103,6 +103,22 @@ rule's one home; the review brief and the other references cite it.
   rule. A wider pattern that also matches the reviewer's input is the same
   defect with one more example.
 
+When a diff changes a Python reader for structured text, the reviewer identifies
+the reader and its consuming function. The owner selects the pair at the spec
+gate. From the project root run the installed
+`phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME --format json`.
+Use a project-relative regular file and two distinct module-level functions in
+that file. The audit reads Python syntax, follows direct local calls from the
+reader, and checks for one direct reader call and a second parse in the consumer.
+A regex call in the reader or its inspected helpers is grounds for refusal.
+A whole-token check on a separate identifier remains valid. Prove retains its
+own stricter no-regex audit.
+
+Review dynamic dispatch, cross-module calls, runtime reachability and
+independent implementations of the same grammar with the owner. Record the
+scope of any unsupported inspection and test the reader on real inputs.
+
+
 ### The repair round is itself a hazard
 
 A repair pass over a reviewed artifact introduces defects of its own. Any
