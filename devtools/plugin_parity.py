@@ -91,11 +91,11 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "523ab5aa6de374580e3698a4936d13aadf3dd2c7df4022256970b858661ce827"
+CASE_SHA256 = "358435e665d9b8b66ed096ff443d7ef18a013afbb1ab022bc933251b6bc4c1f1"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
-    "milestone": {"milestone"},
+    "milestone": {"milestone", "roadmap-preview"},
     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
              "components", "existing-applications", "ownership", "audit", "choices", "governance", "commits",
              "reach", "upgrade", "handoff", "cleanup"},
@@ -124,6 +124,10 @@ ADDITIONS.update({"skills/gnd-existing-applications/SKILL.md", "skills/gnd-exist
 ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml",
                   "skills/dependency-exposure/scripts/partition_forecast.py",
                   "skills/dependency-exposure/references/forecast.md"})
+ADDITIONS.update({f"skills/process-roadmap/{name}" for name in (
+    "SKILL.md", "agents/openai.yaml", "scripts/roadmap.py", "references/preview.md",
+    "examples/derivation-backends.json",
+)})
 
 
 def require(condition, message):
@@ -265,7 +269,8 @@ def guidance(files, provider, owners, documents):
             name = Path(path).parent.name
             require(f"name: {name}\n" in body and f"Installed from the `{provider}` plugin" in body,
                     f"{path}: missing installed identity")
-            if name in (*ENTRIES.values(), "start-milestone", "process-milestone", "process-phase", "dependency-exposure"):
+            if name in (*ENTRIES.values(), "start-milestone", "process-milestone", "process-roadmap",
+                        "process-phase", "dependency-exposure"):
                 guard = ["${CLAUDE_PLUGIN_ROOT}/bin/dvt-python", "${CLAUDE_PLUGIN_ROOT}/" + ROUTER,
                          "resolve", "--project", ".", "--harness", "HARNESS"]
                 if name != "process-phase":
@@ -785,6 +790,43 @@ class Probes:
                "commit", "-qm", "Initial source")
         for name in ("components", "commit-checks", "coders"):
             sys.path.insert(0, str(plugin / "skills" / name / "scripts"))
+
+    def roadmap(self, path):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            project = project_at(base)
+            env = environment(base)
+            route = dict(version=1, workflow="milestone", providers={"codex": self.plugin.name},
+                         delivery={"codex": "plugin", "claude": "disabled"})
+            (project / CONFIG).write_text(json.dumps(route))
+            planning = project / ".planning"
+            notes = planning / "milestones/catalog/notes"
+            notes.mkdir(parents=True)
+            (notes / "catalog-plan.md").write_text("# Catalog\n\n### Phase 1 · Build catalog\n")
+            roadmaps = planning / "roadmaps"
+            roadmaps.mkdir()
+            milestone = dict(slug="catalog", ref="refs/heads/topic/catalog", base={"ref": "refs/heads/main"},
+                             writes={"phase-1": ["catalog/"], "close": ["catalog/"]})
+            manifest = dict(version=1, milestones=[milestone], outputs=[], inputs=[])
+            (roadmaps / "draft.json").write_text(json.dumps(manifest))
+            unknown = dict(to="catalog", phase="phase-1", output="ghost", mode="base")
+            (roadmaps / "broken.json").write_text(json.dumps(dict(manifest, inputs=[unknown])))
+            invoke(project, "git", "add", ".", env=env)
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", "Draft catalog", env=env)
+            invoke(project, "git", "branch", "topic/catalog", env=env)
+            cli = [self.plugin / "bin/dvt-python", "-I", "-B", path]
+            before = _snapshot(base)
+            out, err = invoke(project, *cli, "draft", "preview", "--harness", "codex", env=env)
+            observed(out, "preview draft live=unavailable free=? authority=unchecked\n"
+                     "catalog selected current=phase-1 last=- worker=? phases=wait verified=- "
+                     "waits=1:verify,1:live next=verify-decision\n")
+            observed(err, "")
+            require(_snapshot(base) == before, "roadmap preview changed the fixture")
+            out, err = invoke(project, *cli, "broken", "--harness", "codex", env=env, code=2)
+            observed((out, err), ("", "error unknown-output ghost\n"))
+            require(_snapshot(base) == before, "roadmap refusal changed the fixture")
+            return ["draft-wait", "unknown-output"]
 
     def dvt_python(self, path):
         env = dict(os.environ)
@@ -2991,7 +3033,7 @@ def route_observations(lane, cell, result):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 56, "coverage: expected 56 executable probes")
+    require(len(requests) == 57, "coverage: expected 57 executable probes")
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
         tools = {p: worker.result() for p, worker in workers.items()}

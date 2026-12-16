@@ -1,0 +1,701 @@
+"""Read a milestone roadmap and its committed evidence from local Git snapshots."""
+
+from collections import defaultdict
+from graphlib import CycleError, TopologicalSorter
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import re
+import runpy
+import subprocess
+import sys
+import unicodedata
+
+
+class Invalid(ValueError):
+    """A request has no valid preview."""
+
+
+def require(condition, message="invalid-manifest"):
+    if not condition:
+        raise Invalid(message)
+
+
+def document(raw):
+    def unique(pairs):
+        result = dict(pairs)
+        require(len(result) == len(pairs), "duplicate-key")
+        return result
+
+    def invalid_constant(_):
+        raise Invalid("invalid-json")
+
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=invalid_constant)
+
+
+def fields(obj, *keys):
+    return isinstance(obj, dict) and obj.keys() == set(keys)
+
+
+def ident(value):
+    require(isinstance(value, str) and re.fullmatch("[a-z0-9]+(?:-[a-z0-9]+)*", value))
+    return value
+
+
+def normalized(value):
+    return unicodedata.normalize("NFC", value).casefold()
+
+
+def path_name(value, *, scope=False):
+    require(isinstance(value, str) and value and not re.search(r"[\x00-\x20\x7f\\:*?\[\]]", value),
+            "invalid-path")
+    parts = (value.removesuffix("/") if scope else value).split("/")
+    require(all(normalized(p) not in ("", ".", "..", ".git") and not p.endswith(".")
+                for p in parts), "invalid-path")
+    return value
+
+
+def branch(value):
+    require(isinstance(value, str) and value.startswith("refs/heads/"), "invalid-ref")
+    path_name(value)
+    require(not any(c in value for c in ("~", "^", "@{", ".."))
+            and all(not p.startswith(".") and not p.endswith(".lock") for p in value.split("/")),
+            "invalid-ref")
+    return value
+
+
+def inside(scopes, path):
+    return any(path == s or s.endswith("/") and path.startswith(s) for s in scopes)
+
+
+def overlap(left, right):
+    a, b = (normalized(s.rstrip("/")).split("/") for s in (left, right))
+    return a[:len(b)] == b or b[:len(a)] == a
+
+
+def selection(selected):
+    if isinstance(selected, str):
+        selected = selected.split(",")
+    return None if selected is None else list(selected)
+
+
+def decode(raw, *, selected):
+    m = document(raw)
+    require(fields(m, "version", "milestones", "outputs", "inputs") and type(m["version"]) is int
+            and m["version"] == 1 and all(isinstance(m[k], list) for k in ("milestones", "outputs", "inputs"))
+            and m["milestones"])
+    slugs, topics, bases, outputs, paths = {}, set(), set(), {}, []
+    for item in m["milestones"]:
+        require(fields(item, "slug", "ref", "base", "writes"))
+        slug, ref, base = ident(item["slug"]), branch(item["ref"]), item["base"]
+        require(slug not in slugs and normalized(ref) not in topics, "duplicate-milestone")
+        slugs[slug] = item
+        topics.add(normalized(ref))
+        if fields(base, "ref"):
+            bases.add(normalized(branch(base["ref"])))
+        else:
+            require(fields(base, "output"))
+            ident(base["output"])
+        writes = item["writes"]
+        require(isinstance(writes, dict) and "close" in writes and "phase-1" in writes)
+        for unit, scopes in writes.items():
+            require(unit == "close" or re.fullmatch(r"phase-[1-9][0-9]*", unit))
+            require(isinstance(scopes, list) and scopes)
+            for s in scopes:
+                path_name(s, scope=True)
+            require(len(set(map(normalized, scopes))) == len(scopes))
+    require(not topics & bases, "ambiguous-ref")
+    refs = topics | bases
+    for ref in refs:
+        parts = ref.split("/")
+        require(not any("/".join(parts[:i]) in refs for i in range(3, len(parts))), "ambiguous-ref")
+    selected = selection(selected)
+    require(selected is None or (selected and set(selected) <= slugs.keys()
+            and len(set(selected)) == len(selected)), "unknown-selection")
+
+    def scoped(slug, unit, path):
+        require(slug in slugs and unit in slugs[slug]["writes"], "unknown-unit")
+        require(inside(slugs[slug]["writes"][unit], path_name(path)), "outside-writes")
+        require(not any(overlap(path, prior) for prior in paths), "destination-conflict")
+        paths.append(path)
+
+    for out in m["outputs"]:
+        require(fields(out, "id", "from", "unit", "path", "proof"))
+        key = ident(out["id"])
+        require(key not in outputs and out["proof"] in ("digest", "qualified", "decision"))
+        scoped(out["from"], out["unit"], out["path"])
+        outputs[key] = out
+    edges, base_inputs = set(), set()
+    for edge in m["inputs"]:
+        require(isinstance(edge, dict))
+        artifact = edge.get("mode") == "artifact"
+        require(fields(edge, "to", "phase", "mode", "output", *(["dest"] if artifact else []))
+                and edge["mode"] in ("base", "artifact"))
+        slug, unit, key = edge["to"], edge["phase"], ident(edge["output"])
+        require(key in outputs, "unknown-output " + key)
+        require(slug in slugs and unit in slugs[slug]["writes"], "unknown-unit")
+        require(outputs[key]["from"] != slug and (slug, unit, key) not in edges, "invalid-edge")
+        edges.add((slug, unit, key))
+        if artifact:
+            scoped(slug, unit, edge["dest"])
+        elif unit == "phase-1":
+            base_inputs.add((slug, key))
+    spellings = {}
+    for path in [*paths, *(scope for item in slugs.values() for scopes in item["writes"].values()
+                           for scope in scopes)]:
+        parts = path.rstrip("/").split("/")
+        for i in range(1, len(parts) + 1):
+            literal = "/".join(parts[:i])
+            require(spellings.setdefault(normalized(literal), literal) == literal, "destination-conflict")
+    for slug, item in slugs.items():
+        if "output" in item["base"]:
+            require((slug, item["base"]["output"]) in base_inputs, "invalid-base")
+    return m
+
+
+def graph(manifest, *, orders):
+    deps = {}
+    for item in manifest["milestones"]:
+        slug = item["slug"]
+        units = orders[slug]
+        require(len(units) == len(item["writes"]) and set(units) == item["writes"].keys(),
+                "plan-order")
+        for i, unit in enumerate(units):
+            deps[slug, unit] = [(slug, units[i-1])] if i else []
+    producers = {o["id"]: (o["from"], o["unit"]) for o in manifest["outputs"]}
+    for e in manifest["inputs"]:
+        deps[e["to"], e["phase"]].append(producers[e["output"]])
+    try:
+        return {key: deps[key] for key in TopologicalSorter(deps).static_order()}
+    except CycleError:
+        raise Invalid("cycle") from None
+
+
+OID = re.compile(r"(?:[a-f0-9]{40}|[a-f0-9]{64})")
+
+
+class Snapshot:
+    def __init__(self, root):
+        self.root = root
+        self.cache = {}
+        self.tips = {}
+        self.trees = {}
+        self.env = dict(PATH=os.defpath, LC_ALL="C", GIT_OPTIONAL_LOCKS="0",
+                        GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+                        GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="", GIT_TERMINAL_PROMPT="0")
+
+    def git(self, *args, fresh=False):
+        if fresh or args not in self.cache:
+            proc = subprocess.run(["git", "--no-replace-objects", "--literal-pathspecs", *args],
+                                  cwd=self.root, env=self.env, stdin=subprocess.DEVNULL,
+                                  capture_output=True, check=False)
+            if proc.returncode > 1 and args[0] != "rev-parse":
+                raise Invalid("git-read")
+            self.cache[args] = None if proc.returncode else proc.stdout
+        return self.cache[args]
+
+    def resolve(self, ref, *, fresh=False):
+        if not fresh and ref in self.tips:
+            return self.tips[ref]
+        if ref == "HEAD":
+            data = self.git("rev-parse", "--verify", "--quiet", "HEAD^{commit}", fresh=fresh)
+        else:
+            data = self.git("for-each-ref", "--format=%(refname)%00%(objectname)%00%(objecttype)%00%(symref)",
+                            ref, fresh=fresh)
+            rows = [line.split(b"\0") for line in data.splitlines()]
+            exact = [row for row in rows if os.fsdecode(row[0]) == ref]
+            require(not exact or (len(exact) == 1 and exact[0][2:] == [b"commit", b""]), "ambiguous-ref")
+            data = exact[0][1] if exact else None
+        oid = data.decode("ascii").strip() if data else None
+        require(oid is None or OID.fullmatch(oid), "invalid-revision")
+        if not fresh:
+            self.tips[ref] = oid
+        return oid
+
+    def ancestor(self, older, newer):
+        return bool(isinstance(older, str) and OID.fullmatch(older) and newer
+                    and self.resolve_object(older) and
+                    self.git("merge-base", "--is-ancestor", older, newer) is not None)
+
+    def resolve_object(self, oid):
+        return self.git("rev-parse", "--verify", "--quiet", oid + "^{commit}") == (oid + "\n").encode()
+
+    def entry(self, revision, path):
+        if not revision:
+            return None
+        tree = revision
+        parts = path.rstrip("/").split("/")
+        for index, component in enumerate(parts):
+            if tree not in self.trees:
+                rows = self.git("ls-tree", "-z", tree).split(b"\0")
+                entries = {}
+                for row in filter(None, rows):
+                    header, name = row.split(b"\t", 1)
+                    mode, _, oid = header.decode("ascii").split()
+                    literal = os.fsdecode(name)
+                    entries.setdefault(normalized(literal), {})[literal] = mode, oid
+                self.trees[tree] = entries
+            aliases = self.trees[tree].get(normalized(component), {})
+            require(not aliases or aliases.keys() == {component}, "path-alias")
+            entry = aliases.get(component)
+            if not entry:
+                return None
+            mode, tree = entry
+            if mode != "040000":
+                break
+        return entry if index == len(parts) - 1 else (mode, None)
+
+    def blob(self, rev, path):
+        entry = self.entry(rev, path)
+        if entry and entry[0] in ("100644", "100755") and entry[1]:
+            return self.git("cat-file", "blob", entry[1])
+        return None
+
+    def bound(self, rev, pin, expected=None):
+        if not isinstance(pin, dict) or not isinstance(pin.get("path"), str):
+            return None
+        path = path_name(pin["path"])
+        if expected and path != expected:
+            return None
+        data = self.blob(rev, path)
+        return data if data is not None and sha256(data).hexdigest() == pin.get("sha256") else None
+
+
+def plan_order(data, writes):
+    if data is None:
+        phases = sorted((s for s in writes if s != "close"), key=lambda s: int(s[6:]))
+    else:
+        phases = ["phase-" + n for n in re.findall(r"^### Phase ([1-9][0-9]*)\b",
+                                                    data.decode("utf-8"), re.M)]
+        close = [line[len(b"dvt-close "):] for line in data.splitlines() if line.startswith(b"dvt-close ")]
+        if close:
+            require(len(close) == 1, "plan-order")
+            declared = document(close[0])
+            require(isinstance(declared, dict) and isinstance(declared.get("phases"), list), "plan-order")
+            if phases:
+                require(set(phases) == set(declared["phases"]), "plan-order")
+            phases = declared["phases"]
+    return [*phases, "close"]
+
+
+def predicate(kind, data):
+    if kind == "digest":
+        return True
+    try:
+        value = document(data)
+    except (UnicodeError, ValueError):
+        return False
+    if kind == "qualified":
+        return value == {"decision": "qualified"}
+    return value == {"decision": "supported"} or (
+        fields(value, "decision", "reason") and value["decision"] == "refused"
+        and isinstance(value["reason"], str) and bool(value["reason"].strip()))
+
+
+class Evidence:
+    """Keep the accepted prefix and its proven outputs for one observation."""
+
+    def __init__(self, db, manifest, planning, observer):
+        self.db, self.planning = db, planning
+        self.verify = observer.get("verify")
+        new = observer.get("new")
+        self.new = new if isinstance(new, (list, tuple, set)) else ()
+        self.items = {m["slug"]: m for m in manifest["milestones"]}
+        self.inputs, self.outputs = defaultdict(list), defaultdict(list)
+        for e in manifest["inputs"]:
+            self.inputs[e["to"], e["phase"]].append(e)
+        for o in manifest["outputs"]:
+            key = o["from"], o["unit"]
+            self.outputs[key].append(o)
+        self.orders, self.plans, self.revisions = {}, {}, {}
+        self.records, self.proofs, self.reasons, self.links = {}, {}, {}, {}
+        self.facts = {}
+        roots = db.git("rev-list", "--max-parents=0", db.tips["HEAD"]).splitlines()
+        full_history = db.git("rev-parse", "--is-shallow-repository").strip() == b"false"
+        self.project = roots[0].decode() if len(roots) == 1 and full_history else None
+        for item in self.items.values():
+            db.resolve(item["ref"])
+            if "ref" in item["base"]:
+                db.resolve(item["base"]["ref"])
+        for slug, item in self.items.items():
+            tip = db.tips[item["ref"]]
+            self.check_paths(slug, tip)
+            self.set_plan(slug, tip)
+
+    def folder(self, slug):
+        return f"{self.planning}/milestones/{slug}"
+
+    def check_paths(self, slug, tip):
+        paths = {s for scopes in self.items[slug]["writes"].values() for s in scopes}
+        for unit in self.items[slug]["writes"]:
+            paths.update(o["path"] for o in self.outputs[slug, unit])
+            paths.update(e["dest"] for e in self.inputs[slug, unit] if "dest" in e)
+        for path in paths:
+            for rev in {self.db.tips["HEAD"], tip}:
+                entry = self.db.entry(rev, path)
+                require(not entry or entry[0] not in ("120000", "160000"), "invalid-path")
+            current = self.db.root
+            for part in path.rstrip("/").split("/"):
+                current = current / part
+                require(not current.is_symlink(), "invalid-path")
+
+    def set_plan(self, slug, tip):
+        path = f"{self.folder(slug)}/notes/{slug}-plan.md"
+        plan = self.db.blob(tip, path)
+        self.plans[slug] = sha256(plan).hexdigest() if plan is not None else None
+        self.orders[slug] = plan_order(plan, self.items[slug]["writes"])
+        self.revisions[slug] = tip
+
+    def base(self, slug):
+        base = self.items[slug]["base"]
+        if "ref" in base:
+            return self.db.tips[base["ref"]]
+        proof = self.proofs.get(base["output"])
+        return proof["record"]["revision"] if proof else None
+
+    def fact(self, slug, unit, tip):
+        key = slug, unit, tip
+        if key not in self.facts:
+            try:
+                self.facts[key] = self.verify(*key) if callable(self.verify) and tip else None
+            except (OSError, ValueError, LookupError):
+                self.facts[key] = None
+        fact = self.facts[key]
+        if (isinstance(fact, dict) and self.project and fact.get("project") == self.project
+                and fact.get("slug") == slug and fact.get("unit") == unit and fact.get("tip") == tip):
+            return fact
+        return {}
+
+    def gate(self, slug, unit, tip, fact):
+        folder = self.folder(slug)
+        if not self.plans[slug]:
+            return "plan"
+        if not fact:
+            return "verify"
+        if fact.get("plan_sha256") != self.plans[slug]:
+            return "plan-ruling"
+        for key, reason in (("review", "plan-review"), ("ruling", "plan-ruling")):
+            pin = fact.get(key)
+            if not fields(pin, "path", "sha256") or self.db.bound(tip, pin) is None:
+                return reason
+        if unit != "close":
+            spec = self.db.blob(tip, f"{folder}/notes/{unit}-spec.md")
+            if spec is None:
+                return "spec"
+            pin = fact.get("spec_ruling")
+            if (not fields(pin, "path", "sha256", "spec_sha256")
+                    or pin["spec_sha256"] != sha256(spec).hexdigest()
+                    or self.db.bound(tip, pin) is None):
+                return "spec-ruling"
+        return None
+
+    def input_links(self, key, tip):
+        links = []
+        for edge in self.inputs[key]:
+            name = edge["output"]
+            proof = self.proofs.get(name)
+            if not proof or not tip:
+                continue
+            if edge["mode"] == "base":
+                if (not self.db.ancestor(proof["record"]["revision"], tip)
+                        or self.db.bound(tip, proof) is None):
+                    continue
+            else:
+                entry = self.db.entry(tip, edge["dest"])
+                if entry and self.db.bound(tip, dict(path=edge["dest"], sha256=proof["sha256"])) is None:
+                    continue
+            links.append(dict(output=name, mode=edge["mode"], dest=edge.get("dest", proof["path"]), **proof))
+        return links
+
+    def accept(self, key, tip, pin, previous):
+        slug, unit = key
+        folder = self.folder(slug)
+        if not fields(pin, "revision", "path", "sha256") or not isinstance(pin["path"], str):
+            return False
+        rev = pin["revision"]
+        if (not self.db.ancestor(rev, tip) or not re.fullmatch(
+                re.escape(folder) + r"/[0-9]{3,}-" + re.escape(unit) + r"\.md", pin["path"])):
+            return False
+        if previous and not self.db.ancestor(previous["revision"], rev):
+            return False
+        historical = self.fact(slug, unit, rev)
+        if historical.get("record") != pin or self.gate(slug, unit, rev, historical):
+            return False
+        plan = self.db.blob(rev, f"{folder}/notes/{slug}-plan.md")
+        if plan is None or sha256(plan).hexdigest() != self.plans[slug]:
+            return False
+        record = self.db.bound(rev, pin)
+        if record is None:
+            return False
+        marker = b"dvt-roadmap-record "
+        lines = [line[len(marker):] for line in record.splitlines() if line.startswith(marker)]
+        if len(lines) != 1:
+            return False
+        body = document(lines[0])
+        if not fields(body, "inputs", "outputs") or not fields(body["inputs"], "path", "sha256"):
+            return False
+        data = self.db.bound(rev, body["inputs"])
+        if data is None:
+            return False
+        history = document(data)
+        if not fields(history, "project", "slug", "unit", "plan_sha256", "base", "predecessor", "links"):
+            return False
+        links = self.input_links(key, rev)
+        base = history["base"]
+        start = self.base(slug)
+        if (not self.db.ancestor(base, rev) or not start or
+                (base != start and ("output" in self.items[slug]["base"] or not self.db.ancestor(base, start)))):
+            return False
+        if previous and base != self.starting[slug]:
+            return False
+        for link in links:
+            if link["mode"] == "base" and (not self.db.ancestor(link["record"]["revision"], base)
+                                           or self.db.bound(base, link) is None):
+                return False
+        expected = dict(project=self.project, slug=slug, unit=unit, plan_sha256=self.plans[slug],
+                        base=base, predecessor=previous, links=links)
+        if history != expected or len(links) != len(self.inputs[key]):
+            return False
+        declarations = self.outputs[key]
+        if not fields(body["outputs"], *(o["id"] for o in declarations)):
+            return False
+        proven = {}
+        for out in declarations:
+            name = out["id"]
+            claim = body["outputs"][name]
+            if not fields(claim, "path", "sha256"):
+                return False
+            blob = self.db.bound(rev, claim, out["path"])
+            if blob is None or not predicate(out["proof"], blob):
+                return False
+            proven[name] = dict(ref=self.items[slug]["ref"], record=pin, **claim)
+        self.proofs.update(proven)
+        self.starting[slug] = base
+        self.records[key] = pin
+        return True
+
+    def evaluate(self, manifest):
+        self.starting = {}
+        # A new topic can read only its proven base. Its producer is evaluated first.
+        for slug, unit in graph(manifest, orders=self.orders):
+            key = slug, unit
+            item, order = self.items[slug], self.orders[slug]
+            exists = self.db.tips[item["ref"]] is not None
+            if not exists and slug in self.new and unit == order[0]:
+                self.set_plan(slug, self.base(slug))
+                require(self.orders[slug] == order, "plan-order")
+            tip = self.revisions[slug]
+            self.links[key] = self.input_links(key, tip)
+            i = order.index(unit)
+            previous = self.records.get((slug, order[i-1])) if i else None
+            if i and not previous:
+                continue
+            fact = self.fact(slug, unit, tip)
+            reason = self.gate(slug, unit, tip, fact)
+            if not tip:
+                reason = "topic"
+            if reason is None and exists and fact.get("record") is not None:
+                try:
+                    if not self.accept(key, tip, fact["record"], previous):
+                        reason = "record"
+                except (ValueError, UnicodeError, TypeError, KeyError):
+                    reason = "record"
+            elif not reason and unit == "close":
+                reason = "close-ruling"
+            self.reasons[key] = reason
+
+
+ACTIONS = {"plan": "write-plan", "plan-review": "review-plan", "plan-ruling": "rule-plan",
+           "spec": "write-spec", "spec-ruling": "rule-spec", "close-ruling": "rule-close",
+           "verify": "verify-decision", "topic": "reconcile-topic", "record": "recheck-record"}
+
+
+def live_state(observation):
+    live = observation.get("live") or {}
+    status = live.get("status")
+    if status == "current":
+        free, active, paths = (live.get(k) for k in ("free", "active", "paths"))
+        if (type(free) is int and free >= 0 and isinstance(active, list)
+                and all(isinstance(a, str) for a in active) and len(set(active)) == len(active)
+                and isinstance(paths, list) and all(isinstance(p, str) for p in paths)):
+            return live
+    return dict(status="stale" if status == "stale" else "unavailable", free="?", active=[], paths=[])
+
+
+def row(evidence, slug, live, selected):
+    order = evidence.orders[slug]
+    complete = [unit for unit in order if (slug, unit) in evidence.records]
+    pos = len(complete)
+    current = order[pos] if pos < len(order) else "-"
+    active = slug in live["active"]
+    worker = "?" if live["status"] != "current" else "active" if active else "-"
+    phases, waits, verified = [], [], []
+    action = "none"
+    for i, unit in enumerate(order):
+        key = slug, unit
+        prefix = unit.removeprefix("phase-") + ":"
+        links = [link["output"] for link in evidence.links[key]]
+        verified.extend(k for k in links if k not in verified)
+        if unit == "close" and unit != current:
+            continue
+        reasons = []
+        if i > pos:
+            reasons.append("after-" + order[i-1].removeprefix("phase-"))
+        missing = ["need-" + e["output"] for e in evidence.inputs[key] if e["output"] not in links]
+        reasons.extend(missing)
+        state = "done" if i < pos else "wait"
+        if unit == current:
+            gate = evidence.reasons.get(key)
+            if gate:
+                reasons.append(gate)
+            resource = None
+            if live["status"] != "current":
+                resource = "live"
+            elif not active:
+                if not live["free"]:
+                    resource = "capacity"
+                for scope in evidence.items[slug]["writes"][unit]:
+                    if any(overlap(scope, path) for path in live["paths"]):
+                        reasons.append("path-" + scope.rstrip("/"))
+                        resource = resource or "path"
+            if resource and resource != "path":
+                reasons.append(resource)
+            if active:
+                state, action = "active", "observe"
+            elif missing:
+                action = "verify-inputs"
+            elif gate:
+                state = "wait" if gate in ("verify", "record", "topic") or resource else "gate"
+                action = ACTIONS[gate]
+            elif resource:
+                action = "check-live" if resource == "live" else "wait-" + resource
+            elif selected:
+                state, action = "eligible", "check-authority"
+            else:
+                state, action = "evidence", "none"
+        if unit != "close":
+            phases.append(state)
+        waits.extend(prefix + reason for reason in reasons)
+    return dict(slug=slug, selection="selected" if selected else "evidence", current=current,
+                last=complete[-1] if complete else "-", worker=worker, phases=phases,
+                verified=verified, waits=waits, next=action)
+
+
+def observe(root, manifest, *, planning, observer, db=None, selected=None):
+    if db is None:
+        db = Snapshot(root)
+        db.resolve("HEAD")
+    evidence = Evidence(db, manifest, planning, observer or {})
+    evidence.evaluate(manifest)
+    live = live_state(observer or {})
+    rows = [row(evidence, slug, live, selected is None or slug in selected) for slug in evidence.items]
+    return dict(rows=rows, live=live)
+
+
+def render(rows, *, name, live):
+    lines = [f"preview {name} live={live['status']} free={live['free']} authority=unchecked"]
+    for r in rows:
+        words = [r["slug"], r["selection"]]
+        for key in ("current", "last", "worker", "phases", "verified", "waits", "next"):
+            value = r[key]
+            if isinstance(value, list):
+                value = ",".join(value) or "-"
+            words.append(f"{key}={value}")
+        lines.append(" ".join(words))
+    return "\n".join(lines) + "\n"
+
+def delivery(root, harness):
+    home = Path(__file__).resolve().parents[2]
+    source = home.name == "milestone" and home.parent.name == "skills"
+    skills = home.parent if source else home
+    setup = skills / "workflow-routing/scripts/setup.py"
+    require(setup.is_file() and setup.resolve() == setup, "missing-workflow-reader")
+    plugin = skills.parent if (skills.parent / ".claude-plugin/plugin.json").is_file() and not source else None
+    try:
+        api = runpy.run_path(str(setup))
+        api["resolve_workflow"](root, harness=harness, plugin=plugin, requested="milestone")
+        _, saved = api["saved_route"](root)
+    except (OSError, ValueError, KeyError, TypeError):
+        raise Invalid("workflow-conflict") from None
+    settings = root / ".devtools/phase_tool.settings.json"
+    if not source and not plugin:
+        for name in ("process-roadmap-phase", "process-phase"):
+            companion = skills / name / "scripts/phase_tool.settings.json"
+            if companion.is_file():
+                settings = companion
+                break
+    require(settings.resolve() == settings, "invalid-settings")
+    config = document(settings.read_bytes()) if settings.is_file() else {}
+    require(isinstance(config, dict), "invalid-settings")
+    planning = config.get("planning_dir", ".planning")
+    if not source and not plugin:
+        marker = skills / "process-phase/references/routing-planning-root.md"
+        require(marker.resolve() == marker, "invalid-settings")
+        if marker.is_file():
+            planning = marker.read_text(encoding="utf-8").strip()
+            require(config.get("planning_dir", planning) == planning, "planning-conflict")
+    require(not saved or saved.get("planning_dir") == planning, "planning-conflict")
+    return path_name(planning)
+
+
+def preview(root, name, *, harness, selected=None, observer=None):
+    ident(name)
+    require(harness in ("claude", "codex"), "invalid-harness")
+    root = Path(root).resolve()
+    selected = selection(selected)
+    planning = delivery(root, harness)
+    path = f"{planning}/roadmaps/{name}.json"
+    for _ in range(2):
+        db = Snapshot(root)
+        location = db.git("rev-parse", "--show-toplevel")
+        require(location and Path(os.fsdecode(location.rstrip(b"\n"))).resolve() == root, "invalid-root")
+        head = db.resolve("HEAD")
+        require(head, "missing-head")
+        raw = db.blob(head, path)
+        require(raw is not None, "missing-manifest")
+        manifest = decode(raw, selected=selected)
+        result = observe(root, manifest, planning=planning, observer=observer, db=db, selected=selected)
+        if all(db.resolve(ref, fresh=True) == tip for ref, tip in db.tips.items()):
+            return render(**result, name=name)
+    # Continuing ref movement precludes a verified prefix for this observation.
+    for r, item in zip(result["rows"], manifest["milestones"]):
+        order = sorted((s for s in item["writes"] if s != "close"), key=lambda s: int(s[6:]))
+        active = r["worker"] == "active"
+        r.update(current=order[0], last="-", phases=["active" if active else "wait"] + ["wait"]*(len(order)-1),
+                 waits=["1:moving-ref"], verified=[], next="observe")
+    return render(**result, name=name)
+
+
+def main(argv=None, *, observer=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    old_bytecode = sys.dont_write_bytecode
+    sys.dont_write_bytecode = True
+    try:
+        require(args, "missing-name")
+        name = args.pop(0)
+        if args and not args[0].startswith("-"):
+            operation = args.pop(0)
+            require(operation == "preview", "unsupported-operation " +
+                    (operation if re.fullmatch(r"[a-z0-9-]+", operation) else "?"))
+        options = {}
+        while args:
+            flag = args.pop(0)
+            require(flag in ("--harness", "--select") and flag not in options and args, "invalid-option")
+            options[flag] = args.pop(0)
+        output = preview(Path.cwd(), name, harness=options.get("--harness"),
+                         selected=options.get("--select"), observer=observer)
+    except Invalid as error:
+        print("error", error, file=sys.stderr)
+        return 2
+    except (ValueError, UnicodeError, OSError, TypeError, KeyError, RecursionError):
+        print("error invalid-input", file=sys.stderr)
+        return 2
+    finally:
+        sys.dont_write_bytecode = old_bytecode
+    sys.stdout.write(output)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -31,7 +31,7 @@
 
 <section><div class="wrap">
   <div class="section-head">
-    <h2>Four skills, four jobs</h2>
+    <h2>Milestone skills</h2>
   </div>
   <div class="grid">
     <div class="card">
@@ -47,10 +47,30 @@
       <p>Walks the whole milestone: picks the next phase whose prerequisites are met, runs it, and at the end sweeps every open question and writes the closing record.</p>
     </div>
     <div class="card">
+      <h3><a href="#roadmap-preview"><code>process-roadmap</code></a></h3>
+      <p>Preview the next phase of each selected milestone and see which inputs, decisions or workers it needs.</p>
+    </div>
+    <div class="card">
       <h3><code>review-pr</code></h3>
       <p>Gets an independent review at the PR's head and retains the review with its findings. Posting requires your approval. You can also supply a named PR's diff for an offline review in chat.</p>
     </div>
   </div>
+</div></section>
+
+<section id="roadmap-preview"><div class="wrap">
+  <h2>Which milestones can proceed together?</h2>
+  <p>Commit a named manifest under <code>roadmaps/</code> in the configured planning folder.
+    It names topic branches, phase write scopes and outputs consumed by later phases.
+    Ask explicitly in either plugin, or use <code>process-roadmap</code> by name in a synced client.</p>
+  <pre class="code">/dvtm:process-roadmap derivation-backends preview select=rule-backends
+/dvtp:process-roadmap derivation-backends preview select=rule-backends</pre>
+  <p>Bare NAME previews the entire roadmap. A selection keeps the other milestones visible as evidence.
+    In the six-milestone example, a qualified DuckDB result can release the first rule-backends phase.
+    Its third phase still needs the PyRel and Soufflé decisions. An ordinary standalone preview reports unknown
+    workers and capacity, and waits wherever it lacks a verified workflow decision. Eligibility still requires
+    a separate authority check.</p>
+  <p><a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/references/preview.md">Manifest and proof format</a>
+    · <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/examples/derivation-backends.json">Six-milestone manifest</a></p>
 </div></section>
 
 <section class="band"><div class="wrap">

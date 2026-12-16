@@ -24,6 +24,18 @@
     "unbound/milestone/claude"
   ],
   "features": {
+    "roadmap-preview": {
+      "mode": "milestone",
+      "positive": "Observe a draft milestone waiting in an isolated preview with no authority or writes.",
+      "negative": "Refuse an unknown output with no result or effects.",
+      "owners": {
+        "skills/process-roadmap/SKILL.md": "Which milestone phase can proceed?",
+        "skills/process-roadmap/agents/openai.yaml": "allow_implicit_invocation: false",
+        "skills/process-roadmap/references/preview.md": "Roadmap preview format v1",
+        "skills/process-roadmap/examples/derivation-backends.json": "prepared-derivations",
+        "skills/process-roadmap/scripts/roadmap.py": "@roadmap"
+      }
+    },
     "identity": {
       "mode": "both",
       "positive": "Verify the provider, version and launcher argument boundaries. Disable bytecode writes in isolated Python and its ordinary child",
@@ -383,6 +395,13 @@
     }
   },
   "documents": {
+    "skills/process-roadmap/SKILL.md": {
+      "dvtp": "5043712b33288cb15fad82ee02a26efbe7dc03349069f0bc128547f34de48c96",
+      "dvtm": "78d70f4cc88ff0db424f354e5cac341852c1629dd0be0b9ad8812120520d23b0"
+    },
+    "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+    "skills/process-roadmap/references/preview.md": "dec77970a7bf98ebba9b1474ec80628f5117118d01ab608a8343b5f8358d6f75",
+    "skills/process-roadmap/examples/derivation-backends.json": "2d617d164b1da0000db9fdb97cd23e45ad7545c92ac9fd54b6910757bceccbe5",
     ".claude-plugin/plugin.json": {
       "dvtp": "2ae6e6a143a3ccc53882ef1c551e77e647d6e2d6433432ef117b9f61bfd0aa35",
       "dvtm": "dc3a2e34a22ae009ecf19ff6b308b971b7a01c98452e52a61d560be11c04fa10"
@@ -620,6 +639,10 @@
     "skills/commit-checks/references/feature-inventory.json": "8b27875f16a1c619d85790611e8821631f0819e6f25c3a2f13c7eed2c0679ca7"
   },
   "observations": {
+    "roadmap": [
+      "draft-wait",
+      "unknown-output"
+    ],
     "dvt_python": [
       "one argument\n",
       "dvt-python: cannot find 'missing-interpreter'. Set DVT_PYTHON to Python 3.11 or newer.\n"

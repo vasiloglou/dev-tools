@@ -1,0 +1,90 @@
+{
+  "query": "cross milestone graph",
+  "time": "2026-12-16T03:56:31.601411+00:00",
+  "head": "bee7427f5b2700cb680f87cb5271f88748b99b5f",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/trial_comparison.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/coders/scripts/usage_controller.py",
+    "skills/commit-checks/scripts/audit.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/feature_choices.py",
+    "skills/commit-checks/scripts/governed.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dependency-exposure/scripts/partition_forecast.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/local_review.py",
+    "skills/milestone/process-phase/scripts/milestone_grants.py",
+    "skills/milestone/process-phase/scripts/milestone_intake.py",
+    "skills/milestone/process-phase/scripts/milestone_permissions.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/commit-checks/scripts/install.py",
+      "symbols": [
+        "skills.commit-checks.scripts.install.milestone_trials",
+        "skills.commit-checks.scripts.install.FeatureError"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/milestone_grants.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.milestone_grants.launch_capacity",
+        "skills.milestone.process-phase.scripts.milestone_grants.Transaction.eligible",
+        "skills.milestone.process-phase.scripts.milestone_grants.GrantStore.restrict",
+        "skills.milestone.process-phase.scripts.milestone_grants.GrantStore._restrict",
+        "skills.milestone.process-phase.scripts.milestone_grants.GrantStore.check"
+      ]
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.milestone_intake"
+    },
+    {
+      "kind": "subsystem",
+      "id": "subsystem.rule_check"
+    },
+    {
+      "kind": "component",
+      "id": "coders.attribution"
+    }
+  ],
+  "version": 1,
+  "id": "66752f20e6b5460f93a996d4b37ee69c"
+}

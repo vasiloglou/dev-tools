@@ -1,0 +1,17 @@
+{
+  "action": "adapt",
+  "reason": "Extend the shared renderer, isolated paired probes and release checks to cover the new preview. Keep sync delivery in the existing copy mechanism.",
+  "files": [
+    "devtools/build_plugins.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "e928806e88d843d2bc0264a6124fcbff",
+    "73b0b404f7f34d2e86eb35c3181486c0",
+    "f80aea653bd849ebb455c67bfced53ee",
+    "1e2d58c3548d400b875bbaea874cd08e"
+  ],
+  "version": 1,
+  "id": "91b080f295344428944d3f9214a659c0"
+}

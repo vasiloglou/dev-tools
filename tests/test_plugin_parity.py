@@ -32,7 +32,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 201 paths, 57 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -73,9 +73,9 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 196
-    assert len(cases["features"]) == 23
-    assert len(cases["documents"]) == 139 and len(cases["observations"]) == 43
+    assert len(paths) == len(set(paths)) == 201
+    assert len(cases["features"]) == 24
+    assert len(cases["documents"]) == 143 and len(cases["observations"]) == 44
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -826,6 +826,23 @@ gate["require"](actual == json.loads(expected), f"{side}/{path}: unexpected obse
 """
     return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, side, path,
                            json.dumps(expected), probe], cwd=repo, capture_output=True, text=True, timeout=360)
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_roadmap_probe_rejects_missing_refusal(repo, provider):
+    path = "skills/process-roadmap/scripts/roadmap.py"
+    expected = ["draft-wait", "unknown-output"]
+    control = run_installed_probe(repo, provider, path, "roadmap", expected)
+    assert control.returncode == 0, control.stderr
+
+    reader = repo / "plugins" / provider / path
+    entry = 'if __name__ == "__main__":'
+    original = reader.read_text()
+    assert original.count(entry) == 1
+    mutation = entry + '\n    if sys.argv[1] == "broken":\n        sys.exit(0)'
+    reader.write_text(original.replace(entry, mutation))
+    done = run_installed_probe(repo, provider, path, "roadmap", expected)
+    assert done.returncode != 0 and "expected exit 2" in done.stderr, done.stderr
 
 
 @pytest.mark.parametrize("provider", SIDES)

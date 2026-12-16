@@ -59,7 +59,7 @@ POLICY = "skills/process-phase/agents/openai.yaml"
 CANONICAL = {"dvtp": "process-roadmap-phase", "dvtm": "process-milestone-phase"}
 WORKFLOWS = {CANONICAL["dvtp"]: "phase", CANONICAL["dvtm"]: "milestone",
              "dependency-exposure": "phase",
-             "start-milestone": "milestone", "process-milestone": "milestone"}
+             "start-milestone": "milestone", "process-milestone": "milestone", "process-roadmap": "milestone"}
 REPOSITORY_ONLY = {"skills/adopt-devtools/SKILL.md", "skills/move-from-gsd/SKILL.md"}
 
 # From the reviewed 0.1.111 rows of file-inventory.csv. Paired additions
@@ -93,6 +93,7 @@ SKILLS = {
     "route-roadmap-phase": "skills/route-roadmap-phase",
     "start-milestone": "skills/milestone/start-milestone",
     "process-milestone": "skills/milestone/process-milestone",
+    "process-roadmap": "skills/milestone/process-roadmap",
     "review-pr": "skills/milestone/review-pr",
     **{name: f"skills/{name}" for name in (
         "review-panel", "workflow-routing", "components", "commit-checks", "coders", "dependency-exposure",
@@ -196,7 +197,8 @@ def shipped(folder: Path):
         invocation_metadata = (
             relative.as_posix() == "agents/openai.yaml"
             and folder in {ROOT / "skills/phase/process-phase", ROOT / "skills/route-roadmap-phase",
-                           ROOT / "skills/dependency-exposure", ROOT / "skills/gnd-existing-applications"}
+                           ROOT / "skills/dependency-exposure", ROOT / "skills/gnd-existing-applications",
+                           ROOT / "skills/milestone/process-roadmap"}
         )
         if path.is_file() and not SKIP & set(relative.parts) and (
             relative.parts[0] not in EXCLUDE or invocation_metadata
@@ -607,7 +609,7 @@ def union_controls(side: str, files: dict[str, Export]) -> list[str]:
     # two clients must agree and neither may receive a tool grant.
     forecast = "skills/dependency-exposure/scripts/partition_forecast.py"
     reference = "skills/dependency-exposure/references/forecast.md"
-    for entry in ("dependency-exposure", "gnd-existing-applications"):
+    for entry in ("dependency-exposure", "gnd-existing-applications", "process-roadmap"):
         skill = f"skills/{entry}/SKILL.md"
         policy = f"skills/{entry}/agents/openai.yaml"
         if not any(path.startswith(f"skills/{entry}/") for path in files):

@@ -1429,6 +1429,53 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | `cmd_sanitize(args, settings) -> int` | function | 3599 | (no docstring) |
 | `main(argv, *, pending) -> int` | function | 3629 | (no docstring) |
 
+## skills.milestone.process-roadmap.scripts.roadmap — `skills/milestone/process-roadmap/scripts/roadmap.py`
+Components: milestone.preview
+Read a milestone roadmap and its committed evidence from local Git snapshots.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Invalid` | class(ValueError) | 16 | A request has no valid preview. |
+| `require(condition, message)` | function | 20 | (no docstring) |
+| `document(raw)` | function | 25 | (no docstring) |
+| `fields(obj, *keys)` | function | 37 | (no docstring) |
+| `ident(value)` | function | 41 | (no docstring) |
+| `normalized(value)` | function | 46 | (no docstring) |
+| `path_name(value, *, scope)` | function | 50 | (no docstring) |
+| `branch(value)` | function | 59 | (no docstring) |
+| `inside(scopes, path)` | function | 68 | (no docstring) |
+| `overlap(left, right)` | function | 72 | (no docstring) |
+| `selection(selected)` | function | 77 | (no docstring) |
+| `decode(raw, *, selected)` | function | 83 | (no docstring) |
+| `graph(manifest, *, orders)` | function | 157 | (no docstring) |
+| `Snapshot` | class | 178 | (no docstring) |
+| `Snapshot.git(self, *args, fresh)` | method | 188 | (no docstring) |
+| `Snapshot.resolve(self, ref, *, fresh)` | method | 198 | (no docstring) |
+| `Snapshot.ancestor(self, older, newer)` | method | 216 | (no docstring) |
+| `Snapshot.resolve_object(self, oid)` | method | 221 | (no docstring) |
+| `Snapshot.entry(self, revision, path)` | method | 224 | (no docstring) |
+| `Snapshot.blob(self, rev, path)` | method | 249 | (no docstring) |
+| `Snapshot.bound(self, rev, pin, expected)` | method | 255 | (no docstring) |
+| `plan_order(data, writes)` | function | 265 | (no docstring) |
+| `predicate(kind, data)` | function | 282 | (no docstring) |
+| `Evidence` | class | 296 | Keep the accepted prefix and its proven outputs for one observation. |
+| `Evidence.folder(self, slug)` | method | 326 | (no docstring) |
+| `Evidence.check_paths(self, slug, tip)` | method | 329 | (no docstring) |
+| `Evidence.set_plan(self, slug, tip)` | method | 343 | (no docstring) |
+| `Evidence.base(self, slug)` | method | 350 | (no docstring) |
+| `Evidence.fact(self, slug, unit, tip)` | method | 357 | (no docstring) |
+| `Evidence.gate(self, slug, unit, tip, fact)` | method | 370 | (no docstring) |
+| `Evidence.input_links(self, key, tip)` | method | 393 | (no docstring) |
+| `Evidence.accept(self, key, tip, pin, previous)` | method | 411 | (no docstring) |
+| `Evidence.evaluate(self, manifest)` | method | 478 | (no docstring) |
+| `live_state(observation)` | function | 514 | (no docstring) |
+| `row(evidence, slug, live, selected)` | function | 526 | (no docstring) |
+| `observe(root, manifest, *, planning, observer, db, selected)` | function | 585 | (no docstring) |
+| `render(rows, *, name, live)` | function | 596 | (no docstring) |
+| `delivery(root, harness)` | function | 608 | (no docstring) |
+| `preview(root, name, *, harness, selected, observer)` | function | 642 | (no docstring) |
+| `main(argv, *, observer)` | function | 670 | (no docstring) |
+
 ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
 Components: phase.coder_pool
 coder_pool.py: the coding assistants Implement may use, and how many at once (process-phase skill).
