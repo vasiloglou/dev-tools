@@ -1,0 +1,581 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index cb4c8582..73e6e885 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -668,7 +668,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - tests: tests/test_coders.py, tests/test_plugins.py, tests/test_trial_comparison.py
+ 
+ ### coders.usage
+-- does: Import bounded historical Claude Code and Codex token evidence, from versioned writer rows with validated usage fields, merge opted-in phase journals by observation window, reconcile identity and overlap, and emit sanitized rollups from protected snapshots with optional dated API-equivalent pricing. Verify opted-in post-upgrade backfills for closed UTC windows by replaying immutable snapshot versions against retained digest receipts, using window-scoped trace fingerprints and bounded artifact filenames (usage_accounting.py) Shared-journal reports disclose project-local capture coverage.
++- does: Import bounded historical Claude Code and Codex token evidence, from versioned writer rows with validated usage fields, merge opted-in phase journals by observation window, reconcile identity and overlap, and emit sanitized rollups from protected snapshots with optional dated API-equivalent pricing. Verify opted-in post-upgrade backfills for closed UTC windows by replaying immutable snapshot versions against retained digest receipts, using window-scoped trace fingerprints and bounded artifact filenames (usage_accounting.py) Shared-journal reports disclose project-local capture coverage. Report known input and distinct observed helpers separately from driver observations and unavailable phase totals in each replay scope.
+ - verbs: import historical token usage, recover development tokens, token observations, duplicate response usage, historical usage coverage, review run census, normalized replay snapshot, API equivalent provider token pricing, milestone phase rollup
+ - status: canonical
+ - modules: skills/coders/scripts/usage_accounting.py
+@@ -716,7 +716,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-15. The build retains the launcher and forecast link checks. It also ships the existing-application skill and its explicit invocation policy in both plugins.
+ 
+ ### plugins.parity
+-- does: Verify both isolated plugin installations against independent export and behavior cases. Check milestone permissions, intake, grants and action limits. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check wave exposure, candidate comparisons and offline forecasts. Check the milestone listing proof and exercise roadmap approval with and without a claim for each contract test. For a committed milestone plan, build_offline_plan_review runs the installed brief command and simulates a reply with no findings. Check that milestone setup refuses a missing reply and the ledger check flags an omitted finding. Exercise installed milestone approvals and roadmap locks with a measured premise and an unsupported assumption. Check the refusal leaves each disposable project unchanged. Use planning_probe to compare advisory growth with explicit outside scope and an approved estimate with an unapproved draft. Compare client routes, guarded refusals, command outcomes and instruction coverage. Check feature reports, scoped choices, governed completion, startup and matched trials in both installations. Exercise paired controls, seeded challenges, validation, promotion and scoped inheritance in both installations. Exercise quoted claim controls, a wrong allow and a malformed duplicate fault pin in both installations. Pin the visible method guidance in both layouts. Check exact measured detection counts and covered, changed and damaged inheritance in both modes. Keep ASCII phase guidance aligned across both workflows. Exercise missing and invalid capture choices independently of Git hook state in full roadmap status.
++- does: Verify both isolated plugin installations against independent export and behavior cases. Check milestone permissions, intake, grants and action limits. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check wave exposure, candidate comparisons and offline forecasts. Check the milestone listing proof and exercise roadmap approval with and without a claim for each contract test. For a committed milestone plan, build_offline_plan_review runs the installed brief command and simulates a reply with no findings. Check that milestone setup refuses a missing reply and the ledger check flags an omitted finding. Exercise installed milestone approvals and roadmap locks with a measured premise and an unsupported assumption. Check the refusal leaves each disposable project unchanged. Use planning_probe to compare advisory growth with explicit outside scope and an approved estimate with an unapproved draft. Compare client routes, guarded refusals, command outcomes and instruction coverage. Check feature reports, scoped choices, governed completion, startup and matched trials in both installations. Exercise paired controls, seeded challenges, validation, promotion and scoped inheritance in both installations. Exercise quoted claim controls, a wrong allow and a malformed duplicate fault pin in both installations. Pin the visible method guidance in both layouts. Check exact measured detection counts and covered, changed and damaged inheritance in both modes. Keep ASCII phase guidance aligned across both workflows. Exercise missing and invalid capture choices independently of Git hook state in full roadmap status. Check partial helper usage and unavailable coverage in authorized snapshot replay for each plugin.
+ - also_runs: cleanup.scan, coders.attribution, coders.capture, coders.usage, commits.audit, commits.choices, commits.check, commits.install, components.index, components.ontology, components.reach, components.rules, handoff.notes, phase.coder_pool, phase.codex_gate, phase.state, phase.test_selection, review.rounds, routing.prompt, routing.setup, coders.controller, milestone.grants, milestone.intake, milestone.permissions, phase.forecast
+ - verbs: preview installed routing, verify isolated plugin, compare workflow setup, exercise plugin parity, verify paired behavior, plugin parity gate, check installer and capture CLI, detect hollow probes, verify workflow digest, preview installed checks, verify feature doctor rows, probe governed completion, probe matched trials, check trial inputs, probe supervisor progress, probe installed milestone permission comparisons, refuse unsigned grants, local review verdict, verify action limits, probe installed milestone intake, detect substituted delegation, exercise installed roadmap approval, exercise premise approval, exercise planning status
+ - status: canonical
+@@ -740,7 +740,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-15. Runner and document pins cover the corrected selection and Desktop links. No procedural change.
++- reread: 2026-12-15. The runner pin now covers partial accounting and empty replay. Release behavior is unchanged.
+ 
+ ## Taking the skills into a project
+ 
+@@ -1068,7 +1068,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-14. Both installations bind the selected actions under the grant lock. A one-time receipt conveys no authority to the standing dispatcher.
+ 
+ ### subsystem.measured_turn
+-- does: Advance the approved workflow by reserving each authorized turn, binding its checkout and session, and verifying entry, writes and measured completion. Match the controller turn to the current capture before admitting a change.
++- does: Advance the approved workflow by reserving each authorized turn, binding its checkout and session, and verifying entry, writes and measured completion. Match the controller turn to the current capture before admitting a change. Treat replayed counters as partial observations, separate from the controller's live proof.
+ - verbs: measure a driver turn, attest a controller session, verify edit ordering
+ - status: canonical
+ - components: coders.controller, coders.usage, coders.capture
+@@ -1085,7 +1085,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-15. Rechecked source anchors and refreshed the trusted document hashes.
++- reread: 2026-12-15. The paired release probes now check observed helper counts and unavailable totals.
+ 
+ ### subsystem.rule_check
+ - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index ef592b4e..02a2ade9 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -166,58 +166,58 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
+ | `Probes.trial_inputs(project, phase, caller, compare)` | method | 933 | Exercise the installed roadmap reader and admission boundary without a provider. |
+ | `Probes.trial_comparison(self, path)` | method | 965 | (no docstring) |
+ | `Probes.usage_accounting(self, path)` | method | 1023 | (no docstring) |
+-| `Probes.usage_controller(self, path)` | method | 1056 | (no docstring) |
+-| `Probes.usage_capture(self, path)` | method | 1085 | (no docstring) |
+-| `Probes.governed(self, path)` | method | 1114 | Exercise one protected PR and both clients without client hooks or settings. |
+-| `Probes.check(self, path)` | method | 1157 | (no docstring) |
+-| `Probes.pre_commit(self, path)` | method | 1170 | (no docstring) |
+-| `Probes.worktree(self)` | method | 1190 | (no docstring) |
+-| `Probes.feature_choices(self, path)` | method | 1195 | Compare actual installed decisions, persisted rows and independently scoped refusals. |
+-| `Probes.choice_authority(self, project, path, run, saved)` | method | 1270 | Check scoped exceptions and drift after reconciling an installed phase client. |
+-| `Probes.audit(self, path)` | method | 1329 | Judge the public projection independently of the private row generator. |
+-| `Probes.install(self, path)` | method | 1410 | (no docstring) |
+-| `Probes.python_contracts(self, path)` | method | 1581 | (no docstring) |
+-| `Probes.reach_adopt(self, path)` | method | 1595 | (no docstring) |
+-| `Probes.reach_upgrade(self, path)` | method | 1606 | (no docstring) |
+-| `Probes.reach_changes(self, path)` | method | 1622 | (no docstring) |
+-| `Probes.reach_evidence(self, path)` | method | 1632 | (no docstring) |
+-| `Probes.reach_gate(self, path)` | method | 1652 | (no docstring) |
+-| `Probes.reach_probe(self, path)` | method | 1662 | (no docstring) |
+-| `Probes.python_reach(self, path)` | method | 1672 | (no docstring) |
+-| `Probes.ontology_snapshot(self, path)` | method | 1681 | (no docstring) |
+-| `Probes.ontology_admission(self, path)` | method | 1703 | (no docstring) |
+-| `Probes.components_index(self, path)` | method | 1712 | (no docstring) |
+-| `Probes.rules_check(self, path)` | method | 1725 | (no docstring) |
+-| `Probes.handoff(self, path)` | method | 1743 | (no docstring) |
+-| `Probes.disk_cleanup(self, path)` | method | 1759 | (no docstring) |
+-| `Probes.phase_tool(self, path)` | method | 1778 | (no docstring) |
+-| `Probes.planning_probe(self, path, project, plan)` | method | 2072 | Keep approval separate from both advisory thresholds and outside scope. |
+-| `Probes.roadmap_approval(self, path, project)` | method | 2109 | Remove only one task claim, then restore it under the same test lock. |
+-| `Probes.partition_forecast(self, path)` | method | 2258 | Score a direction separately from a repair reported with and without a pair. |
+-| `Probes.local_review(self, path)` | method | 2325 | Exercise the strict response contract without any model, client or account. |
+-| `Probes.milestone_grants(self, path)` | method | 2340 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
+-| `Probes.action_limits(self, home, repo, path)` | method | 2401 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
+-| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 2433 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
+-| `Probes.grant_pair(ledger, witness, state)` | method | 2482 | (no docstring) |
+-| `Probes.grant_fixture(self, home, repo, previous)` | method | 2492 | Provision independently of the code under test, in the isolated worker only. |
+-| `Probes.milestone_intake(self, path)` | method | 2550 | Check signed comparisons, private exclusions and independent one-time consent. |
+-| `Probes.milestone_permissions(self, path)` | method | 2658 | Check commit and review refusals while returning the published branch pair. |
+-| `Probes.milestone_state(self, path)` | method | 2698 | (no docstring) |
+-| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2728 | (no docstring) |
+-| `Probes.coder_pool(self, path)` | method | 2770 | (no docstring) |
+-| `Probes.codex_gate(self, path)` | method | 2786 | (no docstring) |
+-| `Probes.milestone_execution(self, path)` | method | 2799 | (no docstring) |
+-| `Probes.milestone_tests(self, path)` | method | 2809 | (no docstring) |
+-| `Probes.phase_selection(self, path)` | method | 2825 | (no docstring) |
+-| `Probes.review_tool(self, path)` | method | 2846 | (no docstring) |
+-| `Probes.phase_verification(self, path)` | method | 2868 | (no docstring) |
+-| `preview_install(provider)` | function | 2879 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
+-| `probe_requests(cases)` | function | 2899 | (no docstring) |
+-| `worker()` | function | 2904 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+-| `installed_probes(provider, requests)` | function | 2938 | (no docstring) |
+-| `route_observations(lane, cell, result)` | function | 2961 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+-| `check()` | function | 2997 | (no docstring) |
+-| `main()` | function | 3035 | (no docstring) |
++| `Probes.usage_controller(self, path)` | method | 1074 | (no docstring) |
++| `Probes.usage_capture(self, path)` | method | 1103 | (no docstring) |
++| `Probes.governed(self, path)` | method | 1132 | Exercise one protected PR and both clients without client hooks or settings. |
++| `Probes.check(self, path)` | method | 1175 | (no docstring) |
++| `Probes.pre_commit(self, path)` | method | 1188 | (no docstring) |
++| `Probes.worktree(self)` | method | 1208 | (no docstring) |
++| `Probes.feature_choices(self, path)` | method | 1213 | Compare actual installed decisions, persisted rows and independently scoped refusals. |
++| `Probes.choice_authority(self, project, path, run, saved)` | method | 1288 | Check scoped exceptions and drift after reconciling an installed phase client. |
++| `Probes.audit(self, path)` | method | 1347 | Judge the public projection independently of the private row generator. |
++| `Probes.install(self, path)` | method | 1428 | (no docstring) |
++| `Probes.python_contracts(self, path)` | method | 1599 | (no docstring) |
++| `Probes.reach_adopt(self, path)` | method | 1613 | (no docstring) |
++| `Probes.reach_upgrade(self, path)` | method | 1624 | (no docstring) |
++| `Probes.reach_changes(self, path)` | method | 1640 | (no docstring) |
++| `Probes.reach_evidence(self, path)` | method | 1650 | (no docstring) |
++| `Probes.reach_gate(self, path)` | method | 1670 | (no docstring) |
++| `Probes.reach_probe(self, path)` | method | 1680 | (no docstring) |
++| `Probes.python_reach(self, path)` | method | 1690 | (no docstring) |
++| `Probes.ontology_snapshot(self, path)` | method | 1699 | (no docstring) |
++| `Probes.ontology_admission(self, path)` | method | 1721 | (no docstring) |
++| `Probes.components_index(self, path)` | method | 1730 | (no docstring) |
++| `Probes.rules_check(self, path)` | method | 1743 | (no docstring) |
++| `Probes.handoff(self, path)` | method | 1761 | (no docstring) |
++| `Probes.disk_cleanup(self, path)` | method | 1777 | (no docstring) |
++| `Probes.phase_tool(self, path)` | method | 1796 | (no docstring) |
++| `Probes.planning_probe(self, path, project, plan)` | method | 2090 | Keep approval separate from both advisory thresholds and outside scope. |
++| `Probes.roadmap_approval(self, path, project)` | method | 2127 | Remove only one task claim, then restore it under the same test lock. |
++| `Probes.partition_forecast(self, path)` | method | 2276 | Score a direction separately from a repair reported with and without a pair. |
++| `Probes.local_review(self, path)` | method | 2343 | Exercise the strict response contract without any model, client or account. |
++| `Probes.milestone_grants(self, path)` | method | 2358 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
++| `Probes.action_limits(self, home, repo, path)` | method | 2419 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
++| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 2451 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
++| `Probes.grant_pair(ledger, witness, state)` | method | 2500 | (no docstring) |
++| `Probes.grant_fixture(self, home, repo, previous)` | method | 2510 | Provision independently of the code under test, in the isolated worker only. |
++| `Probes.milestone_intake(self, path)` | method | 2568 | Check signed comparisons, private exclusions and independent one-time consent. |
++| `Probes.milestone_permissions(self, path)` | method | 2676 | Check commit and review refusals while returning the published branch pair. |
++| `Probes.milestone_state(self, path)` | method | 2716 | (no docstring) |
++| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2746 | (no docstring) |
++| `Probes.coder_pool(self, path)` | method | 2788 | (no docstring) |
++| `Probes.codex_gate(self, path)` | method | 2804 | (no docstring) |
++| `Probes.milestone_execution(self, path)` | method | 2817 | (no docstring) |
++| `Probes.milestone_tests(self, path)` | method | 2827 | (no docstring) |
++| `Probes.phase_selection(self, path)` | method | 2843 | (no docstring) |
++| `Probes.review_tool(self, path)` | method | 2864 | (no docstring) |
++| `Probes.phase_verification(self, path)` | method | 2886 | (no docstring) |
++| `preview_install(provider)` | function | 2897 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
++| `probe_requests(cases)` | function | 2917 | (no docstring) |
++| `worker()` | function | 2922 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
++| `installed_probes(provider, requests)` | function | 2956 | (no docstring) |
++| `route_observations(lane, cell, result)` | function | 2979 | Require actual diagnostics, outcomes and effects for the selected workflow. |
++| `check()` | function | 3015 | (no docstring) |
++| `main()` | function | 3053 | (no docstring) |
+ 
+ ## devtools.release_plugins — `devtools/release_plugins.py`
+ Components: plugins.release
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 251c204b..d51745d2 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -151,12 +151,12 @@ Recover bounded project token observations from authorized local traces.
+ | `usd(amount)` | function | 753 | (no docstring) |
+ | `price_summary(events, rates)` | function | 757 | (no docstring) |
+ | `scope_totals(events, rates)` | function | 779 | (no docstring) |
+-| `rollup(events, rates)` | function | 794 | (no docstring) |
+-| `replay(args)` | function | 817 | (no docstring) |
+-| `backfill_settings(repo, path)` | function | 838 | Read the owner's bounded settings outside every project worktree. |
+-| `backfill_coverage(settings, verified_report)` | function | 873 | (no docstring) |
+-| `verified_backfill(settings)` | function | 924 | Retain immutable backfill versions and replay using the saved digest. |
+-| `main(argv) -> int` | function | 941 | (no docstring) |
++| `rollup(events, rates)` | function | 810 | (no docstring) |
++| `replay(args)` | function | 833 | (no docstring) |
++| `backfill_settings(repo, path)` | function | 854 | Read the owner's bounded settings outside every project worktree. |
++| `backfill_coverage(settings, verified_report)` | function | 889 | (no docstring) |
++| `verified_backfill(settings)` | function | 940 | Retain immutable backfill versions and replay using the saved digest. |
++| `main(argv) -> int` | function | 957 | (no docstring) |
+ 
+ ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
+ Components: coders.capture
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index b14085d1..16eb842d 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.47
++0.2.48
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 51713593..d8a95ca7 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -40,7 +40,7 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "82b4e2e78cdc4ae65e112d18046e3cd66ef4c15da07e049d4adb69d2dc87d723",
++    "devtools/plugin_parity.py": "d3fc63b59bbd6975c189618974ccdf44fed45f6fbd85f97067ff384693682fbf",
+     "tests/fixtures/plugin-parity/cells.json": "30c29bf9da77156032e9ca0bb20fb11a04931a86eafd62ca4453d90d148bbc9d",
+ }.items():
+     path = Path(name)
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 2af24530..870d19a8 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -1021,7 +1021,8 @@ print(sys.argv[1])
+         return observed(out, [True, 2, 2, "test-failed", 1, 1]) + [inputs], failures + denials
+ 
+     def usage_accounting(self, path):
+-        parse = load(path)["codex_observation"]
++        accounting = load(path)
++        parse = accounting["codex_observation"]
+         usage = dict(input_tokens=11, cached_input_tokens=3, output_tokens=7, reasoning_output_tokens=2)
+         args = [dict(response_id="example", usage=usage), dict(cli_version="1.0.0", model_provider="openai"), {}]
+         values = parse(*args)[-1]
+@@ -1031,7 +1032,24 @@ print(sys.argv[1])
+             snapshot = Path(folder) / "snapshot.json"
+             out, _ = command(path, "import", "--start", "2026-01-01", "--end", "2026-01-02",
+                              "--snapshot", snapshot, "--codex-root", folder)
+-            observed(json.loads(snapshot.read_bytes())["observations"], [])
++            fixture = json.loads(snapshot.read_bytes())
++            observed(fixture["observations"], [])
++            replay = ["report", "--rollups", "--snapshot", snapshot]
++            empty = json.loads(command(path, *replay, "--sha256", json.loads(out)["snapshot_sha256"])[0])["rollups"]
++            fields = ("coverage", "driver", "phase_total", "driver_observations", "observed_helpers", "observed_input")
++            observed([empty["project"][key] for key in fields], ["unavailable", "unverified", None, 0, 0, 0])
++            observed(empty["phases"], [])
++
++            for label, amounts in (("first", (8, 2, None, 0, None)), ("second", (16, 3, 1, 0, None))):
++                row = accounting["normalized"]("claude", (label, label, None, "unknown", None, amounts),
++                                               "2026-01-01T12:00:00Z", "explicit_binding")
++                fixture["observations"].append(dict(row, role="review", run=row["id"], scope="phase",
++                                                    milestone="fixture", phase="phase-3"))
++            raw = accounting["serialize"](fixture)
++            snapshot.write_bytes(raw)
++            phase, = json.loads(command(path, *replay, "--sha256", digest(raw))[0])["rollups"]["phases"]
++            observed([phase[key] for key in fields], ["partial", "unverified", None, 0, 2, 30])
++            observed(phase["tokens"]["cache_write"], {"known": 1, "unknown_rows": 1})
+             before = _snapshot(Path(folder))
+             _, err = command(path, "report", "--snapshot", snapshot, "--sha256", "0" * 64,
+                              code=1, reason="invalid private snapshot or digest")
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index f1d760d9..ffdfbdd9 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,7 +193,7 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "82b4e2e78cdc4ae65e112d18046e3cd66ef4c15da07e049d4adb69d2dc87d723",
++        runner: "d3fc63b59bbd6975c189618974ccdf44fed45f6fbd85f97067ff384693682fbf",
+         "tests/fixtures/plugin-parity/cells.json": "30c29bf9da77156032e9ca0bb20fb11a04931a86eafd62ca4453d90d148bbc9d",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 5fd54caa..2511bb35 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.47",
++  "version": "0.2.48",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/coders/scripts/usage_accounting.py b/plugins/dvtm/skills/coders/scripts/usage_accounting.py
+index 25287aba..b7d1c1f5 100644
+--- a/plugins/dvtm/skills/coders/scripts/usage_accounting.py
++++ b/plugins/dvtm/skills/coders/scripts/usage_accounting.py
+@@ -778,14 +778,30 @@ def price_summary(events, rates):
+ 
+ def scope_totals(events, rates):
+     roles = defaultdict(list)
++    helpers = set()
++    driver_observations = 0
+     for row in events:
+         roles[(row["role"], row["harness"], row["provider"] or "unknown",
+                row["model"] or "unknown", row["model_basis"])].append(row)
+-    result = {"observations": len(events), "tokens": summarize(events), "by_role_model": [
++        if row["scope_basis"] != "explicit_binding" or not row.get("run"):
++            continue
++        if row["role"] == "implementation":
++            driver_observations += 1
++        elif row["role"] == "review":
++            helpers.add(("review", row["harness"], row["run"]))
++        elif row["role"] == "subagent" and row["session"]:
++            helpers.add(("subagent", row["harness"], row["session"]))
++    tokens = summarize(events)
++    result = {"observations": len(events), "tokens": tokens, "by_role_model": [
+         {"role": role, "harness": harness, "provider": provider, "model": model,
+          "model_basis": basis, "observations": len(rows), "tokens": summarize(rows)}
+         for (role, harness, provider, model, basis), rows in sorted(roles.items())
+     ]}
++    result.update(
++        coverage="partial" if events else "unavailable", driver="unverified", phase_total=None,
++        driver_observations=driver_observations, observed_helpers=len(helpers),
++        observed_input=sum(tokens[key]["known"] for key in ("fresh_input", "cache_read", "cache_write")),
++    )
+     if rates is not None:
+         result["pricing"] = price_summary(events, rates)
+     return result
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 83277ce1..96ec9c9f 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.47",
++  "version": "0.2.48",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/coders/scripts/usage_accounting.py b/plugins/dvtp/skills/coders/scripts/usage_accounting.py
+index 25287aba..b7d1c1f5 100644
+--- a/plugins/dvtp/skills/coders/scripts/usage_accounting.py
++++ b/plugins/dvtp/skills/coders/scripts/usage_accounting.py
+@@ -778,14 +778,30 @@ def price_summary(events, rates):
+ 
+ def scope_totals(events, rates):
+     roles = defaultdict(list)
++    helpers = set()
++    driver_observations = 0
+     for row in events:
+         roles[(row["role"], row["harness"], row["provider"] or "unknown",
+                row["model"] or "unknown", row["model_basis"])].append(row)
+-    result = {"observations": len(events), "tokens": summarize(events), "by_role_model": [
++        if row["scope_basis"] != "explicit_binding" or not row.get("run"):
++            continue
++        if row["role"] == "implementation":
++            driver_observations += 1
++        elif row["role"] == "review":
++            helpers.add(("review", row["harness"], row["run"]))
++        elif row["role"] == "subagent" and row["session"]:
++            helpers.add(("subagent", row["harness"], row["session"]))
++    tokens = summarize(events)
++    result = {"observations": len(events), "tokens": tokens, "by_role_model": [
+         {"role": role, "harness": harness, "provider": provider, "model": model,
+          "model_basis": basis, "observations": len(rows), "tokens": summarize(rows)}
+         for (role, harness, provider, model, basis), rows in sorted(roles.items())
+     ]}
++    result.update(
++        coverage="partial" if events else "unavailable", driver="unverified", phase_total=None,
++        driver_observations=driver_observations, observed_helpers=len(helpers),
++        observed_input=sum(tokens[key]["known"] for key in ("fresh_input", "cache_read", "cache_write")),
++    )
+     if rates is not None:
+         result["pricing"] = price_summary(events, rates)
+     return result
+diff --git a/skills/coders/scripts/usage_accounting.py b/skills/coders/scripts/usage_accounting.py
+index 25287aba..b7d1c1f5 100644
+--- a/skills/coders/scripts/usage_accounting.py
++++ b/skills/coders/scripts/usage_accounting.py
+@@ -778,14 +778,30 @@ def price_summary(events, rates):
+ 
+ def scope_totals(events, rates):
+     roles = defaultdict(list)
++    helpers = set()
++    driver_observations = 0
+     for row in events:
+         roles[(row["role"], row["harness"], row["provider"] or "unknown",
+                row["model"] or "unknown", row["model_basis"])].append(row)
+-    result = {"observations": len(events), "tokens": summarize(events), "by_role_model": [
++        if row["scope_basis"] != "explicit_binding" or not row.get("run"):
++            continue
++        if row["role"] == "implementation":
++            driver_observations += 1
++        elif row["role"] == "review":
++            helpers.add(("review", row["harness"], row["run"]))
++        elif row["role"] == "subagent" and row["session"]:
++            helpers.add(("subagent", row["harness"], row["session"]))
++    tokens = summarize(events)
++    result = {"observations": len(events), "tokens": tokens, "by_role_model": [
+         {"role": role, "harness": harness, "provider": provider, "model": model,
+          "model_basis": basis, "observations": len(rows), "tokens": summarize(rows)}
+         for (role, harness, provider, model, basis), rows in sorted(roles.items())
+     ]}
++    result.update(
++        coverage="partial" if events else "unavailable", driver="unverified", phase_total=None,
++        driver_observations=driver_observations, observed_helpers=len(helpers),
++        observed_input=sum(tokens[key]["known"] for key in ("fresh_input", "cache_read", "cache_write")),
++    )
+     if rates is not None:
+         result["pricing"] = price_summary(events, rates)
+     return result
+diff --git a/tests/test_usage_capture.py b/tests/test_usage_capture.py
+index 6185e2a8..888de2c3 100644
+--- a/tests/test_usage_capture.py
++++ b/tests/test_usage_capture.py
+@@ -466,6 +466,109 @@ else:
+         self.assertEqual(combined["coverage"]["issues"]["overlap_suppressed"], 1)
+ 
+ 
++@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
++def test_desktop_counts_restart(tmp_path, plugin):
++    import shutil
++
++    base = tmp_path.resolve()
++    skills = shutil.copytree(ROOT / "plugins" / plugin, base / plugin) / "skills"
++    review = skills / "process-milestone-phase/scripts/review_tool.py"
++    capture = skills / "coders/scripts/usage_capture.py"
++    accounting = capture.with_name("usage_accounting.py")
++    repo = base / "repo"
++    repo.mkdir()
++    git(repo, "init", "-q")
++    git(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
++        "commit", "--allow-empty", "-qm", "fixture")
++    (repo / "subject.txt").write_text("Synthetic review subject")
++    journal = base / "private-journal-canary" / "journal.json"
++    snapshot = base / "private-replay-canary" / "snapshot.json"
++    canaries = (SECRET, "private-session-canary", "private-turn-canary", "private-payload-canary",
++                journal.parent.name, snapshot.parent.name)
++    executable = base / "bin" / "claude"
++    executable.parent.mkdir()
++    executable.write_text("""#!/usr/bin/env python3
++import json, os
++count = int(os.environ["FIXTURE_INPUT"])
++print(json.dumps({"type": "fixture", "turn_id": "private-turn-canary",
++                  "prompt": os.environ["FIXTURE_PROMPT"], "payload": "private-payload-canary"}))
++print(json.dumps({"type": "result", "session_id": f"private-session-canary-{count}",
++                  "result": "Fixture review", "modelUsage": {"claude-opus-4-8": {
++                      "inputTokens": count - 2, "cacheReadInputTokens": 2,
++                      "cacheCreationInputTokens": 0, "outputTokens": 0}}}))
++""")
++    executable.chmod(0o700)
++    env = {"HOME": str(base), "PATH": str(executable.parent) + os.pathsep + os.environ["PATH"],
++           "FIXTURE_PROMPT": SECRET}
++
++    def check_private(output):
++        for canary in canaries:
++            assert canary not in output
++
++    def call(script, *args, status=0):
++        result = subprocess.run([sys.executable, str(script), *map(str, args)], env=env,
++                                cwd=repo, capture_output=True, text=True)
++        check_private(result.stdout + result.stderr)
++        assert result.returncode == status, result.stderr
++        if status:
++            assert not result.stdout
++        return result.stdout
++
++    call(capture, "arm", "--repo", repo, "--journal", journal, "--milestone", "fixture",
++         "--phase", "phase-3", "--role", "review")
++    for count in (10, 20):
++        folder = f"round-{count}"
++        env["FIXTURE_INPUT"] = str(count)
++        call(review, "brief", folder, "--subject", "spec", "--question", "Review the fixture",
++             "--file", "subject.txt")
++        call(review, "run", folder, "--reviewer", "claude", "--wait", "--usage-journal", journal)
++        for artifact in (repo / folder).rglob("*"):
++            if artifact.is_file():
++                check_private(artifact.read_text())
++
++    state = json.loads(journal.read_bytes())
++    first, second = state["runs"]
++    for run, count in ((first, 10), (second, 20)):
++        row, = run["observations"]
++        assert row["tokens"]["fresh_input"] + row["tokens"]["cache_read"] == count
++    first["observations"].append(first["observations"][0].copy())
++    journal.write_text(json.dumps(state))
++    from datetime import timedelta
++    start = datetime.fromisoformat(first["started"]).date()
++    end = datetime.fromisoformat(second["ended"]).date() + timedelta(days=1)
++    collect = ("import", "--repo", repo, "--journal", journal, "--snapshot")
++    empty = snapshot.with_name("empty.json")
++    call(accounting, *collect, empty, "--start", end, "--end", end + timedelta(days=1))
++    window = ("--start", start, "--end", end)
++    alias = journal.with_name("alias.json")
++    alias.symlink_to(journal)
++    call(accounting, "import", "--repo", repo, "--journal", alias, "--snapshot", snapshot, *window, status=1)
++    alias.unlink()
++    imported = json.loads(call(accounting, *collect, snapshot, *window))
++    assert imported["coverage"]["issues"]["duplicate_rows"] == 1
++    assert snapshot.stat().st_mode & 0o077 == 0
++    journal.unlink()
++    for folder in repo.glob("round-*"):
++        shutil.rmtree(folder)
++
++    replay = ("report", "--rollups", "--snapshot")
++    empty_rollups = json.loads(call(accounting, *replay, empty))["rollups"]
++    assert empty_rollups["project"]["coverage"] == "unavailable"
++    assert empty_rollups["phases"] == []
++    digest = imported["snapshot_sha256"]
++    report = json.loads(call(accounting, *replay, snapshot, "--sha256", digest))
++    phase, = report["rollups"]["phases"]
++    assert (phase["milestone"], phase["phase"], phase["observations"]) == ("fixture", "phase-3", 2)
++    assert (phase["observed_input"], phase["observed_helpers"]) == (30, 2)
++    assert (phase["coverage"], phase["driver"], phase["driver_observations"]) == ("partial", "unverified", 0)
++    assert phase["phase_total"] is None
++    assert phase["tokens"]["output"] == {"known": 0, "unknown_rows": 0}
++    bad_digest = ("0" if digest[0] != "0" else "1") + digest[1:]
++    call(accounting, *replay, snapshot, "--sha256", bad_digest, status=1)
++    snapshot.unlink()
++    call(accounting, *replay, snapshot, "--sha256", digest, status=1)
++
++
+ def fixture_driver(project, milestone="reader", phase="phase-1", harness="codex"):
+     """A synthetic, already completed driver. No hooks, operator locations or settings."""
+     history = runpy.run_path(str(project.plugin / "skills/coders/scripts/usage_accounting.py"))
+diff --git a/tests/test_usage_reporting.py b/tests/test_usage_reporting.py
+index 1832fc57..09c5f4ab 100644
+--- a/tests/test_usage_reporting.py
++++ b/tests/test_usage_reporting.py
+@@ -98,6 +98,70 @@ class UsageReportTest(unittest.TestCase):
+             self.assertEqual(output.stdout,reference.stdout)
+         self.assertEqual(self.call("--sha256","0"*64).returncode,1)
+ 
++    def test_desktop_counts_partial_driver_and_helpers(self):
++        run, child = "a" * 64, "b" * 64
++
++        def bound(label, role, *, session=None, provider="openai", **kwargs):
++            model = "gpt-6.2-sol" if provider == "openai" else "claude-opus-4-8"
++            row = event(label, provider, model, tokens=(3, 2, 1, 4, 3), **kwargs)
++            return dict(row, role=role, run="d" * 64 if role == "review" else run, session=session)
++
++        driver = bound("driver", "implementation")
++        driver["tokens"]["cache_write"] = None
++        driver["usage_basis"] = "partial"
++        self.observations[:] = [
++            driver, bound("driver-again", "implementation"),
++            bound("review", "review"), bound("review-again", "review"),
++            bound("child", "subagent", session=child), bound("child-again", "subagent", session=child),
++            bound("second-child", "subagent", session="c" * 64),
++            bound("other-harness", "subagent", session=child, provider="anthropic"),
++            bound("other-review-harness", "review", provider="anthropic"),
++            dict(bound("unbound-child", "subagent", session="f" * 64), run=None),
++            dict(bound("unbound-review", "review"), scope_basis="worktree", run="1" * 64),
++            dict(bound("unbound-driver", "implementation"), scope_basis="worktree"),
++            bound("unidentified-child", "subagent"), dict(bound("no-run", "review"), run=None),
++            dict(bound("legacy", "implementation"), run=None),
++            dict(bound("other-phase", "review", phase="phase-2"), run="e" * 64),
++        ]
++        history = bound("history", "implementation", milestone=None, phase=None)
++        self.observations.append(dict(history, scope_basis="historical_file", run=None))
++        self.write()
++        outcome = self.call("--rollups")
++        self.assertEqual(outcome.returncode, 0, outcome.stderr)
++        scopes = json.loads(outcome.stdout)["rollups"]
++        phase, other = scopes["phases"]
++        self.assertEqual((phase["phase"], other["phase"]), ("phase-1", "phase-2"))
++        self.assertEqual(phase["tokens"]["cache_write"], {"known": 14, "unknown_rows": 1})
++        self.assertEqual(phase["tokens"]["output"], {"known": 60, "unknown_rows": 0})
++        for scope, inputs, helpers, drivers, coverage in (
++            (phase, 89, 5, 2, "partial"), (other, 6, 1, 0, "partial"),
++            (scopes["project"], 101, 6, 2, "partial"),
++            (scopes["milestones"][0], 95, 6, 2, "partial"),
++            (scopes["unassigned"], 6, 0, 0, "partial"),
++            (scopes["milestones"][0]["unassigned_phase"], 0, 0, 0, "unavailable"),
++        ):
++            with self.subTest(inputs=inputs, coverage=coverage):
++                self.assertIs(type(scope["observed_input"]), int)
++                self.assertEqual((scope["observed_input"], scope["observed_helpers"],
++                                  scope["driver_observations"]), (inputs, helpers, drivers))
++                self.assertEqual((scope["coverage"], scope["driver"]), (coverage, "unverified"))
++                self.assertIsNone(scope["phase_total"])
++
++    def test_desktop_counts_history_only(self):
++        history = event("legacy", "openai", "gpt-6.2-sol", milestone=None, phase=None)
++        self.observations[:] = [dict(history, role="unknown", scope_basis="worktree")]
++        self.write()
++        outcome = self.call("--rollups")
++        self.assertEqual(outcome.returncode, 0, outcome.stderr)
++        scopes = json.loads(outcome.stdout)["rollups"]
++        self.assertEqual((scopes["milestones"], scopes["phases"]), ([], []))
++        self.assertEqual(scopes["project"], scopes["unassigned"])
++        scope = scopes["unassigned"]
++        self.assertEqual((scope["observed_input"], scope["observed_helpers"]), (150, 0))
++        self.assertEqual((scope["coverage"], scope["driver"], scope["driver_observations"]),
++                         ("partial", "unverified", 0))
++        self.assertIsNone(scope["phase_total"])
++
+     def test_milestone_only_rollup_and_no_price(self):
+         self.observations[:] = [
+             event("milestone", "openai", "gpt-6.2-sol", phase=None, tier=None),

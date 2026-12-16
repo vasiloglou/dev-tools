@@ -72,6 +72,8 @@ from types import MappingProxyType
 from typing import NamedTuple
 
 VERSION = "1.0.0"
+# Refresh after reviewing changes to skills/commit-checks/scripts/governed.py.
+GOVERNED_SHA256 = "7ac9337c00d22768b882e144f875008fbc2a599616a8e9f6bb237c25b53bbe03"
 SCRIPT_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = SCRIPT_DIR.parent / "templates"
 GATES_FILE = SCRIPT_DIR / "gates.json"
@@ -1148,6 +1150,81 @@ def planning_status(pl, args):
         raise ToolError("PLANNING", str(exc)) from exc
 
 
+def _usage_policy(pl, nn):
+    native = native_adapter()
+    db = native["Checkout"](pl.root, sys.modules[__name__])
+
+    def retained(name):
+        raw = db.read(name, optional=True)
+        if raw is None and db.history(db.head, name):
+            raise ValueError("removed policy input")
+        return raw
+
+    def planning_dir(raw):
+        settings = native["document"](raw, "SETTINGS") if raw is not None else {}
+        return settings.get("planning_dir", DEFAULT_SETTINGS["planning_dir"])
+
+    # Sync-only projects need no plugin settings. If both files exist,
+    # they must identify the same roadmap before we infer capture policy.
+    settings = retained(".devtools/phase_tool.settings.json")
+    if not PLUGIN:
+        if SETTINGS_FILE.is_relative_to(pl.root):
+            if settings is not None and planning_dir(settings) != PLANNING:
+                raise ValueError("conflicting planning directories")
+            settings = retained(SETTINGS_FILE.relative_to(pl.root).as_posix())
+        elif os.path.lexists(SETTINGS_FILE):
+            raise ValueError("use the installed or synced phase tool for project settings")
+    folder = planning_dir(settings)
+    if folder != PLANNING:
+        raise ValueError("planning directory changed")
+    db.read(f"{folder}/STATE.md")  # The default phase comes from this file.
+    roadmap = db.read(f"{folder}/ROADMAP.md").decode()
+    if sum(phase["id"] == nn for phase in parse_roadmap(roadmap)) != 1:
+        raise ValueError("unresolved phase")
+    path = f"{folder}/{nn}-DVT-VERIFICATION.json"
+    selection = {}
+    if retained(path) is not None:
+        check = native["verification"]()["roadmap_selection"](db, pl, nn, path, db.head, entry=True)
+        selection = check.selection
+    required = selection.get("capture", False)
+    if retained(".devtools/governed-completion.json") is not None:
+        release = PLUGIN or Path(os.environ.get("DVT_GOVERNANCE_RELEASE", ""))
+        if not release.is_absolute() or (not PLUGIN and release.resolve().is_relative_to(pl.root)):
+            raise ValueError("select a trusted governance release")
+        helper = native["safe"](release, "skills/commit-checks/scripts/governed.py")
+        if PLUGIN:
+            governed = runpy.run_path(str(helper))
+        else:
+            # Synced scripts have no release manifest. Match the two policy
+            # participants by content, including the standalone Git reader.
+            installed = native["safe"](release, ".claude-plugin/plugin.json").is_file()
+            peer = "process-phase" if installed else "phase/process-phase"
+            tool = native["safe"](release, f"skills/{peer}/scripts/phase_tool.py")
+            if tool.read_bytes() != Path(__file__).read_bytes():
+                raise ValueError("different phase tool")
+            source = helper.read_bytes()
+            if hashlib.sha256(source).hexdigest() != GOVERNED_SHA256:
+                raise ValueError("different governance reader")
+            # Execute exactly the verified bytes, without reopening the file.
+            governed = {"__file__": str(helper), "__name__": "<run_path>"}
+            exec(compile(source, str(helper), "exec", dont_inherit=True), governed)
+        required = governed["roadmap_capture"](db, nn, selection.get("driver"), retained) or required
+    return "required" if required else "optional"
+
+
+def _usage_status(pl, nn):
+    try:
+        policy = _usage_policy(pl, nn)
+    except (ToolError, ValueError, TypeError, KeyError, IndexError, AttributeError, OSError,
+            RuntimeError, OverflowError, subprocess.SubprocessError):
+        policy = "pending"
+    present = bool(os.environ.get("DVT_CURRENT_TURN"))
+    actions = {"pending": "resolve_policy", "optional": "continue_unmeasured",
+               "required": "check_entry" if present else "arrange_capture"}
+    return dict(policy=policy, binding="present" if present else "missing",
+                verification="unverified", action=actions[policy])
+
+
 def cmd_status(pl: Planning, args) -> dict:
     if getattr(args, "planning", False):
         return planning_status(pl, args)
@@ -1193,6 +1270,7 @@ def cmd_status(pl: Planning, args) -> dict:
     trials = trial_status(pl, nn)
     data.update(trials)
     data["readiness"] = phase_readiness(pl, state)[1]
+    data["usage"] = _usage_status(pl, nn)
     if SETTINGS["phase_branch_check"]:
         try:
             facts, findings = check_phase_branches(pl, nn, state, trials)

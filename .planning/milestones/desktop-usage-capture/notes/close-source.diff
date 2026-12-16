@@ -1,0 +1,837 @@
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index aa8684aa..6baf12b8 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -94 +94 @@ WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95
+-CASE_SHA256 = "2b8d9fea74e4abd9f4b5f023d66a2245d9f32b592794bcc9d9bae04062e794e4"
++CASE_SHA256 = "2601d6cb74d00415456b92a57013826b796f377ef7a9ad868afbf3b1c69ec306"
+@@ -1024 +1024,2 @@ print(sys.argv[1])
+-        parse = load(path)["codex_observation"]
++        accounting = load(path)
++        parse = accounting["codex_observation"]
+@@ -1034 +1035,18 @@ print(sys.argv[1])
+-            observed(json.loads(snapshot.read_bytes())["observations"], [])
++            fixture = json.loads(snapshot.read_bytes())
++            observed(fixture["observations"], [])
++            replay = ["report", "--rollups", "--snapshot", snapshot]
++            empty = json.loads(command(path, *replay, "--sha256", json.loads(out)["snapshot_sha256"])[0])["rollups"]
++            fields = ("coverage", "driver", "phase_total", "driver_observations", "observed_helpers", "observed_input")
++            observed([empty["project"][key] for key in fields], ["unavailable", "unverified", None, 0, 0, 0])
++            observed(empty["phases"], [])
++
++            for label, amounts in (("first", (8, 2, None, 0, None)), ("second", (16, 3, 1, 0, None))):
++                row = accounting["normalized"]("claude", (label, label, None, "unknown", None, amounts),
++                                               "2026-01-01T12:00:00Z", "explicit_binding")
++                fixture["observations"].append(dict(row, role="review", run=row["id"], scope="phase",
++                                                    milestone="fixture", phase="phase-3"))
++            raw = accounting["serialize"](fixture)
++            snapshot.write_bytes(raw)
++            phase, = json.loads(command(path, *replay, "--sha256", digest(raw))[0])["rollups"]["phases"]
++            observed([phase[key] for key in fields], ["partial", "unverified", None, 0, 2, 30])
++            observed(phase["tokens"]["cache_write"], {"known": 1, "unknown_rows": 1})
+@@ -1795,0 +1814,11 @@ print(sys.argv[1])
++                selection = project / ".planning/01-DVT-VERIFICATION.json"
++                env = environment(project.parent)
++                for policy, binding, action in (("optional", "missing", "continue_unmeasured"),
++                                                ("pending", "present", "resolve_policy")):
++                    if policy == "pending":
++                        selection.write_text("{}")
++                        env["DVT_CURRENT_TURN"] = "fixture-turn-canary"
++                    out, err = command(path, "status", "--phase", "01", "--format", "json", env=env)
++                    expected = dict(policy=policy, binding=binding, verification="unverified", action=action)
++                    require(json.loads(out)["data"].get("usage") == expected
++                            and "fixture-turn-canary" not in out + err, "capture status: " + policy)
+diff --git a/skills/coders/SKILL.md b/skills/coders/SKILL.md
+index b44e1cb5..9f61abc1 100644
+--- a/skills/coders/SKILL.md
++++ b/skills/coders/SKILL.md
+@@ -69,0 +70,22 @@ The scripts below live in this skill's `scripts/` directory in either plugin var
++### Recover observed counts after restart
++
++Choose one authorized journal per snapshot and retain its path privately. For a supervised implementation, select `implementation.json` from the retained controller state. Only the qualified supervisor writes it. Exclude the no-edit `qualification.json`. Keep all additional files out of controller state, including review journals, snapshots and digest receipts.
++
++Review capture supports only Codex and Claude Code reviewers on Python 3.11+. It excludes Gemini via `agy`. Arm the approved review worktree separately with `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N --role review`. From that worktree, opt in at launch with `review_tool.py run ROUND --usage-journal FILE` using the same private review journal. After the review, check that `usage_capture` in the round's `run.json` is `observed`. In either plugin the reviewer is under `skills/process-milestone-phase/scripts/`. An ephemeral helper leaves no retained session file. Its usage stays a gap unless an authorized producer captured supported observations at launch.
++
++From the approved checkout, set `CODERS` to the selected installation's `skills/coders/scripts` directory and `PYTHON` to its trusted Python 3.11+ interpreter. Set `JOURNAL` to the chosen private journal path. Set `START` and `END` to inclusive start and exclusive end dates in UTC. Choose a different private folder outside controller state and all worktrees for the snapshot and its separate digest receipt.
++
++```sh
++"$PYTHON" "$CODERS/usage_accounting.py" import --repo . --start "$START" --end "$END" --journal "$JOURNAL" --snapshot "$SNAPSHOT"
++```
++
++Retain the returned `snapshot_sha256` separately as `DIGEST`. A missing journal alone yields an empty import and unavailable coverage. Actual usage is unknown. The importer refuses a symlinked journal. Add `--codex-root` or `--claude-root` only with explicit permission for that historical root, project and date window. Compatible Codex `token_usage_record` and Claude assistant usage rows can supply observations. Codex `token_count` snapshots alone and incompatible sources supply no per-turn counts. Unbound history stays unassigned.
++
++After restart, read the saved snapshot with its retained digest. Report each journal separately. Reports can overlap and cannot be summed.
++
++```sh
++"$PYTHON" "$CODERS/usage_accounting.py" report --snapshot "$SNAPSHOT" --sha256 "$DIGEST" --rollups
++```
++
++Each scope with observations has `partial` coverage. An empty scope has `unavailable` coverage. `driver_observations` counts explicitly bound implementation rows. Replay leaves `driver` unverified and `phase_total` null even when driver rows exist. `observed_helpers` counts distinct bound review launches and identifiable bound child sessions. `observed_input` adds the known `fresh_input`, `cache_read` and `cache_write` buckets once. Read each bucket's `unknown_rows` alongside its subtotal. Reasoning is already included in output. For example, two bound reviews with one observation each, 10 and 20 input tokens and zero output, account for 30 observed input tokens and two helpers.
++
+@@ -141 +163 @@ Use this integration when the owner selects unattended progress. Run the coordin
+-| Client | The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified. |
++| Client | The owner chat can stay in its original checkout. Native Desktop hook delivery and unattended Claude Code remain unverified. |
+@@ -218,0 +241,40 @@ For an enrolled milestone with a verified identical installation move, follow th
++## From Codex Desktop
++
++Submit and stop hooks receive event JSON on stdin in a separate process. Reading a turn ID there cannot export `DVT_CURRENT_TURN` into the Desktop skill's shell. Native Desktop delivery is unverified. For native capture the trusted launcher must supply the fresh binding independently. With an external supervisor, the Desktop chat requests the work and a separate Codex CLI turn performs it.
++
++If optional capture is declined, continue the ordinary roadmap without launching a controller. For opt-in, save `NN-DVT-VERIFICATION.json` and its matching owner decision as described in the roadmap skill under [Installed selection](https://github.com/vasiloglou/dev-tools/blob/main/skills/phase/process-phase/references/verify.md#installed-selection).
++
++From the approved checkout root run the passive check with the selected installation.
++
++```sh
++python3 -E -s -B "$installed_plugin_root/skills/coders/scripts/usage_controller.py" inspect --repo "$approved_checkout" --client codex
++```
++
++Exit 0 leaves qualification pending. Obtain separate consent for the CLI launches and private data access. Bind the checkout, branch, provider, account, model, prompts, files and authorized state and trace roots. Check revocation, deadline, remaining launch capacity and any spend cap before dispatch and each edit. A fresh run needs capacity for qualification and implementation. Keep native observers disabled on this controller route.
++
++In the trusted external supervisor, reuse the isolated Python import path and approved `route` from **Drive one measured Codex turn** and the callbacks from **Advance from a trusted supervisor**. Use the setup portions of those examples. The host resolves `installed_provider` from the approved dvtp or dvtm installation and validates the saved decision for this checkout and phase before supplying its normalized `selection`. Its `work("01.1", "implementation")` callback supplies the authorized prompt and files for `roadmap.01.1` and `phase-01`.
++
++```python
++from usage_controller import Blocked, advance, drive
++
++expected = dict(scope="roadmap", provider=installed_provider, harness="codex",
++                milestone=None, phase="01.1", phases=["01.1"],
++                verification=dict(native=True, capture=True, review=False, refactoring=False))
++qualification = dict(milestone="roadmap.01.1", phase="phase-01", purpose="qualification",
++                     prompt="Reply ready without editing.", files=[], reviews=0)
++try:
++    if selection != expected:
++        raise Blocked("Restore the approved capture-only selection for phase 01.1.")
++    if drive(route, qualification, authorize_turn)["status"] != "qualified":
++        raise Blocked("Qualification pending.")
++    result = advance(route, selection, supervisor)
++    if result["status"] != "completed":
++        raise Blocked("Phase completion pending.")
++except Blocked as pending:
++    supervisor.record_pending(str(pending))
++```
++
++The controller takes `current_turn` from the App Server `turn/start` response, checks fresh entry before a scoped write and checks observed usage after the matching driver's `turn/completed` and stop. The supervisor runs the gates, final regression, attestation and local close for this phase. Keep prompts, paths, turn identifiers, journals, traces and attestation input private.
++
++Without a supervisor, offer setup and leave required work pending. Refuse edits on missing qualification, changed checkout or provider, mixed producers, exhausted capacity or revoked consent. An interruption or a child-only stop leaves driver completion pending. Reconcile the work and charges before authorized re-verification. Governed work also requires `governed.py enter` before edits and attestation for that admitted run. Leave it pending if the host cannot perform both.
++
+diff --git a/skills/coders/scripts/usage_accounting.py b/skills/coders/scripts/usage_accounting.py
+index 25287aba..b7d1c1f5 100644
+--- a/skills/coders/scripts/usage_accounting.py
++++ b/skills/coders/scripts/usage_accounting.py
+@@ -780,0 +781,2 @@ def scope_totals(events, rates):
++    helpers = set()
++    driver_observations = 0
+@@ -784 +786,10 @@ def scope_totals(events, rates):
+-    result = {"observations": len(events), "tokens": summarize(events), "by_role_model": [
++        if row["scope_basis"] != "explicit_binding" or not row.get("run"):
++            continue
++        if row["role"] == "implementation":
++            driver_observations += 1
++        elif row["role"] == "review":
++            helpers.add(("review", row["harness"], row["run"]))
++        elif row["role"] == "subagent" and row["session"]:
++            helpers.add(("subagent", row["harness"], row["session"]))
++    tokens = summarize(events)
++    result = {"observations": len(events), "tokens": tokens, "by_role_model": [
+@@ -788,0 +800,5 @@ def scope_totals(events, rates):
++    result.update(
++        coverage="partial" if events else "unavailable", driver="unverified", phase_total=None,
++        driver_observations=driver_observations, observed_helpers=len(helpers),
++        observed_input=sum(tokens[key]["known"] for key in ("fresh_input", "cache_read", "cache_write")),
++    )
+diff --git a/skills/commit-checks/scripts/governed.py b/skills/commit-checks/scripts/governed.py
+index dc9568c0..18d25a14 100644
+--- a/skills/commit-checks/scripts/governed.py
++++ b/skills/commit-checks/scripts/governed.py
+@@ -242,0 +243,27 @@ def decision_map(tree, workflow, client, day, exception):
++def roadmap_capture(db, phase, driver, retained):
++    """Resolve the capture decision against the same commit as the native selection."""
++    for path in (CHOICES, SETTINGS, ROUTE, OWNERSHIP, REACH, PREFERENCE, RULES):
++        retained(path)
++    tree = Tree(db.root, db.head)
++    folder = tree.folder()
++    need(tree.enabled() and folder == db.tool.PLANNING)
++    state = db.tool.parse_frontmatter(db.read(folder + "/STATE.md").decode())
++    exception = state.get("phase_hook_exception") if db.tool.norm_phase(state["current_phase"]) == phase else None
++    if exception and exception != "null":
++        db.read(folder + "/DECISIONS.md")
++        roadmap_exception(tree, folder, phase, exception)
++    else:
++        exception = None
++
++    if driver:
++        clients = [driver]
++    elif ROUTE in tree.files:
++        clients = [client for client, mode in tree.doc(ROUTE)["delivery"].items() if mode != "disabled"]
++    else:
++        clients = [ack["client"] for ack in tree.doc(CHOICES)["acknowledgements"] if ack["workflow"] == "phase"]
++    need(clients and set(clients) <= {"codex", "claude"})
++    day = datetime.now(timezone.utc).date()
++    capture, = {decision_map(tree, "phase", client, day, exception)["capture"] for client in clients}
++    return capture == "enable"
++
++
+@@ -269,0 +297,7 @@ def exception_row(tree, folder, key):
++def roadmap_exception(tree, folder, phase, exception):
++    row = exception_row(tree, folder, exception).split("|")
++    need(len(row) >= 6 and re.findall(HOOK_MARKER, row[3]) == [phase]
++         and not re.search(r"~~|<|>", row[3]) and "owner" in row[-2].lower(),
++         "unauthorized hook exception")
++
++
+@@ -342,4 +376 @@ class Unit:
+-                row = exception_row(tree, self.folder, exception).split("|")
+-                need(len(row) >= 6 and re.findall(HOOK_MARKER, row[3]) == [self.phase]
+-                     and not re.search(r"~~|<|>", row[3]) and "owner" in row[-2].lower(),
+-                     "unauthorized hook exception")
++                roadmap_exception(tree, self.folder, self.phase, exception)
+diff --git a/skills/phase/process-phase/SKILL.md b/skills/phase/process-phase/SKILL.md
+index 5fc0a353..5c2987c5 100644
+--- a/skills/phase/process-phase/SKILL.md
++++ b/skills/phase/process-phase/SKILL.md
+@@ -35,0 +36,7 @@ roadmap commands, trial registrations and approvals with their own history.
++At entry and resume, read `phase_tool.py status --phase NN --format json`.
++If `usage.action` is `continue_unmeasured`, offer capture setup before edits.
++If measurement is requested, obtain the scoped owner decision and check fresh
++entry. For `resolve_policy`, restore the committed decision before implementation.
++For `arrange_capture` or `check_entry`, wait for a matching live check before
++edits. Follow the [entry and stop checks](references/verify.md#capture-at-entry-and-resume).
++
+@@ -47,0 +55,2 @@ checks that public record without accessing the driver journal.
++From a Desktop chat, use the installed hand-off before measured edits. In a synced or source layout, open the selected provider's coders skill and find **From Codex Desktop**. It covers the no-edit qualification and one supervised advance for the saved phase. Declining optional capture starts no controller. Required work waits for fresh driver entry, including governed entry where applicable. [From Codex Desktop](https://github.com/vasiloglou/dev-tools/blob/main/skills/coders/SKILL.md#from-codex-desktop)
++
+diff --git a/skills/phase/process-phase/references/verify.md b/skills/phase/process-phase/references/verify.md
+index 5e56b6ce..b4be3799 100644
+--- a/skills/phase/process-phase/references/verify.md
++++ b/skills/phase/process-phase/references/verify.md
+@@ -68,0 +69,22 @@ For an unattended roadmap, the trusted supervisor runs these checks as the insta
++## Capture at entry and resume
++
++Full status reports `usage.policy`, `DVT_CURRENT_TURN` presence in `binding`,
++`verification: unverified` and the next `action`. Git hook readiness is separate.
++Offer setup for optional capture. Resolve pending policy before editing.
++For required or requested measurement, obtain scope and setup consent. Use
++the authorized producer and check the current implementation prompt privately
++with `usage_capture.py check --milestone roadmap.NN --phase phase-MAJOR --harness HARNESS --session SESSION`.
++Keep the full padded NN and its first padded segment MAJOR. Repeat at resume.
++
++| Live evidence | Binding | Verification | Action |
++|---|---|---|---|
++| Missing or stale turn | missing or mismatch | unverified | arrange_capture |
++| Matching fresh entry | bound | pending | implement |
++| Matching observed driver stop, checked with `--completed RUN_ID` from entry | bound | verified | report |
++| Interrupted or child-only stop | bound | unverified | reverify |
++
++Keep the specific private diagnosis for any other entry failure. Leave verification
++unverified and arrange capture. Use a fresh launcher-supplied turn value at each entry. A verified stop
++covers that driver turn. Desktop hook delivery and whole-phase totals need
++independent evidence.
++
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index 9adaaabf..e24daee0 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -1141,0 +1142,48 @@ def planning_status(pl, args):
++def _usage_policy(pl, nn):
++    native = native_adapter()
++    db = native["Checkout"](pl.root, sys.modules[__name__])
++
++    def retained(name):
++        raw = db.read(name, optional=True)
++        if raw is None and db.history(db.head, name):
++            raise ValueError("removed policy input")
++        return raw
++
++    settings_path = ".devtools/phase_tool.settings.json" if PLUGIN else SETTINGS_FILE.relative_to(pl.root).as_posix()
++    settings = retained(settings_path)
++    folder = native["document"](settings, "SETTINGS").get("planning_dir", ".planning") if settings else ".planning"
++    if folder != PLANNING:
++        raise ValueError("planning directory changed")
++    db.read(f"{folder}/STATE.md")  # The default phase comes from this file.
++    roadmap = db.read(f"{folder}/ROADMAP.md").decode()
++    if sum(phase["id"] == nn for phase in parse_roadmap(roadmap)) != 1:
++        raise ValueError("unresolved phase")
++    path = f"{folder}/{nn}-DVT-VERIFICATION.json"
++    selection = {}
++    if retained(path) is not None:
++        check = native["verification"]()["roadmap_selection"](db, pl, nn, path, db.head, entry=True)
++        selection = check.selection
++    required = selection.get("capture", False)
++    if retained(".devtools/governed-completion.json") is not None:
++        release = PLUGIN or Path(os.environ.get("DVT_GOVERNANCE_RELEASE", ""))
++        if not release.is_absolute() or (not PLUGIN and release.resolve().is_relative_to(pl.root)):
++            raise ValueError("select a trusted governance release")
++        helper = native["safe"](release, "skills/commit-checks/scripts/governed.py")
++        governed = runpy.run_path(str(helper))
++        required = governed["roadmap_capture"](db, nn, selection.get("driver"), retained) or required
++    return "required" if required else "optional"
++
++
++def _usage_status(pl, nn):
++    try:
++        policy = _usage_policy(pl, nn)
++    except (ToolError, ValueError, TypeError, KeyError, IndexError, AttributeError, OSError,
++            RuntimeError, OverflowError, subprocess.SubprocessError):
++        policy = "pending"
++    present = bool(os.environ.get("DVT_CURRENT_TURN"))
++    actions = {"pending": "resolve_policy", "optional": "continue_unmeasured",
++               "required": "check_entry" if present else "arrange_capture"}
++    return dict(policy=policy, binding="present" if present else "missing",
++                verification="unverified", action=actions[policy])
++
++
+@@ -1186,0 +1235 @@ def cmd_status(pl: Planning, args) -> dict:
++    data["usage"] = _usage_status(pl, nn)
+diff --git a/skills/phase/process-phase/scripts/phase_verification.py b/skills/phase/process-phase/scripts/phase_verification.py
+index 88eae3fc..c30d4246 100644
+--- a/skills/phase/process-phase/scripts/phase_verification.py
++++ b/skills/phase/process-phase/scripts/phase_verification.py
+@@ -610 +610 @@ def close_record(m, state):
+-def roadmap_selection(db, pl, nn, path, rev):
++def roadmap_selection(db, pl, nn, path, rev, *, entry=False):
+@@ -619 +619 @@ def roadmap_selection(db, pl, nn, path, rev):
+-    require(state.get("phase_status") == "verified" and tool.norm_phase(state.get("current_phase")) == nn
++    require((entry or state.get("phase_status") == "verified") and tool.norm_phase(state.get("current_phase")) == nn
+@@ -622,0 +623,8 @@ def roadmap_selection(db, pl, nn, path, rev):
++    if entry:
++        for name in (tool.PLANNING + "/STATE.md", tool.PLANNING + "/DECISIONS.md", context):
++            db.read(name, BAD)
++        dirs = git(db.root, "ls-tree", "-d", "--name-only", "-z", rev + ":" + tool.PLANNING + "/phases")
++        require([d for d in dirs.decode().split("\0") if d.startswith(nn + "-")] == [folder.name]
++                and db.branch == state["phase_branch"]
++                and selection.get("base") == target_base(db, state["base_branch"])[2],
++                BAD, "restore the approved phase folder, branch and base")
+diff --git a/tests/test_own_index.py b/tests/test_own_index.py
+index 869b45b4..bc6c312f 100644
+--- a/tests/test_own_index.py
++++ b/tests/test_own_index.py
+@@ -178 +178,2 @@ def test_the_index_shows_which_script_runs_which():
+-    assert reverse_edges("commits.check") == ["commits.choices", "commits.install", "plugins.parity", "sync.copies"]
++    assert reverse_edges("commits.check") == [
++        "commits.choices", "commits.install", "phase.state", "plugins.parity", "sync.copies"]
+@@ -191 +192 @@ def test_the_index_shows_which_script_runs_which():
+-    state_targets = ["coders.attribution", "coders.capture", "coders.usage",
++    state_targets = ["coders.attribution", "coders.capture", "coders.usage", "commits.check",
+@@ -251 +252 @@ def test_the_index_shows_which_script_runs_which():
+-    assert "## Run-time loads an entry states and the code does not show (53)\n" in review
++    assert "## Run-time loads an entry states and the code does not show (54)\n" in review
+@@ -263 +264 @@ def test_the_index_shows_which_script_runs_which():
+-    assert "## Run-time loads the script cannot read (a setting, a computed path) (43)\n" in review
++    assert "## Run-time loads the script cannot read (a setting, a computed path) (44)\n" in review
+@@ -264,0 +266,7 @@ def test_the_index_shows_which_script_runs_which():
++    phase_source = (ROOT / phase_script).read_text()
++    policy = next(node for node in ast.parse(phase_source).body
++                  if isinstance(node, ast.FunctionDef) and node.name == "_usage_policy")
++    policy_lines = [line.strip() for line in phase_source.splitlines()[policy.lineno - 1:policy.end_lineno]]
++    load = policy_lines.index("governed = runpy.run_path(str(helper))")
++    assert policy_lines[load - 1] == 'helper = native["safe"](release, "skills/commit-checks/scripts/governed.py")'
++    assert f"{phase_script}:{policy.lineno + load} (phase.state): runs" in unread
+@@ -311 +319 @@ def test_the_index_shows_which_script_runs_which():
+-                                   + [(phase_script, "(phase.state)", "runs", False, True)] * 7
++                                   + [(phase_script, "(phase.state)", "runs", False, True)] * 8
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index 59d344e1..93da44db 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -4048,0 +4049,7 @@ def test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch(tmp_pa
++                    # The unsynced script's settings path is outside the legacy project, leaving policy unresolved.
++                    assert data.pop("usage") == {
++                        "policy": "pending",
++                        "verification": "unverified",
++                        "action": "resolve_policy",
++                        "binding": "present" if os.environ.get("DVT_CURRENT_TURN") else "missing",
++                    }
+@@ -11338,0 +11346,157 @@ def test_wave_accept_alternate_review_receipt_override_and_replay(project):
++
++
++@pytest.fixture(params=["dvtp", "dvtm"])
++def desktop_roadmap(tmp_path, request):
++    p = ProgressProject(tmp_path, request.param, "phase")
++    p.run("setup", "--base-branch", "main")
++    (p.planning / "ROADMAP.md").write_text(ROADMAP + PHASE_BLOCK % ("1.1", "Gap", "gap", "not_started"))
++    git_in(p.root, "switch", "-qc", "phase/01-scan")
++    p.run("branch", "--set", "phase/01-scan")
++    p.run("init", "--phase", "01")
++    commit(p.root)
++    journal = tmp_path / ".local/state/dev-tools-usage/journal.json"
++    journal.parent.mkdir(parents=True)
++    journal.write_text('{"session":"journal-canary-172"}')
++    os.utime(journal, (1, 2))
++    (tmp_path / "sitecustomize.py").write_text(
++        "import os, sys\n"
++        "def guard(event, args):\n"
++        "    if event == 'open' and args[0] == os.environ['FIXTURE_JOURNAL']:\n"
++        "        os._exit(92)\n"
++        "sys.addaudithook(guard)\n")
++    p.env.update(PYTHONPATH=str(tmp_path), FIXTURE_JOURNAL=str(journal))
++    return p
++
++
++def desktop_status(p, policy, binding, action, number="01", *, script=None):
++    expected = dict(policy=policy, binding=binding, verification="unverified", action=action)
++    script = script or p.plugin / "skills/process-phase/scripts/phase_tool.py"
++    for fmt in ("json", "md"):
++        result = subprocess.run([sys.executable, script, "--format", fmt, "status", "--phase", number],
++                                cwd=p.root, env=p.env, capture_output=True, text=True)
++        assert result.returncode == 0, result.stderr
++        for private in ("turn-canary-172", "journal-canary-172", p.env["FIXTURE_JOURNAL"]):
++            assert private not in result.stdout + result.stderr
++        if fmt == "json":
++            data = json.loads(result.stdout)["data"]
++            assert data["usage"] == expected
++        else:
++            line, = (s for s in result.stdout.splitlines() if s.startswith("usage: "))
++            assert json.loads(line.removeprefix("usage: ")) == expected
++    assert Path(p.env["FIXTURE_JOURNAL"]).stat().st_atime_ns == 1_000_000_000
++    return data
++
++
++def test_desktop_usage_status(desktop_roadmap):
++    p = desktop_roadmap
++    installer = p.plugin / "skills/commit-checks/scripts/install.py"
++    subprocess.run([sys.executable, installer, "--root", p.root], cwd=p.root, env=p.env, check=True)
++    data = desktop_status(p, "optional", "missing", "continue_unmeasured")
++    hook = data["readiness"]["hook"]
++    assert (hook["state"], hook["detail"]) == ("managed", "active")
++    p.env["DVT_CURRENT_TURN"] = "turn-canary-172"
++    assert desktop_status(p, "optional", "present", "continue_unmeasured")["readiness"]["hook"] == hook
++    assert p.run("status", "--phase", "01", "--brief") == dict(
++        current_phase="01", phase_status="not_started", active_step=None, next_step="discuss")
++    git_in(p.root, "config", "--unset", "core.hooksPath")
++    assert desktop_status(p, "optional", "present", "continue_unmeasured")["readiness"]["hook"]["state"] == "missing"
++
++
++def desktop_selection(p, capture, defect=None):
++    path = p.planning / "01-DVT-VERIFICATION.json"
++    context = p.planning / "phases/01-scan/01-CONTEXT.md"
++    selection = dict(format="roadmap-verification/1", phase="01", project=p.project, planning_dir=p.planning.name,
++                     branch="phase/01-scan", base_branch="main", base=p.project, driver="codex", dec="DEC-007",
++                     context_sha256=progress_digest(context), capture=capture, review=False, refactoring=True,
++                     requirements={"focused": FOCUSED}, regression=EXIT_CHECK)
++    invalid = {"phase": "01.1", "branch": "main", "driver": "unknown", "context_sha256": "0"*64,
++               "base": "HEAD", "project": "0"*40, "planning_dir": ".planning"}
++    if defect in invalid:
++        selection[defect] = invalid[defect]
++    raw = json.dumps(selection)
++    if defect == "duplicate":
++        raw = '{"capture": false,' + raw[1:]
++    path.write_text("{" if defect == "syntax" else raw)
++    digest = "0"*64 if defect == "digest" else progress_digest(path)
++    row = f"| DEC-007 | 2026-01-01 | verification 01 {digest} | Checks | owner approved |\n"
++    with (p.planning / "DECISIONS.md").open("a") as log:
++        log.write("\n" + row)
++        if defect == "conflict":
++            log.write(row.replace("owner approved", "proposed"))
++    if defect == "symlink":
++        target = path.with_suffix(".saved")
++        path.rename(target)
++        path.symlink_to(target.name)
++    commit(p.root)
++    return path
++
++
++def test_desktop_usage_selected(desktop_roadmap):
++    p = desktop_roadmap
++    selection = desktop_selection(p, True)
++    desktop_status(p, "required", "missing", "arrange_capture")
++    p.env["DVT_CURRENT_TURN"] = "turn-canary-172"
++    desktop_status(p, "required", "present", "check_entry")
++    desktop_status(p, "optional", "present", "continue_unmeasured", "01.1")
++    selection.unlink()
++    desktop_status(p, "pending", "present", "resolve_policy")
++    commit(p.root)
++    del p.env["DVT_CURRENT_TURN"]
++    desktop_status(p, "pending", "missing", "resolve_policy")
++
++
++@pytest.mark.parametrize("defect", ["digest", "context_sha256", "branch", "driver", "phase", "syntax",
++                                    "base", "project", "planning_dir",
++                                    "duplicate", "conflict", "symlink"])
++def test_desktop_usage_invalid(desktop_roadmap, defect):
++    desktop_selection(desktop_roadmap, True, defect)
++    desktop_status(desktop_roadmap, "pending", "missing", "resolve_policy")
++
++
++def test_desktop_usage_governed(desktop_roadmap):
++    from test_governed_completion import governance
++
++    p = desktop_roadmap
++    desktop_selection(p, False)
++    desktop_status(p, "optional", "missing", "continue_unmeasured")
++    governance(p.root, p.plugin, "phase", "codex")
++    path = p.root / ".devtools/feature-choices.json"
++    choices = json.loads(path.read_bytes())
++    capture, = (row for row in choices["choices"] if row["feature"] == "capture")
++    capture["decision"] = "enable"
++    path.write_text(json.dumps(choices))
++    commit(p.root)
++    desktop_status(p, "required", "missing", "arrange_capture")
++    capture["decision"] = "decline"
++    path.write_text(json.dumps(choices))
++    desktop_status(p, "pending", "missing", "resolve_policy")
++    capture["decision"] = "enable"
++    choices["choices"].remove(capture)
++    path.write_text(json.dumps(choices))
++    commit(p.root)
++    desktop_status(p, "pending", "missing", "resolve_policy")
++
++
++def test_desktop_usage_synced(desktop_roadmap):
++    p = desktop_roadmap
++    scripts = p.root / ".claude/skills/process-phase/scripts"
++    shutil.copytree(p.plugin / "skills/process-phase/scripts", scripts)
++    shutil.copyfile(p.settings, scripts / "phase_tool.settings.json")
++    desktop_selection(p, True)
++    script = scripts / "phase_tool.py"
++    desktop_status(p, "required", "missing", "arrange_capture", script=script)
++    (p.planning / "DECISIONS.md").write_text("# Replacement\n")
++    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
++
++
++def test_desktop_usage_removed_governance(desktop_roadmap):
++    from test_governed_completion import governance
++
++    p = desktop_roadmap
++    desktop_selection(p, False)
++    governance(p.root, p.plugin, "phase", "codex")
++    commit(p.root)
++    (p.root / ".devtools/governed-completion.json").unlink()
++    desktop_status(p, "pending", "missing", "resolve_policy")
++    commit(p.root)
++    desktop_status(p, "pending", "missing", "resolve_policy")
+diff --git a/tests/test_usage_capture.py b/tests/test_usage_capture.py
+index 6185e2a8..e0bc8158 100644
+--- a/tests/test_usage_capture.py
++++ b/tests/test_usage_capture.py
+@@ -468,0 +469,110 @@ else:
++@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
++def test_desktop_counts_restart(tmp_path, plugin):
++    import shutil
++
++    base = tmp_path.resolve()
++    skills = shutil.copytree(ROOT / "plugins" / plugin, base / plugin) / "skills"
++    review = skills / "process-milestone-phase/scripts/review_tool.py"
++    capture = skills / "coders/scripts/usage_capture.py"
++    accounting = capture.with_name("usage_accounting.py")
++    repo = base / "repo"
++    repo.mkdir()
++    git(repo, "init", "-q")
++    git(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
++        "commit", "--allow-empty", "-qm", "fixture")
++    (repo / "subject.txt").write_text("Synthetic review subject")
++    journal = base / "private-journal-canary" / "journal.json"
++    snapshot = base / "private-replay-canary" / "snapshot.json"
++    canaries = (SECRET, "private-session-canary", "private-turn-canary", "private-payload-canary",
++                journal.parent.name, snapshot.parent.name)
++    executable = base / "bin" / "claude"
++    executable.parent.mkdir()
++    executable.write_text("""#!/usr/bin/env python3
++import json, os
++count = int(os.environ["FIXTURE_INPUT"])
++print(json.dumps({"type": "fixture", "turn_id": "private-turn-canary",
++                  "prompt": os.environ["FIXTURE_PROMPT"], "payload": "private-payload-canary"}))
++print(json.dumps({"type": "result", "session_id": f"private-session-canary-{count}",
++                  "result": "Fixture review", "modelUsage": {"claude-opus-4-8": {
++                      "inputTokens": count - 2, "cacheReadInputTokens": 2,
++                      "cacheCreationInputTokens": 0, "outputTokens": 0}}}))
++""")
++    executable.chmod(0o700)
++    env = {"HOME": str(base), "PATH": str(executable.parent) + os.pathsep + os.environ["PATH"],
++           "FIXTURE_PROMPT": SECRET}
++
++    def check_private(output):
++        for canary in canaries:
++            assert canary not in output
++
++    def call(script, *args, status=0):
++        result = subprocess.run([sys.executable, str(script), *map(str, args)], env=env,
++                                cwd=repo, capture_output=True, text=True)
++        check_private(result.stdout + result.stderr)
++        assert result.returncode == status, result.stderr
++        if status:
++            assert not result.stdout
++        return result.stdout
++
++    call(capture, "arm", "--repo", repo, "--journal", journal, "--milestone", "fixture",
++         "--phase", "phase-3", "--role", "review")
++    for count in (10, 20):
++        folder = f"round-{count}"
++        env["FIXTURE_INPUT"] = str(count)
++        call(review, "brief", folder, "--subject", "spec", "--question", "Review the fixture",
++             "--file", "subject.txt")
++        call(review, "run", folder, "--reviewer", "claude", "--wait", "--usage-journal", journal)
++        for artifact in (repo / folder).rglob("*"):
++            if artifact.is_file():
++                check_private(artifact.read_text())
++
++    state = json.loads(journal.read_bytes())
++    first, second = state["runs"]
++    for run, count in ((first, 10), (second, 20)):
++        row, = run["observations"]
++        assert row["tokens"]["fresh_input"] + row["tokens"]["cache_read"] == count
++    first["observations"].append(first["observations"][0].copy())
++    journal.write_text(json.dumps(state))
++    from datetime import timedelta
++    start = datetime.fromisoformat(first["started"]).date()
++    end = datetime.fromisoformat(second["ended"]).date() + timedelta(days=1)
++    collect = ("import", "--repo", repo, "--journal", journal, "--snapshot")
++    empty = snapshot.with_name("empty.json")
++    call(accounting, *collect, empty, "--start", end, "--end", end + timedelta(days=1))
++    window = ("--start", start, "--end", end)
++    alias = journal.with_name("alias.json")
++    alias.symlink_to(journal)
++    call(accounting, "import", "--repo", repo, "--journal", alias, "--snapshot", snapshot, *window, status=1)
++    alias.unlink()
++    imported = json.loads(call(accounting, *collect, snapshot, *window))
++    assert imported["coverage"]["issues"]["duplicate_rows"] == 1
++    assert snapshot.stat().st_mode & 0o077 == 0
++    journal.unlink()
++    missing = snapshot.with_name("missing.json")
++    missing_import = json.loads(call(accounting, *collect, missing, *window))
++    assert missing_import["coverage"]["observations"] == 0
++    missing_report = json.loads(call(accounting, "report", "--snapshot", missing,
++                                     "--sha256", missing_import["snapshot_sha256"], "--rollups"))
++    assert missing_report["rollups"]["project"]["coverage"] == "unavailable"
++    assert missing_report["rollups"]["phases"] == []
++    for folder in repo.glob("round-*"):
++        shutil.rmtree(folder)
++
++    replay = ("report", "--rollups", "--snapshot")
++    empty_rollups = json.loads(call(accounting, *replay, empty))["rollups"]
++    assert empty_rollups["project"]["coverage"] == "unavailable"
++    assert empty_rollups["phases"] == []
++    digest = imported["snapshot_sha256"]
++    report = json.loads(call(accounting, *replay, snapshot, "--sha256", digest))
++    phase, = report["rollups"]["phases"]
++    assert (phase["milestone"], phase["phase"], phase["observations"]) == ("fixture", "phase-3", 2)
++    assert (phase["observed_input"], phase["observed_helpers"]) == (30, 2)
++    assert (phase["coverage"], phase["driver"], phase["driver_observations"]) == ("partial", "unverified", 0)
++    assert phase["phase_total"] is None
++    assert phase["tokens"]["output"] == {"known": 0, "unknown_rows": 0}
++    bad_digest = ("0" if digest[0] != "0" else "1") + digest[1:]
++    call(accounting, *replay, snapshot, "--sha256", bad_digest, status=1)
++    snapshot.unlink()
++    call(accounting, *replay, snapshot, "--sha256", digest, status=1)
++
++
+diff --git a/tests/test_usage_progress.py b/tests/test_usage_progress.py
+index 6203a5f0..ceb2fc98 100644
+--- a/tests/test_usage_progress.py
++++ b/tests/test_usage_progress.py
+@@ -1,0 +2 @@
++import importlib.util
+@@ -3,0 +5,3 @@ from pathlib import Path
++import re
++import shutil
++import sys
+@@ -7 +11 @@ import pytest
+-from test_usage_controller import EDIT, PRIVATE, case, review_attempts
++from test_usage_controller import EDIT, ORIGINAL, PRIVATE, case, review_attempts
+@@ -124,0 +129,140 @@ def setup_walk(case, monkeypatch, selected, *, qualified=True):
++@pytest.fixture(params=["dvtp", "dvtm"])
++def desktop_route(case, request, monkeypatch, capfd):
++    side = request.param
++    source = Path(__file__).resolve().parents[1] / "plugins" / side
++    skills = Path(shutil.copytree(source, case.base / "installed")) / "skills"
++    scripts = skills / "coders/scripts"
++    for name in ("usage_accounting", "usage_capture", "usage_controller"):
++        spec = importlib.util.spec_from_file_location(name, scripts / (name + ".py"))
++        module = importlib.util.module_from_spec(spec)
++        monkeypatch.setitem(sys.modules, name, module)
++        spec.loader.exec_module(module)
++    controller = case.controller
++    for sibling in (controller, controller.capture, controller.history, controller.capture.history):
++        assert Path(sibling.__file__).parent == scripts
++    selected = selection("roadmap", "01.1", review=False, refactoring=False)
++    selected["provider"] = side
++    case.route.update(timeout=15, max_turns=2)
++    host = Supervisor(case, selected)
++    yield skills, host
++    out, err = capfd.readouterr()
++    case.verify_private([out, err])
++    if (case.state / "controller.json").is_file():
++        for row in review_attempts(case):
++            for key in ("reservation", "session", "run", "turn"):
++                if row.get(key):
++                    assert row[key] not in out and row[key] not in err
++
++
++def desktop_section(skills):
++    guide = (skills / "coders/SKILL.md").read_text()
++    section = re.search(r"^## From Codex Desktop[ \t]*\n(.*?)(?=^## |\Z)", guide, re.M | re.S)
++    assert section
++    return section[1]
++
++
++def test_desktop_route_guide(desktop_route):
++    skills, _ = desktop_route
++    section = desktop_section(skills)
++    for term in ("DVT_CURRENT_TURN", "01.1", "drive(", "advance(", "inspect --repo"):
++        assert term in section
++    roadmap = (skills / "process-roadmap-phase/SKILL.md").read_text()
++    assert "From Codex Desktop" in roadmap
++    root = Path(__file__).resolve().parents[1]
++    for page, path, heading in (
++        (section, "skills/phase/process-phase/references/verify.md", "Installed selection"),
++        (roadmap, "skills/coders/SKILL.md", "From Codex Desktop"),
++    ):
++        anchor = heading.lower().replace(" ", "-")
++        url = f"https://github.com/vasiloglou/dev-tools/blob/main/{path}#{anchor}"
++        assert f"]({url})" in page
++        assert f"## {heading}" in (root / path).read_text().splitlines()
++
++
++def test_desktop_route_guide_example(desktop_route, case, monkeypatch):
++    skills, host = desktop_route
++    guide = skills / "coders/SKILL.md"
++    snippet, = re.findall(r"^```python\n(.*?)^```$", desktop_section(skills), re.M | re.S)
++
++    def authorize_turn(route, work):
++        return route == case.route and work["purpose"] == "qualification" and work["files"] == []
++
++    original_advance = case.controller.advance
++
++    def advance(route, selection, supervisor):
++        case.edit, case.edit_path = True, "01.1.txt"
++        return original_advance(route, selection, supervisor)
++
++    monkeypatch.setattr(case.controller, "advance", advance)
++    env = dict(route=case.route, selection=host.selected, installed_provider=host.selected["provider"],
++               supervisor=host, authorize_turn=authorize_turn)
++    exec(compile(snippet, str(guide), "exec"), env)
++    assert env["result"] == {"status": "completed"}
++    assert (case.b / "01.1.txt").read_text() == EDIT
++    assert host.completed == ["01.1"]
++
++
++def test_desktop_route_measured(case, desktop_route):
++    _, host = desktop_route
++    target = case.b / "01.1.txt"
++    target.write_text(ORIGINAL)
++    qualified = case.drive(milestone="roadmap.01.1", phase="phase-01")
++    assert qualified["status"] == "qualified"
++    assert qualified["events"] == ["reserved", "entry", "stop", "completed"]
++    assert not case.events("thread/start")[0]["params"]["dynamicTools"]
++    assert not case.events("reply") and target.read_text() == case.target.read_text() == ORIGINAL
++    case.verify_private(qualified)
++
++    case.edit, case.edit_path = True, target.name
++    report = case.controller.advance(case.route, host.selected, host)
++    assert report == {"status": "completed"}
++    assert host.completed == ["01.1"] and ("01.1", "implementation") in host.decisions
++    assert [row["open"] for row in case.events("entry-at-peer")] == [True, True]
++    reply, = case.events("reply")
++    assert reply["open"] and reply["message"]["result"]["success"]
++    assert target.read_text() == EDIT and case.target.read_text() == ORIGINAL
++    assert host.effects == [("01.1", stage) for stage in
++                            ("prepare", "ready", "gates", "regression", "attest", "local-close")]
++    qual, row = review_attempts(case)
++    assert (qual["status"], row["status"], row["milestone"], row["phase"]) == (
++        "qualified", "completed", "roadmap.01.1", "phase-01")
++    run, = json.loads((case.state / "implementation.json").read_bytes())["runs"]
++    assert (run["id"], run["status"], run["measurement"]) == (row["run"], "completed", "observed")
++    assert run["observations"]
++
++
++@pytest.mark.parametrize("reason", ["unqualified", "revoked", "mismatched"])
++def test_desktop_route_denied(case, desktop_route, monkeypatch, reason):
++    _, host = desktop_route
++    if reason != "unqualified":
++        assert case.drive(milestone="roadmap.01.1", phase="phase-01")["status"] == "qualified"
++    if reason == "mismatched":
++        host.selected["provider"] = "dvtp" if host.selected["provider"] == "dvtm" else "dvtm"
++    if reason == "revoked":
++        original = host.authorize
++
++        def authorize(*args):
++            return original(*args) and len(case.events("entry-at-peer")) < 2
++
++        monkeypatch.setattr(host, "authorize", authorize)
++    case.edit, case.edit_path = True, "01.1.txt"
++    with pytest.raises(case.controller.Blocked) as refused:
++        case.controller.advance(case.route, host.selected, host)
++    case.verify_private(str(refused.value))
++    assert len(case.events("launch")) == {"unqualified": 0, "revoked": 2, "mismatched": 1}[reason]
++    if reason == "revoked":
++        assert [row["open"] for row in case.events("entry-at-peer")] == [True, True]
++    assert not case.events("reply") and not host.completed
++    assert not (case.b / case.edit_path).exists() and case.target.read_text() == ORIGINAL
++
++
++def test_desktop_route_optional_declined(case, desktop_route):
++    _, host = desktop_route
++    host.selected["verification"]["capture"] = False
++    report = case.controller.advance(case.route, host.selected, host)
++    assert report == {"status": "completed"}
++    assert host.completed == ["01.1"] and ("01.1", "ordinary") in host.effects
++    assert not case.events("launch") and not list(case.state.iterdir())
++    assert not list(Path(case.route["trace_root"]).iterdir())
++
++
+diff --git a/tests/test_usage_reporting.py b/tests/test_usage_reporting.py
+index 1832fc57..09c5f4ab 100644
+--- a/tests/test_usage_reporting.py
++++ b/tests/test_usage_reporting.py
+@@ -100,0 +101,64 @@ class UsageReportTest(unittest.TestCase):
++    def test_desktop_counts_partial_driver_and_helpers(self):
++        run, child = "a" * 64, "b" * 64
++
++        def bound(label, role, *, session=None, provider="openai", **kwargs):
++            model = "gpt-6.2-sol" if provider == "openai" else "claude-opus-4-8"
++            row = event(label, provider, model, tokens=(3, 2, 1, 4, 3), **kwargs)
++            return dict(row, role=role, run="d" * 64 if role == "review" else run, session=session)
++
++        driver = bound("driver", "implementation")
++        driver["tokens"]["cache_write"] = None
++        driver["usage_basis"] = "partial"
++        self.observations[:] = [
++            driver, bound("driver-again", "implementation"),
++            bound("review", "review"), bound("review-again", "review"),
++            bound("child", "subagent", session=child), bound("child-again", "subagent", session=child),
++            bound("second-child", "subagent", session="c" * 64),
++            bound("other-harness", "subagent", session=child, provider="anthropic"),
++            bound("other-review-harness", "review", provider="anthropic"),
++            dict(bound("unbound-child", "subagent", session="f" * 64), run=None),
++            dict(bound("unbound-review", "review"), scope_basis="worktree", run="1" * 64),
++            dict(bound("unbound-driver", "implementation"), scope_basis="worktree"),
++            bound("unidentified-child", "subagent"), dict(bound("no-run", "review"), run=None),
++            dict(bound("legacy", "implementation"), run=None),
++            dict(bound("other-phase", "review", phase="phase-2"), run="e" * 64),
++        ]
++        history = bound("history", "implementation", milestone=None, phase=None)
++        self.observations.append(dict(history, scope_basis="historical_file", run=None))
++        self.write()
++        outcome = self.call("--rollups")
++        self.assertEqual(outcome.returncode, 0, outcome.stderr)
++        scopes = json.loads(outcome.stdout)["rollups"]
++        phase, other = scopes["phases"]
++        self.assertEqual((phase["phase"], other["phase"]), ("phase-1", "phase-2"))
++        self.assertEqual(phase["tokens"]["cache_write"], {"known": 14, "unknown_rows": 1})
++        self.assertEqual(phase["tokens"]["output"], {"known": 60, "unknown_rows": 0})
++        for scope, inputs, helpers, drivers, coverage in (
++            (phase, 89, 5, 2, "partial"), (other, 6, 1, 0, "partial"),
++            (scopes["project"], 101, 6, 2, "partial"),
++            (scopes["milestones"][0], 95, 6, 2, "partial"),
++            (scopes["unassigned"], 6, 0, 0, "partial"),
++            (scopes["milestones"][0]["unassigned_phase"], 0, 0, 0, "unavailable"),
++        ):
++            with self.subTest(inputs=inputs, coverage=coverage):
++                self.assertIs(type(scope["observed_input"]), int)
++                self.assertEqual((scope["observed_input"], scope["observed_helpers"],
++                                  scope["driver_observations"]), (inputs, helpers, drivers))
++                self.assertEqual((scope["coverage"], scope["driver"]), (coverage, "unverified"))
++                self.assertIsNone(scope["phase_total"])
++
++    def test_desktop_counts_history_only(self):
++        history = event("legacy", "openai", "gpt-6.2-sol", milestone=None, phase=None)
++        self.observations[:] = [dict(history, role="unknown", scope_basis="worktree")]
++        self.write()
++        outcome = self.call("--rollups")
++        self.assertEqual(outcome.returncode, 0, outcome.stderr)
++        scopes = json.loads(outcome.stdout)["rollups"]
++        self.assertEqual((scopes["milestones"], scopes["phases"]), ([], []))
++        self.assertEqual(scopes["project"], scopes["unassigned"])
++        scope = scopes["unassigned"]
++        self.assertEqual((scope["observed_input"], scope["observed_helpers"]), (150, 0))
++        self.assertEqual((scope["coverage"], scope["driver"], scope["driver_observations"]),
++                         ("partial", "unverified", 0))
++        self.assertIsNone(scope["phase_total"])
++

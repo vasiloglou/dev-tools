@@ -1,0 +1,83 @@
+{
+  "base": "0e6fe4b2",
+  "base_commit": "0e6fe4b20d630ab0a04e4e035dc7913769bc1512",
+  "claims": [],
+  "created": "2026-12-16T04:33:19.285526+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "7147ab8991a223b15b35f833f273752a15bcb9f9202e3ecb815e4bf63bca943a"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "3177004f8bc725f20b1fa92f767f5d507bdcde768777770322e610667e0b481f"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "00dda4d26cc939632b7414dfeac146bc81cdb07f6a16cc88b6e3cf9aa26769b7"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "f79d29627ac4303b115b96fd33dd1ba9813fd5fa1310107e1169b1542c11c018"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "8dac04ed095a93b566f2817709084d1edff1cf338a57d2793c456e575b3aba73"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "1e3b44bcbf6a2b5ef87a456ab25d6197e0ac4a543dbf50eed9222cfedb278cc7"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "d3fc63b59bbd6975c189618974ccdf44fed45f6fbd85f97067ff384693682fbf"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "901fbc7c8f14ac3746417896f2b4b86e5eb0bdf81cb523f18aac6727c51537d8"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "f192677a0cc5bc41336ed6420ded53e16327d81add1f4a28d81dc7ce83980c0c"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_accounting.py",
+      "sha256": "b30a7c02a1d591aee5be2f949e54454821dca93ff038322467f665d1bcd6ceb0"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "943668a3d2e278ee103aeb476292e6fef12e87935ca1a7b0a435e88723831450"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_accounting.py",
+      "sha256": "b30a7c02a1d591aee5be2f949e54454821dca93ff038322467f665d1bcd6ceb0"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "b30a7c02a1d591aee5be2f949e54454821dca93ff038322467f665d1bcd6ceb0"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "78fdd4b24f41b9b5488517f2f3737da9ac52278307b33952e87fc2e2c3ad4628"
+    },
+    {
+      "path": "tests/test_usage_reporting.py",
+      "sha256": "6da582622d2c202fbc59d0ade319c0e9f13d53fccd7c995490388cdf530c9d2d"
+    },
+    {
+      "path": ".planning/milestones/desktop-usage-capture/evidence/phase-3/capture.json",
+      "sha256": "8584348773c79d1454b9fb5a9dcc33bdfe9ae9fa86005d459933c9bbb451610f"
+    }
+  ],
+  "head": "33124558b85b44f69735cf37ede4c4df22dbc365",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/desktop-usage-capture/evidence/phase-3/capture.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Review the actual phase 3 diff for issue #172, starting with diff.patch. Assess the COUNTS runtime and tests independently, especially restart, partial usage arithmetic, missing bindings, identity counting, privacy and refusal. This packet covers the implemented runtime only. Collection guidance remains pending a separate measured turn and will be accounted for at close. Ignore generated repetition. Judge the installed probes, tests and the actual instructions. State observable defects only, with line and realistic case. Each finding MUST start a new line with F1: then F2: etc exactly once per ID. No numbered list. Keep it under 420 words and finish with exactly one VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "phase",
+  "version": 1
+}

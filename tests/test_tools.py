@@ -4047,6 +4047,13 @@ def test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch(tmp_pa
                 assert data.pop("hook_exception", None) is None, envelope
                 if args == ("status",):
                     assert readiness is not None, envelope
+                    # An external source script with default settings can read this project's policy.
+                    assert data.pop("usage") == {
+                        "policy": "optional",
+                        "verification": "unverified",
+                        "action": "continue_unmeasured",
+                        "binding": "present" if os.environ.get("DVT_CURRENT_TURN") else "missing",
+                    }
             outcomes.append((result.returncode, envelope, result.stderr, state_file.read_bytes(),
                              (checkout / ".planning/ROADMAP.md").read_bytes()))
         assert outcomes[0] == outcomes[1], args
@@ -12426,6 +12433,281 @@ def test_wave_accept_alternate_review_receipt_override_and_replay(project):
     refuse("wave-start", "01", "2", expected_ref=decided)
     restore_receipt()
     ok("wave-start", "01", "2")
+
+
+@pytest.fixture(params=["dvtp", "dvtm"])
+def desktop_roadmap(tmp_path, request):
+    p = ProgressProject(tmp_path, request.param, "phase")
+    p.run("setup", "--base-branch", "main")
+    (p.planning / "ROADMAP.md").write_text(ROADMAP + PHASE_BLOCK % ("1.1", "Gap", "gap", "not_started"))
+    git_in(p.root, "switch", "-qc", "phase/01-scan")
+    p.run("branch", "--set", "phase/01-scan")
+    p.run("init", "--phase", "01")
+    commit(p.root)
+    journal = tmp_path / ".local/state/dev-tools-usage/journal.json"
+    journal.parent.mkdir(parents=True)
+    journal.write_text('{"session":"journal-canary-172"}')
+    os.utime(journal, (1, 2))
+    (tmp_path / "sitecustomize.py").write_text(
+        "import os, sys\n"
+        "def guard(event, args):\n"
+        "    if event == 'open' and args[0] == os.environ['FIXTURE_JOURNAL']:\n"
+        "        os._exit(92)\n"
+        "sys.addaudithook(guard)\n")
+    p.env.update(PYTHONPATH=str(tmp_path), FIXTURE_JOURNAL=str(journal))
+    return p
+
+
+def desktop_status(p, policy, binding, action, number="01", *, script=None):
+    expected = dict(policy=policy, binding=binding, verification="unverified", action=action)
+    script = script or p.plugin / "skills/process-phase/scripts/phase_tool.py"
+    for fmt in ("json", "md"):
+        result = subprocess.run([sys.executable, script, "--format", fmt, "status", "--phase", number],
+                                cwd=p.root, env=p.env, capture_output=True, text=True)
+        assert result.returncode == 0, result.stderr
+        for private in ("turn-canary-172", "journal-canary-172", p.env["FIXTURE_JOURNAL"]):
+            assert private not in result.stdout + result.stderr
+        if fmt == "json":
+            data = json.loads(result.stdout)["data"]
+            assert data["usage"] == expected
+        else:
+            line, = (s for s in result.stdout.splitlines() if s.startswith("usage: "))
+            assert json.loads(line.removeprefix("usage: ")) == expected
+    assert Path(p.env["FIXTURE_JOURNAL"]).stat().st_atime_ns == 1_000_000_000
+    return data
+
+
+def test_desktop_usage_status(desktop_roadmap):
+    p = desktop_roadmap
+    installer = p.plugin / "skills/commit-checks/scripts/install.py"
+    subprocess.run([sys.executable, installer, "--root", p.root], cwd=p.root, env=p.env, check=True)
+    data = desktop_status(p, "optional", "missing", "continue_unmeasured")
+    hook = data["readiness"]["hook"]
+    assert (hook["state"], hook["detail"]) == ("managed", "active")
+    p.env["DVT_CURRENT_TURN"] = "turn-canary-172"
+    assert desktop_status(p, "optional", "present", "continue_unmeasured")["readiness"]["hook"] == hook
+    assert p.run("status", "--phase", "01", "--brief") == dict(
+        current_phase="01", phase_status="not_started", active_step=None, next_step="discuss")
+    git_in(p.root, "config", "--unset", "core.hooksPath")
+    assert desktop_status(p, "optional", "present", "continue_unmeasured")["readiness"]["hook"]["state"] == "missing"
+
+
+def desktop_selection(p, capture, defect=None):
+    path = p.planning / "01-DVT-VERIFICATION.json"
+    context = p.planning / "phases/01-scan/01-CONTEXT.md"
+    selection = dict(format="roadmap-verification/1", phase="01", project=p.project, planning_dir=p.planning.name,
+                     branch="phase/01-scan", base_branch="main", base=p.project, driver="codex", dec="DEC-007",
+                     context_sha256=progress_digest(context), capture=capture, review=False, refactoring=True,
+                     requirements={"focused": FOCUSED}, regression=EXIT_CHECK)
+    invalid = {"phase": "01.1", "branch": "main", "driver": "unknown", "context_sha256": "0"*64,
+               "base": "HEAD", "project": "0"*40, "planning_dir": ".planning"}
+    if defect in invalid:
+        selection[defect] = invalid[defect]
+    raw = json.dumps(selection)
+    if defect == "duplicate":
+        raw = '{"capture": false,' + raw[1:]
+    path.write_text("{" if defect == "syntax" else raw)
+    digest = "0"*64 if defect == "digest" else progress_digest(path)
+    row = f"| DEC-007 | 2026-01-01 | verification 01 {digest} | Checks | owner approved |\n"
+    with (p.planning / "DECISIONS.md").open("a") as log:
+        log.write("\n" + row)
+        if defect == "conflict":
+            log.write(row.replace("owner approved", "proposed"))
+    if defect == "symlink":
+        target = path.with_suffix(".saved")
+        path.rename(target)
+        path.symlink_to(target.name)
+    commit(p.root)
+    return path
+
+
+def test_desktop_usage_selected(desktop_roadmap):
+    p = desktop_roadmap
+    selection = desktop_selection(p, True)
+    desktop_status(p, "required", "missing", "arrange_capture")
+    p.env["DVT_CURRENT_TURN"] = "turn-canary-172"
+    desktop_status(p, "required", "present", "check_entry")
+    desktop_status(p, "optional", "present", "continue_unmeasured", "01.1")
+    selection.unlink()
+    desktop_status(p, "pending", "present", "resolve_policy")
+    commit(p.root)
+    del p.env["DVT_CURRENT_TURN"]
+    desktop_status(p, "pending", "missing", "resolve_policy")
+
+
+@pytest.mark.parametrize("defect", ["digest", "context_sha256", "branch", "driver", "phase", "syntax",
+                                    "base", "project", "planning_dir",
+                                    "duplicate", "conflict", "symlink"])
+def test_desktop_usage_invalid(desktop_roadmap, defect):
+    desktop_selection(desktop_roadmap, True, defect)
+    desktop_status(desktop_roadmap, "pending", "missing", "resolve_policy")
+
+
+def test_desktop_usage_governed(desktop_roadmap):
+    from test_governed_completion import governance
+
+    p = desktop_roadmap
+    desktop_selection(p, False)
+    desktop_status(p, "optional", "missing", "continue_unmeasured")
+    governance(p.root, p.plugin, "phase", "codex")
+    path = p.root / ".devtools/feature-choices.json"
+    choices = json.loads(path.read_bytes())
+    capture, = (row for row in choices["choices"] if row["feature"] == "capture")
+    capture["decision"] = "enable"
+    path.write_text(json.dumps(choices))
+    commit(p.root)
+    desktop_status(p, "required", "missing", "arrange_capture")
+    capture["decision"] = "decline"
+    path.write_text(json.dumps(choices))
+    desktop_status(p, "pending", "missing", "resolve_policy")
+    capture["decision"] = "enable"
+    choices["choices"].remove(capture)
+    path.write_text(json.dumps(choices))
+    commit(p.root)
+    desktop_status(p, "pending", "missing", "resolve_policy")
+
+
+def test_desktop_usage_external_source(tmp_path):
+    scripts = tmp_path / "external/scripts"
+    shutil.copytree(ROOT / "skills/phase/process-phase/scripts", scripts)
+    repo = tmp_path / "project"
+    planning = repo / ".planning"
+    planning.mkdir(parents=True)
+    (planning / "STATE.md").write_text("---\ncurrent_phase: 01\nphase_status: not_started\n---\n")
+    (planning / "ROADMAP.md").write_text(ROADMAP)
+    git_in(repo, "init", "-qb", "main")
+    commit(repo)
+    base = git_in(repo, "rev-parse", "HEAD")
+    git_in(repo, "switch", "-qc", "phase/01-scan")
+
+    def usage():
+        raw = subprocess.check_output([sys.executable, scripts / "phase_tool.py", "--root", repo,
+                                       "--format", "json", "status", "--phase", "01"], cwd=repo)
+        return json.loads(raw)["data"]["usage"]
+
+    assert usage()["action"] == "continue_unmeasured"
+    external = scripts / "phase_tool.settings.json"
+    external.write_text("{}")
+    assert usage()["action"] == "resolve_policy"
+    external.unlink()
+    settings = repo / ".devtools/phase_tool.settings.json"
+    settings.parent.mkdir()
+    settings.write_text('{"planning_dir":"other"}')
+    commit(repo)
+    assert usage()["action"] == "resolve_policy"
+    settings.unlink()
+    commit(repo)
+    assert usage()["action"] == "resolve_policy"
+    settings.write_text('{"phase_gaps":true}')
+    commit(repo)
+    assert usage()["policy"] == "optional"
+
+    from types import SimpleNamespace
+    state = planning / "STATE.md"
+    state.write_text(state.read_text().replace("phase_status:", "base_branch: main\nphase_branch: phase/01-scan\nphase_status:"))
+    assert usage()["policy"] == "pending"
+    folder = planning / "phases/01-scan"
+    folder.mkdir(parents=True)
+    (folder / "01-CONTEXT.md").write_text("# Scan\n")
+    desktop_selection(SimpleNamespace(root=repo, planning=planning, project=base), True)
+    assert usage()["policy"] == "required"
+
+
+def test_desktop_usage_sync_only(tmp_path):
+    repo = tmp_path / "project"
+    scripts = repo / ".claude/skills/process-phase/scripts"
+    shutil.copytree(ROOT / "skills/phase/process-phase/scripts", scripts)
+    (scripts / "phase_tool.settings.json").write_text('{"planning_dir":"my plans"}')
+    planning = repo / "my plans"
+    planning.mkdir()
+    (planning / "STATE.md").write_text("---\ncurrent_phase: 01\nphase_status: not_started\n---\n")
+    (planning / "ROADMAP.md").write_text(ROADMAP)
+    git_in(repo, "init", "-qb", "main")
+    commit(repo)
+    raw = subprocess.check_output([sys.executable, scripts / "phase_tool.py", "--format", "json",
+                                   "status", "--phase", "01"], cwd=repo)
+    assert json.loads(raw)["data"]["usage"]["policy"] == "optional"
+
+
+@pytest.mark.parametrize("sibling", [False, True])
+def test_desktop_usage_synced_conflict(desktop_roadmap, sibling):
+    p = desktop_roadmap
+    scripts = p.root / ".claude/skills/process-phase/scripts"
+    shutil.copytree(p.plugin / "skills/process-phase/scripts", scripts)
+    script = scripts / "phase_tool.py"
+    settings = scripts / "phase_tool.settings.json"
+    if sibling:
+        settings.write_text("{}")
+    # Only the plugin's roadmap selects capture. The default copy has no decision.
+    shutil.copytree(p.planning, p.root / ".planning")
+    desktop_selection(p, True)
+    desktop_status(p, "required", "missing", "arrange_capture")
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+
+    settings.write_text(json.dumps(dict(planning_dir=p.planning.name, phase_gaps=True)))
+    commit(p.root)
+    desktop_status(p, "required", "missing", "arrange_capture", script=script)
+    original = p.settings.read_bytes()
+    # Change only phase_gaps. Both files still identify the selected roadmap.
+    p.settings.write_text(json.dumps(dict(json.loads(original), phase_gaps=True)))
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    commit(p.root)
+    desktop_status(p, "required", "missing", "arrange_capture", script=script)
+
+    p.settings.unlink()
+    commit(p.root)
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    # An explicit default selects .planning, not the approved custom directory.
+    p.settings.write_text("{}")
+    commit(p.root)
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    p.settings.write_bytes(original)
+    commit(p.root)
+    desktop_status(p, "required", "missing", "arrange_capture", script=script)
+
+
+def test_desktop_usage_synced(desktop_roadmap):
+    from test_governed_completion import governance
+
+    p = desktop_roadmap
+    scripts = p.root / ".claude/skills/process-phase/scripts"
+    shutil.copytree(p.plugin / "skills/process-phase/scripts", scripts)
+    shutil.copyfile(p.settings, scripts / "phase_tool.settings.json")
+    desktop_selection(p, True)
+    script = scripts / "phase_tool.py"
+    desktop_status(p, "required", "missing", "arrange_capture", script=script)
+    governance(p.root, p.plugin, "phase", "codex")
+    commit(p.root)
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    p.env["DVT_GOVERNANCE_RELEASE"] = str(p.plugin.resolve())
+    desktop_status(p, "required", "missing", "arrange_capture", script=script)
+    # A different phase tool or policy reader must not decide synced status.
+    peer = p.plugin / "skills/process-phase/scripts/phase_tool.py"
+    peer.write_bytes(peer.read_bytes() + b"\n# different release\n")
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    peer.write_bytes(script.read_bytes())
+    helper = p.plugin / "skills/commit-checks/scripts/governed.py"
+    helper.write_bytes(b"raise AssertionError('mismatched reader executed')\n")
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    helper.unlink()
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    p.env["DVT_GOVERNANCE_RELEASE"] = str(ROOT.resolve())
+    desktop_status(p, "required", "missing", "arrange_capture", script=script)
+    (p.planning / "DECISIONS.md").write_text("# Replacement\n")
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+
+
+def test_desktop_usage_removed_governance(desktop_roadmap):
+    from test_governed_completion import governance
+
+    p = desktop_roadmap
+    desktop_selection(p, False)
+    governance(p.root, p.plugin, "phase", "codex")
+    commit(p.root)
+    (p.root / ".devtools/governed-completion.json").unlink()
+    desktop_status(p, "pending", "missing", "resolve_policy")
+    commit(p.root)
+    desktop_status(p, "pending", "missing", "resolve_policy")
 
 
 def test_fixture_git_path_preserves_selection(tmp_path, monkeypatch):

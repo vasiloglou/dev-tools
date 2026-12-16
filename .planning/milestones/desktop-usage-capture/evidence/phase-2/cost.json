@@ -1,0 +1,123 @@
+{
+  "base": "2f04b8a2f77d4400eeac3e185abde99a57799bfc",
+  "candidate": "68f72a11ad0e9fe761759c73a038a53363e29d83",
+  "estimate_sha256": "b8f65564d2cd12ea4f29e380bde79f0d873c7a8a865cdb83b981a1c1b144973c",
+  "original_sha256": "b8f65564d2cd12ea4f29e380bde79f0d873c7a8a865cdb83b981a1c1b144973c",
+  "approvals": [
+    {
+      "revision": "2f04b8a2f77d4400eeac3e185abde99a57799bfc",
+      "sha256": "b8f65564d2cd12ea4f29e380bde79f0d873c7a8a865cdb83b981a1c1b144973c",
+      "estimates": {
+        "source": [
+          35,
+          400
+        ],
+        "tests": [
+          40,
+          230
+        ],
+        "fixtures": [
+          0,
+          70
+        ],
+        "generated": [
+          65,
+          4000
+        ]
+      }
+    }
+  ],
+  "categories": {
+    "source": {
+      "estimate": [
+        35,
+        400
+      ],
+      "original": [
+        35,
+        400
+      ],
+      "paths": {
+        ".devtools/components/COMPONENTS.md": 3,
+        "devtools/PLUGIN_VERSION": 1,
+        "devtools/ci_local.sh": 2,
+        "devtools/plugin_parity.py": 1,
+        "devtools/release_plugins.py": 2,
+        "docs/coders.html": 7,
+        "docs/milestone.html": 1,
+        "docs/phase.html": 1,
+        "docs/token-accounting.html": 1,
+        "skills/coders/SKILL.md": 41,
+        "skills/phase/process-phase/SKILL.md": 2
+      },
+      "added": 62,
+      "ratio": 0.155,
+      "status": "measured"
+    },
+    "tests": {
+      "estimate": [
+        40,
+        230
+      ],
+      "original": [
+        40,
+        230
+      ],
+      "paths": {
+        "tests/test_usage_journey.py": 1,
+        "tests/test_usage_progress.py": 145
+      },
+      "added": 146,
+      "ratio": 0.6347826086956522,
+      "status": "measured"
+    },
+    "fixtures": {
+      "estimate": [
+        0,
+        70
+      ],
+      "original": [
+        0,
+        70
+      ],
+      "paths": {
+        "tests/fixtures/plugin-parity/cells.json": 4
+      },
+      "added": 4,
+      "ratio": 0.05714285714285714,
+      "status": "measured"
+    },
+    "generated": {
+      "estimate": [
+        65,
+        4000
+      ],
+      "original": [
+        65,
+        4000
+      ],
+      "paths": {
+        "plugins/dvtm/.claude-plugin/plugin.json": 1,
+        "plugins/dvtm/skills/coders/SKILL.md": 41,
+        "plugins/dvtm/skills/process-roadmap-phase/SKILL.md": 2,
+        "plugins/dvtp/.claude-plugin/plugin.json": 1,
+        "plugins/dvtp/skills/coders/SKILL.md": 41,
+        "plugins/dvtp/skills/process-roadmap-phase/SKILL.md": 2
+      },
+      "added": 88,
+      "ratio": 0.022,
+      "status": "measured"
+    }
+  },
+  "unknown": [],
+  "planning": {
+    ".planning/milestones/desktop-usage-capture/notes/reviews/phase-2-r1/BRIEF.md": 89,
+    ".planning/milestones/desktop-usage-capture/notes/reviews/phase-2-r1/FINDINGS.md": 6,
+    ".planning/milestones/desktop-usage-capture/notes/reviews/phase-2-r1/brief.json": 112,
+    ".planning/milestones/desktop-usage-capture/notes/reviews/phase-2-r1/diff.patch": 559,
+    ".planning/milestones/desktop-usage-capture/notes/reviews/phase-2-r1/review.md": 16,
+    ".planning/milestones/desktop-usage-capture/notes/reviews/phase-2-r1/run.json": 42
+  },
+  "questions": [],
+  "reason": null
+}

@@ -778,14 +778,30 @@ def price_summary(events, rates):
 
 def scope_totals(events, rates):
     roles = defaultdict(list)
+    helpers = set()
+    driver_observations = 0
     for row in events:
         roles[(row["role"], row["harness"], row["provider"] or "unknown",
                row["model"] or "unknown", row["model_basis"])].append(row)
-    result = {"observations": len(events), "tokens": summarize(events), "by_role_model": [
+        if row["scope_basis"] != "explicit_binding" or not row.get("run"):
+            continue
+        if row["role"] == "implementation":
+            driver_observations += 1
+        elif row["role"] == "review":
+            helpers.add(("review", row["harness"], row["run"]))
+        elif row["role"] == "subagent" and row["session"]:
+            helpers.add(("subagent", row["harness"], row["session"]))
+    tokens = summarize(events)
+    result = {"observations": len(events), "tokens": tokens, "by_role_model": [
         {"role": role, "harness": harness, "provider": provider, "model": model,
          "model_basis": basis, "observations": len(rows), "tokens": summarize(rows)}
         for (role, harness, provider, model, basis), rows in sorted(roles.items())
     ]}
+    result.update(
+        coverage="partial" if events else "unavailable", driver="unverified", phase_total=None,
+        driver_observations=driver_observations, observed_helpers=len(helpers),
+        observed_input=sum(tokens[key]["known"] for key in ("fresh_input", "cache_read", "cache_write")),
+    )
     if rates is not None:
         result["pricing"] = price_summary(events, rates)
     return result

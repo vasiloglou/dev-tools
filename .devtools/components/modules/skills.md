@@ -151,12 +151,12 @@ Recover bounded project token observations from authorized local traces.
 | `usd(amount)` | function | 753 | (no docstring) |
 | `price_summary(events, rates)` | function | 757 | (no docstring) |
 | `scope_totals(events, rates)` | function | 779 | (no docstring) |
-| `rollup(events, rates)` | function | 794 | (no docstring) |
-| `replay(args)` | function | 817 | (no docstring) |
-| `backfill_settings(repo, path)` | function | 838 | Read the owner's bounded settings outside every project worktree. |
-| `backfill_coverage(settings, verified_report)` | function | 873 | (no docstring) |
-| `verified_backfill(settings)` | function | 924 | Retain immutable backfill versions and replay using the saved digest. |
-| `main(argv) -> int` | function | 941 | (no docstring) |
+| `rollup(events, rates)` | function | 810 | (no docstring) |
+| `replay(args)` | function | 833 | (no docstring) |
+| `backfill_settings(repo, path)` | function | 854 | Read the owner's bounded settings outside every project worktree. |
+| `backfill_coverage(settings, verified_report)` | function | 889 | (no docstring) |
+| `verified_backfill(settings)` | function | 940 | Retain immutable backfill versions and replay using the saved digest. |
+| `main(argv) -> int` | function | 957 | (no docstring) |
 
 ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
 Components: coders.capture
@@ -377,27 +377,29 @@ Governed phase entry, public completion and independent Git replay.
 | `completed(tree, folder)` | function | 159 | (no docstring) |
 | `roadmap_done(tree, folder)` | function | 183 | (no docstring) |
 | `decision_map(tree, workflow, client, day, exception)` | function | 193 | Reconstruct dispositions from committed decisions, including inherited settings. |
-| `comparison(tree, base, revision)` | function | 243 | Bind the strict component judgment to the actual phase diff, including modes. |
-| `attribution(tree, commit, paths)` | function | 249 | (no docstring) |
-| `exception_row(tree, folder, key)` | function | 263 | (no docstring) |
-| `Unit` | class | 270 | Derive scope and paths from the protected layout, never from the companion. |
-| `Unit.scope(self, day, exception)` | method | 301 | (no docstring) |
-| `Unit.proof(self, after, record, scope, usage, day)` | method | 355 | (no docstring) |
-| `Unit.replay(self, after, record)` | method | 427 | (no docstring) |
-| `Unit.outputs(self, record)` | method | 440 | (no docstring) |
-| `changes(before, after)` | function | 449 | (no docstring) |
-| `companion(name)` | function | 453 | (no docstring) |
-| `retain(before, after, folder)` | function | 458 | Keep the actual parent evidence, including the authority for an exception. |
-| `choice_renewal(before, after)` | function | 481 | Permit only forward dates and releases on otherwise unchanged decisions. |
-| `preserves_policy(before, after)` | function | 514 | (no docstring) |
-| `judge(root, previous, proposed, protected, *, others, staged)` | function | 525 | Policy follows the target and merge bases. Evidence follows actual ancestry. |
-| `replay_range(root, start, stop)` | function | 580 | (no docstring) |
-| `observed(unit, scope, private, finishing)` | function | 594 | Bind the private run to its admitted scope. Never serialize private input in a proof. |
-| `live(unit, scope, args)` | function | 631 | Use the release's resolver and installer. Read no client configuration. |
-| `reviewed(tree, allowed)` | function | 671 | A working-tree comparison is valid only for the reviewed inputs. |
-| `produce(unit, scope, day, usage, record)` | function | 681 | (no docstring) |
-| `diagnostic(error)` | function | 706 | (no docstring) |
-| `main()` | function | 710 | (no docstring) |
+| `roadmap_capture(db, phase, driver, retained)` | function | 243 | Resolve the capture decision against the same commit as the native selection. |
+| `comparison(tree, base, revision)` | function | 270 | Bind the strict component judgment to the actual phase diff, including modes. |
+| `attribution(tree, commit, paths)` | function | 276 | (no docstring) |
+| `exception_row(tree, folder, key)` | function | 290 | (no docstring) |
+| `roadmap_exception(tree, folder, phase, exception)` | function | 297 | (no docstring) |
+| `Unit` | class | 304 | Derive scope and paths from the protected layout, never from the companion. |
+| `Unit.scope(self, day, exception)` | method | 335 | (no docstring) |
+| `Unit.proof(self, after, record, scope, usage, day)` | method | 386 | (no docstring) |
+| `Unit.replay(self, after, record)` | method | 458 | (no docstring) |
+| `Unit.outputs(self, record)` | method | 471 | (no docstring) |
+| `changes(before, after)` | function | 480 | (no docstring) |
+| `companion(name)` | function | 484 | (no docstring) |
+| `retain(before, after, folder)` | function | 489 | Keep the actual parent evidence, including the authority for an exception. |
+| `choice_renewal(before, after)` | function | 512 | Permit only forward dates and releases on otherwise unchanged decisions. |
+| `preserves_policy(before, after)` | function | 545 | (no docstring) |
+| `judge(root, previous, proposed, protected, *, others, staged)` | function | 556 | Policy follows the target and merge bases. Evidence follows actual ancestry. |
+| `replay_range(root, start, stop)` | function | 611 | (no docstring) |
+| `observed(unit, scope, private, finishing)` | function | 625 | Bind the private run to its admitted scope. Never serialize private input in a proof. |
+| `live(unit, scope, args)` | function | 662 | Use the release's resolver and installer. Read no client configuration. |
+| `reviewed(tree, allowed)` | function | 702 | A working-tree comparison is valid only for the reviewed inputs. |
+| `produce(unit, scope, day, usage, record)` | function | 712 | (no docstring) |
+| `diagnostic(error)` | function | 737 | (no docstring) |
+| `main()` | function | 741 | (no docstring) |
 
 ## skills.commit-checks.scripts.install — `skills/commit-checks/scripts/install.py`
 Components: commits.install
@@ -1659,334 +1661,334 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `plugin_root(script)` | function | 81 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 90 | The git checkout that holds the working directory, or the working directory. |
-| `validate_paid_entries(entries)` | function | 142 | (no docstring) |
-| `load_settings(path) -> dict` | function | 170 | The settings; ValueError with the reason for a file this script cannot use. |
-| `ToolError` | class(Exception) | 268 | A domain (exit 1) or usage (exit 2) failure reported in the envelope. |
-| `Parser` | class(argparse.ArgumentParser) | 277 | ArgumentParser that raises instead of printing and exiting. |
-| `Parser.error(self, message)` | method | 280 | (no docstring) |
-| `today() -> str` | function | 287 | (no docstring) |
-| `norm_phase(value) -> str` | function | 291 | Normalise up to four numeric segments, padding the first to at least two digits. |
-| `phase_key(value) -> tuple` | function | 301 | Numeric segment ordering, with each parent before its insertions. |
-| `rel(root, path) -> str` | function | 306 | (no docstring) |
-| `issue(file, line, rule, message) -> dict` | function | 313 | (no docstring) |
-| `git(root, *args, env)` | function | 317 | Run git in root; return stdout or None when git is unavailable or fails. |
-| `find_root(explicit) -> Path` | function | 329 | (no docstring) |
-| `split_frontmatter(text)` | function | 342 | Return (frontmatter lines, body) or (None, text) when there is no frontmatter. |
-| `parse_frontmatter(text) -> dict` | function | 354 | (no docstring) |
-| `format_value(key, value) -> str` | function | 365 | (no docstring) |
-| `update_frontmatter(path, updates) -> None` | function | 371 | Rewrite flat keys in place, appending missing keys at the end of the block. |
-| `phase_list(raw) -> list` | function | 394 | (no docstring) |
-| `Planning` | class | 401 | Lazy accessors over the .planning/ directory of a repo root. |
-| `Planning.require(self) -> None` | method | 413 | (no docstring) |
-| `Planning.state(self) -> dict` | method | 418 | (no docstring) |
-| `Planning.roadmap_text(self) -> str` | method | 434 | (no docstring) |
-| `Planning.phases(self) -> list` | method | 438 | (no docstring) |
-| `Planning.phase(self, nn)` | method | 441 | (no docstring) |
-| `Planning.phase_dir(self, nn)` | method | 447 | (no docstring) |
-| `Planning.ensure_phase_dir(self, nn) -> Path` | method | 452 | (no docstring) |
-| `parse_roadmap(text) -> list` | function | 463 | Parse numbered roadmap sections and their '- **Field:** value' bullets. |
-| `public_phase(phase) -> dict` | function | 495 | (no docstring) |
-| `parse_requirements(text)` | function | 499 | Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]). |
-| `load_gates() -> dict` | function | 521 | (no docstring) |
-| `gates_for(nn) -> list` | function | 528 | (no docstring) |
-| `missing_artifacts(pl, nn, status) -> list` | function | 538 | (no docstring) |
-| `finished_elsewhere(phase, status) -> bool` | function | 564 | A complete phase whose roadmap block says it has no acceptance tests ("none: finished |
-| `open_phases(pl, completed) -> list` | function | 571 | Roadmap phases that are not complete, lowest first; those that can start come before blocked ones. |
-| `next_phase(pl, state) -> str` | function | 578 | Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one). |
-| `synced_commit_inspector(root) -> Path \| None` | function | 584 | Find the installer in the same delivered unit that manages the Git hook. |
-| `phase_readiness(pl, state)` | function | 602 | Observe project checks from the live checkout, using the delivered inspector. |
-| `retained_blobs(root, ids)` | function | 639 | Read the selected Git objects once, without checkout or index access. |
-| `retained_drafts(root, revision, paths)` | function | 657 | Replay path deltas in first-parent order, including deletions and reversions. |
-| `planning_fields(pairs)` | function | 688 | (no docstring) |
-| `unfenced_lines(text)` | function | 695 | Yield one entry per physical line, using None for fences and their contents. |
-| `planning_rows(text, marker)` | function | 711 | (no docstring) |
-| `obligation_map(text)` | function | 720 | (no docstring) |
-| `outside_scope(rows)` | function | 732 | (no docstring) |
-| `planning_headings(data)` | function | 736 | Locate real headings in the original bytes, including CRLF and non-ASCII text. |
-| `phase_sections(data)` | function | 747 | Level-three details and unnumbered verification headings stay in the phase. |
-| `roadmap_identity(files)` | function | 762 | (no docstring) |
-| `gate_count(text)` | function | 767 | (no docstring) |
-| `measure_draft(files, milestone, revision)` | function | 782 | Separate the plan total from each local section or file. Never fold specs into plan words. |
-| `obligation_changes(old, current)` | function | 813 | (no docstring) |
-| `growth_item(history, current)` | function | 824 | Keep the first retained bytes and the last version distinct from the current one. |
-| `producer_order(name)` | function | 838 | (no docstring) |
-| `planning_signals(items)` | function | 844 | (no docstring) |
-| `growth_view(pl, folder, phase, milestone)` | function | 863 | (no docstring) |
-| `estimate_ranges(data, spec)` | function | 897 | (no docstring) |
-| `frozen_estimate(revision, digest, files, *, spec)` | function | 924 | (no docstring) |
-| `roadmap_estimate(files, phase, revision)` | function | 936 | (no docstring) |
-| `prose_decision(ruling)` | function | 964 | Recognize an explicit decision immediately preceding the bound inputs. |
-| `prose_estimate(files, folder, milestone, phase, revision)` | function | 976 | (no docstring) |
-| `native_estimates(pl, milestone, phase, base)` | function | 994 | Replay the existing approval chain entirely at the chosen revision. |
-| `estimate_history(pl, milestone, phase, base)` | function | 1016 | Only a binding still present at base can supply the denominator. |
-| `cost_category(path)` | function | 1038 | (no docstring) |
-| `added_lines(root, base, candidate)` | function | 1051 | (no docstring) |
-| `actual_paths(root, base, candidate)` | function | 1065 | (no docstring) |
-| `measured_category(paths, estimate, original)` | function | 1075 | (no docstring) |
-| `cost_comparison(root, base, candidate, history, approved, reason)` | function | 1090 | (no docstring) |
-| `estimate_actual(pl, milestone, phase, base, candidate)` | function | 1106 | (no docstring) |
-| `planning_status(pl, args)` | function | 1125 | (no docstring) |
-| `cmd_status(pl, args) -> dict` | function | 1151 | (no docstring) |
-| `ontology_governed(root) -> bool` | function | 1226 | A repository opts in through its policy, including one removed only locally. |
-| `ontology_workflow_lock(pl, command)` | function | 1236 | Serialize the actual planning mutation as well as its admission record. |
-| `ontology_call(pl, *command) -> None` | function | 1248 | Use the shared admission command for repositories with an owner policy. |
-| `require_ontology_start(pl, kind, target) -> None` | function | 1281 | (no docstring) |
-| `cmd_setup(pl, args) -> dict` | function | 1287 | Create the planning files a new project needs; never overwrites an existing file. |
-| `roadmap_mvp(pl, nn)` | function | 1333 | Read the initialization receipt independently of the editable CONTEXT. |
-| `cmd_init(pl, args) -> dict` | function | 1359 | (no docstring) |
-| `cmd_roadmap(pl, args) -> dict` | function | 1413 | (no docstring) |
-| `check_top_level(pl) -> list` | function | 1431 | (no docstring) |
-| `check_state(pl) -> list` | function | 1436 | (no docstring) |
-| `check_roadmap(pl) -> list` | function | 1450 | (no docstring) |
-| `coverage(pl) -> dict` | function | 1501 | (no docstring) |
-| `check_requirements(pl) -> list` | function | 1515 | (no docstring) |
-| `check_docs(pl) -> list` | function | 1536 | (no docstring) |
-| `check_ignored(pl) -> list` | function | 1551 | (no docstring) |
-| `check_skill(root, skill_dir) -> list` | function | 1568 | (no docstring) |
-| `check_skills(pl) -> list` | function | 1596 | (no docstring) |
-| `hashable(path) -> bool` | function | 1619 | (no docstring) |
-| `acceptance_files(root, nn) -> dict` | function | 1624 | Hash acceptance files belonging to this exact phase. |
-| `fixture_files(root, declared) -> dict` | function | 1637 | sha256 of declared fixture files; a directory entry expands to every file under it. |
-| `current_fixture_hashes(root, locked) -> dict` | function | 1658 | (no docstring) |
-| `testlock_payload(lock)` | function | 1662 | (no docstring) |
-| `adoption_setting(root, revision)` | function | 1711 | (no docstring) |
-| `adoption_policy(selected, expected)` | function | 1734 | Compare a declaration with a prospective mode or a previously approved scope. |
-| `prerequisite_selection(data, required)` | function | 1756 | (no docstring) |
-| `PrerequisiteCheck` | class(NamedTuple) | 1764 | (no docstring) |
-| `prerequisite_declarations(data, marker)` | function | 1769 | (no docstring) |
-| `prerequisite_blob(root, revision, name)` | function | 1780 | (no docstring) |
-| `prerequisite_tree(root, revision, name, helper)` | function | 1786 | (no docstring) |
-| `prerequisite_input(root, asset, revision, helper)` | function | 1801 | (no docstring) |
-| `omission_fact(proof, asset)` | function | 1829 | (no docstring) |
-| `prerequisite_observation(root, edge, scope, revision, helper, approval)` | function | 1843 | (no docstring) |
-| `prerequisite_facts(root, data, *, revision, approval)` | function | 1878 | (no docstring) |
-| `check_prerequisites(root, data, *, revision, required, verified, approval, policy)` | function | 1908 | (no docstring) |
-| `roadmap_prerequisites(pl, nn, *, required, revision, verified, approval, policy)` | function | 1928 | (no docstring) |
-| `plan_set_id(files, selection)` | function | 1944 | (no docstring) |
-| `pre_catalog_mode(pl, nn, mode, revision)` | function | 1949 | A future selection cannot change a phase already approved without a plan set. |
-| `roadmap_approval(pl, nn, catalog, verified)` | function | 1979 | Read the original mode at approval and the last declaration before an amendment. |
-| `retained_prerequisites(pl, nn, catalog, candidate, *, proposal, required, approving)` | function | 2023 | (no docstring) |
-| `prerequisite_catalog(pl, nn)` | function | 2046 | (no docstring) |
-| `prerequisite_proposal(pl, args)` | function | 2058 | (no docstring) |
-| `cmd_adoption(pl, args)` | function | 2077 | (no docstring) |
-| `roadmap_premises(pl, nn, locked)` | function | 2113 | Read the shared declarations only when used, including in partial syncs. |
-| `premise_issues(pl, nn, payload)` | function | 2133 | (no docstring) |
-| `check_testlock(pl, nn) -> list` | function | 2147 | (no docstring) |
-| `check_all_testlocks(pl) -> list` | function | 2197 | (no docstring) |
-| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 2205 | (no docstring) |
-| `dedup_require(test, message)` | function | 2221 | (no docstring) |
-| `dedup_revision(root, value, explicit)` | function | 2226 | (no docstring) |
-| `dedup_path(value)` | function | 2235 | (no docstring) |
-| `dedup_digest(data)` | function | 2241 | (no docstring) |
-| `dedup_bytes(data)` | function | 2245 | The exact bytes dedup_publish writes for a record. |
-| `dedup_publish(root, path, data)` | function | 2250 | Link a complete temporary file into place. Existing identities can only be retried. |
-| `dedup_read(root, path)` | function | 2267 | (no docstring) |
-| `dedup_locations(pl, nn)` | function | 2287 | (no docstring) |
-| `dedup_init(pl, nn, approved, plan, base)` | function | 2293 | (no docstring) |
-| `dedup_lock(pl)` | function | 2329 | (no docstring) |
-| `cmd_dedup_init(pl, args)` | function | 2336 | (no docstring) |
-| `dedup_legacy(root, contract, path)` | function | 2345 | (no docstring) |
-| `dedup_unit(row)` | function | 2352 | (no docstring) |
-| `dedup_declarations(plan, *, unique)` | function | 2359 | (no docstring) |
-| `dedup_dependency(plans, consumer, producer)` | function | 2374 | (no docstring) |
-| `dedup_entry(root, rev, path)` | function | 2389 | Read a Git entry without resolving link targets or opening a submodule. |
-| `dedup_source(root, rev, path, entry)` | function | 2398 | (no docstring) |
-| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 2408 | (no docstring) |
-| `plan_index_settings(root, revision)` | function | 2501 | Read plugin or synced settings, including the delivery location at a historical revision. |
-| `receipt_version_one(receipt) -> bool` | function | 2528 | A search receipt object at version 1; a JSON boolean is not an integer version. |
-| `plan_reuse_fields(text, *, legacy) -> dict` | function | 2533 | The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section. |
-| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 2555 | Require component search evidence only for an explicitly checked plan. |
-| `plan_reuse_messages(root, text, filename, accepted, fields) -> list` | function | 2570 | The ## Reuse problems of one plan read with the given fields; appends accepted evidence. |
-| `scalar(text) -> str` | function | 2618 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
-| `frontmatter_list(text, key) -> list` | function | 2627 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
-| `listed(value, pattern) -> list` | function | 2647 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
-| `parse_plan(text, *, unique) -> dict` | function | 2660 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
-| `phase_plans(pl, nn) -> dict` | function | 2717 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
-| `overlap(a, b) -> bool` | function | 2727 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
-| `index_paths() -> tuple` | function | 2747 | The component index as (files, folders): the catalog and what is generated beside it. |
-| `inside(entry, entries) -> bool` | function | 2754 | Whether everything an entry names is named by one of `entries` too. |
-| `track_cap(root)` | function | 2760 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
-| `plan_order(nn, plans) -> tuple` | function | 2775 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
-| `wave_shared_paths()` | function | 2809 | Index outputs, the capabilities file and configured paths shared by plans. |
-| `check_plan_order(pl, nn, plans) -> tuple` | function | 2815 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
-| `traceability_ids(cell) -> list` | function | 2868 | Return every quoted ID in a strict cell, or none if any part is malformed. |
-| `traceability(text, *, strict) -> tuple` | function | 2896 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
-| `test_path(folder, name) -> str` | function | 2928 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
-| `locked_contracts(folder, rows, files, approved)` | function | 2934 | Read every declared contract before freezing or comparing the approved set. |
-| `prototype_inputs(pl, nn, approved)` | function | 2948 | Validate the same inputs at the tests gate and immediately before publication. |
-| `prototype_lock(pl, nn, contract)` | function | 2961 | Keep the test lock fixed from tests_approved through integration and replay. |
-| `prototype_node(first)` | function | 2973 | (no docstring) |
-| `check_prototype(pl, nn, plans, folder, rows)` | function | 2981 | Bind the first wave to a locked contract task. Independent leaves can share it. |
-| `check_plans(pl, nn, *, prerequisites) -> tuple` | function | 3001 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
-| `check_scope(pl, nn, base) -> tuple` | function | 3076 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
-| `check_capabilities(pl) -> list` | function | 3129 | Compare generated capability bytes without loading the product or writing files. |
-| `heading_words(title) -> set` | function | 3160 | (no docstring) |
-| `template_sections(path)` | function | 3164 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
-| `citation_words(rest)` | function | 3175 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
-| `check_template_citations(pl) -> list` | function | 3184 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
-| `merge_base(pl)` | function | 3214 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
-| `diff_entries(name_status)` | function | 3227 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
-| `changed_paths(name_status)` | function | 3238 | Paths in a name-status diff, including each endpoint of a rename or copy. |
-| `check_rule_decs(pl) -> list` | function | 3244 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
-| `markdown_tables(text) -> list` | function | 3276 | Return pipe tables as lists of (line number, cells), excluding separators. |
-| `FrontToken` | class(NamedTuple) | 3297 | (no docstring) |
-| `SettingError` | class(NamedTuple) | 3304 | (no docstring) |
-| `ProveSettings` | class(NamedTuple) | 3311 | (no docstring) |
-| `TrialPins` | class(NamedTuple) | 3319 | (no docstring) |
-| `trial_home(pl, nn)` | function | 3580 | (no docstring) |
-| `read_trials(home)` | function | 3597 | (no docstring) |
-| `trial_registration(pl, nn, trial_id)` | function | 3629 | (no docstring) |
-| `trial_gnd(pl)` | function | 3637 | Use the same configured command for experiments, status and rule judgments. |
-| `experiment_call(pl, *args)` | function | 3661 | (no docstring) |
-| `experiment_list(pl, home)` | function | 3672 | (no docstring) |
-| `experiment_outcomes(pl, folder)` | function | 3677 | Read individual experiment outcomes from GND's native schema. |
-| `trial_directory(home, ident)` | function | 3707 | (no docstring) |
-| `trial_folders(home)` | function | 3712 | Match GND's recursive experiment inventory, without descending directory links. |
-| `conclusions_digest(folder)` | function | 3722 | (no docstring) |
-| `is_trial_branch(name, nn)` | function | 3736 | (no docstring) |
-| `trial_branches(pl, nn)` | function | 3744 | (no docstring) |
-| `trial_branch(row, native, nn)` | function | 3751 | (no docstring) |
-| `trial_metadata(home, row, native)` | function | 3756 | (no docstring) |
-| `trial_status(pl, nn)` | function | 3770 | (no docstring) |
-| `literal_cell(cell)` | function | 3806 | The literal value of a plain cell or a complete Markdown inline code span. |
-| `trial_facts(pl, nn, methods)` | function | 3815 | (no docstring) |
-| `registration_lock(lock, error)` | function | 3911 | Keep the lock stable across replacements of a registration file. |
-| `save_trials(home, rows)` | function | 3927 | (no docstring) |
-| `cmd_trial(pl, args)` | function | 3938 | (no docstring) |
-| `ProveBlocks` | class(NamedTuple) | 4024 | (no docstring) |
-| `check_claim_controls(pl, nn, methods, *, facts, retained, text, path) -> list` | function | 4311 | Use the same trial facts even when the plain-folder rule judge is unavailable. |
-| `check_challenge(pl, nn, methods, *, facts, notes) -> list` | function | 4845 | Report supplied evidence by default. A frozen corpus has no subject observations. |
-| `ProveSelection` | class(NamedTuple) | 4967 | (no docstring) |
-| `check_prove(pl, nn, notes) -> list` | function | 5014 | (no docstring) |
-| `audit_scope(pl, scope)` | function | 5052 | (no docstring) |
-| `audit_definitions(data)` | function | 5064 | All definitions, including private, nested and conditional functions, with qualified names. |
-| `audit_commit(root, rev)` | function | 5078 | (no docstring) |
-| `audit_source_roots(pl, revision)` | function | 5086 | (no docstring) |
-| `audit_product(pl, roots, name)` | function | 5091 | Classify a committed path consistently for audit packets and wave boundaries. |
-| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 5105 | (no docstring) |
-| `audit_round(home, number)` | function | 5198 | (no docstring) |
-| `audit_review_settings(helper, root)` | function | 5205 | (no docstring) |
-| `cmd_dedup_audit(pl, args)` | function | 5212 | (no docstring) |
-| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 5246 | (no docstring) |
-| `audit_answer(raw, parse)` | function | 5269 | (no docstring) |
-| `audit_answer_rows(raw, packet, packet_file_sha256, helper, *, substitute)` | function | 5277 | Decode a reviewer answer, validate packet/candidate binding and coverage, and return rows by id. |
-| `audit_ordinary_file(root, base_dir, path, label)` | function | 5300 | (no docstring) |
-| `audit_decision_reuse(pl, nn, original_candidate, candidate, decision, decision_path)` | function | 5307 | Reuse an audited packet only when candidate is its direct child adding one validated DEC. |
-| `audit_receipt_inputs(pl, evidence_root, packet, packet_bytes, alt_brief, helper)` | function | 5324 | (no docstring) |
-| `audit_review_receipt(pl, nn, scope, packet, packet_bytes, review, expected_reviewer, helper, settin…` | function | 5366 | (no docstring) |
-| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain, review_receipt, decision, deci…` | function | 5447 | (no docstring) |
-| `cmd_wave_exposure(pl, args)` | function | 6145 | Preview or compare a committed roadmap wave without admitting it. |
-| `wave_layout(pl, nn, candidate)` | function | 6185 | (no docstring) |
-| `wave_home(home, plans, waves, w)` | function | 6239 | (no docstring) |
-| `wave_attempt(home, restart)` | function | 6245 | (no docstring) |
-| `wave_record(pl, folder, name)` | function | 6253 | (no docstring) |
-| `wave_decision(pl, nn, base, tip, dec)` | function | 6259 | Verify the decision at the reviewed revision and permit only its own addition. |
-| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 6277 | Allow an exact Markdown rename inside one other phase, away from evidence. |
-| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 6297 | (no docstring) |
-| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 6322 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
-| `decision_cells(row)` | function | 6335 | Read the cells of a decision row, preserving escaped pipes inside cells. |
-| `ApprovalText` | class(HTMLParser) | 6371 | Keep visible text and omit the contents of HTML strikethrough elements. |
-| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 6379 | (no docstring) |
-| `ApprovalText.handle_endtag(self, tag)` | method | 6386 | (no docstring) |
-| `ApprovalText.handle_data(self, data)` | method | 6391 | (no docstring) |
-| `ApprovalText.handle_comment(self, data)` | method | 6395 | (no docstring) |
-| `approval_link_end(cell, start)` | function | 6401 | Return the end of a complete inline link target, including its optional title. |
-| `approval_inline_text(cell, marker)` | function | 6435 | Protect literal code and omit Markdown link metadata before parsing HTML. |
-| `approval_markers(cell, pattern)` | function | 6477 | Recognize complete markers in visible, uncrossed text. |
-| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 6493 | (no docstring) |
-| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy, re…` | function | 6507 | (no docstring) |
-| `wave_registration_only(before, after, *, extra_fields)` | function | 6553 | (no docstring) |
-| `wave_supervisor_locks(pl, nn, changed)` | function | 6564 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
-| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 6575 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
-| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 6634 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
-| `wave_evidence_blob(root, revision, path)` | function | 6668 | (no docstring) |
-| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 6676 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
-| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 6712 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
-| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 6746 | Plans of the approved inventory at old whose wave has admission evidence at current. |
-| `wave_planning_appends(pl, nn, old, current, changed)` | function | 6777 | Admit append-only edits to the phase's own planning notes between waves (#134). |
-| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 6790 | Recognize committed additions between accepted waves by their plan-set manifests. |
-| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 6848 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
-| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 6870 | (no docstring) |
-| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 6874 | (no docstring) |
-| `prototype_proof(pl, nn, tip, receipt, run_pytest, *, prototype_base)` | function | 6892 | Observe the exact prototype call once, then verify its saved inputs and reports. |
-| `gap_prototype(pl, nn, plans, evidence)` | function | 6929 | A gap can change later plans, never the admitted prototype or its observation. |
-| `wave_recorded_receipts(findings)` | function | 6952 | (no docstring) |
-| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 6964 | Re-derive waived findings and bind them to the integration's original result. |
-| `WaveMoved` | class(ValueError) | 6980 | The phase branch moved after the last accepted integration; carries both commits. |
-| `wave_moved_waivable(pl, nn, last, head)` | function | 6990 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
-| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 7014 | (no docstring) |
-| `wave_context(pl, nn)` | function | 7035 | (no docstring) |
-| `wave_adoption(pl, nn, ref, tip, reviewed, decision, *, run_pytest)` | function | 7047 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
-| `require_retained_adoption(pl, nn, state)` | function | 7078 | Require the committed adoption receipt retained by the implementation gate. |
-| `cmd_wave_adopt(pl, args)` | function | 7096 | (no docstring) |
-| `wave_producers(pl, names, plans, head)` | function | 7113 | (no docstring) |
-| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 7149 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
-| `cmd_wave(pl, args)` | function | 7178 | (no docstring) |
-| `cmd_check(pl, args) -> dict` | function | 7320 | (no docstring) |
-| `cmd_req_coverage(pl, args) -> dict` | function | 7399 | (no docstring) |
-| `require_dec(pl, dec, *, hook_phase) -> str` | function | 7411 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
-| `cmd_testlock(pl, args) -> dict` | function | 7431 | (no docstring) |
-| `set_roadmap_status(pl, nn, status) -> bool` | function | 7479 | (no docstring) |
-| `evidence_problems(pl, nn) -> list` | function | 7491 | (no docstring) |
-| `roadmap_plan_review(pl, paths)` | function | 7499 | Reuse the installed alias or a synced copy beside phase_tool. |
-| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 7538 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
-| `cmd_advance(pl, args) -> dict` | function | 7640 | (no docstring) |
-| `advance_locked(pl, args) -> dict` | function | 7647 | (no docstring) |
-| `phase_registrations(state)` | function | 7755 | Explicit local branches by phase, including the single name in older state files. |
-| `switched_phase_branches(state, nn)` | function | 7775 | Save the departing phase's primary registration before an enabled project advances. |
-| `local_branch_tips(pl, base)` | function | 7784 | (no docstring) |
-| `branch_facts(pl, nn, state, trials)` | function | 7794 | Observe local commits relative to the base and the phase's other registered heads. |
-| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 7835 | Observe the supplied unit's paths, independently of its planning format. |
-| `check_phase_branches(pl, nn, state, trials)` | function | 7870 | (no docstring) |
-| `require_phase_branches(pl, nn, state)` | function | 7876 | (no docstring) |
-| `cmd_branch(pl, args) -> dict` | function | 7884 | Show the primary branch, set it, or register an existing local branch for the phase. |
-| `phase_branch_command(pl, args)` | function | 7896 | (no docstring) |
-| `validate_requirements(pl, completed) -> int` | function | 7931 | (no docstring) |
-| `cmd_activate(pl, args) -> dict` | function | 7947 | (no docstring) |
-| `protected_safety_tool(root, revision, directory)` | function | 7966 | Copy committed verifier modules before trusting code selected by a phase. |
-| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 7987 | Use the shared comparison at regular phase entry and completion. |
-| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 8024 | Capture the reach baseline on entry and verify it before marking completion. |
-| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 8077 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
-| `cmd_complete(pl, args) -> dict` | function | 8089 | (no docstring) |
-| `module_name(token)` | function | 8150 | (no docstring) |
-| `cmd_migration_check(pl, args) -> dict` | function | 8160 | (no docstring) |
-| `golden_base(pl, state, explicit)` | function | 8189 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
-| `rehearsal_json(value) -> str` | function | 8203 | (no docstring) |
-| `rehearsal_store(path, value) -> None` | function | 8207 | Publish a completed receipt or probe result without exposing a partial write. |
-| `rehearsal_folder(pl, nn) -> Path` | function | 8220 | (no docstring) |
-| `rehearsal_snapshot(root, paths) -> tuple` | function | 8230 | Hash tracked and nonignored untracked files, including Git's executable mode. |
-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 8265 | Only committed, unmodified records for this exact launch are potential overrides. |
-| `cmd_rehearsal(pl, args) -> dict` | function | 8290 | (no docstring) |
-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 8369 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 8414 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
-| `probe_rehearsals(pl, nn) -> list` | function | 8465 | (no docstring) |
-| `check_rehearsal_probes(pl, nn) -> list` | function | 8469 | (no docstring) |
-| `cmd_golden_diff(pl, args) -> dict` | function | 8473 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
-| `cmd_evidence_check(pl, args) -> dict` | function | 8493 | (no docstring) |
-| `trial_checker(pl) -> Path` | function | 8543 | (no docstring) |
-| `judge_phase_facts(pl, facts, family) -> list` | function | 8560 | (no docstring) |
-| `cmd_facts(pl, args) -> dict` | function | 8586 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
-| `native_adapter()` | function | 8643 | Keep partial syncs usable without the optional progress adapter. |
-| `governed_call(root, *command, private)` | function | 8651 | Only the operator-selected full release handles private driver input. |
-| `governed_target(root, branch)` | function | 8666 | (no docstring) |
-| `governed_phase(pl, args, action, phase, branch, milestone)` | function | 8674 | (no docstring) |
-| `governed_replay(root, rev, branch)` | function | 8692 | (no docstring) |
-| `ReaderAudit` | class | 8884 | Syntactic evidence for the named pair and direct local reader dependencies. |
-| `ReaderAudit.refuse(self, name, node, reason)` | method | 8894 | (no docstring) |
-| `ReaderAudit.function(self, name)` | method | 8899 | (no docstring) |
-| `ReaderAudit.calls(self, fn)` | method | 8911 | (no docstring) |
-| `ReaderAudit.inspect_reader(self, name)` | method | 8937 | (no docstring) |
-| `ReaderAudit.owner_call(self, fn, calls, reader, parameter)` | method | 8950 | (no docstring) |
-| `ReaderAudit.inspect_consumer(self, name, reader, parameter)` | method | 8989 | (no docstring) |
-| `cmd_reader_audit(pl, args)` | function | 9007 | (no docstring) |
-| `cmd_milestone(pl, args)` | function | 9029 | (no docstring) |
-| `SingleValue` | class(argparse.Action) | 9033 | Reject conflicting unit selectors instead of silently using the last. |
-| `governed_options(parser)` | function | 9055 | (no docstring) |
-| `build_parser() -> Parser` | function | 9061 | (no docstring) |
-| `render_md(env) -> str` | function | 9230 | (no docstring) |
-| `main(argv) -> int` | function | 9250 | (no docstring) |
+| `plugin_root(script)` | function | 83 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 92 | The git checkout that holds the working directory, or the working directory. |
+| `validate_paid_entries(entries)` | function | 144 | (no docstring) |
+| `load_settings(path) -> dict` | function | 172 | The settings; ValueError with the reason for a file this script cannot use. |
+| `ToolError` | class(Exception) | 270 | A domain (exit 1) or usage (exit 2) failure reported in the envelope. |
+| `Parser` | class(argparse.ArgumentParser) | 279 | ArgumentParser that raises instead of printing and exiting. |
+| `Parser.error(self, message)` | method | 282 | (no docstring) |
+| `today() -> str` | function | 289 | (no docstring) |
+| `norm_phase(value) -> str` | function | 293 | Normalise up to four numeric segments, padding the first to at least two digits. |
+| `phase_key(value) -> tuple` | function | 303 | Numeric segment ordering, with each parent before its insertions. |
+| `rel(root, path) -> str` | function | 308 | (no docstring) |
+| `issue(file, line, rule, message) -> dict` | function | 315 | (no docstring) |
+| `git(root, *args, env)` | function | 319 | Run git in root; return stdout or None when git is unavailable or fails. |
+| `find_root(explicit) -> Path` | function | 331 | (no docstring) |
+| `split_frontmatter(text)` | function | 344 | Return (frontmatter lines, body) or (None, text) when there is no frontmatter. |
+| `parse_frontmatter(text) -> dict` | function | 356 | (no docstring) |
+| `format_value(key, value) -> str` | function | 367 | (no docstring) |
+| `update_frontmatter(path, updates) -> None` | function | 373 | Rewrite flat keys in place, appending missing keys at the end of the block. |
+| `phase_list(raw) -> list` | function | 396 | (no docstring) |
+| `Planning` | class | 403 | Lazy accessors over the .planning/ directory of a repo root. |
+| `Planning.require(self) -> None` | method | 415 | (no docstring) |
+| `Planning.state(self) -> dict` | method | 420 | (no docstring) |
+| `Planning.roadmap_text(self) -> str` | method | 436 | (no docstring) |
+| `Planning.phases(self) -> list` | method | 440 | (no docstring) |
+| `Planning.phase(self, nn)` | method | 443 | (no docstring) |
+| `Planning.phase_dir(self, nn)` | method | 449 | (no docstring) |
+| `Planning.ensure_phase_dir(self, nn) -> Path` | method | 454 | (no docstring) |
+| `parse_roadmap(text) -> list` | function | 465 | Parse numbered roadmap sections and their '- **Field:** value' bullets. |
+| `public_phase(phase) -> dict` | function | 497 | (no docstring) |
+| `parse_requirements(text)` | function | 501 | Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]). |
+| `load_gates() -> dict` | function | 523 | (no docstring) |
+| `gates_for(nn) -> list` | function | 530 | (no docstring) |
+| `missing_artifacts(pl, nn, status) -> list` | function | 540 | (no docstring) |
+| `finished_elsewhere(phase, status) -> bool` | function | 566 | A complete phase whose roadmap block says it has no acceptance tests ("none: finished |
+| `open_phases(pl, completed) -> list` | function | 573 | Roadmap phases that are not complete, lowest first; those that can start come before blocked ones. |
+| `next_phase(pl, state) -> str` | function | 580 | Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one). |
+| `synced_commit_inspector(root) -> Path \| None` | function | 586 | Find the installer in the same delivered unit that manages the Git hook. |
+| `phase_readiness(pl, state)` | function | 604 | Observe project checks from the live checkout, using the delivered inspector. |
+| `retained_blobs(root, ids)` | function | 641 | Read the selected Git objects once, without checkout or index access. |
+| `retained_drafts(root, revision, paths)` | function | 659 | Replay path deltas in first-parent order, including deletions and reversions. |
+| `planning_fields(pairs)` | function | 690 | (no docstring) |
+| `unfenced_lines(text)` | function | 697 | Yield one entry per physical line, using None for fences and their contents. |
+| `planning_rows(text, marker)` | function | 713 | (no docstring) |
+| `obligation_map(text)` | function | 722 | (no docstring) |
+| `outside_scope(rows)` | function | 734 | (no docstring) |
+| `planning_headings(data)` | function | 738 | Locate real headings in the original bytes, including CRLF and non-ASCII text. |
+| `phase_sections(data)` | function | 749 | Level-three details and unnumbered verification headings stay in the phase. |
+| `roadmap_identity(files)` | function | 764 | (no docstring) |
+| `gate_count(text)` | function | 769 | (no docstring) |
+| `measure_draft(files, milestone, revision)` | function | 784 | Separate the plan total from each local section or file. Never fold specs into plan words. |
+| `obligation_changes(old, current)` | function | 815 | (no docstring) |
+| `growth_item(history, current)` | function | 826 | Keep the first retained bytes and the last version distinct from the current one. |
+| `producer_order(name)` | function | 840 | (no docstring) |
+| `planning_signals(items)` | function | 846 | (no docstring) |
+| `growth_view(pl, folder, phase, milestone)` | function | 865 | (no docstring) |
+| `estimate_ranges(data, spec)` | function | 899 | (no docstring) |
+| `frozen_estimate(revision, digest, files, *, spec)` | function | 926 | (no docstring) |
+| `roadmap_estimate(files, phase, revision)` | function | 938 | (no docstring) |
+| `prose_decision(ruling)` | function | 966 | Recognize an explicit decision immediately preceding the bound inputs. |
+| `prose_estimate(files, folder, milestone, phase, revision)` | function | 978 | (no docstring) |
+| `native_estimates(pl, milestone, phase, base)` | function | 996 | Replay the existing approval chain entirely at the chosen revision. |
+| `estimate_history(pl, milestone, phase, base)` | function | 1018 | Only a binding still present at base can supply the denominator. |
+| `cost_category(path)` | function | 1040 | (no docstring) |
+| `added_lines(root, base, candidate)` | function | 1053 | (no docstring) |
+| `actual_paths(root, base, candidate)` | function | 1067 | (no docstring) |
+| `measured_category(paths, estimate, original)` | function | 1077 | (no docstring) |
+| `cost_comparison(root, base, candidate, history, approved, reason)` | function | 1092 | (no docstring) |
+| `estimate_actual(pl, milestone, phase, base, candidate)` | function | 1108 | (no docstring) |
+| `planning_status(pl, args)` | function | 1127 | (no docstring) |
+| `cmd_status(pl, args) -> dict` | function | 1228 | (no docstring) |
+| `ontology_governed(root) -> bool` | function | 1304 | A repository opts in through its policy, including one removed only locally. |
+| `ontology_workflow_lock(pl, command)` | function | 1314 | Serialize the actual planning mutation as well as its admission record. |
+| `ontology_call(pl, *command) -> None` | function | 1326 | Use the shared admission command for repositories with an owner policy. |
+| `require_ontology_start(pl, kind, target) -> None` | function | 1359 | (no docstring) |
+| `cmd_setup(pl, args) -> dict` | function | 1365 | Create the planning files a new project needs; never overwrites an existing file. |
+| `roadmap_mvp(pl, nn)` | function | 1411 | Read the initialization receipt independently of the editable CONTEXT. |
+| `cmd_init(pl, args) -> dict` | function | 1437 | (no docstring) |
+| `cmd_roadmap(pl, args) -> dict` | function | 1491 | (no docstring) |
+| `check_top_level(pl) -> list` | function | 1509 | (no docstring) |
+| `check_state(pl) -> list` | function | 1514 | (no docstring) |
+| `check_roadmap(pl) -> list` | function | 1528 | (no docstring) |
+| `coverage(pl) -> dict` | function | 1579 | (no docstring) |
+| `check_requirements(pl) -> list` | function | 1593 | (no docstring) |
+| `check_docs(pl) -> list` | function | 1614 | (no docstring) |
+| `check_ignored(pl) -> list` | function | 1629 | (no docstring) |
+| `check_skill(root, skill_dir) -> list` | function | 1646 | (no docstring) |
+| `check_skills(pl) -> list` | function | 1674 | (no docstring) |
+| `hashable(path) -> bool` | function | 1697 | (no docstring) |
+| `acceptance_files(root, nn) -> dict` | function | 1702 | Hash acceptance files belonging to this exact phase. |
+| `fixture_files(root, declared) -> dict` | function | 1715 | sha256 of declared fixture files; a directory entry expands to every file under it. |
+| `current_fixture_hashes(root, locked) -> dict` | function | 1736 | (no docstring) |
+| `testlock_payload(lock)` | function | 1740 | (no docstring) |
+| `adoption_setting(root, revision)` | function | 1789 | (no docstring) |
+| `adoption_policy(selected, expected)` | function | 1812 | Compare a declaration with a prospective mode or a previously approved scope. |
+| `prerequisite_selection(data, required)` | function | 1834 | (no docstring) |
+| `PrerequisiteCheck` | class(NamedTuple) | 1842 | (no docstring) |
+| `prerequisite_declarations(data, marker)` | function | 1847 | (no docstring) |
+| `prerequisite_blob(root, revision, name)` | function | 1858 | (no docstring) |
+| `prerequisite_tree(root, revision, name, helper)` | function | 1864 | (no docstring) |
+| `prerequisite_input(root, asset, revision, helper)` | function | 1879 | (no docstring) |
+| `omission_fact(proof, asset)` | function | 1907 | (no docstring) |
+| `prerequisite_observation(root, edge, scope, revision, helper, approval)` | function | 1921 | (no docstring) |
+| `prerequisite_facts(root, data, *, revision, approval)` | function | 1956 | (no docstring) |
+| `check_prerequisites(root, data, *, revision, required, verified, approval, policy)` | function | 1986 | (no docstring) |
+| `roadmap_prerequisites(pl, nn, *, required, revision, verified, approval, policy)` | function | 2006 | (no docstring) |
+| `plan_set_id(files, selection)` | function | 2022 | (no docstring) |
+| `pre_catalog_mode(pl, nn, mode, revision)` | function | 2027 | A future selection cannot change a phase already approved without a plan set. |
+| `roadmap_approval(pl, nn, catalog, verified)` | function | 2057 | Read the original mode at approval and the last declaration before an amendment. |
+| `retained_prerequisites(pl, nn, catalog, candidate, *, proposal, required, approving)` | function | 2101 | (no docstring) |
+| `prerequisite_catalog(pl, nn)` | function | 2124 | (no docstring) |
+| `prerequisite_proposal(pl, args)` | function | 2136 | (no docstring) |
+| `cmd_adoption(pl, args)` | function | 2155 | (no docstring) |
+| `roadmap_premises(pl, nn, locked)` | function | 2191 | Read the shared declarations only when used, including in partial syncs. |
+| `premise_issues(pl, nn, payload)` | function | 2211 | (no docstring) |
+| `check_testlock(pl, nn) -> list` | function | 2225 | (no docstring) |
+| `check_all_testlocks(pl) -> list` | function | 2275 | (no docstring) |
+| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 2283 | (no docstring) |
+| `dedup_require(test, message)` | function | 2299 | (no docstring) |
+| `dedup_revision(root, value, explicit)` | function | 2304 | (no docstring) |
+| `dedup_path(value)` | function | 2313 | (no docstring) |
+| `dedup_digest(data)` | function | 2319 | (no docstring) |
+| `dedup_bytes(data)` | function | 2323 | The exact bytes dedup_publish writes for a record. |
+| `dedup_publish(root, path, data)` | function | 2328 | Link a complete temporary file into place. Existing identities can only be retried. |
+| `dedup_read(root, path)` | function | 2345 | (no docstring) |
+| `dedup_locations(pl, nn)` | function | 2365 | (no docstring) |
+| `dedup_init(pl, nn, approved, plan, base)` | function | 2371 | (no docstring) |
+| `dedup_lock(pl)` | function | 2407 | (no docstring) |
+| `cmd_dedup_init(pl, args)` | function | 2414 | (no docstring) |
+| `dedup_legacy(root, contract, path)` | function | 2423 | (no docstring) |
+| `dedup_unit(row)` | function | 2430 | (no docstring) |
+| `dedup_declarations(plan, *, unique)` | function | 2437 | (no docstring) |
+| `dedup_dependency(plans, consumer, producer)` | function | 2452 | (no docstring) |
+| `dedup_entry(root, rev, path)` | function | 2467 | Read a Git entry without resolving link targets or opening a submodule. |
+| `dedup_source(root, rev, path, entry)` | function | 2476 | (no docstring) |
+| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 2486 | (no docstring) |
+| `plan_index_settings(root, revision)` | function | 2579 | Read plugin or synced settings, including the delivery location at a historical revision. |
+| `receipt_version_one(receipt) -> bool` | function | 2606 | A search receipt object at version 1; a JSON boolean is not an integer version. |
+| `plan_reuse_fields(text, *, legacy) -> dict` | function | 2611 | The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section. |
+| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 2633 | Require component search evidence only for an explicitly checked plan. |
+| `plan_reuse_messages(root, text, filename, accepted, fields) -> list` | function | 2648 | The ## Reuse problems of one plan read with the given fields; appends accepted evidence. |
+| `scalar(text) -> str` | function | 2696 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
+| `frontmatter_list(text, key) -> list` | function | 2705 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
+| `listed(value, pattern) -> list` | function | 2725 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
+| `parse_plan(text, *, unique) -> dict` | function | 2738 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
+| `phase_plans(pl, nn) -> dict` | function | 2795 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
+| `overlap(a, b) -> bool` | function | 2805 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
+| `index_paths() -> tuple` | function | 2825 | The component index as (files, folders): the catalog and what is generated beside it. |
+| `inside(entry, entries) -> bool` | function | 2832 | Whether everything an entry names is named by one of `entries` too. |
+| `track_cap(root)` | function | 2838 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
+| `plan_order(nn, plans) -> tuple` | function | 2853 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
+| `wave_shared_paths()` | function | 2887 | Index outputs, the capabilities file and configured paths shared by plans. |
+| `check_plan_order(pl, nn, plans) -> tuple` | function | 2893 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
+| `traceability_ids(cell) -> list` | function | 2946 | Return every quoted ID in a strict cell, or none if any part is malformed. |
+| `traceability(text, *, strict) -> tuple` | function | 2974 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
+| `test_path(folder, name) -> str` | function | 3006 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
+| `locked_contracts(folder, rows, files, approved)` | function | 3012 | Read every declared contract before freezing or comparing the approved set. |
+| `prototype_inputs(pl, nn, approved)` | function | 3026 | Validate the same inputs at the tests gate and immediately before publication. |
+| `prototype_lock(pl, nn, contract)` | function | 3039 | Keep the test lock fixed from tests_approved through integration and replay. |
+| `prototype_node(first)` | function | 3051 | (no docstring) |
+| `check_prototype(pl, nn, plans, folder, rows)` | function | 3059 | Bind the first wave to a locked contract task. Independent leaves can share it. |
+| `check_plans(pl, nn, *, prerequisites) -> tuple` | function | 3079 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
+| `check_scope(pl, nn, base) -> tuple` | function | 3154 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
+| `check_capabilities(pl) -> list` | function | 3207 | Compare generated capability bytes without loading the product or writing files. |
+| `heading_words(title) -> set` | function | 3238 | (no docstring) |
+| `template_sections(path)` | function | 3242 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
+| `citation_words(rest)` | function | 3253 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
+| `check_template_citations(pl) -> list` | function | 3262 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
+| `merge_base(pl)` | function | 3292 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
+| `diff_entries(name_status)` | function | 3305 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
+| `changed_paths(name_status)` | function | 3316 | Paths in a name-status diff, including each endpoint of a rename or copy. |
+| `check_rule_decs(pl) -> list` | function | 3322 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
+| `markdown_tables(text) -> list` | function | 3354 | Return pipe tables as lists of (line number, cells), excluding separators. |
+| `FrontToken` | class(NamedTuple) | 3375 | (no docstring) |
+| `SettingError` | class(NamedTuple) | 3382 | (no docstring) |
+| `ProveSettings` | class(NamedTuple) | 3389 | (no docstring) |
+| `TrialPins` | class(NamedTuple) | 3397 | (no docstring) |
+| `trial_home(pl, nn)` | function | 3658 | (no docstring) |
+| `read_trials(home)` | function | 3675 | (no docstring) |
+| `trial_registration(pl, nn, trial_id)` | function | 3707 | (no docstring) |
+| `trial_gnd(pl)` | function | 3715 | Use the same configured command for experiments, status and rule judgments. |
+| `experiment_call(pl, *args)` | function | 3739 | (no docstring) |
+| `experiment_list(pl, home)` | function | 3750 | (no docstring) |
+| `experiment_outcomes(pl, folder)` | function | 3755 | Read individual experiment outcomes from GND's native schema. |
+| `trial_directory(home, ident)` | function | 3785 | (no docstring) |
+| `trial_folders(home)` | function | 3790 | Match GND's recursive experiment inventory, without descending directory links. |
+| `conclusions_digest(folder)` | function | 3800 | (no docstring) |
+| `is_trial_branch(name, nn)` | function | 3814 | (no docstring) |
+| `trial_branches(pl, nn)` | function | 3822 | (no docstring) |
+| `trial_branch(row, native, nn)` | function | 3829 | (no docstring) |
+| `trial_metadata(home, row, native)` | function | 3834 | (no docstring) |
+| `trial_status(pl, nn)` | function | 3848 | (no docstring) |
+| `literal_cell(cell)` | function | 3884 | The literal value of a plain cell or a complete Markdown inline code span. |
+| `trial_facts(pl, nn, methods)` | function | 3893 | (no docstring) |
+| `registration_lock(lock, error)` | function | 3989 | Keep the lock stable across replacements of a registration file. |
+| `save_trials(home, rows)` | function | 4005 | (no docstring) |
+| `cmd_trial(pl, args)` | function | 4016 | (no docstring) |
+| `ProveBlocks` | class(NamedTuple) | 4102 | (no docstring) |
+| `check_claim_controls(pl, nn, methods, *, facts, retained, text, path) -> list` | function | 4389 | Use the same trial facts even when the plain-folder rule judge is unavailable. |
+| `check_challenge(pl, nn, methods, *, facts, notes) -> list` | function | 4923 | Report supplied evidence by default. A frozen corpus has no subject observations. |
+| `ProveSelection` | class(NamedTuple) | 5045 | (no docstring) |
+| `check_prove(pl, nn, notes) -> list` | function | 5092 | (no docstring) |
+| `audit_scope(pl, scope)` | function | 5130 | (no docstring) |
+| `audit_definitions(data)` | function | 5142 | All definitions, including private, nested and conditional functions, with qualified names. |
+| `audit_commit(root, rev)` | function | 5156 | (no docstring) |
+| `audit_source_roots(pl, revision)` | function | 5164 | (no docstring) |
+| `audit_product(pl, roots, name)` | function | 5169 | Classify a committed path consistently for audit packets and wave boundaries. |
+| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 5183 | (no docstring) |
+| `audit_round(home, number)` | function | 5276 | (no docstring) |
+| `audit_review_settings(helper, root)` | function | 5283 | (no docstring) |
+| `cmd_dedup_audit(pl, args)` | function | 5290 | (no docstring) |
+| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 5324 | (no docstring) |
+| `audit_answer(raw, parse)` | function | 5347 | (no docstring) |
+| `audit_answer_rows(raw, packet, packet_file_sha256, helper, *, substitute)` | function | 5355 | Decode a reviewer answer, validate packet/candidate binding and coverage, and return rows by id. |
+| `audit_ordinary_file(root, base_dir, path, label)` | function | 5378 | (no docstring) |
+| `audit_decision_reuse(pl, nn, original_candidate, candidate, decision, decision_path)` | function | 5385 | Reuse an audited packet only when candidate is its direct child adding one validated DEC. |
+| `audit_receipt_inputs(pl, evidence_root, packet, packet_bytes, alt_brief, helper)` | function | 5402 | (no docstring) |
+| `audit_review_receipt(pl, nn, scope, packet, packet_bytes, review, expected_reviewer, helper, settin…` | function | 5444 | (no docstring) |
+| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain, review_receipt, decision, deci…` | function | 5525 | (no docstring) |
+| `cmd_wave_exposure(pl, args)` | function | 6223 | Preview or compare a committed roadmap wave without admitting it. |
+| `wave_layout(pl, nn, candidate)` | function | 6263 | (no docstring) |
+| `wave_home(home, plans, waves, w)` | function | 6317 | (no docstring) |
+| `wave_attempt(home, restart)` | function | 6323 | (no docstring) |
+| `wave_record(pl, folder, name)` | function | 6331 | (no docstring) |
+| `wave_decision(pl, nn, base, tip, dec)` | function | 6337 | Verify the decision at the reviewed revision and permit only its own addition. |
+| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 6355 | Allow an exact Markdown rename inside one other phase, away from evidence. |
+| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 6375 | (no docstring) |
+| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 6400 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
+| `decision_cells(row)` | function | 6413 | Read the cells of a decision row, preserving escaped pipes inside cells. |
+| `ApprovalText` | class(HTMLParser) | 6449 | Keep visible text and omit the contents of HTML strikethrough elements. |
+| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 6457 | (no docstring) |
+| `ApprovalText.handle_endtag(self, tag)` | method | 6464 | (no docstring) |
+| `ApprovalText.handle_data(self, data)` | method | 6469 | (no docstring) |
+| `ApprovalText.handle_comment(self, data)` | method | 6473 | (no docstring) |
+| `approval_link_end(cell, start)` | function | 6479 | Return the end of a complete inline link target, including its optional title. |
+| `approval_inline_text(cell, marker)` | function | 6513 | Protect literal code and omit Markdown link metadata before parsing HTML. |
+| `approval_markers(cell, pattern)` | function | 6555 | Recognize complete markers in visible, uncrossed text. |
+| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 6571 | (no docstring) |
+| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy, re…` | function | 6585 | (no docstring) |
+| `wave_registration_only(before, after, *, extra_fields)` | function | 6631 | (no docstring) |
+| `wave_supervisor_locks(pl, nn, changed)` | function | 6642 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
+| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 6653 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
+| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 6712 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
+| `wave_evidence_blob(root, revision, path)` | function | 6746 | (no docstring) |
+| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 6754 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
+| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 6790 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
+| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 6824 | Plans of the approved inventory at old whose wave has admission evidence at current. |
+| `wave_planning_appends(pl, nn, old, current, changed)` | function | 6855 | Admit append-only edits to the phase's own planning notes between waves (#134). |
+| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 6868 | Recognize committed additions between accepted waves by their plan-set manifests. |
+| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 6926 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
+| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 6948 | (no docstring) |
+| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 6952 | (no docstring) |
+| `prototype_proof(pl, nn, tip, receipt, run_pytest, *, prototype_base)` | function | 6970 | Observe the exact prototype call once, then verify its saved inputs and reports. |
+| `gap_prototype(pl, nn, plans, evidence)` | function | 7007 | A gap can change later plans, never the admitted prototype or its observation. |
+| `wave_recorded_receipts(findings)` | function | 7030 | (no docstring) |
+| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 7042 | Re-derive waived findings and bind them to the integration's original result. |
+| `WaveMoved` | class(ValueError) | 7058 | The phase branch moved after the last accepted integration; carries both commits. |
+| `wave_moved_waivable(pl, nn, last, head)` | function | 7068 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
+| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 7092 | (no docstring) |
+| `wave_context(pl, nn)` | function | 7113 | (no docstring) |
+| `wave_adoption(pl, nn, ref, tip, reviewed, decision, *, run_pytest)` | function | 7125 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
+| `require_retained_adoption(pl, nn, state)` | function | 7156 | Require the committed adoption receipt retained by the implementation gate. |
+| `cmd_wave_adopt(pl, args)` | function | 7174 | (no docstring) |
+| `wave_producers(pl, names, plans, head)` | function | 7191 | (no docstring) |
+| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 7227 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
+| `cmd_wave(pl, args)` | function | 7256 | (no docstring) |
+| `cmd_check(pl, args) -> dict` | function | 7398 | (no docstring) |
+| `cmd_req_coverage(pl, args) -> dict` | function | 7477 | (no docstring) |
+| `require_dec(pl, dec, *, hook_phase) -> str` | function | 7489 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
+| `cmd_testlock(pl, args) -> dict` | function | 7509 | (no docstring) |
+| `set_roadmap_status(pl, nn, status) -> bool` | function | 7557 | (no docstring) |
+| `evidence_problems(pl, nn) -> list` | function | 7569 | (no docstring) |
+| `roadmap_plan_review(pl, paths)` | function | 7577 | Reuse the installed alias or a synced copy beside phase_tool. |
+| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 7616 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+| `cmd_advance(pl, args) -> dict` | function | 7718 | (no docstring) |
+| `advance_locked(pl, args) -> dict` | function | 7725 | (no docstring) |
+| `phase_registrations(state)` | function | 7833 | Explicit local branches by phase, including the single name in older state files. |
+| `switched_phase_branches(state, nn)` | function | 7853 | Save the departing phase's primary registration before an enabled project advances. |
+| `local_branch_tips(pl, base)` | function | 7862 | (no docstring) |
+| `branch_facts(pl, nn, state, trials)` | function | 7872 | Observe local commits relative to the base and the phase's other registered heads. |
+| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 7913 | Observe the supplied unit's paths, independently of its planning format. |
+| `check_phase_branches(pl, nn, state, trials)` | function | 7948 | (no docstring) |
+| `require_phase_branches(pl, nn, state)` | function | 7954 | (no docstring) |
+| `cmd_branch(pl, args) -> dict` | function | 7962 | Show the primary branch, set it, or register an existing local branch for the phase. |
+| `phase_branch_command(pl, args)` | function | 7974 | (no docstring) |
+| `validate_requirements(pl, completed) -> int` | function | 8009 | (no docstring) |
+| `cmd_activate(pl, args) -> dict` | function | 8025 | (no docstring) |
+| `protected_safety_tool(root, revision, directory)` | function | 8044 | Copy committed verifier modules before trusting code selected by a phase. |
+| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 8065 | Use the shared comparison at regular phase entry and completion. |
+| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 8102 | Capture the reach baseline on entry and verify it before marking completion. |
+| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 8155 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
+| `cmd_complete(pl, args) -> dict` | function | 8167 | (no docstring) |
+| `module_name(token)` | function | 8228 | (no docstring) |
+| `cmd_migration_check(pl, args) -> dict` | function | 8238 | (no docstring) |
+| `golden_base(pl, state, explicit)` | function | 8267 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+| `rehearsal_json(value) -> str` | function | 8281 | (no docstring) |
+| `rehearsal_store(path, value) -> None` | function | 8285 | Publish a completed receipt or probe result without exposing a partial write. |
+| `rehearsal_folder(pl, nn) -> Path` | function | 8298 | (no docstring) |
+| `rehearsal_snapshot(root, paths) -> tuple` | function | 8308 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 8343 | Only committed, unmodified records for this exact launch are potential overrides. |
+| `cmd_rehearsal(pl, args) -> dict` | function | 8368 | (no docstring) |
+| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 8447 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 8492 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+| `probe_rehearsals(pl, nn) -> list` | function | 8543 | (no docstring) |
+| `check_rehearsal_probes(pl, nn) -> list` | function | 8547 | (no docstring) |
+| `cmd_golden_diff(pl, args) -> dict` | function | 8551 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+| `cmd_evidence_check(pl, args) -> dict` | function | 8571 | (no docstring) |
+| `trial_checker(pl) -> Path` | function | 8621 | (no docstring) |
+| `judge_phase_facts(pl, facts, family) -> list` | function | 8638 | (no docstring) |
+| `cmd_facts(pl, args) -> dict` | function | 8664 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+| `native_adapter()` | function | 8721 | Keep partial syncs usable without the optional progress adapter. |
+| `governed_call(root, *command, private)` | function | 8729 | Only the operator-selected full release handles private driver input. |
+| `governed_target(root, branch)` | function | 8744 | (no docstring) |
+| `governed_phase(pl, args, action, phase, branch, milestone)` | function | 8752 | (no docstring) |
+| `governed_replay(root, rev, branch)` | function | 8770 | (no docstring) |
+| `ReaderAudit` | class | 8962 | Syntactic evidence for the named pair and direct local reader dependencies. |
+| `ReaderAudit.refuse(self, name, node, reason)` | method | 8972 | (no docstring) |
+| `ReaderAudit.function(self, name)` | method | 8977 | (no docstring) |
+| `ReaderAudit.calls(self, fn)` | method | 8989 | (no docstring) |
+| `ReaderAudit.inspect_reader(self, name)` | method | 9015 | (no docstring) |
+| `ReaderAudit.owner_call(self, fn, calls, reader, parameter)` | method | 9028 | (no docstring) |
+| `ReaderAudit.inspect_consumer(self, name, reader, parameter)` | method | 9067 | (no docstring) |
+| `cmd_reader_audit(pl, args)` | function | 9085 | (no docstring) |
+| `cmd_milestone(pl, args)` | function | 9107 | (no docstring) |
+| `SingleValue` | class(argparse.Action) | 9111 | Reject conflicting unit selectors instead of silently using the last. |
+| `governed_options(parser)` | function | 9133 | (no docstring) |
+| `build_parser() -> Parser` | function | 9139 | (no docstring) |
+| `render_md(env) -> str` | function | 9308 | (no docstring) |
+| `main(argv) -> int` | function | 9328 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.phase_verification — `skills/phase/process-phase/scripts/phase_verification.py`
 Components: phase.state
@@ -2023,9 +2025,9 @@ Live finalization and public replay for selected native units.
 | `close_check(m, state, rev)` | function | 514 | (no docstring) |
 | `attest(m, state, pl, args, close, reroute)` | function | 562 | (no docstring) |
 | `close_record(m, state)` | function | 580 | (no docstring) |
-| `roadmap_selection(db, pl, nn, path, rev)` | function | 610 | (no docstring) |
-| `roadmap(db, pl, args, nn, state, path)` | function | 644 | (no docstring) |
-| `roadmap_replay(db, pl, nn, path)` | function | 656 | Follow the original state transition, even if the project later changes settings. |
+| `roadmap_selection(db, pl, nn, path, rev, *, entry)` | function | 610 | (no docstring) |
+| `roadmap(db, pl, args, nn, state, path)` | function | 652 | (no docstring) |
+| `roadmap_replay(db, pl, nn, path)` | function | 664 | Follow the original state transition, even if the project later changes settings. |
 
 ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
 Components: review.rounds

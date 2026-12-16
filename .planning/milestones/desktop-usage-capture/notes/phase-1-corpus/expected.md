@@ -1,0 +1,3 @@
+# ENTRY answer key
+
+Use the approved plan §2 tables literally. A returns optional and continue_unmeasured, B required with arrange_capture then check_entry, disabled returns A unless governance requires capture. C is pending with resolve_policy. D is required then pending. Always unverified in passive output. Both formats exit 0 for successful diagnoses. E check exits 1, 1, 0, 0, 1, 1 respectively. Public workflow guidance follows the live table. F leaves brief unchanged and Git independent, using the full padded phase for selection. No private identifiers in the public outputs or passive journal reads.

@@ -98,6 +98,70 @@ class UsageReportTest(unittest.TestCase):
             self.assertEqual(output.stdout,reference.stdout)
         self.assertEqual(self.call("--sha256","0"*64).returncode,1)
 
+    def test_desktop_counts_partial_driver_and_helpers(self):
+        run, child = "a" * 64, "b" * 64
+
+        def bound(label, role, *, session=None, provider="openai", **kwargs):
+            model = "gpt-6.2-sol" if provider == "openai" else "claude-opus-4-8"
+            row = event(label, provider, model, tokens=(3, 2, 1, 4, 3), **kwargs)
+            return dict(row, role=role, run="d" * 64 if role == "review" else run, session=session)
+
+        driver = bound("driver", "implementation")
+        driver["tokens"]["cache_write"] = None
+        driver["usage_basis"] = "partial"
+        self.observations[:] = [
+            driver, bound("driver-again", "implementation"),
+            bound("review", "review"), bound("review-again", "review"),
+            bound("child", "subagent", session=child), bound("child-again", "subagent", session=child),
+            bound("second-child", "subagent", session="c" * 64),
+            bound("other-harness", "subagent", session=child, provider="anthropic"),
+            bound("other-review-harness", "review", provider="anthropic"),
+            dict(bound("unbound-child", "subagent", session="f" * 64), run=None),
+            dict(bound("unbound-review", "review"), scope_basis="worktree", run="1" * 64),
+            dict(bound("unbound-driver", "implementation"), scope_basis="worktree"),
+            bound("unidentified-child", "subagent"), dict(bound("no-run", "review"), run=None),
+            dict(bound("legacy", "implementation"), run=None),
+            dict(bound("other-phase", "review", phase="phase-2"), run="e" * 64),
+        ]
+        history = bound("history", "implementation", milestone=None, phase=None)
+        self.observations.append(dict(history, scope_basis="historical_file", run=None))
+        self.write()
+        outcome = self.call("--rollups")
+        self.assertEqual(outcome.returncode, 0, outcome.stderr)
+        scopes = json.loads(outcome.stdout)["rollups"]
+        phase, other = scopes["phases"]
+        self.assertEqual((phase["phase"], other["phase"]), ("phase-1", "phase-2"))
+        self.assertEqual(phase["tokens"]["cache_write"], {"known": 14, "unknown_rows": 1})
+        self.assertEqual(phase["tokens"]["output"], {"known": 60, "unknown_rows": 0})
+        for scope, inputs, helpers, drivers, coverage in (
+            (phase, 89, 5, 2, "partial"), (other, 6, 1, 0, "partial"),
+            (scopes["project"], 101, 6, 2, "partial"),
+            (scopes["milestones"][0], 95, 6, 2, "partial"),
+            (scopes["unassigned"], 6, 0, 0, "partial"),
+            (scopes["milestones"][0]["unassigned_phase"], 0, 0, 0, "unavailable"),
+        ):
+            with self.subTest(inputs=inputs, coverage=coverage):
+                self.assertIs(type(scope["observed_input"]), int)
+                self.assertEqual((scope["observed_input"], scope["observed_helpers"],
+                                  scope["driver_observations"]), (inputs, helpers, drivers))
+                self.assertEqual((scope["coverage"], scope["driver"]), (coverage, "unverified"))
+                self.assertIsNone(scope["phase_total"])
+
+    def test_desktop_counts_history_only(self):
+        history = event("legacy", "openai", "gpt-6.2-sol", milestone=None, phase=None)
+        self.observations[:] = [dict(history, role="unknown", scope_basis="worktree")]
+        self.write()
+        outcome = self.call("--rollups")
+        self.assertEqual(outcome.returncode, 0, outcome.stderr)
+        scopes = json.loads(outcome.stdout)["rollups"]
+        self.assertEqual((scopes["milestones"], scopes["phases"]), ([], []))
+        self.assertEqual(scopes["project"], scopes["unassigned"])
+        scope = scopes["unassigned"]
+        self.assertEqual((scope["observed_input"], scope["observed_helpers"]), (150, 0))
+        self.assertEqual((scope["coverage"], scope["driver"], scope["driver_observations"]),
+                         ("partial", "unverified", 0))
+        self.assertIsNone(scope["phase_total"])
+
     def test_milestone_only_rollup_and_no_price(self):
         self.observations[:] = [
             event("milestone", "openai", "gpt-6.2-sol", phase=None, tier=None),
