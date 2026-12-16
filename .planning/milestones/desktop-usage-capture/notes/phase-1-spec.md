@@ -2,7 +2,7 @@
 
 ## 1. Status
 
-Awaiting delegated owner review.
+Owner-decided (2026-12-15) by delegated approval with auto=true.
 
 ## 2. Provenance
 
@@ -50,9 +50,9 @@ dvt-observations {}
 
 | Decision | Tradeoff | Ruling |
 |---|---|---|
-| D1 | A missing variable can be ordinary. Blocking all roadmaps would change policy. | Open |
-| D2 | Final validators require verified work. Calling them before entry could block legitimate starts. | Open |
-| D3 | Reporting identifiers would reveal private evidence. | Open |
+| D1 | A missing variable can be ordinary. Blocking all roadmaps would change policy. | Delegated 2026-12-15 (o) Keep capture optional unless required. Never silently downgrade. |
+| D2 | Final validators require verified work. Calling them before entry could block legitimate starts. | Delegated 2026-12-15 (o) Validate entry evidence independently of final phase state. |
+| D3 | Reporting identifiers would reveal private evidence. | Delegated 2026-12-15 (o) Expose fixed labels only. |
 
 ## 8. Tests and verification selection
 
