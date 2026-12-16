@@ -96,7 +96,7 @@ Adapt `devtools/build_plugins.py` (`SKILLS`, milestone `WORKFLOWS`, invocation p
 | D1 | Adopt the v1 manifest and two proof predicates beyond raw digests. Require an explicitly reasoned refusal. | A digest alone also credits failed jobs. A verifier per backend adds project-specific execution. | Approved (o) 2026-12-15 |
 | D2 | Use the phase table, exit 0 for a valid preview with waits and 2 for bad input, route conflict or unsupported operation. | A separate nonzero wait result makes scripts special-case draft roadmaps. | Approved (o) 2026-12-15 |
 | D3 | Use read-only observations and hold uncertain claims. Show unknown activity when the trusted host is unavailable. | Refusing all offline previews would hide dependency information outside a supervisor. | Approved (o) 2026-12-15 |
-| D4 | Use the stories and answers as the approval instrument, omit the optional spec review and adopt the estimates and focused checks. Use manual Codex capture. | A separate independent spec round costs a reviewer invocation and needs its own scope. Prose alone leaves bytes and exits untested. | Approved (o) 2026-12-15 |
+| D4 | Use the stories and answers as the approval instrument, omit the optional spec review and adopt the estimates and focused checks. Originally manual Codex capture. Use the [measured controller](phase-1-gate.md#capture-amendment) for phase 1 (o). | A separate independent spec round costs a reviewer invocation and needs its own scope. Prose alone leaves bytes and exits untested. | Approved (o) 2026-12-15 |
 
 ## 8. Tests
 
@@ -155,4 +155,4 @@ dvt-estimate {"source":[610,1150],"tests":[420,900],"fixtures":[130,450],"genera
 
 Proposed corpus first. [Stories and input](phase-1-corpus/README.md) stand alone. [Answers and exits](phase-1-answers/README.md) are separate for independent reading. The owner chooses the instrument, optional spec review and D1–D4. No delegation. Bind the exact plan, spec, estimates and corpus in the ruling. Commit the approved examples and failing harness before product code when authorized. Record the component decision against the retained receipts before creating the module.
 
-Use the released manual workflow. Before implementation require private capture, arm and verified live Codex entry in this checkout on a fresh prompt. Require completed usage evidence before acceptance, then the independent diff and refactoring reviews and a numbered record. Further reviewer launches and commits require their own authority.
+The owner retained manual gates and amended the capture method on 2026-12-15 (o). The released controller owns arming and verified live entry for each measured Codex turn in this checkout. The original manual prompt requirement remains in the ruling history at 7552fda1. Require completed usage evidence before acceptance, then the independent diff and refactoring reviews and a numbered record. Further reviewer launches and commits require their own authority.
