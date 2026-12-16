@@ -898,7 +898,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: components.index, phase.state, routing.setup
 - tests: tests/test_tools.py, tests/test_phase_branch_rules.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Without GND, check, test and suggest print skip: and exit 0 (1 with --require); a check that could not run exits 2. It runs components_index.py facts and phase_tool.py facts as subprocesses and loads phase_tool.py with importlib (subsystem.rule_check), and keeps its own copy of phase_tool's PLAN_KEYS. In a dvtm install its default phase_script is missing (that plugin ships no phase_tool.py), so check --phase cannot run there. check --base relays the index script's note: line when facts were read at the upstream of a base that is behind it.
-- reread: 2026-12-15. Bind typed challenge evidence and external predicate approvals to each selected decision. Require complete, determinate GND verdicts.
+- reread: 2026-12-15. Clear attribution before reading the next decision. Invalid judging settings return the usual repair result shape.
 
 ## Moving work between assistants and machines
 
@@ -1095,7 +1095,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: components.rules -> phase.state -> components.index
 - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
-- reread: 2026-12-15. Use a separate repair population and keep prerequisite judgments and plan rules independent.
+- reread: 2026-12-15. Report setup failures and incomplete IDs without blaming a previously verified decision. Preserve the prerequisite response.
 
 ### subsystem.phase_status
 - does: Check selected prerequisites before approval and on entry to an addition alongside the existing prototype proof. Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Check the selected measurements at test lock and approval. Preserve the original prototype at gap approval while first-wave evidence survives. Read planning growth and approved costs on request without running readiness or changing dispatch. Report remaining assumptions and measurement gaps separately from local trial status.

@@ -486,6 +486,31 @@ def test_gnd_first_repair_decision_and_replay_identity(project):
     check_repair(project, checker, [dict(selection, observations=ref)], 1)
 
 
+def test_gnd_first_repair_review_invalid_id_after_good_decision(project):
+    from test_tools import RULES
+
+    selection, _ = repair_example(project)
+    checker = project / RULES
+    good = check_repair(project, checker, [selection], 0)
+    assert good["bindings"]["edge"]
+    report = check_repair(project, checker, [selection, dict(selection, id=" ")], 1)
+    assert report["bindings"] == good["bindings"]
+    assert report["results"] == [dict(decision=None, rule="repair_evidence", binding=None,
+                                      remedy="missing or ambiguous decision id")]
+
+
+def test_gnd_first_repair_review_invalid_gnd_settings(project):
+    from test_tools import RULES
+
+    selection, _ = repair_example(project)
+    settings = project / ".devtools/rules_check.settings.json"
+    settings.write_text("{")
+    report = check_repair(project, project / RULES, [selection], 1)
+    assert report["bindings"] == {}
+    assert report["results"] == [dict(decision=None, rule="repair_evidence", binding=None,
+                                      remedy=f"invalid GND settings: {settings.resolve()}")]
+
+
 def test_gnd_first_repair_strict_json_and_missing_judgment(project):
     from test_tools import RULES, fake_gnd, gnd_report, verdict
 
@@ -493,21 +518,37 @@ def test_gnd_first_repair_strict_json_and_missing_judgment(project):
     checker = project / RULES
     path = project / "repair.json"
     valid = json.dumps(dict(version=1, decisions=[selection]))
-    for raw in ('{"version":0,' + valid[1:], json.dumps(dict(version=True, decisions=[selection])),
-                json.dumps(dict(version=1, decisions=[selection], extra=0))):
+    for raw, reason in (
+            ('{"version":0,' + valid[1:], "duplicate JSON field version"),
+            (json.dumps(dict(version=True, decisions=[selection])), "expected repair evidence version 1"),
+            (json.dumps(dict(version=1, decisions=[selection], extra=0)), "expected repair fields decisions, version")):
         path.write_text(raw)
-        repair_command(project, checker, "--repair-evidence", path, 1)
+        held = repair_command(project, checker, "--repair-evidence", path, 1)
+        assert held["results"][0]["remedy"] == reason
     settings = project / ".devtools/rules_check.settings.json"
     settings.write_text('{"gnd_command":"missing-guarded-judge"}')
     held = check_repair(project, checker, [selection], 1)
-    assert "GND" in held["results"][0]["remedy"]
+    assert held["results"][0]["remedy"].startswith("repair evidence requires GND at ")
     ids = ["repair_agrees_" + name for name in REPAIR_CASES] + ["repair_varies_" + name for name in REPAIR_CASES[1:]]
-    for state, count in (("pass", 0), ("pass", True), ("vacuous", 1), ("unchecked", 1), ("missing", 1)):
+
+    def set_judgment(state, count):
         rows = [dict(verdict(rule, state if i == 0 else "pass"),
                      guarded_antecedent=dict(binding_count=count if i == 0 else 1))
                 for i, rule in enumerate(ids) if i or state != "missing"]
         fake_gnd(project, gnd_report(*rows, rules=[], version=16), settings=settings)
-        check_repair(project, checker, [selection], 1)
+
+    set_judgment("pass", 1)
+    passed = check_repair(project, checker, [selection], 0)
+    assert passed["bindings"] == {"edge": dict.fromkeys(ids, 1)}
+    for state, count, reason in (
+            ("pass", 0, "incomplete GND binding counts"),
+            ("pass", True, "incomplete GND binding counts"),
+            ("vacuous", 1, "GND could not judge repair_agrees_original"),
+            ("unchecked", 1, "GND could not judge repair_agrees_original"),
+            ("missing", 1, "gnd gave no verdict for: repair_agrees_original")):
+        set_judgment(state, count)
+        held = check_repair(project, checker, [selection], 1)
+        assert held["results"][0]["remedy"].startswith(reason)
 
 
 def test_gnd_first_repair_scoped_external_predicate(project):

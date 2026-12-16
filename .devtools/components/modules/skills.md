@@ -960,13 +960,13 @@ Check the project's own rules about its components. Optional: it needs GND insta
 | `repair_population(root, decision)` | function | 1309 | (no docstring) |
 | `repair_model(challenges)` | function | 1344 | Agreement and discrimination are guarded constraints over the recorded public facts. |
 | `repair_judgment(gnd, folder, decision, facts)` | function | 1366 | (no docstring) |
-| `check_repairs(root, path, as_json)` | function | 1392 | (no docstring) |
-| `handoff_rules(pop_path, as_json) -> int` | function | 1424 | Judge observed hand-off facts or check every required rule on both its examples. |
-| `joined(gnd, head) -> dict` | function | 1459 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
-| `area_pair(constraint) -> tuple \| None` | function | 1482 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
-| `suggest(root, require, form) -> int` | function | 1494 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
-| `init(root, show) -> int` | function | 1570 | (no docstring) |
-| `main(argv) -> int` | function | 1585 | (no docstring) |
+| `check_repairs(root, path, as_json)` | function | 1403 | (no docstring) |
+| `handoff_rules(pop_path, as_json) -> int` | function | 1437 | Judge observed hand-off facts or check every required rule on both its examples. |
+| `joined(gnd, head) -> dict` | function | 1472 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
+| `area_pair(constraint) -> tuple \| None` | function | 1495 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
+| `suggest(root, require, form) -> int` | function | 1507 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
+| `init(root, show) -> int` | function | 1583 | (no docstring) |
+| `main(argv) -> int` | function | 1598 | (no docstring) |
 
 ## skills.dependency-exposure.scripts.partition_forecast — `skills/dependency-exposure/scripts/partition_forecast.py`
 Components: phase.forecast

@@ -1389,6 +1389,17 @@ def repair_judgment(gnd, folder, decision, facts):
     return results, counts
 
 
+def _report_invalid_gnd_settings(settings_file, repair, as_json):
+    result = dict(rule='repair_evidence' if repair else 'prerequisites', binding=None,
+                  remedy=f'invalid GND settings: {settings_file}')
+    report = dict(ok=False, results=[result])
+    if repair:
+        result['decision'] = None
+        report['bindings'] = {}
+    print(json.dumps(report) if as_json else result['remedy'])
+    return 1
+
+
 def check_repairs(root, path, as_json):
     results, counts = [], {}
     decision_id = None
@@ -1405,7 +1416,9 @@ def check_repairs(root, path, as_json):
             raise Problem(f'repair evidence requires GND at {GND_REVISION}')
         with tempfile.TemporaryDirectory() as tmp:
             for decision in decisions:
-                decision_id = repair_text(decision.get('id'), 'decision id') if isinstance(decision, dict) else None
+                decision_id = None
+                if isinstance(decision, dict):
+                    decision_id = repair_text(decision.get('id'), 'decision id')
                 if decision_id in counts:
                     raise Problem('duplicate repair decision')
                 facts = repair_population(root, decision)
@@ -1637,10 +1650,7 @@ def main(argv: list[str] | None = None) -> int:
         except SystemExit:
             if not (prerequisites or repair):
                 raise
-            result = dict(rule='repair_evidence' if repair else 'prerequisites', binding=None,
-                          remedy=f'invalid GND settings: {SETTINGS_FILE}')
-            print(json.dumps(dict(ok=False, results=[result])) if args.format == 'json' else result['remedy'])
-            return 1
+            return _report_invalid_gnd_settings(SETTINGS_FILE, repair, args.format == 'json')
     if args.command == 'check' and args.phase and args.base:
         parser.error('--phase judges the plans as written: leave out --base')
     try:
