@@ -232,3 +232,34 @@ def test_repair_skips_only_the_invalid_parent_record(checkout, kind, broken):
         assert comparison[side]["overridden"] == [{"path": "app/old.py"}]
     git(repo, "commit", "-qm", "repair")
     assert facts("--range", "HEAD~1..HEAD")["comparisons"][0]["base"] == comparison["base"]
+
+
+def test_receipt_ancestry_is_shared_within_each_revision(checkout, monkeypatch):
+    import runpy
+
+    repo, _, _ = checkout
+    runner = runpy.run_path(str(ROOT / "skills/components/scripts/components_index.py"))
+    facts = runner["search_facts"]
+    base = git(repo, "rev-parse", "HEAD")
+    git(repo, "commit", "--allow-empty", "-qm", "second")
+    second = git(repo, "rev-parse", "HEAD")
+    git(repo, "switch", "-qc", "other", base)
+    git(repo, "commit", "--allow-empty", "-qm", "unrelated")
+    other = git(repo, "rev-parse", "HEAD")
+    rows = {"base": base, "second": second, "other": other, "absent": "0" * len(base)}
+    files = {"catalog/receipts/" + key + ".json": json.dumps(dict(
+        version=1, id=key, query="q", head=head, time="now", hits=[], modules=[])).encode()
+        for key, head in rows.items()}
+    calls = []
+
+    def counted(root, command, *args, **kwargs):
+        calls.append(command)
+        return runner["git"](root, command, *args, **kwargs)
+
+    monkeypatch.setitem(facts.__globals__, "git", counted)
+    for revision, expected in [(second, {"base", "second"}), (other, {"base", "other"})]:
+        calls.clear()
+        result, _, _ = facts(repo, files, revision, "catalog/")
+        assert {row["receipt"] for row in result["eligible"]} == expected
+        assert len(calls) == 1
+    assert runner["receipt_ancestors"](repo, second, set(rows.values()), limit=1) == {base, second}

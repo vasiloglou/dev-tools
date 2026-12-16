@@ -518,6 +518,23 @@
         "stdout": ""
       }
     },
+    "0108b18f697236f729c54982889d3f16f78983cabd84fcc8afaa21cb3c3f142d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Component search. Base search_facts lines 1658\u20131658 now use a bounded ancestry walk shared by receipts for one revision. Older heads retain individual Git checks. Observation, ontology and eligibility rules are unchanged. Replay both builds and compare complete search facts, including unrelated and missing heads in test_search_views.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "010ef3a56be72d65e81481aba308289649aae5e53a26890a725ef3867aa827ee": {
       "base": {
         "argv": [
@@ -1982,23 +1999,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "040b78bf21e1778a9149c8c1dbfa341e13eb86a89aa0ac6196df50e7c62ac6e0": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 3017\u20133017. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -5045,6 +5045,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "0ae3fe4c47afe0b161257d5a45f66a86dd2256d5cf8ff3e50091bc21d3b7c8eb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Component search. Base search_facts lines 1655\u20131656 now use a bounded ancestry walk shared by receipts for one revision. Older heads retain individual Git checks. Observation, ontology and eligibility rules are unchanged. Replay both builds and compare complete search facts, including unrelated and missing heads in test_search_views.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -11650,23 +11667,6 @@
         "stdout": ""
       }
     },
-    "1a371205b0e6039efb07d5f358e2deb68ea0079ff1dde607e9ed43824009cefd": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 2998\u20133000. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "1a3d512ff2ea8369c9a8fe2011ecb915754827e888a5a0af7c19b3858d405356": {
       "base": {
         "argv": [
@@ -14841,23 +14841,6 @@
         "stdout": ""
       },
       "disposition": "C3 handoff.py line 1562. Retire _context_redact with the opt-in history pilot after six matched pairs missed the adoption threshold. Replay plugin assembly on both revisions. The builder packages the script without calling takeover. Compare against 88f97e9f and exercise the restored hand-off suite separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "21c0d02962588ab3f13e1cb30792313af28a68de318596a3ed09de649b801b90": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 3012\u20133013. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
       "head": {
         "argv": [
           "--check"
@@ -19460,23 +19443,6 @@
         "stdout": ""
       }
     },
-    "2becb2cb7808cb19e862e1ded0125aedd51695402e180dadaa13ad3de97592f9": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "CI performance. devtools/plugin_parity.py:worker base lines 2905\u20132905. The isolated worker still selects the requested route, checks it, and removes the private configuration. Its subprocesses now share the worker session for timeout cleanup. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "2bf1a48857d61496e4be748f55ca2ef3af90f25c32fdd59700725c223d647026": {
       "base": {
         "argv": [
@@ -20134,6 +20100,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2d4fc4bec5a9138f7de03e263ce6ec18595d89817eb4c4b97a727a8e98b39704": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 3017\u20133017. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
       "head": {
         "argv": [
           "--check"
@@ -27832,23 +27815,6 @@
         "stdout": ""
       }
     },
-    "3e6459bb6fc745297261b1ee2d0680d90c77d62d2ebe56a3aa719bf82ea78338": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "CI performance. devtools/plugin_parity.py:worker base lines 2908\u20132909. The isolated worker still selects the requested route, checks it, and removes the private configuration. Its subprocesses now share the worker session for timeout cleanup. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "3e67b31598d9fccc5b1819116ca08ca78716283c7485601c9a953d4b0498dcd2": {
       "base": {
         "argv": [
@@ -35409,23 +35375,6 @@
         "stdout": ""
       }
     },
-    "4e4bd03b32fe4ac83c28e9be89b32e7a10e4ee686798e1e3b7bf167134a75666": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 3004\u20133014. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "4e4e5155ae685a9152ef3f6c7c86f6a98b1c6daf8dba2e6179e7f631ecb54734": {
       "base": {
         "argv": [
@@ -41387,6 +41336,23 @@
         "stdout": ""
       }
     },
+    "5b7c507ce7c4b8ae9804f4b3528d9a885c630df27e89305103bbd3afa0491ba7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 2998\u20133000. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5b895ffe856aaedd704f24fec079ef2068d628a5267157746938cf0ffbaa6902": {
       "disposition": "Phase 6. locations line 284, column 13, locate. Resolve the public sync configuration through the selected path reader. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -42650,23 +42616,6 @@
         "stdout": ""
       },
       "disposition": "trial_facts at 3366. Shared scalar validators replace pattern checks for phases, decisions and digests. See test_prove_parser_contract_scalars and trial round trips.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "5e7722fd580f6f85b66c5cbadfcfba2cdb586a19ed5da0893ff9f2043c02fca1": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 2995\u20133001. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
       "head": {
         "argv": [
           "--check"
@@ -51222,6 +51171,23 @@
         "stdout": ""
       }
     },
+    "71140fab0db11da31902867dc02b8787e80b7948c6cb0a6d3f693fb4f173178b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "CI performance. devtools/plugin_parity.py:worker base lines 2908\u20132909. The isolated worker still selects the requested route, checks it, and removes the private configuration. Its subprocesses now share the worker session for timeout cleanup. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7124f1d046dea139861e47f6b55c2d96e1df6103c18dd89d2f0b3a148f7bf4a0": {
       "base": {
         "argv": [
@@ -51900,6 +51866,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py Milestone.inventory at base line 802. Live approval still verifies the staged and working inventory against retained records. Historical cost observations use only the selected Git tree, so current records cannot change earlier approval results. Native journey and estimate_actual cases exercise these paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "729c07897934b5eddaabf08901dffd0b2ac0c0ea6af8332b311e32cc5c1986b7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 2995\u20133001. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
       "head": {
         "argv": [
           "--check"
@@ -55096,6 +55079,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, installer, handoff and workflow fixtures cover these operations separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "790f81dc2551df23b23063870a02dee4adcbbf102f6e6e32fc35c76c7194eafa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 3011\u20133013. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
       "head": {
         "argv": [
           "--check"
@@ -61293,7 +61293,7 @@
         "stdout": ""
       }
     },
-    "85cc58e199cef513578c53c588ea8bfda7cb79637509361f55c40880ecfd7873": {
+    "85d3c1a38e317fdde51efd57751d41e4ea7acbabf6f2619400cd17e4a7a461a7": {
       "base": {
         "argv": [
           "--check"
@@ -61301,7 +61301,7 @@
         "expect": 0,
         "stdout": ""
       },
-      "disposition": "CI performance. devtools/plugin_parity.py:worker base lines 2916\u20132916. The isolated worker still selects the requested route, checks it, and removes the private configuration. Its subprocesses now share the worker session for timeout cleanup. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
+      "disposition": "CI performance. devtools/plugin_parity.py:worker base lines 2905\u20132905. The isolated worker still selects the requested route, checks it, and removes the private configuration. Its subprocesses now share the worker session for timeout cleanup. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
       "head": {
         "argv": [
           "--check"
@@ -62716,6 +62716,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8975dac97a0ac471e4e914f4ebd58d9b33122a3b532ccf1452efe86fd46d9862": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 3007\u20133009. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -75419,6 +75436,23 @@
         "stdout": ""
       },
       "disposition": "cmd_check at 5646. Files and skills dispatch remain intact. The prove arm validates ASCII phase input before dispatch. See test_prove_parser_contract_phase.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a49bbd60c2b3a3df226e2b6818ac39e55553ca42d055d3a5db70bcba947115ff": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 3004\u20133014. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
       "head": {
         "argv": [
           "--check"
@@ -99751,6 +99785,23 @@
         "stdout": ""
       }
     },
+    "db21e9f4df5d692e5d23b0c6e10600854a37deb0ea75596ceba26ab81c83c2de": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 3012\u20133013. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "db2941a09431dc5d194e54627c20acd36812e8fa8740dae639dd93fd6466e9b6": {
       "base": {
         "argv": [
@@ -100120,23 +100171,6 @@
         "stdout": ""
       },
       "disposition": "Phase 5, merge base skills/commit-checks/scripts/install.py readiness_report lines 123\u2013126. Preserved in readiness_target. Without a commit, inspect the symbolic HEAD, accept only HEAD or a spelling of the current branch and return an empty base list. test_startup_unborn_doctor covers the matching and unrelated targets. Compare build --check at both endpoints for package consistency. Branch execution remains unverified.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "dc1313277bd7395d823235394d0490302dd011c5f69baf6e75c5199ab6fd396b": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 3007\u20133009. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
       "head": {
         "argv": [
           "--check"
@@ -104736,6 +104770,23 @@
         "stdout": ""
       }
     },
+    "e5f0188583e7ff6168f99e31a10e819c4600d12dfd68bbd48f7879127498be98": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Component search. Base search_facts lines 1651\u20131651 now use a bounded ancestry walk shared by receipts for one revision. Older heads retain individual Git checks. Observation, ontology and eligibility rules are unchanged. Replay both builds and compare complete search facts, including unrelated and missing heads in test_search_views.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e5f2cf338f19d55bcaaa90e38738036f909cada12d9a3a92a22d92a0792453ef": {
       "base": {
         "argv": [
@@ -109265,23 +109316,6 @@
         "stdout": ""
       }
     },
-    "ef9d362958cdbc6fb18db565d153f3708c93cbbdf3278e179eceabac07ab6406": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "CI performance. devtools/plugin_parity.py:check base lines 3011\u20133013. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "efa89ff99c5ada5e8789f5753c4971a60c121b667b8d6ab7c2ce9153539db939": {
       "base": {
         "argv": [
@@ -110266,6 +110300,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 989. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f1e64d72511feb6cdabfdd8b39f8d1d0c3c3dd55e3a86270162b3f3fe3fd93fd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "CI performance. devtools/plugin_parity.py:worker base lines 2916\u20132916. The isolated worker still selects the requested route, checks it, and removes the private configuration. Its subprocesses now share the worker session for timeout cleanup. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
       "head": {
         "argv": [
           "--check"
@@ -114588,6 +114639,23 @@
     },
     "faf1c288500a0d59769a93e40eb80d7827ef97d3e4d69670790df3dbc661a52f": {
       "disposition": "Phase 6. Probes.install line 1186, column 24, _snapshot. Compare the checkout and delivery after the doctor, including refusal cases. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "faf8c7334d8a780923c23a841035b9100bebfbde8ea5dc6e9e3d23180499267a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Component search. Base search_facts lines 1647\u20131658 now use a bounded ancestry walk shared by receipts for one revision. Older heads retain individual Git checks. Observation, ontology and eligibility rules are unchanged. Replay both builds and compare complete search facts, including unrelated and missing heads in test_search_views.py.",
       "head": {
         "argv": [
           "--check"

@@ -248,6 +248,8 @@ def test_parity_wiring(extra):
 
 @pytest.mark.parametrize("before,addition", [
     pytest.param("    name: Phase checks", "    needs: [gates]", id="needs"),
+    pytest.param("    name: Plugin checks", "    needs: [gates]", id="plugin-needs"),
+    pytest.param("    name: Commit checks", "    continue-on-error: true", id="ignore-commits"),
     pytest.param("jobs:", "defaults:\n  run:\n    shell: 'true {0}'", id="workflow-shell"),
     pytest.param("    name: Phase checks", "    defaults:\n      run:\n        shell: 'true {0}'", id="job-shell"),
     pytest.param("      - name: Exercise both installed plugins offline",
@@ -772,3 +774,18 @@ def test_matrix_capture_universe_matches_pytest_fixture_order(tmp_path):
         assert report["selected"] == [n for n in universe if report["original_groups"][n] == group]
         reports.append(report)
     matrix.read_trace(reports, original=True)
+
+
+@pytest.mark.parametrize("job", ["phase", "commits"])
+@pytest.mark.parametrize("state", ["success", "failure", "skipped", "cancelled", ""])
+def test_parity_wiring_requires_both_jobs(job, state):
+    assert "    needs: [phase, commits]" in WORKFLOW
+    assert "    if: always() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')" in WORKFLOW
+    assert "          PLUGINS: ${{ needs.phase.result }}" in WORKFLOW
+    assert "          HISTORY: ${{ needs.commits.result }}" in WORKFLOW
+    command = 'test "$PLUGINS" = success && test "$HISTORY" = success'
+    assert f'        run: {command}\n' in WORKFLOW
+    results = {"phase": "success", "commits": "success", job: state}
+    env = dict(os.environ, PLUGINS=results["phase"], HISTORY=results["commits"])
+    done = subprocess.run(["bash", "-ec", command], env=env)
+    assert (done.returncode == 0) == (state == "success")

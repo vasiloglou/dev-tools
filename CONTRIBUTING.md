@@ -42,7 +42,7 @@ later fix leaves an earlier failing commit visible in that range.
    run `claude --plugin-dir plugins/dvtm` after `uv run --no-project --python 3.11 python devtools/build_plugins.py`.
 
 4. **Open a pull request against `main`.** Say what changed and why, and link the issue
-   if there is one. One purpose per pull request. The phase PR runs one Linux job that checks the generated plugins, component index, milestone admission and commit range. Changes to governed files must include current ownership evidence and reviewed rulings. Run the tests for your changes locally. GitHub runs the full suite on Linux 3.11, Linux 3.14 and macOS 3.14 when a numbered milestone close record or a change to `.github/workflows/gates.yml` reaches `main`. Use `devtools/ci_local.sh` to reproduce a milestone-close failure locally.
+   if there is one. One purpose per pull request. Each PR runs plugin and commit checks in independent Linux checkouts. The plugin job checks exports, generated files, behavior, the component index and milestone admission. The commit job judges every commit against its parent. The Phase checks job requires both jobs to succeed. Changes to governed files must include current ownership evidence and reviewed rulings. Run the tests for your changes locally. GitHub runs the full suite on Linux 3.11, Linux 3.14 and macOS 3.14 when a numbered milestone close record or a change to `.github/workflows/gates.yml` reaches `main`. Use `devtools/ci_local.sh` to reproduce a milestone-close failure locally.
 5. **Review.** You may be asked for changes before it is merged.
 
 ## dev-tools is developed with dev-tools
@@ -229,8 +229,8 @@ refreshing its runner pin, then review the runner and refresh both caller pins.
    The phase tool checksum must match the installed script exactly.
 3. After reviewing the complete catalog, update `CASE_SHA256` in the runner.
 4. For any change to `.github/workflows/gates.yml`, review the entire workflow.
-   Check that every pull request runs the phase job, its dependencies allow
-   it to run, the default shell executes the command and earlier steps leave
+   Check that every pull request runs both jobs independently and Phase checks
+   requires both successes. Check the shell and confirm earlier steps leave
    the parity script intact. Even a comment changes the digest. After review,
    run `shasum -a 256 .github/workflows/gates.yml` and set `WORKFLOW_SHA256`
    in `devtools/plugin_parity.py` to that value.

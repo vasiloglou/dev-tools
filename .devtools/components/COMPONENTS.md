@@ -739,7 +739,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +14 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
-- reread: 2026-12-15. The catalog covers trial settings, substitute reviews, adoption and extension for both installed procedures. Explicit invocation policies remain intact. The reviewed pull request workflow installs GND v0.7.4. Reviewed document hashes cover the updated examples, handoff, and rule installation advice. The integrated probes also verify detection counts and advisory inheritance. The catalog covers the updated snapshot guidance in both phase commands for each plugin. The executable probes and invocation policies are unchanged. The reviewed pull request workflow installs GND v0.7.4. Reviewed document hashes cover the updated examples, handoff, and rule installation advice. Probe selection is unchanged. The same validator checks complete provider results against independent observations during live runs and isolated replay.
+- reread: 2026-12-15. PR parity runs independently of the commit history job. The runner pins the complete workflow and still requires the unconditional plugin check.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax.
@@ -753,7 +753,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-15. Tag and dry-run checks pin the same runner as CI. The grouped jobs still verify 196 paths and 56 executable pairs against the unchanged catalog.
+- reread: 2026-12-15. Release and CI pin the same runner for the two parallel PR jobs. The catalog retains 196 paths and 56 pairs.
 
 ## Taking the skills into a project
 
@@ -873,9 +873,9 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: coders.attribution, commits.audit, commits.check, commits.install, components.rules, phase.codex_gate, phase.state, plugins.parity
 - part_of: subsystem.rule_check
 - also_runs: components.rules
-- tests: tests/test_tools.py, tests/test_index_cache.py
+- tests: tests/test_tools.py, tests/test_index_cache.py, tests/test_search_views.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). search and --check read a parse cache in $XDG_CACHE_HOME/components-index/, outside the checkout, and drop cache files older than 30 days. review's leads read from the modules (same names, docstrings, size, entry points) cover the counted modules, so count_extra_dirs reaches them; the import graph stays within package_dir. In a plugin install the settings come from the current folder's checkout, whatever --root says.
-- reread: 2026-12-13. The native execution adapter uses the installed checker in an isolated view of committed candidate changes.
+- reread: 2026-12-15. Search checks receipt ancestry once per revision with a bounded Git walk. A truncated walk falls back to individual checks for unresolved heads.
 
 ### components.ontology
 - does: Reconcile module facts with a tracked Git source census, verify reviewed responsibility and relationship evidence against pinned source bytes, and publish deterministic architecture snapshots with active, stale, withdrawn and historical mappings. Verify staged and committed review against an isolated Git view, bind changed mappings to review artifacts, and preserve rulings for exact Git renames and retain withdrawn mappings when later input omits them. Gate configured workflow starts on independently classified census coverage, committed ownership rulings and a current local receipt. Require an authorized independent reviewer and verify committed ownership rulings against the source and the exact zero-source census. Record a committed, time-limited owner grace policy in admission requests while ontology adoption is underway and check its expiry and committed policy at standalone confirmation. Apply required, advisory or disabled ownership modes to admission, bind deferred requests to the policy and revision, and publish only verified snapshots. Check managed exporter settings against the committed sync receipt and resolve parent segments after checking repository symlinks.
@@ -1098,7 +1098,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-15. CI and release require complete results from each isolated workflow group. Both verify the same runner before execution. Package exports and release policy stay unchanged.
+- reread: 2026-12-15. Both release entry points retain catalog and workflow verification before tagging.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
@@ -1108,7 +1108,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: components.rules -> phase.state -> components.index
 - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
-- reread: 2026-12-15. The inherited link check runs before the prototype call. It changes no rule facts or observations. Search, handoff, trial and branch checks use the same GND v0.7.4 pin as pull request checks.
+- reread: 2026-12-15. The index still reports each receipt and every eligibility decision to the same search rules.
 
 ### subsystem.phase_status
 - does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Check the selected measurements at test lock and approval. Preserve the original prototype at gap approval while first-wave evidence survives. Read planning growth and approved costs on request without running readiness or changing dispatch. Report remaining assumptions and measurement gaps separately from local trial status.

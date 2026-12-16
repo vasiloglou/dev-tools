@@ -89,7 +89,7 @@ def preview(provider, workflow, harness, *, both=False) -> int:
 
 CASES = "tests/fixtures/plugin-parity/cells.json"
 WORKFLOW = ".github/workflows/gates.yml"
-WORKFLOW_SHA256 = "f0c0d680c8c1fff660157ed6bc9612c5b3148b916aa1f7504cf60f14782ec915"
+WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
 CASE_SHA256 = "2b8d9fea74e4abd9f4b5f023d66a2245d9f32b592794bcc9d9bae04062e794e4"
@@ -149,7 +149,7 @@ def required_pr_step(workflow):
     """Diagnose PR wiring errors before checking the entire reviewed workflow."""
     require("on:\n  pull_request:\n  workflow_dispatch:" in workflow, "missing pull request trigger")
     _, phase = workflow.split("\n  phase:\n")
-    phase, _ = phase.split("\n  gates:\n")
+    phase, _ = phase.split("\n  commits:\n")
     job, steps = phase.split("    steps:\n")
     condition = "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'"
     require([s for s in job.splitlines() if s.startswith("    if:")] == [condition]

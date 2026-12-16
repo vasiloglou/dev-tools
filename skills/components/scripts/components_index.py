@@ -1632,6 +1632,19 @@ def ontology_receipt_current(root, tree, head, catalogue, binding):
     return True
 
 
+def receipt_ancestors(root, revision, heads, *, limit=4096):
+    """Share a bounded history walk. Resolve older or missing heads individually."""
+    if not heads:
+        return set()
+    recent = git(root, 'rev-list', f'--max-count={limit}', revision, '--').splitlines()
+    found = heads.intersection(recent)
+    if len(recent) == limit:
+        for head in heads - found:
+            if git(root, 'merge-base', head, revision, check=False).strip() == head:
+                found.add(head)
+    return found
+
+
 def search_facts(root, files, revision, docs=None, *, tree=None, baseline=False):
     docs = BASE if docs is None else docs
     modules = sorted(path for path in files if path.endswith('.py'))
@@ -1642,15 +1655,14 @@ def search_facts(root, files, revision, docs=None, *, tree=None, baseline=False)
         facts.setdefault(relation, []).append(roles)
     observed_by_receipt = {}
     eligible = set()
-    ancestry = {}
-    for receipt, row in search_records(files, 'receipts', docs, baseline=baseline):
+    receipts = list(search_records(files, 'receipts', docs, baseline=baseline))
+    ancestry = receipt_ancestors(root, revision, {row['head'] for _, row in receipts})
+    for receipt, row in receipts:
         head = row['head']
         observed = set(row['modules'])
         observed_by_receipt[receipt] = observed
-        if head not in ancestry:
-            ancestry[head] = git(root, 'merge-base', head, revision, check=False).strip() == head
         binding = row.get('ontology')
-        if ancestry[head] and (
+        if head in ancestry and (
                 not binding or ontology_receipt_current(root, tree, head, docs + 'COMPONENTS.md', binding)):
             eligible.add(receipt)
             add('eligible', receipt=receipt)
