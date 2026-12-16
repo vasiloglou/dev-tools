@@ -469,9 +469,7 @@ def test_delegated_disputed_overlap_keeps_disjoint_buckets(delegation):
     assert all(s["basis"] == "disputed" and s["total"] is None for s in report["summaries"])
 
 
-@pytest.mark.parametrize("conflicting_binding", [True, False], ids=["shared-response", "cross-phase-summary"])
-def test_delegated_cross_phase_evidence(delegation, conflicting_binding):
-    cli = delegation
+def cross_phase_report(cli, *, conflicting_binding):
     for phase, name in [("phase-1", "first"), ("phase-2", "second")]:
         start, observed, stop = (native.START, native.OBSERVED, native.STOP) if name == "first" else (
             native.DAY + "T11:00:00+00:00", native.DAY + "T11:01:00+00:00", native.DAY + "T11:02:00+00:00")
@@ -487,19 +485,30 @@ def test_delegated_cross_phase_evidence(delegation, conflicting_binding):
     report = cli.report()
     rollups = report["rollups"]
     assert {row["phase"] for row in rollups["phases"]} == {"phase-1", "phase-2"}
-    if conflicting_binding:
-        assert all(row["observations"] == 0 for row in rollups["phases"])
-        assert report["coverage"]["issues"]["conflicting_binding"] >= 1
-        assert all(row["measured"] == 0 and row["gaps"]["conflicting_binding"] for row in report["coverage"]["phases"])
-        assert rollups["unassigned"]["observations"] == 1
-        only, = rollups["unassigned"]["by_role_model"]
-        assert only["role"] == "unknown" and only["tokens"]["inclusive_input"]["known"] == 40
-    else:
-        assert all(row["tokens"]["inclusive_input"]["known"] == 0 for row in rollups["phases"])
-        assert rollups["project"]["tokens"]["inclusive_input"]["known"] == 150
-        assert rollups["project"]["summaries"][0]["non_additive_detail"] == 80
-        assert all(row["tokens"]["output"]["known"] == 5 for row in rollups["phases"])
-        assert rollups["milestones"][0]["tokens"]["inclusive_input"]["known"] == 0
+    return report
+
+
+def test_delegated_cross_phase_evidence(delegation):
+    report = cross_phase_report(delegation, conflicting_binding=True)
+    rollups = report["rollups"]
+    assert all(row["observations"] == 0 for row in rollups["phases"])
+    assert report["coverage"]["issues"]["conflicting_binding"] >= 1
+    assert all(row["measured"] == 0 and row["gaps"]["conflicting_binding"] for row in report["coverage"]["phases"])
+    assert rollups["unassigned"]["observations"] == 1
+    only, = rollups["unassigned"]["by_role_model"]
+    assert only["role"] == "unknown" and only["tokens"]["inclusive_input"]["known"] == 40
+
+
+def test_delegated_review_f3(delegation):
+    rollups = cross_phase_report(delegation, conflicting_binding=False)["rollups"]
+    assert all(row["tokens"]["inclusive_input"]["known"] == 0 for row in rollups["phases"])
+    assert rollups["project"]["tokens"]["inclusive_input"]["known"] == 150
+    assert rollups["project"]["summaries"][0]["non_additive_detail"] == 80
+    assert all(row["tokens"]["output"]["known"] == 5 for row in rollups["phases"])
+    assert rollups["milestones"][0]["tokens"]["inclusive_input"]["known"] == 0
+    unassigned = rollups["unassigned"]
+    assert unassigned["tokens"].get("inclusive_input", {}).get("known", 0) == 0
+    assert not unassigned.get("summaries")
 
 
 def test_delegated_independent_driver_source(delegation):
@@ -534,3 +543,75 @@ def test_delegated_missing_cache_split_and_untrusted_summary(delegation):
     assert tokens["inclusive_input"] == {"known": 40, "unknown_rows": 0}
     assert tokens["fresh_input"] == tokens["cache_read"] == {"known": 0, "unknown_rows": 1}
     assert tokens["reasoning_output"] == {"known": 0, "unknown_rows": 0}
+
+
+@pytest.mark.parametrize("model", [
+    "gpt-4o", "gpt-4o-mini", "gpt-5-codex-mini", "gpt-5.1-codex-max", "o3-pro",
+    "gpt-4.1-2025-04-14", "claude-3-5-sonnet-20241022", "claude-3-7-sonnet-20250219",
+    "gpt-4o-private-customer", "claude-3-5-sonnet-private-customer",
+])
+def test_delegated_review_f2(delegation, model):
+    cli = delegation
+    claude = model.startswith("claude-")
+    case = native.DELEGATION_CASES["claude" if claude else "helper"]
+    cli.authorize(case)
+    trace = Path(cli.trace("child", case["child"]))
+    trace.write_text(trace.read_text().replace("claude-opus-4-8" if claude else "gpt-6.2-terra", model))
+    cli.delegate(dict(event="stop", parent=cli.parent, attempt="child", at=native.STOP, trace=str(trace)))
+    report = cli.report()
+    phase, = report["rollups"]["phases"]
+    for rows in (report["by_model"], phase["by_role_model"]):
+        row, = rows
+        if model.endswith("private-customer"):
+            assert row["model_basis"] == "pseudonymous_alias" and re.fullmatch(r"alias-[0-9a-f]{24}", row["model"])
+            assert model not in cli.delegated.read_text() + cli.snapshot().read_text() + json.dumps(report)
+        else:
+            assert row["model"] == model
+            assert row["model_basis"] == ("transcript_model" if claude else "sampling_or_configured")
+
+
+@pytest.mark.parametrize("amount", [100, 101], ids=["matching", "conflicting"])
+def test_delegated_review_f4(delegation, amount):
+    cli = delegation
+    case = native.DELEGATION_CASES["full"]
+    cli.authorize(case)
+    trace = Path(cli.trace("driver", case["driver"]))
+    with trace.open("a") as stream:
+        stream.write(trace.read_text().splitlines(keepends=True)[-1])
+    cli.hook("Stop", native.STOP, str(trace))
+    driver = json.loads(cli.check("--completed", cli.parent).stdout)
+    assert driver["observations"] == driver["trace_issues"]["duplicate_rows"] == 1
+    cli.delegate(dict(event="close", at=native.STOP, expected=[cli.parent],
+                      summaries=[dict(covers=[cli.parent], input_tokens=amount)]))
+    report = cli.report("--journal", cli.driver)
+    phase, = report["rollups"]["phases"]
+    if amount == 100:
+        assert not report["summaries"]
+        model, = report["by_model"]
+        role, = phase["by_role_model"]
+        for tokens in (report["totals"], phase["tokens"], model["tokens"], role["tokens"]):
+            assert tokens["inclusive_input"] == {"known": 100, "unknown_rows": 0}
+    else:
+        summary, = report["summaries"]
+        assert summary["basis"] == "disputed" and summary["total"] is None
+        assert report["totals"]["inclusive_input"] == {"known": 0, "unknown_rows": 1}
+
+
+def test_delegated_review_f5(delegation):
+    cli = delegation
+    case = native.DELEGATION_CASES["helper"]
+    cli.authorize(case)
+    cli.delegate(dict(event="stop", parent=cli.parent, attempt="child", at=native.STOP,
+                      trace=cli.trace("child", case["child"])))
+    members = ["child", "missing"]
+    cli.delegate(dict(event="close", expected=members, at=native.STOP,
+                      summaries=[dict(covers=members, input_tokens=n) for n in (150, 160)]))
+    report = cli.report()
+    phase, = report["rollups"]["phases"]
+    for group in (report["rollups"]["project"], phase):
+        assert group["tokens"]["inclusive_input"] == {"known": 0, "unknown_rows": 1}
+        summary, = group["summaries"]
+        assert (summary["basis"], summary["total"], summary["non_additive_detail"]) == ("disputed", None, 40)
+        assert group["tokens"]["output"] == {"known": 5, "unknown_rows": 0}
+    stored, = json.loads(cli.snapshot().read_text())["summaries"]
+    assert stored["bucket"] == "inclusive_input" and stored["amount"] is None and stored["basis"] == "disputed"

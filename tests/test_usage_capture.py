@@ -927,7 +927,7 @@ class DelegationCLI:
                        str(self.scripts), clock]
         result = subprocess.run([*command, *map(str, args)], cwd=self.repo, text=True,
                                 env={**os.environ, "HOME": str(self.base), "PYTHONPATH": "",
-                                     "DVT_CURRENT_TURN": "driver-turn", "NO_COLOR": "1"},
+                                     "NO_COLOR": "1"},
                                 input=json.dumps(data) if data is not None else None,
                                 capture_output=True)
         if args[0] == "delegate" and result.returncode == 2:
@@ -1010,7 +1010,8 @@ class DelegationCLI:
 
 
 @pytest.fixture(params=("dvtm", "dvtp"))
-def delegation(tmp_path, request):
+def delegation(tmp_path, request, monkeypatch):
+    monkeypatch.setenv("DVT_CURRENT_TURN", "driver-turn")
     return DelegationCLI(tmp_path, request.param)
 
 
@@ -1346,18 +1347,36 @@ def test_delegated_invalid_closure(delegation, bad):
     assert cli.delegated.read_bytes() == before
 
 
-@pytest.mark.parametrize("mismatch", ["session", "turn"])
-def test_delegated_stop_needs_matching_trace(delegation, mismatch):
+def test_delegated_review_f1(delegation, monkeypatch):
     cli = delegation
     cli.authorize(DELEGATION_CASES["helper"])
+    monkeypatch.delenv("DVT_CURRENT_TURN")
+    before = fixture_snapshot(cli.delegated.parent)
+    cli.delegate(dict(event="start", parent=cli.parent, attempt="child", at=START), status=1)
+    assert fixture_snapshot(cli.delegated.parent) == before
+
+
+@pytest.mark.parametrize("mismatch", ["session", "turn", "checkout"])
+def test_delegated_review_f6(delegation, mismatch):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["helper"])
+    # A stop with an unknown parent records one gap without registering an attempt.
+    orphan = cli.trace("orphan", [40, 10, 5, 1])
+    cli.delegate(dict(event="stop", attempt="orphan", parent="absent", at=OBSERVED, trace=orphan), status=1)
+    before = cli.delegated.read_bytes()
     name = "another-session" if mismatch == "session" else "child"
     trace = Path(cli.trace(name, [40, 10, 5, 1]))
     if mismatch == "turn":
         trace.write_text(trace.read_text().replace("driver-turn", "another-turn"))
+    elif mismatch == "checkout":
+        other = cli.base / "linked"
+        git(cli.repo, "worktree", "add", "--quiet", "--detach", other)
+        trace.write_text(trace.read_text().replace(str(cli.repo), str(other)))
     cli.delegate(dict(event="stop", attempt="child", parent=cli.parent, trace=str(trace), at=STOP), status=1)
+    assert cli.delegated.read_bytes() == before
     result = cli.report()
     row = phase_coverage(result)
-    assert row["gaps"]["unbound"] >= 1
+    assert row["gaps"] == {"unbound": 1}
     assert row["attempts"] == row["measured"] == result["coverage"]["observations"] == 0
 
 
