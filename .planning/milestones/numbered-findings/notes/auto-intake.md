@@ -28,3 +28,9 @@ dvt-decision {"project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a", "planning_d
 The owner instructed “Fix the native verifier to accept Kimi for phase and close reviews, then finish #178 with auto=true.” Extend the scope to O4. The original phase launch returned no answer and the supplementary review approved the patch. The native gate requires its own phase evidence. One original Kimi call and one original controller launch remain. Any expansion requires separate consent.
 
 dvt-decision {"project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a", "planning_dir": ".planning", "milestone": "numbered-findings", "phase": "phase-1", "plan_sha256": "e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d", "spec_sha256": "a504682367cd67810c065016ebaa6fbd5455c1b5410762af83154aed9251907f", "scope": "spec", "decision": "owner delegated (auto=true)"}
+
+## 2026-12-16 · bounded capacity amendment
+
+Owner response “Approve the extra capacity and rebuilt verifier” authorizes four additional Kimi k3.1-pro high calls and four additional launches of the same scoped capture controller for #178. The first five controller reservations stay intact. The additional batch uses a separate private ledger and starts with qualification. The phase review may send the full patch, spec and verified file digests. Use the tested rebuilt verifier for this milestone, preserving the installed release. Retain the original close evidence requirements and publication exclusions.
+
+dvt-decision {"project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a", "planning_dir": ".planning", "milestone": "numbered-findings", "phase": "phase-1", "plan_sha256": "e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d", "spec_sha256": "a504682367cd67810c065016ebaa6fbd5455c1b5410762af83154aed9251907f", "scope": "spec", "decision": "owner delegated (auto=true)"}
