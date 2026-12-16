@@ -4,9 +4,9 @@ The owner authorized one additional agy review of the final repairs after the ea
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes | Seat | Action | Obligation | Target | Why now | Prior repair |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| F1 | Resolved but incorrect binding on an unselected target | yes | hardening | open | — | Lines 140–142 require exact matching under protection but leave the unselected, mismatched case implicit. Two different refs in the Git fixture resolved to one commit. Line 45 already requires an independent identity check in the hook, so a successful self-approval is not established. Require explicit preflight exit 1 on mismatch or missing required enrollment target, plus recovery with the correct ref. | agy | add | O3 | — | Distinguish a resolvable ref from the intended integration ref. | plan-r1/agy/F3 |
-| F2 | A clean tip can retain an earlier merge with multiple bases | yes | hardening | open | — | The Git fixture below confirms the two historical bases despite a unique tip base and identical inventory. Lines 58, 62 and 132 need a test and a recovery decision for this case. Further merges alone need not restore a unique historical base. | agy | add | O2 | — | Make the exit and recovery reproducible for stacked branches. | plan-r1/agy/F1 |
-| F3 | Override interaction absent from the combined-exit cases | yes | hardening | open | — | Line 138 excludes overrides. The existing scoped override test covers a standalone command. For regex results 0, 1 and 2 a valid override of command exit 1 must yield 0, 1 and 2. Command exits 2, 5 and 127 must each give 2 throughout. Preserve both diagnostics. | agy | add | O2 | — | Test that the override applies only to its own command. | plan-r1/agy/F5 |
+| F1 | Resolved but incorrect binding on an unselected target | yes | hardening | fixed | 79db1d19 | §2 and §9 phase 2 cover mismatches on either target, missing enrollment targets and recovery. Test sibling refs at the same commit and a different protected ref against an unselected target. Expect readiness 1 and staged 2 until corrected. | agy | add | O3 | — | Distinguish a resolvable ref from the intended integration ref. | plan-r1/agy/F3 |
+| F2 | A clean tip can retain an earlier merge with multiple bases | yes | hardening | fixed | 79db1d19 | §2 keeps a unique tip base and resolves historical ambiguity per inventory path. §9 tests clean G2, a retained older entry, equal entries and incomparable conflicting changes. The Git fixture below confirms the history. | agy | add | O2 | — | Make the exit and recovery reproducible for stacked branches. | plan-r1/agy/F1 |
+| F3 | Override interaction absent from the combined-exit cases | yes | hardening | fixed | 79db1d19 | §9 phase 1 exercises the override and control matrices. An applicable override of exit 1 preserves regex results 0, 1 and 2 respectively. Project exits 2, 5 and 127 still give 2 with both diagnostics. | agy | add | O2 | — | Test that the override applies only to its own command. | plan-r1/agy/F5 |
 
 ## Driver checks
 
@@ -14,6 +14,10 @@ In a disposable repository, B held the policy and original inventory. T1 changed
 
 The existing `skills/commit-checks/scripts/check.py` lines 578–589 normalize other command exits to 2. Lines 694–702 apply a scoped override only to its own exit 1. The existing test in `tests/test_commit_checks.py` lines 93–113 does not exercise the proposed combined results.
 
-## Stop and scope
+## Dispositions and stop
 
-Three reports, all hardening and all attributable to the immediately preceding repairs. The owner’s one-round extension is spent. Stop here. The [prior measurements](../../../README.md#change-awaiting-the-plan-gate) still describe the unchanged plan. The planning reader reported no transfers or changed phase ownership. No plan amendment, phase work or owner ruling is implied.
+The owner requested fixes and local commits with no further review. Commit a2bd7f7b records the three original hardening classifications. Commit 79db1d19 addresses them in the plan. All three relate to prior repairs. The owner’s stop and the convergence stop remain in effect.
+
+The driver repeated the disposable Git fixture. Among shared inventory changes B and T1, B precedes T1. G inherits V1 from T1. A variant retaining V0 differed from T1 even after the tip was restored to V1. Two distinct branch refs also resolved to the same commit. All 24 expected totals in the plan agree with the stated aggregation rule, with and without a scoped override. These are checks of the planned cases. Product verification remains for the phases.
+
+The [plan gate](../../../README.md#change-awaiting-the-plan-gate) is pending. The prior independent answer covers the reviewed digest only.
