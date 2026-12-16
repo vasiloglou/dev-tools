@@ -45,6 +45,10 @@ jobs:
             policy=$(git ls-tree "$ref" -- .devtools/regex-review.json) || exit 2
             if [ -n "$policy" ]; then regex=yes; fi
           done
+          if [ -n "$regex" ]; then
+            # Resolve host aliases before appending the trusted worktree path.
+            RUNNER_TEMP=$(cd -- "$RUNNER_TEMP" && pwd -P) || exit 2
+          fi
           protected=""
           for ref in "$BASE_SHA" $bases; do
             if git cat-file -e "$ref:.devtools/governed-completion.json" 2>/dev/null; then
@@ -79,8 +83,8 @@ jobs:
           import sys
 
           pins = {
-              "check.py": "3c2fd6c27750a21c9b276df4471ef73a6e6416c925d45c02317e6cbc27481cf4",
-              "regex_review.py": "7912b3651b6c510deef5a3539c0a6ef55b702a4901f41dc608b4597e0eb5c3c3",
+              "check.py": "636aca5eec37a4bbe0e22cf9d2d6acec72d8700778a5bd9eeceb08c1f2f93c3f",
+              "regex_review.py": "3ab5a5c7376d47eb4c0af22ec1d1dd2aa75dc61124620c99671c3eb7b7d3ed71",
           }
           for name, digest in pins.items():
               path = Path(sys.argv[1]).with_name(name)

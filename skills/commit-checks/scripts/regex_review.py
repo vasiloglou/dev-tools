@@ -305,6 +305,12 @@ class Locals(ast.NodeVisitor):
             self.visit(condition)
 
 
+def joined(*states):
+    """Collect possible imports, including absence on any incoming path."""
+    return {key: set().union(*(state.get(key, UNKNOWN) for state in states))
+            for key in set().union(*states)}
+
+
 class Reader(ast.NodeVisitor):
     """Follow imports within the current execution scope and join alternative bindings."""
 
@@ -315,6 +321,9 @@ class Reader(ast.NodeVisitor):
         self.rows = []
         self.module = self.bindings
         self.class_outer = None
+        self.interrupted = []
+        self.breaks = []
+        self.continues = []
 
     def block(self, statements):
         for statement in statements:
@@ -322,10 +331,15 @@ class Reader(ast.NodeVisitor):
 
     def bind(self, name, value=None):
         self.bindings[name] = {value}
+        # An exception can leave a suite after any intermediate binding,
+        # including one replaced before the end of a nested branch.
+        for state in self.interrupted:
+            state[name] = state.get(name, UNKNOWN) | {value}
 
     def visit_Import(self, node):
         for item in node.names:
-            self.bind(item.asname or item.name.split(".")[0], "re" if item.name == "re" else None)
+            module = item.name if item.asname else item.name.partition(".")[0]
+            self.bind(item.asname or module, "re" if module == "re" else None)
 
     def visit_ImportFrom(self, node):
         for item in node.names:
@@ -372,6 +386,7 @@ class Reader(ast.NodeVisitor):
 
     def nested(self, name, body, *, args=None, targets=(), is_class=False):
         outer, enclosing = self.bindings, self.class_outer
+        interrupted, self.interrupted = self.interrupted, []
         inherited = enclosing if enclosing is not None else outer
         local = Locals()
         for statement in [*targets, *body]:
@@ -391,6 +406,7 @@ class Reader(ast.NodeVisitor):
         self.block(body)
         self.scope.pop()
         self.bindings, self.class_outer = outer, enclosing
+        self.interrupted = interrupted
 
     def visit_FunctionDef(self, node):
         self.block(node.decorator_list)
@@ -422,16 +438,19 @@ class Reader(ast.NodeVisitor):
 
     visit_DictComp = visit_SetComp = visit_GeneratorExp = visit_ListComp
 
+    def restore(self, state):
+        # Keep the module dictionary shared with nested global declarations.
+        self.bindings.clear()
+        self.bindings.update(state)
+
     def alternatives(self, *branches):
         start = self.bindings.copy()
         outcomes = []
         for branch in branches:
-            self.bindings.clear()
-            self.bindings.update(start)
+            self.restore(start)
             self.block(branch)
             outcomes.append(self.bindings.copy())
-        for key in set().union(*outcomes):
-            self.bindings[key] = set().union(*(state.get(key, UNKNOWN) for state in outcomes))
+        self.restore(joined(*outcomes))
 
     def visit_If(self, node):
         self.visit(node.test)
@@ -448,19 +467,70 @@ class Reader(ast.NodeVisitor):
 
     def visit_For(self, node):
         self.visit(node.iter)
-        self.alternatives([], [node.target, *node.body])
-        self.block(node.orelse)
+        self.loop(node, [node.target, *node.body])
 
     visit_AsyncFor = visit_For
 
     def visit_While(self, node):
-        self.visit(node.test)
-        self.alternatives([], node.body)
+        self.loop(node, node.body, test=node.test)
+
+    def visit_Break(self, node):
+        self.breaks.append(self.bindings.copy())
+
+    def visit_Continue(self, node):
+        self.continues.append(self.bindings.copy())
+
+    def loop(self, node, body, test=None):
+        outer_breaks, outer_continues = self.breaks, self.continues
+        entry = self.bindings.copy()
+        first_row = len(self.rows)
+        # Each name is either preserved or bound to a fixed value. One
+        # back-edge therefore supplies every possibility for later iterations.
+        for iteration in range(2):
+            self.breaks, self.continues = [], []
+            if test is not None:
+                self.visit(test)
+            exhausted = self.bindings.copy()
+            self.block(body)
+            if iteration:
+                break
+            header = joined(entry, self.bindings, *self.continues)
+            if header == entry:
+                break
+            del self.rows[first_row:]
+            self.restore(header)
+        breaks = self.breaks
+        self.breaks, self.continues = outer_breaks, outer_continues
+        self.restore(exhausted)
         self.block(node.orelse)
+        if breaks:
+            self.restore(joined(self.bindings, *breaks))
 
     def visit_Try(self, node):
-        self.alternatives([*node.body, *node.orelse], *([handler] for handler in node.handlers))
-        self.block(node.finalbody)
+        interrupted = self.bindings.copy()
+        self.interrupted.append(interrupted)
+        self.block(node.body)
+        handler_entry = interrupted.copy()
+        self.block(node.orelse)
+        outcomes = [self.bindings.copy()]
+        for handler in node.handlers:
+            self.restore(handler_entry)
+            self.visit(handler)
+            outcomes.append(self.bindings.copy())
+        self.interrupted.pop()
+        normal = joined(*outcomes)
+        self.restore(normal)
+        if node.finalbody:
+            # Propagating exceptions reach finally but cannot reach the
+            # following statement. Only the combined visit reports calls.
+            first_row = len(self.rows)
+            self.block(node.finalbody)
+            if interrupted != normal:
+                resumed = self.bindings.copy()
+                del self.rows[first_row:]
+                self.restore(joined(normal, interrupted))
+                self.block(node.finalbody)
+                self.restore(resumed)
 
     visit_TryStar = visit_Try
 
@@ -605,6 +675,11 @@ def historical_entry(repo, bases, *, path):
     return surviving.pop() if len(surviving) == 1 else Ellipsis
 
 
+def merge_bases(repo, target, commit):
+    result = git(repo, "merge-base", "--all", target, commit, optional=True)
+    return result.decode().split() if result else []
+
+
 def inventory_events(repo, *, target, tip, base, paths) -> list[dict]:
     events = {path: dict(path=path, changed=False, history=False, uncertain=set()) for path in paths}
     for path in paths:
@@ -612,7 +687,7 @@ def inventory_events(repo, *, target, tip, base, paths) -> list[dict]:
     for commit, parents in ancestry(repo, tip, "^" + target):
         bases = parents
         if len(parents) > 1:
-            bases = git(repo, "merge-base", "--all", target, commit).decode().split()
+            bases = merge_bases(repo, target, commit)
         for path, event in events.items():
             previous = historical_entry(repo, bases, path=path) if bases else None
             current = inventory_entry(repo, commit, path)
@@ -625,7 +700,7 @@ def inventory_events(repo, *, target, tip, base, paths) -> list[dict]:
 
 def compare(repo, prefix, *, target, tip, tree) -> int:
     name = str(prefix / POLICY)
-    bases = (git(repo, "merge-base", "--all", target, tip, optional=True) or b"").decode().split()
+    bases = merge_bases(repo, target, tip)
     policies = {rev: entries(repo, rev, name) for rev in dict.fromkeys([target, *bases, tree])}
     if len(bases) != 1:
         if not any(policies.values()) and not isinstance(repo, Pending):

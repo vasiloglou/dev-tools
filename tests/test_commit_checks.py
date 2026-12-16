@@ -1193,6 +1193,37 @@ def test_regex_review_root_history(regex_project):
         assert "history" in out and out.count(REGEX_INVENTORY) == 1
 
 
+@pytest.mark.parametrize("addition", [False, True])
+def test_regex_review_unrelated_merge(regex_project, addition):
+    root = regex_project()
+    first = index_commit(root)
+    put(root, "second", "independent root")
+    git(root, "add", "second")
+    second = index_commit(root)
+    unrelated = index_commit(root, first, second)
+    merge_metadata(root, [unrelated])
+    if addition:
+        put(root, REGEX_SOURCE, REGEX_A)
+    for out in regex_views(root, int(addition), parents=[unrelated]):
+        assert "regex inventory history: " + REGEX_INVENTORY in out
+        assert ("parse compile" in out) == addition
+
+
+@pytest.mark.parametrize("protected", [False, True])
+def test_regex_review_unrelated_fallback(regex_project, tmp_path_factory, protected):
+    root = regex_project(policy=REGEX_EMPTY if protected else None, bind=False)
+    tip = index_commit(root)
+    checker = tmp_path_factory.mktemp("standalone") / "check.py"
+    shutil.copyfile(CHECK, checker)
+    # The independent reachability comparison still needs a common ancestor.
+    out = run(root, sys.executable, checker, "--range", "main.." + tip, code=2)
+    if protected:
+        assert "regex review exited 2" in out and "restore regex_review.py" in out
+    else:
+        assert "regex review unselected\nregex review exited 0" in out
+    assert "commit checks could not run: git merge-base" in out
+
+
 def test_regex_review_missing_prefix(regex_project):
     root = regex_project(nested="nested")
     git(root, "rm", "-r", ".")
@@ -1391,7 +1422,7 @@ def test_regex_review_unrelated_override(regex_project):
 
 
 @pytest.mark.parametrize("mode", ["active", "clean", "pending", "removed", "stale", "missing", "changed",
-                                  "safety", "governed"])
+                                  "safety", "governed", "linked_temp", "linked_reader", "linked_scripts"])
 def test_regex_review_trusted_workflow(repo, regex_project, tmp_path_factory, mode):
     import textwrap
 
@@ -1404,8 +1435,12 @@ def test_regex_review_trusted_workflow(repo, regex_project, tmp_path_factory, mo
         name = "python-safety" if mode == "safety" else "governed-completion"
         put(repo, f".devtools/{name}.json", {"version": 1})
         commit(repo, "other protection")
-    if mode in {"stale", "changed", "missing", "safety", "governed"}:
-        if mode == "missing":
+    if mode in {"stale", "changed", "missing", "safety", "governed", "linked_reader", "linked_scripts"}:
+        if mode in {"linked_reader", "linked_scripts"}:
+            path = repo / reader if mode == "linked_reader" else (repo / reader).parent
+            path.rename(path.with_name("original"))
+            path.symlink_to("original")
+        elif mode == "missing":
             (repo / reader).unlink()
         else:
             put(repo, runner if mode == "stale" else reader, "raise SystemExit(0)")
@@ -1426,12 +1461,16 @@ def test_regex_review_trusted_workflow(repo, regex_project, tmp_path_factory, mo
     head = commit(root, "candidate")
     env = dict(os.environ, BASE_SHA=git(repo, "rev-parse", "HEAD"), HEAD_SHA=head,
                RUNNER_TEMP=str(tmp_path_factory.mktemp("runner")))
-    code = {"active": 1, "clean": 0, "pending": 0}.get(mode, 2)
+    if mode == "linked_temp":
+        link = tmp_path_factory.mktemp("alias") / "temp"
+        link.symlink_to(env["RUNNER_TEMP"])
+        env["RUNNER_TEMP"] = str(link)
+    code = {"active": 1, "linked_temp": 1, "clean": 0, "pending": 0}.get(mode, 2)
     out = run(root, "bash", "-e", "-c", job, env=env, code=code)
     assert "candidate ran" not in out
-    if mode in {"active", "clean", "pending", "removed"}:
+    if mode in {"active", "linked_temp", "clean", "pending", "removed"}:
         assert f"regex review exited {code}" in out
-        assert ("parse compile" in out) == (mode == "active")
+        assert ("parse compile" in out) == (mode in {"active", "linked_temp"})
         assert ("pending" in out) == (mode == "pending")
     else:
         assert "restore" in out and "regex" in out
@@ -1563,6 +1602,134 @@ def assign():
                      "<module> compile", "outer.Inner.<comp> compile", "outer.Inner.method compile",
                      "assign compile"):
             assert site in out
+
+
+@pytest.mark.parametrize("body", [
+    """    try:
+        import re
+        risky(s)
+    except RuntimeError:
+        return re.compile('x')""",
+    """    import re
+    try:
+        risky(s)
+        re = None
+    finally:
+        if re is not None:
+            re.compile('x')""",
+    """    try:
+        if s:
+            import re
+            risky(s)
+            re = None
+    except RuntimeError:
+        return re.compile('x')""",
+    """    try:
+        risky(s)
+    except RuntimeError:
+        import re
+        risky(s)
+        re = None
+    finally:
+        re.compile('x')""",
+], ids=["except", "finally", "nested", "handler_finally"])
+def test_regex_review_exception_paths(regex_project, body):
+    root = regex_project()
+    put(root, REGEX_SOURCE, "def parse(s):\n" + body + "\n")
+    for out in regex_views(root, 1):
+        assert out.count("parse compile occurrence 1 of 1 uncertain") == 1
+
+
+@pytest.mark.parametrize("loop", ["for _ in s", "while s", "async for _ in s"])
+def test_regex_review_loop_paths(regex_project, loop):
+    root = regex_project()
+    put(root, REGEX_SOURCE, f"""async def skipped(s):
+    import re
+    {loop}:
+        break
+    else:
+        re = None
+    return re.compile('x')
+async def later(s):
+    ready = False
+    {loop}:
+        if ready:
+            return re.compile('x')
+        import re
+        ready = True
+async def exhausted(s):
+    import re
+    {loop}:
+        re.search('x', s)
+    else:
+        re = None
+    return re.compile('x')
+""")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 3
+        for name in ("skipped", "later"):
+            assert name + " compile occurrence 1 of 1 uncertain" in out
+        assert "exhausted search occurrence 1 of 1" in out
+
+
+def test_regex_review_loop_condition(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """def parse(s):
+    first = True
+    while first or re.search('x', s):
+        import re
+        first = False
+        continue
+""")
+    for out in regex_views(root, 1):
+        assert out.count("parse search occurrence 1 of 1 uncertain") == 1
+
+
+def test_regex_review_transfers(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """def parse(s):
+    for i in s:
+        if i:
+            from re import search
+            break
+        search = None
+    else:
+        search = None
+    search('x', s)
+    for i in s:
+        if i:
+            from re import match
+            continue
+        match('x', s)
+        match = None
+    import re
+    try:
+        risky(s)
+        re = None
+    finally:
+        cleanup()
+    re.compile('shadow')
+""")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 2
+        for name in ("search", "match"):
+            assert f"parse {name} occurrence 1 of 1 uncertain" in out
+
+
+@pytest.mark.parametrize("prior", ["", "import re"])
+def test_regex_review_dotted_import(regex_project, prior):
+    root = regex_project()
+    put(root, REGEX_SOURCE, f"""{prior}
+import re._constants
+def parse(s):
+    return re.compile('x')
+import re._constants as re
+re.compile('shadow')
+""")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 1
+        assert "src/parser.py:4:12 parse compile occurrence 1 of 1" in out
+        assert "uncertain" not in out
 
 
 def test_regex_review_structural_arguments(regex_project):

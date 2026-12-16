@@ -281,28 +281,28 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 | --- | --- | --- | --- |
 | `inside(root, name)` | function | 40 | (no docstring) |
 | `read_object(path)` | function | 47 | (no docstring) |
-| `git(root, *args, env, data)` | function | 56 | (no docstring) |
-| `skill_target(root, link)` | function | 64 | Resolve a skill directory link without probing a target outside the checkout. |
-| `feature_path(root, name, *, directory, local, skill_links)` | function | 80 | Validate each component before looking below it, including missing leaves. |
-| `project_path(root, name, **options)` | function | 110 | Allow the shared skills convention only inside the inspected checkout. |
-| `feature_sources(root)` | function | 115 | Validate both mappings, even when a receipt would hide an unsafe config entry. |
-| `feature_context(root, *, harness, inspect_local, delivery_root, setup_route) -> dict` | function | 144 | Resolve public intent first. A setup projection cannot authorize local inspection. |
-| `routing_reader(*, passive_root)` | function | 233 | Use our own resolver, never Python selected by the snapshot being judged. |
-| `project_route(root)` | function | 253 | (no docstring) |
-| `locations(root, *, route)` | function | 265 | Find installed tools from the sync map, plugin settings or conventional destinations. |
-| `requirements(root, *, route)` | function | 410 | (no docstring) |
-| `public_gnd_source(value)` | function | 447 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
-| `gnd_revision(root, command, env, passive)` | function | 457 | Resolve the selected entry point's VCS provenance, when it is observable. |
-| `readiness(root, required, command, env, passive, *, provenance)` | function | 506 | (no docstring) |
-| `reachability_status(root, revisions, *, working, reader)` | function | 531 | Report whether the checked snapshots select reachability and why. |
-| `run_check(root, env, label, argv)` | function | 579 | (no docstring) |
-| `command_overrides(root, paths, phase, planning)` | function | 593 | (no docstring) |
-| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 618 | (no docstring) |
-| `governed(root, action, *args, others)` | function | 706 | Run the installed verifier before any checkout-provided commands. |
-| `regex_selected(repo, prefix, *, tree, head, target)` | function | 723 | Only absence at every authority permits a legacy delivery without the reader. |
-| `regex_status(repo, prefix, *, tree, head, target, parents) -> int` | function | 743 | Judge the frozen tree before any checkout-provided commands. |
-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 777 | (no docstring) |
-| `main()` | function | 836 | (no docstring) |
+| `git(root, *args, env, data, optional)` | function | 56 | (no docstring) |
+| `skill_target(root, link)` | function | 66 | Resolve a skill directory link without probing a target outside the checkout. |
+| `feature_path(root, name, *, directory, local, skill_links)` | function | 82 | Validate each component before looking below it, including missing leaves. |
+| `project_path(root, name, **options)` | function | 112 | Allow the shared skills convention only inside the inspected checkout. |
+| `feature_sources(root)` | function | 117 | Validate both mappings, even when a receipt would hide an unsafe config entry. |
+| `feature_context(root, *, harness, inspect_local, delivery_root, setup_route) -> dict` | function | 146 | Resolve public intent first. A setup projection cannot authorize local inspection. |
+| `routing_reader(*, passive_root)` | function | 235 | Use our own resolver, never Python selected by the snapshot being judged. |
+| `project_route(root)` | function | 255 | (no docstring) |
+| `locations(root, *, route)` | function | 267 | Find installed tools from the sync map, plugin settings or conventional destinations. |
+| `requirements(root, *, route)` | function | 412 | (no docstring) |
+| `public_gnd_source(value)` | function | 449 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
+| `gnd_revision(root, command, env, passive)` | function | 459 | Resolve the selected entry point's VCS provenance, when it is observable. |
+| `readiness(root, required, command, env, passive, *, provenance)` | function | 508 | (no docstring) |
+| `reachability_status(root, revisions, *, working, reader)` | function | 533 | Report whether the checked snapshots select reachability and why. |
+| `run_check(root, env, label, argv)` | function | 581 | (no docstring) |
+| `command_overrides(root, paths, phase, planning)` | function | 595 | (no docstring) |
+| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 620 | (no docstring) |
+| `governed(root, action, *args, others)` | function | 708 | Run the installed verifier before any checkout-provided commands. |
+| `regex_selected(repo, prefix, *, tree, head, target)` | function | 725 | Only absence at every authority permits a legacy delivery without the reader. |
+| `regex_status(repo, prefix, *, tree, head, target, parents) -> int` | function | 746 | Judge the frozen tree before any checkout-provided commands. |
+| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 780 | (no docstring) |
+| `main()` | function | 839 | (no docstring) |
 
 ## skills.commit-checks.scripts.feature_choices — `skills/commit-checks/scripts/feature_choices.py`
 Components: commits.choices
@@ -631,45 +631,51 @@ Review staged or cumulative Python regex calls against a protected target.
 | `Locals.visit_ClassDef(self, node)` | method | 294 | (no docstring) |
 | `Locals.visit_Lambda(self, node)` | method | 299 | (no docstring) |
 | `Locals.visit_comprehension(self, node)` | method | 302 | (no docstring) |
-| `Reader` | class(ast.NodeVisitor) | 308 | Follow imports within the current execution scope and join alternative bindings. |
-| `Reader.block(self, statements)` | method | 319 | (no docstring) |
-| `Reader.bind(self, name, value)` | method | 323 | (no docstring) |
-| `Reader.visit_Import(self, node)` | method | 326 | (no docstring) |
-| `Reader.visit_ImportFrom(self, node)` | method | 330 | (no docstring) |
-| `Reader.visit_Name(self, node)` | method | 335 | (no docstring) |
-| `Reader.visit_Assign(self, node)` | method | 339 | (no docstring) |
-| `Reader.visit_NamedExpr(self, node)` | method | 343 | (no docstring) |
-| `Reader.visit_AnnAssign(self, node)` | method | 349 | (no docstring) |
-| `Reader.visit_ExceptHandler(self, node)` | method | 354 | (no docstring) |
-| `Reader.visit_MatchAs(self, node)` | method | 361 | (no docstring) |
-| `Reader.visit_MatchMapping(self, node)` | method | 368 | (no docstring) |
-| `Reader.nested(self, name, body, *, args, targets, is_class)` | method | 373 | (no docstring) |
-| `Reader.visit_FunctionDef(self, node)` | method | 395 | (no docstring) |
-| `Reader.visit_ClassDef(self, node)` | method | 405 | (no docstring) |
-| `Reader.visit_Lambda(self, node)` | method | 410 | (no docstring) |
-| `Reader.visit_ListComp(self, node)` | method | 414 | (no docstring) |
-| `Reader.alternatives(self, *branches)` | method | 425 | (no docstring) |
-| `Reader.visit_If(self, node)` | method | 436 | (no docstring) |
-| `Reader.visit_IfExp(self, node)` | method | 440 | (no docstring) |
-| `Reader.visit_BoolOp(self, node)` | method | 444 | (no docstring) |
-| `Reader.visit_For(self, node)` | method | 449 | (no docstring) |
-| `Reader.visit_While(self, node)` | method | 456 | (no docstring) |
-| `Reader.visit_Try(self, node)` | method | 461 | (no docstring) |
-| `Reader.visit_Match(self, node)` | method | 467 | (no docstring) |
-| `Reader.visit_Call(self, node)` | method | 471 | (no docstring) |
-| `resolve_calls(tree, *, path)` | function | 481 | (no docstring) |
-| `calls(path, data) -> list[dict]` | function | 487 | (no docstring) |
-| `increases(before, after, *, decisions)` | function | 498 | (no docstring) |
-| `findings(before, after, *, decisions) -> list[dict]` | function | 512 | (no docstring) |
-| `entries(repo, rev, *paths, recursive)` | function | 516 | (no docstring) |
-| `regular(files, name)` | function | 527 | (no docstring) |
-| `blob(repo, oid, name)` | function | 534 | (no docstring) |
-| `scan(repo, prefix, rev, policy)` | function | 541 | (no docstring) |
-| `inventory_entry(repo, rev, path)` | function | 570 | (no docstring) |
-| `ancestry(repo, *revisions)` | function | 580 | (no docstring) |
-| `historical_entry(repo, bases, *, path)` | function | 587 | Return the last shared inventory value or mark incomparable changes. |
-| `inventory_events(repo, *, target, tip, base, paths) -> list[dict]` | function | 608 | (no docstring) |
-| `compare(repo, prefix, *, target, tip, tree) -> int` | function | 626 | (no docstring) |
+| `joined(*states)` | function | 308 | Collect possible imports, including absence on any incoming path. |
+| `Reader` | class(ast.NodeVisitor) | 314 | Follow imports within the current execution scope and join alternative bindings. |
+| `Reader.block(self, statements)` | method | 328 | (no docstring) |
+| `Reader.bind(self, name, value)` | method | 332 | (no docstring) |
+| `Reader.visit_Import(self, node)` | method | 339 | (no docstring) |
+| `Reader.visit_ImportFrom(self, node)` | method | 344 | (no docstring) |
+| `Reader.visit_Name(self, node)` | method | 349 | (no docstring) |
+| `Reader.visit_Assign(self, node)` | method | 353 | (no docstring) |
+| `Reader.visit_NamedExpr(self, node)` | method | 357 | (no docstring) |
+| `Reader.visit_AnnAssign(self, node)` | method | 363 | (no docstring) |
+| `Reader.visit_ExceptHandler(self, node)` | method | 368 | (no docstring) |
+| `Reader.visit_MatchAs(self, node)` | method | 375 | (no docstring) |
+| `Reader.visit_MatchMapping(self, node)` | method | 382 | (no docstring) |
+| `Reader.nested(self, name, body, *, args, targets, is_class)` | method | 387 | (no docstring) |
+| `Reader.visit_FunctionDef(self, node)` | method | 411 | (no docstring) |
+| `Reader.visit_ClassDef(self, node)` | method | 421 | (no docstring) |
+| `Reader.visit_Lambda(self, node)` | method | 426 | (no docstring) |
+| `Reader.visit_ListComp(self, node)` | method | 430 | (no docstring) |
+| `Reader.restore(self, state)` | method | 441 | (no docstring) |
+| `Reader.alternatives(self, *branches)` | method | 446 | (no docstring) |
+| `Reader.visit_If(self, node)` | method | 455 | (no docstring) |
+| `Reader.visit_IfExp(self, node)` | method | 459 | (no docstring) |
+| `Reader.visit_BoolOp(self, node)` | method | 463 | (no docstring) |
+| `Reader.visit_For(self, node)` | method | 468 | (no docstring) |
+| `Reader.visit_While(self, node)` | method | 474 | (no docstring) |
+| `Reader.visit_Break(self, node)` | method | 477 | (no docstring) |
+| `Reader.visit_Continue(self, node)` | method | 480 | (no docstring) |
+| `Reader.loop(self, node, body, test)` | method | 483 | (no docstring) |
+| `Reader.visit_Try(self, node)` | method | 509 | (no docstring) |
+| `Reader.visit_Match(self, node)` | method | 537 | (no docstring) |
+| `Reader.visit_Call(self, node)` | method | 541 | (no docstring) |
+| `resolve_calls(tree, *, path)` | function | 551 | (no docstring) |
+| `calls(path, data) -> list[dict]` | function | 557 | (no docstring) |
+| `increases(before, after, *, decisions)` | function | 568 | (no docstring) |
+| `findings(before, after, *, decisions) -> list[dict]` | function | 582 | (no docstring) |
+| `entries(repo, rev, *paths, recursive)` | function | 586 | (no docstring) |
+| `regular(files, name)` | function | 597 | (no docstring) |
+| `blob(repo, oid, name)` | function | 604 | (no docstring) |
+| `scan(repo, prefix, rev, policy)` | function | 611 | (no docstring) |
+| `inventory_entry(repo, rev, path)` | function | 640 | (no docstring) |
+| `ancestry(repo, *revisions)` | function | 650 | (no docstring) |
+| `historical_entry(repo, bases, *, path)` | function | 657 | Return the last shared inventory value or mark incomparable changes. |
+| `merge_bases(repo, target, commit)` | function | 678 | (no docstring) |
+| `inventory_events(repo, *, target, tip, base, paths) -> list[dict]` | function | 683 | (no docstring) |
+| `compare(repo, prefix, *, target, tip, tree) -> int` | function | 701 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index

@@ -53,8 +53,10 @@ def read_object(path):
     return value
 
 
-def git(root, *args, env=None, data=None):
+def git(root, *args, env=None, data=None, optional=False):
     proc = subprocess.run(["git", "-C", str(root), *args], env=env, input=data, capture_output=True)
+    if optional and proc.returncode == 1:
+        return b""
     if proc.returncode:
         diagnostic = proc.stderr or (proc.stdout if args[0] == "merge-tree" else b"")
         raise ValueError(f"git {args[0]}: {os.fsdecode(diagnostic).strip()}")
@@ -734,7 +736,8 @@ def regex_selected(repo, prefix, *, tree, head, target):
                 continue
             return True
     else:
-        revisions.extend([target, *git(repo, "merge-base", "--all", target, head).decode().split()])
+        bases = git(repo, "merge-base", "--all", target, head, optional=True)
+        revisions.extend([target, *bases.decode().split()])
     policy = str(prefix / ".devtools/regex-review.json")
     return any(rev and git(repo, "--literal-pathspecs", "ls-tree", "-z", rev, "--", policy)
                for rev in dict.fromkeys(revisions))
