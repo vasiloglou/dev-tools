@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Maintain the existing release checks by refreshing both reviewed parity hashes without changing policy.",
+  "files": [
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "6d60dc7d681648c693262fe3a7d33345",
+    "15babf3fe2064116b10ab18e589d0700"
+  ],
+  "version": 1,
+  "id": "df04b71dd0ee49e9a9dec9ba401f8c3e"
+}
