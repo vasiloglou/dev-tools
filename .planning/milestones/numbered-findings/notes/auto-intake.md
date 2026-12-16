@@ -5,3 +5,7 @@ The owner requested “handle issue 178 in the evidence lane with auto=true” a
 ## Plan review pending · 2026-12-16
 
 Claude Code returned a weekly limit notice instead of a review. The run and status each exited 1. Preserve the unsuccessful attempt in attempts/claude-limit. One of five calls consumed. Need an independent completed plan review before the delegated ruling. The phase-1 capture check found no live submit after arming in this linked checkout. A fresh Codex turn here must verify capture before implementation.
+
+## 2026-12-16 · reviewer amendment
+
+The owner instructed “Use Kimi for the remaining reviews and continue with auto=true” in the originating chat. Replace Claude with Kimi k3.1-pro at high effort for the remaining four calls on the configured account. The same packet scope, local commit authority and exclusions apply.
