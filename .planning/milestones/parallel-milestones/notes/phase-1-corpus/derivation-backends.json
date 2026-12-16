@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "milestones": [
+    {
+      "slug": "prepared-derivations", "ref": "refs/heads/demo/prepared", "base": {"ref":"refs/heads/main"},
+      "writes": {
+        "phase-1":[".gnd-planning/milestones/prepared-derivations/"],
+        "phase-2":[".gnd-planning/milestones/prepared-derivations/"],
+        "phase-3":[".gnd-planning/milestones/prepared-derivations/"],
+        "phase-4":[".gnd-planning/milestones/prepared-derivations/"],
+        "close":[".gnd-planning/milestones/prepared-derivations/","exports/prepared/"]
+      }
+    },
+    {
+      "slug": "derivation-backends", "ref": "refs/heads/demo/contract", "base": {"output":"query"},
+      "writes": {
+        "phase-1":[".gnd-planning/milestones/derivation-backends/"],
+        "phase-2":[".gnd-planning/milestones/derivation-backends/"],
+        "close":[".gnd-planning/milestones/derivation-backends/","exports/comparison/"]
+      }
+    },
+    {
+      "slug": "duckdb-derivations", "ref": "refs/heads/demo/duckdb", "base": {"output":"contract"},
+      "writes": {
+        "phase-1":[".gnd-planning/milestones/duckdb-derivations/"],
+        "phase-2":[".gnd-planning/milestones/duckdb-derivations/"],
+        "phase-3":[".gnd-planning/milestones/duckdb-derivations/"],
+        "close":[".gnd-planning/milestones/duckdb-derivations/","exports/duckdb.json"]
+      }
+    },
+    {
+      "slug": "pyrel-derivations", "ref": "refs/heads/demo/pyrel", "base": {"output":"contract"},
+      "writes": {
+        "phase-1":[".gnd-planning/milestones/pyrel-derivations/"],
+        "phase-2":[".gnd-planning/milestones/pyrel-derivations/"],
+        "close":[".gnd-planning/milestones/pyrel-derivations/","exports/pyrel.json"]
+      }
+    },
+    {
+      "slug": "souffle-derivations", "ref": "refs/heads/demo/souffle", "base": {"output":"contract"},
+      "writes": {
+        "phase-1":[".gnd-planning/milestones/souffle-derivations/"],
+        "phase-2":[".gnd-planning/milestones/souffle-derivations/"],
+        "close":[".gnd-planning/milestones/souffle-derivations/","exports/souffle.json"]
+      }
+    },
+    {
+      "slug": "rule-backends", "ref": "refs/heads/demo/rules", "base": {"output":"duckdb"},
+      "writes": {
+        "phase-1":[".gnd-planning/milestones/rule-backends/"],
+        "phase-2":[".gnd-planning/milestones/rule-backends/"],
+        "phase-3":[".gnd-planning/milestones/rule-backends/","registry.json"],
+        "close":[".gnd-planning/milestones/rule-backends/"]
+      }
+    }
+  ],
+  "outputs": [
+    {"id":"query","from":"prepared-derivations","unit":"close","path":"exports/prepared/query.sql","proof":"digest"},
+    {"id":"cases","from":"prepared-derivations","unit":"close","path":"exports/prepared/cases.json","proof":"digest"},
+    {"id":"contract","from":"derivation-backends","unit":"close","path":"exports/comparison/contract.json","proof":"digest"},
+    {"id":"corpus","from":"derivation-backends","unit":"close","path":"exports/comparison/corpus.json","proof":"digest"},
+    {"id":"duckdb","from":"duckdb-derivations","unit":"close","path":"exports/duckdb.json","proof":"qualified"},
+    {"id":"pyrel","from":"pyrel-derivations","unit":"close","path":"exports/pyrel.json","proof":"decision"},
+    {"id":"souffle","from":"souffle-derivations","unit":"close","path":"exports/souffle.json","proof":"decision"}
+  ],
+  "inputs": [
+    {"to":"derivation-backends","phase":"phase-1","output":"query","mode":"base"},
+    {"to":"derivation-backends","phase":"phase-1","output":"cases","mode":"base"},
+    {"to":"duckdb-derivations","phase":"phase-1","output":"contract","mode":"base"},
+    {"to":"duckdb-derivations","phase":"phase-1","output":"corpus","mode":"base"},
+    {"to":"pyrel-derivations","phase":"phase-1","output":"contract","mode":"base"},
+    {"to":"pyrel-derivations","phase":"phase-1","output":"corpus","mode":"base"},
+    {"to":"souffle-derivations","phase":"phase-1","output":"contract","mode":"base"},
+    {"to":"souffle-derivations","phase":"phase-1","output":"corpus","mode":"base"},
+    {"to":"rule-backends","phase":"phase-1","output":"contract","mode":"base"},
+    {"to":"rule-backends","phase":"phase-1","output":"duckdb","mode":"base"},
+    {"to":"rule-backends","phase":"phase-3","output":"pyrel","mode":"artifact","dest":".gnd-planning/milestones/rule-backends/evidence/phase-3/inputs/pyrel.json"},
+    {"to":"rule-backends","phase":"phase-3","output":"souffle","mode":"artifact","dest":".gnd-planning/milestones/rule-backends/evidence/phase-3/inputs/souffle.json"}
+  ]
+}
