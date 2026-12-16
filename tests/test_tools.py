@@ -14,6 +14,7 @@ from functools import cache
 from pathlib import Path
 
 import pytest
+from fixture_git import git_path
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("sync", ROOT / "devtools/sync.py")
@@ -5978,7 +5979,7 @@ class ProgressProject:
         shutil.copytree(ROOT / "plugins" / side, self.plugin)
         self.root = tmp_path / "new project"
         self.root.mkdir()
-        self.env = dict(PATH=os.environ["PATH"], HOME=str(tmp_path), DVT_PYTHON=sys.executable,
+        self.env = dict(PATH=git_path(tmp_path), HOME=str(tmp_path), DVT_PYTHON=sys.executable,
                         PYTHONDONTWRITEBYTECODE="1", GIT_CONFIG_NOSYSTEM="1")
         git_in(self.root, "init", "-q", "-b", "main")
         config = self.root / ".devtools"
@@ -11336,3 +11337,29 @@ def test_wave_accept_alternate_review_receipt_override_and_replay(project):
     refuse("wave-start", "01", "2", expected_ref=decided)
     restore_receipt()
     ok("wave-start", "01", "2")
+
+
+def test_fixture_git_path_preserves_selection(tmp_path, monkeypatch):
+    tools = tmp_path / "developer tools"
+    tools.mkdir()
+    selected = tools / "git"
+    selected.symlink_to(sys.executable)
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setattr(subprocess, "check_output", lambda *a, **kw: str(selected) + "\n")
+    monkeypatch.setenv("PATH", str(tools))
+    assert git_path(tmp_path) == str(tools)  # custom Git wins
+
+    monkeypatch.setenv("PATH", "/usr/bin")
+    monkeypatch.setattr(shutil, "which", lambda name: "/usr/bin/git")
+    assert git_path(tmp_path / "a:b") == "/usr/bin"
+    with monkeypatch.context() as wrong:
+        wrong.setattr(subprocess, "check_output", lambda *a, **kw: "relative/git")
+        with pytest.raises(ValueError, match="executable Git"):
+            git_path(tmp_path)
+    path = git_path(tmp_path)
+    private, inherited = path.split(os.pathsep, 1)
+    assert inherited == os.environ["PATH"] == "/usr/bin"
+    assert list(Path(private).iterdir()) == [Path(private) / "git"]
+    assert (Path(private) / "git").samefile(selected)
+    monkeypatch.setattr(sys, "platform", "linux")
+    assert git_path(tmp_path) == "/usr/bin"
