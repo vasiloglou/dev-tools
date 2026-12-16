@@ -26,6 +26,32 @@ copies. These trials exercise the real commands without launching either client.
 4. Inspect refusal outcomes and writer counts, including the repeat request.
    Check the [badge cases](../extension/README.md) separately.
 
+## From the planning decision through rollback
+
+Run the planning replay and the independent policy controls on beast-3.
+
+```sh
+uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_gnd_application_adoption.py -k 'gnd_first_adoption or test_policy_model_owns_decision'
+```
+
+The replay previews Incremental from Legacy, selects only renewal and binds
+the library CLI to a committed copy of the original tree. The current
+reserved loan must still print `renewed L7` on this baseline. The milestone
+plan and roadmap CONTEXT use the retained baseline results and a measured
+omission of the renewal adapter. Missing permission, an extension permit or
+damaged evidence must stop the first-adoption route before any write.
+
+Both plugin copies exercise both workflows for Claude Code and Codex. The
+offline roadmap sync reads the skills delivered to each harness. Each delivery
+then runs recovery, equivalence, evolution and application once. The separate
+model controls exercise a changed precondition, a missing model and a checker
+failure. Restoring Legacy changes the planning default. To undo the applied
+change, first verify the complete candidate inventory, restore `src/renewal.py`
+and remove the introduced `renewal_gnd/`. Require the complete original
+inventory and replay its three tests and all frozen public results.
+
+## Historical captures
+
 Capture each installation separately in a fresh external directory.
 
 ```sh

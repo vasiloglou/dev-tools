@@ -98,6 +98,18 @@ target. For adoption confirm the destination is still free. Stop on drift.
 Apply only that diff. Repeat validation, conformance, public cases and the
 tree comparison on the result.
 
+## Rehearse rollback
+
+Reversing the planning selection changes the default for future work. Restore
+the setting's previous contents or absence using the saved preview.
+An applied application needs its own rollback. On a disposable copy, first compare the
+entire applied tree with the checked candidate. Stop on drift, including a
+new file inside a generated directory. Restore only the approved edits from
+the frozen baseline and remove only the paths introduced by adoption. Compare
+every path, type, mode and file digest with the baseline, including hidden
+entries and empty directories. Replay the original tests and public commands.
+Hold on any residual path or changed result.
+
 Keep the pin, inputs, working directories, commands, exits, streams, reports
 and file differences. Link each ID to its replay, actual outcome and status.
 Compare the full ID and case sets with the approved plan. Report incomplete
