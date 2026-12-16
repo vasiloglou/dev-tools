@@ -637,6 +637,44 @@ def test_gnd_first_selection_independent_adoption(repo, provider):
         runner["installed_probes"](provider, requests)
 
 
+@pytest.mark.parametrize("provider", SIDES)
+def test_gnd_first_repair_installed_observations(repo, provider):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = json.loads((repo / CELLS).read_bytes())
+    selected = {p: req for p, req in runner["probe_requests"](cases).items()
+                if req[0] in ("rules_check", "review_tool")}
+    actual = runner["installed_probes"](provider, selected)
+    assert len(actual) == 3
+    for path, (positive, negative) in actual.items():
+        probe = selected[path][0]
+        assert [positive, negative] == cases["observations"][probe]
+        if probe == "rules_check":
+            assert positive[-1]["edge"]["repair_agrees_changed_model"] == 1
+            assert set(negative[-1]) == {"changed_input", "changed_model"}
+        else:
+            assert set(positive[-1]) == {"phase", "pr"}
+            assert set(negative[-1]) == {"spec", "plan", "close"}
+
+
+@pytest.mark.parametrize(("name", "old", "new"), [
+    ("rules_check", "return check_repairs(project, repair, args.format == 'json')",
+     "check_repairs(project, repair, args.format == 'json')\n            return 0"),
+    ("review_tool", "try a changed model", "keep the same model"),
+    ("review_tool", 'DIFF_SUBJECTS = ("phase", "pr")', 'DIFF_SUBJECTS = ("phase", "pr", "spec")'),
+])
+def test_gnd_first_repair_installed_mutation(repo, name, old, new):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = json.loads((repo / CELLS).read_bytes())
+    requests = runner["probe_requests"](cases)
+    path = next(p for p, request in requests.items() if request[0] == name)
+    script = repo / "plugins/dvtp" / path
+    source = script.read_text()
+    assert source.count(old) == 1
+    script.write_text(source.replace(old, new))
+    with pytest.raises(ValueError, match=name + r"\.py:"):
+        runner["installed_probes"]("dvtp", {path: requests[path]})
+
+
 def test_parity_prerequisite_refusal_in_one_installation(repo):
     runner = runpy.run_path(str(repo / RUNNER))
     cases = runner["catalog"]()[0]

@@ -269,6 +269,15 @@ At the start of Implement, read the developer-local trials table from `coder_poo
 
 Give the trial the same frozen base, unchanged brief, allowlist, added-line budget and focused test as the primary. Use the trial invocation in the coders skill with this section's coder argv. For Qwen use `{model}` as the argument to `-m` and feed the brief on stdin. For Kimi's proved default use `{brief}` as its prompt argument. A trial may run beside the primary while its reservation counts against the phase cap. After the primary is between tasks, import the result with `trial --phase-dir FOLDER --import-result PATH` and record the manifest. Primary rounds and task commits use only retained primary work. The trial's patch is evidence and is never applied or merged.
 
+Apply the six duties selected in Specify to the actual changed paths. Start
+with the first public action and its checkpoint. Reuse the selected component,
+parse input once and pass the typed facts to the guarded rule. Exercise the
+public consumer on the original case, a legal changed input, and a changed
+model with the original input. Record observed outcomes against the locked
+expectations, including the bypass control. An external predicate needs the
+approved contracts and unavailable-case regression in **Selected repairs** in
+`{{devtools:skill_root}}/components/references/rules.md`.
+
 ### 2.3 Focused verification and scope
 
 For each fix, first reproduce the defect with a focused failing test. Run that
@@ -327,6 +336,14 @@ Without such an input it is style. A reviewer must not create another full-suite
 replay, oracle-validation or evidence-review round.
 
 When a project uses coders, a commit fixing a reproduced review finding carries the trailer from `stamp --repairs ROUND/FN` alongside its coder trailer. Repeat the option for each finding repaired in the commit.
+
+In the ordinary diff inspection, and in any selected independent review,
+challenge all six duties against the approved baseline. Trace the first
+checkpoint, reader, reuse choice and single decision owner. Compare the
+changed-input and changed-model evidence with the independent expected
+results. Record each reproduced failure with its public consequence in the
+existing findings ledger when reviewing. Resolve missing proof, duplicate
+decisions and open blockers before accepting the affected change.
 
 ### 2.6 Commit
 

@@ -4672,6 +4672,23 @@
         "stdout": ""
       }
     },
+    "09b556e039cb505cf5a5f0a5dd71f1ba185665400ca70139bd5666720f70d022": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "_plan_approval_problems at 7096. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "09c9c3dc5ee3381cfac3ef58b525556d63820d248db226acacafc025bfef009e": {
       "base": {
         "argv": [
@@ -7519,6 +7536,23 @@
     },
     "10627149c9bf108cbc1a45367ee5301406aa30924590a991defdf54eb2cd1b5a": {
       "disposition": "Phase 6. Probes.install line 1477, column 16, local.write_text. Leave malformed local Claude settings as a trap for the no-consent inspection. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "106b99672b688cd0f8e9a7f327c3f562111227d1726b2b5193de264d4e2f3427": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_behavior at 222. Keep the release refusal on incomplete parity and include the new shared export. See release preflight and parity caller cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -11983,6 +12017,23 @@
         "stdout": ""
       }
     },
+    "1a5748cfb7c5a998aaa8bb9f6978baea9f21bf4f2b9a4c4379007db6443506bc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "cmd_apply at 725. Show adoption advice for a delivered workflow on apply. Preserve the project choice and approved plan. See the sync upgrade cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1a576b9b88ef9c441edc84b964eacc4a06df673a6f3202079f25488b317aef7b": {
       "base": {
         "argv": [
@@ -13972,6 +14023,23 @@
         "stdout": ""
       },
       "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1ede6b9aeb0a3655b44ba598dfeabb38c5ac221e8c28baf4c2a7c97447d96991": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_sections at 540. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -17574,6 +17642,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "272bcc059ca46440159d50195397a4daf1e4f9e384ed54da9a9c7e8ee594a346": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "roadmap_estimate at 951. Keep old plan-set identities and verify an optional prerequisite digest in selected manifests. See T3, T4 and the estimate readers. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -23617,6 +23702,23 @@
         "stdout": ""
       }
     },
+    "33f05208fa8f01561b32ffe5e96a0db74238e8fd69218cee57deacc3d4f02d8c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "configure at 1320. Show adoption alongside setup advice and preserve the existing delivery choice. See the setup preview and apply inventories. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "33f6f65f7a4f2a81cbdebe384e5596a9cdecdf6333dd4387a5835fc68871f961": {
       "disposition": "Phase 6. Probes.install line 1225, column 16, invoke. Unset the fixture's explicit hooks path to exercise implicit hook discovery. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -27898,6 +28000,23 @@
     },
     "3d75a791be222a457c2970448b301cc7d39c66b9365779072bb2f7605d4707e1": {
       "disposition": "Phase 5. Probes.install line 1235, column 29, sync_feature_tools. Construct a synced delivery for the route control. Static result unproved. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3d937fc8f98aabc7c7a56bdf8291b2f7f09b7923d3e956e437e4fb8c45be9b80": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_sections at 548. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -33115,6 +33234,23 @@
         "stdout": ""
       }
     },
+    "479aa314fa7e006efbffdbc737493d2225b2b2c3e14787c3a9d5686ac74ebe68": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_plans at 2634. Check the proposed declaration or compare the approved one alongside ordinary plan checks. See T1, T3 and T4. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "479b53ac8f65a629f2bcd9e355ae14152510b8edecd70fe4423b177df2a4da11": {
       "base": {
         "argv": [
@@ -35078,6 +35214,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "4b9f7a8a1ef3a441e596f5004f24fb46004115922d651b9a77c6a91fb4c8ba51": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_plans at 2645. Check the proposed declaration or compare the approved one alongside ordinary plan checks. See T1, T3 and T4. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -43252,6 +43405,23 @@
         "stdout": ""
       }
     },
+    "5d6de9297e4901c4919dc703c532ef7e0738b01ae6dbe0530f2fd35f224f211b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "gate_problems at 7165. Check the selection on entry even if a phase directory is missing. Recover only earlier committed approvals. See the no-approval and pre-catalog cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5d6eadb31d7007d3dcf45902796bfbcf75b396fa7167aad105e315f4d524a99b": {
       "base": {
         "argv": [
@@ -45168,6 +45338,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "613f1cc282c3af725c45a4c7c51996d252dc583e177e1ce57d14ead1e98577a1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_sections at 544. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -49905,6 +50092,23 @@
         "stdout": ""
       },
       "disposition": "GND existing applications, phase 2. union_controls at original line 623. The same exception handling reports missing or invalid policies per skill. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6acf6bcee077507a8917814b5def263b2a89e4486f9ce951b7183448b457f1a2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "gate_problems at 7155. Check the selection on entry even if a phase directory is missing. Recover only earlier committed approvals. See the no-approval and pre-catalog cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -57220,6 +57424,40 @@
         "stdout": ""
       }
     },
+    "7a931258a9952d4b6ed13c1017c2482e7adca9f6473661cc6cebdb55f209e756": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "advance_locked at 7225. Retain the approved declaration digest with selected plans. Preserve unselected identities. See T4 and wave adoption. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7a94c9fb5071161457d3194d55ee3affd54df8f69af6edb38469e4c9b1ba1119": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "advance_locked at 7246. Retain the approved declaration digest with selected plans. Preserve unselected identities. See T4 and wave adoption. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7a95166726054d09a50cd17bae87985faffa4db57c0db29b684771ed39f25e0a": {
       "base": {
         "argv": [
@@ -58318,6 +58556,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1064. The public operation still selects its original lock and calls _restrict inside it. Authenticated record now persists selected scope exclusions under the same decision lock. Fresh empty selection cannot open a standing scope. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7cd8a73000358e41b9413db3ea06e815ed209dce2253d978f5113113f7d13639": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "main at 1400. Route a selected repair population through the existing GND settings and independent binding counts. Preserve other rule selectors and refuse mixed subjects. See the repair, prerequisite and rule examples. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -65486,6 +65741,23 @@
         "stdout": ""
       }
     },
+    "8bf841192fb7410bd134900534ec93825ab61b81aa5dff77e88e7faad7e7e946": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "_plan_approval_problems at 7094. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8bfa73eb1b53d4fada9994df63cdb6a274b3fe367aefc8c373f5b48ee4185975": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -68099,6 +68371,23 @@
         "stdout": ""
       }
     },
+    "914ec0dcd37d2cc2706154afa710927e5e14a1c323ad5556c7d654c1ef4d58fd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "cmd_check at 6911. Separate the explicit prerequisite subject from all other selectors. See T1 and the ordinary unselected command in T3. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "915423075e4585df176d39c75dfdf549f233d4d4745b9d4464926ced502ebb5b": {
       "base": {
         "argv": [
@@ -69608,6 +69897,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "94843d7018cd21ab292feded1e7afd3a4fe5da36d36bb2de3525722832268a8d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_sections at 553. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -73645,6 +73951,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9cf3049dfaccd98cb53acbef754792e433172b5dd764df390590b31859ac72f0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "cmd_check at 6923. Separate the explicit prerequisite subject from all other selectors. See T1 and the ordinary unselected command in T3. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -79487,6 +79810,23 @@
         "stdout": ""
       }
     },
+    "a8d31a8e66c4deb70e64d28eaff66316ca208a09abd067c15027bc46aadfbb87": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "cmd_apply at 706. Show adoption advice for a delivered workflow on apply. Preserve the project choice and approved plan. See the sync upgrade cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a8da14e35daab7441a30541313dbe80758de21baae01c2b9439daee0e4a8c5f6": {
       "base": {
         "argv": [
@@ -79978,6 +80318,23 @@
     },
     "a97b6ad4d09d41c6938c0b8f7cfe53fa9706353d3f35b153e648de6c67b28895": {
       "disposition": "Phase 5. Probes.install line 1190, column 34, dict. Set independent expectations for a partial index, implicit hook and unread local features. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a9842368f4f2ff23239d19afd744db1b8b27074d19607ce8cf46b61db52fad94": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_sections at 545. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -83843,6 +84200,23 @@
         "stdout": ""
       }
     },
+    "b2a38d9fffa1bda3c63f055a1246443c80a59a0be89b6daa005e7746b090bc6d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "_plan_approval_problems at 7099. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b2a6fc3ffbfef26fcfa13627a69b50089e6e0d24b170d8a2f4ac30f9b2b2377c": {
       "base": {
         "argv": [
@@ -86152,6 +86526,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b78d3f1f22e9f0a5fd0b71f728941dce6a92319fc961765b1057eed985abf09a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "wave_approved_plan_additions at 6395. Use the same plan-set identity for historical approval and wave additions. See the gap and adoption controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -89825,6 +90216,23 @@
         "stdout": ""
       }
     },
+    "bf9b1aea0b2d795010eb013a8e00dd04d11dd1420682fba6101cc4f12522e9a3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "gate_problems at 7194. Check the selection on entry even if a phase directory is missing. Recover only earlier committed approvals. See the no-approval and pre-catalog cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bfa75d929e9eb6ce4475ec7696bc04253b158960a8b40008add2910839d5b5da": {
       "base": {
         "argv": [
@@ -92281,6 +92689,23 @@
         "stdout": ""
       }
     },
+    "c54d4f95c37fb3ba927d829033f16792a23337d0cb053064f6c378eaf5a1bddb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "main at 1409. Route a selected repair population through the existing GND settings and independent binding counts. Preserve other rule selectors and refuse mixed subjects. See the repair, prerequisite and rule examples. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c5554ed350eb920a1a23b4c5003f3aa6aa81e5edf1c6f062d75ad69032a47e2d": {
       "disposition": "Phase 6. Probes.install line 1282, column 34, dict. Set independent expectations for a partial index, implicit hook and unread local features. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -93390,6 +93815,23 @@
         "stdout": ""
       }
     },
+    "c76716972d0f06b2a6013d3e09be122f8823fd091f4d6460614c735965a33697": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_sections at 543. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c7682cd09b0c30076ccd167658fc5efb1bd5bd4316c43871f11589e27a30b5ab": {
       "base": {
         "argv": [
@@ -93875,6 +94317,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c8757feccf1f534bfc14758bd8ff71a2a01d71b357f56c36bc8774322b045a83": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_sections at 546. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -95787,6 +96246,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "cc634f0dec8b3992fa805c42eff6a2064d8baa794db6517784e38debe3e76ae6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "configure at 1315. Show adoption alongside setup advice and preserve the existing delivery choice. See the setup preview and apply inventories. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -104747,6 +105223,23 @@
         "stdout": ""
       }
     },
+    "dfe0cec12f345c986c58b834caf7210792a9376090f7a2770fad6a9a182bb5e9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_sections at 542. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dfe3371549051de6c84468cad6b5d7543433a612762bedbc675b794324106fbf": {
       "base": {
         "argv": [
@@ -105413,6 +105906,23 @@
         "stdout": ""
       }
     },
+    "e15cc6c465c0f5fbaffafa53b75d993836454fe644613ade3e5ba7861200b294": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "main at 1334. Route a selected repair population through the existing GND settings and independent binding counts. Preserve other rule selectors and refuse mixed subjects. See the repair, prerequisite and rule examples. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e15cdb5a1356cbc705adc6d74719dbf7265df5cbcb0453c31533523466940e33": {
       "base": {
         "argv": [
@@ -106044,6 +106554,23 @@
         "stdout": ""
       }
     },
+    "e2bb83876d1b6236cd295c0f46c1e8a3fec7859b5078a2f4851dcf645a871047": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_sections at 541. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e2c4ee0a02ce25b380a57019fc2f4c3576e463bbbc5c22b747992853cbf2dc08": {
       "disposition": "Probes.install at 1034, unlink. Delete only the authorized copy of the capture observer to distinguish missing delivery from an unrelated outside path. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -106301,6 +106828,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute sync:cmd_apply directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e31a9882b93df34f5121e94ac17e410acad52c42d6635e48132d5a564edf02f2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "gate_problems at 7132. Check the selection on entry even if a phase directory is missing. Recover only earlier committed approvals. See the no-approval and pre-catalog cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -108725,6 +109269,23 @@
         "stdout": ""
       }
     },
+    "e7d409b8b4f55d64ff4aa2a8f537a807444e4c9a0962e9ea414eafbf270d397a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "main at 1406. Route a selected repair population through the existing GND settings and independent binding counts. Preserve other rule selectors and refuse mixed subjects. See the repair, prerequisite and rule examples. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e7dddee6199e41af868fd9d9da1565711eb8703da63bcd270b7ed9d80b50bf5f": {
       "disposition": "Probes.install at 1172, diagnose. Require exit 1 after duplicating Claude handlers and compare the report with a single broken capture row. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -109698,6 +110259,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ea2def0a8b41075ef1d3647118d0c86d17a5526c27404b1912c90b8b61963c44": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "main at 1408. Route a selected repair population through the existing GND settings and independent binding counts. Preserve other rule selectors and refuse mixed subjects. See the repair, prerequisite and rule examples. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -115736,6 +116314,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:Host.live line 587. The original current topic and commit branch checks are intact. During a Codex repair the attachment check also applies to every registered inheritor in the signed terms. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f6ba27993d870cb1fa73fc0617025b7b1e7c371e656b2312941e5144af82abe0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "_plan_approval_problems at 7090. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"

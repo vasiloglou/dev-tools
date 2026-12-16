@@ -12,6 +12,24 @@ function, the specific layer, the specific document the rule constrains in this
 phase — or argues it inapplicable in one sentence. Silence on a rule is a
 review finding.
 
+### Material decisions in this diff
+
+At the spec gate the owner compares proposed paths and decision owners with
+the approved baseline. Select each new or materially changed decision and
+record why a touched path changes no decision when that is unclear. Apply
+GND-first, MVP-first, Structured inputs, General repairs, Reuse first and
+Executable evidence to those decisions throughout implementation. Use the six
+duties and worked repair packet in the installed components reference,
+`{{devtools:skill_root}}/components/references/rules.md`, under **Selected repairs**.
+
+Build the smallest public action first. Feed its typed inputs through the
+selected reader into the reused component and the single decision owner.
+Record the first result and the refusal and bypass controls. For a modeled
+repair vary the input and model separately. Reconcile actual changed paths
+with the selection before claiming completion. Resolve a missing proof,
+second decision owner or reproduced failure in the affected change. Older
+decisions outside the diff acquire no obligation from this selection.
+
 ## The format of a standing rule
 
 The project owns its rules; this file ships none of them. Each rule, wherever

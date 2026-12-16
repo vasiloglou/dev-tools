@@ -122,6 +122,12 @@ that reviewer's opinion. Native milestone setup reports the measured stop
 separately from approval. Sync-only milestone users inspect the same Git
 history and ruling manually.
 
+A phase or PR repair uses the authorized diff round. Enter a reproduced input
+failure and a reproduced model failure as separate findings in its ledger.
+Link the observed and expected results and the regression for each. A round
+budget exhausted with an open blocker leaves the affected decision held.
+Only the owner can authorize further review.
+
 ## The stop rule
 
 Track two numbers across repeated review rounds over one artifact, and compute

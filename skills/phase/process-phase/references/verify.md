@@ -72,6 +72,15 @@ does not change status or fix code.
 
 For an unattended roadmap, the trusted supervisor runs these checks as the installed coders loop’s gates, selected review and refactoring, regression, selected attestation and local close. Return the verified receipt for this full phase identifier. On refusal, reconcile the durable checkpoint before resuming this same phase.
 
+Compare the final changed paths with the owner-approved decisions in Specify.
+Verify all six duties with the focused results, including the first action,
+reuse evidence, reader audit where selected, and tests of allowed, refused
+and bypassed decisions. For each selected modeled repair run the **Selected
+repairs** command in `{{devtools:skill_root}}/components/references/rules.md`.
+Record the exit, rule bindings and observed outcomes beside their independent
+expectations. Resolve an uncovered change with the owner. Missing judgments
+and reproduced failures hold the affected change.
+
 ## Installed selection
 
 An explicit owner decision can require stronger completion evidence.

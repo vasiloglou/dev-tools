@@ -64,6 +64,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
 import argparse
 import datetime
 import fnmatch
+import hashlib
 import importlib.util
 import itertools
 import json
@@ -299,7 +300,7 @@ def checkout_root() -> Path:
 PLUGIN = plugin_root(Path(__file__).resolve())
 SETTINGS_FILE = (checkout_root() / '.devtools' / 'rules_check.settings.json' if PLUGIN
                  else Path(__file__).resolve().with_suffix('.settings.json'))
-SETTINGS = {} if PLUGIN and __name__ == '__main__' else load_settings(SETTINGS_FILE)
+SETTINGS = {} if __name__ == '__main__' else load_settings(SETTINGS_FILE)
 
 
 def index_script(root: Path) -> Path:
@@ -469,7 +470,8 @@ def features(gnd: list, command: str = 'check', flags: tuple = NEWER) -> set:
     return {flag for flag in flags if not done.returncode and flag in done.stdout}
 
 
-def judge(gnd: list, folder: Path, head: dict, base: dict | None, diagnose: bool = False) -> dict:
+def judge(gnd: list, folder: Path, head: dict, base: dict | None, diagnose: bool = False, *,
+          match_exit: bool = False) -> dict:
     """The report of `gnd check` on the head facts, against the base facts when given. With `diagnose`,
     each guarded verdict also says how many bindings its antecedent had."""
     for name, doc in (('head', head), ('base', base)):
@@ -488,6 +490,8 @@ def judge(gnd: list, folder: Path, head: dict, base: dict | None, diagnose: bool
         raise Problem(f'gnd check failed (exit {done.returncode}): {(done.stderr or done.stdout).strip()[:600]}')
     if not isinstance(report, dict):
         raise Problem(f'gnd check wrote no report (exit {done.returncode})')
+    if match_exit and (type(report.get('exit_code')) is not int or report['exit_code'] != done.returncode):
+        raise Problem('GND process exit disagrees with its repair report')
     if report.get('exit_code') not in BANDS or not isinstance(report.get('verdicts'), list):
         issues = '; '.join(f'{i.get("path")}: {str(i.get("message"))[:200]}' for i in (report.get('issues') or [])[:5])
         raise Problem(f'gnd did not judge the rules ({report.get("outcome")}, exit {report.get("exit_code")}): '
@@ -1198,6 +1202,225 @@ def prerequisite_rules(pop_path, *, as_json):
     return int(bool(results))
 
 
+REPAIR_CHALLENGES = ('original', 'changed_input', 'changed_model')
+
+
+def repair_fields(value, fields, *, optional=()):
+    required = set(fields.split())
+    if not isinstance(value, dict) or not required <= value.keys() <= required.union(optional):
+        raise Problem(f'expected repair fields {", ".join(sorted(required))}')
+    return value
+
+
+def repair_text(value, field):
+    if not isinstance(value, str) or not value.strip() or value != value.strip():
+        raise Problem(f'missing or ambiguous {field}')
+    return value
+
+
+def repair_json(data):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise Problem(f'duplicate JSON field {key}')
+            result[key] = value
+        return result
+
+    def invalid(value):
+        raise Problem(f'invalid JSON constant {value}')
+
+    return json.loads(data.decode('utf-8'), object_pairs_hook=unique, parse_constant=invalid)
+
+
+def repair_file(root, name):
+    """Read a regular file through a project-relative path without link traversal."""
+    name = repair_text(name, 'evidence path')
+    relative = Path(name)
+    if (relative.is_absolute() or '..' in relative.parts or relative.as_posix() != name
+            or '\\' in name or not relative.parts):
+        raise Problem(f'expected a project-relative evidence path: {name}')
+    path = root / relative
+    if path.resolve() != path or not path.is_file():
+        raise Problem(f'missing or indirect repair evidence: {name}')
+    return path.read_bytes()
+
+
+def repair_asset(root, ref):
+    repair_fields(ref, 'path sha256')
+    data = repair_file(root, ref['path'])
+    if hashlib.sha256(data).hexdigest() != ref['sha256']:
+        raise Problem(f'stale repair evidence: {ref["path"]}')
+    return data
+
+
+def repair_result(result):
+    """A completed public judgment: exit 0 or 1 and its raw JSON output."""
+    repair_fields(result, 'exit output')
+    if type(result['exit']) is not int or result['exit'] not in (0, 1) or result['output'] is None:
+        raise Problem('unresolved public repair result')
+    # Bind JSON values by content, independent of key order and Python's True == 1.
+    output = json.dumps(result['output'], sort_keys=True, separators=(',', ':'), allow_nan=False)
+    return dict(code=result['exit'], output=output)
+
+
+def repair_case(root, decision, challenge, case):
+    repair_fields(case, 'input model expected replay')
+    identities = {}
+    for axis in ('input', 'model'):
+        repair_asset(root, case[axis])
+        identities[axis] = case[axis]['sha256']
+    replay = repair_json(repair_asset(root, case['replay']))
+    repair_fields(replay, 'decision challenge input model result')
+    source = dict(decision=decision, challenge=challenge, **identities)
+    if any(replay[key] != value for key, value in source.items()):
+        raise Problem(f'{challenge}: public replay belongs to a different decision, input or model')
+    binding = dict(decision=decision, challenge=challenge)
+    expected = dict(binding, **repair_result(case['expected']))
+    observed = dict(binding, **repair_result(replay['result']))
+    return identities, expected, observed
+
+
+def repair_external(root, decision, models):
+    external = repair_fields(decision['external'], 'predicate ruling regression')
+    predicate = repair_fields(external['predicate'], 'unsupported input_contract result_contract unavailable owner')
+    for field, value in predicate.items():
+        repair_text(value, field)
+    grant = repair_json(repair_asset(root, external['ruling']))
+    scope = dict(decision=decision['id'], invariant=decision['invariant'], owner=decision['owner'],
+                 observations=decision['observations'], predicate=predicate, regression=external['regression'])
+    repair_fields(grant, 'decision invariant owner observations predicate regression approved approved_by')
+    repair_text(grant['approved_by'], 'approving owner')
+    if grant['approved'] is not True or any(grant[k] != v for k, v in scope.items()):
+        raise Problem('external predicate lacks matching scoped approval')
+    regression = repair_json(repair_asset(root, external['regression']))
+    repair_fields(regression, 'decision predicate case')
+    if regression['decision'] != decision['id'] or regression['predicate'] != predicate:
+        raise Problem('regression does not cover the approved external predicate')
+    case = regression['case']
+    axes, expected, observed = repair_case(root, decision['id'], 'unavailable', case)
+    if axes['model'] not in models:
+        raise Problem('unavailable regression names an unselected model')
+    if expected['code'] != 1:
+        raise Problem('the unavailable predicate regression must expect a refusal')
+    return expected, observed
+
+
+def repair_population(root, decision):
+    repair_fields(decision, 'id invariant owner reuse observations', optional=('external',))
+    for field in ('id', 'invariant', 'owner'):
+        repair_text(decision[field], field)
+    reuse = repair_fields(decision['reuse'], 'choice component evidence')
+    if reuse['choice'] not in ('reuse', 'adapt', 'new'):
+        raise Problem('expected reuse, adapt or new for the component choice')
+    repair_text(reuse['component'], 'existing component or search')
+    if not repair_asset(root, reuse['evidence']).strip():
+        raise Problem('empty reuse evidence')
+    observations = repair_json(repair_asset(root, decision['observations']))
+    repair_fields(observations, 'decision cases')
+    if observations['decision'] != decision['id']:
+        raise Problem('observations belong to a different decision')
+    cases = repair_fields(observations['cases'], ' '.join(REPAIR_CHALLENGES))
+    facts = dict(expected_result=[], observed_result=[], original_output=[])
+    identities = {}
+    for challenge in REPAIR_CHALLENGES:
+        axes, expected, observed = repair_case(root, decision['id'], challenge, cases[challenge])
+        identities[challenge] = axes
+        facts['expected_result'].append(expected)
+        facts['observed_result'].append(observed)
+        if challenge == 'original':
+            facts['original_output'].append(dict(decision=decision['id'], output=observed['output']))
+    for name, axis in (('changed_input', 'input'), ('changed_model', 'model')):
+        changed = {key for key, value in identities[name].items() if value != identities['original'][key]}
+        if changed != {axis}:
+            raise Problem(f'{name} must change only the {axis} bytes')
+    if 'external' in decision:
+        expected, observed = repair_external(root, decision, {axes['model'] for axes in identities.values()})
+        facts['expected_result'].append(expected)
+        facts['observed_result'].append(observed)
+    return facts
+
+
+def repair_model(challenges):
+    """Agreement and discrimination are guarded constraints over the recorded public facts."""
+    roles = [['decision', 'decision'], ['challenge', 'challenge'], ['code', 'code'], ['output', 'output']]
+    types = {'values': dict(decision='String', challenge='String', code='Integer', output='String'),
+             'facts': {
+                 'expected_result': dict(reading='{Decision} in {Challenge} expects {Code} and {Output}', roles=roles),
+                 'observed_result': dict(reading='{Decision} in {Challenge} returned {Code} and {Output}', roles=roles),
+                 'original_output': dict(reading='{Decision} originally returned {Output}', roles=[roles[0], roles[3]])}}
+    rules = []
+    for challenge in challenges:
+        bind = dict(decision='$decision', challenge=challenge, code='$code', output='$output')
+        expected = dict(fact_type='expected_result', bind=bind)
+        observed = dict(fact_type='observed_result', bind=bind)
+        rules.append(dict(id='repair_agrees_' + challenge, type='guarded', antecedent=[expected],
+                          consequent=dict(atom=observed), remedy='Reproduce the expected public result.'))
+        if challenge in ('changed_input', 'changed_model'):
+            original = dict(fact_type='original_output', bind=dict(decision='$decision', output='$output'))
+            rules.append(dict(id='repair_varies_' + challenge, type='guarded', antecedent=[observed],
+                              consequent=dict(absence=original), remedy='Supply a discriminatory public output.'))
+    return model(types, rules), rules
+
+
+def repair_judgment(gnd, folder, decision, facts):
+    challenges = REPAIR_CHALLENGES + (('unavailable',) if 'external' in decision else ())
+    built, rules = repair_model(challenges)
+    (folder / 'model.json').write_text(json.dumps(built), encoding='utf-8')
+    report = judge(gnd, folder, {'facts': facts}, None, diagnose=True, match_exit=True)
+    broken, unclear = findings(report, rules)
+    counts = bindings(report)
+    required = {r['id'] for r in rules}
+    if (counts.keys() != required or len(report['verdicts']) != len(required)
+            or any(type(count) is not int or count != 1 for count in counts.values())):
+        raise Problem(f'incomplete GND binding counts: {counts}')
+    failed = {r['id'] for _, r, _, _ in broken}
+    for verdict in report['verdicts']:
+        name = verdict['address'].removeprefix('constraint:')
+        if (verdict['verdict'] != ('fail' if name in failed else 'pass')
+                or verdict['guarded_antecedent'].get('first_empty_atom_index') is not None):
+            raise Problem(f'GND could not judge {name}')
+    if any(not b for _, _, b, _ in broken):
+        raise Problem('GND omitted the failing repair binding')
+    if (unclear or report['exit_code'] != int(bool(broken))
+            or report.get('outcome') != ('violated' if broken else 'accepted')):
+        raise Problem('inconsistent GND repair verdict')
+    results = [dict(decision=decision['id'], rule=r['id'], binding=b, remedy=r['remedy']) for _, r, b, _ in broken]
+    return results, counts
+
+
+def check_repairs(root, path, as_json):
+    results, counts = [], {}
+    decision_id = None
+    try:
+        name = str(path.relative_to(root)) if path.is_absolute() else str(path)
+        packet = repair_fields(repair_json(repair_file(root, name)), 'version decisions')
+        if type(packet['version']) is not int or packet['version'] != 1:
+            raise Problem('expected repair evidence version 1')
+        decisions = packet['decisions']
+        if not isinstance(decisions, list) or not decisions:
+            raise Problem('select at least one repair decision')
+        gnd, available = trial_gnd_command()
+        if not available:
+            raise Problem(f'repair evidence requires GND at {GND_REVISION}')
+        with tempfile.TemporaryDirectory() as tmp:
+            for decision in decisions:
+                decision_id = repair_text(decision.get('id'), 'decision id') if isinstance(decision, dict) else None
+                if decision_id in counts:
+                    raise Problem('duplicate repair decision')
+                facts = repair_population(root, decision)
+                broken, counts[decision_id] = repair_judgment(gnd, Path(tmp), decision, facts)
+                results.extend(broken)
+    except (Problem, OSError, ValueError, TypeError, KeyError, RuntimeError, AttributeError) as exc:
+        results.append(dict(decision=decision_id, rule='repair_evidence', binding=None, remedy=str(exc)))
+    if as_json:
+        print(json.dumps(dict(ok=not results, results=results, bindings=counts)))
+    else:
+        print('\n'.join(f"{r['decision'] or ''} {r['rule']}: {describe(r['binding'])} {r['remedy']}"
+                        for r in results) or 'repair evidence: no findings')
+    return int(bool(results))
+
+
 def handoff_rules(pop_path: Path | None, as_json: bool) -> int:
     """Judge observed hand-off facts or check every required rule on both its examples."""
     gnd = shutil.which('gnd')
@@ -1376,6 +1599,7 @@ def main(argv: list[str] | None = None) -> int:
     search_view.add_argument('--staged', action='store_true', help='judge the staged search requirement')
     search_view.add_argument('--range', dest='revision_range', help='judge each commit in BASE..TIP')
     run_check.add_argument('--prerequisites', type=Path, metavar='POPULATION', help='judge prerequisite edges')
+    run_check.add_argument('--repair-evidence', type=Path, metavar='FILE', help='judge selected repair observations')
     run_check.add_argument('--handoff', type=Path, metavar='POPULATION', help='judge a hand-off population')
     run_check.add_argument('--trials', type=Path, metavar='POPULATION', help='judge phase trials or a paid launch')
     run_check.add_argument('--branches', type=Path, metavar='POPULATION', help='judge local phase branch registrations')
@@ -1395,9 +1619,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     project = checkout_root() if args.root == Path.cwd() else args.root.resolve()
     prerequisites = getattr(args, 'prerequisites', None)
+    repair = getattr(args, 'repair_evidence', None)
+    if repair and any((args.base, args.phase, args.search, args.working_tree, args.staged, args.revision_range,
+                       prerequisites, args.handoff, args.trials, args.branches)):
+        parser.error('--repair-evidence selects a single check')
     project_settings = project / '.devtools' / 'rules_check.settings.json'
-    if PLUGIN or (prerequisites and project_settings.is_file()):
-        SETTINGS_FILE = project_settings
+    use_project = PLUGIN or ((prerequisites or repair) and project_settings.is_file())
+    if use_project or not SETTINGS:
+        if use_project:
+            SETTINGS_FILE = project_settings
         # Standalone component checks and shipped rule populations have no
         # dependency on workflow delivery. Only plan facts need a phase tool.
         plans = ((args.command == 'check' and bool(args.phase)) or
@@ -1405,14 +1635,17 @@ def main(argv: list[str] | None = None) -> int:
         try:
             SETTINGS = load_settings(SETTINGS_FILE, plans=plans)
         except SystemExit:
-            if not prerequisites:
+            if not (prerequisites or repair):
                 raise
-            result = dict(rule='prerequisites', binding=None, remedy=f'invalid GND settings: {SETTINGS_FILE}')
+            result = dict(rule='repair_evidence' if repair else 'prerequisites', binding=None,
+                          remedy=f'invalid GND settings: {SETTINGS_FILE}')
             print(json.dumps(dict(ok=False, results=[result])) if args.format == 'json' else result['remedy'])
             return 1
     if args.command == 'check' and args.phase and args.base:
         parser.error('--phase judges the plans as written: leave out --base')
     try:
+        if repair:
+            return check_repairs(project, repair, args.format == 'json')
         if getattr(args, 'prerequisites', None):
             return prerequisite_rules(args.prerequisites, as_json=args.format == 'json')
         if args.command == 'trial-gnd':

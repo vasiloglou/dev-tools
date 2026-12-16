@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "e68a3ff5e993a32b2c5d55f948276b4331e7aab99623cccc7d93a821426ce009"
+CASE_SHA256 = "8641d3827b2236b4108cdffc6e8a87b81d867233747d0cd7822d5ed75c65c104"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -765,6 +765,92 @@ class _RoadmapProbe:
 
     def review(self, stage, unit):
         raise AssertionError("unselected review")
+
+
+def parity_asset(root, name, value):
+    data = json.dumps(value).encode("utf-8")
+    (root / name).write_bytes(data)
+    return dict(path=name, sha256=digest(data))
+
+
+def repair_cases(path, root, pack):
+    """Observe the prerequisite CLI under two populations and two editions of its rule."""
+    original = pack.read_bytes()
+    (root / pack.name).write_bytes(original)
+    source = json.loads(original)
+    edge = next(rule for rule in source["rules"] if rule["id"] == "prerequisite_supported")
+    models = [dict(path=pack.name, sha256=digest(original))]
+    edge["consequent"] = {"absence": edge["antecedent"][0]}
+    models.append(parity_asset(root, "changed-pack.json", source))
+    # Keep the installed tree immutable while substituting the rule read by the same command.
+    copy = root / "components/scripts" / path.name
+    copy.parent.mkdir(parents=True)
+    shutil.copyfile(path, copy)
+    alternate = copy.parents[1] / "references" / pack.name
+    alternate.parent.mkdir()
+    shutil.copyfile(root / models[1]["path"], alternate)
+    inputs = [parity_asset(root, kind + ".json", dict(facts=edge["examples"][kind])) for kind in ("passes", "fails")]
+    cases = {}
+    for label, i, m, code in (("original", 0, 0, 0), ("changed_input", 1, 0, 1), ("changed_model", 0, 1, 1)):
+        inp, model = inputs[i], models[m]
+        stdout, _ = command(copy if m else path, "--root", root, "check", "--prerequisites",
+                            root / inp["path"], "--format", "json", code=code)
+        report = json.loads(stdout)
+        observed([r["rule"] for r in report["results"]], ["prerequisite_supported"] if code else [])
+        record = dict(decision="edge", challenge=label, input=inp["sha256"], model=model["sha256"],
+                      result=dict(exit=code, output=report["ok"]))
+        cases[label] = dict(input=inp, model=model, expected=dict(exit=code, output=(code == 0)),
+                            replay=parity_asset(root, label + ".json", record))
+    return cases
+
+
+def repair_probe(path, root, pack):
+    cases = repair_cases(path, root, pack)
+    selection = dict(id="edge", invariant="A prerequisite needs model support.", owner="edge rule",
+                     reuse=dict(choice="reuse", component="prerequisite_supported", evidence=cases["original"]["model"]))
+    denied = {}
+    for bypass in (None, "changed_input", "changed_model"):
+        trial = dict(cases)
+        if bypass:
+            row = json.loads((root / cases[bypass]["replay"]["path"]).read_bytes())
+            row["result"] = json.loads((root / cases["original"]["replay"]["path"]).read_bytes())["result"]
+            trial[bypass] = dict(cases[bypass], replay=parity_asset(root, "bypass.json", row))
+        selection["observations"] = parity_asset(root, "cases.json", dict(decision="edge", cases=trial))
+        parity_asset(root, "repair.json", dict(version=1, decisions=[selection]))
+        stdout, _ = command(path, "--root", root, "check", "--repair-evidence", "repair.json", "--format", "json",
+                            code=int(bool(bypass)))
+        report = json.loads(stdout)
+        observed(report["ok"], bypass is None)
+        if bypass:
+            for finding in report["results"]:
+                observed([finding["decision"], finding["binding"]["$decision"]], ["edge", "edge"])
+            denied[bypass] = sorted(r["rule"] for r in report["results"])
+            observed(denied[bypass], ["repair_agrees_" + bypass, "repair_varies_" + bypass])
+        else:
+            observed(report["results"], [])
+            accepted = report["bindings"]
+    return accepted, denied
+
+
+def repair_brief_probe(tool, root):
+    """Read both deliverable brief forms without running a reviewer or fetching a PR."""
+    duties = ("GND-first. Name the decision owner", "MVP-first. Identify the first real input",
+              "Structured inputs. Follow the existing reader", "General repairs. State the failed invariant",
+              "Reuse first. Name the existing component", "Executable evidence. Record independent expected",
+              "try a changed model with the original input fixed", "affected change in the existing ledger")
+    with_check, without_check = [], []
+    for subject in ("phase", "pr", "spec", "plan", "close"):
+        brief = dict(subject=subject, question="Does the repair hold?", claims=[], pr=None, base=None, head="HEAD",
+                     dirty=False, notes=[], deleted=[], left_out=[], files=[])
+        rendered = tool["brief_text"](root, root / "round", brief)
+        packet = json.loads(tool["review_packet"](root, brief))
+        expected = subject in ("phase", "pr")
+        for content in (rendered, packet["standing_check"]):
+            words = " ".join(content.split())
+            observed([duty in words for duty in duties], [expected] * len(duties))
+        observed(packet["question"], brief["question"])
+        (with_check if packet["standing_check"] else without_check).append(subject)
+    return with_check, without_check
 
 
 class Probes:
@@ -1786,8 +1872,8 @@ print(sys.argv[1])
             population = root / "population.json"
             args = ("--root", root, "check", "--prerequisites", population, "--format", "json")
 
-            # A protocol double for these two single-antecedent guards. Derive
-            # bindings from the model and population actually sent by the CLI.
+            # Offline protocol double for the single-antecedent guards exercised here.
+            # Match constants and bind variables in the model actually sent by the CLI.
             judge = root / "fixture_judge.py"
             judge.write_text("""import json, sys
 from pathlib import Path
@@ -1799,14 +1885,22 @@ facts = json.loads(Path(population).read_bytes())["facts"]
 verdicts = []
 for rule in json.loads(Path(model).read_bytes())["constraints"]:
     antecedent, = rule["antecedent"]
-    rows = facts[antecedent["fact_type"]]
+    terms = antecedent["bind"]
+    rows = [row for row in facts[antecedent["fact_type"]]
+            if all(term.startswith("$") or row[key] == term for key, term in terms.items())]
     condition = rule["consequent"]
-    alternatives = [term["atom"] for term in condition.get("any_of", [condition])]
     missing = []
     for row in rows:
-        bound = {var: row[key] for key, var in antecedent["bind"].items()}
-        if not any({key: bound[var] for key, var in atom["bind"].items()} in facts[atom["fact_type"]]
-                   for atom in alternatives):
+        bound = {var: row[key] for key, var in terms.items() if var.startswith("$")}
+        matches = []
+        for clause in condition.get("any_of", [condition]):
+            op, atom = next(iter(clause.items()))
+            if op not in ("atom", "absence"):
+                sys.exit("unsupported fixture guard")
+            target = {key: bound.get(term, term) for key, term in atom["bind"].items()}
+            present = target in facts[atom["fact_type"]]
+            matches.append(present if op == "atom" else not present)
+        if not any(matches):
             missing.append(bound)
     verdict = "pass" if rows else "vacuous"
     if missing:
@@ -1817,7 +1911,8 @@ states = {row["verdict"] for row in verdicts}
 code = 2 if "vacuous" in states else 0
 if "fail" in states:
     code = 1
-print(json.dumps(dict(schema_version=16, exit_code=code, verdicts=verdicts)))
+print(json.dumps(dict(schema_version=16, exit_code=code, verdicts=verdicts,
+                      outcome={0: "accepted", 1: "violated", 2: "vacuous"}[code])))
 sys.exit(code)
 """)
             settings.write_text(json.dumps({"gnd_command": shlex.join([sys.executable, "-I", "-S", str(judge)])}))
@@ -1828,13 +1923,15 @@ sys.exit(code)
                     output, _ = command(path, *args, code=expected_exit)
                     answers[rule["id"]] = json.loads(output)
 
+            repair_ok, repair_denied = repair_probe(path, root, pack)
+
             # Replay a supported, nonempty population with an absent runtime.
             edge = next(rule for rule in rules if rule["id"] == "prerequisite_supported")
             population.write_text(json.dumps({"facts": edge["examples"]["passes"]}))
             settings.write_text(json.dumps({"gnd_command": shlex.quote(str(root / "missing-gnd"))}))
             output, _ = command(path, *args, code=1)
             refused["runtime_unavailable"] = json.loads(output)
-            return accepted, refused
+            return accepted, refused, repair_ok, repair_denied
 
     def rules_check(self, path):
         tool = load(path)
@@ -1852,8 +1949,8 @@ sys.exit(code)
         malformed = examples({"examples": {"fails": {"fact": "invalid"}}})
         observed(malformed is None, True)
         _, err = command(path, "check", "--phase", "01", "--base", "HEAD", code=2, reason="leave out --base")
-        accepted, denied = self.prerequisite_probe(path)
-        return [seen, active, accepted], [err.strip().split(": ")[-1], denied]
+        accepted, denied, repair_ok, repair_denied = self.prerequisite_probe(path)
+        return [seen, active, accepted, repair_ok], [err.strip().split(": ")[-1], denied, repair_denied]
 
     def handoff(self, path):
         listing = ["list", "--json"]
@@ -3007,7 +3104,8 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         observed(problems, [])
         ids = observed([r["Id"] for r in rows], ["F1", "F2"])
         missing = check(self.root, header + first, True, plan_answers=replies)[1]
-        return [observed(choices, ["claude", "codex"]), ids], [err, observed(missing, ["codex: missing F2"])]
+        diff, non_diff = repair_brief_probe(tool, self.root)
+        return [observed(choices, ["claude", "codex"]), ids, diff], [err, observed(missing, ["codex: missing F2"]), non_diff]
 
     def phase_verification(self, path):
         state = load(path.with_name("milestone_state.py"))

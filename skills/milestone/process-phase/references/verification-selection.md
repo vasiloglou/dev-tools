@@ -132,6 +132,14 @@ default run, a broad-lane run or an exhaustive historical replay. Source
 changes, phase completion, milestone completion and old plan defaults do not
 select those runs; this supersedes automatic broad-run clauses in older plans.
 
+For the owner's selected decisions, reconcile the actual diff with the spec.
+Verify each applicable [standing duty](standing-rules.md) on current bytes,
+including the first public action, selected reader and reuse evidence, and the
+allow, refusal and bypass controls. For a modeled repair run the **Selected repairs**
+command in `{{devtools:skill_root}}/components/references/rules.md`. Retain
+the command, exit, bindings, and independent expected and observed results.
+Hold the affected change on a missing judgment or open blocker.
+
 ## Required selection ledger
 
 Before the owner gate, the spec records one row per logical verification gate:

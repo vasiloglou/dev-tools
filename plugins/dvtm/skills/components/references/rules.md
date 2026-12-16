@@ -386,6 +386,106 @@ CLI usage errors exit 2. Exit 0 completes the planning check. Entry still requir
 current core proof and separate authority. Treat the command in evidence as
 data. Under Legacy the unfenced declaration opts the unit into this check.
 
+## Selected repairs
+
+At the spec gate the owner compares the proposed paths with the approved
+baseline and selects the new or materially changed decisions. Record their IDs,
+consumers and invariants. During implementation, diff review and verification
+compare the actual changed paths with that selection. Resolve omissions with
+the owner. Evidence applies only to the selected bytes and decisions. A selected
+change must resolve its own missing proof or second decision owner before
+acceptance. Earlier work outside its scope has no new obligation.
+
+| Duty | Evidence for the affected decision |
+|---|---|
+| GND-first | Identify the single decision owner. Trace typed facts to their sources and check completeness. Give supported constraints and decisions to the pinned model. Bound any unsupported predicate as described below. |
+| MVP-first | Start with one real input, a public action, expected output, cheap check and checkpoint. Keep prerequisites backed by an omission result or scoped ruling. Hold expansion on a missed checkpoint. |
+| Structured inputs | Identify the format reader and its consumers. Parse once and pass typed values. Audit the selected reader for a second parse of rendered output. |
+| General repairs | Name the failed invariant. Reproduce the original case. Change one legal input with the model fixed, then change the model with the original input fixed. Both challenges must change the public output. |
+| Reuse first | Search existing components, readers and pinned GND capabilities. Cite the implementation or search evidence behind the choice to reuse, adapt or add a component. |
+| Executable evidence | Specify the expected public results independently of the implementation. Exercise an allowed case, a refusal and a bypass that the test detects. Retain the actual results. |
+
+### Worked repair packet
+
+For a selected modeled repair, run the following from the evidence project
+root with the pinned GND installed and configured. This example uses the
+prerequisite decision. The first input proposes one supported edge. The
+changed input adds an unsupported edge. The changed rule rejects the original
+edge. The public result recorded here is the command exit and its JSON `ok`
+value.
+
+```bash
+${CLAUDE_PLUGIN_ROOT}/bin/dvt-python ${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/rules_check.py --root . check --repair-evidence repair.json --format json
+```
+
+Use strict UTF-8 JSON with unique keys. The version 1 packet selects at least
+one unique decision. Every file reference names a project-relative regular
+file without symlinks and the lowercase SHA-256 of its exact bytes. These
+digests refer to the recorded files before formatting for display.
+
+```json
+{"version":1,"decisions":[{
+  "id":"edge","invariant":"A prerequisite needs model support.","owner":"edge rule",
+  "reuse":{"choice":"reuse","component":"prerequisite_supported",
+           "evidence":{"path":"pack-0.json","sha256":"82d6cd13dd682717426ac06ec7d7af3628bd98bf0eec750d8fae32411aa236a8"}},
+  "observations":{"path":"observations.json","sha256":"dbfc970c00e2d021bb7d146d22181382ab6e634708bf12b1a8ae075e1175b220"}
+}]}
+```
+
+The reuse choice is `reuse`, `adapt` or `new`. The observations file binds the
+same decision to three cases. Each expected result pairs exit 0 or 1 with a
+non-null JSON output.
+
+```json
+{"decision":"edge","cases":{
+    "original": {
+      "input": {"path":"population-0.json","sha256":"ef82f086a60dc224411e9ba603320974b13a0631127296fff27607dcc952a564"},
+      "model": {"path":"pack-0.json","sha256":"82d6cd13dd682717426ac06ec7d7af3628bd98bf0eec750d8fae32411aa236a8"},
+      "expected": {"exit":0,"output":true},
+      "replay": {"path":"edge-original.json","sha256":"57c56db3748c6b653df646f9449abfbc844dc071c04cbb5e2643106b24d60c71"}
+    },
+    "changed_input": {
+      "input": {"path":"population-1.json","sha256":"48926518f0ce75eb10f6c727ada0b5cae5f3d20163ea506b2a69a0febd2c57b7"},
+      "model": {"path":"pack-0.json","sha256":"82d6cd13dd682717426ac06ec7d7af3628bd98bf0eec750d8fae32411aa236a8"},
+      "expected": {"exit":1,"output":false},
+      "replay": {"path":"edge-changed_input.json","sha256":"8f0ad654e1f6bce104681a243d46a4c2978473d10f679f1d57858bb2c4091fc1"}
+    },
+    "changed_model": {
+      "input": {"path":"population-0.json","sha256":"ef82f086a60dc224411e9ba603320974b13a0631127296fff27607dcc952a564"},
+      "model": {"path":"pack-1.json","sha256":"55a9068c5eda2544ab1aacd339dae9fb6ca843216a66321b318b1031ceea2275"},
+      "expected": {"exit":1,"output":false},
+      "replay": {"path":"edge-changed_model.json","sha256":"7c29b543182f4e05b2b08ffd2c0cbb1db6c2fe42ab06dbafc054b618f942a50a"}
+    }
+}}
+```
+
+Each replay names its case and records the two byte digests and actual public
+result. For example, the changed-model replay contains
+
+```json
+{"decision":"edge","challenge":"changed_model","input":"ef82f086a60dc224411e9ba603320974b13a0631127296fff27607dcc952a564","model":"55a9068c5eda2544ab1aacd339dae9fb6ca843216a66321b318b1031ceea2275","result":{"exit":1,"output":false}}
+```
+
+If a capability is unsupported, add `external` to the decision with three
+members. Its `predicate` object gives nonblank strings for `unsupported`,
+`input_contract`, `result_contract`, `unavailable` and `owner`. Its
+`regression` reference binds a file with `decision` (the ID), the same
+`predicate`, and a `case` in the shape above. Use a selected model, expect
+exit 1, and name the replay challenge `unavailable`. Its `ruling` reference
+binds a file repeating `decision`, `invariant`, the decision's `owner`,
+`observations`, `predicate` and `regression`, with `approved: true` and a
+nonblank `approved_by`. The owner confirms the approval covers these bytes.
+
+GND checks agreement for every case and changed output on each varied axis.
+Require one binding per required rule for each decision. Exit 0 records complete
+agreement. Exit 1 holds a repair, including missing GND, stale files, an
+unsupported exception or an incomplete judgment. Exit 2 reports CLI misuse.
+Inspect the rule, binding and remedy for each finding. The checker reads
+recorded data without executing commands from it. The owner verifies provenance,
+independence of expected results, coverage of changed paths and the meaning of
+the public observations. Matching digests and counts establish none of those
+judgments by themselves.
+
 ## Rules about plans
 
 For a project that uses the phase workflow. The same rules file can hold rules about the
