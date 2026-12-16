@@ -1,0 +1,49 @@
+{
+  "agy_delivery": {
+    "ack": "ACK b3c035d44e3062dff1234b64f9a0613f\nACK 1b873a2b750cb371f2e45c031c502538",
+    "first_response_sha256": "0a984e736a138d99f2dda178d8f1fa27f7015c0481d415fda2e14a7a3bdecb13",
+    "response_sha256": "10b9debf75c9faa5a5cd3b587ebb7015e9be1d5cd8eb69c739551b1df5239da4",
+    "wire_sha256": "067ac3b249fa70cb0ce944b74a0e8286767bdb8f87f93cd92d35f2004500dc24"
+  },
+  "argv": [
+    "agy",
+    "--agent",
+    "dvt-review",
+    "--model",
+    "gemini-4-neon-high",
+    "--effort",
+    "high",
+    "--sandbox",
+    "--disable-slash-commands",
+    "--settings",
+    "{\"permissions\":{\"deny\":[\"read_file(*)\",\"write_file(*)\",\"command(*)\",\"read_url(*)\",\"execute_url(*)\",\"download_url(*)\",\"mcp(*)\"]}}",
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    "--print-timeout",
+    "8m"
+  ],
+  "brief_sha256": "3576d2e73435d83862a16dd54cb132b71948a6b3a05c25a21d5495bcb795747d",
+  "driver": "codex",
+  "effort": "high",
+  "effort_control": {
+    "argv": [
+      "--effort",
+      "high"
+    ]
+  },
+  "exit": 0,
+  "finished": "2026-12-16T20:27:45+00:00",
+  "model": "gemini-4-neon-high",
+  "observed_model": "gemini-4-neon-high",
+  "packet_brief_sha256": "18d3604cc6428cf433e67614b92d8259ce8d4d584e3a7553932d042bbbce300e",
+  "pid": 48708,
+  "review_sha256": "822861c1353b1f67ce15b883a08d0d166257275a1d7f63669bd5acb714bf8d69",
+  "reviewer": "agy",
+  "started": "2026-12-16T20:23:02+00:00",
+  "state": "done",
+  "stdout": "review.md",
+  "timeout_minutes": 60,
+  "transport": "agy"
+}
