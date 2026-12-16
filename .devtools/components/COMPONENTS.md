@@ -831,7 +831,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: coders.capture, coders.usage, commits.choices, commits.install, components.index, components.rules, phase.state, routing.setup
-- run_by: commits.choices, commits.install, plugins.parity, sync.copies
+- run_by: commits.choices, commits.install, phase.state, plugins.parity, sync.copies
 - also_runs: components.index, components.rules, phase.state, routing.setup
 - tests: tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_python_contracts.py, tests/test_governed_completion.py
 - reread: 2026-12-15. The installation check uses the tested GND v0.7.4 commit in its revision comparison and installation advice.
@@ -996,10 +996,10 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/phase/process-phase/scripts/milestone_execution.py, skills/phase/process-phase/scripts/milestone_state.py, skills/phase/process-phase/scripts/milestone_tests.py, skills/phase/process-phase/scripts/phase_tool.py, skills/phase/process-phase/scripts/phase_verification.py
 - uses: (none)
 - used_by: (none)
-- runs: coders.attribution, coders.capture, coders.usage, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
+- runs: coders.attribution, coders.capture, coders.usage, commits.check, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
 - run_by: commits.check, components.rules, milestone.grants, phase.codex_gate, plugins.parity
 - part_of: subsystem.phase_status, subsystem.rule_check
-- also_runs: coders.attribution, coders.capture, coders.usage, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
+- also_runs: coders.attribution, coders.capture, coders.usage, commits.check, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
 - tests: tests/test_tools.py, tests/test_phase_branches.py, tests/test_governed_completion.py, tests/test_dependency_exposure.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
 - reread: 2026-12-15. Prove retains nested goals and distinct variations. Wave overrides separately validate reviewer identity and complete packet coverage. Disk cleanup cannot judge review answers. The missing checker and unavailable judgment messages now name GND 0.7.4. Selection and interpretation of phase facts are unchanged. Adapt the shared snapshot and observer for pinned wave bases. Release export checks compare packages. Acceptance replay and report checks still verify stored evidence. The missing checker and unavailable judgment messages now name GND 0.7.4. Selection and interpretation of phase facts are unchanged.
