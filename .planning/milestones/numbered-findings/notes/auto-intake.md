@@ -17,3 +17,8 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 
 The desktop turn entered the original checkout without the required turn binding. The manual capture check exited 1. Implementation remains pending a verified source. Spec approval alone permits no new capture setup.
 dvt-decision {"project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a", "planning_dir": ".planning", "milestone": "numbered-findings", "phase": "phase-1", "scope": "spec", "plan_sha256": "e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d", "spec_sha256": "d3dd468ed78bca196ca00f3b277cad4c0a87e5ada5ca89996621ce23c9050293", "decision": "owner delegated (auto=true)"}
+
+## 2026-12-16 · capture authorization
+
+The owner instructed “Approve the capture controller for #178 and continue with auto=true”. Scope is the linked checkout and branch for phase 1, private Codex CLI 0.177.4 with gpt-6.2-astra via the installed controller, five launches including qualification, one hour each. Read-only shell, scoped writes and private transcript accounting as proposed. No hook edits. Qualification observed entry, stop and completion. Use scoped patch files for large edits and verify them before application. Renew the unchanged spec decision.
+dvt-decision {"project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a", "planning_dir": ".planning", "milestone": "numbered-findings", "phase": "phase-1", "scope": "spec", "plan_sha256": "e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d", "spec_sha256": "d3dd468ed78bca196ca00f3b277cad4c0a87e5ada5ca89996621ce23c9050293", "decision": "owner delegated (auto=true)"}
