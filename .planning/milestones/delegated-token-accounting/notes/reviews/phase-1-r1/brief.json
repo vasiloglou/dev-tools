@@ -1,0 +1,163 @@
+{
+  "base": "18a19f12",
+  "base_commit": "18a19f12b0a71b83adfb772d91a4d970b57a3e60",
+  "claims": [],
+  "created": "2026-12-16T06:36:19.921206+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "093c2265d6c4ec5202b3475b5e09ed670a4645dfe52c72d1d49322628cdabb43"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "d6bdf4963296a27ccb5767a6c19ec1e5be500b7901414d4b338d75bd7d5859d0"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "22cf20b7ff0da2a79f7c87324bf15153b24dd9a5093ed10d41cda8b1418283ec"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "d2bfad7a15cbf7a20715877a4908b27042aba439c0c6b4534e56b82a30189f27"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-1-gate.md",
+      "sha256": "dce8290c9e517330a4617a8840c74eede4e24d4b9aaf6d970df0441d54bac17a"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-1-spec.md",
+      "sha256": "0e58083a8d57320d1b5d2ba3be54f598c4c83ea23008fea900b685abcb44d293"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-1/README.md",
+      "sha256": "1513abcf71d9f6c3a41fbad1e47089334c6bededdf6d0292b480bddcd714dc32"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-1/answers.md",
+      "sha256": "b9c7ed1b8d40807d560eb392b5c6afd17e40a4f5a9248060a14b9a6f9c003970"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-1/baseline.txt",
+      "sha256": "ea1f5c44be8e8070781bfbaddeac830caecef4ae17c3e19b586e5b2f9328631e"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-1/cases.json",
+      "sha256": "2c45ea03c7b8122ddd2f689b2ba4ce1c9ad72a19e07352161989a812eeaf96c1"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-1/reach-start.json",
+      "sha256": "8754cc11b9033a8ad4dc4fdf071953258f3c75cf7385d4a211c7a1dc3e9ebb44"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-1/readiness.json",
+      "sha256": "00c1a9758debc9296ccc639923313b4c69537bcd0b2b587f7b008e10914d3b0f"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "55d8e46400836c0d7f6fe082cf9d9429520f459bb9b6488fce79744a61afee33"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "b99e3d5cd597c93e98433e6dcb8f0141c6220fa829b844236858b1790e5c1195"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "5af1c5ddd0f20f6550bfd0d2c1408da0fbb6e32c6b6ddded8dccf24186ff62a5"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "3e3322bf76f989c2ae3a1c20fc7424e462f6e5ddaa7798345054f280c223bbf2"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "a569a243a02b1ea5a3ea20332a05b40ba5735581171c37b6471d0f996c41ac3e"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "82ea34901c36687b00c01468c9c2daf405491c369e338a9a1244e622fe78a489"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "841c754581e06f049fae049ad809d01070a312bf8f827960de599868283a469d"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "a5b9f8f5e407d6ba014f259f90de03d08c7fac46531063adb9566d3f55d03fb4"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "5ccbeb1453aeae2dc34c565349d1e6b866f0830f150f366699d62b296ae26706"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_accounting.py",
+      "sha256": "2b8a4925b2db66bfc0b5e156f97227f001162c99191e501a6d33208aaa8a0cfc"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+      "sha256": "60010d5744db56e215a09c51ce3138b66dfdb1fee19a12f130b565cd0ee68289"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "77b5c90e9492550ed67ed11429dd67bc447ac49688b5abfc706fefddb33245ad"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "b705686c0f09f5ba4706e5081ac4090d10bcb40c88340b0bb7c1969775b8b855"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_accounting.py",
+      "sha256": "2b8a4925b2db66bfc0b5e156f97227f001162c99191e501a6d33208aaa8a0cfc"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+      "sha256": "60010d5744db56e215a09c51ce3138b66dfdb1fee19a12f130b565cd0ee68289"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "e0ba548e7ce81b5da9328fbb3f52c82fe10096bd37114baa335d94d2f84bff05"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "2b8a4925b2db66bfc0b5e156f97227f001162c99191e501a6d33208aaa8a0cfc"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "60010d5744db56e215a09c51ce3138b66dfdb1fee19a12f130b565cd0ee68289"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "a6dc3654796b15408e30662efb5a69c6fe186621ae9af4d2b4142d0ccd8204b0"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "f79cf4693bb4def71d1079dc530f8e8379d457b6574ddd186d1ca214efd1d157"
+    },
+    {
+      "path": "tests/test_usage_accounting.py",
+      "sha256": "7323f4f4c4da3b3c16e1941f9cecd67abfe182477ca3ccc6a184bbc8c1a8b253"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "6388a9ed424753556119dec1b376c76510fba3cf31bff7772d6415a5db5e3b9a"
+    },
+    {
+      "path": "tests/test_usage_reporting.py",
+      "sha256": "b21e978216069d04beb6b708a20307d2fa114ee9ac5844195eb0189d9258fc12"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-1/reach-evidence.patch",
+      "sha256": "2f53660bc6b40a55d51fbb7d98061ac9180a5ca65ec7b70fb237d59f06e3b6d8"
+    }
+  ],
+  "head": "b4e3233a8a3fb6b0f6c0486b02064ab65995ccec",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/delegated-token-accounting/notes/phase-1/reach-evidence.patch (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "The supplemental reach-evidence.patch is the complete subsequent evidence-only change through 938f28d1. Does this phase implement the approved native delegated usage contract? Check trace and scope binding, closure, deduplication, partial counters, summaries, scope of claims, privacy, legacy behavior and paired tests. Treat generated copies as mirrors. Give reproducible file and line evidence. Use a unique literal F1:, F2:, F3: and so on at the start of each finding line. End with exactly VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "phase",
+  "version": 1
+}
