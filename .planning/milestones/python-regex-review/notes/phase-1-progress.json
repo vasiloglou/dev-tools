@@ -1,10 +1,10 @@
 {
-  "action": "pause",
+  "action": "resume",
   "approval_sha256": "62e23333f390ef5c82cd379b727ed655bcc0bc725e07c6781bd1c8fdee6909de",
-  "head": "4e676e89ec1d1f55733e31879b76cc82c36ed609",
+  "head": "26daec6ccd8d7cd70e909eb0e444bc1a552a8bc2",
   "milestone": "python-regex-review",
   "phase": "phase-1",
   "planning_dir": ".planning",
-  "previous": "d3c0261c8198014f6d56bdb7dc20b7a1a8be11ce32aaa496830bdfbaa89dcad5",
+  "previous": "d772588a0acc3719fcbce4083cd0e2a2faab37bae8a80247210f553737bf64cd",
   "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
 }
