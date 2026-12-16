@@ -37,8 +37,10 @@ At entry and resume, read `phase_tool.py status --phase NN --format json`.
 If `usage.action` is `continue_unmeasured`, offer capture setup before edits.
 If measurement is requested, obtain the scoped owner decision and check fresh
 entry. For `resolve_policy`, rerun status from the target checkout with the
-installed or synced tool. Check the planning directory and committed settings.
-Restore a missing decision only if the project previously selected one.
+installed or synced tool. For governed sync or source use, first set
+`DVT_GOVERNANCE_RELEASE` to the canonical absolute path of the matching
+trusted full release outside the checkout. Check the planning directory,
+committed settings and state. Follow the recovery guidance below.
 For `arrange_capture` or `check_entry`, wait for a matching live check before
 edits. Follow the [entry and stop checks](references/verify.md#capture-at-entry-and-resume).
 

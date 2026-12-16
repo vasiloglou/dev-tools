@@ -91,6 +91,15 @@ settings. If it has its own settings or the planning directories differ, rerun
 with the installed or synced tool from the checkout. A pending result alone
 does not imply a missing decision.
 
+For a governed project, use the installed plugin or set `DVT_GOVERNANCE_RELEASE`
+for a synced or source script to the canonical absolute path of the matching
+trusted full dev-tools release outside the project. Check for uncommitted
+changes to state, roadmap, settings or decisions. Reconcile them with the
+owner before retrying. A removed settings file stays unresolved even when
+defaults are intended. Commit an explicit settings object such as `{}` for
+approved defaults. Deleting a selection or governance policy does not revoke
+it. Restore the approved input or seek an authorized migration.
+
 ### Live checks after passive status
 
 For required or requested measurement, obtain scope and setup consent. Use

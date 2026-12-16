@@ -12577,6 +12577,8 @@ def test_desktop_usage_external_source(tmp_path):
     (planning / "ROADMAP.md").write_text(ROADMAP)
     git_in(repo, "init", "-qb", "main")
     commit(repo)
+    base = git_in(repo, "rev-parse", "HEAD")
+    git_in(repo, "switch", "-qc", "phase/01-scan")
 
     def usage():
         raw = subprocess.check_output([sys.executable, scripts / "phase_tool.py", "--root", repo,
@@ -12596,15 +12598,35 @@ def test_desktop_usage_external_source(tmp_path):
     settings.unlink()
     commit(repo)
     assert usage()["action"] == "resolve_policy"
+    settings.write_text('{"phase_gaps":true}')
+    commit(repo)
+    assert usage()["policy"] == "optional"
+
+    from types import SimpleNamespace
+    state = planning / "STATE.md"
+    state.write_text(state.read_text().replace("phase_status:", "base_branch: main\nphase_branch: phase/01-scan\nphase_status:"))
+    assert usage()["policy"] == "pending"
+    folder = planning / "phases/01-scan"
+    folder.mkdir(parents=True)
+    (folder / "01-CONTEXT.md").write_text("# Scan\n")
+    desktop_selection(SimpleNamespace(root=repo, planning=planning, project=base), True)
+    assert usage()["policy"] == "required"
 
 
 def test_desktop_usage_synced(desktop_roadmap):
+    from test_governed_completion import governance
+
     p = desktop_roadmap
     scripts = p.root / ".claude/skills/process-phase/scripts"
     shutil.copytree(p.plugin / "skills/process-phase/scripts", scripts)
     shutil.copyfile(p.settings, scripts / "phase_tool.settings.json")
     desktop_selection(p, True)
     script = scripts / "phase_tool.py"
+    desktop_status(p, "required", "missing", "arrange_capture", script=script)
+    governance(p.root, p.plugin, "phase", "codex")
+    commit(p.root)
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    p.env["DVT_GOVERNANCE_RELEASE"] = str(ROOT.resolve())
     desktop_status(p, "required", "missing", "arrange_capture", script=script)
     (p.planning / "DECISIONS.md").write_text("# Replacement\n")
     desktop_status(p, "pending", "missing", "resolve_policy", script=script)
