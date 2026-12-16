@@ -846,3 +846,12 @@ def test_no_effects(story, capsysbinary, invalid):
         assert out == "error unsupported-operation run\n"
     else:
         assert out.encode() == (NOTES / "phase-1-answers/early.txt").read_bytes()
+
+# The cases use the Story fixture above. Import once here for the G2 node IDs.
+from test_process_roadmap_dispatch import (
+    early_duckdb as test_dispatch_early_duckdb,
+    contention as test_dispatch_contention,
+    successor as test_dispatch_successor,
+    inputs as test_dispatch_inputs,
+    authority as test_dispatch_authority,
+)
