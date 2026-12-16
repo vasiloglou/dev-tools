@@ -351,7 +351,10 @@ for one kind of proof. Every file reference binds a path and its byte digest.
   `"ruling":{"path":"evidence/constraint.md","sha256":"R"}`. Commit the prior
   scoped ruling with one unfenced `dvt-constraint` line. Its JSON object
   repeats the same four fields and adds `"decision":"owner approved"` and a
-  nonblank `reason`. The owner authenticates the ruling.
+  nonblank `reason`. A proposal checks the ruling bytes at `HEAD`. The committed
+  plan ruling or roadmap plan-set approval must retain those bytes from at least
+  one of its parents. Later checks read the bytes bound by that approval.
+  The owner authenticates the ruling.
 
 ```json
 {"kind":"omission","expected":{"path":"evidence/expected","sha256":"E"},"baseline":{"exit":0,"stdout":{"path":"evidence/full","sha256":"B"}},"omitted":{"exit":0,"stdout":{"path":"evidence/without","sha256":"O"}}}

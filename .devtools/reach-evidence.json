@@ -2607,6 +2607,23 @@
         "stdout": ""
       }
     },
+    "0560f13dcf3dc8944490d9314a21e6d680bdd1f8db9ba7b181bb5caeeaae7171": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "_plan_approval_problems at 7099. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "058509172775cf01395b4df0b4e1568c19b251dfb9c3e4add74ee9b3eed2cd20": {
       "base": {
         "argv": [
@@ -5707,6 +5724,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged phase driver at both snapshots. The phase-entry and wave-acceptance fixtures separately verify visible approval and refusal of markers in HTML comments, HTML strikethrough, or Markdown strikethrough.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0c3c8f5ee9ecc01d534b789b51bc6f208442159382748d56b72f9c1bf1d44e30": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "gate_problems at 7155. Verify evidence before approval and transition. See the roadmap T1 refusal, T4 proof replay and legacy wave controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -20135,6 +20169,23 @@
         "stdout": ""
       }
     },
+    "2d563139b109446f5f939f7e6d24f78f66ae6a1d1b67f4a32bc10f93a13bca3b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "gate_problems at 7194. Verify evidence before approval and transition. See the roadmap T1 refusal, T4 proof replay and legacy wave controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2d5f577fc5b0161d50c1aa76b7869f5fbb31d4e936a86b042e5260e23c088966": {
       "disposition": "locations at 377, locate. Convert all retained logical scripts into project paths with the selected locator before choosing their settings. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
       "head": {
@@ -26687,6 +26738,23 @@
         "stdout": ""
       }
     },
+    "3bc40b939ef3b4d66cc214cb30e0aead02d0282a54bfbd4c591bf5607033f762": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_behavior at 222. Keep the release refusal on incomplete parity and include the new shared export. See release preflight and parity caller cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3bcd9a00612c44f16ca979b367507a4b6af79d7c41e8fb4d7860a0dccbed1411": {
       "base": {
         "argv": [
@@ -27626,6 +27694,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "3e04f6bc36d98aa6d4c93657d3eeb301ec1548892ad82743c92bc1b45be6fcd4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "_plan_approval_problems at 7096. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -36597,6 +36682,23 @@
         "stdout": ""
       },
       "disposition": "trial_facts at 3125. Shared scalar validators replace pattern checks for phases, decisions and digests. See test_prove_parser_contract_scalars and trial round trips.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5167693724c2ff956bf154dec3db99cf99be27b9d7230cce894f733aba5bdfb4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_plans at 2645. Check the proposed declaration or compare the approved one alongside ordinary plan checks. See T1, T3 and T4. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -48811,6 +48913,23 @@
         "stdout": ""
       }
     },
+    "6b09b991ec5bc08d610262a0dfd5d79fb3a674b277dc7252e473b8bb39717b40": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "cmd_check at 6923. Separate the explicit prerequisite subject from all other selectors. See T1 and the ordinary unselected command in T3. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6b13157f1ae8acd50db4ca0b619f4c7aa9c343ff195322233624d745f98dc548": {
       "base": {
         "argv": [
@@ -59552,6 +59671,23 @@
         "stdout": ""
       }
     },
+    "82b7e846b6d46cbb4a149a68dd4326494283f5d31ba0b50f7018f0a089b6fa9d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "_plan_approval_problems at 7094. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "82bd2394005177e2574ea1de8cb9b8a014a12b99d268092283cb633ffb595eda": {
       "disposition": "Phase 9. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -66287,6 +66423,23 @@
         "stdout": ""
       }
     },
+    "911639d70411dacd98ba6b163efd6bc88ffe81902750bb459d619b7d33be6bdf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "gate_problems at 7165. Verify evidence before approval and transition. See the roadmap T1 refusal, T4 proof replay and legacy wave controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "91172fb842ff074dbbec300c900566bb3299f2a9be15aeb5f005ffb858c801aa": {
       "base": {
         "argv": [
@@ -66865,6 +67018,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9253b7b18779bab336150e974f92d3b6c4f69bb595f744efa1ae5008d1eb48a1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "cmd_check at 6911. Separate the explicit prerequisite subject from all other selectors. See T1 and the ordinary unselected command in T3. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -80236,6 +80406,23 @@
         "stdout": ""
       }
     },
+    "afa1d76e0b75a24f08b2753c6aff436dc66a2e0c839ac02196a5f249e0d32d7e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "main at 1334. Resolve project GND settings for the new population check. Replay both the legacy phase rule callers and missing runtime controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "afa77ecb53135ac62a7d1e2bd2c30068defabf0f8842ba12af9c6686091cc07e": {
       "base": {
         "argv": [
@@ -87574,6 +87761,23 @@
         "stdout": ""
       }
     },
+    "bfbbf172c00598c679ea1018083b29b40da612ef72d883aa9762f2a940d23f16": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "advance_locked at 7225. Retain the approved declaration digest with selected plans. Preserve unselected identities. See T4 and wave adoption. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bfbc18c7f3433cb9767af3e25282dee8f7598ad485d39175a5ec3e4365ba1d62": {
       "base": {
         "argv": [
@@ -87605,6 +87809,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "bfe8e622d51951189ca6d15a6fd0a54a1cf58c72e8c407166b49780e00234f9a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "gate_problems at 7132. Verify evidence before approval and transition. See the roadmap T1 refusal, T4 proof replay and legacy wave controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -94761,6 +94982,23 @@
         "stdout": ""
       }
     },
+    "cfa4bddbfe0be805453c1fa14e2c10a224c10730f3f1edb76321a1a442ffd1e6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "check_plans at 2634. Check the proposed declaration or compare the approved one alongside ordinary plan checks. See T1, T3 and T4. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cfb0cfe9edbee33645622799297c1fe7d528b1eb9f8b2d88d27a59779d4a58a1": {
       "base": {
         "argv": [
@@ -96491,6 +96729,23 @@
         "stdout": ""
       }
     },
+    "d2ef4cd2b7e56d19fdbb2e19f38434b8fa1261a00675181ef3fa7defda9b15c2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "_plan_approval_problems at 7090. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d2f24cc24e8eb7f4b73a343ca77195b85063dcc16cc8a27a250dbb678d7b9988": {
       "disposition": "Phase 5. Probes.install line 1127, column 53, len. Check guidance order and nonempty explanations and retain the text summary. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
       "head": {
@@ -96723,6 +96978,23 @@
     },
     "d35d98dfd468b1c2ed81a86d5c46d63869cad46a29c685570744c17c3786e53d": {
       "disposition": "Phase 6. locations line 304, column 14, read_object(locate(root, '.devtools-receipt.json')).get. Read the project receipt through the selected path reader and extract its file map. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d364de5cfef0edd1a7be47a494b5cfa21427d5adfa5b15f0314e28221eff82d6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "roadmap_estimate at 951. Keep old plan-set identities and verify an optional prerequisite digest in selected manifests. See T3, T4 and the estimate readers. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -103779,6 +104051,23 @@
     },
     "e39c9e0f4ca49774983ca6f455b3fee731a69c81a84bfea31feaad24516669bc": {
       "disposition": "Phase 5. locations line 339, column 74, default_catalog. Consult the default catalog when the index is unselected and a bundle is present. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e3b75989d6d67fe19e3cc4385de24a83e53edd21571cd3c2d97d7bf1073ae5a4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "wave_approved_plan_additions at 6395. Use the same plan-set identity for historical approval and wave additions. See the gap and adoption controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"
@@ -113913,6 +114202,23 @@
         "stdout": ""
       },
       "disposition": "skills/dev-handoff/scripts/handoff.py main at origin/main 1600-1602, now at 1635-1637. Takeover still inspects the requested Python safety state with the selected target, checkpoint and interpreter. Takeover now resolves the protected base before admission. A failed explicit entry returns before this report. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f9aba3182a2451f08067d62c21b0c4400179c8a883cb80642c215a88350a105a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "advance_locked at 7246. Retain the approved declaration digest with selected plans. Preserve unselected identities. See T4 and wave adoption. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
       "head": {
         "argv": [
           "--check"

@@ -1701,7 +1701,8 @@ def prerequisite_declarations(data, marker):
     lines = (s for s in unfenced_lines(data.decode()) if s is not None)
     selected = []
     for line in lines:
-        if re.match(re.escape(marker) + r"(?=$|[\s:{\[])", line):
+        match = re.match(re.escape(marker) + r"(?=$|[\s:={\[])[\s:=]*", line)
+        if match and _declaration_attempt("", line[match.end():]):
             dedup_require(line.startswith(marker + " "), f"expected {marker} followed by a JSON object")
             selected.extend(planning_rows(line, marker))
     return selected
@@ -1770,7 +1771,7 @@ def omission_fact(proof, asset):
     return "failed_omission" if omitted != expected else None
 
 
-def prerequisite_observation(root, edge, scope, revision, helper):
+def prerequisite_observation(root, edge, scope, revision, helper, approval):
     seen = set()
     def asset(ref):
         read = (lambda name: prerequisite_blob(root, revision, name)) if revision else None
@@ -1790,7 +1791,13 @@ def prerequisite_observation(root, edge, scope, revision, helper):
         return omission_fact(proof, asset)
     ruling = asset(proof["ruling"])
     name = proof["ruling"]["path"]
-    dedup_require(prerequisite_blob(root, revision + "^" if revision else "HEAD", name) == ruling, "commit the scoped owner ruling")
+    if approval or revision is None:
+        parents = (helper["git"](root, "rev-list", "--parents", "-1", revision).decode().split()[1:]
+                   if approval else ["HEAD"])
+        oid = helper["git"](root, "hash-object", "--stdin", data=ruling).decode().strip()
+        ordinary = {("100644", "blob", oid), ("100755", "blob", oid)}
+        dedup_require(any(dedup_entry(root, parent, name) in ordinary for parent in parents),
+                      f"commit the scoped owner ruling before approval: {name}")
     decisions = prerequisite_declarations(ruling, "dvt-constraint")
     dedup_require(len(decisions) == 1, "expected one unfenced scoped owner ruling")
     reason = decisions[0].get("reason")
@@ -1799,7 +1806,7 @@ def prerequisite_observation(root, edge, scope, revision, helper):
     return "approved_constraint"
 
 
-def prerequisite_facts(root, data, *, revision):
+def prerequisite_facts(root, data, *, revision, approval=False):
     helper = native_adapter()
     dedup_require(data.keys() == {"version", "outcome", "input", "command", "edges"}
                   and type(data["version"]) is int and data["version"] == 1 and isinstance(data["edges"], list)
@@ -1820,7 +1827,7 @@ def prerequisite_facts(root, data, *, revision):
         if edge["proof"] is not None:
             try:
                 scope = dict(binding, input=data["input"], command=data["command"])
-                observed = prerequisite_observation(root, edge, scope, revision, helper)
+                observed = prerequisite_observation(root, edge, scope, revision, helper, approval)
             except (ValueError, OSError) as exc:
                 raise ValueError(f"{binding}: {exc}") from exc
             if observed:
@@ -1828,13 +1835,13 @@ def prerequisite_facts(root, data, *, revision):
     return facts
 
 
-def check_prerequisites(root, data, *, revision, required=False, verified=None):
+def check_prerequisites(root, data, *, revision, required=False, verified=None, approval=False):
     declarations = prerequisite_declarations(data, "dvt-prerequisites")
     if not declarations and not required:
         return None
     dedup_require(len(declarations) == 1, "expected one unfenced dvt-prerequisites declaration")
     selected, = declarations
-    facts = prerequisite_facts(root, selected, revision=revision)
+    facts = prerequisite_facts(root, selected, revision=revision, approval=approval)
     identity = dedup_digest(dedup_bytes(selected))
     if verified is None or identity not in verified:
         try:
@@ -1847,7 +1854,7 @@ def check_prerequisites(root, data, *, revision, required=False, verified=None):
     return identity
 
 
-def roadmap_prerequisites(pl, nn, *, required=False, revision=None, verified=None):
+def roadmap_prerequisites(pl, nn, *, required=False, revision=None, verified=None, approval=False):
     folder = pl.phase_dir(nn)
     path = (folder or pl.dir / "phases" / nn) / f"{nn}-CONTEXT.md"
     try:
@@ -1857,7 +1864,8 @@ def roadmap_prerequisites(pl, nn, *, required=False, revision=None, verified=Non
         else:
             source = dedup_source(pl.root, revision, path.relative_to(pl.root).as_posix())
             data = source[1] if source else b""
-        return check_prerequisites(pl.root, data, revision=revision, required=required, verified=verified)
+        return check_prerequisites(pl.root, data, revision=revision, required=required,
+                                   verified=verified, approval=approval)
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         raise ValueError(f"{path.relative_to(pl.root)}: {exc}") from exc
 
@@ -1867,16 +1875,27 @@ def plan_set_id(files, selection):
     return dedup_digest(json.dumps(bound, sort_keys=True).encode())
 
 
-def retained_prerequisites(pl, nn, catalog, candidate=None):
+def retained_prerequisites(pl, nn, catalog, candidate=None, *, proposal=False):
     expected = catalog.get("prerequisites_sha256")
     verified = set()
-    current = roadmap_prerequisites(pl, nn, verified=verified)
-    dedup_require(current == expected, "approved prerequisite selection changed")
+    if expected:
+        _, evidence = dedup_locations(pl, nn)
+        manifest = evidence / "plan-sets" / (plan_set_id(catalog["files"], expected) + ".json")
+        history = git(pl.root, "log", "--full-history", "--simplify-merges", "--no-renames",
+                      "--format=%H", "HEAD", "--", ":(literal)" + rel(pl.root, manifest))
+        dedup_require(history is not None and len(history.split()) <= 1, "cannot identify the plan-set approval")
+        if history.strip():  # A newly published plan set may still await its first commit.
+            approved = roadmap_prerequisites(pl, nn, revision=history.strip(), approval=True, verified=verified)
+            dedup_require(approved == expected, "approved prerequisite selection changed at the plan-set approval")
+    current = roadmap_prerequisites(pl, nn, required=proposal and expected is not None, verified=verified)
+    if not proposal:
+        dedup_require(current == expected, "approved prerequisite selection changed")
     if current and candidate:
         dedup_require(isinstance(candidate, str) and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", candidate),
                       "expected a full candidate commit ID")
         observed = roadmap_prerequisites(pl, nn, revision=candidate, verified=verified)
         dedup_require(observed == expected, "candidate changed the approved prerequisites")
+    return current
 
 
 def prerequisite_catalog(pl, nn):
@@ -2826,7 +2845,9 @@ def check_plans(pl: Planning, nn: str, *, prerequisites=True) -> tuple:
         if prerequisites:
             catalog = prerequisite_catalog(pl, nn) if (pl.dir / "STATE.md").is_file() else {}
             if catalog:
-                retained_prerequisites(pl, nn, catalog)
+                state = pl.state()
+                amendment = state.get("phase_status") == "gaps_found" and norm_phase(state["current_phase"]) == nn
+                retained_prerequisites(pl, nn, catalog, proposal=amendment)
             else:
                 roadmap_prerequisites(pl, nn)
         current = roadmap_mvp(pl, nn)
@@ -7354,7 +7375,7 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
     if target == "plan_approved":
         try:
             catalog = prerequisite_catalog(pl, nn)
-            pl.prerequisite_selection = roadmap_prerequisites(pl, nn, required="prerequisites_sha256" in catalog)
+            pl.prerequisite_selection = retained_prerequisites(pl, nn, catalog, proposal=True)
         except (ValueError, OSError) as exc:
             return [f"prerequisites: {exc}"]
         problems.extend(_plan_approval_problems(pl, nn, current, accepted))

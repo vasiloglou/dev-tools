@@ -770,12 +770,18 @@ class Milestone:
     def plan_prerequisites(self, plan, gate, rev):
         """The plan ruling retains the declaration, input tree and transitive evidence digests."""
         db = self.git
-        if b"dvt-prerequisites" not in plan or not db.tool.prerequisite_declarations(plan, "dvt-prerequisites"):
+        def selected(raw):
+            try:
+                return b"dvt-prerequisites" in raw and db.tool.prerequisite_declarations(raw, "dvt-prerequisites")
+            except ValueError as exc:
+                raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
+
+        if not selected(plan):
             previous = [name for name in self.inventory(gate) if name[4:] == "plan.md"][:-1]
             for name in reversed(previous):
                 earlier = self.introduction(gate, f"{self.home}/{name}")
                 raw = db.historical(earlier, self.plan, "NO_PLAN")
-                if b"dvt-prerequisites" in raw and db.tool.prerequisite_declarations(raw, "dvt-prerequisites"):
+                if selected(raw):
                     raise Refusal("BAD_PREREQUISITE", f"{self.plan}: restore the approved prerequisite selection")
             return
         snapshots = [gate, rev]
@@ -783,11 +789,13 @@ class Milestone:
             snapshots.append(None)
         identity = digest(plan)
         for snapshot in snapshots:
-            key = (identity, snapshot)
+            approval = snapshot == gate
+            key = (identity, snapshot, approval)
             if key in db.prerequisite_snapshots:
                 continue
             try:
-                db.tool.check_prerequisites(db.root, plan, revision=snapshot, verified=db.judged_prerequisites)
+                db.tool.check_prerequisites(db.root, plan, revision=snapshot, verified=db.judged_prerequisites,
+                                            approval=approval)
             except (OSError, ValueError, subprocess.SubprocessError) as exc:
                 raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
             db.prerequisite_snapshots.add(key)

@@ -9547,12 +9547,12 @@ def prerequisite_planning(p, harness, case):
         for edges in ([reader, export], [export, reader]):
             unsupported(dict(plan, edges=edges), export)
         if roadmap:
-            p.blocked(".", *APPROVE_SCAN)
+            p.blocked("prerequisite_supported", *APPROVE_SCAN)
         else:
             # Bind the unsupported plan to a real ruling before asking to enter.
             git_in(p.root, "restore", "--", str(p.subject.relative_to(p.root)))
             p.approve()
-            p.refuse("check", ".")
+            p.unit("check", error="BAD_PREREQUISITE", message="prerequisite_supported")
         unsupported(dict(plan, edges=[reader, dict(export, proof=None)]), export)
         propose(corrected, 0)
         propose(dict(plan, edges=[]), 0)
@@ -9707,17 +9707,25 @@ def test_gnd_first_core_T4_milestone(mvp):
     p.approve("phase-2", "FILTER", BOTH, first)
     token = p.unit("check", phase="phase-2")["token"]
     proof = p.root / plan["edges"][0]["proof"]["path"]
-    for path, changed in ((proof, proof.read_text() + "\n"), (p.plan, p.plan.read_text().replace(selected, ""))):
-        saved = path.read_bytes()
-        path.write_text(changed)
-        p.refuse("start", ".", "phase-2", expect=token)
-        path.write_bytes(saved)
+    saved = proof.read_bytes()
+    proof.write_bytes(saved + b"\n")
+    p.unit("start", phase="phase-2", expect=token, error="BAD_PREREQUISITE",
+           message="changed premise asset evidence/reader.json")
+    proof.write_bytes(saved)
+    original = p.plan.read_text()
+    p.plan.write_text(original.replace(selected, ""))
+    p.unit("start", phase="phase-2", expect=token, error="UNCOMMITTED", message="reader-plan.md")
+    p.plan.write_text(original)
     p.transition("start", "phase-2")
     assert p.tests.read_text() == LIST_TEST
     p.tests.write_text(LIST_TEST + FILTER_TEST)
     p.scanner.write_text(SCAN + FILTER + PRINT_NAMES)
     p.observe(BOTH)
     prerequisite_filter_outputs(p, LIST)
+    p.plan.write_text(p.plan.read_text().replace(selected, ""))
+    p.amend()
+    p.unit("start", phase="phase-2", expect=token, error="BAD_PREREQUISITE",
+           message="restore the approved prerequisite selection")
 
 
 @pytest.mark.parametrize("harness", ["claude", "codex"])
@@ -9734,15 +9742,152 @@ def test_gnd_first_core_T4_roadmap(roadmap_scan, harness):
     complete = p.candidate(retry=True)
     p.run(*complete, "--run-pytest")
     proof = p.root / plan["edges"][0]["proof"]["path"]
-    for path, changed in ((proof, proof.read_text() + "\n"), (p.context, original)):
+    for path, changed, reason in ((proof, proof.read_text() + "\n", "changed premise asset evidence/reader.json"),
+                                  (p.context, original, "approved prerequisite selection changed")):
         saved = path.read_bytes()
         path.write_text(changed)
-        p.blocked(".", *START_FILTER)
+        p.run(*START_FILTER, error="WAVE_BLOCKED", message=reason)
         path.write_bytes(saved)
     p.run(*p.candidate("2"))
     p.run("check", "--testlock", "01")
     p.observe("python -m pytest -q --phase 01")
     prerequisite_filter_outputs(p, "python -m pytest -q --phase 01 " + ROADMAP_NODE)
+
+
+def prerequisite_constraint_line(p, plan):
+    reader = plan["edges"][0]
+    proof = p.root / reader["proof"]["path"]
+    ruling = p.root / "evidence/constraint.md"
+    # Both versions approve this edge. Only one has the referenced digest.
+    ruling.write_bytes(ruling.read_bytes() + b"\n")
+    scope = {key: plan[key] for key in ("outcome", "input", "command")}
+    proof.write_text(json.dumps(dict(scope, requires=reader["requires"], kind="constraint",
+                                     ruling=dict(path="evidence/constraint.md", sha256=progress_digest(ruling)))))
+    ref = dict(reader["proof"], sha256=progress_digest(proof))
+    return prerequisite_line(dict(plan, edges=[dict(reader, proof=ref)]))
+
+
+def test_gnd_first_core_review_milestone_constraint(mvp):
+    p = mvp
+    plan = prerequisite_scan(p, p.harness)
+    p.declare()
+    base = git_in(p.root, "rev-parse", "HEAD")
+    git_in(p.root, "switch", "-qc", "owner-ruling")
+    selected = prerequisite_constraint_line(p, plan)
+    commit(p.root)
+    git_in(p.root, "switch", "-q", "topic/work")
+    git_in(p.root, "merge", "--no-ff", "--no-commit", "owner-ruling")
+    p.plan.write_text(p.plan.read_text() + selected)
+    p.amend()  # The merge introduces the plan ruling. Its second parent has the exact constraint.
+    p.unit("setup")
+    git_in(p.root, "switch", "-qc", "landing", base)
+    git_in(p.root, "merge", "--no-ff", "-qm", "Land approval", "topic/work")
+    p.unit("setup")  # The same approval remains valid after another merge.
+
+    git_in(p.root, "reset", "--soft", base)
+    commit(p.root)  # Now the matching constraint and plan ruling have the same introduction.
+    git_in(p.root, "commit", "--allow-empty", "-qm", "Later snapshot")
+    prerequisite_check(p, 0)
+    p.unit("setup", error="BAD_PREREQUISITE", message="scoped owner ruling")
+
+
+def test_gnd_first_core_review_roadmap_constraint(roadmap_scan):
+    p = roadmap_scan
+    plan = prerequisite_scan(p, "codex")
+    base = git_in(p.root, "rev-parse", "HEAD")
+    selected = prerequisite_constraint_line(p, plan)
+    commit(p.root)
+    p.context.write_text(p.context.read_text() + selected)
+    p.approve_scan()
+    p.run("wave-adopt", "01", "--propose")
+    ruling = p.root / "evidence/constraint.md"
+    ruling.write_bytes(ruling.read_bytes() + b"\n")
+    commit(p.root)
+    stale = git_in(p.root, "rev-parse", "HEAD")
+    git_in(p.root, "reset", "--hard", "HEAD^")
+    p.run("wave-accept", "01", "1", "--candidate", stale, error="WAVE_BLOCKED",
+          message="changed premise asset evidence/constraint.md")
+    git_in(p.root, "reset", "--soft", base)
+    commit(p.root)
+    git_in(p.root, "commit", "--allow-empty", "-qm", "Later snapshot")
+    p.run("wave-start", "01", "1", error="WAVE_BLOCKED", message="scoped owner ruling")
+
+
+@pytest.mark.parametrize("line,reason", [
+    ('dvt-prerequisites {"version":1,"version":1}', "duplicate planning field"),
+    ("dvt-prerequisites: {}", "expected dvt-prerequisites"),
+    ("dvt-prerequisites is optional for this plan.", None),
+])
+def test_gnd_first_core_review_committed_declaration(mvp, line, reason):
+    p = mvp
+    p.declare(extra=line + "\n")
+    expected = dict(error="BAD_PREREQUISITE", message=reason) if reason else {}
+    p.unit("setup", **expected)
+    p.plan.write_text(p.plan.read_text().replace(line + "\n", ""))
+    p.amend()
+    p.unit("setup", **expected)
+
+
+def test_gnd_first_core_review_gap_amendment(roadmap_scan):
+    p = roadmap_scan
+    plan = prerequisite_scan(p, "codex")
+    original = p.context.read_text()
+    selected = prerequisite_line(dict(plan, edges=plan["edges"][:1]))
+    amended = prerequisite_line(dict(plan, edges=[]))
+    p.context.write_text(original + selected)
+    p.approve_scan()
+    p.context.write_text(original + amended)
+    p.run("wave-start", "01", "1", error="WAVE_BLOCKED", message="approved prerequisite selection changed")
+    p.run("advance", "--to", "gaps_found")
+    check = ("check", "--plans", "01")
+    p.run(*check)
+    state = p.planning / "STATE.md"
+    saved = state.read_text()
+    state.write_text(re.sub(r"(?m)^current_phase:.*$", 'current_phase: "02"', saved))
+    issues = p.run(*check, error="CHECK_FAILED")["issues"]
+    assert any("approved prerequisite selection changed" in row["message"] for row in issues)
+    state.write_text(saved)
+    p.context.write_text(original)
+    issues = p.run(*check, error="CHECK_FAILED")["issues"]
+    assert any("expected one unfenced dvt-prerequisites" in row["message"] for row in issues)
+    p.blocked("expected one unfenced dvt-prerequisites", *APPROVE_SCAN)
+    p.context.write_text(original + amended)
+    p.approve_scan()
+    p.run(*check)
+    p.context.write_text(original + selected)
+    p.run("wave-start", "01", "1", error="WAVE_BLOCKED", message="approved prerequisite selection changed")
+
+
+def test_gnd_first_core_review_root_alias(roadmap_scan):
+    p = roadmap_scan
+    plan = prerequisite_scan(p, "codex")
+    alias = p.root.parent / "workspace-alias"
+    alias.symlink_to(p.root.parent, target_is_directory=True)
+    args = ("--root", str(alias / p.root.name))
+    p.run("check", "--plans", "01", *args)
+    line = prerequisite_line(dict(plan, edges=[]))
+    p.context.write_text(p.context.read_text() + line)
+    milestone = p.planning / "milestones/reader/notes/reader-plan.md"
+    milestone.parent.mkdir(parents=True)
+    milestone.write_text(line)
+    check = ("check", "--prerequisites")
+    expected = p.run(*check, "--phase", "01")
+    for selector in (("--phase", "01"), ("--milestone", "reader")):
+        assert p.run(*check, *selector, *args) == expected
+
+
+def test_gnd_first_core_review_two_failures():
+    import runpy
+    rules = [{"id": name} for name in ("outcome_inventory_complete", "prerequisite_supported")]
+    binding = {"$outcome": "listing"}
+    inventory = verdict(rules[0]["id"], "fail", binding)
+    edge = verdict(rules[1]["id"], "fail")
+    del edge["offending_facts"]
+    findings = runpy.run_path(str(ROOT / "skills/components/scripts/rules_check.py"))["findings"]
+    broken, unclear = findings({"verdicts": [inventory, edge]}, rules)
+    assert not unclear
+    assert [(rule["id"], row) for _, rule, row, _ in broken] == [
+        ("outcome_inventory_complete", binding), ("prerequisite_supported", None)]
 
 
 PREMISE_ERROR = "premise|observation|hidden|listing[.]txt"
