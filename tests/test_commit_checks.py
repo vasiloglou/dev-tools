@@ -1013,6 +1013,26 @@ def test_regex_review_expression_order(regex_project, source, site, label):
         assert f"{REGEX_SOURCE}:{site} compile occurrence 1 of 1{label}" in out.splitlines()
 
 
+def test_regex_review_parenthesized_annotation(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """import re
+
+def parse():
+    (re): int
+    return re.compile('global')
+
+def outer():
+    from re import compile as build
+    def inner():
+        (build): int
+        return build('enclosing')
+""")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 2
+        for site in ("5:12 parse", "11:16 outer.inner"):
+            assert f"{REGEX_SOURCE}:{site} compile occurrence 1 of 1" in out.splitlines()
+
+
 def test_regex_review_generator_targets(regex_project):
     import runpy
 
@@ -1056,6 +1076,14 @@ rx.compile('outside')
     ("out[re.compile('index')]: int", [(2, False)]),
     ("box(re.compile('receiver')).x: int", [(2, False)]),
     ("re: int\nre.compile('still here')", [(3, False)]),
+    ("class C:\n    (re): int\n    re.compile('class')", [(4, False)]),
+    ("def f():\n    re: int\n    re.compile('local')", []),
+    ("def f():\n    re.compile('local')\n    (re): int = 1", []),
+    ("def f():\n    (re): int\n    re.compile('local')\n    re = 1", []),
+    ("def f():\n    (x): (re := None)\n    re.compile('local')", []),
+    ("out[(re := None)]: int\nre.compile('hidden')", []),
+    ("out[0]: (re := None) = 1\nre.compile('hidden')", []),
+    ("class C:\n    (x): (re := None)\n    re.compile('hidden')", []),
     ("assert ok, (re := None)\nre.compile('success')", [(3, False)]),
     ("assert ok, re.compile('message')", [(2, False)]),
     ("def f(x: (re := None) = re.compile('default')): pass", [(2, False)]),

@@ -289,6 +289,13 @@ class Locals(ast.NodeVisitor):
         if isinstance(node.ctx, (ast.Store, ast.Del)):
             self.names.add(node.id)
 
+    def visit_AnnAssign(self, node):
+        # Unlike x: T, (x): T does not declare x local despite its Store context.
+        if isinstance(node.target, ast.Name) and not node.simple and node.value is None:
+            self.visit(node.annotation)
+        else:
+            self.generic_visit(node)
+
     def visit_alias(self, node):
         self.names.add(node.asname or node.name.split(".")[0])
 
