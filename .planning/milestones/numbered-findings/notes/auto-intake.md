@@ -9,3 +9,6 @@ Claude Code returned a weekly limit notice instead of a review. The run and stat
 ## 2026-12-16 · reviewer amendment
 
 The owner instructed “Use Kimi for the remaining reviews and continue with auto=true” in the originating chat. Replace Claude with Kimi k3.1-pro at high effort for the remaining four calls on the configured account. The same packet scope, local commit authority and exclusions apply.
+
+Plan gate on 2026-12-16 after Kimi approval. Three remaining calls. No change to the scope or limits.
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"numbered-findings","scope":"plan","plan_sha256":"e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d","decision":"owner delegated (auto=true)"}
