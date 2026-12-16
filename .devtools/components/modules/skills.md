@@ -151,12 +151,12 @@ Recover bounded project token observations from authorized local traces.
 | `usd(amount)` | function | 753 | (no docstring) |
 | `price_summary(events, rates)` | function | 757 | (no docstring) |
 | `scope_totals(events, rates)` | function | 779 | (no docstring) |
-| `rollup(events, rates)` | function | 794 | (no docstring) |
-| `replay(args)` | function | 817 | (no docstring) |
-| `backfill_settings(repo, path)` | function | 838 | Read the owner's bounded settings outside every project worktree. |
-| `backfill_coverage(settings, verified_report)` | function | 873 | (no docstring) |
-| `verified_backfill(settings)` | function | 924 | Retain immutable backfill versions and replay using the saved digest. |
-| `main(argv) -> int` | function | 941 | (no docstring) |
+| `rollup(events, rates)` | function | 810 | (no docstring) |
+| `replay(args)` | function | 833 | (no docstring) |
+| `backfill_settings(repo, path)` | function | 854 | Read the owner's bounded settings outside every project worktree. |
+| `backfill_coverage(settings, verified_report)` | function | 889 | (no docstring) |
+| `verified_backfill(settings)` | function | 940 | Retain immutable backfill versions and replay using the saved digest. |
+| `main(argv) -> int` | function | 957 | (no docstring) |
 
 ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
 Components: coders.capture

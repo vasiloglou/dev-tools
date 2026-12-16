@@ -1021,7 +1021,8 @@ print(sys.argv[1])
         return observed(out, [True, 2, 2, "test-failed", 1, 1]) + [inputs], failures + denials
 
     def usage_accounting(self, path):
-        parse = load(path)["codex_observation"]
+        accounting = load(path)
+        parse = accounting["codex_observation"]
         usage = dict(input_tokens=11, cached_input_tokens=3, output_tokens=7, reasoning_output_tokens=2)
         args = [dict(response_id="example", usage=usage), dict(cli_version="1.0.0", model_provider="openai"), {}]
         values = parse(*args)[-1]
@@ -1031,7 +1032,24 @@ print(sys.argv[1])
             snapshot = Path(folder) / "snapshot.json"
             out, _ = command(path, "import", "--start", "2026-01-01", "--end", "2026-01-02",
                              "--snapshot", snapshot, "--codex-root", folder)
-            observed(json.loads(snapshot.read_bytes())["observations"], [])
+            fixture = json.loads(snapshot.read_bytes())
+            observed(fixture["observations"], [])
+            replay = ["report", "--rollups", "--snapshot", snapshot]
+            empty = json.loads(command(path, *replay, "--sha256", json.loads(out)["snapshot_sha256"])[0])["rollups"]
+            fields = ("coverage", "driver", "phase_total", "driver_observations", "observed_helpers", "observed_input")
+            observed([empty["project"][key] for key in fields], ["unavailable", "unverified", None, 0, 0, 0])
+            observed(empty["phases"], [])
+
+            for label, amounts in (("first", (8, 2, None, 0, None)), ("second", (16, 3, 1, 0, None))):
+                row = accounting["normalized"]("claude", (label, label, None, "unknown", None, amounts),
+                                               "2026-01-01T12:00:00Z", "explicit_binding")
+                fixture["observations"].append(dict(row, role="review", run=row["id"], scope="phase",
+                                                    milestone="fixture", phase="phase-3"))
+            raw = accounting["serialize"](fixture)
+            snapshot.write_bytes(raw)
+            phase, = json.loads(command(path, *replay, "--sha256", digest(raw))[0])["rollups"]["phases"]
+            observed([phase[key] for key in fields], ["partial", "unverified", None, 0, 2, 30])
+            observed(phase["tokens"]["cache_write"], {"known": 1, "unknown_rows": 1})
             before = _snapshot(Path(folder))
             _, err = command(path, "report", "--snapshot", snapshot, "--sha256", "0" * 64,
                              code=1, reason="invalid private snapshot or digest")
