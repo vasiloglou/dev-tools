@@ -95,17 +95,24 @@ A synced script checks its own settings and any project settings in
 `.devtools/phase_tool.settings.json`. If the two select different planning
 directories, status returns `resolve_policy`. Confirm the intended roadmap
 with the owner, align the planning directories through sync and commit the
-settings before retrying. Other settings can differ. A sync-only project
-does not need to create a plugin settings file.
+settings before retrying. Other settings can differ. If the project has
+never committed plugin settings, sync alone does not require creating them.
 
 For a governed project, use the installed plugin or set `DVT_GOVERNANCE_RELEASE`
 for a synced or source script to the canonical absolute path of the matching
 trusted full dev-tools release outside the project. Check for uncommitted
 changes to state, roadmap, settings or decisions. Reconcile them with the
-owner before retrying. A removed settings file stays unresolved even when
-defaults are intended. Commit an explicit settings object such as `{}` for
-approved defaults. Deleting a selection or governance policy does not revoke
-it. Restore the approved input or seek an authorized migration.
+owner before retrying.
+
+If a previously committed settings file was removed, restore it and commit
+the approved settings. For a custom directory such as `my plans`, preserve
+`"planning_dir": "my plans"` and any other approved settings. An empty object
+(`{}`) selects `.planning`. Use it only when the owner approved all defaults
+and the synced tool also uses `.planning`. Otherwise status stays pending
+until the directories agree.
+
+Deleting a selection or governance policy does not revoke it. Restore the
+approved input or seek an authorized migration.
 
 ### Live checks after passive status
 

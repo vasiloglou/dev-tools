@@ -12648,9 +12648,17 @@ def test_desktop_usage_synced_conflict(desktop_roadmap, sibling):
     commit(p.root)
     desktop_status(p, "required", "missing", "arrange_capture", script=script)
     original = p.settings.read_bytes()
-    p.settings.write_text("{}")
+    # Change only phase_gaps. Both files still identify the selected roadmap.
+    p.settings.write_text(json.dumps(dict(json.loads(original), phase_gaps=True)))
     desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    commit(p.root)
+    desktop_status(p, "required", "missing", "arrange_capture", script=script)
+
     p.settings.unlink()
+    commit(p.root)
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    # An explicit default selects .planning, not the approved custom directory.
+    p.settings.write_text("{}")
     commit(p.root)
     desktop_status(p, "pending", "missing", "resolve_policy", script=script)
     p.settings.write_bytes(original)
