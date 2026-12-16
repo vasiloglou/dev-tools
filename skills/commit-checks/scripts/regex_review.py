@@ -335,6 +335,22 @@ def joined(*states):
             for key in set().union(*states)}
 
 
+def _irrefutable(pattern):
+    if isinstance(pattern, ast.MatchAs):
+        return pattern.pattern is None or _irrefutable(pattern.pattern)
+    return isinstance(pattern, ast.MatchOr) and any(map(_irrefutable, pattern.patterns))
+
+
+def _may_interrupt(statement):
+    """Nested try suites report exceptions after cleanup, imports per alias."""
+    if isinstance(statement, (ast.Break, ast.Continue, ast.Pass, ast.Global, ast.Nonlocal,
+                              ast.Try, ast.TryStar, ast.Import, ast.ImportFrom)):
+        return False
+    if isinstance(statement, ast.Assign) and isinstance(statement.value, ast.Constant):
+        return any(not isinstance(target, ast.Name) for target in statement.targets)
+    return isinstance(statement, ast.stmt)
+
+
 class Reader(ast.NodeVisitor):
     """Follow imports within the current execution scope and join alternative bindings."""
 
@@ -354,22 +370,31 @@ class Reader(ast.NodeVisitor):
         for statement in statements:
             if not self.falls_through:
                 break
+            if self.interrupted and _may_interrupt(statement):
+                self._interrupt(self.bindings)
             self.visit(statement)
+
+    def _interrupt(self, state):
+        # Only the nearest suite sees a raw exception. Its cleanup may replace
+        # bindings or redirect control before an enclosing handler sees it.
+        if self.interrupted and state is not None:
+            self.interrupted[-1] = joined(self.interrupted[-1], state)
+
+    def visit_Module(self, node):
+        self.block(node.body)
 
     def bind(self, name, value=None):
         self.bindings[name] = {value}
-        # An exception can leave a suite after any intermediate binding,
-        # including one replaced before the end of a nested branch.
-        for state in self.interrupted:
-            state[name] = state.get(name, UNKNOWN) | {value}
 
     def visit_Import(self, node):
         for item in node.names:
+            self._interrupt(self.bindings)
             module = item.name if item.asname else item.name.partition(".")[0]
             self.bind(item.asname or module, "re" if module == "re" else None)
 
     def visit_ImportFrom(self, node):
         for item in node.names:
+            self._interrupt(self.bindings)
             supported = not node.level and node.module == "re" and (item.name in FLAGS_SLOT or item.name in FLAGS)
             self.bind(item.asname or item.name, item.name if supported else None)
 
@@ -499,6 +524,31 @@ class Reader(ast.NodeVisitor):
         for expr in node.values[1:]:
             self.alternatives([], [expr])
 
+    def visit_With(self, node):
+        first_break, first_continue = len(self.breaks), len(self.continues)
+        for index, item in enumerate(node.items):
+            # Entry can fail before the manager can suppress anything. An
+            # earlier manager can suppress failure of any later entry.
+            if index:
+                self._interrupt(self.bindings)
+            self.visit(item.context_expr)
+            self._interrupt(self.bindings)
+            if not index:
+                self.interrupted.append(None)
+            if item.optional_vars:
+                if not isinstance(item.optional_vars, ast.Name):
+                    self._interrupt(self.bindings)
+                self.visit(item.optional_vars)
+        self.block(node.body)
+        suppressed = self.interrupted.pop()
+        # An exit method can itself raise, even during a loop transfer.
+        normal = joined(self.outcome(), suppressed)
+        exiting = joined(normal, *self.breaks[first_break:], *self.continues[first_continue:])
+        self._interrupt(exiting)
+        self.restore(exiting if len(node.items) > 1 else normal)
+
+    visit_AsyncWith = visit_With
+
     def visit_For(self, node):
         self.visit(node.iter)
         self.loop(node, [node.target, *node.body])
@@ -524,6 +574,7 @@ class Reader(ast.NodeVisitor):
         # back-edge therefore supplies every possibility for later iterations.
         for iteration in range(2):
             self.breaks, self.continues = [], []
+            self._interrupt(self.bindings)
             if test is not None:
                 self.visit(test)
             exhausted = self.bindings.copy()
@@ -544,27 +595,32 @@ class Reader(ast.NodeVisitor):
 
     def visit_Try(self, node):
         first_break, first_continue = len(self.breaks), len(self.continues)
-        interrupted = self.bindings.copy()
-        self.interrupted.append(interrupted)
+        self.interrupted.append(None)
         self.block(node.body)
-        handler_entry = interrupted.copy()
+        handler_entry = self.interrupted[-1]
         self.block(node.orelse)
         outcomes = [self.outcome()]
         # A subgroup can run after earlier except* handlers, even if one
         # raised partway through. Ordinary handlers share only the try input.
-        if isinstance(node, ast.TryStar):
-            self.interrupted.append(handler_entry)
         for handler in node.handlers:
+            if handler_entry is None:
+                break
             self.restore(handler_entry)
+            self.interrupted.append(None)
             self.visit(handler)
             outcomes.append(self.outcome())
-        if isinstance(node, ast.TryStar):
-            self.interrupted.pop()
-        self.interrupted.pop()
+            raised = self.interrupted.pop()
+            self._interrupt(raised)
+            if isinstance(node, ast.TryStar):
+                handler_entry = joined(handler_entry, raised, outcomes[-1])
+                # An unmatched subgroup can still escape a completed handler.
+                self._interrupt(outcomes[-1])
+        interrupted = self.interrupted.pop()
         normal = joined(*outcomes)
         if node.finalbody:
             self._cleanup(node.finalbody, normal, interrupted, first_break, first_continue)
         else:
+            self._interrupt(interrupted)
             self.restore(normal)
 
     visit_TryStar = visit_Try
@@ -578,19 +634,35 @@ class Reader(ast.NodeVisitor):
         incoming = joined(normal, interrupted, *breaks, *continues)
         marker = _FinallyInput(incoming)
         self.restore({name: {marker} for name in incoming})
+        self.interrupted.append(None)
         self.block(body)
+        raised = self.interrupted.pop()
+        if raised is not None:
+            self._interrupt(marker.resume(raised, incoming))
 
         # Transfers originating in finally replace the pending destination.
         for exits, start in ((self.breaks, first_break), (self.continues, first_continue)):
             exits[start:] = [marker.resume(state, incoming) for state in exits[start:]]
         if self.falls_through:
+            if interrupted is not None:
+                self._interrupt(marker.resume(self.bindings, interrupted))
             self.breaks.extend(marker.resume(self.bindings, state) for state in breaks)
             self.continues.extend(marker.resume(self.bindings, state) for state in continues)
             self.restore(marker.resume(self.bindings, normal) if normal is not None else None)
 
     def visit_Match(self, node):
         self.visit(node.subject)
-        self.alternatives([], *([case] for case in node.cases))
+        branches = [[case] for case in node.cases]
+        last = node.cases[-1]
+        if last.guard or not _irrefutable(last.pattern):
+            branches.append([])
+        self.alternatives(*branches)
+
+    def visit_match_case(self, node):
+        self.visit(node.pattern)
+        if node.guard:
+            self.visit(node.guard)
+        self.block(node.body)
 
     def visit_Call(self, node):
         names = resolved(node.func, self.bindings)

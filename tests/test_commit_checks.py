@@ -1845,6 +1845,142 @@ def groups(s):
         assert "groups fullmatch occurrence 1 of 1 uncertain" in out
 
 
+@pytest.mark.parametrize("body", [
+    """    import re
+    with suppress(ValueError):
+        int(s)
+        re = None""",
+    """    with suppress(ValueError):
+        import re
+        int(s)
+        re = None""",
+    """    import re
+    async with manager():
+        await risky(s)
+        re = None""",
+    """    import re
+    with suppress(ValueError), open(s) as re:
+        re = None""",
+    """    import re
+    async with manager(), other(s) as re:
+        re = None""",
+    """    import re
+    with suppress(ValueError), (re := open(s)):
+        re = None""",
+    """    with suppress(ExceptionGroup):
+        try:
+            raise ExceptionGroup("group", [ValueError(), TypeError()])
+        except* ValueError:
+            import re
+        re = None""",
+    """    with suppress(ValueError):
+        try:
+            int(s)
+        finally:
+            import re
+        re = None""",
+], ids=["before", "inside", "async", "later_entry", "async_later_entry", "entry_expr", "subgroup", "cleanup"])
+def test_regex_review_suppression(regex_project, body):
+    root = regex_project()
+    source = "from contextlib import suppress\n\nasync def parse(s):\n" + body + "\n    return re.compile('x')\n"
+    put(root, REGEX_SOURCE, source)
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 1
+        assert f"{REGEX_SOURCE}:{len(source.splitlines())}:12 parse compile occurrence 1 of 1 uncertain" in out
+
+
+def test_regex_review_suppression_transfers(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """async def parse(s):
+    for i in s:
+        try:
+            continue
+        finally:
+            async with manager():
+                from re import search as f
+                await risky(i)
+                f = None
+    f('later', s)
+    with manager():
+        with other():
+            from re import match as m
+            risky(s)
+        m = None
+    m('nested', s)
+    for i in s:
+        match i:
+            case _ if i:
+                continue
+        try:
+            import re
+            break
+        finally:
+            with manager():
+                risky(i)
+                re = None
+    re.compile('done')
+""")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 3
+        for operation in ("search", "match", "compile"):
+            assert f"parse {operation} occurrence 1 of 1 uncertain" in out
+
+
+def test_regex_review_suppression_shadowing(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """def parse(s):
+    import re
+    with manager() as re, other():
+        risky(s)
+    re.compile('target')
+    import re
+    with manager():
+        re = None
+        risky(s)
+    re.compile('replaced')
+    with manager():
+        def inner():
+            import re
+        try:
+            import re
+            risky(s)
+        finally:
+            re = None
+    re.compile('cleanup')
+    try:
+        try:
+            import re
+            risky(s)
+        finally:
+            re = None
+    except ValueError:
+        re.compile('outer handler')
+""")
+    regex_views(root, 0)
+
+
+@pytest.mark.parametrize("suite", ["with manager():", "async with manager():", "match i:\n            case _:"])
+@pytest.mark.parametrize("transfer", ["break", "continue"])
+def test_regex_review_suite_stops(regex_project, suite, transfer):
+    import textwrap
+
+    root = regex_project()
+    body = textwrap.indent(f"""try:
+    {transfer}
+finally:
+    pass
+if i:
+    re.compile('unreachable')
+""", " " * (16 if suite.startswith("match") else 12))
+    put(root, REGEX_SOURCE, f"""async def parse(s):
+    import re
+    for i in s:
+        {suite}
+{body}        re.compile('after')
+""")
+    regex_views(root, 0)
+
+
 def test_regex_review_finally_visits():
     import ast
     import runpy
