@@ -11,7 +11,7 @@ The [Claude Code attempt](notes/failed-attempts/claude-plan-20261216T041402Z/rev
 1. Gemini 4 Neon High [requested changes](notes/review-history/plan-r1/review.md) on 4d48e3f5. The [ledger](notes/review-history/plan-r1/FINDINGS.md) preserves all five numeric IDs. The driver rejected item 1 and classified items 2–5 before repair in 5e82c8d1. The original answer and draft are immutable. Their formatting prevents native validation under dvtm 0.2.45.
 2. Commit a8aedd0a repairs the four accepted findings and the obligation table. The [second agy answer](notes/reviews/plan-r1/review.md) requested changes on those exact bytes at 0fd7b8aa. The [native ledger](notes/reviews/plan-r1/FINDINGS.md) records the classification at 19053ead. The released reader recognizes all five IDs and all six plan obligations. The owner later authorized one final round.
 3. Commit 1f0e6706 resolves F1, F2, F3 and the missing controls in F5. F4 was refuted by the existing CLI. The [final agy answer](notes/reviews/plan-r2/review.md) requested changes on the same plan at 3907c351. The [ledger](notes/reviews/plan-r2/FINDINGS.md) records three hardening findings, classified in a2bd7f7b and fixed in 79db1d19.
-4. The owner requested no further reviews. **The plan gate remains pending.** No phase spec has started.
+4. The owner requested no further reviews. **The owner approved the plan and final repairs on 2026-12-15.** The [plan ruling](001-plan.md) authorizes phase 1 spec preparation. The phase 1 owner gate is separate.
 
 Milestone admission exited 0 under the existing project grace policy. Start ID `9a70a88623a287d7a24b0666545e35cbcadb6ef0ec1573578104506fb4e73e82`. The admission supplies no verified ownership snapshot.
 
@@ -36,9 +36,9 @@ The phase 1 section now has 89 words, three obligations and zero gate rows at SH
 
 The draft at 1f0e6706 measured 3,523 words and 12 gates. Its SHA-256 was `ee54375fdb09d7fe99afb093cea065cd3c8242badf36a346ecd07aeca020c87b`. Both phase sections matched the previous draft.
 
-## Change awaiting the plan gate
+## Approved changes at the plan gate
 
-The final independent review covered the 1f0e6706 plan at 3907c351. Commit 79db1d19 revised that plan. Any owner approval must account for the following differences.
+The final independent review covered the 1f0e6706 plan at 3907c351. Commit 79db1d19 revised that plan. The owner accepted the following differences in [001-plan.md](001-plan.md).
 
 - Compare the configured binding with the trusted ref even on unselected targets. Test matching, mismatch and recovery.
 - Keep the unique tip comparison. Resolve multiple bases at an earlier merge from shared changes to each inventory path and disclose conflicting evidence.
@@ -47,6 +47,6 @@ The final independent review covered the 1f0e6706 plan at 3907c351. Commit 79db1
 | Plan | SHA-256 |
 |---|---|
 | Reviewed | `ee54375fdb09d7fe99afb093cea065cd3c8242badf36a346ecd07aeca020c87b` |
-| Awaiting ruling | `dd60fba2d8e5b424ed2225534138624d6eba8397091037b303bf04c6ec35b7c4` |
+| Approved | `dd60fba2d8e5b424ed2225534138624d6eba8397091037b303bf04c6ec35b7c4` |
 
 The revised plan has 3,800 words and 21 gate rows. The planning reader warned of growth against the initial 2,611 words at 4d48e3f5 (+45.5%). Growth since the last reviewed draft is 7.9%. The added rows specify the checkout states, history cases and override behavior for the three findings. Both phase sections retain their previous digests. All six obligations keep their phase assignments. No spec exists. The repairs have no independent opinion.
