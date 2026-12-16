@@ -20,6 +20,14 @@ The manual prompt had no matching measured entry in the linked worktree. The own
 
 Use the released dvtm controller with Codex CLI 0.177.4, gpt-6.2-astra and the existing ChatGPT account in the approved worktree on `codex/parallel-milestones`. Allow one no-edit qualification and up to five phase 1 coding turns, each bounded to 900 seconds. Retain private usage records outside Git. No reviewer launches, client settings changes or push. A refused attempt counts against the limit. Require confirmed measurement before crediting any work.
 
+## Pinned executable amendment
+
+2026-12-15 · Owner ruling after the global CLI changed during the first coding turn
+
+> ok authorize the private pinned 0.177.4 installation and one additional qualification, keep the four remaining coding turns and proceed with phase 1 implementation and local commits
+
+Keep the first qualification and measured test-writing turn in the original ledger. A preflight rejected 0.178.0 before launch. Use a separate private installation of 0.177.4 and a new route ledger capped at five launches. This authorizes one no-edit qualification and four remaining coding turns, seven launches in total across the two ledgers. Preserve the 900-second limit, model, account, checkout, review restrictions, spec and fixtures.
+
 Owner approved the spec and estimates on these bytes.
 
 ## Bound inputs (SHA-256)
