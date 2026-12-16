@@ -1,0 +1,79 @@
+{
+  "base": "06802686",
+  "base_commit": "068026866d8feaf4b6d1f45f0c82b415fc0c0e88",
+  "claims": [],
+  "created": "2026-12-16T05:03:37.628775+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/reviews/repair-r1/diff.patch",
+      "sha256": "b42546b2fe3027546f09ee3586eb8d2689708c6fc288df7bd4fa069957ac22da"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "55903153294c5ec6855bfcf883947d5767f894754c5004228e6293c2f938e3a3"
+    },
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/repair-gate.md",
+      "sha256": "ddde941a9108a8629cba27c41773ed3dfda3fe4ae06a7ddc5ca0f878bc924e9e"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "90425c7dcc6b4dbf2497828cf9990b0843428c6114a5b72c23eaabd324abfb0e"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "0a7792cccbcacde71d031b09b81700b24599ecb8894eaabfe5617920aee747cc"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "5fe1574a64a47a589cb51422a67a9e54acb970dcf3c0ed67566a22dccb47b3fe"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "a03c3156b22827317474bbcdad8515da24c4e8e25ea274a2c088605ecfc522ba"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "76834d792f1cccbaaf06a6f04839f85f6728b6a9f41894590ac95d586afc702a"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "83775ba39e79ce0d9176686c7c8c38e11d6fdc22e3de48bffca511919758cbbe"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "ddfd17060c8ad18d79dd25a2ccafc2c24f23e74665428c130acdfcbbc2ec0eee"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "683914ea9020a17b7061f5964bcb9b2f469844b5abd105ff9f08aff792a32bff"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "1f9e0424cbb9eee2fc5036c0ab099213a5d0ff5eaf984ee4cfd4068e1c7d516c"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "2601d6cb74d00415456b92a57013826b796f377ef7a9ad868afbf3b1c69ec306"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "0e93c588edf1492992738d36d8ebf2cb225dd37ebafdcce07bf9ba0413048eeb"
+    },
+    {
+      "path": ".planning/milestones/desktop-usage-capture/evidence/repair/capture.json",
+      "sha256": "3323112c8f9b67cc7f6f712a8b212058a1532ff28781270b0edd2c8f15a7b1f4"
+    }
+  ],
+  "head": "0352f33081a6c6d800ff60788c8de50a8864ffb2",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/desktop-usage-capture/evidence/repair/capture.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Review the actual phase repair diff for issue #172, starting with diff.patch. This is a close repair across phases 1 and 2. Review the one sentence in the coders guide, pinned packaging, and the backwards compatibility assertion. The sync checker resolves backticked references relative to the current skill. The unsynced legacy test invokes an out-of-tree script, so its settings cannot be resolved under the checkout. Check that the legacy comparison is preserved and that the guide link remains correct. Both changes had red cases on the prior candidate and both were green at base. Ignore generated repetition. Judge the installed probes, tests and the actual instructions. State observable defects only, with line and realistic case. Each finding MUST start a new line with F1: then F2: etc exactly once per ID. No numbered list. Keep it under 420 words and finish with exactly one VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "phase",
+  "version": 1
+}
