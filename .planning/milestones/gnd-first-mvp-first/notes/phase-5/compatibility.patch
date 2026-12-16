@@ -1,0 +1,135 @@
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 860e0571..47a83ece 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.50
++0.2.51
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 97cae38f..61dc499e 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -40,8 +40,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "7ca6f4764acf93edc9eb74c725b45f1664a408a1b0b3d283b65401a3dd74cf75",
+-    "tests/fixtures/plugin-parity/cells.json": "7171707fe953714d401417c59dafaa30155e24058a3fb5334f0ed63d36bd0ff1",
++    "devtools/plugin_parity.py": "adced493cdc4c7809ec93da7a0c7db677547caf8b07f4dc18c4b94b5efdd887d",
++    "tests/fixtures/plugin-parity/cells.json": "494d2f93afe7675e3f2106ebb307248ba4ac33f022aeeec42a3497749ee0cc99",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 286b2b5f..301f1f46 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "7171707fe953714d401417c59dafaa30155e24058a3fb5334f0ed63d36bd0ff1"
++CASE_SHA256 = "494d2f93afe7675e3f2106ebb307248ba4ac33f022aeeec42a3497749ee0cc99"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 28bd52c9..cd921235 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "7ca6f4764acf93edc9eb74c725b45f1664a408a1b0b3d283b65401a3dd74cf75",
+-        "tests/fixtures/plugin-parity/cells.json": "7171707fe953714d401417c59dafaa30155e24058a3fb5334f0ed63d36bd0ff1",
++        runner: "adced493cdc4c7809ec93da7a0c7db677547caf8b07f4dc18c4b94b5efdd887d",
++        "tests/fixtures/plugin-parity/cells.json": "494d2f93afe7675e3f2106ebb307248ba4ac33f022aeeec42a3497749ee0cc99",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/skills/commit-checks/references/upgrade-prior.json b/skills/commit-checks/references/upgrade-prior.json
+index 0b4fe3ab..f4ff2f15 100644
+--- a/skills/commit-checks/references/upgrade-prior.json
++++ b/skills/commit-checks/references/upgrade-prior.json
+@@ -199,6 +199,9 @@
+     "61d1465a7ec8c6db64949c727af3b92a0a58cd2af56c284ecfb5492f429e1115",
+     "a42eb39aa6e84657b1c328ffe6f8cd3645a7a076798d45334c8eb4ff20c7b855"
+   ],
++  "skills/process-phase/references/standing-rules.md": [
++    "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9"
++  ],
+   "skills/process-phase/references/trials.md": [
+     "abb0574010a80a9145758155605aac21e5521e2319e34bf776eba7a6664eb72d",
+     "83c1e024d030694ce635a002a68a4fb00eb417b23cfacd61eb9ecffc267676c7"
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 560d62d0..d93b63a3 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -406,7 +406,7 @@
+     },
+     "skills/commit-checks/references/components-check.yml": "2106b358c82405cc29bcb2d653e594b23877281e127082244c636873e0602af9",
+     "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
+-    "skills/commit-checks/references/upgrade-prior.json": "41a200d96352c1a621514ccf18984c1767f2dda3cb68fa54f8de53f8cbde03fc",
++    "skills/commit-checks/references/upgrade-prior.json": "49d154de383df98a43b2240b3fdb1a06b954358dd6aa8bba4ca2f5abc8922001",
+     "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
+     "skills/components/SKILL.md": {
+       "dvtm": "e8e9d29aa19de5e340341b796b2875d8284b36e2bdf93961368eb793b133bb84",
+diff --git a/tests/test_reach_upgrade.py b/tests/test_reach_upgrade.py
+index cea41053..844db24d 100644
+--- a/tests/test_reach_upgrade.py
++++ b/tests/test_reach_upgrade.py
+@@ -16,6 +16,7 @@ UNIT = ".devtools/commit-checks"
+ POLICY = ".devtools/reachability.json"
+ PRIOR = "skills/commit-checks/references/upgrade-prior.json"
+ SELECTION = "skills/process-phase/references/verification-selection.md"
++STANDING_RULES = "skills/process-phase/references/standing-rules.md"
+ PROVE = "skills/process-phase/templates/PROVE.md"
+ SUPPORTED_RELEASES = {
+     "plugins-v0.1.53": "4ab142d046900e81ea71de500c4d61562a75064f",
+@@ -402,6 +403,9 @@ def test_upgrade_prior_catalog():
+     for tag, revision in SUPPORTED_RELEASES.items():
+         provider = "dvt-milestone" if tag == "plugins-v0.1.53" else "dvtm"
+         phase = "dvt-phase" if tag == "plugins-v0.1.53" else "dvtp"
++        for name in (provider, phase):
++            rules = released(revision, name, STANDING_RULES)
++            expected.setdefault(STANDING_RULES, set()).add(hashlib.sha256(rules).hexdigest())
+         expected.setdefault(PROVE, set()).add(hashlib.sha256(released(revision, phase, PROVE)).hexdigest())
+         for path in (PRIOR, SELECTION):
+             expected.setdefault(path, set()).add(hashlib.sha256(released(revision, provider, path)).hexdigest())
+@@ -448,7 +452,9 @@ def install_supported_release(repo, tmp_path, tag, old_name):
+ 
+ @pytest.mark.parametrize("tag,provider,relative", [
+     ("plugins-v0.1.53", "dvt-milestone", f"plugin/{SELECTION}"),
++    ("plugins-v0.1.53", "dvt-milestone", f"plugin/{STANDING_RULES}"),
+     ("plugins-v0.1.53", "dvt-phase", f"plugin/{PROVE}"),
++    ("plugins-v0.2.0", "dvtp", f"plugin/{STANDING_RULES}"),
+     ("plugins-v0.2.0", "dvtm", "plugin/skills/process-phase/references/spec-note-contract.md"),
+     ("plugins-v0.2.0", "dvtp", "plugin/skills/process-phase/templates/PLAN.md"),
+     ("plugins-v0.2.0", "dvtm", "hooks/dvt-python"),
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index c8193164..45c130cf 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -7949,6 +7949,7 @@ def test_acceptance_observations_and_replay(native_progress):
+ 
+ def test_acceptance_decision_parsed_once(native_progress, monkeypatch):
+     import runpy
++    from types import SimpleNamespace
+     from unittest.mock import Mock
+ 
+     p = native_progress
+@@ -7956,8 +7957,11 @@ def test_acceptance_decision_parsed_once(native_progress, monkeypatch):
+     a.start()
+     a.fail()
+     a.approve()
+-    state = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/milestone_state.py"))
+-    db = state["Checkout"](p.root.resolve(), Mock(PLUGIN=p.plugin))
++    monkeypatch.chdir(p.root)
++    scripts = p.plugin / "skills/process-phase/scripts"
++    tool = SimpleNamespace(**runpy.run_path(str(scripts / "phase_tool.py")))
++    state = runpy.run_path(str(scripts / "milestone_state.py"))
++    db = state["Checkout"](p.root.resolve(), tool)
+     unit = state["Milestone"](db, "my plans", "reader", "phase-1")
+     approved = unit.state(db.head)
+     helper = unit.tests
