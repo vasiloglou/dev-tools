@@ -1326,6 +1326,8 @@ def configure(root, args):
     agents, claude = render_guidance(root, config, routes, before["AGENTS.md"][0], before["CLAUDE.md"][0])
     if args.action == "preview":
         print(OFFER)
+        print("Preview GND adoption separately for new work with phase_tool.py adoption --preview incremental "
+              "(existing projects) or --preview native (new projects).")
     try:
         startup, revisions = readiness_plan(root, args, config, routes, inputs, hooks)
         locations, observed, changes, transition, final = hooks["plan"](

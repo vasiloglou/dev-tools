@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Bind the reviewed catalog and parity runner to the release check without changing the verifier.",
+  "files": [
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "a1c3397e95b24e0ab2dab1f786d62f71"
+  ],
+  "version": 1,
+  "id": "acc693e154004a919db30b2ce7bcdb27"
+}

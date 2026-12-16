@@ -1,0 +1,27 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "C1 tests the prerequisite and the proof for filtering independently in both workflows and both installations within the proposed checkpoint.",
+    "C2 preserves existing work through upgrade, selection, amendment and resume.",
+    "C3 and C4 protect record compatibility and distinguish general repairs from the seeded patches.",
+    "C5 can establish equivalence, isolate the policy change and demonstrate rollback using the cited fixtures.",
+    "The declarations, obligations, phase dependencies, paired delivery and close checks cover the stated outcomes."
+  ],
+  "created": "2026-12-16T00:14:37.678600+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/gnd-first-mvp-first-plan.md",
+      "sha256": "df4ea39f9d01c3dfe4cb73ab40a8765dc32853fdb838a1f1b69976388cee09b6"
+    }
+  ],
+  "head": "a964825965f0d5ae5d7addd6ad803112427472da",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can each phase be implemented and its claimed results falsified in the proposed order against this repository? Which decisions, if any, must be settled before the plan gate rather than at the named spec gates? Review the plan as a draft, using read-only inspection of the repository as needed. Do not run tests or CI, write files, post, or launch other reviewers. Give each finding one unique ID such as F1.",
+  "subject": "plan",
+  "version": 1
+}

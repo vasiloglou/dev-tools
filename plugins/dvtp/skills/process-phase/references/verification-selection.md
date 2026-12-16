@@ -132,6 +132,14 @@ default run, a broad-lane run or an exhaustive historical replay. Source
 changes, phase completion, milestone completion and old plan defaults do not
 select those runs; this supersedes automatic broad-run clauses in older plans.
 
+For the owner's selected decisions, reconcile the actual diff with the spec.
+Verify each applicable [standing duty](standing-rules.md) on current bytes,
+including the first public action, selected reader and reuse evidence, and the
+allow, refusal and bypass controls. For a modeled repair run the **Selected repairs**
+command in `${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md`. Retain
+the command, exit, bindings, and independent expected and observed results.
+Hold the affected change on a missing judgment or open blocker.
+
 ## Required selection ledger
 
 Before the owner gate, the spec records one row per logical verification gate:
@@ -184,6 +192,15 @@ what the phase is and is not claiming.
    contract, include that relevant test in the phase's impact closure even
    when the remainder stays on its broader cadence. Delete or consolidate a
    redundant assertion only after identifying the surviving protective case.
+
+For a changed structured Python reader, name the selected project-relative
+file, reader and consumer in the ledger. Run the installed
+`phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME --format json`
+on those bytes. Retain the reported names and digest, and the line and reason
+for a refusal. Pair the syntax check with a valid input and a mutation that
+the reader must refuse. An empty or unsupported inspection leaves the
+obligation open for the owner.
+
 
 ## Exhaustive historical replays — explicit request only
 

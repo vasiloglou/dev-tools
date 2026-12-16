@@ -1,0 +1,41 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The new section reader preserves the approved historical outcomes and detects visible duplicate titles while retaining fenced output.",
+    "The read-only audit guards a selected Python reader, its direct local helpers and its consumer against regex substitution and double parsing within the stated limits.",
+    "Both delivered workflows and packages preserve flat identifier behavior, the stricter Prove contract and independent paired controls."
+  ],
+  "created": "2026-12-16T02:57:59.365922+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-3/authored.patch",
+      "sha256": "7dbcab389b53b3887516e536a1929c879a2f87ffaa33a9da4eba99d75e651ed2"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-3-spec.md",
+      "sha256": "d614ee5dc47e4341cd33ccf6d128bd0fc455ca487e89daa30a07c2d457d1c3d8"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-3/generated.sha256",
+      "sha256": "1f26d343a99c145596720c1ea6b7930593fe01650954851898c8427697d6f66a"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-3/project-evidence.patch",
+      "sha256": "951c17adc702adf40edd78de670c09e45890560f785ec5e2f9375e1f090cb901"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-3/results.md",
+      "sha256": "f0ed22accd81c6c290bc03ce2ce560ba83b2cc56afaa7aba42e5f58854735bc2"
+    }
+  ],
+  "head": "cb7dfb2ad1a192500e835ca58fad48d5bd7ac87d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Conduct the authorized phase 3 implementation DIFF review for C3 via explicit-file transport. Judge the full authored product diff against the approved spec, not the spec as a proposal. Confirm receipt by quoting the exact end marker from results.md or report INCOMPLETE. Examine section and fence semantics, first refusal, named reader and direct helper coverage, duplicate parsing and plausible false refusals within the supported static scope. Verify independence of the probes and treatment of Prove and flat tokens. Look for example-specific code and give an input outside the fixtures for any such finding. Use unique F-numbers with severity, path and changed line, reproduction, consequence and a general remedy. State supported claims, limits and one verdict. Do not claim you ran commands.",
+  "subject": "spec",
+  "version": 1
+}

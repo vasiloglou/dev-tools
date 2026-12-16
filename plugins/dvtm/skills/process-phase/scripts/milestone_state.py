@@ -333,6 +333,8 @@ class Checkout:
         self.visiting = set()
         self.inventories = {}
         self.plan_reviews = {}
+        self.prerequisite_snapshots = set()
+        self.judged_prerequisites = set()
 
     def history(self, rev, path):
         """Follow the branch that introduced the file through ordinary merges."""
@@ -529,31 +531,46 @@ def record_header(header):
     return fields
 
 
+def _record_lines(body):
+    """Yield visible physical lines, indenting nonblank captured output."""
+    fence = None
+    for line in body.split("\n"):
+        marker = line.lstrip(" ")
+        fence_indent = len(line) - len(marker) <= 3
+        if fence:
+            if fence_indent and marker.startswith(fence) and not marker.rstrip(" ").strip(fence[0]):
+                fence = None
+            elif line.strip():
+                yield "    " + line
+        elif fence_indent and marker.startswith(("```", "~~~")):
+            fence = marker[:len(marker) - len(marker.lstrip(marker[0]))]
+        else:
+            yield line
+    require(not fence, "BAD_RECORD", "unterminated output fence")
+
+
 def check_sections(body, scope):
     sections = ["# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"]
     if scope != "plan":
         sections.append("## Refactoring review")
-    # Example headings in captured stdout do not begin or duplicate a section.
-    fence = None
-    visible = []
-    for line in body.split("\n"):
-        if fence:
-            if re.fullmatch(r" {0,3}" + fence + r" *", line):
-                fence = None
-            elif line.strip():
-                visible.append("    " + line)
-        elif match := re.match(r" {0,3}(`{3,}|~{3,})", line):
-            fence = match[1][0] + "{%d,}" % len(match[1])
-        else:
-            visible.append(line)
-    require(not fence, "BAD_RECORD", "unterminated output fence")
-    body = "\n".join(visible) + "\n"
+    occurrences = {title: [] for title in sections}
+    lines = None
+    for line in _record_lines(body):
+        if line.startswith("#"):
+            lines = None
+            for title in sections:
+                if line == title or line.startswith(title + " "):
+                    lines = []
+                    occurrences[title].append(lines)
+                    break
+        elif lines is not None:
+            lines.append(line)
     content = {}
-    for title in sections:
-        matches = re.findall(r"^" + re.escape(title) + r"(?: [^\n]*)?\n((?:(?!^#).)*)", body, re.M | re.S)
-        require(len(matches) == 1 and (matches[0].strip() or title == "## Open questions"),
+    for title, matches in occurrences.items():
+        value = "\n".join(matches[0]).strip() if len(matches) == 1 else ""
+        require(len(matches) == 1 and (value or title == "## Open questions"),
                 "BAD_RECORD", f"missing or ambiguous record section: {title}")
-        content[title] = matches[0].strip()
+        content[title] = value
     return content
 
 
@@ -765,6 +782,50 @@ class Milestone:
             raise Refusal("LEGACY", message) from exc
         require(common == before, "LEGACY", message)
 
+    def prerequisite_policy(self, rev):
+        """Follow plan rulings in order. Only the first ruling reads a project default."""
+        db = self.git
+        policy = None
+        required = False
+        for name in self.inventory(rev):
+            if name[4:] != "plan.md":
+                continue
+            gate = self.introduction(rev, f"{self.home}/{name}")
+            plan = db.historical(gate, self.plan, "NO_PLAN")
+            selected = db.tool.prerequisite_selection(plan)
+            if required and selected is None:
+                raise ValueError("restore the approved prerequisite selection")
+            if policy is None:
+                policy, _ = db.tool.adoption_setting(db.root, gate)
+            policy = db.tool.adoption_policy(selected, policy)
+            required = selected is not None
+        return policy, required
+
+    def plan_prerequisites(self, plan, gate, rev):
+        """The plan ruling retains the declaration, input tree and transitive evidence digests."""
+        db = self.git
+        try:
+            policy, selected = self.prerequisite_policy(gate)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
+        if not selected:
+            return
+        snapshots = [gate, rev]
+        if db.live and rev == db.head:
+            snapshots.append(None)
+        identity = digest(plan)
+        for snapshot in snapshots:
+            approval = snapshot == gate
+            key = (identity, snapshot, approval)
+            if key in db.prerequisite_snapshots:
+                continue
+            try:
+                db.tool.check_prerequisites(db.root, plan, revision=snapshot, verified=db.judged_prerequisites,
+                                            approval=approval, policy=policy)
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
+            db.prerequisite_snapshots.add(key)
+
     def binding(self, rev, *, replay=False):
         project = self.read(rev, self.project, "NO_PROJECT")
         plan = self.read(rev, self.plan, "NO_PLAN")
@@ -782,6 +843,7 @@ class Milestone:
             decision_note(self.read(revision, self.intake, "BAD_APPROVAL"),
                           dict(project=self.git.project, planning_dir=self.unit["planning_dir"], milestone=self.name,
                                scope="plan", plan_sha256=digest(plan), decision="owner delegated (auto=true)"))
+        self.plan_prerequisites(plan, revision, rev)
         self.contracts[rev] = core_contract(plan, None if replay else self.phase)
         if self.legacy(rev, record, optional=self.contracts[rev] is not None):
             self.legacy_reviews.add(rev)

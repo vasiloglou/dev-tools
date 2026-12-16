@@ -184,7 +184,24 @@ FITTED_CHECK = [
     "suspect, build a legal input that the tests and fixtures lack and run the code on it.",
     "Report a finding only with that input: what the code returned and what it should have",
     "returned. A suspicion with no breaking input is style: label it so. In your list of what",
-    "you checked, name each matcher you tried and the input you tried it with.", ""]
+    "you checked, name each matcher you tried and the input you tried it with.", "",
+    "Form your initial opinion independently. Compare the diff with its approved baseline.",
+    "For each material new or changed decision, check the following evidence.", "",
+    "- GND-first. Name the decision owner and the guarded rule. Trace its facts to their",
+    "  sources and check coverage. For an external predicate, inspect the unsupported",
+    "  capability, input and result contracts, unavailable case, scoped ruling and regression.",
+    "- MVP-first. Identify the first real input, public action, expected output and checkpoint.",
+    "  Challenge each prerequisite with an omission result or a scoped constraint.",
+    "- Structured inputs. Follow the existing reader from source bytes to typed values",
+    "  and check each consumer for a second parse of rendered output.",
+    "- General repairs. State the failed invariant. Reproduce the original case, then vary",
+    "  a legal input with the model fixed. For a modeled decision, try a changed model",
+    "  with the original input fixed. Show which public result changes in each challenge.",
+    "- Reuse first. Name the existing component, the search or implementation evidence,",
+    "  and what the change reuses, adapts or adds.",
+    "- Executable evidence. Record independent expected and observed public outcomes for",
+    "  the allowed case, refusal and bypass control. Report missing proof, a second decision",
+    "  owner or a reproduced failure against the affected change in the existing ledger.", ""]
 PROMPT = "Read {dir}/BRIEF.md and follow it."
 CLASSES = ("blocking", "hardening", "completeness")
 DISPOSITIONS = ("fixed", "deferred", "rejected", "open")

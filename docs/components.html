@@ -200,6 +200,20 @@ changed against develop (d74dcb8): 5 file(s) differ; 0 to fix, 0 warning(s), 0 t
       <p>The rules are judged by <a href="https://github.com/vasiloglou/gnd-public">GND</a>, a checker of facts against rules that the project installs separately. Without it the check says so and passes; the catalog commands work independently. This check is a trial: it has run on two codebases and no project has adopted it yet.</p>
       <p>For a Python refactoring, <code>reach reverse --target package.module:function</code> finds selected entry points that may call the function. Each result includes the source sites supporting that path. The query reads the checkout and runs GND in a separate interpreter. The query follows explicit calls in context manager expressions, match guards and case bodies. Paths through functools.cache identify where a cache miss is required. Calls to the same function keep separate witnesses when their modeled arguments differ. Dead-code findings are advisory. Candidate reports label unresolved dispatch, observed uses and functions reached only from another profile.</p>
       <p>For example, on packaging 24.2, select <code>packaging.utils:parse_wheel_filename</code> and <code>packaging.utils:parse_sdist_filename</code> as entries and reverse-query <code>packaging.tags:parse_tag</code>. The wheel parser imports the function at line 11 of <code>utils.py</code> and calls it at line 133. The sdist parser has 196 reported gaps and no site linked to that target. An empty result for that root leaves the deletion decision open.</p>
+      <p id="first-result-prerequisites">A milestone plan or roadmap phase can select
+        <code>dvt-prerequisites</code> for one first result. List every proposed edge, including
+        an empty list if none are needed. Keep an edge when a completed omission trial misses the
+        locked output or a prior owner ruling binds it to this input and command. The components
+        skill’s <code>references/rules.md</code> gives the declaration and digest formats.
+        <code>rules_check.py check --prerequisites POPULATION --format json</code> judges the
+        observed inventory. A selected check requires GND and exits 1 if the runtime is unavailable.</p>
+      <p id="selected-repairs">For a selected repair, GND checks the original public result,
+        then checks a changed input with the same model and a changed model with the original input.
+        Each variation must produce its independently expected change in output. Missing GND,
+        stale evidence or an unresolved result holds the repair. The owner confirms which decisions
+        changed and who observed the results.
+        <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/components/references/rules.md#selected-repairs">Worked repair packet and command</a></p>
+
       <p><a href="rules.html">What GND adds, and what a pass does not show →</a></p>
     </div>
     <div>

@@ -647,7 +647,7 @@ def sync_scopes(project: Path, clients: dict) -> set[tuple[str, str]]:
             if f"skills/{workflow}/process-phase/SKILL.md" in clients.get(client, set())}
 
 
-def advise_choices(project: Path, source_root: Path, wanted: dict) -> bool:
+def advise_choices(project: Path, source_root: Path, wanted: dict, *, adoption=False) -> bool:
     """Report omitted requirements separately from optional unit reminders and file drift."""
     clients = {}
     for dest, item in wanted.items():
@@ -661,6 +661,9 @@ def advise_choices(project: Path, source_root: Path, wanted: dict) -> bool:
         if inventory is None:
             return False  # Older sources have no release inventory.
         scopes = sync_scopes(project, clients)
+        if adoption and scopes:
+            print("For future planning, review phase_tool.py adoption --preview incremental or --preview native. "
+                  "For a milestone sync without the reader, see https://vasiloglou.github.io/dev-tools/adopt.html#gnd-adoption.")
         for client, workflow in sorted(scopes):
             delivered = clients.get(client, set()) | clients.get(None, set())
             units = {unit for spec in inventory["features"].values()
@@ -715,7 +718,7 @@ def cmd_apply(args) -> int:
                 print(f"{action['do']}: {action['dest']}")
         print("dry run:", json.dumps(counts, sort_keys=True))
         print_report(report)
-        advise_choices(project, source_root, wanted)
+        advise_choices(project, source_root, wanted, adoption=True)
         warn_if_ignored(project, config, wanted)
         return 0
     # The journal names what this run intends, so an interrupted run can be finished by running apply again.
@@ -737,7 +740,7 @@ def cmd_apply(args) -> int:
     (project / JOURNAL).unlink()
     print("applied:", json.dumps(counts, sort_keys=True))
     print_report(report)
-    advise_choices(project, source_root, wanted)
+    advise_choices(project, source_root, wanted, adoption=True)
     warn_if_ignored(project, config, wanted)
     if set(counts) - {"keep"}:
         for command in config.get("after_apply", []):

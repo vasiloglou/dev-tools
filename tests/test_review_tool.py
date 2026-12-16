@@ -210,6 +210,378 @@ def test_a_brief_with_no_diff_subject_carries_no_check_for_fitted_code(project):
         assert "## Rules" in brief
 
 
+REPAIR_CASES = ("original", "changed_input", "changed_model")
+REPAIR_RULES = ("GND-first", "MVP-first", "Structured inputs", "General repairs",
+                "Reuse first", "Executable evidence")
+
+
+def repair_asset(root, name, value):
+    path = root / name
+    path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
+    return dict(path=name, sha256=sha(path))
+
+
+def repair_command(root, checker, option, path, code):
+    proc = subprocess.run([sys.executable, checker, "--root", root, "check", option, path, "--format", "json"],
+                          cwd=root, text=True, capture_output=True)
+    assert proc.returncode == code, (proc.stdout, proc.stderr)
+    report = json.loads(proc.stdout)
+    assert report["ok"] is (code == 0), report
+    return report
+
+
+def public_decision(ok):
+    return {"exit": 0 if ok else 1, "output": ok}
+
+
+def repair_case(root, name, input_ref, model_ref, expected, observed, *, decision="edge"):
+    replay = repair_asset(root, f"{decision}-{name}.json", dict(
+        decision=decision, challenge=name, input=input_ref["sha256"], model=model_ref["sha256"], result=observed))
+    return dict(input=input_ref, model=model_ref, expected=expected, replay=replay)
+
+
+def repair_selection(root, cases, component):
+    observations = repair_asset(root, "observations.json", dict(decision="edge", cases=cases))
+    return dict(id="edge", invariant="A prerequisite needs model support.", owner="edge rule",
+                reuse=dict(choice="reuse", component="prerequisite_supported", evidence=component),
+                observations=observations)
+
+
+def check_repair(root, checker, decisions, code):
+    packet = repair_asset(root, "repair.json", dict(version=1, decisions=decisions))
+    return repair_command(root, checker, "--repair-evidence", packet["path"], code)
+
+
+def repair_example(root):
+    first = repair_asset(root, "input.json", ["reader"])
+    second = repair_asset(root, "renamed.json", ["scan", "publish"])
+    model = repair_asset(root, "model.json", {"allowed": ["reader"]})
+    changed = repair_asset(root, "changed.json", {"allowed": []})
+    cases = {}
+    for name, inp, rule, expected in zip(REPAIR_CASES, (first, second, first), (model, model, changed),
+                                         (True, False, False)):
+        result = public_decision(expected)
+        cases[name] = repair_case(root, name, inp, rule, result, result)
+    return repair_selection(root, cases, model), cases
+
+
+def test_gnd_first_repair_baseline_installed(tmp_path):
+    """The installed prerequisite check still accepts support and identifies an unsupported edge."""
+    from test_tools import ProgressProject
+
+    p = ProgressProject(tmp_path, "dvtm", "milestone")
+    checker = p.plugin / "skills/components/scripts/rules_check.py"
+    edge = dict(outcome="publish", requires="reader")
+    facts = dict(selected_outcome=[dict(outcome="publish")], edge_scan=[dict(outcome="publish")],
+                 proposed_edge=[edge], approved_constraint=[])
+    for omissions, code in (([edge], 0), ([], 1)):
+        ref = repair_asset(p.root, "edges.json", dict(facts=dict(facts, failed_omission=omissions)))
+        reply = repair_command(p.root, checker, "--prerequisites", ref["path"], code)
+        assert [r["rule"] for r in reply["results"]] == (["prerequisite_supported"] if code else [])
+
+
+def repair_observations(p):
+    """Keep input and pack bytes, run the installed public command, and retain its decision."""
+    checker = p.plugin / "skills/components/scripts/rules_check.py"
+    pack = checker.parents[1] / "references/phase-prerequisite-rules.json"
+    original = pack.read_bytes()
+    first = dict(outcome="list", requires="reader")
+    extra = dict(outcome="index", requires="reader")
+    facts = dict(selected_outcome=[dict(outcome="list")], edge_scan=[dict(outcome="list")],
+                 proposed_edge=[first], failed_omission=[first], approved_constraint=[])
+    renamed = dict(facts, selected_outcome=[dict(outcome="scan"), dict(outcome="index")],
+                   edge_scan=[dict(outcome="scan"), dict(outcome="index")],
+                   proposed_edge=[dict(first, outcome="scan"), extra], failed_omission=[dict(first, outcome="scan")])
+    inputs = [repair_asset(p.root, f"population-{i}.json", dict(facts=f)) for i, f in enumerate((facts, renamed))]
+    altered = json.loads(original)
+    edge = next(r for r in altered["rules"] if r["id"] == "prerequisite_supported")
+    edge["consequent"] = {"absence": edge["antecedent"][0]}
+    models = [repair_asset(p.root, f"pack-{i}.json", m) for i, m in enumerate((json.loads(original), altered))]
+    rows = []
+    try:
+        for name, i, m, expected in zip(REPAIR_CASES, (0, 1, 0), (0, 0, 1), (True, False, False)):
+            pack.write_bytes((p.root / models[m]["path"]).read_bytes())
+            report = repair_command(p.root, checker, "--prerequisites", inputs[i]["path"], 0 if expected else 1)
+            assert [r["rule"] for r in report["results"]] == ([] if expected else ["prerequisite_supported"])
+            rows.append((name, (facts, renamed)[i], inputs[i], models[m], expected, report["ok"]))
+    finally:
+        pack.write_bytes(original)
+    return checker, rows
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_gnd_first_repair_delivered_and_seeded_ledger(tmp_path, side):
+    import runpy
+    from test_tools import ProgressProject
+
+    p = ProgressProject(tmp_path, side, "milestone")
+    checker, rows = repair_observations(p)
+    consumer = p.root / "consumer.py"
+    ledger = []
+    # Each proposed implementation receives the public model answer. The two
+    # seeded consumers ignore it in different ways.
+    for trial, body in (
+            ("literal", 'all(e["requires"] == "reader" for e in facts["proposed_edge"])'),
+            ("duplicate", 'all(e in facts["failed_omission"] + facts["approved_constraint"] '
+                          'for e in facts["proposed_edge"])'),
+            ("general", "model_result")):
+        consumer.write_text(f"def decide(facts, model_result):\n    return {body}\n")
+        decide = runpy.run_path(str(consumer))["decide"]
+        cases = {}
+        for name, facts, inp, model_ref, expected, answer in rows:
+            observed = decide(facts, answer)
+            cases[name] = repair_case(p.root, name, inp, model_ref, public_decision(expected),
+                                      public_decision(observed), decision="edge")
+        selection = repair_selection(p.root, cases, rows[0][3])
+        report = check_repair(p.root, checker, [selection], int(trial != "general"))
+        if trial == "general":
+            assert report["bindings"]["edge"] == {
+                "repair_agrees_original": 1, "repair_agrees_changed_input": 1, "repair_agrees_changed_model": 1,
+                "repair_varies_changed_input": 1, "repair_varies_changed_model": 1}
+            break
+        challenge = "changed_input" if trial == "literal" else "changed_model"
+        rule = "repair_agrees_" + challenge
+        assert any(r["rule"] == rule and r["decision"] == "edge" and r["binding"] for r in report["results"])
+        replay = cases[challenge]["replay"]
+        retained = p.root / f"{trial}-observation.json"
+        retained.write_bytes((p.root / replay["path"]).read_bytes())
+        assert json.loads(retained.read_bytes())["result"] == public_decision(True)
+        assert cases[challenge]["expected"] == public_decision(False)
+        ledger.append([f"F{len(ledger) + 1}", f"Seeded test case {trial}, {challenge}: allowed unsupported edge",
+                       "yes", "blocking", "open", "", f"{retained.name} {sha(retained)}"])
+
+    # Use the ordinary ledger reader and an actual commit of the repaired consumer.
+    repaired = commit(p.root, "Use the public model verdict")
+    round_dir = p.root / "reviews/seeded-r1"
+    fixture_round(p, round_dir, files=(consumer,), answer="Seeded regression cases F1 and F2.\nVERDICT: APPROVE\n")
+    status = [sys.executable, p.plugin / "skills/process-phase/scripts/review_tool.py", "status", "reviews",
+              "--format", "json"]
+
+    def status_report(code):
+        reply = subprocess.run(status, cwd=p.root, env=p.env, text=True, capture_output=True)
+        assert reply.returncode == code, (reply.stdout, reply.stderr)
+        data = json.loads(reply.stdout)
+        only, = data["rounds"]
+        assert only["reviewer"] == "claude" and only["findings"] == 2
+        return data
+
+    ledger_file = round_dir / "FINDINGS.md"
+    header = finding_ledger("open").splitlines(keepends=True)[:2]
+    ledger_file.write_text("".join(header))
+    fill(p.root, round_dir, *ledger)
+    assert status_report(1)["rounds"][0]["problems"] == ["F1: still open", "F2: still open"]
+    for row in ledger:
+        row[4:6] = ["fixed", repaired]
+        row[-1] += " test_gnd_first_repair_delivered_and_seeded_ledger"
+    ledger_file.write_text("".join(header))
+    fill(p.root, round_dir, *ledger)
+    assert status_report(0)["ok"]
+    consumer.write_text("def decide(facts, model_result):\n    return True\n")
+    assert status_report(1)["coverage"][0]["state"] == "unreviewed"
+    assert list(round_dir.parent.iterdir()) == [round_dir]
+
+
+def assert_repair_briefs(root, script, monkeypatch, prefix):
+    monkeypatch.setattr(sys.modules[__name__], "SCRIPT", str(script))
+    for subject, options in (("phase", ["--base", "HEAD"]), ("pr", ["--pr", "7"]),
+                             ("spec", ["--file", "notes/plan.md"]), ("plan", ["--file", "notes/plan.md"]),
+                             ("close", ["--file", "notes/plan.md"])):
+        out = f"reviews/{prefix}-{subject}"
+        code, detail = review(root, "brief", out, "--subject", subject, "--question", "Does the change hold?", *options)
+        assert code == 0, detail
+        brief = " ".join((root / out / "BRIEF.md").read_text().split())
+        for term in (*REPAIR_RULES, "failed invariant", "changed model", "decision owner", "expected and observed"):
+            assert (term in brief) == (subject in ("phase", "pr")), (subject, term)
+        assert not (root / out / "run.json").exists()
+    for driver, expected in (("claude", "codex"), ("codex", "claude")):
+        code, detail = review(root, "reviewer", "--driver", driver)
+        assert code == 0 and json.loads(detail)["tool"] == expected
+
+
+def assert_only_pr_reads(project, count):
+    view = ["pr", "view", "7", "--json", "number,url,title,headRefOid,baseRefOid"]
+    expected = [view, ["pr", "diff", "7"], view] * count
+    assert [(c["tool"], c["argv"], c.get("body")) for c in calls(project)] == [
+        ("gh", args, None) for args in expected]
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_gnd_first_repair_installed_brief_aliases(project, tmp_path, monkeypatch, side):
+    from test_tools import ProgressProject
+
+    p = ProgressProject(tmp_path / "installed", side, "milestone")
+    for entry in ("process-phase", "process-milestone-phase"):
+        script = p.plugin / f"skills/{entry}/scripts/review_tool.py"
+        assert_repair_briefs(project, script, monkeypatch, entry)
+    assert_only_pr_reads(project, 2)
+
+
+def test_gnd_first_repair_synced(project, monkeypatch):
+    from test_tools import RULES
+
+    assert_repair_briefs(project, project / SCRIPT, monkeypatch, "sync")
+    selection, _ = repair_example(project)
+    check_repair(project, project / RULES, [selection], 0)
+    check_repair(project, project / RULES, [], 1)
+    assert_only_pr_reads(project, 1)
+
+
+def test_gnd_first_repair_requires_bound_complete_evidence(project):
+    from test_tools import RULES
+
+    checker = project / RULES
+    selection, cases = repair_example(project)
+    check_repair(project, checker, [selection, selection], 1)
+    for field in ("invariant", "owner", "reuse", "observations"):
+        check_repair(project, checker, [{k: v for k, v in selection.items() if k != field}], 1)
+    for ref in (selection["reuse"]["evidence"], selection["observations"], cases["original"]["replay"]):
+        path = project / ref["path"]
+        saved = path.read_bytes()
+        path.write_bytes(saved + b" ")
+        check_repair(project, checker, [selection], 1)
+        path.unlink()
+        check_repair(project, checker, [selection], 1)
+        path.write_bytes(saved)
+    for wrong in ("", "../escape", str(project / "model.json")):
+        reuse = dict(selection["reuse"], evidence=dict(path=wrong, sha256=sha(project / "model.json")))
+        check_repair(project, checker, [dict(selection, reuse=reuse)], 1)
+    for name in ("changed_input", "changed_model"):
+        for axis in ("input", "model"):
+            selection, cases = repair_example(project)
+            bad = dict(cases[name])
+            other = "changed_model" if axis == "model" else "changed_input"
+            replacement = "original" if bad[axis] != cases["original"][axis] else other
+            bad[axis] = cases[replacement][axis]
+            bad = repair_case(project, name, bad["input"], bad["model"], bad["expected"], bad["expected"])
+            check_repair(project, checker, [repair_selection(project, dict(cases, **{name: bad}),
+                                                            selection["reuse"]["evidence"])], 1)
+    selection, cases = repair_example(project)
+    # Vary only the exit code. Identical public output cannot discriminate.
+    expected = dict(exit=1, output=True)
+    case = cases["changed_model"]
+    cases["changed_model"] = repair_case(project, "changed_model", case["input"], case["model"], expected, expected)
+    report = check_repair(project, checker, [repair_selection(project, cases, selection["reuse"]["evidence"])], 1)
+    assert "repair_varies_changed_model" in [r["rule"] for r in report["results"]]
+
+
+def test_gnd_first_repair_decision_and_replay_identity(project):
+    from test_tools import RULES
+
+    checker = project / RULES
+    selection, cases = repair_example(project)
+    other_cases = {name: repair_case(project, name, case["input"], case["model"], case["expected"],
+                                     case["expected"], decision="scan") for name, case in cases.items()}
+    other = dict(selection, id="scan", observations=repair_asset(project, "scan.json",
+                                                                 dict(decision="scan", cases=other_cases)))
+    assert set(check_repair(project, checker, [selection, other], 0)["bindings"]) == {"edge", "scan"}
+    check_repair(project, checker, [dict(other, observations=selection["observations"])], 1)
+    source = json.loads((project / cases["original"]["replay"]["path"]).read_bytes())
+    for wrong in (dict(decision="scan"), dict(challenge="changed_input"), dict(input=cases["changed_input"]["input"]["sha256"]),
+                  dict(model=cases["changed_model"]["model"]["sha256"]), dict(result={"exit": 2, "output": None})):
+        replay = repair_asset(project, "other-result.json", dict(source, **wrong))
+        invalid = dict(cases, original=dict(cases["original"], replay=replay))
+        ref = repair_asset(project, "wrong.json", dict(decision="edge", cases=invalid))
+        check_repair(project, checker, [dict(selection, observations=ref)], 1)
+    ref = repair_asset(project, "partial.json", dict(decision="edge", cases=dict(original=cases["original"])))
+    check_repair(project, checker, [dict(selection, observations=ref)], 1)
+
+
+def test_gnd_first_repair_review_invalid_id_after_good_decision(project):
+    from test_tools import RULES
+
+    selection, _ = repair_example(project)
+    checker = project / RULES
+    good = check_repair(project, checker, [selection], 0)
+    assert good["bindings"]["edge"]
+    report = check_repair(project, checker, [selection, dict(selection, id=" ")], 1)
+    assert report["bindings"] == good["bindings"]
+    assert report["results"] == [dict(decision=None, rule="repair_evidence", binding=None,
+                                      remedy="missing or ambiguous decision id")]
+
+
+def test_gnd_first_repair_review_invalid_gnd_settings(project):
+    from test_tools import RULES
+
+    selection, _ = repair_example(project)
+    settings = project / ".devtools/rules_check.settings.json"
+    settings.write_text("{")
+    report = check_repair(project, project / RULES, [selection], 1)
+    assert report["bindings"] == {}
+    assert report["results"] == [dict(decision=None, rule="repair_evidence", binding=None,
+                                      remedy=f"invalid GND settings: {settings.resolve()}")]
+
+
+def test_gnd_first_repair_strict_json_and_missing_judgment(project):
+    from test_tools import RULES, fake_gnd, gnd_report, verdict
+
+    selection, _ = repair_example(project)
+    checker = project / RULES
+    path = project / "repair.json"
+    valid = json.dumps(dict(version=1, decisions=[selection]))
+    for raw, reason in (
+            ('{"version":0,' + valid[1:], "duplicate JSON field version"),
+            (json.dumps(dict(version=True, decisions=[selection])), "expected repair evidence version 1"),
+            (json.dumps(dict(version=1, decisions=[selection], extra=0)), "expected repair fields decisions, version")):
+        path.write_text(raw)
+        held = repair_command(project, checker, "--repair-evidence", path, 1)
+        assert held["results"][0]["remedy"] == reason
+    settings = project / ".devtools/rules_check.settings.json"
+    settings.write_text('{"gnd_command":"missing-guarded-judge"}')
+    held = check_repair(project, checker, [selection], 1)
+    assert held["results"][0]["remedy"].startswith("repair evidence requires GND at ")
+    ids = ["repair_agrees_" + name for name in REPAIR_CASES] + ["repair_varies_" + name for name in REPAIR_CASES[1:]]
+
+    def set_judgment(state, count):
+        rows = [dict(verdict(rule, state if i == 0 else "pass"),
+                     guarded_antecedent=dict(binding_count=count if i == 0 else 1))
+                for i, rule in enumerate(ids) if i or state != "missing"]
+        fake_gnd(project, gnd_report(*rows, rules=[], version=16), settings=settings)
+
+    set_judgment("pass", 1)
+    passed = check_repair(project, checker, [selection], 0)
+    assert passed["bindings"] == {"edge": dict.fromkeys(ids, 1)}
+    for state, count, reason in (
+            ("pass", 0, "incomplete GND binding counts"),
+            ("pass", True, "incomplete GND binding counts"),
+            ("vacuous", 1, "GND could not judge repair_agrees_original"),
+            ("unchecked", 1, "GND could not judge repair_agrees_original"),
+            ("missing", 1, "gnd gave no verdict for: repair_agrees_original")):
+        set_judgment(state, count)
+        held = check_repair(project, checker, [selection], 1)
+        assert held["results"][0]["remedy"].startswith(reason)
+
+
+def test_gnd_first_repair_scoped_external_predicate(project):
+    from test_tools import RULES
+
+    checker = project / RULES
+    selection, cases = repair_example(project)
+    predicate = dict(unsupported="read device state", input_contract="device id", result_contract="availability",
+                     unavailable="disconnected device", owner="device reader")
+    inp = repair_asset(project, "disconnected.json", {"device": None})
+    result = dict(exit=1, output="device unavailable")
+    regression = repair_case(project, "unavailable", inp, cases["original"]["model"], result, result)
+    regression_ref = repair_asset(project, "regression.json", dict(decision="edge", predicate=predicate, case=regression))
+    scope = dict(decision="edge", invariant=selection["invariant"], owner=selection["owner"],
+                 observations=selection["observations"], predicate=predicate, regression=regression_ref)
+    ruling = dict(scope, approved=True, approved_by="project owner")
+    def propose(approval, proof=regression_ref):
+        ref = repair_asset(project, "ruling.json", approval)
+        return dict(selection, external=dict(predicate=predicate, ruling=ref, regression=proof))
+
+    check_repair(project, checker, [propose(ruling)], 0)
+    for wrong in (dict(approved=False), dict(approved=1), dict(approved_by=""), dict(decision="other"),
+                  dict(predicate=dict(predicate, unavailable="different case")), dict(owner="other")):
+        check_repair(project, checker, [propose(dict(ruling, **wrong))], 1)
+    check_repair(project, checker, [dict(selection, external=dict(predicate=predicate))], 1)
+    # Rebind every hash after changing the regression. The new replay resolves
+    # the unavailable case incorrectly, even with the matching scoped approval.
+    regression = repair_case(project, "unavailable", inp, cases["original"]["model"], result, public_decision(True))
+    wrong = repair_asset(project, "regression.json", dict(decision="edge", predicate=predicate, case=regression))
+    held = check_repair(project, checker, [propose(dict(ruling, regression=wrong), wrong)], 1)
+    assert "repair_agrees_unavailable" in [r["rule"] for r in held["results"]]
+
+
 def test_run_starts_codex_read_only_with_stdin_closed_and_keeps_the_review(project):
     plan_brief(project)
     code, out = review(project, "run", "reviews/plan-r1", "--wait", typed="the owner's answer\n")

@@ -937,7 +937,7 @@ def layered(project, cli_imports_sizes=True):
 
 
 def fake_gnd(project, report=None, exit_code=0, stderr="", newer=False, comparison=None, discovery=None, cases=None,
-             synth_exit=0, synth_stderr=""):
+             synth_exit=0, synth_stderr="", settings=RULES_SETTINGS):
     """A stand-in for gnd: it keeps the model and the facts it is given and prints the report prepared for it.
     `check --help` names the flags of a GND newer than 0.3.0 when `newer`; with `--baseline-model` it keeps the
     base edition and prints `comparison`. With `discovery`, `gnd discover` has the guarded-join family and
@@ -985,7 +985,7 @@ def fake_gnd(project, report=None, exit_code=0, stderr="", newer=False, comparis
     (folder / "report.json").write_text(report if isinstance(report, str) else json.dumps(report or gnd_report()))
     (folder / "exit.txt").write_text(str(exit_code))
     (folder / "stderr.txt").write_text(stderr)
-    (project / RULES_SETTINGS).write_text(json.dumps({"gnd_command": str(script)}))
+    (project / settings).write_text(json.dumps({"gnd_command": str(script)}))
     return folder
 
 
@@ -6542,6 +6542,316 @@ def test_progress_record_sections(native_progress):
     p.unit("complete", error="BAD_RECORD")
 
 
+@pytest.mark.parametrize("mark", ["`", "~"])
+def test_gnd_first_reader_sections(mvp_reader, mark):
+    read = mvp_reader["check_sections"]
+    claim, gates, boundary, questions = "# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"
+    capture = f"   {mark * 4}output\n# Claim\n  \n  indented\n{mark * 3}\n  {mark * 5}  "
+    body = (f"{boundary} of the trial\nlocal\n### Nested\nomit\n{gates}\nstart\n{capture}\nend\n"
+            f"{claim}\n  observed\u2028# Claim\n\n    still here  \n# Claimant\nomit\n{questions}")
+    expected = {claim: "observed\u2028# Claim\n\n    still here",
+                gates: f"start\n    # Claim\n      indented\n    {mark * 3}\nend",
+                boundary: "local", questions: ""}
+    assert read(body, "plan") == expected
+    review = "## Refactoring review"
+    assert read(body + f"\n{review}\nreviewed", "phase-7") == {**expected, review: "reviewed"}
+    for changed, scope, reason in (
+        (body + "\n# Claim again\nseen", "plan", claim),
+        (body.replace("local\n", " \n"), "plan", boundary),
+        (body.replace("local\n", f"{mark * 3}\n \t\n{mark * 3}\n"), "plan", boundary),
+        (body.replace(f"  {mark * 5}  ", f"    {mark * 5}"), "plan", "unterminated output fence"),
+        (body.replace(f"  {mark * 5}  ", f"{mark * 5}\t"), "plan", "unterminated output fence"),
+        (body.replace(" of the trial", "\tof the trial"), "plan", boundary),
+        (body.replace(f"  {mark * 5}  ", mark * 3), "plan", "unterminated output fence"),
+        (body.replace(f"  {mark * 5}  ", "~~~" if mark == "`" else "```"), "plan", "unterminated output fence"),
+        (body.replace(f"{gates}\n", ""), "plan", gates),
+        (body, "phase-7", review),
+    ):
+        with pytest.raises(mvp_reader["Refusal"]) as error:
+            read(changed, scope)
+        message = reason if reason.startswith("unterminated") else f"missing or ambiguous record section: {reason}"
+        assert error.value.args == ("BAD_RECORD", message)
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("entry", ["process-phase", "process-roadmap-phase"])
+def test_gnd_first_reader_history(side, entry):
+    import runpy
+    state = runpy.run_path(str(ROOT / "plugins" / side / "skills" / entry / "scripts/milestone_state.py"))
+    manifest = ROOT / ".planning/milestones/gnd-first-mvp-first/notes/phase-3/history.json"
+    assert progress_digest(manifest) == "3b6d273cd2452d25b9c879f1fb282883bfe388c317d07228d7c4fa5a14080b83"
+    expected = json.loads(manifest.read_bytes())
+    assert len(expected) == 244
+    actual = {}
+    for name in expected:
+        path = ROOT / name
+        raw = path.read_bytes()
+        body = raw.decode().removeprefix("\ufeff").replace("\r\n", "\n").partition("\n---\n")[2]
+        try:
+            result = state["check_sections"](body, path.stem[4:])
+            disposition = "accepted"
+        except state["Refusal"] as exc:
+            result = list(exc.args)
+            disposition = result[-1]
+        digest = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
+        actual[name] = [hashlib.sha256(raw).hexdigest(), digest, disposition]
+    assert actual == expected
+
+
+def test_gnd_first_reader_record_boundary(native_progress):
+    import runpy
+    p = native_progress
+    (p.planning / "milestones/sample").mkdir(parents=True)
+    path = p.record("sample", "phase-2", 2, "collect rows", [p.settings], output="collected")
+    raw = path.read_text().replace('output: "collected"', "output: >\n    collected\n    two rows")
+    raw = raw.replace("    collected\n\n## Boundary", "~~~\n# Claim\n~~~\n\n## Boundary")
+    assert "\n# Claim\n~~~" in raw
+    state = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/milestone_state.py"))
+    read = state["record_fields"]
+    gates = ([("collect rows", "0")], {p.settings.relative_to(p.root).as_posix(): progress_digest(p.settings)})
+    assert read(("\ufeff" + raw.replace("\n", "\r\n")).encode(), "sample", "phase-2") == gates
+    with pytest.raises(state["Refusal"]) as exc:
+        read(raw.replace("~~~\n", "").encode(), "sample", "phase-2")
+    assert exc.value.args == ("BAD_RECORD", "missing or ambiguous record section: # Claim")
+
+
+def test_gnd_first_reader_installed(native_progress):
+    p = native_progress
+    for entry in ("process-phase", "process-roadmap-phase"):
+        script = p.plugin / "skills" / entry / "scripts/milestone_state.py"
+        target = p.root / "record.py"
+        shutil.copyfile(script, target)
+        args = ("reader-audit", "--source", target.name, "--reader", "check_sections", "--consumer", "record_fields")
+        data = p.run(*args, entry=entry)
+        assert (data["source"], data["sha256"]) == (target.name, progress_digest(script))
+        assert {"record_fields", "check_sections"} <= data["inspected"].keys()
+        before = target.read_text()
+        owner_call = "    check_sections(body, scope)\n"
+        assert before.count(owner_call) == 1
+        for extra in ("    body.splitlines()\n", "    re.findall('^#', body, re.M)\n"):
+            target.write_text(before.replace(owner_call, owner_call + extra))
+            refusal = p.run(*args, entry=entry, error="READER_AUDIT", message="record_fields")
+            assert refusal["line"] == target.read_text().splitlines().index(extra.strip("\n")) + 1
+
+
+@pytest.mark.parametrize("client", ["claude", "agents"])
+def test_gnd_first_reader_copied(project, tmp_path, client):
+    if client == "agents":
+        from test_dependency_exposure import installed_reader
+        script = installed_reader(tmp_path, "sync")
+    else:
+        script = project / ".claude/skills/process-phase/scripts/phase_tool.py"
+    target = project / "edited.py"
+    target.write_text("raise AssertionError('source executed')\n"
+                      "def collect(lines): return lines.splitlines()\n"
+                      "def verify(text): return collect(text)\n")
+    args = ("--format", "json", "reader-audit", "--source", target.name, "--reader", "collect", "--consumer", "verify")
+    for clean in (True, False):
+        if not clean:
+            target.write_text(target.read_text().replace("return collect(text)", "return text.splitlines()"))
+        code, out = tool(project, *args, script=script)
+        assert code == (0 if clean else 1), out
+        assert json.loads(out)["ok"] is clean
+
+
+def test_gnd_first_reader_mutations(tmp_path):
+    name = "renamed.py"
+    source = tmp_path / name
+    args = ("--format", "json", "reader-audit", "--source", name, "--reader", "unfold", "--consumer", "inspect_rows")
+    prefix = "raise AssertionError('never import me')\n"
+
+    def inspect(declaration="", helper="return part.splitlines()", consumer="return unfold(payload)",
+                reason=None, location=None):
+        raw = (f"{prefix}{declaration}\ndef pieces(part):\n    {helper}\n"
+               f"def unfold(value):\n    return pieces(value)\ndef inspect_rows(payload):\n    {consumer}\n")
+        source.write_text(raw)
+        code, out = tool(tmp_path, *args, script=ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+        reply = json.loads(out)
+        assert reply["ok"] is (reason is None) and code == (0 if reason is None else 1), reply
+        data = reply["data"]
+        assert (data["source"], data["sha256"], data["reader"], data["consumer"]) == (
+            name, progress_digest(source), "unfold", "inspect_rows")
+        if reason:
+            assert reason in reply["error"]["message"]
+            assert location in raw.splitlines()[data["line"] - 1]
+        else:
+            assert data["inspected"].keys() == {"pieces", "unfold", "inspect_rows"}
+
+    inspect()
+    for declaration, call in (
+        ("import re as engine", "engine.findall('^#', part, engine.M)"),
+        ("from re import search as seek", "seek('(?m)^#', part)"),
+        ("from re import compile as build\nrows = build('(?m)^#')", "rows.search(part)"),
+        ("from patterns import headings as compiled", "compiled.findall(part)"),
+    ):
+        inspect(declaration, helper=f"return {call}", reason="regex", location=call)
+    for consumer, reason, location in (
+        ("return payload.splitlines()", "direct call", "def inspect_rows"),
+        ("unfold(payload)\n    return unfold(payload)", "direct call", "return unfold"),
+        ("if payload:\n        return []\n    return unfold(payload)", "bypass", "return []"),
+        ("return unfold(payload) if payload else []", "bypass", "if payload"),
+        ("if False:\n        unfold(payload)\n    return []", "bypass", "unfold(payload)"),
+        ("unfold = pieces\n    return unfold(payload)", "ambiguous", "return unfold"),
+        ("unfold(payload)\n    return pieces(payload)", "second parse", "return pieces"),
+        ("unfold(payload)\n    alias = payload\n    return alias.split('\\n')", "second parse", "alias.split"),
+        ("unfold(payload)\n    return scan('(?m)^#', payload)", "second parse", "return scan"),
+    ):
+        inspect("from re import search as scan", consumer=consumer, reason=reason, location=location)
+    inspect("def pieces(x): return []", reason="ambiguous", location="def pieces")
+
+
+def reader_review_result(tmp_path, source, reason=None, location=None, parameter=None):
+    path = tmp_path / "rows.py"
+    path.write_text(source)
+    args = ["reader-audit", "--source", path.name, "--reader", "read_rows", "--consumer", "consume"]
+    if parameter is not None:
+        args.extend(["--body-parameter", parameter])
+    code, out = tool(tmp_path, "--format", "json", *args, script=ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+    reply = json.loads(out)
+    assert (code, reply["ok"]) == ((0, True) if reason is None else (1, False)), reply
+    if reason:
+        assert reply["error"]["code"] == "READER_AUDIT"
+        assert reason in reply["error"]["message"]
+        assert location in source.splitlines()[reply["data"]["line"] - 1]
+
+
+@pytest.mark.parametrize(("imports", "loop"), [
+    ("import shlex", "out.append(shlex.split(line))"),
+    ("import operator as op", "out.append(op.sub(len(line), 1))"),
+    ("from os import path", "out.append(path.split(line))"),
+    ("import os.path as folders", "out.append(folders.split(line))"),
+    ("from re import match", "match = line.strip()\n        if match:\n            out.append(match.split(':'))"),
+    ("import re as fields", "fields = line.strip()\n        out.append(fields.split(':'))"),
+    ("from patterns import entry", "entry = line.strip()\n        out.append(entry.split(':'))"),
+])
+def test_gnd_first_reader_review_bindings(tmp_path, imports, loop):
+    reader_review_result(tmp_path, f"{imports}\ndef read_rows(body):\n    out = []\n"
+                         f"    for line in body.split('\\n'):\n        {loop}\n    return out\n"
+                         "def consume(body): return read_rows(body)\n")
+
+
+@pytest.mark.parametrize("header", [
+    "def consume(body: read_rows(body)):",
+    "def consume(body) -> read_rows(body):",
+    "def consume(body=read_rows('default')):",
+    "def consume(*, body=read_rows('default')):",
+])
+@pytest.mark.parametrize("statement", ["size = len(body)", "return read_rows(body)"])
+def test_gnd_first_reader_review_signature(tmp_path, header, statement):
+    source = ("from __future__ import annotations\ndef read_rows(body): return body.splitlines()\n"
+              f"{header}\n    {statement}\n")
+    reason = "expected one direct call" if statement.startswith("size") else None
+    reader_review_result(tmp_path, source, reason, header)
+
+
+@pytest.mark.parametrize(("binding", "use"), [
+    ("HEADING, FENCE = re.compile('(?m)^#'), re.compile('(?m)^~~~')", "HEADING.findall(text)"),
+    ("[plain, (item,)] = ['flat', (re.compile('^#'),)]", "item.search(text)"),
+    ("table = {'head': re.compile('^#')}", "table['head'].match(text)"),
+    ("table = [re.compile('^#')]\ncallback = table[0].split", "callback(text)"),
+    ("if (item := re.compile('^#')):\n    pass", "item.findall(text)"),
+    ("from external import matcher as item", "item.findall(text)"),
+])
+def test_gnd_first_reader_review_patterns(tmp_path, binding, use):
+    reader_review_result(tmp_path, f"import re\n{binding}\ndef read_rows(text): return {use}\n"
+                         "def consume(value): return read_rows(value)\n", "regex call", use)
+
+
+@pytest.mark.parametrize(("signature", "invoke", "extra", "parameter", "reason"), [
+    ("scope, body", "read_rows(scope, body)", "body.splitlines()", None, "second parse"),
+    ("scope, body", "read_rows(scope, body)", "scope.split('-')", None, None),
+    ("scope, /, *, body", "read_rows(scope, body=body)", "body.partition(':')", None, "second parse"),
+    ("scope, *, body", "read_rows(body=body, scope=scope)", "scope.split('-')", None, None),
+    ("scope, body", "read_rows(scope, body)", "scope.split('-')", "body", None),
+    ("scope, body", "read_rows(scope, body)", "body.splitlines()", "body", "second parse"),
+    ("scope, body", "read_rows(scope, body)", "0", "absent", "body parameter"),
+])
+def test_gnd_first_reader_review_positions(tmp_path, signature, invoke, extra, parameter, reason):
+    source = (f"def read_rows({signature}): return body.splitlines()\n"
+              f"def consume(scope, body):\n    sections = {invoke}\n    return sections, {extra}\n")
+    reader_review_result(tmp_path, source, reason, "def read_rows" if parameter == "absent" else extra, parameter)
+
+
+@pytest.mark.parametrize(("before", "argument", "extra", "reason"), [
+    ("alias = raw", "alias", "raw.splitlines()", "second parse"),
+    ("alias = raw\n    body = alias", "body", "scan('^#', raw)", "second parse"),
+    ("clean = raw.strip()", "raw", "clean.splitlines()", "second parse"),
+    ("clean = raw.replace('\\r', '')", "clean", "raw.splitlines()", "second parse"),
+    ("clean = raw[1:]", "raw", "clean.splitlines()", "second parse"),
+    ("clean = raw.splitlines()", "clean", "0", "second parse"),
+    ("raw = raw.split(':')", "raw", "0", "second parse"),
+    ("pass", "raw", "second_pass(raw.strip())", "second parse"),
+    ("pass", "raw", "second_pass(value=raw + '\\n')", "second parse"),
+    ("pass", "raw", "str(len(raw))", None),
+    ("pass", "raw", "isinstance(raw, str)", None),
+    ("pass", "raw", "raw.partition(':')", "second parse"),
+    ("other = raw.strip()\n    other = 'metadata'", "raw", "other.split('-')", None),
+])
+def test_gnd_first_reader_review_forwarding(tmp_path, before, argument, extra, reason):
+    source = ("from re import search as scan\ndef read_rows(body): return body.splitlines()\n"
+              "def second_pass(value): return value.splitlines()\n"
+              f"def consume(raw):\n    {before}\n    sections = read_rows({argument})\n    return sections, {extra}\n")
+    reader_review_result(tmp_path, source, reason, before if extra == "0" else extra)
+
+
+@pytest.mark.parametrize(("split", "extra", "reason"), [
+    ("header, _, body = body.partition('\\n---\\n')", "header.splitlines()", None),
+    ("header, body = body.split('\\n---\\n', 1)", "body.splitlines()", "second parse"),
+])
+def test_gnd_first_reader_review_boundary(tmp_path, split, extra, reason):
+    source = ("def read_rows(body): return body.splitlines()\ndef consume(raw):\n    body = raw.decode()\n"
+              f"    {split}\n    assert isinstance(body, str)\n    sections = read_rows(body)\n"
+              f"    return sections, {extra}\n")
+    reader_review_result(tmp_path, source, reason, extra)
+
+
+@pytest.mark.parametrize(("imports", "reader"), [
+    ("from re import match", "def read_rows(match): return match.strip().split(':')"),
+    ("import re", "def read_rows(body):\n    import shlex as re\n    return re.split(body)"),
+    ("import re\nplain, pat = 'a:b', re.compile('#')", "def read_rows(text): return plain.split(':')"),
+])
+def test_gnd_first_reader_review_local_scope(tmp_path, imports, reader):
+    reader_review_result(tmp_path, f"{imports}\n{reader}\ndef consume(body): return read_rows(body)\n")
+
+
+@pytest.mark.parametrize(("option", "extra", "reason", "location"), [
+    (None, "0", "select the body parameter", "def read_rows"),
+    ("text", "label.split('-')", None, None),
+    ("text", "text.splitlines()", "second parse", "text.splitlines()"),
+])
+def test_gnd_first_reader_review_selection(tmp_path, option, extra, reason, location):
+    source = ("def read_rows(label, text): return label.upper(), text.splitlines()\n"
+              f"def consume(label, text):\n    rows = read_rows(label, text)\n    return rows, {extra}\n")
+    reader_review_result(tmp_path, source, reason, location, option)
+
+
+@pytest.mark.parametrize(("statement", "reason"), [
+    ("header, _, body = body.partition('\\n---\\n')\n    return header, read_rows(body)", None),
+    ("hint: read_rows(body)\n    return len(body)", "direct call"),
+    ("read_rows(body)\n    return isinstance(body, str)", "second parse"),
+])
+def test_gnd_first_reader_review_call_context(tmp_path, statement, reason):
+    source = ("def read_rows(body): return body.splitlines()\ndef consume(raw, isinstance):\n"
+              f"    body = raw.decode()\n    {statement}\n")
+    reader_review_result(tmp_path, source, reason, "def consume" if reason == "direct call" else "return isinstance")
+
+
+def test_gnd_first_reader_audit_inputs(tmp_path):
+    target = tmp_path / "reader.py"
+    target.write_text("def read(text): return text.splitlines()\ndef consume(text): return read(text)\n")
+    (tmp_path / "link.py").symlink_to(target)
+    (tmp_path / "broken.py").write_text("def read(:\n")
+    for path, reader, consumer in ((str(target), "read", "consume"), ("../reader.py", "read", "consume"),
+                                   ("link.py", "read", "consume"), ("broken.py", "read", "consume"),
+                                   ("missing.py", "read", "consume"), ("reader.py", "read", "read"),
+                                   ("reader.py", "read", "missing"), ("reader.py", "obj.read", "consume")):
+        code, out = tool(tmp_path, "--format", "json", "reader-audit", "--source", path, "--reader", reader,
+                         "--consumer", consumer, script=ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
+        reply = json.loads(out)
+        assert code == 1 and reply["error"]["code"] == "READER_AUDIT", reply
+        assert reply["data"]["source"] == path
+
+
 def test_progress_output_must_follow_start(native_progress):
     p = native_progress
     notes = p.prepare()
@@ -7640,6 +7950,7 @@ def test_acceptance_observations_and_replay(native_progress):
 
 def test_acceptance_decision_parsed_once(native_progress, monkeypatch):
     import runpy
+    from types import SimpleNamespace
     from unittest.mock import Mock
 
     p = native_progress
@@ -7647,8 +7958,11 @@ def test_acceptance_decision_parsed_once(native_progress, monkeypatch):
     a.start()
     a.fail()
     a.approve()
-    state = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/milestone_state.py"))
-    db = state["Checkout"](p.root.resolve(), Mock(PLUGIN=p.plugin))
+    monkeypatch.chdir(p.root)
+    scripts = p.plugin / "skills/process-phase/scripts"
+    tool = SimpleNamespace(**runpy.run_path(str(scripts / "phase_tool.py")))
+    state = runpy.run_path(str(scripts / "milestone_state.py"))
+    db = state["Checkout"](p.root.resolve(), tool)
     unit = state["Milestone"](db, "my plans", "reader", "phase-1")
     approved = unit.state(db.head)
     helper = unit.tests
@@ -8765,11 +9079,11 @@ class MvpProject(ProgressProject):
         self.rule(3, delta=dict(reviewed=source["files"][0]["sha256"], ruled=progress_digest(self.plan),
                                 reason="Bind the amended core and its acceptance command"))
 
-    def declare(self, declaration=MVP, count=2):
+    def declare(self, declaration=MVP, count=2, *, extra=""):
         self.notes.mkdir(parents=True)
         close = dict(CLOSE, phases=[f"phase-{n}" for n in range(1, count + 1)], requirements={"exit": BOTH})
         line = "" if declaration is None else "dvt-mvp " + json.dumps(declaration) + "\n"
-        self.plan.write_text("# Scan\nOptional phase-4 CSV export deferred.\n" + line +
+        self.plan.write_text("# Scan\nOptional phase-4 CSV export deferred.\n" + line + extra +
                              "dvt-close " + json.dumps(close) + "\n")
         if declaration is not None:
             self.review_plan(self.plan, self.harness)
@@ -9440,6 +9754,781 @@ def roadmap_scan(tmp_path, request):
     p = RoadmapScan(tmp_path, request.param, "phase")
     p.env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="-p no:cacheprovider")
     return p
+
+
+def prerequisite_line(data):
+    return "dvt-prerequisites " + json.dumps(data, separators=(",", ":")) + "\n"
+
+
+def prerequisite_scan(p, harness, *, renamed=False):
+    roadmap = isinstance(p, RoadmapScan)
+    workflow = "phase" if roadmap else "milestone"
+    launcher = p.plugin / "bin/dvt-python"
+    resolver = p.plugin / "skills/workflow-routing/scripts/setup.py"
+    route = subprocess.run([launcher, resolver, "resolve", "--project", ".", "--harness", harness,
+                            "--requested", workflow], cwd=p.root, env=p.env, capture_output=True, text=True)
+    assert (route.returncode, route.stdout.strip()) == (0, workflow), route.stderr
+    assert REAL_GND, "the prerequisite gate needs the pinned GND on PATH or in GND_COMMAND"
+    p.gnd_settings = p.root / ".devtools/rules_check.settings.json"
+    p.gnd_settings.write_text(json.dumps({"gnd_command": REAL_GND}))
+    if roadmap:
+        p.prepare_scan()
+        p.subject, p.selector = p.context, ("--phase", "01")
+        locked = "python -m pytest -q --phase 01 " + ROADMAP_NODE
+    else:
+        p.sample()
+        commit(p.root)
+        p.subject, p.selector = p.plan, ("--milestone", "reader")
+        locked = LIST
+    sample = p.root / "sample"
+    pairs = [(path.relative_to(sample).as_posix(), progress_digest(path)) for path in sorted(sample.rglob("*"))
+             if path.is_file()]
+    tree = hashlib.sha256(json.dumps(pairs, separators=(",", ":")).encode()).hexdigest()
+    outcome, reader, export = ("inventory", "load", "publish") if renamed else ("list", "reader", "export")
+    command = "python scan.py sample"
+    common = dict(outcome=outcome, input=dict(revision=git_in(p.root, "rev-parse", "HEAD"),
+                                              path="sample", sha256=tree), command=command)
+    evidence = p.root / "evidence"
+    evidence.mkdir()
+
+    def save(name, content):
+        path = evidence / name
+        path.write_bytes(content)
+        return dict(path=path.relative_to(p.root).as_posix(), sha256=progress_digest(path))
+
+    expected = save("expected", b"a.txt\nb.csv\n")
+    original = p.scanner.read_bytes() if p.scanner.exists() else None
+    export_csv = "Path('export.csv').write_text(','.join(names))\n"
+    trials = {}
+    for name, source in (("full", SCAN + export_csv), ("no-export", SCAN),
+                         ("no-reader", "from pathlib import Path\nnames = ['reader unavailable']\n" + export_csv)):
+        p.scanner.write_text(source + PRINT_NAMES)
+        result = subprocess.run(command.split(), cwd=p.root, env=p.env, capture_output=True)
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == (b"reader unavailable\n" if name == "no-reader" else b"a.txt\nb.csv\n")
+        p.observe(locked, code=int(name == "no-reader"))
+        trials[name] = dict(exit=result.returncode, stdout=save(name, result.stdout))
+        (p.root / "export.csv").unlink(missing_ok=True)
+    if original is None:
+        p.scanner.unlink()
+    else:
+        p.scanner.write_bytes(original)
+
+    edges = []
+    for requirement, trial in ((reader, "no-reader"), (export, "no-export")):
+        proof = dict(common, requires=requirement, kind="omission", expected=expected,
+                     baseline=trials["full"], omitted=trials[trial])
+        edges.append(dict(requires=requirement, proof=save(requirement + ".json", json.dumps(proof).encode())))
+    ruling = dict(common, requires=reader, decision="owner approved", reason="Use the approved input reader.")
+    save("constraint.md", ("dvt-constraint " + json.dumps(ruling) + "\n").encode())
+    commit(p.root)
+    return dict(version=1, **common, edges=edges)
+
+
+def prerequisite_check(p, code, *diagnostics):
+    before = progress_files(p.root)
+    head = git_in(p.root, "rev-parse", "HEAD")
+    result = subprocess.run([p.plugin / "bin/dvt-python", p.plugin / "skills/process-phase/scripts/phase_tool.py",
+                             "--format", "json", "check", "--prerequisites", *p.selector],
+                            cwd=p.root, env=p.env, text=True, capture_output=True)
+    assert result.returncode == code, (result.stdout, result.stderr)
+    reply = json.loads(result.stdout)
+    assert reply["ok"] is (code == 0), reply
+    for value in diagnostics:
+        assert value in result.stdout, reply
+    assert progress_files(p.root) == before and git_in(p.root, "rev-parse", "HEAD") == head
+
+
+def prerequisite_planning(p, harness, case):
+    plan = prerequisite_scan(p, harness, renamed=case == "T1-renamed")
+    roadmap = isinstance(p, RoadmapScan)
+    selection = prerequisite_line(plan) if case.startswith("T1") else ""
+    if not roadmap:
+        p.declare(extra=selection)
+    original = p.subject.read_text()
+    if selection and not roadmap:
+        original = original.replace(selection, "")
+    reader, export = plan["edges"]
+    corrected = dict(plan, edges=[reader])
+
+    def propose(data, code, *diagnostics):
+        p.subject.write_text(original + prerequisite_line(data))
+        prerequisite_check(p, code, *diagnostics)
+
+    def unsupported(data, edge):
+        propose(data, 1, "prerequisite_supported", edge["requires"], plan["outcome"], p.subject.name)
+
+    if case.startswith("T1"):
+        for edges in ([reader, export], [export, reader]):
+            unsupported(dict(plan, edges=edges), export)
+        if roadmap:
+            p.blocked("prerequisite_supported", *APPROVE_SCAN)
+        else:
+            # Bind the unsupported plan to a real ruling before asking to enter.
+            git_in(p.root, "restore", "--", str(p.subject.relative_to(p.root)))
+            p.approve()
+            p.unit("check", error="BAD_PREREQUISITE", message="prerequisite_supported")
+        unsupported(dict(plan, edges=[reader, dict(export, proof=None)]), export)
+        propose(corrected, 0)
+        propose(dict(plan, edges=[]), 0)
+        return
+
+    proof_path = p.root / reader["proof"]["path"]
+    proof = json.loads(proof_path.read_bytes())
+
+    def bind(obj):
+        proof_path.write_text(json.dumps(obj))
+        return dict(corrected, edges=[dict(reader, proof=dict(reader["proof"], sha256=progress_digest(proof_path)))])
+
+    if case == "T2-evidence":
+        propose(corrected, 0)
+        for delta in (dict(requires="other"), dict(outcome="other"), dict(command="python scan.py elsewhere"),
+                      dict(input=dict(plan["input"], sha256="0" * 64)),
+                      dict(input=dict(plan["input"], revision="0" * 40)),
+                      dict(baseline=proof["omitted"]), dict(omitted=dict(proof["omitted"], exit=2))):
+            propose(bind(dict(proof, **delta)), 1)
+        for change in (dict(revision="0" * 40), dict(sha256="0" * 64)):
+            stale = dict(plan["input"], **change)
+            propose(dict(bind(dict(proof, input=stale)), input=stale), 1)
+        propose(bind(proof), 0)
+        proof_path.unlink()
+        prerequisite_check(p, 1)
+        propose(bind(proof), 0)
+        store = p.root / "evidence"
+        removed = store.rename(p.root / "saved-evidence")
+        prerequisite_check(p, 1)
+        removed.rename(store)
+        captured = p.root / proof["omitted"]["stdout"]["path"]
+        saved = captured.read_bytes()
+        captured.write_bytes(saved + b"\n")
+        prerequisite_check(p, 1)
+        captured.write_bytes(saved)
+        extra = p.root / "sample/new.txt"
+        extra.touch()
+        prerequisite_check(p, 1)
+        extra.unlink()
+        ruling = p.root / "evidence/constraint.md"
+        scoped = dict(plan, requires=reader["requires"], kind="constraint")
+        for key in ("version", "edges"):
+            del scoped[key]
+
+        def constraint():
+            return bind(dict(scoped, ruling=dict(path="evidence/constraint.md", sha256=progress_digest(ruling))))
+
+        propose(constraint(), 0)
+        ruling.write_text(ruling.read_text().replace('"requires": "reader"', '"requires": "export"'))
+        commit(p.root)
+        propose(constraint(), 1)
+        return
+
+    if case == "T2-selection":
+        propose(dict(corrected, edges=[]), 0)
+        propose({k: v for k, v in corrected.items() if k != "edges"}, 1)
+        propose(dict(corrected, outcome="", edges=[]), 1)
+        line = prerequisite_line(corrected)
+        p.subject.write_text(original + line.replace('{"version":', '{"version":1,"version":', 1))
+        prerequisite_check(p, 1)
+        p.subject.write_text(original + "```text\n" + line + "```\n")
+        prerequisite_check(p, 1)
+        return
+
+    # Exercise the ordinary read-only gate on an unselected, approved subject.
+    ordinary = (("check", "--plans", "01") if roadmap else
+                ("milestone", "setup", "--name", "reader", "--phase", "phase-1", "--harness", harness))
+    before = progress_files(p.root)
+    baseline = p.run(*ordinary)
+    assert progress_files(p.root) == before
+    settings = p.gnd_settings.read_bytes()
+    p.gnd_settings.write_text('{"gnd_command":"no-such-gnd"}')
+    before = progress_files(p.root)
+    assert p.run(*ordinary) == baseline and progress_files(p.root) == before
+    propose(corrected, 1)
+    propose(dict(plan, edges=[]), 1)
+    p.gnd_settings.write_bytes(settings)
+    propose(corrected, 0)
+    pack = p.plugin / "skills/components/references/phase-prerequisite-rules.json"
+    saved = pack.read_bytes()
+    rules = json.loads(saved)
+    edge_rule = next(row for row in rules["rules"] if row["id"] == "prerequisite_supported")
+    edge_rule["consequent"] = {"absence": edge_rule["antecedent"][0]}
+    pack.write_text(json.dumps(rules))
+    unsupported(corrected, reader)
+    pack.write_bytes(saved)
+    prerequisite_check(p, 0)
+    rules["rules"].remove(edge_rule)
+    pack.write_text(json.dumps(rules))
+    prerequisite_check(p, 1)
+    pack.write_bytes(saved)
+    ids = ("prerequisite_supported", "outcome_inventory_complete")
+    for state, count in (("indeterminate", 1), ("pass", 0)):
+        rows = [dict(verdict(name, state if i == 0 else "pass"),
+                     guarded_antecedent=dict(binding_count=count if i == 0 else 1, first_empty_atom_index=None))
+                for i, name in enumerate(ids)]
+        fake_gnd(p.root, gnd_report(*rows, rules=ids, version=16), newer=True, settings=p.gnd_settings)
+        prerequisite_check(p, 1)
+    rows[1]["guarded_antecedent"]["binding_count"] = 0
+    fake_gnd(p.root, gnd_report(*rows, rules=ids, version=16), newer=True, settings=p.gnd_settings)
+    propose(dict(plan, edges=[]), 1)
+    p.gnd_settings.write_bytes(settings)
+    propose(dict(plan, edges=[]), 0)
+
+
+def selection_setting(p, mode):
+    path = p.root / ".devtools/gnd-adoption.json"
+    path.write_text(json.dumps(dict(version=1, mode=mode)))
+    commit(p.root)
+    return path
+
+
+def selection_scan(p, harness, mode):
+    validators = p.root / "validators.json"
+    inventory = {f"validator-{i:02d}": "v1" for i in range(50)}
+    validators.write_text(json.dumps(inventory))
+    commit(p.root)
+    plan = prerequisite_scan(p, harness)
+    validators.write_text(json.dumps(dict(inventory, **{"validator-04": "v2", "validator-39": "v2"})))
+    selection_setting(p, mode)
+    decisions = ["validator-04", "validator-39"]
+    return dict(plan, edges=plan["edges"][:1], adoption=dict(
+        mode=mode, decisions=decisions, consumer="scanner.list", application="first"))
+
+
+def test_gnd_first_selection_T1_preview(mvp):
+    p = mvp
+    path = p.root / ".devtools/gnd-adoption.json"
+    for prior in (None, '{ "version": 1, "mode": "native" }\n'):
+        if prior:
+            path.write_text(prior)
+        before = progress_files(p.root)
+        head = git_in(p.root, "rev-parse", "HEAD")
+        for mode in ("legacy", "incremental", "native"):
+            result = p.run("adoption", "--preview", mode)
+            assert set(result["modes"]) == {"legacy", "incremental", "native"}
+            assert result["mode"] == ("native" if prior else "legacy")
+            assert result["source"] == (".devtools/gnd-adoption.json" if prior else "default")
+            assert result["file"] == ".devtools/gnd-adoption.json"
+            assert json.loads(result["preview"]["contents"]) == dict(version=1, mode=mode)
+            assert result["rollback"]["contents"] == prior
+            assert result["rollback"]["action"] == ("restore" if prior else "remove")
+            assert "route" not in result
+        assert progress_files(p.root) == before and git_in(p.root, "rev-parse", "HEAD") == head
+
+    for invalid in ('{"version":true,"mode":"native"}', '{"version":1,"mode":"unknown"}',
+                    '{"version":1,"mode":"legacy","mode":"native"}', '{"version":1,"mode":"legacy","extra":1}'):
+        path.write_text(invalid)
+        p.run("adoption", error="BAD_ADOPTION")
+    path.unlink()
+    path.symlink_to(p.settings)
+    p.run("adoption", error="BAD_ADOPTION")
+
+
+def selection_routes(p, harness):
+    plan = selection_scan(p, harness, "incremental")
+    p.subject.parent.mkdir(parents=True, exist_ok=True)
+    original = p.subject.read_text() if p.subject.exists() else "# Scanner\n"
+    scope = plan["adoption"]
+    def declare(**changes):
+        p.subject.write_text(original + prerequisite_line(dict(plan, adoption=dict(scope, **changes))))
+
+    for invalid in (dict(decisions=[]), dict(decisions=[" ", "second"]), dict(decisions=["one", "one"]),
+                    dict(consumer=" "), dict(application="auto"), dict(mode="native")):
+        declare(**invalid)
+        prerequisite_check(p, 1)
+    routes = {"first": "gnd-existing-applications", "extend": "gnd-existing-applications", "new": "gnd-application"}
+    for action, skill in routes.items():
+        declare(application=action)
+        before = progress_files(p.root)
+        assert "route" not in p.run("adoption")
+        p.run("adoption", *p.selector, error="USAGE", code=2)
+        other = next(item for item in routes if item != action)
+        p.run("adoption", "--permit", other, *p.selector, error="BAD_ADOPTION")
+        route = p.run("adoption", "--permit", action, *p.selector)["route"]
+        assert route == dict(skill=skill, **dict(scope, application=action), input=plan["input"])
+        assert progress_files(p.root) == before
+    declare(application="none")
+    prerequisite_check(p, 0)
+    p.run("adoption", "--permit", "first", *p.selector, error="BAD_ADOPTION")
+    declare()
+    proof = p.root / plan["edges"][0]["proof"]["path"]
+    proof.unlink()
+    p.run("adoption", "--permit", "first", *p.selector, error="BAD_ADOPTION")
+
+
+def test_gnd_first_selection_T4_milestone(mvp):
+    selection_routes(mvp, mvp.harness)
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_gnd_first_selection_T4_roadmap(roadmap_scan, harness):
+    selection_routes(roadmap_scan, harness)
+
+
+def test_gnd_first_selection_T2_initial_milestone(mvp):
+    p = mvp
+    plan = selection_scan(p, p.harness, "native")
+    del plan["adoption"]
+    p.declare(extra=prerequisite_line(plan))
+    p.approve()
+    selection_setting(p, "legacy")
+    p.unit("check", error="BAD_PREREQUISITE", message="native")
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_gnd_first_selection_T2_initial_roadmap(roadmap_scan, harness):
+    p = roadmap_scan
+    plan = selection_scan(p, harness, "native")
+    original = p.context.read_text()
+    p.blocked("native", *APPROVE_SCAN)
+    p.context.write_text(original + prerequisite_line(dict(plan, adoption=dict(plan["adoption"], mode="incremental"))))
+    p.blocked("native", *APPROVE_SCAN)
+    p.context.write_text(original + prerequisite_line(plan))
+    runtime = p.gnd_settings.read_bytes()
+    p.gnd_settings.write_text('{"gnd_command":"no-such-gnd"}')
+    p.blocked("gnd|judgment unavailable", *APPROVE_SCAN)
+    p.gnd_settings.write_bytes(runtime)
+    p.approve_scan()
+
+
+def selection_amendment(p, plan):
+    reader, = plan["edges"]
+    proof = reader["proof"]
+    original = p.root / proof["path"]
+    renewed = original.with_name("reviewed-reader.json")
+    renewed.write_bytes(original.read_bytes() + b"\n")
+    ref = dict(path=renewed.relative_to(p.root).as_posix(), sha256=progress_digest(renewed))
+    return dict(plan, edges=[dict(reader, proof=ref)])
+
+
+def test_gnd_first_selection_T3_paused_milestone(mvp):
+    p = mvp
+    plan = selection_scan(p, p.harness, "incremental")
+    selected = prerequisite_line(plan)
+    p.declare(extra=selected)
+    p.approve()
+    runtime = p.gnd_settings.read_bytes()
+    p.gnd_settings.write_text('{"gnd_command":"no-such-gnd"}')
+    p.unit("check", error="BAD_PREREQUISITE")
+    p.gnd_settings.write_bytes(runtime)
+    p.transition("start")
+    p.transition("pause")
+    selection_setting(p, "legacy")
+    token = p.unit("status")["token"]
+    proof = p.root / plan["edges"][0]["proof"]["path"]
+    saved = proof.read_bytes()
+    proof.unlink()
+    p.unit("resume", expect=token, error="BAD_PREREQUISITE")
+    proof.write_bytes(saved)
+    p.transition("resume", token=token)
+    baseline = git_in(p.root, "rev-parse", "HEAD")
+    original = p.plan.read_text()
+    narrowed = dict(plan, adoption=dict(plan["adoption"], decisions=["validator-04"]))
+    legacy = {k: v for k, v in plan.items() if k != "adoption"}
+    for amendment in (narrowed, legacy):
+        p.plan.write_text(original.replace(selected, prerequisite_line(amendment)))
+        p.amend()
+        p.unit("setup", error="BAD_PREREQUISITE", message="adoption")
+        git_in(p.root, "reset", "--hard", baseline)
+    p.plan.write_text(original.replace(selected, prerequisite_line(selection_amendment(p, plan))))
+    p.amend()
+    p.unit("setup")
+    assert p.run("adoption", "--permit", "first", *p.selector)["route"]["mode"] == "incremental"
+
+    future = p.notes.parent.parent / "future/notes/future-plan.md"
+    future.parent.mkdir(parents=True)
+    p.selector = ("--milestone", "future")
+    future.write_text(selected)
+    prerequisite_check(p, 1, "legacy")
+    future.write_text(prerequisite_line(legacy))
+    prerequisite_check(p, 0)
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_gnd_first_selection_T3_amended_roadmap(roadmap_scan, harness):
+    p = roadmap_scan
+    plan = selection_scan(p, harness, "incremental")
+    original = p.context.read_text()
+    p.context.write_text(original + prerequisite_line(plan))
+    p.approve_scan()
+    selection_setting(p, "legacy")
+    p.run("check", "--plans", "01")
+    proof = p.root / plan["edges"][0]["proof"]["path"]
+    saved = proof.read_bytes()
+    proof.unlink()
+    p.blocked("evidence|asset", "wave-start", "01", "1")
+    proof.write_bytes(saved)
+    p.run("advance", "--to", "gaps_found")
+    amended = selection_amendment(p, plan)
+    for changes in (dict(adoption=dict(plan["adoption"], decisions=["validator-39"])),
+                    dict(input=dict(plan["input"], revision=git_in(p.root, "rev-parse", "HEAD")))):
+        p.context.write_text(original + prerequisite_line(dict(amended, **changes)))
+        p.blocked("adoption", *APPROVE_SCAN)
+    p.context.write_text(original + prerequisite_line(amended))
+    p.approve_scan()
+    future = p.folder.parent / "02-filter/02-CONTEXT.md"
+    future.parent.mkdir()
+    p.selector = ("--phase", "02")
+    future.write_text(prerequisite_line(plan))
+    prerequisite_check(p, 1, "legacy")
+    future.write_text(prerequisite_line({k: v for k, v in plan.items() if k != "adoption"}))
+    prerequisite_check(p, 0)
+    future.unlink()
+    future.parent.rmdir()
+    p.blocked(r"\Adedup: missing wave admitted evidence\Z", *START_FILTER)
+    p.run(*p.candidate(), "--run-pytest")
+    p.run(*p.candidate("2"))
+    prerequisite_filter_outputs(p, "python -m pytest -q --phase 01 " + ROADMAP_NODE)
+
+
+def test_gnd_first_selection_review_missing_milestone_declaration(mvp):
+    selection_setting(mvp, "native")
+    mvp.declare()
+    mvp.approve()
+    mvp.unit("check", error="BAD_PREREQUISITE", message="expected dvt-prerequisites with native adoption")
+
+
+def test_gnd_first_selection_review_legacy_milestone(mvp):
+    p = mvp
+    p.declare()
+    p.approve()
+    p.transition("start")
+    p.transition("pause")
+    selection_setting(p, "incremental")
+    p.transition("resume")
+    p.plan.write_text(p.plan.read_text().replace("CSV export deferred", "CSV export deferred until review"))
+    p.amend()
+    p.unit("setup")
+
+
+def test_gnd_first_selection_review_legacy_catalog(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    selection_setting(p, "native")
+    p.run("check", "--plans", "01")
+    p.run("wave-start", "01", "1")
+    p.run("advance", "--to", "gaps_found")
+    commit(p.root)
+    p.approve_scan()
+    p.run("check", "--plans", "01")
+
+
+def test_gnd_first_selection_review_pre_catalog_approval(project):
+    first = planned(project)
+    first.with_name("01-02-PLAN.md").write_text(plan_text("02", 2, "[01-01]"))
+    state(project, phase_status="plan_approved")
+    planning = project / ".planning"
+    roadmap = planning / "ROADMAP.md"
+    roadmap.write_text(roadmap.read_text().replace("**Status:** not_started", "**Status:** plan_approved", 1))
+    (planning / "DECISIONS.md").write_text("| DEC-001 | Owner accepted the legacy artifact waiver |\n")
+    commit(project)
+    approval = git_in(project, "rev-parse", "HEAD")
+    (project / ".devtools/gnd-adoption.json").write_text(json.dumps(dict(version=1, mode="incremental")))
+    commit(project)
+
+    def run(*args):
+        code, reply = phase(project, *args)
+        assert code == 0, reply
+        return reply["data"]
+
+    run("check", "--plans", "01")
+    run("dedup-init", "01", "--approved-rev", approval)
+    commit(project)
+    assert run("wave-start", "01", "1")["legacy"]
+    run("advance", "--to", "gaps_found")
+    commit(project)
+    run("check", "--plans", "01")
+    run(*APPROVE_SCAN, "--override", "DEC-001")
+    commit(project)
+    run("check", "--plans", "01")
+    assert run("wave-start", "01", "1")["legacy"]
+
+
+def test_gnd_first_selection_review_no_approval_for_this_phase(project):
+    plan = planned(project)
+    plan.with_name("01-02-PLAN.md").write_text(plan_text("02", 2, "[01-01]"))
+    state(project, current_phase='"02"', phase_status="plan_approved")
+    commit(project)
+    (project / ".devtools/gnd-adoption.json").write_text(json.dumps(dict(version=1, mode="native")))
+    commit(project)
+    state(project, current_phase='"01"')
+    for committed in (False, True):
+        if committed:
+            commit(project)
+        code, reply = phase(project, "check", "--plans", "01")
+        assert code == 1 and any("native adoption" in msg for msg in messages(reply)), reply
+        code, reply = phase(project, "advance", "--to", "implemented")
+        assert code == 1 and any("native adoption" in msg for msg in reply["data"]["hard"]), reply
+    plan.parent.rename(project / "saved-phase")
+    code, reply = phase(project, "advance", "--to", "implemented")
+    assert code == 1 and any("native adoption" in msg for msg in reply["data"]["hard"]), reply
+
+
+def test_gnd_first_selection_review_roadmap_approval_and_gaps(roadmap_scan):
+    p = roadmap_scan
+    plan = selection_scan(p, "codex", "native")
+    original = p.context.read_text()
+    p.context.write_text(original + prerequisite_line(plan))
+    setting = p.root / ".devtools/gnd-adoption.json"
+    committed = setting.read_text()
+    setting.write_text(committed + "\n")
+    p.blocked("commit or restore", *APPROVE_SCAN)
+    setting.write_text(committed)
+    p.approve_scan()
+    selection_setting(p, "legacy")
+    p.run("advance", "--to", "gaps_found")
+    p.context.write_text(original + prerequisite_line({k: v for k, v in plan.items() if k != "adoption"}))
+    p.blocked("native adoption", *APPROVE_SCAN)
+    issues = p.run("check", "--plans", "01", error="CHECK_FAILED")["issues"]
+    assert any("native adoption" in row["message"] for row in issues)
+
+    state_file = p.planning / "STATE.md"
+    state_file.write_text(re.sub(r"(?m)^dedup_plan_sets:.*$", "dedup_plan_sets: {}", state_file.read_text()))
+    shutil.rmtree(p.evidence / "dedup/plan-sets")
+    p.context.write_text(original)
+    commit(p.root)
+    p.blocked("restore the approved plan-set binding", *APPROVE_SCAN)
+
+
+def test_gnd_first_selection_review_settings_loop(roadmap_scan):
+    p = roadmap_scan
+    plan = prerequisite_scan(p, "codex")
+    p.context.write_text(p.context.read_text() + prerequisite_line(dict(plan, edges=[])))
+    setting = p.root / ".devtools/gnd-adoption.json"
+    setting.symlink_to(setting.name)
+    p.run("adoption", error="BAD_ADOPTION", message=setting.name)
+    p.run("check", "--prerequisites", *p.selector, error="BAD_PREREQUISITE", message=setting.name)
+
+
+PREREQUISITE_CASES = ["T1-edges", "T1-renamed", "T2-evidence", "T2-selection", "T3-dependency"]
+
+
+@pytest.mark.parametrize("case", PREREQUISITE_CASES)
+def test_gnd_first_core_planning_milestone(mvp, case):
+    prerequisite_planning(mvp, mvp.harness, case)
+
+
+@pytest.mark.parametrize("case", PREREQUISITE_CASES)
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_gnd_first_core_planning_roadmap(roadmap_scan, harness, case):
+    prerequisite_planning(roadmap_scan, harness, case)
+
+
+def prerequisite_filter_outputs(p, locked):
+    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
+    p.observe("python scan.py sample --suffix .txt", output="a.txt\n")
+    p.observe(locked)
+    scanner = p.scanner.read_text()
+    assert FILTER in scanner
+    p.scanner.write_text(scanner.replace(FILTER, "names = [n for n in names if n.endswith('.txt')]\n"))
+    assert "b.csv" in p.observe(locked, code=1)
+
+
+def test_gnd_first_core_T4_milestone(mvp):
+    p = mvp
+    plan = prerequisite_scan(p, p.harness)
+    selected = prerequisite_line(dict(plan, edges=plan["edges"][:1]))
+    p.declare(extra=selected)
+    base = git_in(p.root, "rev-parse", "HEAD")
+    p.approve(legacy=True)
+    p.historical_start(p.notes)
+    p.scanner.write_text(SCAN + "print(names[0])\n")
+    p.observe("python scan.py sample", output="a.txt\n")
+    failed = p.prove(legacy=True, code=1)
+    assert "b.csv" in failed.read_text()
+    p.refuse("complete", "latest exit 0|successful LIST")
+    p.approve("phase-2", "FILTER", BOTH)
+    p.refuse("check", "LIST|core|phase-1", "phase-2")
+
+    git_in(p.root, "reset", "--hard", base)
+    p.approve()
+    p.transition("start")
+    p.scanner.write_text(SCAN + PRINT_NAMES)
+    first = p.prove()
+    assert p.unit("complete")["record_sha256"] == progress_digest(first)
+    p.approve("phase-2", "FILTER", BOTH, first)
+    token = p.unit("check", phase="phase-2")["token"]
+    proof = p.root / plan["edges"][0]["proof"]["path"]
+    saved = proof.read_bytes()
+    proof.write_bytes(saved + b"\n")
+    p.unit("start", phase="phase-2", expect=token, error="BAD_PREREQUISITE",
+           message="changed premise asset evidence/reader.json")
+    proof.write_bytes(saved)
+    original = p.plan.read_text()
+    p.plan.write_text(original.replace(selected, ""))
+    p.unit("start", phase="phase-2", expect=token, error="UNCOMMITTED", message="reader-plan.md")
+    p.plan.write_text(original)
+    p.transition("start", "phase-2")
+    assert p.tests.read_text() == LIST_TEST
+    p.tests.write_text(LIST_TEST + FILTER_TEST)
+    p.scanner.write_text(SCAN + FILTER + PRINT_NAMES)
+    p.observe(BOTH)
+    prerequisite_filter_outputs(p, LIST)
+    p.plan.write_text(p.plan.read_text().replace(selected, ""))
+    p.amend()
+    p.unit("start", phase="phase-2", expect=token, error="BAD_PREREQUISITE",
+           message="restore the approved prerequisite selection")
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_gnd_first_core_T4_roadmap(roadmap_scan, harness):
+    p = roadmap_scan
+    plan = prerequisite_scan(p, harness)
+    selected = prerequisite_line(dict(plan, edges=plan["edges"][:1]))
+    original = p.context.read_text()
+    p.context.write_text(original + selected)
+    p.approve_scan()
+    partial = p.candidate(broken=True)
+    p.blocked("pytest exited 1|test_lists_files|failed", *partial, "--run-pytest")
+    p.blocked("missing wave accepted|prototype", *START_FILTER)
+    complete = p.candidate(retry=True)
+    p.run(*complete, "--run-pytest")
+    proof = p.root / plan["edges"][0]["proof"]["path"]
+    for path, changed, reason in ((proof, proof.read_text() + "\n", "changed premise asset evidence/reader.json"),
+                                  (p.context, original, "approved prerequisite selection changed")):
+        saved = path.read_bytes()
+        path.write_text(changed)
+        p.run(*START_FILTER, error="WAVE_BLOCKED", message=reason)
+        path.write_bytes(saved)
+    p.run(*p.candidate("2"))
+    p.run("check", "--testlock", "01")
+    p.observe("python -m pytest -q --phase 01")
+    prerequisite_filter_outputs(p, "python -m pytest -q --phase 01 " + ROADMAP_NODE)
+
+
+def prerequisite_constraint_line(p, plan):
+    reader = plan["edges"][0]
+    proof = p.root / reader["proof"]["path"]
+    ruling = p.root / "evidence/constraint.md"
+    # Both versions approve this edge. Only one has the referenced digest.
+    ruling.write_bytes(ruling.read_bytes() + b"\n")
+    scope = {key: plan[key] for key in ("outcome", "input", "command")}
+    proof.write_text(json.dumps(dict(scope, requires=reader["requires"], kind="constraint",
+                                     ruling=dict(path="evidence/constraint.md", sha256=progress_digest(ruling)))))
+    ref = dict(reader["proof"], sha256=progress_digest(proof))
+    return prerequisite_line(dict(plan, edges=[dict(reader, proof=ref)]))
+
+
+def test_gnd_first_core_review_milestone_constraint(mvp):
+    p = mvp
+    plan = prerequisite_scan(p, p.harness)
+    p.declare()
+    base = git_in(p.root, "rev-parse", "HEAD")
+    git_in(p.root, "switch", "-qc", "owner-ruling")
+    selected = prerequisite_constraint_line(p, plan)
+    commit(p.root)
+    git_in(p.root, "switch", "-q", "topic/work")
+    git_in(p.root, "merge", "--no-ff", "--no-commit", "owner-ruling")
+    p.plan.write_text(p.plan.read_text() + selected)
+    p.amend()  # The merge introduces the plan ruling. Its second parent has the exact constraint.
+    p.unit("setup")
+    git_in(p.root, "switch", "-qc", "landing", base)
+    git_in(p.root, "merge", "--no-ff", "-qm", "Land approval", "topic/work")
+    p.unit("setup")  # The same approval remains valid after another merge.
+
+    git_in(p.root, "reset", "--soft", base)
+    commit(p.root)  # Now the matching constraint and plan ruling have the same introduction.
+    git_in(p.root, "commit", "--allow-empty", "-qm", "Later snapshot")
+    prerequisite_check(p, 0)
+    p.unit("setup", error="BAD_PREREQUISITE", message="scoped owner ruling")
+
+
+def test_gnd_first_core_review_roadmap_constraint(roadmap_scan):
+    p = roadmap_scan
+    plan = prerequisite_scan(p, "codex")
+    base = git_in(p.root, "rev-parse", "HEAD")
+    selected = prerequisite_constraint_line(p, plan)
+    commit(p.root)
+    p.context.write_text(p.context.read_text() + selected)
+    p.approve_scan()
+    p.run("wave-adopt", "01", "--propose")
+    ruling = p.root / "evidence/constraint.md"
+    ruling.write_bytes(ruling.read_bytes() + b"\n")
+    commit(p.root)
+    stale = git_in(p.root, "rev-parse", "HEAD")
+    git_in(p.root, "reset", "--hard", "HEAD^")
+    p.run("wave-accept", "01", "1", "--candidate", stale, error="WAVE_BLOCKED",
+          message="changed premise asset evidence/constraint.md")
+    git_in(p.root, "reset", "--soft", base)
+    commit(p.root)
+    git_in(p.root, "commit", "--allow-empty", "-qm", "Later snapshot")
+    p.run("wave-start", "01", "1", error="WAVE_BLOCKED", message="scoped owner ruling")
+
+
+@pytest.mark.parametrize("line,reason", [
+    ('dvt-prerequisites {"version":1,"version":1}', "duplicate planning field"),
+    ("dvt-prerequisites: {}", "expected dvt-prerequisites"),
+    ("dvt-prerequisites is optional for this plan.", None),
+])
+def test_gnd_first_core_review_committed_declaration(mvp, line, reason):
+    p = mvp
+    p.declare(extra=line + "\n")
+    expected = dict(error="BAD_PREREQUISITE", message=reason) if reason else {}
+    p.unit("setup", **expected)
+    p.plan.write_text(p.plan.read_text().replace(line + "\n", ""))
+    p.amend()
+    p.unit("setup", **expected)
+
+
+def test_gnd_first_core_review_gap_amendment(roadmap_scan):
+    p = roadmap_scan
+    plan = prerequisite_scan(p, "codex")
+    original = p.context.read_text()
+    selected = prerequisite_line(dict(plan, edges=plan["edges"][:1]))
+    amended = prerequisite_line(dict(plan, edges=[]))
+    p.context.write_text(original + selected)
+    p.approve_scan()
+    p.context.write_text(original + amended)
+    p.run("wave-start", "01", "1", error="WAVE_BLOCKED", message="approved prerequisite selection changed")
+    p.run("advance", "--to", "gaps_found")
+    check = ("check", "--plans", "01")
+    p.run(*check)
+    state = p.planning / "STATE.md"
+    saved = state.read_text()
+    state.write_text(re.sub(r"(?m)^current_phase:.*$", 'current_phase: "02"', saved))
+    issues = p.run(*check, error="CHECK_FAILED")["issues"]
+    assert any("approved prerequisite selection changed" in row["message"] for row in issues)
+    state.write_text(saved)
+    p.context.write_text(original)
+    issues = p.run(*check, error="CHECK_FAILED")["issues"]
+    assert any("expected one unfenced dvt-prerequisites" in row["message"] for row in issues)
+    p.blocked("expected one unfenced dvt-prerequisites", *APPROVE_SCAN)
+    p.context.write_text(original + amended)
+    p.approve_scan()
+    p.run(*check)
+    p.context.write_text(original + selected)
+    p.run("wave-start", "01", "1", error="WAVE_BLOCKED", message="approved prerequisite selection changed")
+
+
+def test_gnd_first_core_review_root_alias(roadmap_scan):
+    p = roadmap_scan
+    plan = prerequisite_scan(p, "codex")
+    alias = p.root.parent / "workspace-alias"
+    alias.symlink_to(p.root.parent, target_is_directory=True)
+    args = ("--root", str(alias / p.root.name))
+    p.run("check", "--plans", "01", *args)
+    line = prerequisite_line(dict(plan, edges=[]))
+    p.context.write_text(p.context.read_text() + line)
+    milestone = p.planning / "milestones/reader/notes/reader-plan.md"
+    milestone.parent.mkdir(parents=True)
+    milestone.write_text(line)
+    check = ("check", "--prerequisites")
+    expected = p.run(*check, "--phase", "01")
+    for selector in (("--phase", "01"), ("--milestone", "reader")):
+        assert p.run(*check, *selector, *args) == expected
+
+
+def test_gnd_first_core_review_two_failures():
+    import runpy
+    rules = [{"id": name} for name in ("outcome_inventory_complete", "prerequisite_supported")]
+    binding = {"$outcome": "listing"}
+    inventory = verdict(rules[0]["id"], "fail", binding)
+    edge = verdict(rules[1]["id"], "fail")
+    del edge["offending_facts"]
+    findings = runpy.run_path(str(ROOT / "skills/components/scripts/rules_check.py"))["findings"]
+    broken, unclear = findings({"verdicts": [inventory, edge]}, rules)
+    assert not unclear
+    assert [(rule["id"], row) for _, rule, row, _ in broken] == [
+        ("outcome_inventory_complete", binding), ("prerequisite_supported", None)]
 
 
 PREMISE_ERROR = "premise|observation|hidden|listing[.]txt"

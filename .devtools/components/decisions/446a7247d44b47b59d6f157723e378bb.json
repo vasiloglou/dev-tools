@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Use model and judge for the pinned GND report",
+  "files": [
+    "skills/components/scripts/rules_check.py"
+  ],
+  "receipts": [
+    "c377404922354f3fa10d1f888ae5fac9"
+  ],
+  "version": 1,
+  "id": "446a7247d44b47b59d6f157723e378bb"
+}

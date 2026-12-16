@@ -1,0 +1,7 @@
+# Frozen reader observations
+
+At 6746c007 include all 244 direct numbered records under .planning/milestones. Do not add the record being written to its own population. See [entry](entry.md) for collection and the [manifest](history.json) at SHA-256 3b6d273cd2452d25b9c879f1fb282883bfe388c317d07228d7c4fa5a14080b83. Compare every result with both delivered readers and report the denominator and differences. No historical edits.
+
+- Use a plan with a suffixed Boundary, visible Claim, Gate output and empty Open questions. A phase also needs Refactoring review. Vary order, suffix, nesting, line endings, heading-like text, marker width and both fence characters. A heading in quoted output cannot stand in for a real heading. Duplicate a visible required title and require BAD_RECORD. Check a missing closing fence, a short closer and an empty required body.
+- From a clean reader with a single owner and a consumer, add one regex over multiline structure. Vary alias and local helper. Replace the reader call by a second parser and duplicate the call. Demand a located refusal without evaluating source. Keep a flat identifier check in neighboring code. Exercise selected paths outside the tool checkout.
+- Preserve the separate Prove no-regex audit. Exercise both installed aliases, the independent positive and negative probes, the command in a copied layout, and the current record, growth and invocation controls.

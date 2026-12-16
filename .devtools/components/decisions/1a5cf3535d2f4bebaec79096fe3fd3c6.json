@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Keep sync advice read only and preserve the saved project default",
+  "files": [
+    "devtools/sync.py"
+  ],
+  "receipts": [
+    "dd8e13716860489da0a49082de060663",
+    "82cfc3317a714433a79ab92258c1e5b8"
+  ],
+  "version": 1,
+  "id": "1a5cf3535d2f4bebaec79096fe3fd3c6"
+}

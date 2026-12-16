@@ -1,0 +1,914 @@
+case	frozen	collected	supplement	cbe059ed	focused
+tests/test_ci_local.py::test_full_matrix_runs_on_main_for_a_milestone_close_or_workflow_change	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_behavior_callers[disabled]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_behavior_callers[empty]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_behavior_callers[fixture]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_behavior_callers[forged]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_behavior_callers[healthy]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_behavior_callers[hollow]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_behavior_callers[incomplete]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_behavior_callers[missing]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_behavior_callers[needs]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_behavior_callers[route]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_behavior_callers[skipped]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_behavior_callers[tolerated]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_bootstrap_history[deletion]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_bootstrap_history[fake]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_bootstrap_history[squash]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_bootstrap_history[successor]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_job[adopted-G01]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_job[adopted]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_job[bootstrap-G01]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_job[bootstrap]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_job[missing-runner]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_wiring[continue-on-error: true]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_wiring[if: ${{ false }}]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_wiring_reviewed_workflow[job-shell]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_wiring_reviewed_workflow[needs]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_wiring_reviewed_workflow[overwrite]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_parity_wiring_reviewed_workflow[workflow-shell]	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_the_script_has_a_job_for_each_job_of_the_matrix	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_the_script_installs_the_gnd_the_workflow_installs	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_the_script_parses	no	yes	yes	PASSED	PASSED
+tests/test_ci_local.py::test_the_script_runs_every_gate_of_the_workflow	no	yes	yes	PASSED	PASSED
+tests/test_gnd_application_adoption.py::test_gnd_first_adoption[dvtm]	yes	yes	no	PASSED	—
+tests/test_gnd_application_adoption.py::test_gnd_first_adoption[dvtp]	yes	yes	no	PASSED	—
+tests/test_gnd_application_adoption.py::test_gnd_first_adoption[sync]	yes	yes	no	PASSED	—
+tests/test_gnd_application_adoption.py::test_installed_adoption	yes	yes	no	PASSED	—
+tests/test_gnd_application_adoption.py::test_installed_adoption_policy[dvtm]	yes	yes	no	PASSED	—
+tests/test_gnd_application_adoption.py::test_installed_adoption_policy[dvtp]	yes	yes	no	PASSED	—
+tests/test_gnd_application_adoption.py::test_policy_model_owns_decision[checker]	yes	yes	no	PASSED	—
+tests/test_gnd_application_adoption.py::test_policy_model_owns_decision[contrary]	yes	yes	no	PASSED	—
+tests/test_gnd_application_adoption.py::test_policy_model_owns_decision[missing]	yes	yes	no	PASSED	—
+tests/test_phase_branch_rules.py::test_explicit_branch_check_requires_a_judge_even_for_an_empty_scan	no	yes	no	PASSED	—
+tests/test_phase_branch_rules.py::test_phase_and_trial_registrations_cover_only_the_same_phase_and_branch	no	yes	no	PASSED	—
+tests/test_phase_trial_rules.py::test_one_receipt_must_match_every_launch_attribute	no	yes	no	PASSED	—
+tests/test_phase_trial_rules.py::test_paid_launch_reports_distinct_remedies_and_limits_the_override	no	yes	no	PASSED	—
+tests/test_phase_trial_rules.py::test_prove_requires_the_cited_trial_to_be_closed_kept_and_answered	no	yes	no	PASSED	—
+tests/test_phase_trial_rules.py::test_trial_check_fails_closed_without_a_judge	no	yes	no	PASSED	—
+tests/test_phase_trial_rules.py::test_trial_commands_share_the_configured_judge_argv	no	yes	no	PASSED	—
+tests/test_phase_trial_rules.py::test_trial_rules_reject_an_empty_or_unknown_population	no	yes	no	PASSED	—
+tests/test_phase_trials.py::test_gnd_first_reader_flat_identifier	yes	yes	no	PASSED	—
+tests/test_phase_trials.py::test_prove_parser_contract	yes	yes	no	PASSED	—
+tests/test_phase_trials.py::test_prove_parser_contract_decision_lines	yes	yes	no	PASSED	—
+tests/test_phase_trials.py::test_prove_parser_contract_missing_events	yes	yes	no	PASSED	—
+tests/test_phase_trials.py::test_prove_parser_contract_phase[args0]	yes	yes	no	PASSED	—
+tests/test_phase_trials.py::test_prove_parser_contract_phase[args1]	yes	yes	no	PASSED	—
+tests/test_phase_trials.py::test_prove_parser_contract_scalars	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_audit_install[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_audit_install[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_audit_mirrored_observation_mutation[empty-receipt]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_audit_mirrored_observation_mutation[missing-range]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_audit_mirrored_refusal_mutation	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[claude-foreign-listing-both]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[claude-foreign-listing-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[claude-foreign-listing-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[claude-foreign-success-both]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[claude-foreign-success-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[claude-foreign-success-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[claude-generic-both]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[claude-generic-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[claude-generic-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[claude-wrong-local-id-both]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[claude-wrong-local-id-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[claude-wrong-local-id-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-foreign-listing-both]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-foreign-listing-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-foreign-listing-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-foreign-success-both]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-foreign-success-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-foreign-success-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-generic-both]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-generic-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-generic-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-wrong-local-id-both]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-wrong-local-id-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-wrong-local-id-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_capture_checkout_observation_control	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_choice_install[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_choice_install[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_choice_mirrored_mutation[false-live]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_choice_mirrored_mutation[legacy-revision]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_choice_mirrored_mutation[planning-link]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_choice_mirrored_mutation[policy-removal]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_choice_mirrored_mutation[reach-source]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_choice_mirrored_mutation[release-version]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_choice_mirrored_mutation[scoped-hook]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_choice_mirrored_mutation[stale-approval]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_disposable_project_disables_background_maintenance	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_install[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_install[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_install_preview[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_install_preview[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations["stale_reference" if stale_observer(target, context)-"unsupported" if stale_observer(target, context)-feature rows]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[except FeatureError as exc:\n        error = str(exc)-except FeatureError:\n        return 0-expected exit 2]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[print(json.dumps(report))-print(json.dumps(dict(report, features=report["features"][:-1])))-feature rows]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r1-claude-local]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r1-claude-verification]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r1-route-action]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r1-text-row]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r2-claude-consent]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r2-control-claude-project]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r2-control-unknown]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r2-implicit-hook]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r2-missing-page]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r2-text-action]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r2-text-route]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r2-text-setup]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_feature_mutations[r2-trial-consent]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_gnd_first_reader_parity[dvtm]	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_gnd_first_reader_parity[dvtp]	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_mutation[review_tool-DIFF_SUBJECTS = ("phase", "pr")-DIFF_SUBJECTS = ("phase", "pr", "spec")]	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_mutation[review_tool-try a changed model-keep the same model]	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_mutation[rules_check-return check_repairs(project, repair, args.format == 'json')-check_repairs(project, repair, args.format == 'json')\n            return 0]	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_observations[dvtm]	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_observations[dvtp]	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_gnd_first_selection_independent_adoption[dvtm]	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_gnd_first_selection_independent_adoption[dvtp]	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_governed_paired_mutation[governed]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_governed_paired_mutation[planning-scope]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_governed_paired_mutation[usage_capture]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_governed_probes[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_governed_probes[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_independent_cases_cover_the_verified_union	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_offline_parity	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_capture_permissive_paired_mutation[skills/process-milestone-phase/scripts/milestone_grants.py-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_capture_permissive_paired_mutation[skills/process-milestone-phase/scripts/milestone_grants.py-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_capture_permissive_paired_mutation[skills/process-phase/scripts/milestone_grants.py-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_capture_permissive_paired_mutation[skills/process-phase/scripts/milestone_grants.py-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_capture_real_upgrade_and_refusal[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_capture_real_upgrade_and_refusal[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_comparison[_execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))-pass-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_comparison[_execution_require(_challenge_digest(replay) == _challenge_digest(row["reduced"]))-pass-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_comparison[_execution_require(answers[key] == expected)-pass-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_comparison[_execution_require(answers[key] == expected)-pass-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_comparison[coverage.append(f"{name}/{variant}-if False: coverage.append(f"{name}/{variant}-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_comparison[coverage.append(f"{name}/{variant}-if False: coverage.append(f"{name}/{variant}-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_comparison[if row["observed"] != answers[key]:-if False:-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_comparison[if row["observed"] != answers[key]:-if False:-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_execution[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_execution[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_promotion[elif locked_fx[path] != current_fx[path]:-elif False:-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_promotion[elif locked_fx[path] != current_fx[path]:-elif False:-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_promotion[expected_sha256=_challenge_digest(reduction["expected"])-expected_sha256="0" * 64-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_promotion[expected_sha256=_challenge_digest(reduction["expected"])-expected_sha256="0" * 64-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_valid_manifest[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_valid_manifest[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_validation[if actual == control["faulty"]:-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_validation[if actual == control["faulty"]:-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_validation[if not adequate:  # validation priority-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_challenge_validation[if not adequate:  # validation priority-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_claim_controls[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_claim_controls[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_compact_provider_json	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[check]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[coder_pool]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[coders_tool]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[codex_gate]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[components_index]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[disk_cleanup]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[feature_choices]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[governed]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[handoff]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[install]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[milestone_grants]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[ontology_admission]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[ontology_snapshot]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[partition_forecast]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[phase_tool]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[prompt]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[python_contracts]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[python_reach]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[reach_changes]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[reach_evidence]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[reach_gate]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[reach_probe]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[reach_upgrade]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[review_tool]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[rules_check]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[setup]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[usage_accounting]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dead_cli[usage_capture]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_divergent_effects[mode]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_divergent_effects[output]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dual_routes[inspect]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_dual_routes[replace]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_each_document_is_bound[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_each_document_is_bound[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[agents/phase-implementer.md-Do not spawn this retired delegate-Spawn this delegate-phase-implementer]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[skills/coders/scripts/coders_tool.py-None--coders_tool.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[skills/coders/scripts/coders_tool.py-None-raise SystemExit(0)\n-coders_tool.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[skills/coders/scripts/coders_tool.py-return "Coded-By: " + value-return 'skipped'-coders_tool.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[skills/components/scripts/ontology_snapshot.py-raise ValueError("a source scope prefix-return {}  # a source scope prefix-ontology_snapshot.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[skills/disk-cleanup/scripts/disk_cleanup.py-        plan_error(f"{path}: not a version-        Path(path).unlink()\n        plan_error(f"{path}: not a version-disk_cleanup.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[skills/gnd-existing-applications/SKILL.md-Review the preview-Skip the preview-gnd-existing-applications]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[skills/gnd-existing-applications/SKILL.md-gnd recovery verify-skip verification-gnd-existing-applications]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[skills/gnd-existing-applications/agents/openai.yaml-false-false # changed-gnd-existing-applications]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[skills/phase/process-phase/scripts/codex_gate.py-return violations-return []-codex_gate.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[skills/phase/process-phase/scripts/milestone_execution.py-len(tracks) <= limits-0 <= limits-milestone_execution.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[skills/phase/process-phase/templates/TESTS.md-## Traceability-## Example-TESTS.md]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_equal_but_incomplete[skills/phase/pytest/phase_selection.py-items[:] = keep-items[:] = items-phase_selection.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_gate_premise_unmeasured	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_git_warning	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_grant_prepare_diagnostic	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_hollow_observations	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_incomplete_route_observations	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_inheritance[_execution_require(row["source_sha256"] == expected)-pass-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_inheritance[_execution_require(row["source_sha256"] == expected)-pass-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_inheritance[if _scope_changes(source, target):-if False:-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_inheritance[if _scope_changes(source, target):-if False:-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_detects_cache_writing_launcher	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_missing_proof[skills/process-milestone-phase/scripts/milestone_grants.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_missing_proof[skills/process-phase/scripts/milestone_grants.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_rejects_unsigned_apply	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_rejects_verification_mutants[alternate-namespace-at-use]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_rejects_verification_mutants[alternate-namespace]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_rejects_verification_mutants[noop]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_rejects_verification_mutants[reject-all]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_rejects_verification_mutants[silent-success]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_rejects_verification_mutants[skip-apply]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_rejects_verification_mutants[skip-use]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_rejects_verification_mutants[untrusted-key-at-use]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_grants_rejects_verification_mutants[untrusted-key]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_probes	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_branch[both-skills/process-milestone-phase/scripts/milestone_permissions.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_branch[both-skills/process-phase/scripts/milestone_permissions.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_branch[dvtm-skills/process-milestone-phase/scripts/milestone_permissions.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_branch[dvtm-skills/process-phase/scripts/milestone_permissions.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_branch[dvtp-skills/process-milestone-phase/scripts/milestone_permissions.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_branch[dvtp-skills/process-phase/scripts/milestone_permissions.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_non_commit	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_probe[M1-commit-scope]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_probe[M3-blocked]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_probe[M4-union]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_probe[M5-malformed]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_probe[M6-exhausted]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_missing_target[bin/dvt-pyhton]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_missing_target[skills/components/scripts/gone.py]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_missing_target[skills/components/scripts/gone.sh]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_missing_target[skills/components/scripts/gone.toml]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_missing_target[skills/components/scripts/gone.yml]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_missing_target[skills/components/scripts/gone]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_missing_wave_comparison[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_missing_wave_comparison[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_missing_wave_evidence	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_mvp_first_missing_proof	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_mvp_roadmap_unclaimed	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_one_sided	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_partition_forecast[control-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_partition_forecast[control-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_partition_forecast[incomplete-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_partition_forecast[incomplete-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_partition_forecast[lost_vote-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_partition_forecast[lost_vote-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_partition_forecast[pair_required-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_partition_forecast[pair_required-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_plan_triage_missing_row	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_planning_growth_lost_scope_decision	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_prerequisite_refusal_in_one_installation	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_prove_numeric_and_advisory[f"{score}/{total} detected"-f"{score + 1}/{total} detected"-wrong score-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_prove_numeric_and_advisory[f"{score}/{total} detected"-f"{score + 1}/{total} detected"-wrong score-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_prove_numeric_and_advisory[if trial in bindings.invalid:-if trial in bindings.invalid or (mode == "advisory" and trial in imports):-inheritance: missing-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_prove_numeric_and_advisory[if trial in bindings.invalid:-if trial in bindings.invalid or (mode == "advisory" and trial in imports):-inheritance: missing-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_qualified_skill_is_not_an_agent	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_refusal_cannot_write	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_shrink[dual]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_shrink[duplicate]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_shrink[lower-floor]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_shrink[merged-group]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_shrink[missing-control]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_shrink[missing-file]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_shrink[new-export]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_shrink[skip]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_shrink[solo]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_shrink[substitute]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_shrink[wrong-mode]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_substitute_results[pair = getattr(probes, probe)(path)-pair = ["skipped", "skipped"]-incomplete result]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_selection_cannot_substitute_results[plugin = install(root, provider)-plugin = install(root, "dvtp")-wrong installation]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_shared_python_cache[group-writable-milestone_grants]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_shared_python_cache[hardlinked-milestone_intake]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_shared_python_cache[shared-umask-milestone_grants]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_single_route	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_truncated_guidance[agent]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_truncated_guidance[reference]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_truncated_guidance[skill]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_truncated_guidance[template]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_unknown_misses[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_unknown_misses[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_unreviewed_controls[attribution-negative-not applicable]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_unreviewed_controls[components-skills/components/SKILL.md-s]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_unreviewed_controls[reach-negative-TODO]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_unreviewed_controls[roles-agents/phase-researcher.md-e]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_unreviewed_controls[usage-positive-Skipped until later]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_workflow_guard[duplicate-workflow guard]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_workflow_guard[mention-unreviewed content]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_workflow_guard[missing-workflow guard]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_workflow_specific_probe[milestone_state-milestone]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_parity_workflow_specific_probe[phase_tool-phase]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_progress_installed_invocation_is_reviewed[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_progress_installed_invocation_is_reviewed[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_progress_installed_probe_detects_loss[false-success-claude-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_progress_installed_probe_detects_loss[false-success-claude-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_progress_installed_probe_detects_loss[false-success-codex-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_progress_installed_probe_detects_loss[false-success-codex-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_progress_installed_probe_detects_loss[no-wake-claude-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_progress_installed_probe_detects_loss[no-wake-claude-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_progress_installed_probe_detects_loss[no-wake-codex-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_progress_installed_probe_detects_loss[no-wake-codex-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_review3_opposite_provider_mutation[claude-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_review3_opposite_provider_mutation[claude-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_review3_opposite_provider_mutation[codex-dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_review3_opposite_provider_mutation[codex-dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_startup_mirrored_mutation[hook_setup-if count != (1 if event != GUARD else int(guard)):-if False:]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_startup_mirrored_mutation[hook_setup-if decision != "allow":-if False:]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_startup_mirrored_mutation[hook_setup-if decision == "decline":-if False:]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_startup_mirrored_mutation[hook_setup-if not declared <= Counter(map(fingerprint, seen)):-if False:]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_startup_mirrored_mutation[setup-if token != args.approve or len(original_images) != len(names):-if False:]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_startup_mirrored_mutation[setup-return startup, [revisions, observations]-return startup, [revisions, {}]]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_startup_paired_controls[dvtm]	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_startup_paired_controls[dvtp]	yes	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_t10_controller_passive_probe[both-refusal]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_t10_controller_passive_probe[both-success]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_t10_controller_passive_probe[dvtm-refusal]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_t10_controller_passive_probe[dvtm-success]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_t10_controller_passive_probe[dvtp-refusal]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_t10_controller_passive_probe[dvtp-success]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_t10_controller_passive_probe[healthy]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_controls[dvtm]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_controls[dvtp]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_mirrored_mutation[exits and exits.keys() == set(tests)-True]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_mirrored_mutation[not (a["tokens"][k]["unknown_rows"] or b["tokens"][k]["unknown_rows"])-True]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_mirrored_mutation[not gate(changed, added, contract["paths"], contract["max_added"], literal=True)-True]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_mirrored_mutation[primary["coder"] != trial["coder"]-True]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_mirrored_mutation[rules = policy(root)-return]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_repair_mutation[blank-path]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_repair_mutation[disabled-primary]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_repair_mutation[mode]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_repair_mutation[no-op]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_repair_mutation[other-task]	no	yes	no	PASSED	—
+tests/test_plugin_parity.py::test_trial_comparison_repair_mutation[unverified-empty]	no	yes	no	PASSED	—
+tests/test_plugins.py::test_a_synced_copy_still_reads_the_settings_beside_it	no	yes	no	PASSED	—
+tests/test_plugins.py::test_every_skill_a_project_syncs_is_in_its_workflows_plugin[examples/milestone-project.devtools.toml-dvtm]	no	yes	no	PASSED	—
+tests/test_plugins.py::test_every_skill_a_project_syncs_is_in_its_workflows_plugin[examples/phase-project.devtools.toml-dvtp]	no	yes	no	PASSED	—
+tests/test_plugins.py::test_gnd_first_selection_installed_planning[dvtm]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_gnd_first_selection_installed_planning[dvtp]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_no_text_points_into_a_synced_copy[dvtm]	no	yes	no	PASSED	—
+tests/test_plugins.py::test_no_text_points_into_a_synced_copy[dvtp]	no	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_catalog[dvtm]	no	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_catalog[dvtp]	no	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_catalog_comparator	no	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_catalog_missing_resource[dvtm]	no	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_catalog_missing_resource[dvtp]	no	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_first_transition[dvtm]	no	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_first_transition[dvtp]	no	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_invocation[dvtm]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_invocation[dvtp]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_workflow_guard[dependency-exposure-phase-dvtm]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_workflow_guard[dependency-exposure-phase-dvtp]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_workflow_guard[process-milestone-milestone-dvtm]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_workflow_guard[process-milestone-milestone-dvtp]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_workflow_guard[process-milestone-phase-milestone-dvtm]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_workflow_guard[process-milestone-phase-milestone-dvtp]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_workflow_guard[process-roadmap-phase-phase-dvtm]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_workflow_guard[process-roadmap-phase-phase-dvtp]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_workflow_guard[start-milestone-milestone-dvtm]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_paired_workflow_guard[start-milestone-milestone-dvtp]	yes	yes	no	PASSED	—
+tests/test_plugins.py::test_rules_check_in_a_plugin_uses_the_plugins_own_scripts	yes	yes	no	PASSED	—
+tests/test_reach_upgrade.py::test_automation_can_distinguish_a_required_choice	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_both_plugins_in_isolation	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_choice_upgrade_inspect_selected_clients[dvtm]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_choice_upgrade_inspect_selected_clients[dvtp]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_dirty_catalog_and_nested_sync_advice	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_dispatch_inspection_queries_only_the_selected_committed_root	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_enable_trial_is_retained_and_preserves_index	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_enabled_plugin_takes_precedence_over_standalone[dvt-milestone-milestone skill instructs begin and completion; procedural wiring]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_enabled_plugin_takes_precedence_over_standalone[dvt-phase-verify phase workflow selection]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_enabled_plugin_takes_precedence_over_standalone[dvtm-milestone skill instructs begin and completion; procedural wiring]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_enabled_plugin_takes_precedence_over_standalone[dvtp-verify phase workflow selection]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_enabled_upgrade_refuses_invalid_backfill_before_publishing	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_installation_inventory	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_legacy_and_unusable_directory_mapping	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_nested_sync_advice	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_no_python_and_duplicate_callable	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_paired_mode_reach[split-dvtm]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_paired_mode_reach[split-dvtp]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_paired_mode_reach[union-dvtm]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_paired_mode_reach[union-dvtp]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach[plugins-v0.1.53-True-milestone]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach[plugins-v0.1.53-True-phase]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach[plugins-v0.1.96-False-milestone]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach[plugins-v0.1.96-False-phase]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach[plugins-v0.1.96-True-milestone]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach[plugins-v0.1.96-True-phase]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach[plugins-v0.2.0-False-milestone]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach[plugins-v0.2.0-False-phase]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach[plugins-v0.2.0-True-milestone]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach[plugins-v0.2.0-True-phase]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach_edited_checker[plugins-v0.1.53-milestone]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach_edited_checker[plugins-v0.1.53-phase]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach_edited_checker[plugins-v0.1.96-milestone]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach_edited_checker[plugins-v0.1.96-phase]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach_edited_checker[plugins-v0.2.0-milestone]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_parity_upgrade_reach_edited_checker[plugins-v0.2.0-phase]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_paths_on_both_sides_and_diagnostics	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_prepare_and_publish	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_reject_bad_inputs	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_remote_target_freshness	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_respect_declines_and_existing_files	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_retain_resolved_root_outside_growth_scope	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_review_invalid_inputs	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_review_phase_reference	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_review_policy_and_workflow	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_review_prior_install_and_unrelated_ci	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_review_publish_preserves_preparation_input	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_shipped_pr_job_uses_enabled_base	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_sync_advice_checks_delivered_release	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_sync_noop_reports_upgrade_and_decline	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_synced_mapped_index_trial	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_backfill_is_local_and_replays_coverage[dvtm]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_backfill_is_local_and_replays_coverage[dvtp]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_from_supported_releases[plugins-v0.1.53-dvt-milestone-dvtm]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_from_supported_releases[plugins-v0.1.53-dvt-phase-dvtp]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_from_supported_releases[plugins-v0.1.54-dvtm-dvtm]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_from_supported_releases[plugins-v0.1.54-dvtp-dvtp]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_from_supported_releases[plugins-v0.1.58-dvtm-dvtm]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_from_supported_releases[plugins-v0.1.58-dvtp-dvtp]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_from_supported_releases[plugins-v0.1.60-dvtm-dvtm]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_from_supported_releases[plugins-v0.1.60-dvtp-dvtp]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_from_supported_releases[plugins-v0.1.66-dvtm-dvtm]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_from_supported_releases[plugins-v0.1.66-dvtp-dvtp]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_prior_catalog	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_refreshes_both_known_workflow_copies[plugins-v0.1.58]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_refreshes_both_known_workflow_copies[plugins-v0.1.66]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_refuses_edited_companion[plugins-v0.1.53-dvt-milestone-plugin/skills/process-phase/references/standing-rules.md]	no	no	yes	added	PASSED
+tests/test_reach_upgrade.py::test_upgrade_refuses_edited_companion[plugins-v0.1.53-dvt-milestone-plugin/skills/process-phase/references/verification-selection.md]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_refuses_edited_companion[plugins-v0.1.53-dvt-phase-plugin/skills/process-phase/templates/PROVE.md]	no	no	yes	FAILED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_refuses_edited_companion[plugins-v0.2.0-dvtm-hooks/dvt-python]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_refuses_edited_companion[plugins-v0.2.0-dvtm-plugin/skills/process-phase/references/spec-note-contract.md]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_refuses_edited_companion[plugins-v0.2.0-dvtp-hooks/dvt-python]	no	no	yes	PASSED	PASSED
+tests/test_reach_upgrade.py::test_upgrade_refuses_edited_companion[plugins-v0.2.0-dvtp-plugin/skills/process-phase/references/standing-rules.md]	no	no	yes	added	PASSED
+tests/test_reach_upgrade.py::test_upgrade_refuses_edited_companion[plugins-v0.2.0-dvtp-plugin/skills/process-phase/templates/PLAN.md]	no	no	yes	FAILED	PASSED
+tests/test_release_plugins.py::test_a_change_needs_a_bump_before_it_can_be_tagged	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_bump_takes_a_part_or_a_higher_version	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_nothing_to_release_without_a_plugin_change	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_behavior_before_tag[disabled]	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_behavior_before_tag[empty]	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_behavior_before_tag[fixture]	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_behavior_before_tag[forged]	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_behavior_before_tag[hollow]	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_behavior_before_tag[incomplete]	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_behavior_before_tag[missing-cases]	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_behavior_before_tag[missing]	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_behavior_before_tag[needs]	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_behavior_before_tag[route]	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_behavior_before_tag[skipped]	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_behavior_before_tag[tolerated]	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_fixture_add[other]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_fixture_add[persistent]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_fixture_add[transient]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_historical_release	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_migration[deletion-False-False]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_migration[fake-False-True]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_migration[squash-True-True]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_migration[successor-False-True]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_migration[successor-True-False]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_migration[successor-True-True]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_refusal[bump-amended-bootstrap]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_refusal[bump-amended-prior-release]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_refusal[bump-bootstrap]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_refusal[bump-prior-release]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_refusal[preview-amended-bootstrap]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_refusal[preview-amended-prior-release]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_refusal[preview-bootstrap]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_refusal[preview-prior-release]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_refusal[valid-bootstrap]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_release_refusal[valid-prior-release]	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_parity_untrusted_bootstrap_runner	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_tag_refuses_a_dirty_tree_a_stale_build_or_another_branch	no	no	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_the_first_release_tags_the_version_in_the_tree	no	yes	yes	PASSED	PASSED
+tests/test_release_plugins.py::test_toolchain_pin_regenerates_source_and_both_plugin_copies	no	no	yes	PASSED	PASSED
+tests/test_review_tool.py::test_a_brief_with_no_diff_subject_carries_no_check_for_fitted_code	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_a_diff_brief_tells_the_reviewer_to_look_for_code_fitted_to_its_examples	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_a_repair_is_unreviewed_until_a_later_round_reads_its_bytes	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_f3_a_changed_file_stops_the_run_before_any_command	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_f4_an_unfinished_round_fails_status_even_with_nothing_to_cover	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_gnd_first_repair_baseline_installed	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_gnd_first_repair_decision_and_replay_identity	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_gnd_first_repair_delivered_and_seeded_ledger[dvtm]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_gnd_first_repair_delivered_and_seeded_ledger[dvtp]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_gnd_first_repair_installed_brief_aliases[dvtm]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_gnd_first_repair_installed_brief_aliases[dvtp]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_gnd_first_repair_requires_bound_complete_evidence	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_gnd_first_repair_review_invalid_gnd_settings	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_gnd_first_repair_review_invalid_id_after_good_decision	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_gnd_first_repair_scoped_external_predicate	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_gnd_first_repair_strict_json_and_missing_judgment	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_gnd_first_repair_synced	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_packet_reviewer_refuses_when_json_question_differs_from_brief	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_plan_triage_dispatch[budget]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_plan_triage_dispatch[default]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_plan_triage_dispatch[delegated]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_plan_triage_dispatch[stop]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_plan_triage_dispatch[watch]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_r2_f5_a_ledger_row_after_a_blank_line_is_still_read	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_r3_f5_a_saved_review_or_brief_that_changed_fails_status[delete]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_r3_f5_a_saved_review_or_brief_that_changed_fails_status[edit_brief]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_r3_f5_a_saved_review_or_brief_that_changed_fails_status[edit_review]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_r3_f5_a_saved_review_or_brief_that_changed_fails_status[empty]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_the_ledger_needs_every_cell_and_a_fixed_finding_needs_reproduction_and_a_commit	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_watcher_never_reenters_completed_round[False]	yes	yes	no	PASSED	—
+tests/test_review_tool.py::test_watcher_never_reenters_completed_round[True]	yes	yes	no	PASSED	—
+tests/test_search_rules.py::test_override_excuses_only_the_named_file_when_a_decision_lost_its_receipt	no	yes	no	PASSED	—
+tests/test_search_rules.py::test_unusable_judge_report_names_the_required_installation	no	yes	no	PASSED	—
+tests/test_sync.py::test_both_examples_deliver_disk_cleanup_and_its_scan_runs_in_the_project[milestone-project.devtools.toml]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_both_examples_deliver_disk_cleanup_and_its_scan_runs_in_the_project[phase-project.devtools.toml]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_both_examples_deliver_gnd_application_and_valid_handle_issue[milestone-project.devtools.toml]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_both_examples_deliver_gnd_application_and_valid_handle_issue[phase-project.devtools.toml]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_both_examples_deliver_the_handoff_skills_with_the_script_they_share[milestone-project.devtools.toml]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_both_examples_deliver_the_handoff_skills_with_the_script_they_share[phase-project.devtools.toml]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_gnd_first_selection_sync_upgrade[None-milestone]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_gnd_first_selection_sync_upgrade[None-phase]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_gnd_first_selection_sync_upgrade[{ "mode": "native", "version": 1 }\n-milestone]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_gnd_first_selection_sync_upgrade[{ "mode": "native", "version": 1 }\n-phase]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_parity_upgrade_sync[claude-codex-milestone]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_parity_upgrade_sync[claude-codex-phase]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_parity_upgrade_sync[codex-claude-milestone]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_parity_upgrade_sync[codex-claude-phase]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_sync_noop_reports_both_omitted_choice_dependencies[claude-.claude]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_sync_noop_reports_both_omitted_choice_dependencies[codex-.agents]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_upgrade_preserves_custom_copied_gnd_pin_workflow[False]	yes	yes	no	PASSED	—
+tests/test_sync.py::test_upgrade_preserves_custom_copied_gnd_pin_workflow[True]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_acceptance_decision_parsed_once[dvtm]	no	no	yes	FAILED	PASSED
+tests/test_tools.py::test_acceptance_decision_parsed_once[dvtp]	no	no	yes	FAILED	PASSED
+tests/test_tools.py::test_acceptance_expected_only_note[dvtm]	no	no	yes	PASSED	PASSED
+tests/test_tools.py::test_acceptance_expected_only_note[dvtp]	no	no	yes	PASSED	PASSED
+tests/test_tools.py::test_acceptance_observations_and_replay[dvtm]	no	no	yes	PASSED	PASSED
+tests/test_tools.py::test_acceptance_observations_and_replay[dvtp]	no	no	yes	PASSED	PASSED
+tests/test_tools.py::test_approved_phase_gap_wave_after_verification[custom-catalog]	no	yes	no	PASSED	—
+tests/test_tools.py::test_approved_phase_gap_wave_after_verification[docs/components]	no	yes	no	PASSED	—
+tests/test_tools.py::test_approved_phase_gap_wave_after_verification[identical-bound-receipt]	no	yes	no	PASSED	—
+tests/test_tools.py::test_approved_phase_gap_wave_after_verification[omitted-bound-receipt]	no	yes	no	PASSED	—
+tests/test_tools.py::test_approved_phase_gap_wave_after_verification[overwrite-bound-receipt]	no	yes	no	PASSED	—
+tests/test_tools.py::test_approved_phase_gap_wave_after_verification[unbound-crlf-plan]	no	yes	no	PASSED	—
+tests/test_tools.py::test_approved_phase_gap_wave_after_verification[unbound-fenced-example]	no	yes	no	PASSED	—
+tests/test_tools.py::test_approved_phase_gap_wave_after_verification[unbound-searched-receipt]	no	yes	no	PASSED	—
+tests/test_tools.py::test_estimate_actual_missing_roadmap[dvtm]	no	yes	no	PASSED	—
+tests/test_tools.py::test_estimate_actual_missing_roadmap[dvtp]	no	yes	no	PASSED	—
+tests/test_tools.py::test_estimate_actual_partial_set_and_pointer	no	yes	no	PASSED	—
+tests/test_tools.py::test_estimate_actual_roadmap[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_estimate_actual_roadmap[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gap_wave_then_legacy_wave_advances_in_original_scope	no	yes	no	PASSED	—
+tests/test_tools.py::test_gate_premise_mvp_roadmap_gap_survivors[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gate_premise_mvp_roadmap_gap_survivors[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_T4_milestone[dvtm-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_T4_milestone[dvtm-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_T4_milestone[dvtp-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_T4_milestone[dvtp-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_T4_roadmap[dvtm-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_T4_roadmap[dvtm-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_T4_roadmap[dvtp-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_T4_roadmap[dvtp-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtm-claude-T1-edges]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtm-claude-T1-renamed]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtm-claude-T2-evidence]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtm-claude-T2-selection]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtm-claude-T3-dependency]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtm-codex-T1-edges]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtm-codex-T1-renamed]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtm-codex-T2-evidence]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtm-codex-T2-selection]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtm-codex-T3-dependency]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtp-claude-T1-edges]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtp-claude-T1-renamed]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtp-claude-T2-evidence]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtp-claude-T2-selection]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtp-claude-T3-dependency]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtp-codex-T1-edges]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtp-codex-T1-renamed]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtp-codex-T2-evidence]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtp-codex-T2-selection]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_milestone[dvtp-codex-T3-dependency]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtm-claude-T1-edges]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtm-claude-T1-renamed]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtm-claude-T2-evidence]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtm-claude-T2-selection]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtm-claude-T3-dependency]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtm-codex-T1-edges]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtm-codex-T1-renamed]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtm-codex-T2-evidence]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtm-codex-T2-selection]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtm-codex-T3-dependency]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtp-claude-T1-edges]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtp-claude-T1-renamed]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtp-claude-T2-evidence]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtp-claude-T2-selection]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtp-claude-T3-dependency]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtp-codex-T1-edges]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtp-codex-T1-renamed]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtp-codex-T2-evidence]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtp-codex-T2-selection]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_planning_roadmap[dvtp-codex-T3-dependency]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_committed_declaration[dvtm-claude-dvt-prerequisites is optional for this plan.-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_committed_declaration[dvtm-claude-dvt-prerequisites {"version":1,"version":1}-duplicate planning field]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_committed_declaration[dvtm-claude-dvt-prerequisites: {}-expected dvt-prerequisites]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_committed_declaration[dvtm-codex-dvt-prerequisites is optional for this plan.-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_committed_declaration[dvtm-codex-dvt-prerequisites {"version":1,"version":1}-duplicate planning field]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_committed_declaration[dvtm-codex-dvt-prerequisites: {}-expected dvt-prerequisites]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_committed_declaration[dvtp-claude-dvt-prerequisites is optional for this plan.-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_committed_declaration[dvtp-claude-dvt-prerequisites {"version":1,"version":1}-duplicate planning field]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_committed_declaration[dvtp-claude-dvt-prerequisites: {}-expected dvt-prerequisites]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_committed_declaration[dvtp-codex-dvt-prerequisites is optional for this plan.-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_committed_declaration[dvtp-codex-dvt-prerequisites {"version":1,"version":1}-duplicate planning field]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_committed_declaration[dvtp-codex-dvt-prerequisites: {}-expected dvt-prerequisites]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_gap_amendment[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_gap_amendment[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_milestone_constraint[dvtm-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_milestone_constraint[dvtm-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_milestone_constraint[dvtp-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_milestone_constraint[dvtp-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_roadmap_constraint[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_roadmap_constraint[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_root_alias[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_root_alias[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_core_review_two_failures	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_audit_inputs	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_copied[agents]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_copied[claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_history[process-phase-dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_history[process-phase-dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_history[process-roadmap-phase-dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_history[process-roadmap-phase-dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_installed[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_installed[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_mutations	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_record_boundary[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_record_boundary[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_bindings[from os import path-out.append(path.split(line))]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_bindings[from patterns import entry-entry = line.strip()\n        out.append(entry.split(':'))]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_bindings[from re import match-match = line.strip()\n        if match:\n            out.append(match.split(':'))]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_bindings[import operator as op-out.append(op.sub(len(line), 1))]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_bindings[import os.path as folders-out.append(folders.split(line))]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_bindings[import re as fields-fields = line.strip()\n        out.append(fields.split(':'))]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_bindings[import shlex-out.append(shlex.split(line))]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_boundary[header, _, body = body.partition('\\n---\\n')-header.splitlines()-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_boundary[header, body = body.split('\\n---\\n', 1)-body.splitlines()-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_call_context[header, _, body = body.partition('\\n---\\n')\n    return header, read_rows(body)-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_call_context[hint: read_rows(body)\n    return len(body)-direct call]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_call_context[read_rows(body)\n    return isinstance(body, str)-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[alias = raw-alias-raw.splitlines()-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[alias = raw\n    body = alias-body-scan('^#', raw)-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[clean = raw.replace('\\r', '')-clean-raw.splitlines()-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[clean = raw.splitlines()-clean-0-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[clean = raw.strip()-raw-clean.splitlines()-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[clean = raw[1:]-raw-clean.splitlines()-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[other = raw.strip()\n    other = 'metadata'-raw-other.split('-')-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[pass-raw-isinstance(raw, str)-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[pass-raw-raw.partition(':')-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[pass-raw-second_pass(raw.strip())-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[pass-raw-second_pass(value=raw + '\\n')-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[pass-raw-str(len(raw))-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_forwarding[raw = raw.split(':')-raw-0-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_local_scope[from re import match-def read_rows(match): return match.strip().split(':')]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_local_scope[import re-def read_rows(body):\n    import shlex as re\n    return re.split(body)]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_local_scope[import re\nplain, pat = 'a:b', re.compile('#')-def read_rows(text): return plain.split(':')]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_patterns[HEADING, FENCE = re.compile('(?m)^#'), re.compile('(?m)^~~~')-HEADING.findall(text)]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_patterns[[plain, (item,)] = ['flat', (re.compile('^#'),)]-item.search(text)]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_patterns[from external import matcher as item-item.findall(text)]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_patterns[if (item := re.compile('^#')):\n    pass-item.findall(text)]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_patterns[table = [re.compile('^#')]\ncallback = table[0].split-callback(text)]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_patterns[table = {'head': re.compile('^#')}-table['head'].match(text)]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_positions[scope, *, body-read_rows(body=body, scope=scope)-scope.split('-')-None-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_positions[scope, /, *, body-read_rows(scope, body=body)-body.partition(':')-None-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_positions[scope, body-read_rows(scope, body)-0-absent-body parameter]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_positions[scope, body-read_rows(scope, body)-body.splitlines()-None-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_positions[scope, body-read_rows(scope, body)-body.splitlines()-body-second parse]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_positions[scope, body-read_rows(scope, body)-scope.split('-')-None-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_positions[scope, body-read_rows(scope, body)-scope.split('-')-body-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_selection[None-0-select the body parameter-def read_rows]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_selection[text-label.split('-')-None-None]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_selection[text-text.splitlines()-second parse-text.splitlines()]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_signature[return read_rows(body)-def consume(*, body=read_rows('default')):]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_signature[return read_rows(body)-def consume(body) -> read_rows(body):]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_signature[return read_rows(body)-def consume(body: read_rows(body)):]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_signature[return read_rows(body)-def consume(body=read_rows('default')):]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_signature[size = len(body)-def consume(*, body=read_rows('default')):]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_signature[size = len(body)-def consume(body) -> read_rows(body):]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_signature[size = len(body)-def consume(body: read_rows(body)):]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_review_signature[size = len(body)-def consume(body=read_rows('default')):]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_sections[dvtm-`]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_sections[dvtm-~]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_sections[dvtp-`]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_reader_sections[dvtp-~]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T1_preview[dvtm-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T1_preview[dvtm-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T1_preview[dvtp-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T1_preview[dvtp-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T2_initial_milestone[dvtm-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T2_initial_milestone[dvtm-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T2_initial_milestone[dvtp-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T2_initial_milestone[dvtp-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T2_initial_roadmap[dvtm-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T2_initial_roadmap[dvtm-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T2_initial_roadmap[dvtp-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T2_initial_roadmap[dvtp-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T3_amended_roadmap[dvtm-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T3_amended_roadmap[dvtm-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T3_amended_roadmap[dvtp-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T3_amended_roadmap[dvtp-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T3_paused_milestone[dvtm-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T3_paused_milestone[dvtm-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T3_paused_milestone[dvtp-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T3_paused_milestone[dvtp-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T4_milestone[dvtm-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T4_milestone[dvtm-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T4_milestone[dvtp-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T4_milestone[dvtp-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T4_roadmap[dvtm-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T4_roadmap[dvtm-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T4_roadmap[dvtp-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_T4_roadmap[dvtp-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_legacy_catalog[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_legacy_catalog[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_legacy_milestone[dvtm-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_legacy_milestone[dvtm-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_legacy_milestone[dvtp-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_legacy_milestone[dvtp-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_missing_milestone_declaration[dvtm-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_missing_milestone_declaration[dvtm-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_missing_milestone_declaration[dvtp-claude]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_missing_milestone_declaration[dvtp-codex]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_no_approval_for_this_phase	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_pre_catalog_approval	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_roadmap_approval_and_gaps[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_roadmap_approval_and_gaps[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_settings_loop[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_gnd_first_selection_review_settings_loop[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone[dvtm-claude]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone[dvtm-codex]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone[dvtp-claude]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone[dvtp-codex]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-claude-command]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-claude-duplicate]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-claude-empty]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-claude-expected]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-claude-later]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-claude-omitted]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-claude-optional]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-claude-version]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-codex-command]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-codex-duplicate]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-codex-empty]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-codex-expected]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-codex-later]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-codex-omitted]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-codex-optional]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtm-codex-version]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-claude-command]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-claude-duplicate]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-claude-empty]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-claude-expected]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-claude-later]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-claude-omitted]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-claude-optional]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-claude-version]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-codex-command]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-codex-duplicate]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-codex-empty]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-codex-expected]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-codex-later]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-codex-omitted]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-codex-optional]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_declaration[dvtp-codex-version]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_path[dvtm-claude-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_path[dvtm-claude-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_path[dvtm-codex-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_path[dvtm-codex-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_path[dvtp-claude-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_path[dvtp-claude-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_path[dvtp-codex-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_path[dvtp-codex-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_selection[dvtm-claude-wrong-command]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_selection[dvtm-claude-wrong-key]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_selection[dvtm-codex-wrong-command]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_selection[dvtm-codex-wrong-key]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_selection[dvtp-claude-wrong-command]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_selection[dvtp-claude-wrong-key]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_selection[dvtp-codex-wrong-command]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_first_milestone_selection[dvtp-codex-wrong-key]	no	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_compatibility_downgrade[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_compatibility_downgrade[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_compatibility_legacy[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_compatibility_legacy[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_coverage_unclaimed[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_coverage_unclaimed[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_listing[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_listing[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_replay_adoption[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_replay_adoption[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_replay_gap[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_replay_gap[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_snapshot_links_and_legacy_layout[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_mvp_roadmap_snapshot_links_and_legacy_layout[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[![details](diagram.png "{}")-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[![{}](diagram.png)-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[![{}][diagram]-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[<!-- {} -->-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[<!-->{}-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[<a href="docs/page" data-note=a\xa0b title="{}">Details</a>-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[<del data-note=a\xa0b>{}</del>-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[<del><em>{}</em></del>-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[<plaintext><s>{}</s>-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[<s>{}</s>-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[<script><del>{}</del></script>-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[<script>{}</script>-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[<style><s>{}</s></style>-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[<title><del>{}</del></title>-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[Confirm ({}).-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[None-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[[details](<docs/page> '{}')-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[[details](docs/page "{}" unfinished)-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[[details](docs/page "{}")-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[[details](docs/page(v2) ({}))-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[[details][{}]-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[[{}](docs/page "Read more")-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[[{}][details]-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[\\[details](docs/page "{}")-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[\\\\`{}`-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[\\`<!-- {} `-->-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[\\`<del>{}</del>`-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[\\`x <s>{}</s> `-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[_{}_-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[`[details](docs/page "{}")`-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[`{}`-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[a<b; {}-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[{}-True]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[~~`a~~` {}~~-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[~~{} \\`~~`-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_parallel_wave_needs_individual_and_combined_evidence[~~{}~~-False]	no	yes	no	PASSED	—
+tests/test_tools.py::test_phase_directory_alone_ships_the_review_helper	yes	yes	no	PASSED	—
+tests/test_tools.py::test_plan_rules_need_the_phase_tool_and_skip_without_gnd	no	yes	no	PASSED	—
+tests/test_tools.py::test_plan_rules_with_real_gnd	no	yes	no	PASSED	—
+tests/test_tools.py::test_planning_growth_advisory_dispatch[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_planning_growth_advisory_dispatch[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_planning_growth_r1_regression_sections[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_planning_growth_r1_regression_sections[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_progress_r1_record_format[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_progress_r1_record_format[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_progress_record_integrity[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_progress_record_integrity[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_progress_record_sections[dvtm]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_progress_record_sections[dvtp]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_solo_wave_refuses_early_dispatch_and_fast_forwards_exact_candidate	no	yes	no	PASSED	—
+tests/test_tools.py::test_verified_native_record_blocks[dvtm-focused]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_verified_native_record_blocks[dvtm-slow]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_verified_native_record_blocks[dvtp-focused]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_verified_native_record_blocks[dvtp-slow]	yes	yes	no	PASSED	—
+tests/test_tools.py::test_wave_accept_alternate_review_receipt_override_and_replay	no	yes	no	PASSED	—
+tests/test_tools.py::test_wave_adopt_recovers_phase_13_5_without_wave_audits	no	yes	no	PASSED	—
+tests/test_tools.py::test_wave_replays_a_legacy_planning_rename_receipt	no	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[disabled-plugin-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[disabled-plugin-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[disabled-sync-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[disabled-sync-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[plugin-disabled-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[plugin-disabled-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[plugin-plugin-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[plugin-plugin-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[plugin-sync-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[plugin-sync-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[sync-disabled-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[sync-disabled-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[sync-plugin-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[sync-plugin-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[sync-sync-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a1_fresh_preview_apply_and_repeat[sync-sync-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[disabled-plugin-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[disabled-plugin-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[disabled-sync-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[disabled-sync-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[plugin-disabled-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[plugin-disabled-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[plugin-plugin-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[plugin-plugin-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[plugin-sync-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[plugin-sync-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[sync-disabled-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[sync-disabled-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[sync-plugin-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[sync-plugin-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[sync-sync-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a2_preserves_existing_instructions_hooks_and_planning[sync-sync-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a6_doctor_is_read_only_and_reports_configured_workflow	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a9_generated_roadmap_execution_requires_explicit_invocation	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a9_intake_tool_list	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_a9_roadmap_intake_requires_opt_in_and_rejects_delegation	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_gnd_first_selection_setup_preview[claude-plugin-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_gnd_first_selection_setup_preview[claude-plugin-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_gnd_first_selection_setup_preview[claude-sync-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_gnd_first_selection_setup_preview[claude-sync-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_gnd_first_selection_setup_preview[codex-plugin-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_gnd_first_selection_setup_preview[codex-plugin-phase]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_gnd_first_selection_setup_preview[codex-sync-milestone]	yes	yes	no	PASSED	—
+tests/test_workflow_routing_setup.py::test_gnd_first_selection_setup_preview[codex-sync-phase]	yes	yes	no	PASSED	—

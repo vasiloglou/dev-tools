@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Point ordinary setup at a separate proposal without changing route settings",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "4e0d541eb27445d1aa82bfe024092500",
+    "db8e81862cb5488e8d089e069a889c76"
+  ],
+  "version": 1,
+  "id": "faea8912a8004a789b62199e85accf0a"
+}

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Exercise both installed mode readers through the existing catalog",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "87a481334f2d4435b154b9cbf365de03",
+    "23743a20c88447baae9f2128bb750205"
+  ],
+  "version": 1,
+  "id": "66bf09f3293f4737adfc4c7b779fbf78"
+}

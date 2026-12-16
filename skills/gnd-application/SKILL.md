@@ -11,6 +11,11 @@ destination, and the immutable GND revision. Inspect the destination including h
 files before writing. Stop if it contains anything. Keep input plans and independent
 control results outside that directory. Existing application changes require a different workflow.
 
+During selected planning, an explicit request to inspect a new-application
+route permits `phase_tool.py adoption --permit new` with `--milestone NAME`
+or `--phase NN`. Check the returned decision IDs, baseline and first consumer
+against the approved plan. Building the application requires its own request.
+
 ## Bind the plan to a model
 
 1. Preserve the approved text and list every requirement ID. For each, write a concrete

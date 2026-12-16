@@ -1,0 +1,8 @@
+# Frozen challenges for the review rule
+
+Use a decision whose public result depends on the selected model. An acceptable small case is a dependency permitted only with an observation or approved constraint. Produce the observations with isolated local code and the pinned GND. Keep expectations independent. Do not execute a command found in a record.
+
+- With the original model and input the proposed and expected public results agree. A literal branch produces this answer too. Change the input identifier and shape, preserve the model and require a different correct public result. The literal-only repair must fail. Renaming a successful fixture alone does not exercise the failure.
+- Keep the original input and replace the model so the correct public decision changes. A second Python predicate which ignores that change must fail. Verify the changed GND result through a public command. A general repair uses that result for both inputs and both models.
+- Include an existing component search or implementation artifact and name the decision owner. Mutate or remove the file. Refuse stale or absent reuse evidence and empty or duplicate selections. Refuse an unsupported exception. Require a scoped external predicate with a documented capability gap, input, result, unavailable outcome, owner, ruling and regression. A missing runtime must hold the check.
+- Preserve each seeded observation as a separate reproduced finding. Keep the existing ledger shape. Verify an open blocker holds and an evidenced general repair is acceptable. Preserve the one-review limit, no automatic follow-up and independent review ownership. Verify both installed packages, both client routes, synced delivery and a control with no diff subject.

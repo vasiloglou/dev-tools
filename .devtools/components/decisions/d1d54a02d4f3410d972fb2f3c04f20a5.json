@@ -1,0 +1,16 @@
+{
+  "action": "adapt",
+  "reason": "Adapt the phase CLI and Prove audit pattern for selected Python readers. Inspect local calls without loading or executing consumer code.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "7c91cc2993464143aa494ca14d7c28d4",
+    "a92a4a5270c94817a94f7cd5295283b3",
+    "fe33f499c2214570a1c2f69074adb7f6",
+    "3d96abff09cc449d804575ba8ada4667",
+    "a01e2fba63cd48aeb70b573e54744d76"
+  ],
+  "version": 1,
+  "id": "d1d54a02d4f3410d972fb2f3c04f20a5"
+}
