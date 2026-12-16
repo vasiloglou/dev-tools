@@ -898,6 +898,90 @@ lambda: rx.compile('a')
             assert "src/genuine.py:" + site in out
 
 
+@pytest.mark.parametrize(("source", "site"), [
+    (r'''def parse(xs):
+    import re
+    return [re.compile(r"\bexample\b") if x else (re := None) for x in xs]
+''', "3:13 parse.<comp>"),
+    (r'''import re
+[(re.compile(r"\bexample\b"), (re := None)) for _ in [1]]
+''', "2:3 <comp>"),
+])
+def test_regex_review_comprehension_walrus(regex_project, source, site):
+    root = regex_project()
+    put(root, REGEX_SOURCE, source)
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 1
+        assert f"{REGEX_SOURCE}:{site} compile occurrence 1 of 1" in out
+
+
+def test_regex_review_walrus_enclosing_bindings(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """from re import search as find
+def parse(xs):
+    global find
+    {(find := None) if x else find('branch', x) for x in xs}
+    find('after', '')
+def outer(xs):
+    import re as rx
+    def inner():
+        nonlocal rx
+        [({rx.compile('key'): (rx := None) for y in x}, rx.compile('row')) for x in xs]
+        rx.compile('after')
+    def filtered():
+        nonlocal rx
+        [rx.compile('maybe') for x in xs if x or (rx := other)]
+        rx.compile('after')
+import re
+[(x and (re := other), re.match('maybe', x)) for x in xs]
+re.compile('after')
+from re import split as cut
+gen = (cut('sep', x) for x in xs if cut('filter', x) or (cut := other))
+cut('later', '')
+""")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 12
+        for site in ("parse.<comp> search", "outer.inner.<comp>.<comp> compile",
+                     "<comp> split"):
+            assert site in out
+        for site in ("parse search", "outer.inner.<comp> compile", "outer.inner compile",
+                     "outer.filtered.<comp> compile", "outer.filtered compile",
+                     "<comp> match", "<module> compile", "<module> split"):
+            assert f"{site} occurrence 1 of 1 uncertain" in out
+
+
+def test_regex_review_walrus_shadowing(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """import re
+def local(xs):
+    re.compile('before')
+    [[(re := x) for x in row] for row in xs]
+    re.compile('after')
+lambda xs: (re.compile('local'), [(re := x) for x in xs])
+[(re.compile('target'), (seen := x)) for re, x in xs]
+[re.compile('later target') for x in xs for re in x]
+def replaced(xs):
+    import re
+    [((re := other), re.compile('later')) for x in xs]
+    import re
+    [re.compile('filtered') for x in xs if (re := other)]
+    import re
+    [((re := a) if x else (re := b), re.compile('both')) for x in xs]
+""")
+    regex_views(root, 0)
+    put(root, REGEX_SOURCE, """import re
+[(lambda: (re.compile('local'), (re := None)), re.compile('outer')) for x in xs]
+re.compile('still imported')
+[(lambda arg=(re := None): arg) for x in xs]
+re.compile('default')
+""")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 3
+        assert out.count("uncertain") == 1
+        assert "<lambda>" not in out
+        assert "5:1 <module> compile occurrence 1 of 1 uncertain" in out
+
+
 def test_regex_review_signatures(regex_project):
     operands = {"compile": "", "match": ", s", "fullmatch": ", s", "search": ", s",
                 "findall": ", s", "finditer": ", s", "split": ", s, 3",

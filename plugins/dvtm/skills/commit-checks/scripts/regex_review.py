@@ -321,6 +321,8 @@ class Locals(ast.NodeVisitor):
         self.visit(node.args)
 
     def visit_comprehension(self, node):
+        # The loop target is local to the comprehension. Walrus targets in
+        # its filters and result still declare locals in the enclosing scope.
         self.visit(node.iter)
         for condition in node.ifs:
             self.visit(condition)
@@ -441,8 +443,16 @@ class Reader(ast.NodeVisitor):
         interrupted, self.interrupted = self.interrupted, []
         inherited = enclosing if enclosing is not None else outer
         local = Locals()
-        for statement in [*targets, *body]:
+        for statement in body:
             local.visit(statement)
+        writes = ()
+        if targets:
+            # Only iteration variables shadow inherited names at entry.
+            # Keep the expression writes separate until we leave this scope.
+            writes = local.names
+            local = Locals()
+            for target in targets:
+                local.visit(target)
         self.bindings = inherited.copy()
         self.class_outer = inherited if is_class else None
         if not is_class:
@@ -457,6 +467,10 @@ class Reader(ast.NodeVisitor):
         self.scope.append(name)
         self.block(body)
         self.scope.pop()
+        # The iterable may be empty or a generator left unconsumed.
+        # Merge through each enclosing comprehension, never past a lambda.
+        for key in writes:
+            outer[key] = outer.get(key, UNKNOWN) | self.bindings.get(key, UNKNOWN)
         self.bindings, self.class_outer = outer, enclosing
         self.interrupted = interrupted
         self.falls_through = True
