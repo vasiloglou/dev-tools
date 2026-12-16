@@ -1,0 +1,37 @@
+{
+  "reviewer": "agy",
+  "model": "gemini-4-neon-high",
+  "argv": [
+    "agy",
+    "--agent",
+    "dvt-review",
+    "--model",
+    "gemini-4-neon-high",
+    "--effort",
+    "high",
+    "--sandbox",
+    "--disable-slash-commands",
+    "--settings",
+    "{\"permissions\":{\"deny\":[\"read_file(*)\",\"write_file(*)\",\"command(*)\",\"read_url(*)\",\"execute_url(*)\",\"download_url(*)\",\"mcp(*)\"]}}",
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    "--print-timeout",
+    "8m"
+  ],
+  "timeout_minutes": 10,
+  "review_type": "independent advisory only",
+  "head": "ff588b526970c3988c00335d26757d411f0fd38b",
+  "packet_sha256": "66eca5447646946f860b1041bea7af06143d6e4d3bf405ef3f3f6095a56160d6",
+  "started": "2026-12-16T22:34:08.996394+00:00",
+  "observed_model": "gemini-4-neon-high",
+  "effort_control": {
+    "argv": [
+      "--effort",
+      "high"
+    ]
+  },
+  "finished": "2026-12-16T22:40:46.191150+00:00",
+  "review_sha256": "635eab68518a257bf256c9c4eb477ecf53f7e701bcb1c1ef08a0380544db9b04"
+}
