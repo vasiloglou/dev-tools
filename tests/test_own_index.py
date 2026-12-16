@@ -268,7 +268,14 @@ def test_the_index_shows_which_script_runs_which():
                   if isinstance(node, ast.FunctionDef) and node.name == "_usage_policy")
     policy_lines = [line.strip() for line in phase_source.splitlines()[policy.lineno - 1:policy.end_lineno]]
     load = policy_lines.index("governed = runpy.run_path(str(helper))")
-    assert policy_lines[load - 1] == 'helper = native["safe"](release, "skills/commit-checks/scripts/governed.py")'
+    assert policy_lines[load - 2:load] == [
+        'helper = native["safe"](release, "skills/commit-checks/scripts/governed.py")',
+        'if PLUGIN:',
+    ]
+    # Both paths use the same catalog edge. Only the installed path uses runpy.
+    read = policy_lines.index("source = helper.read_bytes()", load)
+    verify = policy_lines.index("if hashlib.sha256(source).hexdigest() != GOVERNED_SHA256:", read)
+    assert any(line.startswith("exec(compile(source, str(helper),") for line in policy_lines[verify + 1:])
     assert f"{phase_script}:{policy.lineno + load} (phase.state): runs" in unread
     rules_script = "skills/components/scripts/rules_check.py"
     parity_script = "devtools/plugin_parity.py"
