@@ -1,10 +1,10 @@
 {
-  "action": "start",
-  "approval_sha256": "840b8899daaec75fde7b8cdaae43a988bf28e5de59da48258df28fa14b8be354",
-  "head": "2b4089132ce69151f7920324f85850d52d02e521",
+  "action": "amend",
+  "approval_sha256": "d972daac78cb3d8b81b51b24e671006bb38881d996e8d57b97722aaf66c2afac",
+  "head": "462d033f1bf52e80fd21f8e0d02afbe3cc60f6b7",
   "milestone": "numbered-findings",
   "phase": "phase-1",
   "planning_dir": ".planning",
-  "previous": null,
+  "previous": "3e56d8273a8fe60a87f2e68a9885a02440d4c550814a5302ed67d1a3066b56c7",
   "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
 }
