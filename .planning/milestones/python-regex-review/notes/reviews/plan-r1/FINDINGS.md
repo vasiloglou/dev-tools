@@ -1,0 +1,17 @@
+# Independent review of the repaired plan
+
+Gemini 4 Neon High via agy requested changes on the [plan](../../python-regex-review-plan.md) at `0fd7b8aa`, SHA-256 `ff8f0761964363cf3b17bebaf6ffd4246dd0bc3afdca0b6809bc35294b41a1b4`. The [answer](review.md) is verbatim. The review covered plan text only. The driver checked the claims against Git, the existing installer and checker, and the proposed contract.
+
+| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes | Seat | Action | Obligation | Target | Why now | Prior repair |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| F1 | Target-only inventory changes look like branch edits | yes | blocking | open | — | In the Git fixture below both clean merges differ from one parent, yet neither changes inventory against the target. Distinguish inherited entries and retained reversals. | agy | add | O2 | — | Ensure the inventory disclosure identifies the correct source. | none |
+| F2 | Two distinct target refs can initially resolve to the same commit | yes | blocking | open | — | Two local refs shared one commit. Advancing only the candidate with a policy edit changed its policy independently. Commit equality alone cannot identify the authorized integration ref. | agy | add | O2 | — | Bind the correct authority before activation. | none |
+| F3 | Readiness can overlook local setup errors on an unselected target | yes | hardening | open | — | Compare §2 rows 2–3 with §9 phase 2. An otherwise healthy hook with a dangling binding or an unbound staged proposal can receive 0 from readiness and 2 from staged selection. | agy | add | O3 | — | Distinguish intact unselected installations from broken local setup. | none |
+| F4 | No target supplied to readiness | no | completeness | rejected | — | The existing CLI requires the target. Running install.py --phase-readiness exited 2 with the requirement for --target REF before checkout inspection. See install.py lines 999–1000. The plan selects the explicit command. | agy | reject | — | — | — | none |
+| F5 | Missing combined-exit controls for later command failures | yes | hardening | open | — | The proposed §9 row tests only exit 1. The claimed raw 127 result is refuted by check.py lines 578–589. Test the existing normalization and keep both diagnostics. | agy | add | O2 | — | Identify what failed even when the aggregate is 2. | none |
+
+## Reproduction and stop
+
+A disposable Git repository started with inventory V0. The feature changed only source and the target changed inventory to V1. Comparing each merge against parent one, parent two and the target yielded changed-path counts of 1/0/0 for a clean merge into the feature, 0/1/0 for the synthetic reverse order and 0/1/1 for a merge keeping the feature tree. Separate comparisons confirmed matching object IDs for distinct refs at creation and differing policies after advancing just one. The existing run_check returned 0, 1, 2, 2 and 2 for subprocess exits 0, 1, 2, 5 and 127. These observations check premises. No proposed regex checker ran.
+
+This is the second and final authorized agy answer. It is the first native round, so the native prior-repair fields are none. Across both answers, F1 concerns the repair to item 5, F2 and F3 concern item 2, and F5 concerns item 5 in the [earlier ledger](../../review-history/plan-r1/FINDINGS.md). Four of five relate to the repair. Two are blocking, two hardening and one completeness. Both the repair ratio and the owner’s budget stop further review.
