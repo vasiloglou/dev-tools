@@ -14,6 +14,7 @@ import venv
 
 import pytest
 
+from fixture_git import git_path
 from test_release_plugins import (
     CELLS, COPIED, MIGRATION, ROOT, RUNNER, SIDES, break_route, drop_export, git, output_state,
     paired_addition, rebuild, review_append,
@@ -26,8 +27,10 @@ def gate(root):
                CODEX_HOME=str(ROOT), PYTEST_ADDOPTS="--collect-only")
     # The installed probes run before both routing matrices. The complete gate
     # took 146 seconds locally with 44 executable pairs. Keep each worker's own limit.
-    return subprocess.run([sys.executable, "-I", "-S", "-B", "-O", RUNNER], cwd=root,
-                          capture_output=True, text=True, env=env, timeout=360)
+    with TemporaryDirectory() as tmp:
+        env["PATH"] = git_path(Path(tmp))
+        return subprocess.run([sys.executable, "-I", "-S", "-B", "-O", RUNNER], cwd=root,
+                              capture_output=True, text=True, env=env, timeout=360)
 
 
 def check_summary(done):
