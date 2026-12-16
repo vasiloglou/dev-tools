@@ -886,3 +886,253 @@ def test_entry_read_only_lookups(checkout, monkeypatch, mode):
             assert local["id"] in result
     assert ran.count("worktree") == 1
     assert fixture_snapshot(f.base) == before
+
+
+DELEGATION_CASES = {case["id"]: case for case in json.loads((
+    ROOT / ".planning/milestones/delegated-token-accounting/notes/phase-1/cases.json"
+).read_text())}
+DAY = "2026-12-16"
+START = DAY + "T10:00:00+00:00"
+OBSERVED = DAY + "T10:01:00+00:00"
+STOP = DAY + "T10:02:00+00:00"
+
+
+class DelegationCLI:
+    def __init__(self, base, plugin):
+        import shutil
+
+        self.base = base.resolve()
+        self.scripts = self.base / plugin / "skills/coders/scripts"
+        shutil.copytree(ROOT / "plugins" / plugin / "skills/coders/scripts", self.scripts)
+        self.repo = self.base / "repo"
+        self.repo.mkdir()
+        git(self.repo, "init", "-q")
+        git(self.repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "--allow-empty", "-qm", "fixture")
+        self.driver = self.base / "driver/journal.json"
+        self.delegated = self.base / "delegated/journal.json"
+        self.delegated.parent.mkdir(mode=0o700)
+        self.scope = self.delegated.with_name("scope.json")
+        self.traces = self.base / "traces"
+        self.traces.mkdir(mode=0o700)
+
+    def call(self, script, *args, data=None, clock=None, status=0):
+        command = [sys.executable, "-B", str(self.scripts / script.name)]
+        if clock:
+            # Drive the installed CLI parser with just its lifecycle clock fixed.
+            command = [sys.executable, "-I", "-B", "-c",
+                       "import sys; sys.path.insert(0, sys.argv.pop(1)); "
+                       "import usage_capture; at = sys.argv.pop(1); "
+                       "usage_capture.now = lambda: at; sys.exit(usage_capture.main())",
+                       str(self.scripts), clock]
+        result = subprocess.run([*command, *map(str, args)], cwd=self.repo, text=True,
+                                env={**os.environ, "HOME": str(self.base), "PYTHONPATH": "",
+                                     "DVT_CURRENT_TURN": "driver-turn", "NO_COLOR": "1"},
+                                input=json.dumps(data) if data is not None else None,
+                                capture_output=True)
+        if args[0] == "delegate" and result.returncode == 2:
+            assert "invalid choice: 'delegate'" in result.stderr, result.stderr
+            pytest.fail("installed usage_capture.py lacks the delegate subcommand")
+        assert result.returncode == status, result.stderr + result.stdout
+        return result
+
+    def arm(self, phase="phase-1", at=START):
+        self.call(CAPTURE, "arm", "--journal", self.driver, "--repo", self.repo,
+                  "--milestone", "fixture", "--phase", phase, clock=at)
+
+    def hook(self, name, at, trace=None):
+        self.call(CAPTURE, "hook", "--journal", self.driver, "--harness", self.harness,
+                  "--trace-root", self.traces, clock=at, data={
+                      "cwd": str(self.repo), "session_id": "driver", "turn_id": "driver-turn",
+                      "hook_event_name": name, "transcript_path": str(trace) if trace else None})
+
+    def check(self, *args, status=0):
+        return self.call(CAPTURE, "check", "--journal", self.driver, "--milestone", "fixture",
+                         "--phase", "phase-1", "--harness", self.harness, "--session", "driver",
+                         *args, status=status)
+
+    def authorize(self, case):
+        self.harness = "claude" if case["id"] == "claude" else "codex"
+        self.arm()
+        self.parent = "driver"
+        if case.get("driver") is not None:
+            self.hook("UserPromptSubmit", START)
+            self.parent = self.check().stdout.strip()
+        (worktree, binding), = json.loads(self.driver.read_text())["worktrees"].items()
+        scope = {key: binding[key] for key in ("project", "activation", "milestone", "phase")}
+        self.scope.write_text(json.dumps(dict(scope, version=1, worktree=worktree,
+            parent=self.parent, harness=self.harness, root=str(self.traces),
+            journal=str(self.delegated), driver_journal=str(self.driver))))
+        self.scope.chmod(0o600)
+
+    def delegate(self, event, status=0):
+        before = self.driver.read_bytes()
+        result = self.call(CAPTURE, "delegate", "--repo", self.repo, "--journal", self.delegated,
+                           "--scope", self.scope, "--trace-root", self.traces, data=event, status=status)
+        assert self.driver.read_bytes() == before
+        return result
+
+    def trace(self, attempt, usage, at=OBSERVED, *, history=False):
+        if self.harness == "claude":
+            path = self.traces / self.parent / "subagents" / f"agent-{attempt}.jsonl"
+            rows = [dict(type="assistant", cwd=str(self.repo), timestamp=at, version="2.1.334",
+                         sessionId=attempt, requestId="request", message=dict(
+                             id="message", model="claude-opus-4-8", usage=usage, content=SECRET))]
+        else:
+            directory = self.traces / "sessions/2026/12/16" if history else self.traces
+            path = directory / f"rollout-{attempt}.jsonl"
+            inclusive, cached, output, reasoning = usage
+            rows = [dict(type="session_meta", timestamp=at, payload=dict(
+                cwd=str(self.repo), id=attempt, cli_version="0.174.0-alpha.17", model_provider="openai")),
+                dict(type="token_usage_record", timestamp=at, payload=dict(
+                    thread_id=attempt, response_id="response-" + attempt,
+                    root_turn_id="driver-turn", turn_id="driver-turn" if attempt == "driver" else attempt,
+                    model="gpt-6.2-sol" if attempt == "driver" else "gpt-6.2-terra",
+                    usage=dict(input_tokens=inclusive, cached_input_tokens=cached, cache_write_input_tokens=0,
+                               output_tokens=output, reasoning_output_tokens=reasoning), content=SECRET))]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+        path.chmod(0o600)
+        return str(path)
+
+    def report(self, *sources, start=DAY, end="2026-12-17"):
+        snapshot = self.base / "snapshots" / f"{start}-{end}.json"
+        imported = self.call(HISTORY, "import", "--repo", self.repo, "--start", start, "--end", end,
+                             "--delegated-journal", self.delegated, "--snapshot", snapshot, *sources)
+        digest = hashlib.sha256(snapshot.read_bytes()).hexdigest()
+        assert json.loads(imported.stdout)["snapshot_sha256"] == digest
+        replay = self.call(HISTORY, "report", "--snapshot", snapshot, "--sha256", digest, "--rollups")
+        assert SECRET not in replay.stdout
+        return json.loads(replay.stdout)
+
+
+@pytest.fixture(params=("dvtm", "dvtp"))
+def delegation(tmp_path, request):
+    return DelegationCLI(tmp_path, request.param)
+
+
+def native_family(cli, case):
+    cli.authorize(case)
+    children = [name for name in ("child", "grandchild") if name in case]
+    if "missing" in case:
+        children.append(case["missing"])
+    if not case.get("stop_only"):
+        for name in children:
+            parent = "child" if name == "grandchild" else cli.parent
+            cli.delegate(dict(event="start", attempt=name, parent=parent, at=START))
+    for name in reversed(children):
+        parent = "child" if name == "grandchild" else cli.parent
+        trace = cli.trace(name, case[name]) if name in case else None
+        stop = dict(event="stop", attempt=name, parent=parent, at=STOP, trace=trace)
+        cli.delegate(stop)
+        if case.get("repeat") == name:
+            cli.delegate(stop)
+    sources = []
+    if case.get("driver") is not None:
+        cli.hook("Stop", STOP, cli.trace("driver", case["driver"]))
+        completed = json.loads(cli.check("--completed", cli.parent).stdout)
+        assert completed["observations"] == 1
+        sources.extend(["--journal", cli.driver])
+    else:
+        assert json.loads(cli.check("--runs").stdout) == []
+        assert "no matching driver run" in cli.check("--completed", "0" * 64, status=1).stderr
+    if case.get("closed") or "summary" in case:
+        summaries = []
+        if "summary" in case:
+            summary = case["summary"]
+            covers = [cli.parent if name == "driver" else name for name in summary["covers"]]
+            summaries.append(dict(covers=covers, input_tokens=summary["input"]))
+        cli.delegate(dict(event="close", expected=[cli.parent, *children], summaries=summaries,
+                          at=DAY + "T10:03:00+00:00"))
+    if "reimport" in case or "same_response" in case:
+        cli.trace("child", case.get("same_response", case["child"]), history=True)
+        sources.extend(["--codex-root", cli.traces])
+    return cli.report(*sources)
+
+
+def phase_coverage(report):
+    # Locate the public fragment without prescribing its nesting within the report.
+    def rows(value):
+        if isinstance(value, dict):
+            if value.get("phase") == "phase-1" and "attempts" in value:
+                yield value
+            for child in value.values():
+                yield from rows(child)
+        elif isinstance(value, list):
+            for child in value:
+                yield from rows(child)
+    return next(rows(report))
+
+
+def test_delegated_phase_subtotal(delegation):
+    report = native_family(delegation, DELEGATION_CASES["family"])
+    assert report["schema_version"] == 2
+    coverage = phase_coverage(report)
+    assert (coverage["attempts"], coverage["measured"], coverage["coverage"]) == (3, 2, "partial")
+    assert coverage["gaps"].get("missing") == 1
+    phase, = report["rollups"]["phases"]
+    assert (phase["milestone"], phase["phase"], phase["observations"]) == ("fixture", "phase-1", 2)
+    buckets = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
+    def amounts(row):
+        return tuple(row["tokens"][key]["known"] for key in buckets)
+    assert amounts(phase) == (110, 30, 0, 17, 5)
+    assert {(r["role"], r["harness"], r["provider"], r["model"], r["observations"]): amounts(r)
+            for r in phase["by_role_model"]} == {
+        ("implementation", "codex", "openai", "gpt-6.2-sol", 1): (80, 20, 0, 12, 4),
+        ("subagent", "codex", "openai", "gpt-6.2-terra", 1): (30, 10, 0, 5, 1)}
+
+
+@pytest.mark.parametrize("name,fresh,reads,output,measured,coverage", [
+    ("nested", 140, 40, 22, 3, "complete"), ("full", 120, 30, 17, 2, "complete"),
+    ("helper", 30, 10, 5, 1, "partial"), ("unknown", 80, 20, 12, 2, "unknown"),
+    ("claude", 8, 3, 0, 1, "partial"), ("partial", None, None, 5, 1, "partial"),
+    ("conflict", 0, 0, 0, 0, "partial")])
+def test_delegated_reconciliation(delegation, name, fresh, reads, output, measured, coverage):
+    report = native_family(delegation, DELEGATION_CASES[name])
+    row = phase_coverage(report)
+    assert (row["measured"], row["coverage"]) == (measured, coverage)
+    totals = report["totals"]
+    assert totals["output"]["known"] == output
+    if fresh is not None:
+        assert (totals["fresh_input"]["known"], totals["cache_read"]["known"]) == (fresh, reads)
+    if name == "unknown":
+        phase, = report["rollups"]["phases"]
+        child, = (r for r in phase["by_role_model"] if r["role"] == "subagent")
+        assert all(bucket == {"known": 0, "unknown_rows": 0} for bucket in child["tokens"].values())
+    if name == "claude":
+        assert totals["output"]["unknown_rows"] == 1 and totals["cache_write"]["known"] == 2
+    if name == "conflict":
+        assert report["coverage"]["issues"]["conflicting_identity"] >= 1
+
+
+def test_delegated_midnight(delegation):
+    case = DELEGATION_CASES["midnight"]
+    delegation.authorize(case)
+    link = dict(attempt="child", parent=delegation.parent)
+    delegation.delegate(dict(link, event="start", at=f"{DAY}T{case['register']}+00:00"))
+    before = phase_coverage(delegation.report())
+    assert before["attempts"] == 1 and before["gaps"]["pending"] == 1
+    delegation.arm(case["switch"], at="2026-12-17T00:00:00+00:00")
+    at = f"2026-12-17T{case['next_day_stop']}+00:00"
+    trace = delegation.trace("child", case["child"], at)
+    delegation.delegate(dict(link, event="stop", at=at, trace=trace))
+    after = delegation.report(start="2026-12-17", end="2026-12-18")
+    assert phase_coverage(after)["attempts"] == 0
+    phase, = after["rollups"]["phases"]
+    assert (phase["phase"], phase["tokens"]["fresh_input"]["known"]) == ("phase-1", 30)
+
+
+@pytest.mark.parametrize("variant", ["no-consent", "forged-origin", "implementation-role"])
+def test_delegated_private(delegation, variant):
+    case = DELEGATION_CASES["private"]
+    assert variant in case["variants"]
+    delegation.authorize(case)
+    event = dict(event="start", attempt="child", parent=delegation.parent, at=START)
+    if variant == "no-consent":
+        delegation.scope.unlink()
+    elif variant == "forged-origin":
+        event["origin"] = "driver"
+    else:
+        event["role"] = "implementation"
+    delegation.delegate(event, status=1)
+    assert not delegation.delegated.exists()
