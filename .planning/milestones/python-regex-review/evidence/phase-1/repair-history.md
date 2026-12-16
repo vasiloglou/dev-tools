@@ -21,3 +21,9 @@ The fifth ledger records the repairs. The changed files need an independent revi
 The [17 selected commands](repair-checks.json) exited 0 on beast-3 for the repairs through 3c9a3701, including 477 checker tests, 339 shipping tests and 57 parity pairs with zero skips. The [planning reach investigation](repair-reach.json) used the original planning state in its own checkout. The native state also exited 0. The staged tree preceded the code commit. The range included the fifth ledger. The broader suite is reserved for close.
 
 An earlier concurrent copy truncated a reader during a test. The isolated rerun on the complete preceding tree exited 0 with 159 cases. The final 193-case selection ran with the reader unchanged throughout. These checks do not supply the pending independent verdict.
+
+## Round 6
+
+The owner authorized one additional read-only agy review. [Gemini](../../notes/reviews/phase-1-r6/review.md) confirmed all four round 5 repairs at b428c7c5 and requested changes. The [findings ledger](../../notes/reviews/phase-1-r6/FINDINGS.md) records the CPython 3.11.18 probes on beast-3.
+
+Before de989ea3 the checker missed an imported compile call after a parenthesized annotation without a value. The regression failed before the repair. The first driver session was interrupted before a completed usage observation. The resumed session completed with 22 observations. The 45-case selection, staged check and both reach checks exited 0 on beast-3. The new bytes still need independent review before phase 2.
