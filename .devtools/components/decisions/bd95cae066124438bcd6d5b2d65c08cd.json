@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Exercise the shared record reader and named audit in the existing installed phase probes.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "4dfaf291b1be4d15bdf031c23e59e906"
+  ],
+  "version": 1,
+  "id": "bd95cae066124438bcd6d5b2d65c08cd"
+}
