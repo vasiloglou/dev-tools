@@ -1494,3 +1494,37 @@ def test_r2_git_metadata_hooks(review_project, case):
     else:
         p.denied.append(hook)
         review_report(p, "hook", unsafe=True)
+
+
+def test_regex_review_enrollment(repo):
+    git(repo, "-c", "user.name=Fixture", "-c", "user.email=test@invalid", "commit", "--allow-empty", "-qm", "base")
+    git(repo, "branch", "target")
+    git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/heads/target")
+    flag = "--bind-regex-target"
+    for ref in ("HEAD", "target", "refs/heads/target~0", "refs/remotes/origin/HEAD", "refs/heads/main",
+                "refs/heads/missing", "refs/tags/other"):
+        assert install(repo, flag, ref).returncode == 2
+    for extra in ("--doctor", "--prepare-manual", "--after-sync", "--passive", "--features"):
+        assert install(repo, flag, "refs/heads/target", extra).returncode == 2
+    assert install(repo, flag, "refs/heads/target").returncode == 0
+    assert not (repo / DEST).exists()
+    git(repo, "branch", "-D", "target")
+    check = UNIT / "scripts/check.py"
+    result = subprocess.run([sys.executable, check, "--staged"], cwd=repo, capture_output=True, text=True)
+    assert result.returncode == 2 and flag in result.stdout
+
+
+def test_regex_review_delivery(repo):
+    assert install(repo, "--prepare-manual").returncode == 0
+    scripts = repo / DEST / "scripts"
+    reader = scripts / "regex_review.py"
+    assert reader.read_bytes() == (UNIT / "scripts/regex_review.py").read_bytes()
+    reader.unlink()
+    command = [sys.executable, scripts / "check.py", "--staged"]
+    subprocess.run(command, cwd=repo, check=True)
+    policy = repo / ".devtools/regex-review.json"
+    policy.write_text("{}")
+    git(repo, "add", str(policy))
+    result = subprocess.run(command, cwd=repo, capture_output=True, text=True)
+    assert result.returncode == 2 and reader.name in result.stdout
+    assert install(repo, "--prepare-manual").returncode == 2

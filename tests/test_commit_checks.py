@@ -69,6 +69,53 @@ def assign(repo, index, name):
     run(repo, sys.executable, index, "write")
 
 
+def test_regex_review_staged_inventory(repo, tmp_path_factory):
+    import hashlib
+
+    corpus = ROOT / ".planning/milestones/python-regex-review/notes/phase-1-corpus"
+    policy = json.loads((corpus / "policy.json").read_bytes())
+    put(repo, ".devtools/regex-review.json", dict(policy, decisions=[]))
+    source, inventory = "src/parser.py", "tests/test_patterns.py"
+    header = "import re\ndef parse(s):\n    return "
+    put(repo, source, header + "s\n")
+    # The project test accepts whatever signatures its own inventory lists.
+    test = """import ast
+from pathlib import Path
+
+def test_patterns():
+    tree = ast.parse(Path("src/parser.py").read_bytes())
+    actual = [(call.func.attr, call.args[0].value) for call in ast.walk(tree)
+              if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+              and isinstance(call.func.value, ast.Name) and call.func.value.id == "re"]
+    assert actual == expected
+"""
+    put(repo, inventory, test + "expected = []\n")
+    commit(repo, "protect parser and inventory")
+    linked = tmp_path_factory.mktemp("linked")
+    git(repo, "worktree", "add", "-qb", "feature", str(linked), "main")
+    run(linked, sys.executable, INSTALL, "--root", linked, "--prepare-manual")
+    checker = linked / ".devtools/commit-checks/scripts/check.py"
+    put(linked, source, header + r're.compile(r"\bexample\b")' + "\n")
+    put(linked, inventory, test + r'expected = [("compile", r"\bexample\b")]' + "\n")
+    git(linked, "add", source, inventory)
+    print(run(linked, sys.executable, "-m", "pytest", inventory, "-q"))
+    run(linked, sys.executable, INSTALL, "--root", linked, "--bind-regex-target", "refs/heads/main")
+    for path in (Path(sys.executable), checker, checker.with_name("regex_review.py")):
+        resolved = path.resolve(strict=True)
+        print(resolved.name, hashlib.sha256(resolved.read_bytes()).hexdigest())
+        if path != Path(sys.executable):
+            assert resolved == path and path.read_bytes() == CHECK.with_name(path.name).read_bytes()
+
+    command = (sys.executable, "-I", checker, "--root", linked, "--staged")
+    out = run(linked, *command, code=1)
+    print(out)
+    assert "src/parser.py:3:12 parse compile occurrence 1 of 1" in out
+    assert out.count(inventory) == 1
+    git(linked, "restore", "--staged", source, inventory)
+    restored = run(linked, *command)
+    assert source not in restored and inventory not in restored
+
+
 def test_real_hook_and_each_range_commit_checks_staged_modules(repo):
     index = seed_index(repo)
     run(repo, sys.executable, INSTALL, "--root", repo)
@@ -709,3 +756,705 @@ def test_feature_capture_home_literals(repo, tmp_path_factory):
         observe(invalid, invalid, "partial")
     env["HOME"] = str(repo)
     observe(old, old, "partial")
+
+
+REGEX_POLICY = ".devtools/regex-review.json"
+REGEX_SOURCE = "src/parser.py"
+REGEX_INVENTORY = "tests/test_patterns.py"
+REGEX_SAMPLE = json.loads((ROOT / ".planning/milestones/python-regex-review/notes/"
+                          "phase-1-corpus/policy.json").read_bytes())
+REGEX_EMPTY = dict(REGEX_SAMPLE, decisions=[])
+REGEX_HEADER = "import re\ndef parse(s):\n    return "
+REGEX_A = REGEX_HEADER + r're.compile(r"\bexample\b")' + "\n"
+REGEX_MAIN = "refs/heads/main"
+
+
+def enroll(root, ref=REGEX_MAIN, code=0):
+    return run(root, sys.executable, INSTALL, "--root", root, "--bind-regex-target", ref, code=code)
+
+
+@pytest.fixture
+def regex_project(repo, tmp_path_factory):
+    def create(*, policy=REGEX_EMPTY, source=REGEX_HEADER + "s\n", inventory="expected = []\n",
+               nested=".", bind=True, runtime=False):
+        base = repo / nested
+        if policy is not None:
+            put(base, REGEX_POLICY, policy)
+        if inventory is not None:
+            put(base, REGEX_INVENTORY, inventory)
+        put(base, REGEX_SOURCE, source)
+        if runtime:
+            run(base, sys.executable, INSTALL, "--root", base, "--prepare-manual")
+        commit(repo, "protected")
+        linked = tmp_path_factory.mktemp("feature")
+        git(repo, "worktree", "add", "-qb", "feature", str(linked), "main")
+        root = linked / nested
+        if bind:
+            enroll(root)
+        return root
+    return create
+
+
+def index_commit(root, *parents, env=None):
+    tree = git(root, "write-tree", env=env)
+    args = [arg for parent in parents for arg in ("-p", parent)]
+    return git(root, "commit-tree", tree, *args, "-m", "candidate", env=env)
+
+
+def regex_views(root, code, *, env=None, stage=True, checker=CHECK, parents=()):
+    if stage:
+        git(root, "add", "-A", env=env)
+    tip = index_commit(root, "HEAD", *parents, env=env)
+    command = [sys.executable, "-I", checker, "--root", root]
+    staged = run(root, *command, "--staged", code=code, env=env)
+    replay = run(root, *command, "--range", "main.." + tip, code=code)
+    for output in (staged, replay):
+        assert output.count("regex review exited") == 1, output
+    return staged, replay
+
+
+def test_regex_review_hook_refusal(regex_project):
+    root = regex_project()
+    run(root, sys.executable, INSTALL, "--root", root)
+    before = git(root, "rev-parse", "HEAD")
+    put(root, REGEX_SOURCE, REGEX_A)
+    put(root, REGEX_INVENTORY, r'expected = [("compile", r"\bexample\b")]')
+    git(root, "add", REGEX_SOURCE, REGEX_INVENTORY)
+    checker = root / ".devtools/commit-checks/scripts/check.py"
+    refused = git(root, "commit", "-qm", "try", code=1, env=dict(os.environ, DVT_PYTHON=sys.executable))
+    assert git(root, "rev-parse", "HEAD") == before
+    for output in (refused, *regex_views(root, 1, checker=checker, stage=False)):
+        assert "src/parser.py:3:12 parse compile occurrence 1 of 1" in output
+        assert output.count(REGEX_INVENTORY) == 1
+    git(root, "restore", "--staged", REGEX_SOURCE, REGEX_INVENTORY)
+    run(root, sys.executable, checker, "--staged")
+
+
+def test_regex_review_scopes(regex_project):
+    root = regex_project(source=REGEX_A)
+    regex_views(root, 0)
+    put(root, REGEX_SOURCE, "\n# moved\n" + REGEX_A)
+    put(root, "src2/out.py", REGEX_A)
+    put(root, "src/shadow.py", """import re as rx
+import regex as other
+from re import *
+from .re import search
+other.compile('a')
+search('a', '')
+wrapper(rx)
+compile('a')
+def parameter(rx): rx.compile('a')
+def local():
+    rx.compile('a')
+    rx = other
+def nested():
+    rx = other
+    def child(): rx.compile('a')
+class Shadow:
+    rx = other
+    rx.compile('a')
+[rx.compile('a') for rx in others]
+lambda rx: rx.compile('a')
+def loop():
+    for rx in others: rx.compile('a')
+with thing as rx: rx.compile('a')
+import re as rx
+try: f()
+except Exception as rx: rx.compile('a')
+import re as rx
+match obj:
+    case {'key': rx}: rx.compile('a')
+def rx(): ...
+rx.compile('a')
+""")
+    regex_views(root, 0)
+    (root / REGEX_SOURCE).unlink()
+    regex_views(root, 0)
+    put(root, "src/genuine.py", """import re as rx
+class Scope:
+    rx = other
+    def method(self): rx.search('s', '')
+def outer():
+    from re import compile as c
+    rx = other
+    def inner():
+        nonlocal c
+        global rx
+        c('a')
+        rx.match('x', '')
+@rx.compile('d')
+def f(x=rx.compile('b')): ...
+lambda: rx.compile('a')
+[rx.compile('a') for x in xs]
+""")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 7
+        for site in ("4:23 Scope.method search", "11:9 outer.inner compile", "12:9 outer.inner match",
+                     "13:2 <module> compile", "14:9 <module> compile", "15:9 <lambda> compile",
+                     "16:2 <comp> compile"):
+            assert "src/genuine.py:" + site in out
+
+
+def test_regex_review_signatures(regex_project):
+    operands = {"compile": "", "match": ", s", "fullmatch": ", s", "search": ", s",
+                "findall": ", s", "finditer": ", s", "split": ", s, 3",
+                "sub": ", repl, s, 3", "subn": ", repl, s, 3"}
+    before, equivalent, changed = [], [], []
+    for op, args in operands.items():
+        before.append(f"re.{op}('ab'{args}, re.I | re.M)")
+        equivalent.append(f"r.{op}('a' 'b'{args}, flags=MULTILINE | IGN)")
+        changed.append(f"r.{op}('ab'{args}, 2)")
+    root = regex_project(source="import re\n" + "\n".join(before) + "\nre.compile('z')\n")
+    header = "import re as r\nfrom re import MULTILINE, IGNORECASE as IGN\n"
+    put(root, REGEX_SOURCE, header + "\n".join(equivalent) + "\nr.compile(flags=0, pattern='z')")
+    regex_views(root, 0)
+    put(root, REGEX_SOURCE, header + "\n".join(changed))
+    for i, (op, args) in enumerate(operands.items()):
+        put(root, f"src/{op}.py", f"""import re
+import re as r
+from re import {op}, {op} as a
+def parse(s):
+    re.{op}('x'{args})
+    r.{op}('x'{args})
+    {op}('x'{args})
+    a('x'{args})
+""")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 45 and "unresolved" not in out
+        for i, op in enumerate(operands):
+            assert f"src/parser.py:{3+i}:1 <module> {op} occurrence 1 of 1" in out
+            for n in range(1, 5):
+                assert f"src/{op}.py:{4+n}:5 parse {op} occurrence {n} of 4" in out
+
+
+def test_regex_review_dynamic(regex_project):
+    root = regex_project(source="import re\np='a'\nre.compile(p)\n")
+    put(root, REGEX_SOURCE, "import re\np='b'\nre.compile( p )\n")
+    regex_views(root, 0)
+    put(root, REGEX_SOURCE, """import re
+re.compile(q)
+re.compile(f'{p}')
+re.compile(*args)
+re.compile('a', **kw)
+re.compile('a', flags=f)
+re.compile()
+re.compile('a', pattern='b')
+re.compile('a', 0, flags=0)
+if flag:
+    import re as r
+r.match('a', s)
+if flag:
+    re = other
+re.compile('a')
+""")
+    for out in regex_views(root, 1):
+        assert out.count(" unresolved") == 8
+        assert out.count(" uncertain") == 2
+        assert out.count("occurrence") == 10
+
+
+def test_regex_review_counts(regex_project):
+    sibling = "def parse(s): return re.compile('a')\n"
+    root = regex_project(source="import re\n" + sibling * 2)
+    put(root, REGEX_SOURCE, "import re\n" + sibling)
+    regex_views(root, 0)
+    put(root, REGEX_SOURCE, "import re\n" + sibling * 2 + "def parse(s): é = re.compile('a')")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 1
+        assert "src/parser.py:4:19 parse compile occurrence 3 of 3" in out
+
+
+@pytest.mark.parametrize("head,index", [(False, False), (False, True), (True, False), (True, True)])
+def test_regex_review_selection(repo, regex_project, tmp_path_factory, head, index):
+    root = regex_project(bind=False)
+    if not head:
+        git(root, "rm", REGEX_POLICY)
+        git(root, "commit", "-qm", "remove policy")
+    clone = tmp_path_factory.mktemp("clone")
+    git(repo, "clone", "-q", "-b", "feature", str(repo), str(clone))
+    if index:
+        put(clone, REGEX_POLICY, "invalid")
+    elif head:
+        (clone / REGEX_POLICY).unlink()
+    put(clone, REGEX_SOURCE, REGEX_A)
+    git(clone, "add", "-A")
+    if index or head:
+        assert "--bind-regex-target" in check(clone, "--staged", code=2)
+    else:
+        assert "unselected" in check(clone, "--staged")
+    tip = index_commit(clone, "HEAD")
+    assert "parse compile" in check(clone, "--range", "origin/main.." + tip, code=1)
+
+
+def test_regex_review_pending(regex_project):
+    root = regex_project(policy=None)
+    put(root, REGEX_SOURCE, REGEX_A)
+    put(root, SETTINGS, {"project_rules": False})
+    for out in regex_views(root, 0):
+        assert "regex review unselected" in out
+    put(root, REGEX_POLICY, "invalid proposal")
+    for out in regex_views(root, 0):
+        assert "regex review pending" in out
+
+
+@pytest.mark.parametrize("policy", [None, REGEX_SAMPLE, "invalid"])
+@pytest.mark.parametrize("addition", [True, False])
+def test_regex_review_authority(regex_project, policy, addition):
+    root = regex_project()
+    if addition:
+        put(root, REGEX_SOURCE, REGEX_A)
+    if policy is None:
+        (root / REGEX_POLICY).unlink()
+    else:
+        put(root, REGEX_POLICY, policy)
+    put(root, ".devtools/commit-checks/scripts/check.py", "raise SystemExit(0)")
+    for out in regex_views(root, int(addition)):
+        assert ("parse compile" in out) == addition and "EX-17" not in out
+
+
+def test_regex_review_ceiling(repo, regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, REGEX_A)
+    put(root, REGEX_INVENTORY, "expected = ['example']")
+    commit(root, "candidate")
+    put(repo, REGEX_POLICY, REGEX_SAMPLE)
+    commit(repo, "decision")
+    assert "--bind-regex-target" in check(root, "--staged", code=2)
+    enroll(root)
+    for out in regex_views(root, 2):
+        assert "reconcile" in out
+    git(root, "merge", "--no-edit", "main")
+    for out in regex_views(root, 0):
+        assert "EX-17" in out and REGEX_INVENTORY in out
+    git(repo, "merge", "--ff-only", "feature")
+    enroll(root)
+    put(root, REGEX_SOURCE, REGEX_A + REGEX_A)
+    put(root, REGEX_POLICY, dict(REGEX_SAMPLE, decisions=[dict(REGEX_SAMPLE["decisions"][0], max_count=2)]))
+    for out in regex_views(root, 1):
+        assert "occurrence 2 of 2" in out
+
+
+def test_regex_review_identity(regex_project):
+    root = regex_project(policy=REGEX_SAMPLE, source=REGEX_A)
+    put(root, "src/moved.py", REGEX_A)
+    put(root, REGEX_SOURCE, "\n".join([
+        REGEX_A.replace("parse", "other"), REGEX_A.replace("example", "other"),
+        REGEX_A.replace("compile(r", "compile(br"), REGEX_A.replace(")", ")", 1).replace('")', '", re.I)'),
+        REGEX_A.replace("compile", "search").replace('")', '", s)'),
+        REGEX_HEADER + "re.compile(p)", "if ok: re = other\n" + REGEX_A.split("\n", 1)[1]]))
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 7 and "EX-17" not in out
+        assert "uncertain" in out and "unresolved" in out and "src/moved.py" in out
+
+
+@pytest.mark.parametrize("alternate", [False, True])
+def test_regex_review_selected_index(regex_project, tmp_path_factory, alternate):
+    root = regex_project(nested="one/app")
+    sibling = root.parents[1] / "two/app"
+    put(sibling, REGEX_SOURCE, REGEX_A)
+    env = os.environ.copy()
+    if alternate:
+        env["GIT_INDEX_FILE"] = str(tmp_path_factory.mktemp("private") / "index")
+        git(root, "read-tree", "HEAD", env=env)
+    for addition in (True, False):
+        put(root, REGEX_SOURCE, REGEX_A if addition else REGEX_HEADER + "s")
+        git(root.parents[1], "add", "-A", env=env)
+        put(root, REGEX_SOURCE, REGEX_HEADER + "s" if addition else REGEX_A)
+        for out in regex_views(root, int(addition), stage=False, env=env):
+            assert ("src/parser.py:3:12" in out) == addition and "two/app" not in out
+
+
+
+@pytest.mark.parametrize("first", [REGEX_SOURCE, REGEX_INVENTORY])
+@pytest.mark.parametrize("merge", [False, True])
+def test_regex_review_history(regex_project, first, merge):
+    root = regex_project()
+    changes = {REGEX_SOURCE: REGEX_A, REGEX_INVENTORY: "expected = ['example']"}
+    put(root, first, changes.pop(first))
+    for out in regex_views(root, int(first == REGEX_SOURCE)):
+        assert (REGEX_INVENTORY in out) == (first == REGEX_INVENTORY)
+    commit(root, "first")
+    put(root, *changes.popitem())
+    for out in regex_views(root, 1):
+        assert out.count(REGEX_INVENTORY) == 1
+    commit(root, "second")
+    for path, code in ((REGEX_INVENTORY, 1), (REGEX_SOURCE, 0)):
+        git(root, "restore", "--source=main", path)
+        if merge:
+            git(root, "add", "-A")
+            side = index_commit(root, "HEAD")
+            git(root, "merge", "--no-ff", "--no-edit", side)
+        else:
+            commit(root, "revert " + path)
+        for out in regex_views(root, code):
+            assert out.count(REGEX_INVENTORY) == 1 and "history" in out
+
+
+def merge_metadata(root, parents):
+    path = Path(git(root, "rev-parse", "--absolute-git-dir")) / "MERGE_HEAD"
+    path.write_text("".join(p + "\n" for p in parents))
+    return path
+
+
+@pytest.mark.parametrize("order", ["feature", "main", "octopus"])
+@pytest.mark.parametrize("retain", [False, True])
+def test_regex_review_pending_merge(repo, regex_project, order, retain):
+    root = regex_project()
+    put(root, "feature", "feature")
+    feature = commit(root, "feature")
+    other = index_commit(root, "main")
+    put(repo, REGEX_INVENTORY, "expected = ['example']")
+    main = commit(repo, "incoming")
+    enroll(root)
+    if order == "main":
+        git(root, "reset", "--hard", main)
+        parents = [feature]
+    else:
+        parents = [other, main] if order == "octopus" else [main]
+    put(root, "feature", "feature")
+    put(root, REGEX_INVENTORY, "expected = []\n" if retain else "expected = ['example']")
+    merge_metadata(root, parents)
+    for out in regex_views(root, 0, parents=parents):
+        assert out.count(REGEX_INVENTORY) == int(retain)
+    git(root, "commit", "--no-verify", "-qm", "merge")
+    assert check(root, "--range", "main..HEAD").count(REGEX_INVENTORY) == int(retain)
+
+
+@pytest.mark.parametrize("variant", ["clean", "retained", "equal", "conflict"])
+@pytest.mark.parametrize("reverse", [True, False])
+def test_regex_review_historical_bases(repo, regex_project, variant, reverse):
+    root = regex_project()
+    old, new = "expected = []\n", "expected = [1]"
+    put(root, "one", "unrelated")
+    if variant == "conflict":
+        put(root, REGEX_INVENTORY, "expected = [2]")
+    o1 = commit(root, "O1")
+    put(root, "two", "unrelated")
+    f1 = commit(root, "F1")
+    if variant == "equal":
+        new = old
+    put(repo, REGEX_INVENTORY, new)
+    put(repo, "target", "target")
+    git(repo, "add", ".")
+    date = "2001-01-01T00:00:00Z" if reverse else "2031-01-01T00:00:00Z"
+    t1 = index_commit(repo, "HEAD", env=dict(os.environ, GIT_COMMITTER_DATE=date))
+    put(repo, "one", "unrelated")
+    git(repo, "add", ".")
+    t2 = index_commit(repo, *([o1, t1] if reverse else [t1, o1]))
+    git(repo, "reset", "--hard", t2)
+    enroll(root)
+    put(root, REGEX_INVENTORY, old if variant == "retained" else new)
+    put(root, "target", "target")
+    git(root, "add", ".")
+    g = index_commit(root, *([t1, f1] if reverse else [f1, t1]))
+    git(root, "reset", "--hard", g)
+    assert set(git(root, "merge-base", "--all", g, t2).split()) == {t1, o1}
+    for out in regex_views(root, 2):
+        assert "merge base" in out
+    put(root, REGEX_INVENTORY, new)
+    merge_metadata(root, [t2])
+    for addition in (False, True):
+        if addition:
+            put(root, REGEX_SOURCE, REGEX_A)
+        for out in regex_views(root, int(addition), parents=[t2]):
+            assert out.count(REGEX_INVENTORY) == int(variant in {"retained", "conflict"})
+            assert ("uncertain" in out) == (variant == "conflict")
+            if variant == "conflict":
+                assert t1 in out and o1 in out
+            assert ("parse compile" in out) == addition
+
+
+@pytest.mark.parametrize("change", ["add", "remove", "bytes", "unrelated"])
+def test_regex_review_drift(repo, regex_project, change):
+    root = regex_project(policy=None if change == "add" else REGEX_EMPTY)
+    if change == "unrelated":
+        git(repo, "reset", "--hard", index_commit(repo))
+        # Distinct root even if both trees and commit dates coincide.
+    elif change == "remove":
+        (repo / REGEX_POLICY).unlink()
+        commit(repo, change)
+    else:
+        put(repo, REGEX_POLICY, json.dumps(REGEX_EMPTY) + "\n")
+        commit(repo, change)
+    enroll(root)
+    for out in regex_views(root, 2):
+        assert "reconcile" in out or "fetch" in out
+
+
+def test_regex_review_root_history(regex_project):
+    root = regex_project()
+    unrelated = index_commit(root)
+    merge_metadata(root, [unrelated])
+    for out in regex_views(root, 0, parents=[unrelated]):
+        assert "history" in out and out.count(REGEX_INVENTORY) == 1
+
+
+def test_regex_review_missing_prefix(regex_project):
+    root = regex_project(nested="nested")
+    git(root, "rm", "-r", ".")
+    root.mkdir(exist_ok=True)
+    for out in regex_views(root, 2, stage=False):
+        assert REGEX_INVENTORY in out
+
+
+def test_regex_review_shallow(repo, regex_project, tmp_path_factory):
+    root = regex_project()
+    put(root, "other", "edit")
+    commit(root, "branch")
+    shallow = tmp_path_factory.mktemp("shallow")
+    git(repo, "clone", "-q", "--depth=1", "--no-single-branch", "-b", "feature", repo.as_uri(), str(shallow))
+    enroll(shallow, "refs/remotes/origin/main")
+    for args in (("--staged",), ("--range", "origin/main..HEAD")):
+        assert "fetch" in check(shallow, *args, code=2)
+
+
+def test_regex_review_policy_format():
+    import copy
+    import runpy
+
+    read = runpy.run_path(str(CHECK.with_name("regex_review.py")))["read_policy"]
+    sample = REGEX_SAMPLE["decisions"][0]
+
+    def reject(value):
+        with pytest.raises(ValueError):
+            read(json.dumps(value).encode())
+
+    def decision(**fields):
+        return dict(REGEX_SAMPLE, decisions=[dict(sample, **fields)])
+
+    for raw in (b"\xff", b"{", b'{"version":1,' + json.dumps(REGEX_SAMPLE).encode()[1:]):
+        with pytest.raises(ValueError):
+            read(raw)
+    for path in ((), ("decisions", 0), ("decisions", 0, "flags"), ("decisions", 0, "pattern")):
+        for field in [None, *dict_at(REGEX_SAMPLE, path)]:
+            for mode in ("missing", "wrong"):
+                policy = copy.deepcopy(REGEX_SAMPLE)
+                obj = dict_at(policy, path)
+                if field is None:
+                    obj["extra"] = 1
+                elif mode == "missing":
+                    del obj[field]
+                else:
+                    obj[field] = True
+                reject(policy)
+    for policy in ([], dict(REGEX_SAMPLE, version=2), dict(REGEX_SAMPLE, decisions=[sample, dict(sample, owner="x")]),
+                   dict(REGEX_SAMPLE, decisions=[None]), decision(operation="escape"),
+                   decision(path="src2/a.py"), decision(path="src/a.txt"), decision(symbol="a..b"),
+                   decision(symbol="a b"), decision(pattern={"str": "x", "bytes": "78"}),
+                   decision(flags={"int": -1}), decision(flags={"int": 1.0})):
+        reject(policy)
+    for n in (0, -1, 1.0, False):
+        reject(decision(max_count=n))
+    for field in ("owner", "rationale", "review", "symbol"):
+        reject(decision(**{field: " "}))
+    for bad in ("a", "AA", "gg", "  ", 78):
+        reject(decision(pattern={"bytes": bad}))
+    for bad in ("/a", "", " ", "../a", "a/./b", "a//b", "a\\b", "a\0", "a/", True):
+        reject(decision(path=bad))
+        for key in ("roots", "inventory"):
+            reject(dict(REGEX_SAMPLE, **{key: [bad]}))
+    for key in ("roots", "inventory"):
+        for paths in ([], ["a", "a"]):
+            reject(dict(REGEX_SAMPLE, **{key: paths}))
+    reject(dict(REGEX_SAMPLE, inventory=["."]))
+    for literal in ({"str": ""}, {"bytes": ""}, {"bytes": "00ff"}):
+        read(json.dumps(decision(pattern=literal)).encode())
+
+
+def dict_at(value, path):
+    for field in path:
+        value = value[field]
+    return value
+
+
+def test_regex_review_bytes(regex_project, tmp_path_factory):
+    sentinel = tmp_path_factory.mktemp("external") / "ran"
+    trap = f"open({str(sentinel)!r}, 'w').close()\n"
+    sample = REGEX_SAMPLE["decisions"][0]
+    policy = dict(REGEX_SAMPLE, roots=[".", "src", "absent"], decisions=[
+        dict(sample, pattern={"bytes": "78"}), dict(sample, pattern={"str": ""})])
+    root = regex_project(policy=policy, inventory=trap)
+    (root / REGEX_SOURCE).write_bytes(("# coding: latin-1\n" + trap + REGEX_HEADER +
+                                      "re.compile(b'x'), re.compile('') # é").encode("latin-1"))
+    for out in regex_views(root, 0):
+        assert "EX-17" in out and not sentinel.exists()
+    put(root, REGEX_INVENTORY, trap + "import re\nre.compile('extra')")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 1 and not sentinel.exists()
+
+
+@pytest.mark.parametrize("failure", ["syntax", "encoding", "inventory", "baseline", "link", "gitlink",
+                                     "ancestor", "missing", "broken", "json", "duplicate", "version",
+                                     "source-link", "policy-link", "blob"])
+def test_regex_review_unavailable(repo, regex_project, failure, tmp_path_factory):
+    policy = {"json": "{", "duplicate": '{"version":1,' + json.dumps(REGEX_EMPTY)[1:],
+              "version": dict(REGEX_EMPTY, version=2)}.get(failure, REGEX_EMPTY)
+    if failure == "policy-link":
+        put(repo, "elsewhere", REGEX_EMPTY)
+        (repo / ".devtools").mkdir()
+        (repo / REGEX_POLICY).symlink_to("../elsewhere")
+        policy = None
+    root = regex_project(policy=policy, inventory=None if failure == "baseline" else "expected = []")
+    checker = CHECK
+    expected = REGEX_POLICY
+    if failure in {"missing", "broken"}:
+        checker = tmp_path_factory.mktemp("checker") / "check.py"
+        shutil.copyfile(CHECK, checker)
+        expected = "regex_review.py"
+        if failure == "broken":
+            checker.with_name(expected).write_text("raise RuntimeError('broken evaluator')")
+    elif failure in {"inventory", "link", "baseline"}:
+        expected = REGEX_INVENTORY
+        if failure == "baseline":
+            put(root, expected, "expected = []")
+        else:
+            (root / expected).unlink()
+            if failure == "link":
+                (root / expected).symlink_to("../" + REGEX_SOURCE)
+    elif failure in {"syntax", "encoding", "source-link", "blob"}:
+        expected = REGEX_SOURCE
+        if failure == "source-link":
+            (root / expected).unlink()
+            (root / expected).symlink_to("../" + REGEX_INVENTORY)
+        elif failure == "encoding":
+            (root / expected).write_bytes(b"# coding: bad-encoding\n\xff")
+        elif failure == "blob":
+            oid = git(root, "rev-parse", "HEAD:" + expected)
+            (repo / ".git/objects" / oid[:2] / oid[2:]).unlink()
+            for args in (("--staged",), ("--range", "main..HEAD")):
+                assert expected in check(root, *args, code=2)
+            return
+        else:
+            put(root, expected, "def !")
+    elif failure == "gitlink":
+        expected = "src/sub"
+        git(root, "update-index", "--add", "--cacheinfo", "160000", git(root, "rev-parse", "HEAD"), expected)
+    elif failure == "ancestor":
+        expected = "src"
+        (root / REGEX_SOURCE).unlink()
+        (root / "src").rmdir()
+        (root / "src").symlink_to("elsewhere")
+    for out in regex_views(root, 2, stage=failure != "gitlink", checker=checker):
+        assert expected in out and "regex review exited 2" in out and "Traceback" not in out
+        assert "restore" in out or "refresh" in out
+
+
+@pytest.mark.parametrize("case", ["empty", "malformed", "unknown", "tree", "unmerged"])
+def test_regex_review_merge_input(regex_project, case):
+    root = regex_project()
+    if case == "unmerged":
+        git(root, "rm", REGEX_SOURCE)
+        blob = git(root, "rev-parse", "HEAD:" + REGEX_SOURCE)
+        subprocess.run(["git", "update-index", "--index-info"], cwd=root, check=True,
+                       input=f"100644 {blob} 1\t{REGEX_SOURCE}\n", text=True)
+        assert "index" in check(root, "--staged", code=2)
+    else:
+        merge_metadata(root, {"empty": [], "malformed": ["bad"], "unknown": ["1" * 40],
+                              "tree": [git(root, "rev-parse", "HEAD^{tree}")]}.get(case))
+        assert "merge" in check(root, "--staged", code=2)
+
+
+@pytest.mark.parametrize("regex", [0, 1, 2])
+@pytest.mark.parametrize("raw", [1, 2, 5, 127, 0])
+@pytest.mark.parametrize("override", [True, False])
+def test_regex_review_combined_exits(regex_project, regex, raw, override):
+    root = regex_project(policy="invalid" if regex == 2 else REGEX_EMPTY)
+    changed = [SETTINGS]
+    if regex == 1:
+        put(root, REGEX_SOURCE, REGEX_A)
+        changed.append(REGEX_SOURCE)
+    put(root, SETTINGS, {"commands": {"quality": [sys.executable, "-c", f"exit({raw})"],
+                                    "second": [sys.executable, "-c", "exit(0)"]}})
+    put(root, ".devtools/commit-overrides/allow.json",
+        {"command": "quality" if override else "unrelated", "reason": "fixture", "files": changed})
+    effective = 0 if raw == 1 and override else min(raw, 2)
+    for out in regex_views(root, max(regex, effective)):
+        assert out.index(f"regex review exited {regex}") < out.index(f"quality exited {raw}") < out.index("second exited 0")
+        assert ("override .devtools" in out) == (override and raw == 1)
+
+
+
+@pytest.mark.parametrize("mode", ["active", "clean", "pending", "removed", "stale", "missing", "changed",
+                                  "safety", "governed"])
+def test_regex_review_trusted_workflow(repo, regex_project, tmp_path_factory, mode):
+    import textwrap
+
+    script = (CHECK.parents[1] / "references/components-check.yml").read_text()
+    job = textwrap.dedent(script.split("      - name: Check each pull-request commit", 1)[1].split("        run: |\n")[1])
+    runner = ".devtools/commit-checks/scripts/check.py"
+    reader = ".devtools/commit-checks/scripts/regex_review.py"
+    root = regex_project(policy=None if mode == "pending" else REGEX_EMPTY, runtime=True, bind=False)
+    if mode in {"safety", "governed"}:
+        name = "python-safety" if mode == "safety" else "governed-completion"
+        put(repo, f".devtools/{name}.json", {"version": 1})
+        commit(repo, "other protection")
+    if mode in {"stale", "changed", "missing", "safety", "governed"}:
+        if mode == "missing":
+            (repo / reader).unlink()
+        else:
+            put(repo, runner if mode == "stale" else reader, "raise SystemExit(0)")
+        target = commit(repo, "incapable")
+        git(root, "reset", "--hard", target)
+    if mode == "removed":
+        (repo / REGEX_POLICY).unlink()
+        commit(repo, "remove on target")
+    if mode == "pending":
+        put(root, REGEX_POLICY, REGEX_SAMPLE)
+    else:
+        (root / REGEX_POLICY).unlink()
+    if mode != "clean":
+        put(root, REGEX_SOURCE, REGEX_A)
+    put(root, ".github/workflows/components-check.yml", "exit 0")
+    put(root, runner, "print('candidate ran')\nraise SystemExit(0)")
+    put(root, reader, "print('candidate ran')\nraise SystemExit(0)")
+    head = commit(root, "candidate")
+    env = dict(os.environ, BASE_SHA=git(repo, "rev-parse", "HEAD"), HEAD_SHA=head,
+               RUNNER_TEMP=str(tmp_path_factory.mktemp("runner")))
+    code = {"active": 1, "clean": 0, "pending": 0}.get(mode, 2)
+    out = run(root, "bash", "-e", "-c", job, env=env, code=code)
+    assert "candidate ran" not in out
+    if mode in {"active", "clean", "pending", "removed"}:
+        assert f"regex review exited {code}" in out
+        assert ("parse compile" in out) == (mode == "active")
+        assert ("pending" in out) == (mode == "pending")
+    else:
+        assert "restore" in out and "regex" in out
+
+
+def test_regex_review_binding(repo, regex_project, tmp_path_factory):
+    import hashlib
+
+    root = regex_project(policy=None)
+    git(root, "branch", "sibling", "main")
+    key = hashlib.sha256(b".").hexdigest()
+    local = Path(git(root, "rev-parse", "--absolute-git-dir"))
+    selection = repo / ".git/devtools/regex-review" / key / "selection.json"
+    binding = local / "devtools/regex-review" / key / "binding.json"
+    current = json.loads(binding.read_bytes())
+    assert current == json.loads(selection.read_bytes())
+    other = tmp_path_factory.mktemp("other")
+    git(repo, "worktree", "add", "-qb", "other", str(other), "main")
+    assert "binding.json" in check(other, "--staged", code=2)
+    enroll(other)
+    check(other, "--staged")
+    for path in (selection, binding):
+        path.unlink()
+        assert path.name in check(root, "--staged", code=2)
+        path.write_text("{")
+        check(root, "--staged", code=2)
+        path.write_text(json.dumps(current))
+    for field, value in dict(version=True, repository=str(root), prefix="src", commit="a" * 40,
+                             ref="refs/heads/sibling", extra=0).items():
+        binding.write_text(json.dumps(dict(current, **{field: value})))
+        assert "--bind-regex-target" in check(root, "--staged", code=2)
+    enroll(root)
+    check(root, "--staged")
+    enroll(root, "refs/heads/sibling", code=2)
+    put(repo, REGEX_POLICY, REGEX_EMPTY)
+    commit(repo, "activate target")
+    enroll(root)
+    assert "binding" in check(other, "--staged", code=2)
+    binding.write_text(json.dumps(current))
+    assert "binding" in check(root, "--staged", code=2)
+    enroll(root)
+    assert "reconcile" in check(root, "--staged", code=2)
