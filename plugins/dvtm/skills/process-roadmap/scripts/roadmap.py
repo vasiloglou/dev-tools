@@ -141,7 +141,8 @@ def decode(raw, *, selected):
         edges.add((slug, unit, key))
         if artifact:
             scoped(slug, unit, edge["dest"])
-        elif unit == "phase-1":
+        elif unit != "close":
+            # The committed plan determines which numbered phase comes first.
             base_inputs.add((slug, key))
     spellings = {}
     for path in [*paths, *(scope for item in slugs.values() for scopes in item["writes"].values()
@@ -157,17 +158,17 @@ def decode(raw, *, selected):
 
 
 def graph(manifest, *, orders):
+    """Order the dependencies among the milestones included in orders."""
     deps = {}
-    for item in manifest["milestones"]:
-        slug = item["slug"]
-        units = orders[slug]
-        require(len(units) == len(item["writes"]) and set(units) == item["writes"].keys(),
-                "plan-order")
+    for slug, units in orders.items():
         for i, unit in enumerate(units):
             deps[slug, unit] = [(slug, units[i-1])] if i else []
     producers = {o["id"]: (o["from"], o["unit"]) for o in manifest["outputs"]}
     for e in manifest["inputs"]:
-        deps[e["to"], e["phase"]].append(producers[e["output"]])
+        consumer = e["to"], e["phase"]
+        producer = producers[e["output"]]
+        if consumer in deps and producer in deps:
+            deps[consumer].append(producer)
     try:
         return {key: deps[key] for key in TopologicalSorter(deps).static_order()}
     except CycleError:
@@ -403,7 +404,10 @@ class Evidence:
                 db.resolve(item["base"]["ref"])
         for slug, item in self.items.items():
             tip = db.tips[item["ref"]]
-            self.check_paths(slug, tip)
+            if tip is None and slug in self.new:
+                if "output" in item["base"]:
+                    continue  # Its starting revision needs a verified producer record.
+                tip = self.base(slug)
             self.set_plan(slug, tip)
 
     def folder(self, slug):
@@ -424,10 +428,19 @@ class Evidence:
                 require(not current.is_symlink(), "invalid-path")
 
     def set_plan(self, slug, tip):
+        self.check_paths(slug, tip)
         path = f"{self.folder(slug)}/notes/{slug}-plan.md"
         plan = self.db.blob(tip, path)
+        item = self.items[slug]
+        order = plan_order(plan, item["writes"])
+        require(len(order) == len(item["writes"]) and set(order) == item["writes"].keys(), "plan-order")
+        base = item["base"]
+        if plan is not None and "output" in base:
+            first_inputs = self.inputs[slug, order[0]]
+            require(any(e["mode"] == "base" and e["output"] == base["output"] for e in first_inputs),
+                    "invalid-base")
         self.plans[slug] = sha256(plan).hexdigest() if plan is not None else None
-        self.orders[slug] = plan_order(plan, self.items[slug]["writes"])
+        self.orders[slug] = order
         self.revisions[slug] = tip
 
     def base(self, slug):
@@ -569,14 +582,22 @@ class Evidence:
 
     def evaluate(self, manifest):
         self.starting = {}
-        # A new topic can read only its proven base. Its producer is evaluated first.
-        for slug, unit in graph(manifest, orders=self.orders):
+        # Deferred new topics cannot supply records. Verification still checks
+        # every declared input link when walking an existing producer's history.
+        self.evaluate_units(graph(manifest, orders=self.orders))
+        pending = [slug for slug in self.items if slug not in self.orders]
+        if pending:
+            for slug in pending:
+                self.set_plan(slug, self.base(slug))
+            # Check every edge again with the orders from the verified bases.
+            units = graph(manifest, orders=self.orders)
+            self.evaluate_units(key for key in units if key[0] in pending)
+
+    def evaluate_units(self, units):
+        for slug, unit in units:
             key = slug, unit
             item, order = self.items[slug], self.orders[slug]
             exists = self.db.tips[item["ref"]] is not None
-            if not exists and slug in self.new and unit == order[0]:
-                self.set_plan(slug, self.base(slug))
-                require(self.orders[slug] == order, "plan-order")
             tip = self.revisions[slug]
             self.links[key] = self.input_links(key, tip)
             i = order.index(unit)
@@ -613,8 +634,14 @@ def live_state(observation):
         free, active, paths = (live.get(k) for k in ("free", "active", "paths"))
         if (type(free) is int and free >= 0 and isinstance(active, list)
                 and all(isinstance(a, str) for a in active) and len(set(active)) == len(active)
-                and isinstance(paths, list) and all(isinstance(p, str) for p in paths)):
-            return live
+                and isinstance(paths, list)):
+            try:
+                for path in paths:
+                    path_name(path, scope=True)
+            except Invalid:
+                pass
+            else:
+                return live
     return dict(status="stale" if status == "stale" else "unavailable", free="?", active=[], paths=[])
 
 
@@ -741,7 +768,11 @@ def preview(root, name, *, harness, selected=None, observer=None):
     selected = selection(selected)
     planning, plugin = delivery(root, harness)
     path = f"{planning}/roadmaps/{name}.json"
-    for _ in range(2):
+    for attempt in range(2):
+        if attempt:
+            # Recheck committed evidence, but the host sampled live state and
+            # confirmed new topics before the refs changed.
+            observer = {"verify": (observer or {}).get("verify"), "live": {"status": "stale"}}
         db = Snapshot(root)
         location = db.git("rev-parse", "--show-toplevel")
         require(location and Path(os.fsdecode(location.rstrip(b"\n"))).resolve() == root, "invalid-root")
@@ -756,9 +787,8 @@ def preview(root, name, *, harness, selected=None, observer=None):
     # Continuing ref movement precludes a verified prefix for this observation.
     for r, item in zip(result["rows"], manifest["milestones"]):
         order = sorted((s for s in item["writes"] if s != "close"), key=lambda s: int(s[6:]))
-        active = r["worker"] == "active"
-        r.update(current=order[0], last="-", phases=["active" if active else "wait"] + ["wait"]*(len(order)-1),
-                 waits=["1:moving-ref"], verified=[], next="observe")
+        r.update(current=order[0], last="-", phases=["wait"] * len(order),
+                 waits=[order[0].removeprefix("phase-") + ":moving-ref"], verified=[], next="observe")
     return render(**result, name=name)
 
 

@@ -977,7 +977,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: plugins.parity
 - also_runs: phase.state, routing.setup
 - tests: tests/test_process_roadmap.py, tests/test_plugin_parity.py, tests/test_plugins.py, tests/test_sync.py
-- reread: 2026-12-16. The observer checks committed inputs and starting refs. It replays native phase binding and completion through phase.state from the isolated installation and verifies the cited roadmap inputs before crediting a result.
+- reread: 2026-12-16. Preview rechecks committed evidence after ref movement and waits for fresh host observations. It validates live paths and uses effective phase order at the verified starting revision for new topics.
 
 ### milestone.permissions
 - does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.

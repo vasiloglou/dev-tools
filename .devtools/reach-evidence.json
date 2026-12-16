@@ -166,6 +166,23 @@
         "stdout": ""
       }
     },
+    "0071e2dfb4f97045bce015809a78dce98871c2cbf5a430b6e857ebba8155bdae": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 625. A missing or invalid invocation policy still reports the provider and skill. The test matrix now includes the preview. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "007871ce84c06c2e9a078e7e2b1beed3fae8283692cc51e1ab28435735b9d989": {
       "base": {
         "argv": [
@@ -4420,6 +4437,23 @@
         "stdout": ""
       }
     },
+    "091a7bb3527b2f3959adf671b31836448d34fbf6100ec4bf3c5d7328e542714b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 623. Incomplete forecast instructions still raise the same error even after adding the preview to the enclosing loop. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "091be611d3463fe76aa04ccabe8c31245e3f8b11701f07a395c06d19d254ea0b": {
       "base": {
         "argv": [
@@ -5533,6 +5567,23 @@
         "stdout": ""
       }
     },
+    "0ba22132be543014ba4e43a98ab8d3a544814479858b86ba72533dbf91b74095": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 611. The explicit invocation check now visits process-roadmap in both packages. It still reads each skill and its own policy. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0ba483d244d55f7e5d65f40952ba6438204cd61f3c0aa424aa0c2251d42a7b09": {
       "disposition": "Probes.install at 1132, expected.copy. Copy the configured expectations before changing the duplicate case so subsequent checks retain the healthy baseline. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -5758,6 +5809,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged phase driver at both snapshots. The phase-entry and wave-acceptance fixtures separately verify visible approval and refusal of markers in HTML comments, HTML strikethrough, or Markdown strikethrough.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0c4a634249be6a42c7587bebac85a72aa9ae89adf6f4de3d9ee7daefd4a165b5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, check at base line 3017. The expected executable count grows to 57. Skipped cells and probes still fail comparison. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
       "head": {
         "argv": [
           "--check"
@@ -6152,6 +6220,23 @@
         "stdout": ""
       }
     },
+    "0d3e9ee3ad722dec2d51e00314f1bd6cc3e6693d9b89f31fc3402f2e3f2b591e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, check at base line 3009. The extra executable probe runs before the existing pairwise route comparisons. The two matrices retain all 8 solo and 12 dual cells. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0d477125455ec8486f954574fe61408163b77a164e5ff86b865b93acbca86ce6": {
       "base": {
         "argv": [
@@ -6523,6 +6608,23 @@
     },
     "0e2650e1a8108343734ecb831fe7072ee38c5940547ffaa31142d3c03337cb2a": {
       "disposition": "locations at 345, locate. Locate the chosen index script before inspecting its ancestors for plugin equipment. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0e2f4bba7bd8fce0a5c391841bdd9b6497b5937c616f48a3e3f4979c3174ca8a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, guidance at base line 278. The legacy process-phase alias remains provider specific. Adding the new preview leaves alias handling unchanged. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
       "head": {
         "argv": [
           "--check"
@@ -7495,6 +7597,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1068. The public operation still selects its original lock and calls _restrict inside it. The same marker rules serve authenticated record under the decision lock. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "109ba8df5be4d4ec60e8370a630f479cc74488367be7b5db6e7c1b4da0ef1f60": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, check at base line 3004. The extra executable probe runs before the existing pairwise route comparisons. The two matrices retain all 8 solo and 12 dual cells. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
       "head": {
         "argv": [
           "--check"
@@ -21273,6 +21392,23 @@
         "stdout": ""
       }
     },
+    "2fdf68a2c7d3cf82fbdf3fe150f638a8ec6492fb98de24e03359e93d6bea0bd1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, guidance at base line 269. The roadmap preview joins the installed workflow guard check. It has the same launcher and harness contract as other milestone entries. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2fe24a9b00474ae65acffb51719846b3615802e7aef48ea5ab9b646a89598eb2": {
       "base": {
         "argv": [
@@ -21514,6 +21650,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "30984f79371f88ef8d35aaecf417891610966ee66a278c7a3cf289cc3f1c7874": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 621. Forecast helper and reference checks remain confined to dependency-exposure. The preview owns a separate reader. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -22750,6 +22903,23 @@
         "stdout": ""
       }
     },
+    "32edfbd83ebad9a69bcaf4f21612711fc1a1130b0612e7c7d608710fdc8f6b9c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, guidance at base line 272. The new preview requests the milestone workflow. The roadmap phase and dependency exposure keep their phase selection. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "32f6392f6d85ea24b2fe868ce74594b9fe1382ac00dcc721d4ed894e4f713e30": {
       "base": {
         "argv": [
@@ -22769,6 +22939,23 @@
     },
     "32ff0c5a1dd250c72f0392c0762f36c803c1f463010f544fbe576a2d63dc45de": {
       "disposition": "Phase 5. locations line 268, column 12, sources.update. Map the index, rules and phase tools to their source paths for source delivery. Static result unsupported target. dvtm preview_install compares shared and installed workflow results for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3302b64e2b39d05c21d39353d26446e2443023db4a4444d11d0d531431618114": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 621. Forecast helper and reference checks remain confined to dependency-exposure. The preview owns a separate reader. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
       "head": {
         "argv": [
           "--check"
@@ -28980,6 +29167,23 @@
     },
     "40e2211912c28adfb4815d0a06643ceaadf623eea94c6b047610b27613530e33": {
       "disposition": "Phase 5. Probes.install line 1141, column 40, diagnostic.strip. Check the exact invalid-target diagnostic and require empty standard output. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "40ef447d4a9f6558f48b8fb57958ce6997e0340ce6fee535998e1ed8960d43df": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 619. Implicit invocation still fails the build. The new preview is included in the policy mutation cases. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
       "head": {
         "argv": [
           "--check"
@@ -41343,6 +41547,23 @@
         "stdout": ""
       }
     },
+    "5b4f3cc2c4a5223cd1617d4a21b660b13e47e5f514dae7d1f5c90702d9e3f9d5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, check_behavior at base line 222. The release check now requires 201 paths and 57 executable pairs. Incomplete output still stops the release. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5b582c1841981ac7b3be9f5718b9fccea6d08a796e7ca6b573400872d6aeaa4f": {
       "base": {
         "argv": [
@@ -45780,6 +46001,23 @@
     },
     "643928cef136cce82435d8869c7ca35b2e94460a1c817ce259f40944ffaf97df": {
       "disposition": "locations at 370, locate(root, sources[INDEX]).is_file. Test the current index candidate first. An existing file prevents fallback to the conventional Claude location. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "644694a58691c6860cacce65d45ee8b331485159ec5904bfaae38493ae8e10ac": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 614. An older installation missing an entire optional entry still skips that entry. The export inventory checks the current package separately. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
       "head": {
         "argv": [
           "--check"
@@ -66040,6 +66278,23 @@
         "stdout": ""
       }
     },
+    "900212ffabdf57cb83109baed6052e195c15ef0c3cfbc5b703d93c60446d7462": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 616. All three explicit skills now share frontmatter validation. The dependency forecast keeps its additional reference check. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9002dca75930ea72c6631321d80d7229a67dc043363d15d8734a0b7b9031779f": {
       "base": {
         "argv": [
@@ -70559,6 +70814,23 @@
         "stdout": ""
       },
       "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at origin/main 978-986, now at 981-989. Wave start and resume still check the installed inspector and hook readiness or approved exception before execution. Governed entry is an additional check. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "99b9a1b2950883139c2846f77af4016488b7a30da99afc69b163ea62cf066b02": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 625. A missing or invalid invocation policy still reports the provider and skill. The test matrix now includes the preview. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
       "head": {
         "argv": [
           "--check"
@@ -76666,6 +76938,23 @@
         "stdout": ""
       }
     },
+    "a62369da92030e15d5eb51c2501a53f0f517840a4b2fd019732cab3516092319": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 623. Incomplete forecast instructions still raise the same error even after adding the preview to the enclosing loop. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a6301f2eef5f353946ee3d8805d00cf89570f1fb9a9760931b623908e38be1cf": {
       "base": {
         "argv": [
@@ -78946,6 +79235,23 @@
     },
     "ab1ed04285107a4bf5b72c3c7004cecad0c99cc5f88b11b6ab353473b4af4e1c": {
       "disposition": "Probes.install at 1128, renderings.append. Retain the verified Claude text observation in the positive rendering results. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ab26144df35c7fda35520eb5899453208d5d7ab8a83086447d9f4cdee29d1a2b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 614. An older installation missing an entire optional entry still skips that entry. The export inventory checks the current package separately. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
       "head": {
         "argv": [
           "--check"
@@ -81360,6 +81666,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b18c1b83a29e005c8ae11630abe69f10dd5f7bce83c80c649d24869de4a231c0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, check_behavior at base line 222. The release check now requires 201 paths and 57 executable pairs. Incomplete output still stops the release. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
       "head": {
         "argv": [
           "--check"
@@ -90946,6 +91269,23 @@
         "stdout": ""
       }
     },
+    "c69dbf314fa42d72e6bc10ab966fea88a63aad61408b9b110f4454df5d9871f0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 619. Implicit invocation still fails the build. The new preview is included in the policy mutation cases. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c6b002d069b6e4199b8aa7b5dd5c95e04702678c32d4102ece7a22fccf69c421": {
       "disposition": "Phase 5. locations lines 261\u2013403 supports ordinary and passive path resolution. Use dvtm preview_install to call the shared checker at the new locator selection on line 265, compare both workflows with the installed checker and require the invalid project_rules refusal. Only phase mode selects the phase tool.",
       "focus": {
@@ -91385,6 +91725,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c74424b50c70020c196c672e9f47348c1a044560feeedb3baee8fb6c4b95d49b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 611. The explicit invocation check now visits process-roadmap in both packages. It still reads each skill and its own policy. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -99155,6 +99512,23 @@
         "stdout": ""
       }
     },
+    "d848c58d2f50030b59c666ca1f5a6ebc3be1b13659c929b474723f68d3370063": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, union_controls at base line 616. All three explicit skills now share frontmatter validation. The dependency forecast keeps its additional reference check. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d84c6d5d097c72032485d8014665e36b763df7ab0ad6bbe7ca6d254523af61d8": {
       "base": {
         "argv": [
@@ -99472,6 +99846,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d922df954916b641088c557d58f21cc495d75efc74013d44c236b3993c5bec58": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, guidance at base line 278. The legacy process-phase alias remains provider specific. Adding the new preview leaves alias handling unchanged. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
       "head": {
         "argv": [
           "--check"
@@ -101709,6 +102100,23 @@
         "stdout": ""
       }
     },
+    "de40a4999d7f7d9627515a8260dbe62ab680cc83591754b1302fd247dce97034": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, guidance at base line 272. The new preview requests the milestone workflow. The roadmap phase and dependency exposure keep their phase selection. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "de64b89dbb1aa5c82af4ac91157554b6f03ed8ea8d5bea228e6a13676e990a46": {
       "base": {
         "argv": [
@@ -102461,6 +102869,23 @@
         "stdout": ""
       },
       "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dfe67bf5a0d7b039689c96f8e45f94d2436dd216ff550ed7522baba371ed72c8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, guidance at base line 269. The roadmap preview joins the installed workflow guard check. It has the same launcher and harness contract as other milestone entries. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
       "head": {
         "argv": [
           "--check"
@@ -115473,6 +115898,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "fb4b5c457687f7903ea69405def521cdac44e1a8b9039d74fe4b681e3e3ce1b1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 1, check at base line 3022. The expected executable count grows to 57. Skipped cells and probes still fail comparison. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

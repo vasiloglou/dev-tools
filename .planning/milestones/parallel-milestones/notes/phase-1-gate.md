@@ -36,6 +36,14 @@ Keep the first qualification and measured test-writing turn in the original ledg
 
 The original two launches and the five reservations on the pinned route remain charged. Two of those five were refused before turn entry when the effective configuration fingerprint differed. The digest alone does not identify the changed setting. Retain both ledgers. Authorize a further ledger capped at four attempts, including at most two no-edit qualifications, for native evidence integration and verification repairs only. Preserve the private pinned 0.177.4 executable, model, account, checkout, 900-second maximum and zero reviewer launches. Stop as soon as the implementation checks are satisfied. The spec, examples and estimates are unchanged.
 
+## Phase 1 review repairs
+
+2026-12-16 · Owner ruling after the last reservation was refused before editing
+
+> ok authorize up to four additional launches including up to two qualifications, fix F1–F3, run the regression tests on beast-3 and commit the fixes locally
+
+Keep all eleven previous reservations charged. A separate ledger permits at most four additional launches, including at most two qualifications, for [phase-1-r4 F1–F3](reviews/phase-1-r4/FINDINGS.md). Retain the pinned 0.177.4 CLI, model, private capture, 900-second limit and zero review launches. Stop when the repairs and their verification are complete. Preserve the approved fixtures. No push or publication.
+
 Owner approved the spec and estimates on these bytes.
 
 ## Bound inputs (SHA-256)

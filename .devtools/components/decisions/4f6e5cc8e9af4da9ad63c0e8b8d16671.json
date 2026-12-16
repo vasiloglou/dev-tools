@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Adapt milestone.preview for phase-1-r4 F1\u2013F3. Keep ref observation, effective plan order and host path validation in the existing reader.",
+  "files": [
+    "skills/milestone/process-roadmap/scripts/roadmap.py"
+  ],
+  "receipts": [
+    "70be311661264696b643bfe3747ae926",
+    "fb54db409d2b414da4d471f67f2197be"
+  ],
+  "version": 1,
+  "id": "4f6e5cc8e9af4da9ad63c0e8b8d16671"
+}

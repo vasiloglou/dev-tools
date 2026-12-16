@@ -418,10 +418,140 @@ def test_histories(story, capsysbinary, case):
     else:
         assert "eligible" not in target["phases"] and target["waits"] != "-"
         if case == "moving":
-            assert moved
+            assert moved and target["verified"] == "contract"
         elif case != "uncertain":
             unavailable = "contract" if case == "changed-bytes" else "duckdb"
             assert unavailable not in target["verified"].split(",")
+
+
+def test_forward_ref_move_requires_fresh_live_observation(story, capsysbinary):
+    s = story()
+    s.early()
+    s.observer["live"].update(active=[], free=1)
+    ref = s.items[2]["ref"]
+    close = git(s.writer, "rev-parse", ref)
+    parent = git(s.writer, "rev-parse", close + "^")
+    git(s.writer, "update-ref", ref, parent, close)
+    moved = []
+
+    def advance(slug, unit, tip):
+        if not moved and slug == s.slugs[2] and tip == parent:
+            git(s.writer, "update-ref", ref, close, parent)
+            moved.append(tip)
+        return s.verify(slug, unit, tip)
+
+    s.observer["verify"] = advance
+    out = invoke(s, capsysbinary)
+    assert moved == [parent] and git(s.writer, "rev-parse", ref) == close
+    assert "live=stale free=?" in out and "eligible" not in out
+    assert row(out, s, 1)["last"] == "close"
+    target = row(out, s, 5)
+    assert target["worker"] == "?" and target["phases"] == "wait,wait,wait"
+    assert "1:live" in target["waits"].split(",") and target["next"] == "check-live"
+
+    s.observer["verify"] = s.verify
+    s.observer["live"] = dict(status="current", free=0, active=[], paths=[])
+    assert row(checked(s, capsysbinary), s, 5)["next"] == "wait-capacity"
+
+
+def reordered_consumer(s):
+    # Its starting output is produced at the close. A later producer commit
+    # carries a different consumer plan, as does the observing checkout.
+    s.start(0, s.project)
+    headings = b"### Phase 1\n### Phase 2\n"
+    s.blob(s.plan(1), headings + b'dvt-close {"phases":["phase-2","phase-1"]}\n')
+    s.ready(1, P2)
+    s.finish(0)
+    base = s.head()
+    s.blob(s.plan(1), headings)
+    s.save("amend the consumer draft after the producer close")
+    for edge in s.data["inputs"]:
+        if edge["to"] == s.slugs[1]:
+            edge["phase"] = P2
+    return base
+
+
+@pytest.mark.parametrize("base_kind,existing,wrong_phase", [
+    ("ref", False, False), ("output", False, False), ("output", True, False),
+    ("output", False, True), ("output", True, True),
+])
+def test_first_phase_at_starting_base(story, capsysbinary, base_kind, existing, wrong_phase):
+    s = story()
+    base = reordered_consumer(s)
+    if base_kind == "ref":
+        git(s.writer, "branch", "starting-point", base)
+        s.items[1]["base"] = {"ref": "refs/heads/starting-point"}
+    if existing:
+        s.start(1, base)
+    else:
+        s.observer["new"] = [s.slugs[1]]
+    if wrong_phase:
+        first_input = next(e for e in s.data["inputs"] if e["to"] == s.slugs[1] and e["output"] == "query")
+        first_input["phase"] = P1
+    (s.root / s.manifest).write_bytes(encoded(s.data))
+    commit(s.root, "declare the consumer inputs")
+    if wrong_phase:
+        assert checked(s, capsysbinary, code=2) == "error invalid-base\n"
+    else:
+        target = row(checked(s, capsysbinary), s, 1)
+        assert target["current"] == P2 and target["phases"] == "eligible,wait"
+        assert target["verified"] == "query,cases" and target["waits"] == "1:after-2"
+
+
+def test_new_topic_waits_without_verified_output_base(story, capsysbinary):
+    s = story()
+    reordered_consumer(s)
+    s.observer["new"] = [s.slugs[1]]
+    record = s.by_tip[s.head()][s.slugs[0], "close"]["record"]
+    record["sha256"] = "0" * 64
+    (s.root / s.manifest).write_bytes(encoded(s.data))
+    commit(s.root, "declare phase two starting inputs")
+    target = row(checked(s, capsysbinary), s, 1)
+    assert target["current"] == P1 and target["verified"] == "-"
+    assert target["phases"] == "wait,wait" and "1:topic" in target["waits"].split(",")
+    assert "2:need-query" in target["waits"].split(",")
+
+
+@pytest.mark.parametrize("cycle", [False, True])
+def test_new_output_base_order_controls_graph(story, capsysbinary, cycle):
+    s = story()
+    reordered_consumer(s)
+    consumer, downstream = s.slugs[1:3]
+    s.observer["new"] = [consumer]
+    # Route one dependency through a second milestone and back. Numeric
+    # order gives the opposite cycle verdict in both cases.
+    send, receive = (P1, P2) if cycle else (P2, P1)
+    s.data["outputs"].append({"id": "partial", "from": consumer, "unit": send,
+                              "path": s.folder(1) + "/partial.json", "proof": "digest"})
+    s.items[2]["base"] = {"output": "partial"}
+    edges = [e for e in s.data["inputs"] if e["to"] != downstream]
+    edges.append(dict(to=downstream, phase=P1, output="partial", mode="base"))
+    edges.append(dict(to=consumer, phase=receive, output="duckdb", mode="base"))
+    s.data["inputs"] = edges
+    (s.root / s.manifest).write_bytes(encoded(s.data))
+    commit(s.root, "connect the reordered phases through DuckDB")
+    if cycle:
+        assert checked(s, capsysbinary, "--select", s.slugs[0], code=2) == "error cycle\n"
+    else:
+        target = row(checked(s, capsysbinary), s, 1)
+        assert target["current"] == P2 and target["phases"] == "eligible,wait"
+        assert "1:need-duckdb" in target["waits"].split(",")
+
+
+@pytest.mark.parametrize("base_kind", ["ref", "output"])
+def test_new_topic_checks_paths_at_its_base(story, capsysbinary, base_kind):
+    s = story()
+    s.start(0, s.project)
+    (s.writer / "scratch").symlink_to("elsewhere")
+    s.finish(0)
+    if base_kind == "ref":
+        git(s.writer, "branch", "starting-point", s.head())
+        s.items[1]["base"] = {"ref": "refs/heads/starting-point"}
+    s.items[1]["writes"][P1].append("scratch/result")
+    s.observer["new"] = [s.slugs[1]]
+    (s.root / s.manifest).write_bytes(encoded(s.data))
+    commit(s.root, "declare a write through a symlink on the new topic base")
+    assert checked(s, capsysbinary, code=2) == "error invalid-path\n"
 
 
 INVALID = ("ghost cycle collision selection run missing utf8 json duplicate-key boolean extra-field "
@@ -524,9 +654,23 @@ def test_observations(story, capsysbinary, case):
             status = "unavailable" if case == "missing" else case
             assert f"live={status} free=?" in out and target["worker"] == "?"
         if case == "path":
-            assert scope.rstrip("/") in target["waits"]
+            assert scope.rstrip("/") in target["waits"] and target["next"] == "wait-path"
         if case == "capacity":
             assert re.search("capacity|slot", target["waits"])
+
+
+@pytest.mark.parametrize("path", ["./{scope}notes/busy.md", ".", "/", "a//b", "a/../b", ""])
+def test_malformed_current_path_invalidates_live_observation(story, capsysbinary, path):
+    s = story()
+    s.start(0, s.project)
+    s.ready(0)
+    scope = s.items[0]["writes"][P1][0]
+    s.observer["live"]["paths"] = [path.format(scope=scope)]
+    out = checked(s, capsysbinary)
+    assert "live=unavailable free=?" in out
+    target = row(out, s, 0)
+    assert target["worker"] == "?" and target["next"] == "check-live"
+    assert "1:live" in target["waits"].split(",") and "eligible" not in target["phases"]
 
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
