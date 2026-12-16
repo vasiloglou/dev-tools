@@ -55,11 +55,11 @@
     "tests/test_sync.py"
   ],
   "spec_sha256": "adb90d062fa0de6799cf868ba3edb5a25476676f6ed8a59dbc95254d66200d38",
-  "ruling_sha256": "1ce8bef6cc36b057d75dd3a3eedc4e3cef1b99d46e076f18856f3a6a43b65665",
+  "ruling_sha256": "493880dd0428210eb238a500c084aab599c7a1957b8e8e867f8ab1b4b551eff0",
   "decision": "delegated (auto=true) approved",
-  "delegation_sha256": "a4c07d770d455ea931f349b5b38a6b8d44014631d4c40268f65e16830e8887a5",
+  "delegation_sha256": "fa65c44a44619966ca4c3a5c6e5cf16e5506b432718739cd9954e10c9bae1b1f",
   "hook_exception": null,
-  "previous": "26d9c92120a8412ed49c8083ac41c5ef2f3d32b3e0789db98a3dfcd6da7a6eee",
+  "previous": "b5c72c32713b6c80a68cbdf7d7004282881593eff8ca907eeacc4ab184a45e4e",
   "dependencies": {},
   "obligations": {
     "O1": [

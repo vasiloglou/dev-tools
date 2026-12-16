@@ -1,0 +1,13 @@
+# Phase 2 preparation · dispatch and recovery
+
+Harvest from the approved plan sections 0, 2–6, 9 and 10 and 001-plan. This is preparatory material. Phase 2 depends on the verified phase 1 record. Check the published commands, pins, policy and helper surfaces against that revision before proposing its spec.
+
+| Obligation | Existing surface | Required demonstrations |
+|---|---|---|
+| O3 · HOOK | `install.py` readiness_target, readiness_report, report_hook, managed_hook_readiness, manual_lines and feature_report. The phase tool and governed completion both call the external readiness command. | Compare the inspecting release with the dispatch Git resolves. Use the supplied target independently of the checkout. Identify the actual hook, launcher, checker and companion. Inspect unknown files without running them. Reuse phase 1 linked-worktree binding cases. |
+| O4 · GUIDE | `check.py` check_view, `install.py` doctor, readiness and feature rows, `dev-handoff/scripts/handoff.py` passive inspection. | Separate configured project rules, installed scripts, observed results, unknowns and regex selection. Follow both client examples in a fresh linked checkout. Retain before, refusal and recovery outputs including paths, identities and command exits. |
+| O6 · SHIP | Both commit-checks exports, plugin inventory, parity cases and pins, sync, edited-file protection and upgrade mappings. | Check feature schema and exit choices, hand-off doctor, prior-release installation and upgrades and installed behavior under each client. Regenerate both exports and component pages. |
+
+Use the approved §9 matrix for expected outcomes. A trusted input the inspector cannot read or resolve gives 2. A readable checkout with an unusable setup gives 1 and actionable recovery. Vary each binding field separately and include equal-commit sibling refs, absent local signs under remote protection, pending activation and new worktrees. Repeat the manual invocation with unreachable control flow and an exact reviewed launcher. Contrast a current inspector with an old bundle observed separately returning 0. Confirm readiness leaves the hook untouched. Keep unselected behavior including older and manual dispatch. Preserve the distinction between readiness 1 and locally invisible staged selection 0.
+
+Candidate consumer checks include `tests/test_commit_install.py` (readiness, existing hooks, feature corpus), `tests/test_handoff.py` (commit doctor, passive takeover, custom destination), `tests/test_governed_completion.py`, phase entry and both client installations. Confirm exact selectors, dependencies, integrated gates and new regression controls at the spec gate.

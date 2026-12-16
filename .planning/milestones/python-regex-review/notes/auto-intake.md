@@ -11,3 +11,11 @@ The owner selected “Authorize those reviews and the same measured setup throug
 2026-12-16 · The owner's explicit milestone delegation covers the phase 1 delivery amendment. Preserve personal approval a3e35e04. Add the mirrored example workflow and its two focused downstream gates. Use the existing review limits and Codex driver.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"python-regex-review","phase":"phase-1","plan_sha256":"dd60fba2d8e5b424ed2225534138624d6eba8397091037b303bf04c6ec35b7c4","spec_sha256":"adb90d062fa0de6799cf868ba3edb5a25476676f6ed8a59dbc95254d66200d38","scope":"spec","decision":"owner delegated (auto=true)"}
+
+## Phase 1 status · 2026-12-16
+
+The 17 selected [verification commands](../evidence/phase-1/focused.md) exited 0 for the implementation at bf3c23c6. The required independent phase review remains pending. The authorized read-only Claude Code invocation exited 1 at 06:26 UTC with a [weekly limit notice](failed-attempts/claude-phase-1-20261216T062614Z/review.md). Claude reports a reset on December 19 at 10 a.m. New York time. One of six possible calls was attempted. No opinion, findings, repair or recheck resulted. Stop external calls under the owner's quota limit. No extra credits or substitute reviewer.
+
+Resume requires an available authorized reviewer, a current tested revision and a completed independent diff review. Preserve this attempt separately. Recheck the grant and current evidence before resuming. Defer the refactoring decision, attestation, phase record, phase 2 and close. The prior delegation and limits remain unchanged.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"python-regex-review","phase":"phase-1","plan_sha256":"dd60fba2d8e5b424ed2225534138624d6eba8397091037b303bf04c6ec35b7c4","spec_sha256":"adb90d062fa0de6799cf868ba3edb5a25476676f6ed8a59dbc95254d66200d38","scope":"spec","decision":"owner delegated (auto=true)"}

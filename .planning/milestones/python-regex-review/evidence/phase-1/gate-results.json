@@ -1,0 +1,181 @@
+{
+  "implementation": "bf3c23c6b232b805b7285256c9c2bd157bccc2f2",
+  "approval_sha256": "b5c72c32713b6c80a68cbdf7d7004282881593eff8ca907eeacc4ab184a45e4e",
+  "gates": [
+    {
+      "key": "MVP",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py::test_regex_review_staged_inventory -q",
+      "head": "e074082fd351a42e909e4fef7fc9f41be8f45016",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "31a88c748421527cfab973edaedd1bf3bc7d737a",
+      "exit": 0,
+      "output_sha256": "83cad409f5359ba80b42a1917eb228a9c9d8210561ab3fd881bce78faec13641",
+      "summary": "1 passed in 10.41s"
+    },
+    {
+      "key": "CALLS",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py -k regex_review -q",
+      "head": "bf3c23c6b232b805b7285256c9c2bd157bccc2f2",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "0d47df77f2c081abcfd836b21d616578b6a3cbde",
+      "pytest_addopts": "-n 2 --dist worksteal",
+      "exit": 0,
+      "output_sha256": "2bc8e00e0e12f2c752e2cf7cfabf5711b40c0340898e0ad0b5e39be99cd5033d",
+      "summary": "119 passed in 211.19s (0:03:31)"
+    },
+    {
+      "key": "CHECKS",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py tests/test_commit_install.py tests/test_reach_gate.py tests/test_python_safety_workflow.py -q",
+      "head": "bf3c23c6b232b805b7285256c9c2bd157bccc2f2",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "0d47df77f2c081abcfd836b21d616578b6a3cbde",
+      "pytest_addopts": "-n 3 --dist worksteal",
+      "exit": 0,
+      "output_sha256": "e057c0049b2aadf4a0765ca2820fa31510e61378a3161cdb75d06780e5270067",
+      "summary": "403 passed in 412.41s (0:06:52)"
+    },
+    {
+      "key": "SHIP",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_release_plugins.py -q",
+      "head": "e074082fd351a42e909e4fef7fc9f41be8f45016",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "31a88c748421527cfab973edaedd1bf3bc7d737a",
+      "pytest_addopts": "-n 4 --dist worksteal",
+      "exit": 0,
+      "output_sha256": "63fe3455643601fd65d55f6bf51b5f113147a66e89650115741612aa694939d8",
+      "summary": "339 passed in 2145.88s (0:35:45)"
+    },
+    {
+      "key": "SYNC",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_sync.py tests/test_reach_upgrade.py -k parity_upgrade -q",
+      "head": "e074082fd351a42e909e4fef7fc9f41be8f45016",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "31a88c748421527cfab973edaedd1bf3bc7d737a",
+      "pytest_addopts": "-n 3 --dist worksteal",
+      "exit": 0,
+      "output_sha256": "167522caa679e3c3d631ac0f0c62499a8196994f1d7c223d828735e9d71409c3",
+      "summary": "25 passed in 122.90s (0:02:02)"
+    },
+    {
+      "key": "CLIENTS",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugins.py tests/test_ci_local.py -k 'paired or parity_wiring' -q",
+      "head": "e074082fd351a42e909e4fef7fc9f41be8f45016",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "31a88c748421527cfab973edaedd1bf3bc7d737a",
+      "pytest_addopts": "-n 2 --dist worksteal",
+      "exit": 0,
+      "output_sha256": "da34b12e10301f3a2199acf6baa93b39c1dc8ad3e359ab4b24698afe21652fc0",
+      "summary": "106 passed in 25.59s"
+    },
+    {
+      "key": "BUILD",
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "head": "e074082fd351a42e909e4fef7fc9f41be8f45016",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "31a88c748421527cfab973edaedd1bf3bc7d737a",
+      "exit": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": "Generated files match. Empty stdout."
+    },
+    {
+      "key": "EXPORT",
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base \"$(git merge-base origin/main HEAD)\"",
+      "head": "bf3c23c6b232b805b7285256c9c2bd157bccc2f2",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "0d47df77f2c081abcfd836b21d616578b6a3cbde",
+      "exit": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": "No difference against merge base 31a88c74. Empty stdout."
+    },
+    {
+      "key": "PARITY",
+      "command": "bash devtools/ci_local.sh parity",
+      "head": "bf3c23c6b232b805b7285256c9c2bd157bccc2f2",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "0d47df77f2c081abcfd836b21d616578b6a3cbde",
+      "exit": 0,
+      "output_sha256": "6bf2692414931652649af0ea186604567817017f3235b27a6f43c3517c31dc91",
+      "summary": "plugin parity: 8 solo, 12 dual, 197 paths, 57 executable pairs, 0 skipped, sha256=8f7f146432b99223ef73d3a629d4d88e4dcef5994e2feccb98ba3904f08a94fc"
+    },
+    {
+      "key": "INDEX",
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "head": "e074082fd351a42e909e4fef7fc9f41be8f45016",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "31a88c748421527cfab973edaedd1bf3bc7d737a",
+      "exit": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": "Strict component index current. Empty stdout."
+    },
+    {
+      "key": "IMPACT",
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base 31a88c748421527cfab973edaedd1bf3bc7d737a --strict",
+      "head": "e074082fd351a42e909e4fef7fc9f41be8f45016",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "31a88c748421527cfab973edaedd1bf3bc7d737a",
+      "exit": 0,
+      "output_sha256": "7737b6431ece8e1d7340a883fe43dcc0660f1efe60e9f285e978f034233b37d5",
+      "summary": "changed against 31a88c748421527cfab973edaedd1bf3bc7d737a (31a88c7): 90 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "key": "CHANGED",
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main",
+      "head": "bf3c23c6b232b805b7285256c9c2bd157bccc2f2",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "0d47df77f2c081abcfd836b21d616578b6a3cbde",
+      "exit": 0,
+      "output_sha256": "38a66b685bc9f681a0af2652d6e44d1721345315355b19a095bc0204d1f3d2bb",
+      "summary": "changed against origin/main (31a88c7): 90 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "key": "STAGED",
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged",
+      "head": "e074082fd351a42e909e4fef7fc9f41be8f45016",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "31a88c748421527cfab973edaedd1bf3bc7d737a",
+      "exit": 0,
+      "output_sha256": "6f5a24db2363d423eb63e7ee1f8a4bc904e7fbc9892d8f750899c02193c42107",
+      "summary": "Component index and search exited 0. Project rules and phase-branch checker unselected."
+    },
+    {
+      "key": "RANGE",
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "head": "bf3c23c6b232b805b7285256c9c2bd157bccc2f2",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "0d47df77f2c081abcfd836b21d616578b6a3cbde",
+      "exit": 0,
+      "output_sha256": "2e42ba9a8e54a14d0e95018a1606a2a45bcb5262f4ae8653fd2187edd7ed35df",
+      "summary": "17 commits. Cumulative reachability and per-commit checks exited 0."
+    },
+    {
+      "key": "REACH",
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/python-regex-review/notes/phase-1-reach-start.json",
+      "head": "e074082fd351a42e909e4fef7fc9f41be8f45016",
+      "tree": "8243ecff32b40681ad314702f9310fa6c55a8130",
+      "origin_main": "0d47df77f2c081abcfd836b21d616578b6a3cbde",
+      "exit": 0,
+      "output_sha256": "f9b020e08164dc38b117fc565d603a14e7910d30de11cc75fbd82b2861985341",
+      "summary": "Four obligations resolved in each view. No missing evidence or errors."
+    },
+    {
+      "key": "GOVERNED",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_governed_completion.py -k 'delivered_pr_judges_with_target_reader or r1_governed_pr_with_python_safety' -q",
+      "head": "e074082fd351a42e909e4fef7fc9f41be8f45016",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "31a88c748421527cfab973edaedd1bf3bc7d737a",
+      "exit": 0,
+      "output_sha256": "ec5ef4aa0858dbb586ad1979153d06e9eefdcd7582d88803c7cdc63396d7a9cf",
+      "summary": "3 passed, 68 deselected in 17.40s"
+    },
+    {
+      "key": "CATALOG",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_reach_upgrade.py::test_upgrade_prior_catalog -q",
+      "head": "e074082fd351a42e909e4fef7fc9f41be8f45016",
+      "tree": "e44e74174615cbdda287770ae0bf370354c6bc0d",
+      "origin_main": "31a88c748421527cfab973edaedd1bf3bc7d737a",
+      "exit": 0,
+      "output_sha256": "43320ff4b79ea3894d108145d2d01a1409e5600f9c3e30bef26daff9cc27a2e7",
+      "summary": "1 passed in 2.35s"
+    }
+  ]
+}
