@@ -7949,6 +7949,7 @@ def test_acceptance_observations_and_replay(native_progress):
 
 def test_acceptance_decision_parsed_once(native_progress, monkeypatch):
     import runpy
+    from types import SimpleNamespace
     from unittest.mock import Mock
 
     p = native_progress
@@ -7956,8 +7957,11 @@ def test_acceptance_decision_parsed_once(native_progress, monkeypatch):
     a.start()
     a.fail()
     a.approve()
-    state = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/milestone_state.py"))
-    db = state["Checkout"](p.root.resolve(), Mock(PLUGIN=p.plugin))
+    monkeypatch.chdir(p.root)
+    scripts = p.plugin / "skills/process-phase/scripts"
+    tool = SimpleNamespace(**runpy.run_path(str(scripts / "phase_tool.py")))
+    state = runpy.run_path(str(scripts / "milestone_state.py"))
+    db = state["Checkout"](p.root.resolve(), tool)
     unit = state["Milestone"](db, "my plans", "reader", "phase-1")
     approved = unit.state(db.head)
     helper = unit.tests
