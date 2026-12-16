@@ -12,3 +12,8 @@ The owner instructed “Use Kimi for the remaining reviews and continue with aut
 
 Plan gate on 2026-12-16 after Kimi approval. Three remaining calls. No change to the scope or limits.
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"numbered-findings","scope":"plan","plan_sha256":"e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d","decision":"owner delegated (auto=true)"}
+
+## Phase 1 spec · 2026-12-16
+
+The desktop turn entered the original checkout without the required turn binding. The manual capture check exited 1. Implementation remains pending a verified source. Spec approval alone permits no new capture setup.
+dvt-decision {"project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a", "planning_dir": ".planning", "milestone": "numbered-findings", "phase": "phase-1", "scope": "spec", "plan_sha256": "e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d", "spec_sha256": "d3dd468ed78bca196ca00f3b277cad4c0a87e5ada5ca89996621ce23c9050293", "decision": "owner delegated (auto=true)"}

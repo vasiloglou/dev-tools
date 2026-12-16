@@ -1,0 +1,75 @@
+{
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "numbered-findings",
+  "phase": "phase-1",
+  "plan_sha256": "e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d",
+  "spec_sha256": "d3dd468ed78bca196ca00f3b277cad4c0a87e5ada5ca89996621ce23c9050293",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "5ac336cba833a0c0cb198a5c04eea9c87d8bb8af12f2169267772619753771b3",
+  "hook_exception": null,
+  "format": "milestone-phase/2",
+  "branch": "codex/numbered-findings",
+  "base_branch": "codex/numbered-findings-base",
+  "paths": [
+    ".devtools/components/COMPONENTS.md",
+    ".devtools/components/modules/_root.md",
+    ".devtools/components/modules/skills.md",
+    ".devtools/reach-evidence.json",
+    "devtools/PLUGIN_VERSION",
+    "devtools/ci_local.sh",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "docs/milestone.html",
+    "plugins/dvtm/.claude-plugin/plugin.json",
+    "plugins/dvtm/skills/process-milestone-phase/references/review-tool.md",
+    "plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py",
+    "plugins/dvtm/skills/process-phase/references/review-tool.md",
+    "plugins/dvtm/skills/process-phase/scripts/review_tool.py",
+    "plugins/dvtp/.claude-plugin/plugin.json",
+    "plugins/dvtp/skills/process-milestone-phase/references/review-tool.md",
+    "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py",
+    "plugins/dvtp/skills/process-phase/references/review-tool.md",
+    "plugins/dvtp/skills/process-phase/scripts/review_tool.py",
+    "skills/milestone/process-phase/references/review-tool.md",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "tests/fixtures/plugin-parity/cells.json",
+    "tests/test_plugin_parity.py",
+    "tests/test_release_plugins.py",
+    "tests/test_review_tool.py"
+  ],
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "plan_record": "001-plan.md",
+  "plan_record_sha256": "e909a57c0fa6592c02ef110abec7f2f30728057af2eef656799e3542e6dcc9aa",
+  "ruling_sha256": "34f78625861375a699a1fb6045e052eeddfacf26d1768286bec8bcfb5ac0518b",
+  "previous": null,
+  "dependencies": {},
+  "obligations": {
+    "O1": [
+      "REQ-178"
+    ],
+    "O2": [
+      "REQ-179"
+    ],
+    "O3": [
+      "FOCUSED",
+      "REQ-180",
+      "BUILD"
+    ]
+  },
+  "requirements": {
+    "REQ-178": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py -q -k numbered_findings",
+    "REQ-179": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py tests/test_tools.py -q -k plan_triage",
+    "FOCUSED": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py tests/test_plugin_parity.py tests/test_release_plugins.py -q",
+    "REQ-180": "bash devtools/ci_local.sh parity",
+    "BUILD": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "devtools/ci_local.sh",
+      "trigger": "milestone close",
+      "reason": "full platform matrix once at close"
+    }
+  }
+}
