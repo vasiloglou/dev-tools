@@ -9864,6 +9864,126 @@ def test_gnd_first_selection_T3_amended_roadmap(roadmap_scan, harness):
     prerequisite_filter_outputs(p, "python -m pytest -q --phase 01 " + ROADMAP_NODE)
 
 
+def test_gnd_first_selection_review_missing_milestone_declaration(mvp):
+    selection_setting(mvp, "native")
+    mvp.declare()
+    mvp.approve()
+    mvp.unit("check", error="BAD_PREREQUISITE", message="expected dvt-prerequisites with native adoption")
+
+
+def test_gnd_first_selection_review_legacy_milestone(mvp):
+    p = mvp
+    p.declare()
+    p.approve()
+    p.transition("start")
+    p.transition("pause")
+    selection_setting(p, "incremental")
+    p.transition("resume")
+    p.plan.write_text(p.plan.read_text().replace("CSV export deferred", "CSV export deferred until review"))
+    p.amend()
+    p.unit("setup")
+
+
+def test_gnd_first_selection_review_legacy_catalog(roadmap_scan):
+    p = roadmap_scan
+    p.prepare_scan()
+    p.approve_scan()
+    selection_setting(p, "native")
+    p.run("check", "--plans", "01")
+    p.run("wave-start", "01", "1")
+    p.run("advance", "--to", "gaps_found")
+    commit(p.root)
+    p.approve_scan()
+    p.run("check", "--plans", "01")
+
+
+def test_gnd_first_selection_review_pre_catalog_approval(project):
+    first = planned(project)
+    first.with_name("01-02-PLAN.md").write_text(plan_text("02", 2, "[01-01]"))
+    state(project, phase_status="plan_approved")
+    planning = project / ".planning"
+    roadmap = planning / "ROADMAP.md"
+    roadmap.write_text(roadmap.read_text().replace("**Status:** not_started", "**Status:** plan_approved", 1))
+    (planning / "DECISIONS.md").write_text("| DEC-001 | Owner accepted the legacy artifact waiver |\n")
+    commit(project)
+    approval = git_in(project, "rev-parse", "HEAD")
+    (project / ".devtools/gnd-adoption.json").write_text(json.dumps(dict(version=1, mode="incremental")))
+    commit(project)
+
+    def run(*args):
+        code, reply = phase(project, *args)
+        assert code == 0, reply
+        return reply["data"]
+
+    run("check", "--plans", "01")
+    run("dedup-init", "01", "--approved-rev", approval)
+    commit(project)
+    assert run("wave-start", "01", "1")["legacy"]
+    run("advance", "--to", "gaps_found")
+    commit(project)
+    run("check", "--plans", "01")
+    run(*APPROVE_SCAN, "--override", "DEC-001")
+    commit(project)
+    run("check", "--plans", "01")
+    assert run("wave-start", "01", "1")["legacy"]
+
+
+def test_gnd_first_selection_review_no_approval_for_this_phase(project):
+    plan = planned(project)
+    plan.with_name("01-02-PLAN.md").write_text(plan_text("02", 2, "[01-01]"))
+    state(project, current_phase='"02"', phase_status="plan_approved")
+    commit(project)
+    (project / ".devtools/gnd-adoption.json").write_text(json.dumps(dict(version=1, mode="native")))
+    commit(project)
+    state(project, current_phase='"01"')
+    for committed in (False, True):
+        if committed:
+            commit(project)
+        code, reply = phase(project, "check", "--plans", "01")
+        assert code == 1 and any("native adoption" in msg for msg in messages(reply)), reply
+        code, reply = phase(project, "advance", "--to", "implemented")
+        assert code == 1 and any("native adoption" in msg for msg in reply["data"]["hard"]), reply
+    plan.parent.rename(project / "saved-phase")
+    code, reply = phase(project, "advance", "--to", "implemented")
+    assert code == 1 and any("native adoption" in msg for msg in reply["data"]["hard"]), reply
+
+
+def test_gnd_first_selection_review_roadmap_approval_and_gaps(roadmap_scan):
+    p = roadmap_scan
+    plan = selection_scan(p, "codex", "native")
+    original = p.context.read_text()
+    p.context.write_text(original + prerequisite_line(plan))
+    setting = p.root / ".devtools/gnd-adoption.json"
+    committed = setting.read_text()
+    setting.write_text(committed + "\n")
+    p.blocked("commit or restore", *APPROVE_SCAN)
+    setting.write_text(committed)
+    p.approve_scan()
+    selection_setting(p, "legacy")
+    p.run("advance", "--to", "gaps_found")
+    p.context.write_text(original + prerequisite_line({k: v for k, v in plan.items() if k != "adoption"}))
+    p.blocked("native adoption", *APPROVE_SCAN)
+    issues = p.run("check", "--plans", "01", error="CHECK_FAILED")["issues"]
+    assert any("native adoption" in row["message"] for row in issues)
+
+    state_file = p.planning / "STATE.md"
+    state_file.write_text(re.sub(r"(?m)^dedup_plan_sets:.*$", "dedup_plan_sets: {}", state_file.read_text()))
+    shutil.rmtree(p.evidence / "dedup/plan-sets")
+    p.context.write_text(original)
+    commit(p.root)
+    p.blocked("restore the approved plan-set binding", *APPROVE_SCAN)
+
+
+def test_gnd_first_selection_review_settings_loop(roadmap_scan):
+    p = roadmap_scan
+    plan = prerequisite_scan(p, "codex")
+    p.context.write_text(p.context.read_text() + prerequisite_line(dict(plan, edges=[])))
+    setting = p.root / ".devtools/gnd-adoption.json"
+    setting.symlink_to(setting.name)
+    p.run("adoption", error="BAD_ADOPTION", message=setting.name)
+    p.run("check", "--prerequisites", *p.selector, error="BAD_PREREQUISITE", message=setting.name)
+
+
 PREREQUISITE_CASES = ["T1-edges", "T1-renamed", "T2-evidence", "T2-selection", "T3-dependency"]
 
 

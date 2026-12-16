@@ -1710,7 +1710,8 @@ APPLICATION_ROUTES = {"first": "gnd-existing-applications", "extend": "gnd-exist
 def adoption_setting(root, revision=None):
     if revision is None:
         path = root / ADOPTION_FILE
-        dedup_require(path.resolve() == path and (not path.exists() or path.is_file()),
+        dedup_require(not path.parent.is_symlink() and not path.is_symlink()
+                      and path.resolve() == path and (not path.exists() or path.is_file()),
                       f"expected a regular file: {ADOPTION_FILE}")
         raw = path.read_bytes() if path.exists() else None
     else:
@@ -1944,6 +1945,36 @@ def plan_set_id(files, selection):
     return dedup_digest(json.dumps(bound, sort_keys=True).encode())
 
 
+def pre_catalog_mode(pl, nn, mode, revision):
+    """A future selection cannot change a phase already approved without a plan set."""
+    folder = pl.phase_dir(nn)
+    if mode == "legacy" or folder is None:
+        return mode
+    state_name = f"{PLANNING}/STATE.md"
+    phase_path = folder.relative_to(pl.root).as_posix()
+    plans = f":(glob){glob.escape(phase_path)}/{nn}-[0-9]*-PLAN.md"
+    history = git(pl.root, "log", "--full-history", "--simplify-merges", "--no-renames", "--reverse",
+                  "--format=%H", revision, "--", ":(literal)" + state_name, plans)
+    if history is None:
+        dedup_require(not git(pl.root, "rev-parse", "--verify", revision), "cannot identify prior phase approval")
+    for approval in (history or "").split():
+        raw = git(pl.root, "show", f"{approval}:{state_name}")
+        state = parse_frontmatter(raw or "")
+        if nn in json.loads(state.get("dedup_plan_sets", "{}")):
+            break
+        active = (state.get("phase_status") in ("plan_approved", "implemented", "verified", "gaps_found", "complete")
+                  and norm_phase(state.get("current_phase", "00")) == nn)
+        if not active and nn not in phase_list(state.get("completed_phases", "")):
+            continue
+        tree = git(pl.root, "ls-tree", "-z", f"{approval}:{phase_path}")
+        numbered = rf"100(?:644|755) blob [0-9a-f]+\t{re.escape(nn)}-\d+-PLAN\.md"
+        if any(re.fullmatch(numbered, entry) for entry in (tree or "").split("\0")):
+            if adoption_setting(pl.root, approval)[0] == "legacy":
+                return "legacy"
+            break
+    return mode
+
+
 def roadmap_approval(pl, nn, catalog, verified):
     """Read the original mode at approval and the last declaration before an amendment."""
     pattern = f":(glob){glob.escape(PLANNING)}/phases/{nn}-*/{nn}-EVIDENCE/dedup/plan-sets/*.json"
@@ -1963,7 +1994,9 @@ def roadmap_approval(pl, nn, catalog, verified):
     dedup_require(isinstance(ident, str) and re.fullmatch("[a-f0-9]{64}", ident), "missing original plan-set approval")
     manifest = sets / (ident + ".json")
     record = json.loads(prerequisite_blob(pl.root, first, rel(pl.root, manifest)))
-    original = roadmap_prerequisites(pl, nn, revision=first, approval=True, verified=verified)
+    mode, _ = adoption_setting(pl.root, first)
+    original = roadmap_prerequisites(pl, nn, revision=first, approval=True, verified=verified,
+                                     policy=pre_catalog_mode(pl, nn, mode, first))
     dedup_require(record.get("prerequisites_sha256") == original.identity
                   and plan_set_id(record["files"], original.identity) == ident,
                   "approved prerequisite selection changed at the original plan-set approval")
@@ -1991,11 +2024,12 @@ def retained_prerequisites(pl, nn, catalog, candidate=None, *, proposal=False, r
     verified = set()
     policy = roadmap_approval(pl, nn, catalog, verified)
     awaiting_commit = catalog and policy is None
-    if approving and policy is None:
-        policy, committed = adoption_setting(pl.root, "HEAD")
-        dedup_require(adoption_setting(pl.root)[1] == committed, f"commit or restore {ADOPTION_FILE} before approval")
-    if not catalog and not proposal:
-        policy = "legacy"  # A pre-plan-set phase can already be in progress.
+    if policy is None:
+        mode, contents = adoption_setting(pl.root, None if proposal else "HEAD")
+        if approving:
+            dedup_require(contents == adoption_setting(pl.root, "HEAD")[1],
+                          f"commit or restore {ADOPTION_FILE} before approval")
+        policy = pre_catalog_mode(pl, nn, mode, "HEAD")
     current = roadmap_prerequisites(pl, nn, required=required or (proposal and expected is not None),
                                     verified=verified, policy=policy)
     if not proposal or awaiting_commit:
@@ -7522,7 +7556,7 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
         except (ValueError, OSError) as exc:
             return [f"prerequisites: {exc}"]
         problems.extend(_plan_approval_problems(pl, nn, current, accepted))
-    elif pdir and target in ("implemented", "verified"):
+    elif target in ("implemented", "verified"):
         try:
             retained_prerequisites(pl, nn, prerequisite_catalog(pl, nn))
         except (ValueError, OSError) as exc:
