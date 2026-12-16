@@ -982,6 +982,115 @@ re.compile('default')
         assert "5:1 <module> compile occurrence 1 of 1 uncertain" in out
 
 
+@pytest.mark.parametrize(("source", "site", "label"), [
+    (r'''import re
+
+def parse(xs):
+    out = {}
+    return [1 for out[re.compile(r"\bexample\b")] in xs]
+''', "5:23 parse.<comp>", ""),
+    (r'''def parse(x):
+    import re
+    0 < x < (re := None)
+    return re.compile(r"\bexample\b")
+''', "4:12 parse", " uncertain"),
+    (r'''from collections import defaultdict
+import re
+
+out = defaultdict(int)
+out[re.compile(r"\bexample\b")] += (re := 1)
+''', "5:5 <module>", ""),
+    (r'''import re
+
+d = {1: re.compile(r"\bexample\b"), (re := None): 2}
+''', "3:9 <module>", ""),
+], ids=["comprehension-target", "comparison", "augmented-target", "dict"])
+def test_regex_review_expression_order(regex_project, source, site, label):
+    root = regex_project()
+    put(root, REGEX_SOURCE, source)
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 1
+        assert f"{REGEX_SOURCE}:{site} compile occurrence 1 of 1{label}" in out.splitlines()
+
+
+def test_regex_review_generator_targets(regex_project):
+    import runpy
+
+    root = regex_project()
+    source = """import re as rx
+from re import search as find
+async def parse(xs):
+    [0 async for out[rx.compile('async')] in xs]
+    {k: rx.compile('value') for k, out[find('index', k)] in rx.findall('outer', xs)
+          if find('filter', k)
+          for box(find('receiver', k)).value in rx.findall('inner', k)}
+    {0 for out[rx.compile('shadow')] in xs for rx in xs}
+    return (0 for out[find('generator', '')] in xs)
+rx.compile('outside')
+"""
+    calls = runpy.run_path(str(CHECK.with_name("regex_review.py")))["calls"]
+    rows = calls(REGEX_SOURCE, source.encode())
+    assert [(row["symbol"], row["pattern"][1]) for row in rows] == [
+        ("parse.<comp>", "async"), ("parse", "outer"), ("parse.<comp>", "index"),
+        ("parse.<comp>", "filter"), ("parse.<comp>", "inner"), ("parse.<comp>", "receiver"),
+        ("parse.<comp>", "value"), ("parse.<comp>", "generator"), ("<module>", "outside"),
+    ]
+    put(root, REGEX_SOURCE, source)
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 9
+        assert "uncertain" not in out
+
+
+@pytest.mark.parametrize(("source", "expected"), [
+    ("a < (re := other) < re.compile('hidden')\nre.compile('gone')", []),
+    ("a < b < (re := other) < re.compile('hidden')\nre.compile('after')", [(3, True)]),
+    ("a and (re := other) and re.compile('hidden')\nre.compile('after')", [(3, True)]),
+    ("a or (re := other) or re.compile('hidden')\nre.compile('after')", [(3, True)]),
+    ("a < b < re.compile('middle') < c < (re := other)", [(2, False)]),
+    ("re += re.compile('rhs')\nre.compile('gone')", [(2, False)]),
+    ("box(re.compile('receiver')).x += (re := 1)", [(2, False)]),
+    ("out[(re := 1)] += re.compile('hidden')", []),
+    ("{**dict(x=re.compile('first')), (re := None): 1}", [(2, False)]),
+    ("{**(re := {}), re.compile('hidden'): 1}", []),
+    ("{1: (re := other), re.compile('hidden'): 1}", []),
+    ("out[re.compile('index')]: int", [(2, False)]),
+    ("box(re.compile('receiver')).x: int", [(2, False)]),
+    ("re: int\nre.compile('still here')", [(3, False)]),
+    ("assert ok, (re := None)\nre.compile('success')", [(3, False)]),
+    ("assert ok, re.compile('message')", [(2, False)]),
+    ("def f(x: (re := None) = re.compile('default')): pass", [(2, False)]),
+    ("def f(x=re.compile('first'), *, y=(re := None)): pass", [(2, False)]),
+    ("lambda x=(re := None), *, y=re.compile('hidden'): x", []),
+    ("def f(x=(re := None), *, y: re.compile('hidden')): pass", []),
+    ("def f():\n    re.compile('local')\n    def g() -> (re := None): pass", []),
+    ("def f():\n    import re\n    x: (re := None)\n    re.compile('still here')", [(5, False)]),
+    ("def f(a: (re := None), /, b: re.compile('first')): pass", [(2, False)]),
+    ("def f(*a: (re := None), b: re.compile('hidden')): pass", []),
+])
+def test_regex_review_expression_bindings(source, expected):
+    import runpy
+
+    calls = runpy.run_path(str(CHECK.with_name("regex_review.py")))["calls"]
+    rows = calls(REGEX_SOURCE, ("import re\n" + source).encode())
+    assert [(row["line"], row["uncertain"]) for row in rows] == expected
+
+
+def test_regex_review_flag_evaluation(regex_project):
+    root = regex_project(source="""import re
+re.search('a', text, 2)
+re.search('b', text, 2)
+""")
+    put(root, REGEX_SOURCE, """import re
+from re import I
+re.search('a', str(I := 0), I)
+from re import I
+re.search('b', flags=I, string=(I := 'text'))
+""")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 1
+        assert "3:1 <module> search occurrence 1 of 1 unresolved" in out
+
+
 def test_regex_review_signatures(regex_project):
     operands = {"compile": "", "match": ", s", "fullmatch": ", s", "search": ", s",
                 "findall": ", s", "finditer": ", s", "split": ", s, 3",

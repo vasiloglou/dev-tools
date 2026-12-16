@@ -40375,23 +40375,6 @@
         "stdout": ""
       }
     },
-    "596ae8d44d725d58cf109055375b446d1d02e0883ef2647cc592cbba9b82140f": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In devtools/release_plugins.py check_behavior (base line 222), the release still stops on failed or incomplete parity output. The regex companion raises the required totals to 197 paths and 57 executable pairs with zero skips.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "5970120e0956f6de3fdc51ceecc1dced1b418dccceefdcf3f02729d1af0bc79d": {
       "disposition": "Probes.install at 981-983, (project / CONFIG).write_text. Save the Claude-only phase route before checking the second client against the same plugin. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -43820,23 +43803,6 @@
         "stdout": ""
       },
       "disposition": "check_prove at 3335. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "610a004baf98187209045f8c2d8d9feb11237a68a41684144267a2686052dcd7": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base lines 3004\u20133014), the solo and dual routing loop remains intact. It still validates each cell and compares both providers after the new regex probe.",
       "head": {
         "argv": [
           "--check"
@@ -50869,23 +50835,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "6ff0c84abdaea733543cf45b837e7ace56220d19dfa1892660ddab40b5a0d57a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base line 3017), the skip count still includes every missing solo or dual matrix cell. The new executable probe expands the verified paths and leaves the zero-skip requirement intact.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -58376,6 +58325,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "806635f54a9586a9222545a500fbf7b9737abb7a18edb73e8e98bef80444de58": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In skills/commit-checks/scripts/check.py snapshot (base line 743), per-parent validation replaces the aggregate merge ID check. Each parent must match the HEAD hash length, contain lowercase hex and resolve to a commit.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -81113,6 +81079,23 @@
         "stdout": ""
       }
     },
+    "b1f866c7a853eb5bfafb78357b28fcdc768a9ec88af6f56498bbeca0bbd1bbc1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In devtools/release_plugins.py check_behavior (base line 222), the release still stops on failed or incomplete parity output. The regex companion raises the required totals to 197 paths and 57 executable pairs with zero skips.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b1f8a5a3d618f5b421aaf53be4e70063675c150b4e4644417c6a5f9032602a09": {
       "base": {
         "argv": [
@@ -86016,23 +85999,6 @@
         "stdout": ""
       }
     },
-    "bc820aa4d92eeb1fe3f7e4bbf91eb1315bfe26514f1b3c424cf2576bfed9985a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In skills/commit-checks/scripts/check.py snapshot (base line 743), per-parent validation replaces the aggregate merge ID check. Each parent must match the HEAD hash length, contain lowercase hex and resolve to a commit.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "bc833fd837e65c6ac1c727dbbe376eb1817f86815cedecbadad1f934ed782f3e": {
       "base": {
         "argv": [
@@ -87974,6 +87940,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c1378a9a87671e2747783b8083ed6dd8c4f62a1207e6b75a0ad3c53c669dbe76": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base lines 3004\u20133014), the solo and dual routing loop remains intact. It still validates each cell and compares both providers after the new regex probe.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -113989,6 +113972,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "fa1c6739957f02482720de5730ac7cbb5e765c47286d53480e4c55e176ed2992": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base line 3017), the skip count still includes every missing solo or dual matrix cell. The new executable probe expands the verified paths and leaves the zero-skip requirement intact.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

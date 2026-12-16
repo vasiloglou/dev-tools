@@ -257,7 +257,8 @@ def argument_key(node, *, kind, bindings) -> tuple:
     return ("unresolved", ast.dump(node) if node is not None else "missing")
 
 
-def arguments(node, operation, bindings):
+def arguments(node, operation):
+    """Select argument expressions before evaluating any of their bindings."""
     keywords = {item.arg: item.value for item in node.keywords}
     slot = FLAGS_SLOT[operation] - 1
     positional = node.args
@@ -265,10 +266,9 @@ def arguments(node, operation, bindings):
     if (pattern is None or None in keywords or len(keywords) != len(node.keywords)
             or any(isinstance(arg, ast.Starred) for arg in positional)
             or positional and "pattern" in keywords or len(positional) > slot and "flags" in keywords):
-        return ("unresolved", tuple(ast.dump(arg) for arg in [*positional, *node.keywords])), ("int", 0)
+        return ("unresolved", tuple(ast.dump(arg) for arg in [*positional, *node.keywords])), None
     flags = positional[slot] if len(positional) > slot else keywords.get("flags")
-    return (argument_key(pattern, kind="pattern", bindings=bindings),
-            argument_key(flags, kind="flags", bindings=bindings))
+    return argument_key(pattern, kind="pattern", bindings={}), flags
 
 
 class Locals(ast.NodeVisitor):
@@ -309,6 +309,8 @@ class Locals(ast.NodeVisitor):
         for expr in node.decorator_list:
             self.visit(expr)
         self.visit(node.args)
+        if node.returns:
+            self.visit(node.returns)
 
     visit_AsyncFunctionDef = visit_FunctionDef
 
@@ -412,12 +414,32 @@ class Reader(ast.NodeVisitor):
         self.visit(node.value)
         self.visit(node.target)
 
-    visit_AugAssign = visit_NamedExpr
+    def visit_AugAssign(self, node):
+        # A name's Store takes effect after the RHS. A receiver and index
+        # are evaluated once, when loading the previous value.
+        if isinstance(node.target, ast.Name):
+            self.visit_NamedExpr(node)
+        else:
+            self.visit(node.target)
+            self.visit(node.value)
 
     def visit_AnnAssign(self, node):
         if node.value:
             self.visit_NamedExpr(node)
+        elif not isinstance(node.target, ast.Name):
+            self.visit(node.target)
+        # Keep calls in annotation syntax visible, but function-local
+        # variable annotations do not execute their assignment expressions.
+        before = self.outcome() if self.scope and self.class_outer is None else None
         self.visit(node.annotation)
+        if before is not None:
+            self.restore(before)
+
+    def visit_Dict(self, node):
+        for key, value in zip(node.keys, node.values):
+            if key is not None:  # **mapping has only a value
+                self.visit(key)
+            self.visit(value)
 
     def visit_ExceptHandler(self, node):
         if node.type:
@@ -449,10 +471,11 @@ class Reader(ast.NodeVisitor):
         if targets:
             # Only iteration variables shadow inherited names at entry.
             # Keep the expression writes separate until we leave this scope.
-            writes = local.names
+            names = local.names
             local = Locals()
             for target in targets:
                 local.visit(target)
+            writes = names - local.names
         self.bindings = inherited.copy()
         self.class_outer = inherited if is_class else None
         if not is_class:
@@ -474,6 +497,15 @@ class Reader(ast.NodeVisitor):
         self.bindings, self.class_outer = outer, enclosing
         self.interrupted = interrupted
         self.falls_through = True
+
+    def visit_arguments(self, node):
+        self.block(node.defaults)
+        self.block(value for value in node.kw_defaults if value is not None)
+        # CPython evaluates annotations after defaults, with regular
+        # positional parameters before positional-only parameters.
+        for arg in (*node.args, *node.posonlyargs, node.vararg, *node.kwonlyargs, node.kwarg):
+            if arg and arg.annotation:
+                self.visit(arg.annotation)
 
     def visit_FunctionDef(self, node):
         self.block(node.decorator_list)
@@ -497,9 +529,9 @@ class Reader(ast.NodeVisitor):
     def visit_ListComp(self, node):
         first, *rest = node.generators
         self.visit(first.iter)
-        body = [*first.ifs]
+        body = [first.target, *first.ifs]
         for generator in rest:
-            body.extend([generator.iter, *generator.ifs])
+            body.extend([generator.iter, generator.target, *generator.ifs])
         body.extend([node.key, node.value] if isinstance(node, ast.DictComp) else [node.elt])
         self.nested("<comp>", body, targets=[g.target for g in node.generators])
 
@@ -533,10 +565,32 @@ class Reader(ast.NodeVisitor):
         self.visit(node.test)
         self.alternatives([node.body], [node.orelse])
 
+    def _short_circuit(self, operands):
+        # Only the continuing path reaches each next operand. Join the
+        # skipped suffixes once, after reading the entire chain.
+        skipped = None
+        for operand in operands:
+            skipped = joined(skipped, self.bindings)
+            self.visit(operand)
+        if skipped is not None:
+            self.restore(joined(skipped, self.bindings))
+
     def visit_BoolOp(self, node):
         self.visit(node.values[0])
-        for expr in node.values[1:]:
-            self.alternatives([], [expr])
+        self._short_circuit(node.values[1:])
+
+    def visit_Compare(self, node):
+        self.visit(node.left)
+        self.visit(node.comparators[0])
+        self._short_circuit(node.comparators[1:])
+
+    def visit_Assert(self, node):
+        self.visit(node.test)
+        if node.msg:
+            success = self.outcome()
+            self.visit(node.msg)
+            self._interrupt(self.bindings)
+            self.restore(success)
 
     def visit_With(self, node):
         first_break, first_continue = len(self.breaks), len(self.continues)
@@ -680,12 +734,22 @@ class Reader(ast.NodeVisitor):
 
     def visit_Call(self, node):
         names = resolved(node.func, self.bindings)
-        for operation in sorted(names & FLAGS_SLOT.keys()):
-            pattern, flags = arguments(node, operation, self.bindings)
+        selected = {op: arguments(node, op) for op in sorted(names & FLAGS_SLOT.keys())}
+        if not selected:
+            return self.generic_visit(node)
+        # The callable is already loaded. Resolve each flag at its own
+        # argument position, before any subsequent argument can rebind it.
+        self.visit(node.func)
+        flag_nodes = {flags for _, flags in selected.values()}
+        flag_keys = {None: ("int", 0)}
+        for expr in [*node.args, *(item.value for item in node.keywords)]:
+            if expr in flag_nodes:
+                flag_keys[expr] = argument_key(expr, kind="flags", bindings=self.bindings)
+            self.visit(expr)
+        for operation, (pattern, flags) in selected.items():
             self.rows.append(dict(path=self.path, symbol=".".join(self.scope) or "<module>", operation=operation,
-                                  pattern=pattern, flags=flags, uncertain=len(names) > 1,
+                                  pattern=pattern, flags=flag_keys[flags], uncertain=len(names) > 1,
                                   line=node.lineno, column=node.col_offset))
-        self.generic_visit(node)
 
 
 def resolve_calls(tree, *, path):

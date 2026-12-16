@@ -84,7 +84,7 @@ jobs:
 
           pins = {
               "check.py": "636aca5eec37a4bbe0e22cf9d2d6acec72d8700778a5bd9eeceb08c1f2f93c3f",
-              "regex_review.py": "46209f9318d25be119ea3c4f71c20d3e55930e4a3f1ea3244261acd4f8eced6a",
+              "regex_review.py": "0ffb8dc03af5498b427aae73a92965dafa5814d1c7546bde919f103fe6bcbb63",
           }
           for name, digest in pins.items():
               path = Path(sys.argv[1]).with_name(name)

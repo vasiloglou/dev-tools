@@ -619,7 +619,7 @@ Review staged or cumulative Python regex calls against a protected target.
 | `identity(row)` | function | 195 | (no docstring) |
 | `resolved(node, bindings)` | function | 232 | (no docstring) |
 | `argument_key(node, *, kind, bindings) -> tuple` | function | 240 | (no docstring) |
-| `arguments(node, operation, bindings)` | function | 260 | (no docstring) |
+| `arguments(node, operation)` | function | 260 | Select argument expressions before evaluating any of their bindings. |
 | `Locals` | class(ast.NodeVisitor) | 274 | Collect this block's declarations without entering nested scopes. |
 | `Locals.visit_Global(self, node)` | method | 282 | (no docstring) |
 | `Locals.visit_Nonlocal(self, node)` | method | 285 | (no docstring) |
@@ -628,58 +628,63 @@ Review staged or cumulative Python regex calls against a protected target.
 | `Locals.visit_ExceptHandler(self, node)` | method | 295 | (no docstring) |
 | `Locals.visit_MatchMapping(self, node)` | method | 302 | (no docstring) |
 | `Locals.visit_FunctionDef(self, node)` | method | 307 | (no docstring) |
-| `Locals.visit_ClassDef(self, node)` | method | 315 | (no docstring) |
-| `Locals.visit_Lambda(self, node)` | method | 320 | (no docstring) |
-| `Locals.visit_comprehension(self, node)` | method | 323 | (no docstring) |
-| `joined(*states)` | function | 331 | Collect possible imports, including absence on any incoming path. |
-| `Reader` | class(ast.NodeVisitor) | 356 | Follow imports within the current execution scope and join alternative bindings. |
-| `Reader.block(self, statements)` | method | 371 | (no docstring) |
-| `Reader.visit_Module(self, node)` | method | 385 | (no docstring) |
-| `Reader.bind(self, name, value)` | method | 388 | (no docstring) |
-| `Reader.visit_Import(self, node)` | method | 391 | (no docstring) |
-| `Reader.visit_ImportFrom(self, node)` | method | 397 | (no docstring) |
-| `Reader.visit_Name(self, node)` | method | 403 | (no docstring) |
-| `Reader.visit_Assign(self, node)` | method | 407 | (no docstring) |
-| `Reader.visit_NamedExpr(self, node)` | method | 411 | (no docstring) |
-| `Reader.visit_AnnAssign(self, node)` | method | 417 | (no docstring) |
-| `Reader.visit_ExceptHandler(self, node)` | method | 422 | (no docstring) |
-| `Reader.visit_MatchAs(self, node)` | method | 429 | (no docstring) |
-| `Reader.visit_MatchMapping(self, node)` | method | 436 | (no docstring) |
-| `Reader.nested(self, name, body, *, args, targets, is_class)` | method | 441 | (no docstring) |
-| `Reader.visit_FunctionDef(self, node)` | method | 478 | (no docstring) |
-| `Reader.visit_ClassDef(self, node)` | method | 488 | (no docstring) |
-| `Reader.visit_Lambda(self, node)` | method | 493 | (no docstring) |
-| `Reader.visit_ListComp(self, node)` | method | 497 | (no docstring) |
-| `Reader.outcome(self)` | method | 508 | (no docstring) |
-| `Reader.restore(self, state)` | method | 511 | (no docstring) |
-| `Reader.alternatives(self, *branches)` | method | 519 | (no docstring) |
-| `Reader.visit_If(self, node)` | method | 528 | (no docstring) |
-| `Reader.visit_IfExp(self, node)` | method | 532 | (no docstring) |
-| `Reader.visit_BoolOp(self, node)` | method | 536 | (no docstring) |
-| `Reader.visit_With(self, node)` | method | 541 | (no docstring) |
-| `Reader.visit_For(self, node)` | method | 566 | (no docstring) |
-| `Reader.visit_While(self, node)` | method | 572 | (no docstring) |
-| `Reader.visit_Break(self, node)` | method | 575 | (no docstring) |
-| `Reader.visit_Continue(self, node)` | method | 579 | (no docstring) |
-| `Reader.loop(self, node, body, test)` | method | 583 | (no docstring) |
-| `Reader.visit_Try(self, node)` | method | 610 | (no docstring) |
-| `Reader.visit_Match(self, node)` | method | 667 | (no docstring) |
-| `Reader.visit_match_case(self, node)` | method | 675 | (no docstring) |
-| `Reader.visit_Call(self, node)` | method | 681 | (no docstring) |
-| `resolve_calls(tree, *, path)` | function | 691 | (no docstring) |
-| `calls(path, data) -> list[dict]` | function | 697 | (no docstring) |
-| `increases(before, after, *, decisions)` | function | 708 | (no docstring) |
-| `findings(before, after, *, decisions) -> list[dict]` | function | 722 | (no docstring) |
-| `entries(repo, rev, *paths, recursive)` | function | 726 | (no docstring) |
-| `regular(files, name)` | function | 737 | (no docstring) |
-| `blob(repo, oid, name)` | function | 744 | (no docstring) |
-| `scan(repo, prefix, rev, policy)` | function | 751 | (no docstring) |
-| `inventory_entry(repo, rev, path)` | function | 780 | (no docstring) |
-| `ancestry(repo, *revisions)` | function | 790 | (no docstring) |
-| `historical_entry(repo, bases, *, path)` | function | 797 | Return the last shared inventory value or mark incomparable changes. |
-| `merge_bases(repo, target, commit)` | function | 818 | (no docstring) |
-| `inventory_events(repo, *, target, tip, base, paths) -> list[dict]` | function | 823 | (no docstring) |
-| `compare(repo, prefix, *, target, tip, tree) -> int` | function | 841 | (no docstring) |
+| `Locals.visit_ClassDef(self, node)` | method | 317 | (no docstring) |
+| `Locals.visit_Lambda(self, node)` | method | 322 | (no docstring) |
+| `Locals.visit_comprehension(self, node)` | method | 325 | (no docstring) |
+| `joined(*states)` | function | 333 | Collect possible imports, including absence on any incoming path. |
+| `Reader` | class(ast.NodeVisitor) | 358 | Follow imports within the current execution scope and join alternative bindings. |
+| `Reader.block(self, statements)` | method | 373 | (no docstring) |
+| `Reader.visit_Module(self, node)` | method | 387 | (no docstring) |
+| `Reader.bind(self, name, value)` | method | 390 | (no docstring) |
+| `Reader.visit_Import(self, node)` | method | 393 | (no docstring) |
+| `Reader.visit_ImportFrom(self, node)` | method | 399 | (no docstring) |
+| `Reader.visit_Name(self, node)` | method | 405 | (no docstring) |
+| `Reader.visit_Assign(self, node)` | method | 409 | (no docstring) |
+| `Reader.visit_NamedExpr(self, node)` | method | 413 | (no docstring) |
+| `Reader.visit_AugAssign(self, node)` | method | 417 | (no docstring) |
+| `Reader.visit_AnnAssign(self, node)` | method | 426 | (no docstring) |
+| `Reader.visit_Dict(self, node)` | method | 438 | (no docstring) |
+| `Reader.visit_ExceptHandler(self, node)` | method | 444 | (no docstring) |
+| `Reader.visit_MatchAs(self, node)` | method | 451 | (no docstring) |
+| `Reader.visit_MatchMapping(self, node)` | method | 458 | (no docstring) |
+| `Reader.nested(self, name, body, *, args, targets, is_class)` | method | 463 | (no docstring) |
+| `Reader.visit_arguments(self, node)` | method | 501 | (no docstring) |
+| `Reader.visit_FunctionDef(self, node)` | method | 510 | (no docstring) |
+| `Reader.visit_ClassDef(self, node)` | method | 520 | (no docstring) |
+| `Reader.visit_Lambda(self, node)` | method | 525 | (no docstring) |
+| `Reader.visit_ListComp(self, node)` | method | 529 | (no docstring) |
+| `Reader.outcome(self)` | method | 540 | (no docstring) |
+| `Reader.restore(self, state)` | method | 543 | (no docstring) |
+| `Reader.alternatives(self, *branches)` | method | 551 | (no docstring) |
+| `Reader.visit_If(self, node)` | method | 560 | (no docstring) |
+| `Reader.visit_IfExp(self, node)` | method | 564 | (no docstring) |
+| `Reader.visit_BoolOp(self, node)` | method | 578 | (no docstring) |
+| `Reader.visit_Compare(self, node)` | method | 582 | (no docstring) |
+| `Reader.visit_Assert(self, node)` | method | 587 | (no docstring) |
+| `Reader.visit_With(self, node)` | method | 595 | (no docstring) |
+| `Reader.visit_For(self, node)` | method | 620 | (no docstring) |
+| `Reader.visit_While(self, node)` | method | 626 | (no docstring) |
+| `Reader.visit_Break(self, node)` | method | 629 | (no docstring) |
+| `Reader.visit_Continue(self, node)` | method | 633 | (no docstring) |
+| `Reader.loop(self, node, body, test)` | method | 637 | (no docstring) |
+| `Reader.visit_Try(self, node)` | method | 664 | (no docstring) |
+| `Reader.visit_Match(self, node)` | method | 721 | (no docstring) |
+| `Reader.visit_match_case(self, node)` | method | 729 | (no docstring) |
+| `Reader.visit_Call(self, node)` | method | 735 | (no docstring) |
+| `resolve_calls(tree, *, path)` | function | 755 | (no docstring) |
+| `calls(path, data) -> list[dict]` | function | 761 | (no docstring) |
+| `increases(before, after, *, decisions)` | function | 772 | (no docstring) |
+| `findings(before, after, *, decisions) -> list[dict]` | function | 786 | (no docstring) |
+| `entries(repo, rev, *paths, recursive)` | function | 790 | (no docstring) |
+| `regular(files, name)` | function | 801 | (no docstring) |
+| `blob(repo, oid, name)` | function | 808 | (no docstring) |
+| `scan(repo, prefix, rev, policy)` | function | 815 | (no docstring) |
+| `inventory_entry(repo, rev, path)` | function | 844 | (no docstring) |
+| `ancestry(repo, *revisions)` | function | 854 | (no docstring) |
+| `historical_entry(repo, bases, *, path)` | function | 861 | Return the last shared inventory value or mark incomparable changes. |
+| `merge_bases(repo, target, commit)` | function | 882 | (no docstring) |
+| `inventory_events(repo, *, target, tip, base, paths) -> list[dict]` | function | 887 | (no docstring) |
+| `compare(repo, prefix, *, target, tip, tree) -> int` | function | 905 | (no docstring) |
 
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
