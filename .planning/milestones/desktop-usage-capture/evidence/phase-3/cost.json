@@ -1,0 +1,109 @@
+{
+  "base": "0e6fe4b20d630ab0a04e4e035dc7913769bc1512",
+  "candidate": "33124558b85b44f69735cf37ede4c4df22dbc365",
+  "estimate_sha256": "107c5b2a925ce3df20aebe96797794838f055bb40f5bdb90abb7844a11ccb41a",
+  "original_sha256": "107c5b2a925ce3df20aebe96797794838f055bb40f5bdb90abb7844a11ccb41a",
+  "approvals": [
+    {
+      "revision": "0e6fe4b20d630ab0a04e4e035dc7913769bc1512",
+      "sha256": "107c5b2a925ce3df20aebe96797794838f055bb40f5bdb90abb7844a11ccb41a",
+      "estimates": {
+        "source": [
+          35,
+          550
+        ],
+        "tests": [
+          60,
+          310
+        ],
+        "fixtures": [
+          0,
+          70
+        ],
+        "generated": [
+          50,
+          3500
+        ]
+      }
+    }
+  ],
+  "categories": {
+    "source": {
+      "estimate": [
+        35,
+        550
+      ],
+      "original": [
+        35,
+        550
+      ],
+      "paths": {
+        ".devtools/components/COMPONENTS.md": 5,
+        ".devtools/components/modules/_root.md": 52,
+        ".devtools/components/modules/skills.md": 6,
+        "devtools/PLUGIN_VERSION": 1,
+        "devtools/ci_local.sh": 1,
+        "devtools/plugin_parity.py": 20,
+        "devtools/release_plugins.py": 1,
+        "skills/coders/scripts/usage_accounting.py": 17
+      },
+      "added": 103,
+      "ratio": 0.18727272727272729,
+      "status": "measured"
+    },
+    "tests": {
+      "estimate": [
+        60,
+        310
+      ],
+      "original": [
+        60,
+        310
+      ],
+      "paths": {
+        "tests/test_usage_capture.py": 103,
+        "tests/test_usage_reporting.py": 64
+      },
+      "added": 167,
+      "ratio": 0.5387096774193548,
+      "status": "measured"
+    },
+    "fixtures": {
+      "estimate": [
+        0,
+        70
+      ],
+      "original": [
+        0,
+        70
+      ],
+      "paths": {},
+      "added": 0,
+      "ratio": 0.0,
+      "status": "measured"
+    },
+    "generated": {
+      "estimate": [
+        50,
+        3500
+      ],
+      "original": [
+        50,
+        3500
+      ],
+      "paths": {
+        "plugins/dvtm/.claude-plugin/plugin.json": 1,
+        "plugins/dvtm/skills/coders/scripts/usage_accounting.py": 17,
+        "plugins/dvtp/.claude-plugin/plugin.json": 1,
+        "plugins/dvtp/skills/coders/scripts/usage_accounting.py": 17
+      },
+      "added": 36,
+      "ratio": 0.010285714285714285,
+      "status": "measured"
+    }
+  },
+  "unknown": [],
+  "planning": {},
+  "questions": [],
+  "reason": null
+}
