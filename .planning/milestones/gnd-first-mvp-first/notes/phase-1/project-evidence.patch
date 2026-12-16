@@ -1,0 +1,353 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index dc693e91..406b2e47 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -719 +719 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+-- does: Verify both isolated plugin installations against independent export and behavior cases. Check milestone permissions, intake, grants and action limits. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check wave exposure, candidate comparisons and offline forecasts. Check the milestone listing proof and exercise roadmap approval with and without a claim for each contract test. For a committed milestone plan, build_offline_plan_review runs the installed brief command and simulates a reply with no findings. Check that milestone setup refuses a missing reply and the ledger check flags an omitted finding. Exercise installed milestone approvals and roadmap locks with a measured premise and an unsupported assumption. Check the refusal leaves each disposable project unchanged. Use planning_probe to compare advisory growth with explicit outside scope and an approved estimate with an unapproved draft. Compare client routes, guarded refusals, command outcomes and instruction coverage. Check feature reports, scoped choices, governed completion, startup and matched trials in both installations. Exercise paired controls, seeded challenges, validation, promotion and scoped inheritance in both installations. Exercise quoted claim controls, a wrong allow and a malformed duplicate fault pin in both installations. Pin the visible method guidance in both layouts. Check exact measured detection counts and covered, changed and damaged inheritance in both modes. Keep ASCII phase guidance aligned across both workflows.
++- does: Probe each installed prerequisite checker with supported and unsupported edges, empty and incomplete inventories and a missing runtime. Verify both isolated plugin installations against independent export and behavior cases. Check milestone permissions, intake, grants and action limits. Probe passive controller inspection, unmeasured roadmap progress, revoked authority and opposite-provider refusal for both harnesses in each installation. Check wave exposure, candidate comparisons and offline forecasts. Check the milestone listing proof and exercise roadmap approval with and without a claim for each contract test. For a committed milestone plan, build_offline_plan_review runs the installed brief command and simulates a reply with no findings. Check that milestone setup refuses a missing reply and the ledger check flags an omitted finding. Exercise installed milestone approvals and roadmap locks with a measured premise and an unsupported assumption. Check the refusal leaves each disposable project unchanged. Use planning_probe to compare advisory growth with explicit outside scope and an approved estimate with an unapproved draft. Compare client routes, guarded refusals, command outcomes and instruction coverage. Check feature reports, scoped choices, governed completion, startup and matched trials in both installations. Exercise paired controls, seeded challenges, validation, promotion and scoped inheritance in both installations. Exercise quoted claim controls, a wrong allow and a malformed duplicate fault pin in both installations. Pin the visible method guidance in both layouts. Check exact measured detection counts and covered, changed and damaged inheritance in both modes. Keep ASCII phase guidance aligned across both workflows.
+@@ -743 +743 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+-- reread: 2026-12-15. Release and CI pin the combined Prove, adoption and extension runner and catalog with 196 paths and 56 executable pairs. The release check verifies the same reviewed runner and catalog as local CI for the updated GND pin. The release check pins the catalog and runner for the updated roadmap snapshot guidance. Inventory counts remain 196 paths and 56 executable pairs. The release check verifies the same reviewed runner and catalog as local CI for the updated GND pin.
++- reread: 2026-12-15. The 0.2.46 build adds the prerequisite rules to both packages. The release check still verifies the pinned runner and catalog and now expects 197 paths and 56 executable pairs.
+@@ -889 +889 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+-- does: Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py) It also judges an observed hand-off population and verifies the three required rules against their examples. Judges search receipts, scoped overrides and briefs against a baseline with GND. Also judges the prove and rehearsal populations supplied by phase.state and exercises the rule examples. Judges phase work against explicit and trial branch registrations. In synced installations, plan checks resolve the phase reader and component index beside the delivered skills unless explicitly configured. Use an adjacent index for a standalone sync when the project has no configured index. Prefer project index paths in both standalone and phase syncs.
++- does: Judge prerequisite support and outcome inventory completeness with GND and verify the observed binding counts. Judge the project's own rules about its components and plans with GND, over the facts components_index.py extracts: init writes starter rules and layers, check (against a base, or --phase NN for plans), test judges each rule on its examples, suggest proposes layers and near misses (rules_check.py) It also judges an observed hand-off population and verifies the three required rules against their examples. Judges search receipts, scoped overrides and briefs against a baseline with GND. Also judges the prove and rehearsal populations supplied by phase.state and exercises the rule examples. Judges phase work against explicit and trial branch registrations. In synced installations, plan checks resolve the phase reader and component index beside the delivered skills unless explicitly configured. Use an adjacent index for a standalone sync when the project has no configured index. Prefer project index paths in both standalone and phase syncs.
+@@ -993 +993 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+-- does: Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Validate the native dvt-mvp core declaration against the close selection. Verify the core contract and recorded dependency chain before additions, and authenticate legacy approvals at the original project pin. Require roadmap contract coverage and observe one locked prototype case on the integrated or adopted candidate before expansion. Bind plan review and the repair delta to the native milestone ruling or the selected roadmap plan set. Check the committed roadmap ruling against the index and working tree at initial and gap approval. Preserve unchanged approvals at the owner’s legacy pin. Require authorized observations for declared spec and roadmap test lock dependencies. Replay historical spec evidence at approval, retain the selected observations through re-locks and use the candidate’s ancestry for prototype checks. Keep the first plan fixed at gap approval when wave admission, acceptance or integration evidence remains. Use unfenced_lines to skip fenced examples when reading declarations and gates. Use planning_headings to locate phase and spec §10 boundaries in the original bytes. Use status --planning to compare first and previous Git drafts, count gates and track stable obligation IDs. Replay native approval history, retained prose bindings and roadmap plan sets to measure actual added lines against approved estimates without changing state. Surface cost questions and scope decisions separately from authority. Preview directed dependencies in a committed roadmap wave and compare the first candidate or a repair with the original plans and track changes. Apply governed entry and completion checks to opted-in work. Preserve measured implementation evidence across administrative prompts. Validate claim controls, frozen challenges, measured faults and inherited scope. Propose reduced replays for approval under the existing test lock. Validate a substitute review receipt for a scoped owner decision and replay that evidence before admitting another wave. Parse flat Prove settings once per document and command. Share trial paths, track quote closure separately from escape validity and preserve complete metadata keys with spaces. Reject damaged delimiters and exclude invalid fields from resolved settings. Isolate conflicting evidence pins by trial and report errors against the offending pin family. Share visible sections and validated pipe tables across Prove checks and trial facts. Stop before judging malformed goal tables and preserve draft facts without method exports. Keep outer goal scope through nested labels and recognize heading markers before comment removal. Read trial decisions, SHA-256, revisions, branch counters and replay indices with explicit scalar validators. Require ASCII phase arguments on Prove commands and physical decision rows.
++- does: Collect and recheck first-result prerequisite evidence from a milestone plan or roadmap CONTEXT against its approved inputs. Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Validate the native dvt-mvp core declaration against the close selection. Verify the core contract and recorded dependency chain before additions, and authenticate legacy approvals at the original project pin. Require roadmap contract coverage and observe one locked prototype case on the integrated or adopted candidate before expansion. Bind plan review and the repair delta to the native milestone ruling or the selected roadmap plan set. Check the committed roadmap ruling against the index and working tree at initial and gap approval. Preserve unchanged approvals at the owner’s legacy pin. Require authorized observations for declared spec and roadmap test lock dependencies. Replay historical spec evidence at approval, retain the selected observations through re-locks and use the candidate’s ancestry for prototype checks. Keep the first plan fixed at gap approval when wave admission, acceptance or integration evidence remains. Use unfenced_lines to skip fenced examples when reading declarations and gates. Use planning_headings to locate phase and spec §10 boundaries in the original bytes. Use status --planning to compare first and previous Git drafts, count gates and track stable obligation IDs. Replay native approval history, retained prose bindings and roadmap plan sets to measure actual added lines against approved estimates without changing state. Surface cost questions and scope decisions separately from authority. Preview directed dependencies in a committed roadmap wave and compare the first candidate or a repair with the original plans and track changes. Apply governed entry and completion checks to opted-in work. Preserve measured implementation evidence across administrative prompts. Validate claim controls, frozen challenges, measured faults and inherited scope. Propose reduced replays for approval under the existing test lock. Validate a substitute review receipt for a scoped owner decision and replay that evidence before admitting another wave. Parse flat Prove settings once per document and command. Share trial paths, track quote closure separately from escape validity and preserve complete metadata keys with spaces. Reject damaged delimiters and exclude invalid fields from resolved settings. Isolate conflicting evidence pins by trial and report errors against the offending pin family. Share visible sections and validated pipe tables across Prove checks and trial facts. Stop before judging malformed goal tables and preserve draft facts without method exports. Keep outer goal scope through nested labels and recognize heading markers before comment removal. Read trial decisions, SHA-256, revisions, branch counters and replay indices with explicit scalar validators. Require ASCII phase arguments on Prove commands and physical decision rows.
+@@ -1088 +1088 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+-- reread: 2026-12-15. Both plugin exports and the parity checks use the updated GND revision. The integrated release counter advances to 0.2.45. CI and release use the same updated digests for the catalog and parity runner. Both plugins ship the roadmap snapshot changes.
++- reread: 2026-12-15. The 0.2.46 build adds the prerequisite rules to both packages. The release check still verifies the pinned runner and catalog and now expects 197 paths and 56 executable pairs.
+@@ -1091 +1091 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+-- does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
++- does: For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
+@@ -1101 +1101 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+-- does: Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Check the selected measurements at test lock and approval. Preserve the original prototype at gap approval while first-wave evidence survives. Read planning growth and approved costs on request without running readiness or changing dispatch. Report remaining assumptions and measurement gaps separately from local trial status.
++- does: Check selected prerequisites before approval and on entry to an addition alongside the existing prototype proof. Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Check the selected measurements at test lock and approval. Preserve the original prototype at gap approval while first-wave evidence survives. Read planning growth and approved costs on request without running readiness or changing dispatch. Report remaining assumptions and measurement gaps separately from local trial status.
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 9b789419..5c72f3c1 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -9815,0 +9816,17 @@
++    "16600c942982f10e9060af2de50955b5aad8adff057b0f2fbfd8168c06f1d8d4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "gate_problems at 7132. Verify evidence before approval and transition. See the roadmap T1 refusal, T4 proof replay and legacy wave controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -9937,0 +9955,17 @@
++    "169e60eb247212b8f9eaa828ff9119e5566d7c3519040d5794307ce87a2c0fd0": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "advance_locked at 7225. Retain the approved declaration digest with selected plans. Preserve unselected identities. See T4 and wave adoption. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -17828,0 +17863,17 @@
++    "285bd1d94caa2304e805663351c85b25c5ae9d0026b912e56975846b1b034fe7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "_plan_approval_problems at 7090. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -30634,0 +30686,17 @@
++    "44ca03f493de0db1bdf8c20fe7fcbcae39681511e33759e6153d318203b658bc": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_behavior at 222. Keep the release refusal on incomplete parity and include the new shared export. See release preflight and parity caller cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -34948,0 +35017,17 @@
++    "4db04fa3f6ec3608eeb3a83037697ab0df693ab574e4f2323b8471a332fe6627": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "advance_locked at 7246. Retain the approved declaration digest with selected plans. Preserve unselected identities. See T4 and wave adoption. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -37075,0 +37161,17 @@
++    "52bea015cc24b68bb494cfef000acd6daab8fabf1406912aa5ba324ab10a6c5c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "_plan_approval_problems at 7094. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -40326,0 +40429,17 @@
++    "5952faa4e1138d141a66e9585ebc763df4a4a27334953ba19057546431e1aa5a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "_plan_approval_problems at 7099. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -46497,0 +46617,17 @@
++    "6637dd86ba9ce18ae389e4a24c1ab190003020886b1fac768ace3bd03a0814bb": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "gate_problems at 7155. Verify evidence before approval and transition. See the roadmap T1 refusal, T4 proof replay and legacy wave controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -47835,0 +47972,17 @@
++    "6915a4579b01ca63db2b107d65ca3288f7c5511c96ebce84f8c7275f81172de5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "gate_problems at 7194. Verify evidence before approval and transition. See the roadmap T1 refusal, T4 proof replay and legacy wave controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -54516,0 +54670,17 @@
++    "78370746641a3b34bcb186562238b342158c6d072f36d109196b7e5063e699ae": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "gate_problems at 7165. Verify evidence before approval and transition. See the roadmap T1 refusal, T4 proof replay and legacy wave controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -64796,0 +64967,17 @@
++    "8e99a241a4c95783bfe58b987a9e1e2e29ca16bd39cd00f03b64e125effcbecf": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "main at 1334. Resolve project GND settings for the new population check. Replay both the legacy phase rule callers and missing runtime controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -66722,0 +66910,17 @@
++    "925fc6cfbe9818b58d6b84341e8d94384b86eb51e30ae205af4531b39c1dbdc8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "cmd_check at 6923. Separate the explicit prerequisite subject from all other selectors. See T1 and the ordinary unselected command in T3. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -73236,0 +73441,17 @@
++    "a05a6ce4938c1b079fdf7ae846e8cc9b2e963ba531364eac6d5a43707984fc0e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "cmd_check at 6911. Separate the explicit prerequisite subject from all other selectors. See T1 and the ordinary unselected command in T3. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -79597,0 +79819,17 @@
++    "ae92e4dcb90cfee1d12706d2cd28f30df2e17bc2ad63c53acff044d3e634373d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "_plan_approval_problems at 7096. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -86001,0 +86240,17 @@
++    "bc9fed76ae05de56e7724b2927f590faf0c53bcbeecfd10118d8e399de89eac2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "roadmap_estimate at 951. Keep old plan-set identities and verify an optional prerequisite digest in selected manifests. See T3, T4 and the estimate readers. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -94722,0 +94978,17 @@
++    "d039b1fd54c89f4b8db0995c96d04d6230bb919cea5fe94901bd72ef33115d69": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_plans at 2634. Check the proposed declaration or compare the approved one alongside ordinary plan checks. See T1, T3 and T4. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -110566,0 +110839,17 @@
++    "f31b176b6ea666f260edb609a0b234283f50c436752ce4e7b72d3b9b74aed809": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "wave_approved_plan_additions at 6395. Use the same plan-set identity for historical approval and wave additions. See the gap and adoption controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -115093,0 +115383,17 @@
++    "fc32f3260b93b5a2e47a7a618a1311c5b70c708bf664436f0ca8a496d74fc0c5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_plans at 2645. Check the proposed declaration or compare the approved one alongside ordinary plan checks. See T1, T3 and T4. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },

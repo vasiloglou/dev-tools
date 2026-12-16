@@ -1,0 +1,167 @@
+{
+  "base": "0371be43d4479bc889dbe850458e2266a5df5afa",
+  "candidate": "a6a267922092557271bf6041fd4fbf3dfd9fe260",
+  "estimate_sha256": "3a822586e3dbeef028c360c327ef89be19f8f48f50573751540e07cdb172aabb",
+  "original_sha256": "3a822586e3dbeef028c360c327ef89be19f8f48f50573751540e07cdb172aabb",
+  "approvals": [
+    {
+      "revision": "0371be43d4479bc889dbe850458e2266a5df5afa",
+      "sha256": "3a822586e3dbeef028c360c327ef89be19f8f48f50573751540e07cdb172aabb",
+      "estimates": {
+        "source": [
+          190,
+          400
+        ],
+        "tests": [
+          160,
+          360
+        ],
+        "fixtures": [
+          45,
+          150
+        ],
+        "generated": [
+          400,
+          2600
+        ]
+      }
+    }
+  ],
+  "categories": {
+    "source": {
+      "estimate": [
+        190,
+        400
+      ],
+      "original": [
+        190,
+        400
+      ],
+      "paths": {
+        ".devtools/components/COMPONENTS.md": 7,
+        ".devtools/components/modules/_root.md": 93,
+        ".devtools/components/modules/skills.md": 309,
+        ".devtools/reach-evidence.json": 306,
+        "devtools/PLUGIN_VERSION": 1,
+        "devtools/ci_local.sh": 3,
+        "devtools/plugin_inventory.json": 1,
+        "devtools/plugin_parity.py": 66,
+        "devtools/release_plugins.py": 3,
+        "docs/components.html": 7,
+        "docs/milestone.html": 5,
+        "docs/phase.html": 6,
+        "skills/components/references/phase-prerequisite-rules.json": 70,
+        "skills/components/references/rules.md": 52,
+        "skills/components/scripts/rules_check.py": 78,
+        "skills/milestone/process-milestone/SKILL.md": 5,
+        "skills/milestone/process-phase/SKILL.md": 5,
+        "skills/milestone/start-milestone/SKILL.md": 10,
+        "skills/phase/process-phase/SKILL.md": 5,
+        "skills/phase/process-phase/references/plan.md": 11,
+        "skills/phase/process-phase/scripts/milestone_state.py": 28,
+        "skills/phase/process-phase/scripts/phase_tool.py": 265
+      },
+      "added": 1336,
+      "ratio": 3.34,
+      "status": "measured"
+    },
+    "tests": {
+      "estimate": [
+        160,
+        360
+      ],
+      "original": [
+        160,
+        360
+      ],
+      "paths": {
+        "tests/test_plugin_parity.py": 25,
+        "tests/test_plugins.py": 5,
+        "tests/test_release_plugins.py": 2,
+        "tests/test_tools.py": 308
+      },
+      "added": 340,
+      "ratio": 0.9444444444444444,
+      "status": "measured"
+    },
+    "fixtures": {
+      "estimate": [
+        45,
+        150
+      ],
+      "original": [
+        45,
+        150
+      ],
+      "paths": {
+        "tests/fixtures/plugin-parity/cells.json": 42
+      },
+      "added": 42,
+      "ratio": 0.28,
+      "status": "measured"
+    },
+    "generated": {
+      "estimate": [
+        400,
+        2600
+      ],
+      "original": [
+        400,
+        2600
+      ],
+      "paths": {
+        "plugins/dvtm/.claude-plugin/plugin.json": 1,
+        "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256": 1,
+        "plugins/dvtm/skills/components/references/phase-prerequisite-rules.json": 70,
+        "plugins/dvtm/skills/components/references/rules.md": 52,
+        "plugins/dvtm/skills/components/scripts/rules_check.py": 78,
+        "plugins/dvtm/skills/process-milestone-phase/SKILL.md": 5,
+        "plugins/dvtm/skills/process-milestone/SKILL.md": 5,
+        "plugins/dvtm/skills/process-phase/references/plan.md": 11,
+        "plugins/dvtm/skills/process-phase/scripts/milestone_state.py": 28,
+        "plugins/dvtm/skills/process-phase/scripts/phase_tool.py": 265,
+        "plugins/dvtm/skills/process-roadmap-phase/SKILL.md": 5,
+        "plugins/dvtm/skills/process-roadmap-phase/references/plan.md": 11,
+        "plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_state.py": 28,
+        "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py": 265,
+        "plugins/dvtm/skills/start-milestone/SKILL.md": 10,
+        "plugins/dvtp/.claude-plugin/plugin.json": 1,
+        "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256": 1,
+        "plugins/dvtp/skills/components/references/phase-prerequisite-rules.json": 70,
+        "plugins/dvtp/skills/components/references/rules.md": 52,
+        "plugins/dvtp/skills/components/scripts/rules_check.py": 78,
+        "plugins/dvtp/skills/process-milestone-phase/SKILL.md": 5,
+        "plugins/dvtp/skills/process-milestone/SKILL.md": 5,
+        "plugins/dvtp/skills/process-phase/references/plan.md": 11,
+        "plugins/dvtp/skills/process-phase/scripts/milestone_state.py": 28,
+        "plugins/dvtp/skills/process-phase/scripts/phase_tool.py": 265,
+        "plugins/dvtp/skills/process-roadmap-phase/SKILL.md": 5,
+        "plugins/dvtp/skills/process-roadmap-phase/references/plan.md": 11,
+        "plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_state.py": 28,
+        "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py": 265,
+        "plugins/dvtp/skills/start-milestone/SKILL.md": 10
+      },
+      "added": 1670,
+      "ratio": 0.6423076923076924,
+      "status": "measured"
+    }
+  },
+  "unknown": [],
+  "planning": {
+    ".planning/milestones/gnd-first-mvp-first/notes/phase-1/baseline.md": 13,
+    ".planning/milestones/gnd-first-mvp-first/notes/phase-1/checkpoint.md": 17,
+    ".planning/milestones/gnd-first-mvp-first/notes/phase-1/controller.md": 13,
+    ".planning/milestones/gnd-first-mvp-first/notes/phase-1/reach-result.json": 1,
+    ".planning/milestones/gnd-first-mvp-first/notes/phase-1/red.ids": 48,
+    ".planning/milestones/gnd-first-mvp-first/notes/phase-1/verification.md": 42
+  },
+  "questions": [
+    {
+      "id": "cost-source",
+      "category": "source",
+      "consumer": "next planning decision or close",
+      "question": "Why did source add 1336 lines against 400, and how can we narrow the next addition?"
+    }
+  ],
+  "reason": null
+}
