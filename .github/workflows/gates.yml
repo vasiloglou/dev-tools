@@ -25,16 +25,17 @@ concurrency:
 jobs:
   phase:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-    name: Phase checks
+    name: Plugin checks
     runs-on: ubuntu-latest
-    permissions:
+    permissions: &pr_permissions
       contents: read
       pull-requests: read
-    env:
+    env: &pr_revisions
       BASE_SHA: ${{ github.event.pull_request.base.sha }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
     steps:
-      - name: Resolve the open PR for a manually dispatched run
+      - &resolve_pr
+        name: Resolve the open PR for a manually dispatched run
         if: github.event_name == 'workflow_dispatch'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -44,12 +45,14 @@ jobs:
           jq -e --arg head "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" \
             '.state == "open" and .head.sha == $head and .head.repo.full_name == $repo' <<<"$pr" >/dev/null
           echo "BASE_SHA=$(jq -er .base.sha <<<"$pr")" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v5
+      - &checkout_pr
+        uses: actions/checkout@v5
         with:
           ref: ${{ env.HEAD_SHA }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - &setup_python
+        uses: actions/setup-python@v6
         with:
           python-version: "3.14"
       - name: Compare plugin exports with the trusted merge base
@@ -76,18 +79,14 @@ jobs:
             exit 1
           fi
           python3 -I -S -B "$runner" --check --parity-base "$merge_base"
-      - uses: astral-sh/setup-uv@v6
+      - &setup_uv
+        uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
           cache-dependency-glob: ".github/workflows/gates.yml"
-      - name: Install the pinned rule judge
+      - &install_judge
+        name: Install the pinned rule judge
         run: uv tool install --python 3.14 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
-      - name: Install pytest when Python safety replay is enabled
-        run: |
-          if git cat-file -e "$BASE_SHA:.devtools/python-safety.json" 2>/dev/null ||
-             git cat-file -e "$HEAD_SHA:.devtools/python-safety.json" 2>/dev/null; then
-            python3 -m pip install pytest
-          fi
       - name: Smoke the dev-tools entry points on Python 3.11
         run: uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_toolchain.py -q -k shipped_entry_inventory
       - name: Check generated plugins
@@ -100,8 +99,29 @@ jobs:
         run: python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
       - name: Verify the proposed revision admits a milestone
         run: python3 plugins/dvtm/skills/components/scripts/ontology_admission.py start --kind milestone --target ci-ownership-check
+
+  commits:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    name: Commit checks
+    runs-on: ubuntu-latest
+    permissions: *pr_permissions
+    env: *pr_revisions
+    steps:
+      - *resolve_pr
+      - *checkout_pr
+      - *setup_python
+      - *setup_uv
+      - *install_judge
+      - name: Install pytest when Python safety replay is enabled
+        run: |
+          if git cat-file -e "$BASE_SHA:.devtools/python-safety.json" 2>/dev/null ||
+             git cat-file -e "$HEAD_SHA:.devtools/python-safety.json" 2>/dev/null; then
+            python3 -m pip install pytest
+          fi
       - name: Judge every pull-request commit against its parent
         run: |
+          export GIT_NO_REPLACE_OBJECTS=1
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
           runner="skills/commit-checks/scripts/check.py"
           if git cat-file -e "$merge_base:.devtools/reachability.json"; then
@@ -109,6 +129,19 @@ jobs:
             runner="$RUNNER_TEMP/reach-base/$runner"
           fi
           python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"
+
+  required:
+    if: always() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
+    name: Phase checks
+    needs: [phase, commits]
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Require both checks
+        env:
+          PLUGINS: ${{ needs.phase.result }}
+          HISTORY: ${{ needs.commits.result }}
+        run: test "$PLUGINS" = success && test "$HISTORY" = success
 
   gates:
     if: github.event_name == 'push'
@@ -191,4 +224,12 @@ jobs:
       - name: All tests in this group
         env:
           SELECTION: ${{ matrix.suite.select }}
-        run: uv run --no-project --python "${{ matrix.platform.python }}" --with pytest python -m pytest tests -v --tb=short -rfs --durations=10 -k "$SELECTION"
+        run: uv run --no-project --python "${{ matrix.platform.python }}" --with pytest python -m pytest tests -v --tb=short -rfs --durations=10 -k "$SELECTION" -p devtools.ci_matrix --ci-matrix-revision "${{ github.sha }}" --ci-matrix-run "${{ github.run_id }}-${{ github.run_attempt }}" --ci-matrix-group "${{ matrix.suite.name }}" --ci-matrix-output "ci-timing-${{ matrix.platform.os }}-${{ matrix.platform.python }}-${{ matrix.suite.name }}-${{ github.run_id }}-${{ github.run_attempt }}.json"
+
+      - name: Upload group timing
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci-timing-${{ matrix.platform.os }}-${{ matrix.platform.python }}-${{ matrix.suite.name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ci-timing-${{ matrix.platform.os }}-${{ matrix.platform.python }}-${{ matrix.suite.name }}-${{ github.run_id }}-${{ github.run_attempt }}.json
+          if-no-files-found: error
