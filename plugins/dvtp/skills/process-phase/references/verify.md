@@ -66,6 +66,28 @@ does not change status or fix code.
 
 For an unattended roadmap, the trusted supervisor runs these checks as the installed coders loop’s gates, selected review and refactoring, regression, selected attestation and local close. Return the verified receipt for this full phase identifier. On refusal, reconcile the durable checkpoint before resuming this same phase.
 
+## Capture at entry and resume
+
+Full status reports `usage.policy`, `DVT_CURRENT_TURN` presence in `binding`,
+`verification: unverified` and the next `action`. Git hook readiness is separate.
+Offer setup for optional capture. Resolve pending policy before editing.
+For required or requested measurement, obtain scope and setup consent. Use
+the authorized producer and check the current implementation prompt privately
+with `usage_capture.py check --milestone roadmap.NN --phase phase-MAJOR --harness HARNESS --session SESSION`.
+Keep the full padded NN and its first padded segment MAJOR. Repeat at resume.
+
+| Live evidence | Binding | Verification | Action |
+|---|---|---|---|
+| Missing or stale turn | missing or mismatch | unverified | arrange_capture |
+| Matching fresh entry | bound | pending | implement |
+| Matching observed driver stop, checked with `--completed RUN_ID` from entry | bound | verified | report |
+| Interrupted or child-only stop | bound | unverified | reverify |
+
+Keep the specific private diagnosis for any other entry failure. Leave verification
+unverified and arrange capture. Use a fresh launcher-supplied turn value at each entry. A verified stop
+covers that driver turn. Desktop hook delivery and whole-phase totals need
+independent evidence.
+
 ## Installed selection
 
 An explicit owner decision can require stronger completion evidence.

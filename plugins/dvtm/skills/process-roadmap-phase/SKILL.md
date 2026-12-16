@@ -46,6 +46,13 @@ roadmap commands, trial registrations and approvals with their own history.
 
 ## Optional installed completion checks
 
+At entry and resume, read `phase_tool.py status --phase NN --format json`.
+If `usage.action` is `continue_unmeasured`, offer capture setup before edits.
+If measurement is requested, obtain the scoped owner decision and check fresh
+entry. For `resolve_policy`, restore the committed decision before implementation.
+For `arrange_capture` or `check_entry`, wait for a matching live check before
+edits. Follow the [entry and stop checks](references/verify.md#capture-at-entry-and-resume).
+
 Both plugins include review and capture tools. Their presence grants no
 permission. Ordinary roadmaps keep their existing verification policy.
 To require additional checks, use the owner's scoped decision and commit

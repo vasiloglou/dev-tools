@@ -1604,3 +1604,15 @@ def test_parity_prove_numeric_and_advisory(repo, provider, anchor, change, diagn
     rebuild(repo)
     done = run_probe(repo, "phase_tool", provider)
     assert done.returncode == 1 and diagnostic in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_capture_status(repo, provider):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    text = script.read_text()
+    anchor = 'policy = "pending"\n    present ='
+    assert text.count(anchor) == 1
+    script.write_text(text.replace(anchor, anchor.replace('"pending"', '"optional"')))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "capture status: pending" in done.stderr, done.stderr

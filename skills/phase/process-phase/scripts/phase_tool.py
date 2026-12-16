@@ -1139,6 +1139,54 @@ def planning_status(pl, args):
         raise ToolError("PLANNING", str(exc)) from exc
 
 
+def _usage_policy(pl, nn):
+    native = native_adapter()
+    db = native["Checkout"](pl.root, sys.modules[__name__])
+
+    def retained(name):
+        raw = db.read(name, optional=True)
+        if raw is None and db.history(db.head, name):
+            raise ValueError("removed policy input")
+        return raw
+
+    settings_path = ".devtools/phase_tool.settings.json" if PLUGIN else SETTINGS_FILE.relative_to(pl.root).as_posix()
+    settings = retained(settings_path)
+    folder = native["document"](settings, "SETTINGS").get("planning_dir", ".planning") if settings else ".planning"
+    if folder != PLANNING:
+        raise ValueError("planning directory changed")
+    db.read(f"{folder}/STATE.md")  # The default phase comes from this file.
+    roadmap = db.read(f"{folder}/ROADMAP.md").decode()
+    if sum(phase["id"] == nn for phase in parse_roadmap(roadmap)) != 1:
+        raise ValueError("unresolved phase")
+    path = f"{folder}/{nn}-DVT-VERIFICATION.json"
+    selection = {}
+    if retained(path) is not None:
+        check = native["verification"]()["roadmap_selection"](db, pl, nn, path, db.head, entry=True)
+        selection = check.selection
+    required = selection.get("capture", False)
+    if retained(".devtools/governed-completion.json") is not None:
+        release = PLUGIN or Path(os.environ.get("DVT_GOVERNANCE_RELEASE", ""))
+        if not release.is_absolute() or (not PLUGIN and release.resolve().is_relative_to(pl.root)):
+            raise ValueError("select a trusted governance release")
+        helper = native["safe"](release, "skills/commit-checks/scripts/governed.py")
+        governed = runpy.run_path(str(helper))
+        required = governed["roadmap_capture"](db, nn, selection.get("driver"), retained) or required
+    return "required" if required else "optional"
+
+
+def _usage_status(pl, nn):
+    try:
+        policy = _usage_policy(pl, nn)
+    except (ToolError, ValueError, TypeError, KeyError, IndexError, AttributeError, OSError,
+            RuntimeError, OverflowError, subprocess.SubprocessError):
+        policy = "pending"
+    present = bool(os.environ.get("DVT_CURRENT_TURN"))
+    actions = {"pending": "resolve_policy", "optional": "continue_unmeasured",
+               "required": "check_entry" if present else "arrange_capture"}
+    return dict(policy=policy, binding="present" if present else "missing",
+                verification="unverified", action=actions[policy])
+
+
 def cmd_status(pl: Planning, args) -> dict:
     if getattr(args, "planning", False):
         return planning_status(pl, args)
@@ -1184,6 +1232,7 @@ def cmd_status(pl: Planning, args) -> dict:
     trials = trial_status(pl, nn)
     data.update(trials)
     data["readiness"] = phase_readiness(pl, state)[1]
+    data["usage"] = _usage_status(pl, nn)
     if SETTINGS["phase_branch_check"]:
         try:
             facts, findings = check_phase_branches(pl, nn, state, trials)

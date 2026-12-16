@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "2b8d9fea74e4abd9f4b5f023d66a2245d9f32b592794bcc9d9bae04062e794e4"
+CASE_SHA256 = "66db506579268fa5451ac1cd40e66d02936294d8c77d8697d22111202dcd2bec"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1793,6 +1793,17 @@ print(sys.argv[1])
             planning.rename(project / ".planning")
             with chdir(project):
                 approved, refusal = self.roadmap_approval(path, project)
+                selection = project / ".planning/01-DVT-VERIFICATION.json"
+                env = environment(project.parent)
+                for policy, binding, action in (("optional", "missing", "continue_unmeasured"),
+                                                ("pending", "present", "resolve_policy")):
+                    if policy == "pending":
+                        selection.write_text("{}")
+                        env["DVT_CURRENT_TURN"] = "fixture-turn-canary"
+                    out, err = command(path, "status", "--phase", "01", "--format", "json", env=env)
+                    expected = dict(policy=policy, binding=binding, verification="unverified", action=action)
+                    require(json.loads(out)["data"].get("usage") == expected
+                            and "fixture-turn-canary" not in out + err, "capture status: " + policy)
         with tempfile.TemporaryDirectory() as temp:
             found, refused = self._exposure(path, project_at(Path(temp)))
         with tempfile.TemporaryDirectory() as temp:

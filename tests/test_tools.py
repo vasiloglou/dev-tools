@@ -11361,9 +11361,9 @@ def desktop_roadmap(tmp_path, request):
     return p
 
 
-def desktop_status(p, policy, binding, action, number="01"):
+def desktop_status(p, policy, binding, action, number="01", *, script=None):
     expected = dict(policy=policy, binding=binding, verification="unverified", action=action)
-    script = p.plugin / "skills/process-phase/scripts/phase_tool.py"
+    script = script or p.plugin / "skills/process-phase/scripts/phase_tool.py"
     for fmt in ("json", "md"):
         result = subprocess.run([sys.executable, script, "--format", fmt, "status", "--phase", number],
                                 cwd=p.root, env=p.env, capture_output=True, text=True)
@@ -11402,8 +11402,10 @@ def desktop_selection(p, capture, defect=None):
                      branch="phase/01-scan", base_branch="main", base=p.project, driver="codex", dec="DEC-007",
                      context_sha256=progress_digest(context), capture=capture, review=False, refactoring=True,
                      requirements={"focused": FOCUSED}, regression=EXIT_CHECK)
-    if defect in ("phase", "branch", "driver", "context_sha256"):
-        selection[defect] = {"phase": "01.1", "branch": "main", "driver": "unknown", "context_sha256": "0"*64}[defect]
+    invalid = {"phase": "01.1", "branch": "main", "driver": "unknown", "context_sha256": "0"*64,
+               "base": "HEAD", "project": "0"*40, "planning_dir": ".planning"}
+    if defect in invalid:
+        selection[defect] = invalid[defect]
     raw = json.dumps(selection)
     if defect == "duplicate":
         raw = '{"capture": false,' + raw[1:]
@@ -11437,6 +11439,7 @@ def test_desktop_usage_selected(desktop_roadmap):
 
 
 @pytest.mark.parametrize("defect", ["digest", "context_sha256", "branch", "driver", "phase", "syntax",
+                                    "base", "project", "planning_dir",
                                     "duplicate", "conflict", "symlink"])
 def test_desktop_usage_invalid(desktop_roadmap, defect):
     desktop_selection(desktop_roadmap, True, defect)
@@ -11457,7 +11460,36 @@ def test_desktop_usage_governed(desktop_roadmap):
     path.write_text(json.dumps(choices))
     commit(p.root)
     desktop_status(p, "required", "missing", "arrange_capture")
+    capture["decision"] = "decline"
+    path.write_text(json.dumps(choices))
+    desktop_status(p, "pending", "missing", "resolve_policy")
+    capture["decision"] = "enable"
     choices["choices"].remove(capture)
     path.write_text(json.dumps(choices))
+    commit(p.root)
+    desktop_status(p, "pending", "missing", "resolve_policy")
+
+
+def test_desktop_usage_synced(desktop_roadmap):
+    p = desktop_roadmap
+    scripts = p.root / ".claude/skills/process-phase/scripts"
+    shutil.copytree(p.plugin / "skills/process-phase/scripts", scripts)
+    shutil.copyfile(p.settings, scripts / "phase_tool.settings.json")
+    desktop_selection(p, True)
+    script = scripts / "phase_tool.py"
+    desktop_status(p, "required", "missing", "arrange_capture", script=script)
+    (p.planning / "DECISIONS.md").write_text("# Replacement\n")
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+
+
+def test_desktop_usage_removed_governance(desktop_roadmap):
+    from test_governed_completion import governance
+
+    p = desktop_roadmap
+    desktop_selection(p, False)
+    governance(p.root, p.plugin, "phase", "codex")
+    commit(p.root)
+    (p.root / ".devtools/governed-completion.json").unlink()
+    desktop_status(p, "pending", "missing", "resolve_policy")
     commit(p.root)
     desktop_status(p, "pending", "missing", "resolve_policy")

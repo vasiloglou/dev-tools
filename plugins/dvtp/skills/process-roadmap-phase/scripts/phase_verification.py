@@ -607,7 +607,7 @@ def close_record(m, state):
     return dict(status="closed", record=name, record_sha256=digest(db.read(path)), verification=result)
 
 
-def roadmap_selection(db, pl, nn, path, rev):
+def roadmap_selection(db, pl, nn, path, rev, *, entry=False):
     tool = db.tool
     raw = db.read(path, "VERIFICATION_REQUIRED")
     selection = document(raw, BAD)
@@ -616,10 +616,18 @@ def roadmap_selection(db, pl, nn, path, rev):
     require(folder and len([p for p in folder.parent.glob(nn + "-*") if p.is_dir()]) == 1,
             BAD, "restore the unique phase folder")
     state = tool.parse_frontmatter(db.historical(rev, tool.PLANNING + "/STATE.md", BAD).decode())
-    require(state.get("phase_status") == "verified" and tool.norm_phase(state.get("current_phase")) == nn
+    require((entry or state.get("phase_status") == "verified") and tool.norm_phase(state.get("current_phase")) == nn
             and state.get("phase_branch") != state.get("base_branch"), "BAD_BRANCH",
             "verify the approved phase on its registered branch")
     context = (folder / f"{nn}-CONTEXT.md").relative_to(db.root).as_posix()
+    if entry:
+        for name in (tool.PLANNING + "/STATE.md", tool.PLANNING + "/DECISIONS.md", context):
+            db.read(name, BAD)
+        dirs = git(db.root, "ls-tree", "-d", "--name-only", "-z", rev + ":" + tool.PLANNING + "/phases")
+        require([d for d in dirs.decode().split("\0") if d.startswith(nn + "-")] == [folder.name]
+                and db.branch == state["phase_branch"]
+                and selection.get("base") == target_base(db, state["base_branch"])[2],
+                BAD, "restore the approved phase folder, branch and base")
     expected = dict(unit, format="roadmap-verification/1", branch=state["phase_branch"], base_branch=state["base_branch"],
                     context_sha256=digest(db.historical(rev, context, BAD)))
     flags = {"review", "refactoring", "capture"}
