@@ -98,6 +98,17 @@ Plan for parallelism explicitly. A strictly sequential chain is the most expensi
 - Show the example at the first checkpoint. On a miss, report the blocker and smallest recovery. Once the case succeeds, choose the smallest ready approved addition and preserve the original example. Keep deferred work and its destination in the plan. Changing a required outcome needs an owner ruling.
 - A task should normally land within one to two hours.
 
+To select prerequisite checks for this phase, put the complete
+`dvt-prerequisites` declaration in `NN-CONTEXT.md` using
+`{{devtools:skill_root}}/components/references/rules.md`. Before approving the plans,
+run this check from the project root.
+
+```sh
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" check --prerequisites --phase NN
+```
+
+Defer an unsupported edge or supply bound evidence and recheck.
+
 ### 3.3 Retain a comparison
 
 Give each obligation one stable ID across the phase's plans. Name the

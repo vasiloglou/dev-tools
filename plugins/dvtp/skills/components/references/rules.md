@@ -315,6 +315,58 @@ rule only when someone means it. `--format json` lists every near miss with the 
 it. Exit 0 when it ran, 2 when it could not; without such a GND it prints `skip:` (exit 1 with
 `--require`).
 
+## Prerequisites for a first result
+
+To select a milestone or roadmap phase, put one unfenced declaration on its
+own line in the canonical milestone plan or the phase’s `NN-CONTEXT.md`.
+Replace REV with the full lowercase Git ID of the input commit and TREE and
+DIGEST with lowercase SHA-256 values.
+
+```text
+dvt-prerequisites {"version":1,"outcome":"list","input":{"revision":"REV","path":"sample","sha256":"TREE"},"command":"python scan.py sample","edges":[{"requires":"reader","proof":{"path":"evidence/reader.json","sha256":"DIGEST"}}]}
+```
+
+List every proposed prerequisite once in `edges`. Each nonblank `requires`
+names a prerequisite of this outcome. Use `"proof":null` for an unsupported
+edge and `"edges":[]` for a completed scan that found none. Use strict JSON
+with unique keys and literal project-relative paths free of symlinks.
+
+Bind the tracked input directory at an ancestor commit (which may be HEAD).
+For each file, pair its path relative to that directory with the SHA-256 of
+its bytes. Sort the pairs by path and hash their compact UTF-8 JSON array
+(Python `json.dumps(pairs, separators=(",", ":")).encode()`). The current
+input must match in membership and bytes.
+
+Each proof is a regular file outside the input directory. Its JSON object
+repeats `outcome`, `requires`, `input` and `command` exactly. Add the fields
+for one kind of proof. Every file reference binds a path and its byte digest.
+
+- **Omission.** Add the fields shown below. Freeze the required output, run
+  the same comparison with and without the prerequisite, and retain the
+  expected bytes and both stdout captures at distinct paths. The baseline
+  must exit 0 and match exactly. The completed omission must miss those bytes
+  with exit 0, or exit 1 from the locked comparison with a recorded mismatch.
+  A matching omission gives no support. Hold an incomplete trial or tool failure.
+- **Constraint.** Add `"kind":"constraint"` and
+  `"ruling":{"path":"evidence/constraint.md","sha256":"R"}`. Commit the prior
+  scoped ruling with one unfenced `dvt-constraint` line. Its JSON object
+  repeats the same four fields and adds `"decision":"owner approved"` and a
+  nonblank `reason`. The owner authenticates the ruling.
+
+```json
+{"kind":"omission","expected":{"path":"evidence/expected","sha256":"E"},"baseline":{"exit":0,"stdout":{"path":"evidence/full","sha256":"B"}},"omitted":{"exit":0,"stdout":{"path":"evidence/without","sha256":"O"}}}
+```
+
+Before approval, run the phase tool’s `check --prerequisites --milestone NAME`
+or `check --prerequisites --phase NN` from the project root. The direct check
+requires the declaration. The installed checker accepts the observed facts via
+`rules_check.py check --prerequisites POPULATION --format json`. GND must judge
+the complete inventory even for zero edges. An unsupported edge, stale input or
+unavailable judge exits 1. Defer the edge or correct its evidence and recheck.
+CLI usage errors exit 2. Exit 0 completes the planning check. Entry still requires the approved inputs,
+current core proof and separate authority. Treat the command in evidence as
+data. Only the unfenced declaration selects this check for ordinary workflow gates.
+
 ## Rules about plans
 
 For a project that uses the phase workflow. The same rules file can hold rules about the

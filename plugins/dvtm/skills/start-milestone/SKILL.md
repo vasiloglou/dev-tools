@@ -133,6 +133,16 @@ required addition or an authorized deferral with a destination. Keep each
 input with its first mandatory consumer. Outline later outcomes, dependencies
 and acceptance criteria until the preceding proof is available.
 
+For a selected milestone, put the complete `dvt-prerequisites` declaration in
+the plan using `${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md`. Before the
+plan gate, run this check from the project root.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" check --prerequisites --milestone NAME
+```
+
+Defer an unsupported edge or bind its evidence and recheck the amended plan.
+
 ## Harvest, reconcile and partition
 
 Build an obligations table citing source path and section for each deliverable,

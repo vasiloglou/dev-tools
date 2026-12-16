@@ -936,7 +936,7 @@ def layered(project, cli_imports_sizes=True):
 
 
 def fake_gnd(project, report=None, exit_code=0, stderr="", newer=False, comparison=None, discovery=None, cases=None,
-             synth_exit=0, synth_stderr=""):
+             synth_exit=0, synth_stderr="", settings=RULES_SETTINGS):
     """A stand-in for gnd: it keeps the model and the facts it is given and prints the report prepared for it.
     `check --help` names the flags of a GND newer than 0.3.0 when `newer`; with `--baseline-model` it keeps the
     base edition and prints `comparison`. With `discovery`, `gnd discover` has the guarded-join family and
@@ -984,7 +984,7 @@ def fake_gnd(project, report=None, exit_code=0, stderr="", newer=False, comparis
     (folder / "report.json").write_text(report if isinstance(report, str) else json.dumps(report or gnd_report()))
     (folder / "exit.txt").write_text(str(exit_code))
     (folder / "stderr.txt").write_text(stderr)
-    (project / RULES_SETTINGS).write_text(json.dumps({"gnd_command": str(script)}))
+    (project / settings).write_text(json.dumps({"gnd_command": str(script)}))
     return folder
 
 
@@ -8764,11 +8764,11 @@ class MvpProject(ProgressProject):
         self.rule(3, delta=dict(reviewed=source["files"][0]["sha256"], ruled=progress_digest(self.plan),
                                 reason="Bind the amended core and its acceptance command"))
 
-    def declare(self, declaration=MVP, count=2):
+    def declare(self, declaration=MVP, count=2, *, extra=""):
         self.notes.mkdir(parents=True)
         close = dict(CLOSE, phases=[f"phase-{n}" for n in range(1, count + 1)], requirements={"exit": BOTH})
         line = "" if declaration is None else "dvt-mvp " + json.dumps(declaration) + "\n"
-        self.plan.write_text("# Scan\nOptional phase-4 CSV export deferred.\n" + line +
+        self.plan.write_text("# Scan\nOptional phase-4 CSV export deferred.\n" + line + extra +
                              "dvt-close " + json.dumps(close) + "\n")
         if declaration is not None:
             self.review_plan(self.plan, self.harness)
@@ -9439,6 +9439,310 @@ def roadmap_scan(tmp_path, request):
     p = RoadmapScan(tmp_path, request.param, "phase")
     p.env.update(PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", PYTEST_ADDOPTS="-p no:cacheprovider")
     return p
+
+
+def prerequisite_line(data):
+    return "dvt-prerequisites " + json.dumps(data, separators=(",", ":")) + "\n"
+
+
+def prerequisite_scan(p, harness, *, renamed=False):
+    roadmap = isinstance(p, RoadmapScan)
+    workflow = "phase" if roadmap else "milestone"
+    launcher = p.plugin / "bin/dvt-python"
+    resolver = p.plugin / "skills/workflow-routing/scripts/setup.py"
+    route = subprocess.run([launcher, resolver, "resolve", "--project", ".", "--harness", harness,
+                            "--requested", workflow], cwd=p.root, env=p.env, capture_output=True, text=True)
+    assert (route.returncode, route.stdout.strip()) == (0, workflow), route.stderr
+    assert REAL_GND, "the prerequisite gate needs the pinned GND on PATH or in GND_COMMAND"
+    p.gnd_settings = p.root / ".devtools/rules_check.settings.json"
+    p.gnd_settings.write_text(json.dumps({"gnd_command": REAL_GND}))
+    if roadmap:
+        p.prepare_scan()
+        p.subject, p.selector = p.context, ("--phase", "01")
+        locked = "python -m pytest -q --phase 01 " + ROADMAP_NODE
+    else:
+        p.sample()
+        commit(p.root)
+        p.subject, p.selector = p.plan, ("--milestone", "reader")
+        locked = LIST
+    sample = p.root / "sample"
+    pairs = [(path.relative_to(sample).as_posix(), progress_digest(path)) for path in sorted(sample.rglob("*"))
+             if path.is_file()]
+    tree = hashlib.sha256(json.dumps(pairs, separators=(",", ":")).encode()).hexdigest()
+    outcome, reader, export = ("inventory", "load", "publish") if renamed else ("list", "reader", "export")
+    command = "python scan.py sample"
+    common = dict(outcome=outcome, input=dict(revision=git_in(p.root, "rev-parse", "HEAD"),
+                                              path="sample", sha256=tree), command=command)
+    evidence = p.root / "evidence"
+    evidence.mkdir()
+
+    def save(name, content):
+        path = evidence / name
+        path.write_bytes(content)
+        return dict(path=path.relative_to(p.root).as_posix(), sha256=progress_digest(path))
+
+    expected = save("expected", b"a.txt\nb.csv\n")
+    original = p.scanner.read_bytes() if p.scanner.exists() else None
+    export_csv = "Path('export.csv').write_text(','.join(names))\n"
+    trials = {}
+    for name, source in (("full", SCAN + export_csv), ("no-export", SCAN),
+                         ("no-reader", "from pathlib import Path\nnames = ['reader unavailable']\n" + export_csv)):
+        p.scanner.write_text(source + PRINT_NAMES)
+        result = subprocess.run(command.split(), cwd=p.root, env=p.env, capture_output=True)
+        assert result.returncode == 0, result.stderr
+        assert result.stdout == (b"reader unavailable\n" if name == "no-reader" else b"a.txt\nb.csv\n")
+        p.observe(locked, code=int(name == "no-reader"))
+        trials[name] = dict(exit=result.returncode, stdout=save(name, result.stdout))
+        (p.root / "export.csv").unlink(missing_ok=True)
+    if original is None:
+        p.scanner.unlink()
+    else:
+        p.scanner.write_bytes(original)
+
+    edges = []
+    for requirement, trial in ((reader, "no-reader"), (export, "no-export")):
+        proof = dict(common, requires=requirement, kind="omission", expected=expected,
+                     baseline=trials["full"], omitted=trials[trial])
+        edges.append(dict(requires=requirement, proof=save(requirement + ".json", json.dumps(proof).encode())))
+    ruling = dict(common, requires=reader, decision="owner approved", reason="Use the approved input reader.")
+    save("constraint.md", ("dvt-constraint " + json.dumps(ruling) + "\n").encode())
+    commit(p.root)
+    return dict(version=1, **common, edges=edges)
+
+
+def prerequisite_check(p, code, *diagnostics):
+    before = progress_files(p.root)
+    head = git_in(p.root, "rev-parse", "HEAD")
+    result = subprocess.run([p.plugin / "bin/dvt-python", p.plugin / "skills/process-phase/scripts/phase_tool.py",
+                             "--format", "json", "check", "--prerequisites", *p.selector],
+                            cwd=p.root, env=p.env, text=True, capture_output=True)
+    assert result.returncode == code, (result.stdout, result.stderr)
+    reply = json.loads(result.stdout)
+    assert reply["ok"] is (code == 0), reply
+    for value in diagnostics:
+        assert value in result.stdout, reply
+    assert progress_files(p.root) == before and git_in(p.root, "rev-parse", "HEAD") == head
+
+
+def prerequisite_planning(p, harness, case):
+    plan = prerequisite_scan(p, harness, renamed=case == "T1-renamed")
+    roadmap = isinstance(p, RoadmapScan)
+    selection = prerequisite_line(plan) if case.startswith("T1") else ""
+    if not roadmap:
+        p.declare(extra=selection)
+    original = p.subject.read_text()
+    if selection and not roadmap:
+        original = original.replace(selection, "")
+    reader, export = plan["edges"]
+    corrected = dict(plan, edges=[reader])
+
+    def propose(data, code, *diagnostics):
+        p.subject.write_text(original + prerequisite_line(data))
+        prerequisite_check(p, code, *diagnostics)
+
+    def unsupported(data, edge):
+        propose(data, 1, "prerequisite_supported", edge["requires"], plan["outcome"], p.subject.name)
+
+    if case.startswith("T1"):
+        for edges in ([reader, export], [export, reader]):
+            unsupported(dict(plan, edges=edges), export)
+        if roadmap:
+            p.blocked(".", *APPROVE_SCAN)
+        else:
+            # Bind the unsupported plan to a real ruling before asking to enter.
+            git_in(p.root, "restore", "--", str(p.subject.relative_to(p.root)))
+            p.approve()
+            p.refuse("check", ".")
+        unsupported(dict(plan, edges=[reader, dict(export, proof=None)]), export)
+        propose(corrected, 0)
+        propose(dict(plan, edges=[]), 0)
+        return
+
+    proof_path = p.root / reader["proof"]["path"]
+    proof = json.loads(proof_path.read_bytes())
+
+    def bind(obj):
+        proof_path.write_text(json.dumps(obj))
+        return dict(corrected, edges=[dict(reader, proof=dict(reader["proof"], sha256=progress_digest(proof_path)))])
+
+    if case == "T2-evidence":
+        propose(corrected, 0)
+        for delta in (dict(requires="other"), dict(outcome="other"), dict(command="python scan.py elsewhere"),
+                      dict(input=dict(plan["input"], sha256="0" * 64)),
+                      dict(input=dict(plan["input"], revision="0" * 40)),
+                      dict(baseline=proof["omitted"]), dict(omitted=dict(proof["omitted"], exit=2))):
+            propose(bind(dict(proof, **delta)), 1)
+        for change in (dict(revision="0" * 40), dict(sha256="0" * 64)):
+            stale = dict(plan["input"], **change)
+            propose(dict(bind(dict(proof, input=stale)), input=stale), 1)
+        propose(bind(proof), 0)
+        proof_path.unlink()
+        prerequisite_check(p, 1)
+        propose(bind(proof), 0)
+        store = p.root / "evidence"
+        removed = store.rename(p.root / "saved-evidence")
+        prerequisite_check(p, 1)
+        removed.rename(store)
+        captured = p.root / proof["omitted"]["stdout"]["path"]
+        saved = captured.read_bytes()
+        captured.write_bytes(saved + b"\n")
+        prerequisite_check(p, 1)
+        captured.write_bytes(saved)
+        extra = p.root / "sample/new.txt"
+        extra.touch()
+        prerequisite_check(p, 1)
+        extra.unlink()
+        ruling = p.root / "evidence/constraint.md"
+        scoped = dict(plan, requires=reader["requires"], kind="constraint")
+        for key in ("version", "edges"):
+            del scoped[key]
+
+        def constraint():
+            return bind(dict(scoped, ruling=dict(path="evidence/constraint.md", sha256=progress_digest(ruling))))
+
+        propose(constraint(), 0)
+        ruling.write_text(ruling.read_text().replace('"requires": "reader"', '"requires": "export"'))
+        commit(p.root)
+        propose(constraint(), 1)
+        return
+
+    if case == "T2-selection":
+        propose(dict(corrected, edges=[]), 0)
+        propose({k: v for k, v in corrected.items() if k != "edges"}, 1)
+        propose(dict(corrected, outcome="", edges=[]), 1)
+        line = prerequisite_line(corrected)
+        p.subject.write_text(original + line.replace('{"version":', '{"version":1,"version":', 1))
+        prerequisite_check(p, 1)
+        p.subject.write_text(original + "```text\n" + line + "```\n")
+        prerequisite_check(p, 1)
+        return
+
+    # Exercise the ordinary read-only gate on an unselected, approved subject.
+    ordinary = (("check", "--plans", "01") if roadmap else
+                ("milestone", "setup", "--name", "reader", "--phase", "phase-1", "--harness", harness))
+    before = progress_files(p.root)
+    baseline = p.run(*ordinary)
+    assert progress_files(p.root) == before
+    settings = p.gnd_settings.read_bytes()
+    p.gnd_settings.write_text('{"gnd_command":"no-such-gnd"}')
+    before = progress_files(p.root)
+    assert p.run(*ordinary) == baseline and progress_files(p.root) == before
+    propose(corrected, 1)
+    propose(dict(plan, edges=[]), 1)
+    p.gnd_settings.write_bytes(settings)
+    propose(corrected, 0)
+    pack = p.plugin / "skills/components/references/phase-prerequisite-rules.json"
+    saved = pack.read_bytes()
+    rules = json.loads(saved)
+    edge_rule = next(row for row in rules["rules"] if row["id"] == "prerequisite_supported")
+    edge_rule["consequent"] = {"absence": edge_rule["antecedent"][0]}
+    pack.write_text(json.dumps(rules))
+    unsupported(corrected, reader)
+    pack.write_bytes(saved)
+    prerequisite_check(p, 0)
+    rules["rules"].remove(edge_rule)
+    pack.write_text(json.dumps(rules))
+    prerequisite_check(p, 1)
+    pack.write_bytes(saved)
+    ids = ("prerequisite_supported", "outcome_inventory_complete")
+    for state, count in (("indeterminate", 1), ("pass", 0)):
+        rows = [dict(verdict(name, state if i == 0 else "pass"),
+                     guarded_antecedent=dict(binding_count=count if i == 0 else 1, first_empty_atom_index=None))
+                for i, name in enumerate(ids)]
+        fake_gnd(p.root, gnd_report(*rows, rules=ids, version=16), newer=True, settings=p.gnd_settings)
+        prerequisite_check(p, 1)
+    rows[1]["guarded_antecedent"]["binding_count"] = 0
+    fake_gnd(p.root, gnd_report(*rows, rules=ids, version=16), newer=True, settings=p.gnd_settings)
+    propose(dict(plan, edges=[]), 1)
+    p.gnd_settings.write_bytes(settings)
+    propose(dict(plan, edges=[]), 0)
+
+
+PREREQUISITE_CASES = ["T1-edges", "T1-renamed", "T2-evidence", "T2-selection", "T3-dependency"]
+
+
+@pytest.mark.parametrize("case", PREREQUISITE_CASES)
+def test_gnd_first_core_planning_milestone(mvp, case):
+    prerequisite_planning(mvp, mvp.harness, case)
+
+
+@pytest.mark.parametrize("case", PREREQUISITE_CASES)
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_gnd_first_core_planning_roadmap(roadmap_scan, harness, case):
+    prerequisite_planning(roadmap_scan, harness, case)
+
+
+def prerequisite_filter_outputs(p, locked):
+    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
+    p.observe("python scan.py sample --suffix .txt", output="a.txt\n")
+    p.observe(locked)
+    scanner = p.scanner.read_text()
+    assert FILTER in scanner
+    p.scanner.write_text(scanner.replace(FILTER, "names = [n for n in names if n.endswith('.txt')]\n"))
+    assert "b.csv" in p.observe(locked, code=1)
+
+
+def test_gnd_first_core_T4_milestone(mvp):
+    p = mvp
+    plan = prerequisite_scan(p, p.harness)
+    selected = prerequisite_line(dict(plan, edges=plan["edges"][:1]))
+    p.declare(extra=selected)
+    base = git_in(p.root, "rev-parse", "HEAD")
+    p.approve(legacy=True)
+    p.historical_start(p.notes)
+    p.scanner.write_text(SCAN + "print(names[0])\n")
+    p.observe("python scan.py sample", output="a.txt\n")
+    failed = p.prove(legacy=True, code=1)
+    assert "b.csv" in failed.read_text()
+    p.refuse("complete", "latest exit 0|successful LIST")
+    p.approve("phase-2", "FILTER", BOTH)
+    p.refuse("check", "LIST|core|phase-1", "phase-2")
+
+    git_in(p.root, "reset", "--hard", base)
+    p.approve()
+    p.transition("start")
+    p.scanner.write_text(SCAN + PRINT_NAMES)
+    first = p.prove()
+    assert p.unit("complete")["record_sha256"] == progress_digest(first)
+    p.approve("phase-2", "FILTER", BOTH, first)
+    token = p.unit("check", phase="phase-2")["token"]
+    proof = p.root / plan["edges"][0]["proof"]["path"]
+    for path, changed in ((proof, proof.read_text() + "\n"), (p.plan, p.plan.read_text().replace(selected, ""))):
+        saved = path.read_bytes()
+        path.write_text(changed)
+        p.refuse("start", ".", "phase-2", expect=token)
+        path.write_bytes(saved)
+    p.transition("start", "phase-2")
+    assert p.tests.read_text() == LIST_TEST
+    p.tests.write_text(LIST_TEST + FILTER_TEST)
+    p.scanner.write_text(SCAN + FILTER + PRINT_NAMES)
+    p.observe(BOTH)
+    prerequisite_filter_outputs(p, LIST)
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_gnd_first_core_T4_roadmap(roadmap_scan, harness):
+    p = roadmap_scan
+    plan = prerequisite_scan(p, harness)
+    selected = prerequisite_line(dict(plan, edges=plan["edges"][:1]))
+    original = p.context.read_text()
+    p.context.write_text(original + selected)
+    p.approve_scan()
+    partial = p.candidate(broken=True)
+    p.blocked("pytest exited 1|test_lists_files|failed", *partial, "--run-pytest")
+    p.blocked("missing wave accepted|prototype", *START_FILTER)
+    complete = p.candidate(retry=True)
+    p.run(*complete, "--run-pytest")
+    proof = p.root / plan["edges"][0]["proof"]["path"]
+    for path, changed in ((proof, proof.read_text() + "\n"), (p.context, original)):
+        saved = path.read_bytes()
+        path.write_text(changed)
+        p.blocked(".", *START_FILTER)
+        path.write_bytes(saved)
+    p.run(*p.candidate("2"))
+    p.run("check", "--testlock", "01")
+    p.observe("python -m pytest -q --phase 01")
+    prerequisite_filter_outputs(p, "python -m pytest -q --phase 01 " + ROADMAP_NODE)
 
 
 PREMISE_ERROR = "premise|observation|hidden|listing[.]txt"

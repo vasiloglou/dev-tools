@@ -41,6 +41,11 @@ with `dvt-mvp` alongside `dvt-close`. Cite the preceding core record in
 to the exact focused command. Later phases need the verified terminal
 record directly or through completed dependencies.
 
+If the plan selected `dvt-prerequisites`, check the bound edges before
+detailing an addition with `phase_tool.py check --prerequisites --milestone NAME`.
+Resolve any refusal against the approved plan and check the current core proof
+and spec approval before entry.
+
 Follow [plan rounds and approval](references/review-convergence.md#plan-rounds-and-approval)
 for `dvt-plan-review`. Verify the retained round and any `dvt-plan-delta`
 before proceeding. Preserve review history through resume and amendments.

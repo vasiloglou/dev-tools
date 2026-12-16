@@ -1240,6 +1240,7 @@ def test_paired_catalog(installed, side):
     paths["skills/commit-checks/scripts/governed.py"] = "100644"
     paths["skills/commit-checks/scripts/feature_choices.py"] = "100644"
     paths["skills/commit-checks/references/feature-inventory.json"] = "100644"
+    paths["skills/components/references/phase-prerequisite-rules.json"] = "100644"
 
     for entry in ("process-phase", "process-milestone-phase"):
         paths[f"skills/{entry}/scripts/local_review.py"] = "100644"
@@ -1251,7 +1252,7 @@ def test_paired_catalog(installed, side):
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 195 and len(inventory["executable"]) == 7
+    assert len(inventory["shared"]) == 196 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5
@@ -1301,6 +1302,7 @@ def test_paired_invocation(installed, side):
         assert b"dvt-obligation" in body and b"dvt-estimate" in body
         assert b"--base BASE --candidate TIP" in body
         if origin == "dvtm":
+            assert b"phase_tool.py check --prerequisites --milestone NAME" in body
             # Check each permission addition independently of the full protocol.
             start = b"## Required phase token recording\n"
             driver = b"### Driver evidence for a private action\n"
@@ -1352,8 +1354,9 @@ def test_paired_invocation(installed, side):
             assert b"only with permission to execute project tests" in suffix
             assert b"dvt-plan-review" in suffix and b"defaults to zero rounds" in suffix
             assert b"status --planning --phase NN" in suffix
+            assert b"phase_tool.py check --prerequisites --phase NN" in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "40bcd8af264a049ccf74027a3996e54c9fc1ca8d42eadeaee6d4a6e518451b7a"
+                "5e8ffa2148c517b7fc31b9c6da2b6f3c6f6874bf7cb685b22732a71d249e1c61"
             )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)

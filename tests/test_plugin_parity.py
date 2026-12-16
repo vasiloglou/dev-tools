@@ -32,7 +32,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 197 paths, 56 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -73,9 +73,9 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 196
+    assert len(paths) == len(set(paths)) == 197
     assert len(cases["features"]) == 23
-    assert len(cases["documents"]) == 139 and len(cases["observations"]) == 43
+    assert len(cases["documents"]) == 140 and len(cases["observations"]) == 43
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -614,6 +614,28 @@ print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
 """
     return subprocess.run([python, "-I", "-S", "-B", "-c", script, RUNNER, name, provider, mutation],
                           cwd=repo, umask=umask, capture_output=True, text=True)
+
+
+def test_parity_prerequisite_refusal_in_one_installation(repo):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = runner["catalog"]()[0]
+    name = "skills/components/scripts/rules_check.py"
+    requests = {name: runner["probe_requests"](cases)[name]}
+    expected = {name: cases["observations"]["rules_check"]}
+    path = repo / "plugins/dvtp" / name
+    original = path.read_bytes()
+    dispatch = b"return prerequisite_rules(args.prerequisites, as_json=args.format == 'json')"
+    assert original.count(dispatch) == 1
+    try:
+        # Keep the report intact while allowing a rejected edge to exit 0.
+        permissive = dispatch.removeprefix(b"return ") + b"\n            return 0"
+        path.write_bytes(original.replace(dispatch, permissive))
+        with pytest.raises(ValueError, match=r"rules_check\.py: .*expected exit 1 .*got 0"):
+            runner["installed_probes"]("dvtp", requests)
+    finally:
+        path.write_bytes(original)
+    for side in SIDES:
+        assert runner["installed_probes"](side, requests) == expected
 
 
 def test_parity_mvp_first_missing_proof(repo):

@@ -1136,6 +1136,68 @@ def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
     return int(pop_path is not None and bool(results))
 
 
+def prerequisite_counts(facts, types):
+    """Validate the supplied inventory before comparing GND's binding counts."""
+    if not isinstance(facts, dict) or facts.keys() != types['facts'].keys():
+        raise Problem('incomplete prerequisite population')
+    inventories = {}
+    for name, rows in facts.items():
+        roles = [role for role, _ in types['facts'][name]['roles']]
+        if not isinstance(rows, list) or any(
+                not isinstance(row, dict) or row.keys() != set(roles)
+                or any(not isinstance(v, str) or not v.strip() for v in row.values()) for row in rows):
+            raise Problem(f'invalid rows for {name}')
+        inventories[name] = {tuple(row[k] for k in roles) for row in rows}
+        if len(inventories[name]) != len(rows):
+            raise Problem(f'duplicate rows for {name}')
+    outcomes = inventories['selected_outcome']
+    if not outcomes or any((row['outcome'],) not in outcomes for rows in facts.values() for row in rows):
+        raise Problem('missing selected outcome')
+    return {'outcome_inventory_complete': len(outcomes), 'prerequisite_supported': len(facts['proposed_edge'])}
+
+
+def prerequisite_rules(pop_path, *, as_json):
+    """Require both installed guarded rules and a verdict over every supplied binding."""
+    try:
+        path = Path(__file__).resolve().parents[1] / 'references/phase-prerequisite-rules.json'
+        pack = json.loads(path.read_bytes())
+        types, rules = pack['types'], pack['rules']
+        facts = json.loads(pop_path.read_bytes())['facts']
+        counts = prerequisite_counts(facts, types)
+        if len(rules) != len(counts) or {r['id'] for r in rules if r['type'] == 'guarded'} != counts.keys():
+            raise Problem('incomplete installed prerequisite rules')
+        gnd, available = trial_gnd_command()
+        if not available:
+            raise Problem(f'prerequisite rules require GND at {GND_REVISION}')
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder / 'model.json').write_text(json.dumps(model(types, rules)), encoding='utf-8')
+            report = judge(gnd, folder, {'facts': facts}, None, diagnose=True)
+        broken, unclear = findings(report, rules)
+        observed = bindings(report)
+        if (len(report['verdicts']) != len(counts) or observed != counts
+                or any(type(value) is not int for value in observed.values())):
+            raise Problem('GND gave incomplete prerequisite binding counts')
+        for row in report['verdicts']:
+            name = row['address'].removeprefix('constraint:')
+            if row['verdict'] == 'vacuous' and counts[name] == 0:
+                continue
+            if row['verdict'] not in ('pass', 'fail') or (row['verdict'] == 'fail' and not broken):
+                raise Problem(f'GND could not judge {name}')
+        results = [dict(rule=r['id'], binding=b, remedy=r['remedy']) for _, r, b, _ in broken]
+        allowed = (0,) if counts['prerequisite_supported'] else (0, 2)
+        if unclear or (not results and report['exit_code'] not in allowed):
+            raise Problem('inconsistent prerequisite verdict')
+    except (Problem, OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        results = [dict(rule='prerequisites', binding=None, remedy=str(exc))]
+    if as_json:
+        print(json.dumps(dict(ok=not results, results=results)))
+    else:
+        print('\n'.join(f"{row['rule']}: {describe(row['binding'])} {row['remedy']}" for row in results)
+              or 'prerequisites: no findings')
+    return int(bool(results))
+
+
 def handoff_rules(pop_path: Path | None, as_json: bool) -> int:
     """Judge observed hand-off facts or check every required rule on both its examples."""
     gnd = shutil.which('gnd')
@@ -1313,6 +1375,7 @@ def main(argv: list[str] | None = None) -> int:
     search_view.add_argument('--working-tree', metavar='BASE', help='judge the working-tree search requirement against BASE')
     search_view.add_argument('--staged', action='store_true', help='judge the staged search requirement')
     search_view.add_argument('--range', dest='revision_range', help='judge each commit in BASE..TIP')
+    run_check.add_argument('--prerequisites', type=Path, metavar='POPULATION', help='judge prerequisite edges')
     run_check.add_argument('--handoff', type=Path, metavar='POPULATION', help='judge a hand-off population')
     run_check.add_argument('--trials', type=Path, metavar='POPULATION', help='judge phase trials or a paid launch')
     run_check.add_argument('--branches', type=Path, metavar='POPULATION', help='judge local phase branch registrations')
@@ -1330,17 +1393,28 @@ def main(argv: list[str] | None = None) -> int:
     find.add_argument('--require', action='store_true', help='fail when GND, or its guarded-join family, is missing')
     find.add_argument('--format', choices=('text', 'json', 'toml'), default='text')
     args = parser.parse_args(argv)
-    if PLUGIN:
-        project = checkout_root() if args.root == Path.cwd() else args.root.resolve()
-        SETTINGS_FILE = project / '.devtools' / 'rules_check.settings.json'
+    project = checkout_root() if args.root == Path.cwd() else args.root.resolve()
+    prerequisites = getattr(args, 'prerequisites', None)
+    project_settings = project / '.devtools' / 'rules_check.settings.json'
+    if PLUGIN or (prerequisites and project_settings.is_file()):
+        SETTINGS_FILE = project_settings
         # Standalone component checks and shipped rule populations have no
         # dependency on workflow delivery. Only plan facts need a phase tool.
         plans = ((args.command == 'check' and bool(args.phase)) or
                  (args.command == 'test' and not (args.handoff or args.trials or args.branches or args.search)))
-        SETTINGS = load_settings(SETTINGS_FILE, plans=plans)
+        try:
+            SETTINGS = load_settings(SETTINGS_FILE, plans=plans)
+        except SystemExit:
+            if not prerequisites:
+                raise
+            result = dict(rule='prerequisites', binding=None, remedy=f'invalid GND settings: {SETTINGS_FILE}')
+            print(json.dumps(dict(ok=False, results=[result])) if args.format == 'json' else result['remedy'])
+            return 1
     if args.command == 'check' and args.phase and args.base:
         parser.error('--phase judges the plans as written: leave out --base')
     try:
+        if getattr(args, 'prerequisites', None):
+            return prerequisite_rules(args.prerequisites, as_json=args.format == 'json')
         if args.command == 'trial-gnd':
             command, available = trial_gnd_command()
             print(json.dumps({'command': command, 'available': available}))

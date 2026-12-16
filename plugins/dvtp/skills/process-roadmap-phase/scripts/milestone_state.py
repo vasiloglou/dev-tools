@@ -333,6 +333,8 @@ class Checkout:
         self.visiting = set()
         self.inventories = {}
         self.plan_reviews = {}
+        self.prerequisite_snapshots = set()
+        self.judged_prerequisites = set()
 
     def history(self, rev, path):
         """Follow the branch that introduced the file through ordinary merges."""
@@ -765,6 +767,31 @@ class Milestone:
             raise Refusal("LEGACY", message) from exc
         require(common == before, "LEGACY", message)
 
+    def plan_prerequisites(self, plan, gate, rev):
+        """The plan ruling retains the declaration, input tree and transitive evidence digests."""
+        db = self.git
+        if b"dvt-prerequisites" not in plan or not db.tool.prerequisite_declarations(plan, "dvt-prerequisites"):
+            previous = [name for name in self.inventory(gate) if name[4:] == "plan.md"][:-1]
+            for name in reversed(previous):
+                earlier = self.introduction(gate, f"{self.home}/{name}")
+                raw = db.historical(earlier, self.plan, "NO_PLAN")
+                if b"dvt-prerequisites" in raw and db.tool.prerequisite_declarations(raw, "dvt-prerequisites"):
+                    raise Refusal("BAD_PREREQUISITE", f"{self.plan}: restore the approved prerequisite selection")
+            return
+        snapshots = [gate, rev]
+        if db.live and rev == db.head:
+            snapshots.append(None)
+        identity = digest(plan)
+        for snapshot in snapshots:
+            key = (identity, snapshot)
+            if key in db.prerequisite_snapshots:
+                continue
+            try:
+                db.tool.check_prerequisites(db.root, plan, revision=snapshot, verified=db.judged_prerequisites)
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
+            db.prerequisite_snapshots.add(key)
+
     def binding(self, rev, *, replay=False):
         project = self.read(rev, self.project, "NO_PROJECT")
         plan = self.read(rev, self.plan, "NO_PLAN")
@@ -782,6 +809,7 @@ class Milestone:
             decision_note(self.read(revision, self.intake, "BAD_APPROVAL"),
                           dict(project=self.git.project, planning_dir=self.unit["planning_dir"], milestone=self.name,
                                scope="plan", plan_sha256=digest(plan), decision="owner delegated (auto=true)"))
+        self.plan_prerequisites(plan, revision, rev)
         self.contracts[rev] = core_contract(plan, None if replay else self.phase)
         if self.legacy(rev, record, optional=self.contracts[rev] is not None):
             self.legacy_reviews.add(rev)

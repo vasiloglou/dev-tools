@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "2b8d9fea74e4abd9f4b5f023d66a2245d9f32b592794bcc9d9bae04062e794e4"
+CASE_SHA256 = "58697f7554a742cc7798ce2cb5b9b0aa433923610e285f360c439e523d4a2638"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -119,6 +119,7 @@ ADDITIONS.update({"skills/coders/scripts/trial_comparison.py",
 ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
               for entry in ("process-phase", "process-milestone-phase")
               for name in ("milestone_permissions", "milestone_grants", "milestone_intake", "local_review")}
+ADDITIONS.add("skills/components/references/phase-prerequisite-rules.json")
 ADDITIONS.add("skills/coders/scripts/usage_controller.py")
 ADDITIONS.update({"skills/gnd-existing-applications/SKILL.md", "skills/gnd-existing-applications/agents/openai.yaml"})
 ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml",
@@ -1722,6 +1723,67 @@ print(sys.argv[1])
             settings.unlink()
             return [s.strip() for s in out.splitlines() if s.strip().startswith(("component ", "symbol "))], err.strip()
 
+    def prerequisite_probe(self, path):
+        """Exercise the installed report consumer offline. The focused lane uses real GND."""
+        pack = path.parents[1] / "references/phase-prerequisite-rules.json"
+        rules = json.loads(pack.read_bytes())["rules"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            settings = root / ".devtools/rules_check.settings.json"
+            settings.parent.mkdir()
+            population = root / "population.json"
+            args = ("--root", root, "check", "--prerequisites", population, "--format", "json")
+
+            # A protocol double for these two single-antecedent guards. Derive
+            # bindings from the model and population actually sent by the CLI.
+            judge = root / "fixture_judge.py"
+            judge.write_text("""import json, sys
+from pathlib import Path
+
+cmd, model, population, *flags = sys.argv[1:]
+if cmd != "check" or flags != ["--rule-ids", "--allow-vacuous", "--guarded-diagnostics", "--format", "json"]:
+    sys.exit("unexpected judge invocation")
+facts = json.loads(Path(population).read_bytes())["facts"]
+verdicts = []
+for rule in json.loads(Path(model).read_bytes())["constraints"]:
+    antecedent, = rule["antecedent"]
+    rows = facts[antecedent["fact_type"]]
+    condition = rule["consequent"]
+    alternatives = [term["atom"] for term in condition.get("any_of", [condition])]
+    missing = []
+    for row in rows:
+        bound = {var: row[key] for key, var in antecedent["bind"].items()}
+        if not any({key: bound[var] for key, var in atom["bind"].items()} in facts[atom["fact_type"]]
+                   for atom in alternatives):
+            missing.append(bound)
+    verdict = "pass" if rows else "vacuous"
+    if missing:
+        verdict = "fail"
+    verdicts.append(dict(address="constraint:" + rule["id"], offending_facts=missing,
+                         verdict=verdict, guarded_antecedent=dict(binding_count=len(rows))))
+states = {row["verdict"] for row in verdicts}
+code = 2 if "vacuous" in states else 0
+if "fail" in states:
+    code = 1
+print(json.dumps(dict(schema_version=16, exit_code=code, verdicts=verdicts)))
+sys.exit(code)
+""")
+            settings.write_text(json.dumps({"gnd_command": shlex.join([sys.executable, "-I", "-S", str(judge)])}))
+            accepted, refused = {}, {}
+            for rule in rules:
+                for kind, expected_exit, answers in (("passes", 0, accepted), ("fails", 1, refused)):
+                    population.write_text(json.dumps({"facts": rule["examples"][kind]}))
+                    output, _ = command(path, *args, code=expected_exit)
+                    answers[rule["id"]] = json.loads(output)
+
+            # Replay a supported, nonempty population with an absent runtime.
+            edge = next(rule for rule in rules if rule["id"] == "prerequisite_supported")
+            population.write_text(json.dumps({"facts": edge["examples"]["passes"]}))
+            settings.write_text(json.dumps({"gnd_command": shlex.quote(str(root / "missing-gnd"))}))
+            output, _ = command(path, *args, code=1)
+            refused["runtime_unavailable"] = json.loads(output)
+            return accepted, refused
+
     def rules_check(self, path):
         tool = load(path)
         starter, _ = command(path, "init", "--print")
@@ -1734,11 +1796,12 @@ print(sys.argv[1])
             kinds = {kind for rule in rules for kind, _, _ in examples(rule)}
             observed(kinds, {"passes", "fails"})
             seen[file.name] = len(rules)
-        require(len(seen) == 4 and all(seen.values()), "missing rule examples")
+        require(len(seen) == 5 and all(seen.values()), "missing rule examples")
         malformed = examples({"examples": {"fails": {"fact": "invalid"}}})
         observed(malformed is None, True)
         _, err = command(path, "check", "--phase", "01", "--base", "HEAD", code=2, reason="leave out --base")
-        return [seen, active], err.strip().split(": ")[-1]
+        accepted, denied = self.prerequisite_probe(path)
+        return [seen, active, accepted], [err.strip().split(": ")[-1], denied]
 
     def handoff(self, path):
         listing = ["list", "--json"]

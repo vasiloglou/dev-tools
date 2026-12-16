@@ -263,6 +263,11 @@ Details: `references/plan.md`; template: `templates/PLAN.md`.
 
 ## Step 4 — Implement
 
+For a phase whose CONTEXT selects `dvt-prerequisites`, use
+`phase_tool.py check --prerequisites --phase NN` to inspect a refusal before
+accepting or adopting a wave. Restore the approved evidence or return a
+changed plan for approval. Check the prototype proof and execution permission.
+
 For version 1, accept wave 1 with `wave-accept NN 1 --candidate FULL_SHA --run-pytest`
 only with permission to execute project tests. Show the result at the first
 checkpoint. If it fails, hold later product work and recover the prototype.
