@@ -1,0 +1,38 @@
+tests/test_review_tool.py::test_gnd_first_repair_baseline_installed
+tests/test_review_tool.py::test_gnd_first_repair_delivered_and_seeded_ledger[dvtp]
+tests/test_review_tool.py::test_gnd_first_repair_delivered_and_seeded_ledger[dvtm]
+tests/test_review_tool.py::test_gnd_first_repair_installed_brief_aliases[dvtp]
+tests/test_review_tool.py::test_gnd_first_repair_installed_brief_aliases[dvtm]
+tests/test_review_tool.py::test_gnd_first_repair_synced
+tests/test_review_tool.py::test_gnd_first_repair_requires_bound_complete_evidence
+tests/test_review_tool.py::test_gnd_first_repair_decision_and_replay_identity
+tests/test_review_tool.py::test_gnd_first_repair_strict_json_and_missing_judgment
+tests/test_review_tool.py::test_gnd_first_repair_scoped_external_predicate
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_observations[dvtp]
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_observations[dvtm]
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_mutation[rules_check-return check_repairs(project, repair, args.format == 'json')-check_repairs(project, repair, args.format == 'json')\n            return 0]
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_mutation[review_tool-try a changed model-keep the same model]
+tests/test_plugin_parity.py::test_gnd_first_repair_installed_mutation[review_tool-DIFF_SUBJECTS = ("phase", "pr")-DIFF_SUBJECTS = ("phase", "pr", "spec")]
+
+15/531 tests collected (516 deselected) in 0.07s
+tests/test_review_tool.py::test_a_diff_brief_tells_the_reviewer_to_look_for_code_fitted_to_its_examples
+tests/test_review_tool.py::test_a_brief_with_no_diff_subject_carries_no_check_for_fitted_code
+tests/test_review_tool.py::test_the_ledger_needs_every_cell_and_a_fixed_finding_needs_reproduction_and_a_commit
+tests/test_review_tool.py::test_f3_a_changed_file_stops_the_run_before_any_command
+tests/test_review_tool.py::test_r2_f5_a_ledger_row_after_a_blank_line_is_still_read
+tests/test_review_tool.py::test_r3_f5_a_saved_review_or_brief_that_changed_fails_status[delete]
+tests/test_review_tool.py::test_r3_f5_a_saved_review_or_brief_that_changed_fails_status[empty]
+tests/test_review_tool.py::test_r3_f5_a_saved_review_or_brief_that_changed_fails_status[edit_review]
+tests/test_review_tool.py::test_r3_f5_a_saved_review_or_brief_that_changed_fails_status[edit_brief]
+tests/test_review_tool.py::test_packet_reviewer_refuses_when_json_question_differs_from_brief
+
+10/237 tests collected (227 deselected) in 0.03s
+tests/test_plugins.py::test_rules_check_in_a_plugin_uses_the_plugins_own_scripts
+tests/test_plugins.py::test_paired_invocation[dvtp]
+tests/test_plugins.py::test_paired_invocation[dvtm]
+tests/test_tools.py::test_phase_directory_alone_ships_the_review_helper
+tests/test_tools.py::test_gnd_first_reader_installed[dvtp]
+tests/test_tools.py::test_gnd_first_reader_installed[dvtm]
+tests/test_plugin_parity.py::test_parity_prerequisite_refusal_in_one_installation
+
+7/1657 tests collected (1650 deselected) in 1.37s
