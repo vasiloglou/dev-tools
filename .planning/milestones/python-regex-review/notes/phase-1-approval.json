@@ -23,6 +23,7 @@
     "devtools/release_plugins.py",
     "docs/adopt.html",
     "docs/rules.html",
+    "examples/components-check.yml",
     "plugins/dvtm/.claude-plugin/plugin.json",
     "plugins/dvtm/skills/commit-checks/SKILL.md",
     "plugins/dvtm/skills/commit-checks/references/components-check.yml",
@@ -53,12 +54,12 @@
     "tests/test_release_plugins.py",
     "tests/test_sync.py"
   ],
-  "spec_sha256": "25c49515d245e6ff5ad41c6a6676781ad1d8e0146c83c7ee9573d1497b016b36",
-  "ruling_sha256": "80d7a498409a0130c7b14f00c6c97a5413aa5c70c8684bf6c41efbd1bc9e75b3",
-  "decision": "owner approved",
-  "delegation_sha256": null,
+  "spec_sha256": "adb90d062fa0de6799cf868ba3edb5a25476676f6ed8a59dbc95254d66200d38",
+  "ruling_sha256": "1ce8bef6cc36b057d75dd3a3eedc4e3cef1b99d46e076f18856f3a6a43b65665",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "a4c07d770d455ea931f349b5b38a6b8d44014631d4c40268f65e16830e8887a5",
   "hook_exception": null,
-  "previous": null,
+  "previous": "26d9c92120a8412ed49c8083ac41c5ef2f3d32b3e0789db98a3dfcd6da7a6eee",
   "dependencies": {},
   "obligations": {
     "O1": [
@@ -84,7 +85,9 @@
       "CHANGED",
       "STAGED",
       "RANGE",
-      "REACH"
+      "REACH",
+      "GOVERNED",
+      "CATALOG"
     ]
   },
   "requirements": {
@@ -102,7 +105,9 @@
     "CHANGED": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main",
     "STAGED": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged",
     "RANGE": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
-    "REACH": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/python-regex-review/notes/phase-1-reach-start.json"
+    "REACH": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/python-regex-review/notes/phase-1-reach-start.json",
+    "GOVERNED": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_governed_completion.py -k 'delivered_pr_judges_with_target_reader or r1_governed_pr_with_python_safety' -q",
+    "CATALOG": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_reach_upgrade.py::test_upgrade_prior_catalog -q"
   },
   "verification": {
     "driver": "codex",

@@ -228,3 +228,19 @@ The owner selected **corpus-first** (o) 2026-12-16 for serialized policy, valida
 | expected.md | `deb0baa8c11f6fdfe39a71ba18e12b024d904c508d34dcc806a15ea39d1dcfe8` |
 
 The [owner ruling](phase-1-ruling.md) covers D1–D6, estimates and verification (o) 2026-12-16. The [entry evidence](../evidence/phase-1/planning.md) and [planning reach start](../evidence/phase-1/planning-reach-start.json) carry no approval. The owner requested phase 1 implementation (o) 2026-12-16. Preserve the approved corpus before code. Require private capture arm and fresh driver entry before implementation, matched completed-run evidence before advancement, then authorized independent diff review, refactoring review and a numbered record with actual cost, residual limits and open questions. No waiver transfers.
+
+## Implementation findings and delivery amendment · 2026-12-16
+
+**Delegated approval (auto=true).** The original §6 delivery list named the reference workflow. The two governed workflow tests require an identical copy at `examples/components-check.yml`. Add that public copy to the approved paths and change both together. The helper that upgrades an installation also uses a digest catalog. Test the catalog against actual released blobs before relying on it. These are additions to O5 and S1. Retain the original spec at a3e35e04, D1–D6, corpus, estimates, all fifteen commands, Codex driver and slow cadence.
+
+| Requirement | Selection and expected result | Impact and invalidation |
+|---|---|---|
+| GOVERNED | O5 run, exit 0 | Protect the existing independent judgment on adoption and combined policy. Repeat on workflow or dispatch changes. |
+| CATALOG | O5 run, exit 0 | Check previous-release hashes and both exports. Repeat on inventory, prior catalog or supported release changes. |
+
+```sh
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_governed_completion.py -k 'delivered_pr_judges_with_target_reader or r1_governed_pr_with_python_safety' -q
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_reach_upgrade.py::test_upgrade_prior_catalog -q
+```
+
+These controls can run against the checkout's mirrored workflow and historical Git objects. An edited workflow or invented digest must be detected. The extra checks make no change to the required results of any approved story.
