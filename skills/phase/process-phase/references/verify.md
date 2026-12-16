@@ -91,6 +91,13 @@ settings. If it has its own settings or the planning directories differ, rerun
 with the installed or synced tool from the checkout. A pending result alone
 does not imply a missing decision.
 
+A synced script checks its own settings and any project settings in
+`.devtools/phase_tool.settings.json`. If the two select different planning
+directories, status returns `resolve_policy`. Confirm the intended roadmap
+with the owner, align the planning directories through sync and commit the
+settings before retrying. Other settings can differ. A sync-only project
+does not need to create a plugin settings file.
+
 For a governed project, use the installed plugin or set `DVT_GOVERNANCE_RELEASE`
 for a synced or source script to the canonical absolute path of the matching
 trusted full dev-tools release outside the project. Check for uncommitted

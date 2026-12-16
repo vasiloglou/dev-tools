@@ -12613,6 +12613,51 @@ def test_desktop_usage_external_source(tmp_path):
     assert usage()["policy"] == "required"
 
 
+def test_desktop_usage_sync_only(tmp_path):
+    repo = tmp_path / "project"
+    scripts = repo / ".claude/skills/process-phase/scripts"
+    shutil.copytree(ROOT / "skills/phase/process-phase/scripts", scripts)
+    (scripts / "phase_tool.settings.json").write_text('{"planning_dir":"my plans"}')
+    planning = repo / "my plans"
+    planning.mkdir()
+    (planning / "STATE.md").write_text("---\ncurrent_phase: 01\nphase_status: not_started\n---\n")
+    (planning / "ROADMAP.md").write_text(ROADMAP)
+    git_in(repo, "init", "-qb", "main")
+    commit(repo)
+    raw = subprocess.check_output([sys.executable, scripts / "phase_tool.py", "--format", "json",
+                                   "status", "--phase", "01"], cwd=repo)
+    assert json.loads(raw)["data"]["usage"]["policy"] == "optional"
+
+
+@pytest.mark.parametrize("sibling", [False, True])
+def test_desktop_usage_synced_conflict(desktop_roadmap, sibling):
+    p = desktop_roadmap
+    scripts = p.root / ".claude/skills/process-phase/scripts"
+    shutil.copytree(p.plugin / "skills/process-phase/scripts", scripts)
+    script = scripts / "phase_tool.py"
+    settings = scripts / "phase_tool.settings.json"
+    if sibling:
+        settings.write_text("{}")
+    # Only the plugin's roadmap selects capture. The default copy has no decision.
+    shutil.copytree(p.planning, p.root / ".planning")
+    desktop_selection(p, True)
+    desktop_status(p, "required", "missing", "arrange_capture")
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+
+    settings.write_text(json.dumps(dict(planning_dir=p.planning.name, phase_gaps=True)))
+    commit(p.root)
+    desktop_status(p, "required", "missing", "arrange_capture", script=script)
+    original = p.settings.read_bytes()
+    p.settings.write_text("{}")
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    p.settings.unlink()
+    commit(p.root)
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    p.settings.write_bytes(original)
+    commit(p.root)
+    desktop_status(p, "required", "missing", "arrange_capture", script=script)
+
+
 def test_desktop_usage_synced(desktop_roadmap):
     from test_governed_completion import governance
 

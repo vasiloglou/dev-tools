@@ -1158,15 +1158,21 @@ def _usage_policy(pl, nn):
             raise ValueError("removed policy input")
         return raw
 
-    settings_path = ".devtools/phase_tool.settings.json"
+    def planning_dir(raw):
+        settings = native["document"](raw, "SETTINGS") if raw is not None else {}
+        return settings.get("planning_dir", DEFAULT_SETTINGS["planning_dir"])
+
+    # Sync-only projects need no plugin settings. If both files exist,
+    # they must identify the same roadmap before we infer capture policy.
+    settings = retained(".devtools/phase_tool.settings.json")
     if not PLUGIN:
         if SETTINGS_FILE.is_relative_to(pl.root):
-            settings_path = SETTINGS_FILE.relative_to(pl.root).as_posix()
+            if settings is not None and planning_dir(settings) != PLANNING:
+                raise ValueError("conflicting planning directories")
+            settings = retained(SETTINGS_FILE.relative_to(pl.root).as_posix())
         elif os.path.lexists(SETTINGS_FILE):
-            # An external script can use defaults, but its own settings are outside this Git snapshot.
             raise ValueError("use the installed or synced phase tool for project settings")
-    settings = retained(settings_path)
-    folder = native["document"](settings, "SETTINGS").get("planning_dir", ".planning") if settings is not None else ".planning"
+    folder = planning_dir(settings)
     if folder != PLANNING:
         raise ValueError("planning directory changed")
     db.read(f"{folder}/STATE.md")  # The default phase comes from this file.
