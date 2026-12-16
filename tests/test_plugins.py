@@ -138,6 +138,9 @@ def test_roadmap_preview_invocations(installed, plugin):
     instructions = (skill / "SKILL.md").read_text()
     assert f"/{plugin}:process-roadmap NAME [preview]" in instructions
     assert "](references/preview.md)" in instructions and "](examples/derivation-backends.json)" in instructions
+    assert f"/{plugin}:process-roadmap NAME run workers=N" in instructions
+    assert "](references/dispatch.md)" in instructions
+    assert "advance_worker" in (skill / "references/dispatch.md").read_text()
     assert "](../examples/derivation-backends.json)" in (skill / "references/preview.md").read_text()
     examples = [shlex.split(line) for line in instructions.splitlines()
                 if "roadmap.py" in line and "--select" in line]
@@ -149,6 +152,10 @@ def test_roadmap_preview_invocations(installed, plugin):
         done = subprocess.run(command, cwd=project, env=dict(os.environ, DVT_PYTHON=sys.executable),
                               capture_output=True, text=True)
         assert (done.returncode, done.stdout, done.stderr) == (2, "", "error missing-manifest\n")
+        denied = subprocess.run([*command[:5], "run", "--workers", "1", *command[6:]], cwd=project,
+                                env=dict(os.environ, DVT_PYTHON=sys.executable), capture_output=True, text=True)
+        assert (denied.returncode, denied.stdout, denied.stderr) == (
+            2, "", "error supply a trusted roadmap supervisor\n")
 
 
 @pytest.mark.parametrize("plugin", PLUGINS)
@@ -1243,7 +1250,7 @@ def test_paired_catalog(installed, side):
     paths["skills/dependency-exposure/references/forecast.md"] = "100644"
     paths["skills/dependency-exposure/scripts/partition_forecast.py"] = "100644"
     for suffix in ("SKILL.md", "agents/openai.yaml", "references/preview.md", "scripts/roadmap.py",
-                   "examples/derivation-backends.json"):
+                   "examples/derivation-backends.json", "references/dispatch.md", "scripts/dispatch.py", "scripts/worker.py"):
         paths[f"skills/process-roadmap/{suffix}"] = "100644"
     assert {p.parent.name for p in (package / "skills").glob("*/SKILL.md")} == expected
     shared = set(baseline["dvtp"]) & set(baseline["dvtm"])
@@ -1276,7 +1283,7 @@ def test_paired_catalog(installed, side):
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 200 and len(inventory["executable"]) == 7
+    assert len(inventory["shared"]) == 203 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5

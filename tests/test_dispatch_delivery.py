@@ -54,7 +54,10 @@ def test_synced_dispatch(story, client, folder):
     root = s.writer
     units = {"milestone/process-roadmap": "process-roadmap", "milestone/process-phase": "process-phase",
              "workflow-routing": "workflow-routing", "coders": "coders"}
-    spec = ""
+    # Take the native wave reader and progress lock from the matching release.
+    # A scripts-only mapping preserves the milestone workflow's saved identity.
+    spec = (f'[[sync]]\nsource = "plugins/dvtm/skills/process-roadmap-phase/scripts"\n'
+            f'dest = "{folder}/process-roadmap-phase/scripts"\n')
     for source, name in units.items():
         spec += f'[[sync]]\nsource = "skills/{source}"\ndest = "{folder}/{name}"\n'
         if name == "process-phase":

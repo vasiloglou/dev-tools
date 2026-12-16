@@ -664,7 +664,7 @@ dest = "{folder}/workflow-routing"
     skill = project / folder / "process-roadmap"
     receipt = json.loads((project / ".devtools-receipt.json").read_bytes())["files"]
     for name in ("SKILL.md", "agents/openai.yaml", "scripts/roadmap.py", "references/preview.md",
-                 "examples/derivation-backends.json"):
+                 "examples/derivation-backends.json", "references/dispatch.md", "scripts/dispatch.py", "scripts/worker.py"):
         assert receipt[f"{folder}/process-roadmap/{name}"]["origin"] == f"skills/milestone/process-roadmap/{name}"
     marker = project / folder / "process-phase/references/routing-planning-root.md"
     assert marker.read_text().strip() == ".plans"
@@ -683,6 +683,9 @@ dest = "{folder}/workflow-routing"
     assert [line.split()[:2] for line in rows] == [
         [slug, "selected" if slug == "rule-backends" else "evidence"] for slug in slugs]
     assert "1:need-duckdb" in rows[-1] and "worker=?" in rows[-1]
+    denied = subprocess.run([*argv[:5], "run", "--workers", "1", *argv[5:]], cwd=project,
+                            env=dict(os.environ, DVT_PYTHON=sys.executable), capture_output=True, text=True)
+    assert (denied.returncode, denied.stdout, denied.stderr) == (2, "", "error supply a trusted roadmap supervisor\n")
     assert git(project, "status", "--porcelain") == ""
 
 

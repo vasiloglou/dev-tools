@@ -8,6 +8,14 @@ The owner adopted [D1–D4](phase-2-spec.md#7-decisions), including the shared w
 
 Commit the failing harness first. Use released dvtm 0.2.45 with the private Codex 0.177.4 pin, gpt-6.2-astra, existing account and this linked checkout on codex/parallel-milestones. Require private measurement and verified completion. Count each reservation, including refusals, toward ten attempts with up to two no-edit qualifications and 900 seconds each. Stop once implementation checks are satisfied. Preserve prior charges. Local commits only. No reviewer launch, client settings changes, live roadmap trial, push, publication or merge.
 
+## Capture extension · 2026-12-16
+
+The owner answered in Codex after the third refusal for a configuration mismatch.
+
+> Allow up to 5 additional attempts including up to 2 more qualifications
+
+Retain all charges in the original ten-attempt ledger. A separate ledger allows at most five additional attempts, including up to two no-edit qualifications, for packaging and verification repairs. Keep the private pin, account, model, worktree, 900-second limit, review restrictions and stop condition. No change to the fixtures, estimates or spec.
+
 Owner approved the spec and estimates on these bytes.
 
 ## Bound inputs (SHA-256)

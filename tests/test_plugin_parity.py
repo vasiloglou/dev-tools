@@ -32,7 +32,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 201 paths, 57 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 204 paths, 59 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -73,9 +73,16 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 201
+    assert len(paths) == len(set(paths)) == 204
     assert len(cases["features"]) == 24
-    assert len(cases["documents"]) == 143 and len(cases["observations"]) == 44
+    assert len(cases["documents"]) == 144 and len(cases["observations"]) == 46
+    for name, pair in {
+        "dispatch": ["released-after-stop", "run-authority-wait"],
+        "worker": ["verified-worker-close", "close-reconciliation-wait"],
+    }.items():
+        path = f"skills/process-roadmap/scripts/{name}.py"
+        assert cases["features"]["roadmap-preview"]["owners"][path] == "@" + name
+        assert cases["observations"][name] == pair
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -577,7 +584,7 @@ def test_parity_refusal_cannot_write(repo):
     "components_index", "disk_cleanup", "install", "reach_gate", "usage_capture",
     "check", "usage_accounting", "reach_upgrade", "python_contracts", "ontology_admission",
     "ontology_snapshot", "coder_pool", "codex_gate", "phase_tool", "rules_check", "partition_forecast",
-    "review_tool", "handoff", "coders_tool", "prompt", "setup",
+    "review_tool", "handoff", "coders_tool", "prompt", "setup", "roadmap",
     "reach_changes", "reach_evidence", "python_reach", "reach_probe", "feature_choices", "governed", "milestone_grants",
 ])
 def test_parity_dead_cli(repo, name):
@@ -831,7 +838,7 @@ gate["require"](actual == json.loads(expected), f"{side}/{path}: unexpected obse
 @pytest.mark.parametrize("provider", SIDES)
 def test_roadmap_probe_rejects_missing_refusal(repo, provider):
     path = "skills/process-roadmap/scripts/roadmap.py"
-    expected = ["draft-wait", "unknown-output"]
+    expected = [["draft-wait", "verified-worker-close"], ["unknown-output", "missing-supervisor"]]
     control = run_installed_probe(repo, provider, path, "roadmap", expected)
     assert control.returncode == 0, control.stderr
 
@@ -843,6 +850,20 @@ def test_roadmap_probe_rejects_missing_refusal(repo, provider):
     reader.write_text(original.replace(entry, mutation))
     done = run_installed_probe(repo, provider, path, "roadmap", expected)
     assert done.returncode != 0 and "expected exit 2" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_worker_probe_rejects_missing_close_receipt(repo, provider):
+    path = "skills/process-roadmap/scripts/worker.py"
+    script = repo / "plugins" / provider / path
+    original = script.read_text()
+    accept = "                self.owner.accept()"
+    assert original.count(accept) == 1
+    # Preserve the explicit refusal, the commit and the ordinary stage result.
+    script.write_text(original.replace(accept, '                if stage != "close":\n    ' + accept))
+    expected = ["verified-worker-close", "close-reconciliation-wait"]
+    done = run_installed_probe(repo, provider, path, "worker", expected)
+    assert done.returncode != 0 and "worker.py" in done.stderr, done.stderr
 
 
 @pytest.mark.parametrize("provider", SIDES)

@@ -7578,6 +7578,23 @@
         "stdout": ""
       }
     },
+    "10935d4864ab2dd70d81563096927b5bb657e9987483f3d789ca12425d891199": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative union_controls at base line 611. The explicit invocation check now visits process-roadmap in both packages. It still reads each skill and its own policy. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "109708ce62460b27bee84c217b153a4f27c281b6a108d165f0622d6ad31c19ae": {
       "disposition": "Phase 5. Probes.install line 1247, column 64, json.dumps. Set the local override to false so these local handlers are visible despite the project setting. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -13442,6 +13459,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "1d9ddc6def7d6a0863bd5d9a8d1f3ed407ae0ccd894a680f8f0130e96287de24": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative union_controls at base line 619. Implicit invocation still fails the build. The new preview is included in the policy mutation cases. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -24504,6 +24538,23 @@
         "stdout": ""
       }
     },
+    "36744aa9d6f7661787cc22d9438e6f3b2e474a93afb77e78c0bbd1faa4a89af4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative check_behavior at base line 222. The committed release gate requires the new 204 paths and 59 executable pairs, a complete digest and zero skipped cases. It still rejects incomplete results. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "367c38ed710943696b278ea730418a76693470f6971fa7efb16bc3adec99b285": {
       "disposition": "Phase 5. Probes.install line 1179, column 16, hook.parent.mkdir. Prepare the default Git hooks directory in the fixture. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -27979,6 +28030,23 @@
         "stdout": ""
       }
     },
+    "3e0d4c310781a42fc2d8b480d69994a85d07db9be9ad43c55cbbd51f3a07399d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative union_controls at base line 621. Forecast helper and reference checks remain confined to dependency-exposure. The preview owns a separate reader. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3e1828cfbfad4577015809a0f1c62792e45a40a352fe3e425be6f728e3a237e6": {
       "base": {
         "argv": [
@@ -28694,6 +28762,23 @@
         "stdout": ""
       }
     },
+    "3fa7558bf8a60ea3199983dd2f4643e402225bfd840c48d122b18bf9754fced3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative union_controls at base line 623. Incomplete forecast instructions still raise the same error even after adding the preview to the enclosing loop. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3fb52f1df6c82136dbe883b6bb0c364e0a4e80c76e8429d52f5f3adf41b507dc": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -28750,6 +28835,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged phase driver at both snapshots. Separate phase-entry and wave-acceptance fixtures exercise the Decision column, formatted scope markers, and refusal of crossed-out approvals.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3fde1a13caf57fb983239179f2b4281f02a180810a322645d69d8799da6d7f1c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, local check at base line 3051. Preserve all solo and dual route comparisons after adding coordinator and worker probes. Each provider must agree for both harnesses. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
       "head": {
         "argv": [
           "--check"
@@ -30630,6 +30732,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "4407c4027098a11ca121519d2053be31fe7c73e7c9c53f60d3926f29a35af608": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative check at base line 3004. Preserve all solo and dual route comparisons after adding coordinator and worker probes. Each provider must agree for both harnesses. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -38135,6 +38254,23 @@
         "stdout": ""
       },
       "disposition": "PR 148 integration with 378d6ef2. devtools/plugin_parity.py worker at base line 1328. The mode-dependent route, snapshot, and cleanup remain. Preserve the original exception type and flatten only the multiline error detail so the caller retains the program name and exit mismatch. Exercise the one-sided mutation. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "53c6d858df77f0facbf27aa3317f00d2d9595c450ba46b4e3febc34964b88bb8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative check at base line 3017. Require all 59 executable pairs and every route result. The skipped count must remain zero. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
       "head": {
         "argv": [
           "--check"
@@ -52323,6 +52459,23 @@
         "stdout": ""
       }
     },
+    "728c277ec75fd384aac5fee0c78747a4d5e0754de8ab8276a695f9a209e60a2c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, local check_behavior at base line 222. The committed release gate requires the new 204 paths and 59 executable pairs, a complete digest and zero skipped cases. It still rejects incomplete results. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "72966204db4a0bf888063dbb19bc682c8b9c750fcc57f6a86681f70452eef366": {
       "disposition": "locations line 299, Path.is_file. Validate a project-relative manifest path and require the file before accepting plugin equipment. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
       "head": {
@@ -54837,6 +54990,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "779ee281c0c8b33c41431caa9253188308f60c554ca2411813f0cc26e450c534": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative union_controls at base line 616. All three explicit skills now share frontmatter validation. The dependency forecast keeps its additional reference check. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
       "head": {
         "argv": [
           "--check"
@@ -61986,6 +62156,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "866aa3f369dfd656c3b7244128619fc3670327cbeaebe2e3e4e348c911bbc641": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, local check at base line 3064. Require all 59 executable pairs and every route result. The skipped count must remain zero. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -78229,6 +78416,23 @@
         "stdout": ""
       }
     },
+    "a8e748ee0743bc370c281a5936bbf824d279fa29abcbdf59f092691c1e4685c6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative guidance at base line 278. The legacy process-phase alias remains provider specific. Adding the new preview leaves alias handling unchanged. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a8e8fa5827bcae7a850030c95e3981ecbd187d4e66d8eaa1e5c7af9a1de0ee9b": {
       "base": {
         "argv": [
@@ -80964,6 +81168,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "afbe431a1380651451091da7bbd4f39f6a34cf5a6ea54ddf2252450ec0c96904": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative union_controls at base line 625. A missing or invalid invocation policy still reports the provider and skill. The test matrix now includes the preview. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -87157,6 +87378,23 @@
         "stdout": ""
       }
     },
+    "bcf72b8b3d2ad93d48ebc54bd24f7be4f51d6c3a63b414660183104ad773d9bb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative guidance at base line 269. The roadmap preview joins the installed workflow guard check. It has the same launcher and harness contract as other milestone entries. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bcfd3b488f4a930bd9938a0591118128fca110944b6429ac90920af7904ad3c0": {
       "base": {
         "argv": [
@@ -89820,6 +90058,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c332dce2693f17e0958cb47bcf28c73e87487c4342be1421898eb1dd604b41e8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative guidance at base line 272. The new preview requests the milestone workflow. The roadmap phase and dependency exposure keep their phase selection. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -97522,6 +97777,23 @@
     },
     "d35d98dfd468b1c2ed81a86d5c46d63869cad46a29c685570744c17c3786e53d": {
       "disposition": "Phase 6. locations line 304, column 14, read_object(locate(root, '.devtools-receipt.json')).get. Read the project receipt through the selected path reader and extract its file map. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d3697e960433d19571547a902c26e1cb51c1b393e623a089ea0893aad0d78518": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel milestones phase 2, cumulative union_controls at base line 614. An older installation missing an entire optional entry still skips that entry. The export inventory checks the current package separately. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
       "head": {
         "argv": [
           "--check"

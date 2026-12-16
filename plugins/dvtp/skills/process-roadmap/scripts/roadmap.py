@@ -792,22 +792,41 @@ def preview(root, name, *, harness, selected=None, observer=None):
     return render(**result, name=name)
 
 
-def main(argv=None, *, observer=None):
+def run(root, name, *, harness, selected=None, workers, supervisor=None):
+    """Dispatch through the trusted host supplied by the invoking application."""
+    script = Path(__file__).with_name("dispatch.py")
+    require(script.is_file() and not script.is_symlink(), "missing-supervisor-adapter")
+    return runpy.run_path(str(script))["run"](root, name, harness=harness, selected=selected,
+                                              workers=workers, supervisor=supervisor)
+
+
+def main(argv=None, *, observer=None, supervisor=None):
     args = list(sys.argv[1:] if argv is None else argv)
     old_bytecode = sys.dont_write_bytecode
     sys.dont_write_bytecode = True
     try:
         require(args, "missing-name")
         name = args.pop(0)
+        operation = "preview"
         if args and not args[0].startswith("-"):
             operation = args.pop(0)
-            require(operation == "preview", "unsupported-operation " +
+            require(operation in ("preview", "run"), "unsupported-operation " +
                     (operation if re.fullmatch(r"[a-z0-9-]+", operation) else "?"))
         options = {}
         while args:
             flag = args.pop(0)
-            require(flag in ("--harness", "--select") and flag not in options and args, "invalid-option")
+            flags = ("--harness", "--select", "--workers") if operation == "run" else ("--harness", "--select")
+            require(flag in flags and flag not in options and args, "invalid-option")
             options[flag] = args.pop(0)
+        if operation == "run":
+            if "--workers" not in options and supervisor is None:
+                raise Invalid("unsupported-operation run")
+            count = options.get("--workers", "")
+            require(re.fullmatch(r"[1-9][0-9]*", count), "invalid-worker-limit")
+            code, report = run(Path.cwd(), name, harness=options.get("--harness"), selected=options.get("--select"),
+                               workers=int(count), supervisor=supervisor)
+            print(report.rstrip(), file=sys.stderr if code == 2 else sys.stdout)
+            return code
         output = preview(Path.cwd(), name, harness=options.get("--harness"),
                          selected=options.get("--select"), observer=observer)
     except Invalid as error:

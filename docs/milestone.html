@@ -48,7 +48,7 @@
     </div>
     <div class="card">
       <h3><a href="#roadmap-preview"><code>process-roadmap</code></a></h3>
-      <p>Preview the next phase of each selected milestone and see which inputs, decisions or workers it needs.</p>
+      <p>Preview dependencies across milestones or dispatch authorized workers into separate checkouts.</p>
     </div>
     <div class="card">
       <h3><code>review-pr</code></h3>
@@ -69,6 +69,14 @@
     Its third phase still needs the PyRel and Soufflé decisions. An ordinary standalone preview reports unknown
     workers and capacity, and waits wherever it lacks a verified workflow decision. Eligibility still requires
     a separate authority check.</p>
+  <pre class="code">/dvtm:process-roadmap derivation-backends run workers=3
+/dvtp:process-roadmap derivation-backends run workers=3</pre>
+  <p>A qualified external supervisor reserves each worker’s checkout, paths and account slot before launch.
+    A run grant binds the selection and maximum worker count. Each milestone needs its own plan and effect grants.
+    Ordered phase receipts allow independent work to advance as soon as its inputs are verified.
+    Shared paths require the last accepted revision and bytes. The host confirms stop before releasing a slot.</p>
+  <p>A standalone run exits 2 with setup guidance. A supervised run reports ordinary waits with exit 0
+    and holds uncertain effects with exit 1. <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/references/dispatch.md">Dispatch and supervisor interface</a>.</p>
   <p><a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/references/preview.md">Manifest and proof format</a>
     · <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/examples/derivation-backends.json">Six-milestone manifest</a></p>
 </div></section>

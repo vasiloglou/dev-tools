@@ -51,6 +51,8 @@ manifest previews a single phase and its close:
 In the [six-milestone example](../examples/derivation-backends.json), a verified
 DuckDB result can unblock the first phase of `rule-backends`. Its third phase
 still needs both the PyRel and Soufflé decisions and its own predecessor.
+To run eligible work, use an explicit worker limit and separate authorization.
+See the [dispatch contract](dispatch.md).
 
 ## What counts as evidence
 

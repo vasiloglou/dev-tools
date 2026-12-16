@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use the existing common Git lock and reciprocal ownership checks at wave reservation.",
+  "files": [
+    "skills/phase/process-phase/scripts/milestone_execution.py"
+  ],
+  "receipts": [
+    "a0c516b524924427b4d8a4c238dfb010",
+    "b9ae4b2c91284b6883204a4e9148df04"
+  ],
+  "version": 1,
+  "id": "fd272b68050240aa908c8a551b504b9e"
+}

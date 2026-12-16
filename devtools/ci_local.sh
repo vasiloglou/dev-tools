@@ -40,14 +40,14 @@ from pathlib import Path
 import sys
 
 for name, expected in {
-    "devtools/plugin_parity.py": "dfedf6331f91d4799335b5f0bd6564b3a0255e80bbfcce5bb3aa80fd09b8dfd3",
-    "tests/fixtures/plugin-parity/cells.json": "b74a5423fc5620e74473c3261fbb18a4e0ec284b34733d920249ba815f07648f",
+    "devtools/plugin_parity.py": "ea4b00c6f2c0119a3c2e2bd7f487279df56251908f1b38d1a3e81e6037d47f18",
+    "tests/fixtures/plugin-parity/cells.json": "8645c3701d4637097acbdb118d3e8e11492085c94a5f63a0c022a9714b65ecec",
 }.items():
     path = Path(name)
     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
         sys.exit(f"plugin parity: missing or unreviewed {name}")
 PY
-  expected='^plugin parity: 8 solo, 12 dual, 201 paths, 57 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+  expected='^plugin parity: 8 solo, 12 dual, 204 paths, 59 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
     echo "plugin parity failed or returned incomplete evidence" >&2
     exit 1

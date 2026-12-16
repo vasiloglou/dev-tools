@@ -1,7 +1,7 @@
 ---
 name: process-roadmap
-description: Preview which phase can proceed across milestones that exchange outputs. Invoke explicitly to inspect prerequisites, owner gates and worker availability.
-argument-hint: "NAME [preview] [select=SLUG,...]"
+description: Preview dependencies across milestones or explicitly dispatch authorized workers through a qualified supervisor.
+argument-hint: "NAME [preview | run workers=N] [select=SLUG,...]"
 disable-model-invocation: true
 ---
 
@@ -35,5 +35,12 @@ Substitute the current client for HARNESS.
 "$LAUNCHER" -I -B "$SKILLS/process-roadmap/scripts/roadmap.py" derivation-backends --harness HARNESS
 ```
 
-Return the table or refusal. Standalone preview waits for unavailable decision verification and live observations.
+For dispatch use `/dvtm:process-roadmap NAME run workers=N` or
+`/dvtp:process-roadmap NAME run workers=N` with an optional `select=SLUG,...`.
+Map the positive limit to `--workers N` and the selection to `--select SLUG,...`.
+The application must call the installed entry with its qualified external supervisor.
+A standalone run exits 2 with setup guidance. Follow the [dispatch contract](references/dispatch.md)
+for the host calls, required grants, synced dependencies and blocked outcomes.
+
+For preview return the table or refusal. Standalone preview waits for unavailable decision verification and live observations.
 A trusted host can supply these in process. An eligible row still requires a separate authority check.
