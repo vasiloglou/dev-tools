@@ -672,7 +672,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_coders.py, tests/test_plugins.py, tests/test_trial_comparison.py
 
 ### coders.usage
-- does: Import bounded historical Claude Code and Codex token evidence, from versioned writer rows with validated usage fields, merge opted-in phase journals by observation window, reconcile identity and overlap, and emit sanitized rollups from protected snapshots with optional dated API-equivalent pricing. Verify opted-in post-upgrade backfills for closed UTC windows by replaying immutable snapshot versions against retained digest receipts, using window-scoped trace fingerprints and bounded artifact filenames (usage_accounting.py) Shared-journal reports disclose project-local capture coverage. Reconcile delegated observations with summaries and replay coverage by phase without counting overlaps twice.
+- does: Import bounded historical Claude Code and Codex token evidence, from versioned writer rows with validated usage fields, merge opted-in phase journals by observation window, reconcile identity and overlap, and emit sanitized rollups from protected snapshots with optional dated API-equivalent pricing. Verify opted-in post-upgrade backfills for closed UTC windows by replaying immutable snapshot versions against retained digest receipts, using window-scoped trace fingerprints and bounded artifact filenames (usage_accounting.py) Shared-journal reports disclose project-local capture coverage. Reconcile delegated observations with summaries and replay coverage by phase without counting overlaps twice. Keep indivisible totals at project scope and collapse duplicate disputes.
 - verbs: import historical token usage, recover development tokens, token observations, duplicate response usage, historical usage coverage, review run census, normalized replay snapshot, API equivalent provider token pricing, milestone phase rollup
 - status: canonical
 - modules: skills/coders/scripts/usage_accounting.py
@@ -683,7 +683,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - tests: tests/test_usage_accounting.py, tests/test_usage_reporting.py
 
 ### coders.capture
-- does: Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion. On missing local entry, diagnose one matching open run in a registered sibling worktree from the same journal. Skip malformed sibling keys and bindings and registered paths that cannot have a journal key (usage_capture.py). Bind entry to the current launcher turn and distinguish an open driver in another checkout. Preserve historical queries and verify governed admission separately. The delegate command binds native descendant events to a private scope and records closure separately from driver turns.
+- does: Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion. On missing local entry, diagnose one matching open run in a registered sibling worktree from the same journal. Skip malformed sibling keys and bindings and registered paths that cannot have a journal key (usage_capture.py). Bind entry to the current launcher turn and distinguish an open driver in another checkout. Preserve historical queries and verify governed admission separately. The delegate command binds native descendant events to a private scope and records closure separately from driver turns. Validate the initial Codex turn and reject mismatched child traces before journal updates.
 - verbs: capture live token usage, arm phase journal, bind worktree phase, capture model responses, capture reviewer usage, record interrupted turn, verify phase capture, fresh driver turn
 - status: canonical
 - modules: skills/coders/scripts/usage_capture.py
@@ -1081,7 +1081,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-14. Both installations bind the selected actions under the grant lock. A one-time receipt conveys no authority to the standing dispatcher.
 
 ### subsystem.measured_turn
-- does: Advance the approved workflow by reserving each authorized turn, binding its checkout and session, and verifying entry, writes and measured completion. Match the controller turn to the current capture before admitting a change. Native child evidence occupies a separate journal and cannot satisfy driver completion.
+- does: Advance the approved workflow by reserving each authorized turn, binding its checkout and session, and verifying entry, writes and measured completion. Match the controller turn to the current capture before admitting a change. Native child evidence occupies a separate journal and cannot satisfy driver completion. The original scope retains its launcher turn across restarts.
 - verbs: measure a driver turn, attest a controller session, verify edit ordering
 - status: canonical
 - components: coders.controller, coders.usage, coders.capture

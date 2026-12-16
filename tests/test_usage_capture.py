@@ -987,7 +987,7 @@ class DelegationCLI:
                 dict(type="token_usage_record", timestamp=at, payload=dict(
                     thread_id=attempt, response_id="response-" + attempt,
                     root_turn_id="driver-turn", turn_id="driver-turn" if attempt == "driver" else attempt,
-                    model="gpt-6.2-sol" if attempt == "driver" else "gpt-6.2-terra",
+                    model="gpt-5.1-codex-max" if attempt == "driver" else "gpt-4.1-mini",
                     usage=dict(input_tokens=inclusive, cached_input_tokens=cached, cache_write_input_tokens=0,
                                output_tokens=output, reasoning_output_tokens=reasoning), content=SECRET))]
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -1082,8 +1082,8 @@ def test_delegated_phase_subtotal(delegation):
     assert amounts(phase) == (110, 30, 0, 17, 5)
     assert {(r["role"], r["harness"], r["provider"], r["model"], r["observations"]): amounts(r)
             for r in phase["by_role_model"]} == {
-        ("implementation", "codex", "openai", "gpt-6.2-sol", 1): (80, 20, 0, 12, 4),
-        ("subagent", "codex", "openai", "gpt-6.2-terra", 1): (30, 10, 0, 5, 1)}
+        ("implementation", "codex", "openai", "gpt-5.1-codex-max", 1): (80, 20, 0, 12, 4),
+        ("subagent", "codex", "openai", "gpt-4.1-mini", 1): (30, 10, 0, 5, 1)}
 
 
 @pytest.mark.parametrize("name,fresh,reads,output,measured,coverage", [

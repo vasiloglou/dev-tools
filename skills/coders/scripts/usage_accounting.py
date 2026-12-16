@@ -610,9 +610,19 @@ def validate_delegated(state):
 def delegated_model(row):
     model = row["model"]
     if model is None or re.fullmatch(
-            r"(?:gpt-[0-9]+(?:\.[0-9]+)?(?:-(?:sol|terra|mini|nano|pro|codex))?|"
-            r"o[1-9](?:-mini)?|codex-mini-latest|claude-(?:opus|sonnet|haiku|fable)-"
-            r"[0-9]+(?:-[0-9]+){0,2}|alias-[0-9a-f]{24})", model):
+            r"""(?:
+                (?:openai/)?(?:
+                    gpt-(?:4o|[0-9]{1,2}(?:\.[0-9]{1,2})?)
+                    (?:-(?:mini|nano|pro|turbo|codex(?:-(?:mini|max))?))?
+                    |o[1-9](?:-(?:mini|pro|preview))?
+                    |codex-mini-latest
+                )(?:-20[0-9]{2}-[0-9]{2}-[0-9]{2})?
+                |(?:anthropic/|(?:us|eu|apac|global)\.anthropic\.)?claude-(?:
+                    (?:opus|sonnet|haiku|fable)-[0-9]{1,2}(?:-[0-9]{1,2})?
+                    |[0-9]{1,2}(?:-[0-9]{1,2})?-(?:opus|sonnet|haiku)
+                )(?:-latest|[-@]20[0-9]{6})?(?:-v[0-9]:[0-9])?
+                |alias-[0-9a-f]{24}
+            )""", model, re.VERBOSE):
         return row
     return {**row, "model": "alias-" + digest(model)[:24], "model_basis": "pseudonymous_alias"}
 
@@ -652,6 +662,10 @@ def native_amount(row, bucket):
             return None
         return tokens["fresh_input"] + tokens["cache_read"]
     return tokens[bucket]
+
+
+def has_trace_gaps(problems):
+    return any(count for issue, count in problems.items() if issue not in ("duplicate_rows", "overlap_suppressed"))
 
 
 def merge_delegated(state, observations, *, project, start, end, driver_state=None, driver_source=None, issues=None):
@@ -730,7 +744,7 @@ def merge_delegated(state, observations, *, project, start, end, driver_state=No
                 gaps[reason] += 1
             if status != "measured":
                 gaps[status] += 1
-            elif any(v for k, v in problems.items() if k not in ("duplicate_rows", "overlap_suppressed")):
+            elif has_trace_gaps(problems):
                 gaps["unsupported"] += 1
         if not relevant:
             continue
@@ -752,7 +766,7 @@ def merge_delegated(state, observations, *, project, start, end, driver_state=No
                     continue
                 owner, (_, status, detail, _, problems) = records[0]
                 phases.add((owner["milestone"], owner["phase"]))
-                complete &= status == "measured" and bool(detail) and not any(problems.values())
+                complete &= status == "measured" and bool(detail) and not has_trace_gaps(problems)
                 covered.extend(detail)
             scope = next(iter(phases)) if len(phases) == 1 else (None, None)
             for bucket, amount in summary_tokens(s["harness"], item["amounts"]).items():
@@ -780,8 +794,8 @@ def reconcile_summaries(proposals):
             p["coverage"]["gaps"]["conflicting_summary"] = 1
         elif p["exhaustive"] or any(q["exhaustive"] for q in related):
             continue
-        if any(all(q[k] == p[k] for k in ("members", "scope", "bucket", "harness", "amount", "ids", "apply"))
-               for q in proposals[:index]):
+        if any(all(q[k] == p[k] for k in ("members", "scope", "bucket", "harness", "ids"))
+               and (disputed or q["apply"] == p["apply"]) for q in proposals[:index]):
             continue
         result.append(dict(milestone=p["scope"][0], phase=p["scope"][1], harness=p["harness"],
                            bucket=p["bucket"], amount=None if disputed or not p["apply"] else p["amount"],
@@ -877,8 +891,7 @@ def delegated_totals(events, summaries, *, level="project", milestone=None, phas
     for s in summaries:
         bucket = s["bucket"]
         applies = (level == "project" or level == "milestone" and s["milestone"] == milestone
-                   or level == "phase" and (s["milestone"], s["phase"]) == (milestone, phase)
-                   or level == "unassigned" and s["milestone"] is None)
+                   or level == "phase" and (s["milestone"], s["phase"]) == (milestone, phase))
         covered = sorted(by_id.keys() & set(s["detail"]))
         if not covered and not applies:
             continue
@@ -1314,7 +1327,7 @@ def rollup(events, rates, *, native=None):
                 key = tuple(model[k] for k in ("role", "harness", "provider", "model", "model_basis"))
                 mark_summary_detail(model, grouped[key], summaries)
         adjust(result["project"], events, "project")
-        adjust(result["unassigned"], unassigned, "unassigned")
+        adjust(result["unassigned"], unassigned, "detail")
         for group in result["phases"]:
             key = group["milestone"], group["phase"]
             adjust(group, phases[key], "phase", *key)

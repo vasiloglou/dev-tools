@@ -556,7 +556,7 @@ def test_delegated_review_f2(delegation, model):
     case = native.DELEGATION_CASES["claude" if claude else "helper"]
     cli.authorize(case)
     trace = Path(cli.trace("child", case["child"]))
-    trace.write_text(trace.read_text().replace("claude-opus-4-8" if claude else "gpt-6.2-terra", model))
+    trace.write_text(trace.read_text().replace("claude-opus-4-8" if claude else "gpt-4.1-mini", model))
     cli.delegate(dict(event="stop", parent=cli.parent, attempt="child", at=native.STOP, trace=str(trace)))
     report = cli.report()
     phase, = report["rollups"]["phases"]

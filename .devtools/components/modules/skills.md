@@ -145,36 +145,37 @@ Recover bounded project token observations from authorized local traces.
 | `summary_tokens(harness, amounts)` | function | 536 | (no docstring) |
 | `validate_delegated(state)` | function | 552 | (no docstring) |
 | `delegated_model(row)` | function | 610 | (no docstring) |
-| `reconcile_native(rows, issues)` | function | 620 | (no docstring) |
-| `native_amount(row, bucket)` | function | 646 | (no docstring) |
-| `merge_delegated(state, observations, *, project, start, end, driver_state, driver_source, issues)` | function | 657 | (no docstring) |
-| `reconcile_summaries(proposals)` | function | 772 | (no docstring) |
-| `combine_coverage(rows)` | function | 792 | (no docstring) |
-| `coverage_status(row)` | function | 810 | (no docstring) |
-| `build_snapshot(args, *, window_fingerprints)` | function | 816 | (no docstring) |
-| `delegated_totals(events, summaries, *, level, milestone, phase)` | function | 867 | (no docstring) |
-| `mark_summary_detail(group, rows, summaries)` | function | 903 | (no docstring) |
-| `report(snapshot)` | function | 912 | (no docstring) |
-| `write_private(path, snapshot)` | function | 950 | (no docstring) |
-| `shape(value, required, optional)` | function | 1012 | (no docstring) |
-| `count_map(value, allowed)` | function | 1018 | (no docstring) |
-| `validate_observations(rows, start, end, *, native)` | function | 1024 | (no docstring) |
-| `validate_native_snapshot(snapshot)` | function | 1075 | (no docstring) |
-| `read_snapshot(path, expected)` | function | 1108 | (no docstring) |
-| `validate_snapshot(snapshot, raw)` | function | 1120 | (no docstring) |
-| `direct_model(provider, model)` | function | 1164 | (no docstring) |
-| `ttl_minutes(ttl)` | function | 1172 | (no docstring) |
-| `read_prices(path)` | function | 1176 | (no docstring) |
-| `price_event(row, rates)` | function | 1211 | (no docstring) |
-| `usd(amount)` | function | 1237 | (no docstring) |
-| `price_summary(events, rates)` | function | 1241 | (no docstring) |
-| `scope_totals(events, rates)` | function | 1263 | (no docstring) |
-| `rollup(events, rates, *, native)` | function | 1278 | (no docstring) |
-| `replay(args)` | function | 1328 | (no docstring) |
-| `backfill_settings(repo, path)` | function | 1349 | Read the owner's bounded settings outside every project worktree. |
-| `backfill_coverage(settings, verified_report)` | function | 1384 | (no docstring) |
-| `verified_backfill(settings)` | function | 1435 | Retain immutable backfill versions and replay using the saved digest. |
-| `main(argv) -> int` | function | 1452 | (no docstring) |
+| `reconcile_native(rows, issues)` | function | 630 | (no docstring) |
+| `native_amount(row, bucket)` | function | 656 | (no docstring) |
+| `has_trace_gaps(problems)` | function | 667 | (no docstring) |
+| `merge_delegated(state, observations, *, project, start, end, driver_state, driver_source, issues)` | function | 671 | (no docstring) |
+| `reconcile_summaries(proposals)` | function | 786 | (no docstring) |
+| `combine_coverage(rows)` | function | 806 | (no docstring) |
+| `coverage_status(row)` | function | 824 | (no docstring) |
+| `build_snapshot(args, *, window_fingerprints)` | function | 830 | (no docstring) |
+| `delegated_totals(events, summaries, *, level, milestone, phase)` | function | 881 | (no docstring) |
+| `mark_summary_detail(group, rows, summaries)` | function | 916 | (no docstring) |
+| `report(snapshot)` | function | 925 | (no docstring) |
+| `write_private(path, snapshot)` | function | 963 | (no docstring) |
+| `shape(value, required, optional)` | function | 1025 | (no docstring) |
+| `count_map(value, allowed)` | function | 1031 | (no docstring) |
+| `validate_observations(rows, start, end, *, native)` | function | 1037 | (no docstring) |
+| `validate_native_snapshot(snapshot)` | function | 1088 | (no docstring) |
+| `read_snapshot(path, expected)` | function | 1121 | (no docstring) |
+| `validate_snapshot(snapshot, raw)` | function | 1133 | (no docstring) |
+| `direct_model(provider, model)` | function | 1177 | (no docstring) |
+| `ttl_minutes(ttl)` | function | 1185 | (no docstring) |
+| `read_prices(path)` | function | 1189 | (no docstring) |
+| `price_event(row, rates)` | function | 1224 | (no docstring) |
+| `usd(amount)` | function | 1250 | (no docstring) |
+| `price_summary(events, rates)` | function | 1254 | (no docstring) |
+| `scope_totals(events, rates)` | function | 1276 | (no docstring) |
+| `rollup(events, rates, *, native)` | function | 1291 | (no docstring) |
+| `replay(args)` | function | 1341 | (no docstring) |
+| `backfill_settings(repo, path)` | function | 1362 | Read the owner's bounded settings outside every project worktree. |
+| `backfill_coverage(settings, verified_report)` | function | 1397 | (no docstring) |
+| `verified_backfill(settings)` | function | 1448 | Retain immutable backfill versions and replay using the saved digest. |
+| `main(argv) -> int` | function | 1465 | (no docstring) |
 
 ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
 Components: coders.capture
@@ -202,11 +203,11 @@ Bind and retain opt-in local usage for interactive turns and reviews.
 | `close_inventory(binding, event, attempts)` | function | 415 | (no docstring) |
 | `capture_descendant(binding, attempts, event, worktree, trace_root, driver)` | function | 436 | (no docstring) |
 | `delegate(location, repo, scope, event, *, trace_root)` | function | 517 | (no docstring) |
-| `review_argv(argv, harness)` | function | 571 | (no docstring) |
-| `stream_events(stream)` | function | 578 | (no docstring) |
-| `review_result(events, run, declared_model, sink)` | function | 587 | (no docstring) |
-| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout)` | function | 638 | Run the opted-in reviewer without passing its free-form stream into the journal. |
-| `main(argv)` | function | 677 | (no docstring) |
+| `review_argv(argv, harness)` | function | 576 | (no docstring) |
+| `stream_events(stream)` | function | 583 | (no docstring) |
+| `review_result(events, run, declared_model, sink)` | function | 592 | (no docstring) |
+| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout)` | function | 643 | Run the opted-in reviewer without passing its free-form stream into the journal. |
+| `main(argv)` | function | 682 | (no docstring) |
 
 ## skills.coders.scripts.usage_controller — `skills/coders/scripts/usage_controller.py`
 Components: coders.controller

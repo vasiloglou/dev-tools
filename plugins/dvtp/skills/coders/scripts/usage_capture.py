@@ -494,11 +494,11 @@ def capture_descendant(binding, attempts, event, worktree, trace_root, driver):
            "role": "subagent", "started": binding["activation"] if attempt["started"] == at else attempt["started"]}
     rows, issues = measure_trace(harness, path, trace_root, worktree, run, at,
                                  dict(session_id=session, agent_id=name), True, delegated=True)
+    if issues.get("unconfirmed_child"):
+        raise ValueError("delegated trace does not match registration")
     if stop_only and not rows:
         attempts.remove(attempt)
         return "unbound"
-    if issues.get("unconfirmed_child"):
-        raise ValueError("delegated trace does not match registration")
     status = {"interrupt": "interrupted", "fail": "failed"}.get(kind)
     if not status:
         status = "measured" if rows else "missing" if not path or "unreadable_or_malformed_source" in issues else "unsupported"
@@ -540,6 +540,9 @@ def delegate(location, repo, scope, event, *, trace_root):
                       ("trace",) if kind in ("stop", "interrupt", "fail") else ())
         if delegated_label(event["attempt"]) == delegated_label(event["parent"]):
             raise ValueError("cyclic delegated link")
+    missing_turn = config["harness"] == "codex" and turn is None
+    if missing_turn and not location.expanduser().exists():
+        raise ValueError("a new Codex scope requires a launcher turn")
     reason = None
     with transaction(location, worktree, delegated=True) as state:
         if history.private_object(scope.expanduser().absolute()) != consent:
@@ -551,6 +554,8 @@ def delegate(location, repo, scope, event, *, trace_root):
                 raise ValueError("conflicting delegated scope")
             if not active:
                 raise ValueError("inactive delegated scope")
+            if missing_turn:
+                raise ValueError("a new Codex scope requires a launcher turn")
             binding = {**config, "turn": turn, "close": None}
             state["scopes"].append(binding)
         local = [a for a in state["attempts"] if a["scope"] == binding["id"]]
