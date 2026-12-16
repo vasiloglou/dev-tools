@@ -225,8 +225,8 @@
     },
     "usage": {
       "mode": "both",
-      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Inspect the Codex target with qualification pending. Advance and resume one ordinary roadmap through local close for each harness.",
-      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Refuse controller inspection for an unsupported client. Stop before a revoked local close for each harness. Refuse the opposite provider before authorization or workflow effects on each harness.",
+      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Record a delegated child and replay its partial phase totals by digest. Inspect the Codex target with qualification pending. Advance and resume one ordinary roadmap through local close for each harness.",
+      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Reject a child event claiming implementation authority and a different independent journal without changing private state. Refuse controller inspection for an unsupported client. Stop before a revoked local close for each harness. Refuse the opposite provider before authorization or workflow effects on each harness.",
       "owners": {
         "skills/coders/scripts/usage_accounting.py": "@usage_accounting",
         "skills/coders/scripts/usage_capture.py": "@usage_capture",
@@ -396,8 +396,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "df74d6c692600fd3a58129acec040807ad94ce4f714631e5f691b549bcf8f81b",
-      "dvtm": "d23d3fa6c93d415bbe8c54d469f84eec8ee25517a42d74a6c044f7119458c5b2"
+      "dvtp": "b705686c0f09f5ba4706e5081ac4090d10bcb40c88340b0bb7c1969775b8b855",
+      "dvtm": "5ccbeb1453aeae2dc34c565349d1e6b866f0830f150f366699d62b296ae26706"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtp": "63cad71709da51f78ab7c632ef342e1dd51f5baeb3a5e9436115d0519ef90545",
@@ -965,9 +965,38 @@
           7,
           2
         ],
-        0
+        0,
+        {
+          "version": 2,
+          "coverage": [
+            {
+              "milestone": "fixture",
+              "phase": "phase-1",
+              "attempts": 1,
+              "measured": 1,
+              "carried_in": 0,
+              "resolved_later": 0,
+              "driver_measured": false,
+              "inventory_closed": false,
+              "gaps": {"unknown_counters": 1},
+              "coverage": "partial"
+            }
+          ],
+          "observations": 1,
+          "roles": ["subagent"],
+          "tokens": {
+            "fresh_input": {"known": 8, "unknown_rows": 0},
+            "cache_read": {"known": 3, "unknown_rows": 0},
+            "cache_write": {"known": 2, "unknown_rows": 0},
+            "output": {"known": 0, "unknown_rows": 1},
+            "reasoning_output": {"known": 0, "unknown_rows": 1}
+          }
+        }
       ],
-      "usage accounting: invalid private snapshot or digest"
+      [
+        "usage accounting: invalid private snapshot or digest",
+        ["", "usage accounting: invalid delegated import or private destination\n"]
+      ]
     ],
     "usage_capture": [
       [
@@ -1004,9 +1033,26 @@
               ""
             ]
           }
+        },
+        {
+          "version": 2,
+          "kind": "delegated",
+          "status": "measured",
+          "phase": "phase-1",
+          "role": "subagent",
+          "tokens": {
+            "fresh_input": 8,
+            "cache_read": 3,
+            "cache_write": 2,
+            "output": null,
+            "reasoning_output": null
+          }
         }
       ],
-      "usage capture: arm the implementation worktree for this milestone and phase before its next prompt"
+      [
+        "usage capture: arm the implementation worktree for this milestone and phase before its next prompt",
+        ["", "usage capture: delegated event refused or private journal unavailable\n"]
+      ]
     ],
     "review_tool": [
       [

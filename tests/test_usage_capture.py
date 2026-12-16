@@ -946,18 +946,18 @@ class DelegationCLI:
                       "cwd": str(self.repo), "session_id": "driver", "turn_id": "driver-turn",
                       "hook_event_name": name, "transcript_path": str(trace) if trace else None})
 
-    def check(self, *args, status=0):
+    def check(self, *args, phase="phase-1", status=0):
         return self.call(CAPTURE, "check", "--journal", self.driver, "--milestone", "fixture",
-                         "--phase", "phase-1", "--harness", self.harness, "--session", "driver",
+                         "--phase", phase, "--harness", self.harness, "--session", "driver",
                          *args, status=status)
 
-    def authorize(self, case):
+    def authorize(self, case, *, phase="phase-1", at=START):
         self.harness = "claude" if case["id"] == "claude" else "codex"
-        self.arm()
+        self.arm(phase, at)
         self.parent = "driver"
         if case.get("driver") is not None:
-            self.hook("UserPromptSubmit", START)
-            self.parent = self.check().stdout.strip()
+            self.hook("UserPromptSubmit", at)
+            self.parent = self.check(phase=phase).stdout.strip()
         (worktree, binding), = json.loads(self.driver.read_text())["worktrees"].items()
         scope = {key: binding[key] for key in ("project", "activation", "milestone", "phase")}
         self.scope.write_text(json.dumps(dict(scope, version=1, worktree=worktree,
@@ -995,8 +995,11 @@ class DelegationCLI:
         path.chmod(0o600)
         return str(path)
 
-    def report(self, *sources, start=DAY, end="2026-12-17"):
-        snapshot = self.base / "snapshots" / f"{start}-{end}.json"
+    def snapshot(self, start=DAY, end="2026-12-17"):
+        return self.base / "snapshots" / f"{start}-{end}.json"
+
+    def report(self, *sources, start=DAY, end="2026-12-17", snapshot=None):
+        snapshot = snapshot or self.snapshot(start, end)
         imported = self.call(HISTORY, "import", "--repo", self.repo, "--start", start, "--end", end,
                              "--delegated-journal", self.delegated, "--snapshot", snapshot, *sources)
         digest = hashlib.sha256(snapshot.read_bytes()).hexdigest()
@@ -1103,6 +1106,8 @@ def test_delegated_reconciliation(delegation, name, fresh, reads, output, measur
         assert totals["output"]["unknown_rows"] == 1 and totals["cache_write"]["known"] == 2
     if name == "conflict":
         assert report["coverage"]["issues"]["conflicting_identity"] >= 1
+        assert report["coverage"]["observations"] == 0
+        assert all(not phase["by_role_model"] for phase in report["rollups"]["phases"])
 
 
 def test_delegated_midnight(delegation):
@@ -1111,6 +1116,7 @@ def test_delegated_midnight(delegation):
     link = dict(attempt="child", parent=delegation.parent)
     delegation.delegate(dict(link, event="start", at=f"{DAY}T{case['register']}+00:00"))
     before = phase_coverage(delegation.report())
+    first = delegation.snapshot().read_bytes()
     assert before["attempts"] == 1 and before["gaps"]["pending"] == 1
     delegation.arm(case["switch"], at="2026-12-17T00:00:00+00:00")
     at = f"2026-12-17T{case['next_day_stop']}+00:00"
@@ -1120,6 +1126,15 @@ def test_delegated_midnight(delegation):
     assert phase_coverage(after)["attempts"] == 0
     phase, = after["rollups"]["phases"]
     assert (phase["phase"], phase["tokens"]["fresh_input"]["known"]) == ("phase-1", 30)
+    assert phase_coverage(after)["carried_in"] == 1
+    combined = delegation.report(end="2026-12-18")
+    assert phase_coverage(combined)["attempts"] == phase_coverage(combined)["measured"] == 1
+    assert [combined["totals"][k]["known"] for k in ("inclusive_input", "cache_read", "output")] == [40, 10, 5]
+    revised = delegation.report(snapshot=delegation.snapshot().with_name("revised.json"))
+    earlier = phase_coverage(revised)
+    assert (earlier["attempts"], earlier["measured"], earlier["resolved_later"]) == (1, 0, 1)
+    assert not earlier["gaps"].get("pending") and revised["coverage"]["observations"] == 0
+    assert delegation.snapshot().read_bytes() == first
 
 
 @pytest.mark.parametrize("variant", ["no-consent", "forged-origin", "implementation-role"])
@@ -1136,3 +1151,243 @@ def test_delegated_private(delegation, variant):
         event["role"] = "implementation"
     delegation.delegate(event, status=1)
     assert not delegation.delegated.exists()
+
+
+def test_delegated_terminal_events_and_concurrent_registration(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["helper"])
+    names = ["lost", "stopped", "aborted", "crashed", "unsupported"]
+
+    def register(name):
+        cli.delegate(dict(event="start", attempt=name, parent=cli.parent, at=START))
+
+    with ThreadPoolExecutor(max_workers=len(names)) as pool:
+        list(pool.map(register, names))
+    pending = phase_coverage(cli.report(snapshot=cli.snapshot().with_name("pending.json")))
+    assert pending["attempts"] == pending["gaps"]["pending"] == len(names)
+    trace = cli.trace("crashed", [40, 10, 5, 1])
+    unsupported = Path(cli.trace("unsupported", [99, 0, 1, 0]))
+    unsupported.write_text(unsupported.read_text().replace("0.174.0-alpha.17", "unknown-writer"))
+    for name, kind, path in [("stopped", "stop", None), ("aborted", "interrupt", None),
+                             ("crashed", "fail", trace), ("unsupported", "stop", str(unsupported))]:
+        cli.delegate(dict(event=kind, attempt=name, parent=cli.parent, at=STOP, trace=path))
+    report = cli.report()
+    coverage = phase_coverage(report)
+    assert coverage["gaps"] == dict(pending=1, missing=1, interrupted=1, failed=1, unsupported=1)
+    assert (coverage["attempts"], coverage["measured"], coverage["coverage"]) == (5, 1, "partial")
+    assert report["totals"]["inclusive_input"]["known"] == 40
+    assert report["totals"]["output"]["known"] == 5
+
+
+def test_delegated_late_parent_and_unbound_stop(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["helper"])
+    trace = cli.trace("grandchild", [40, 10, 5, 1])
+    leaf = dict(attempt="grandchild", parent="child")
+    cli.delegate(dict(event="stop", attempt="orphan", parent="absent", at=STOP, trace=trace), status=1)
+    cli.delegate(dict(leaf, event="start", at=START))
+    cli.delegate(dict(leaf, event="stop", at=STOP, trace=trace))
+    unresolved = cli.report(snapshot=cli.snapshot().with_name("before-parent.json"))
+    row = phase_coverage(unresolved)
+    assert row["attempts"] == 1 and row["gaps"]["unbound"] >= 1
+    assert row["measured"] == unresolved["coverage"]["observations"] == 0
+    before = cli.delegated.read_bytes()
+    cli.delegate(dict(event="start", attempt="child", parent="grandchild", at=START), status=1)
+    assert cli.delegated.read_bytes() == before
+    cli.delegate(dict(event="start", attempt="child", parent=cli.parent, at=START))
+    result = cli.report()
+    row = phase_coverage(result)
+    assert (row["attempts"], row["measured"], row["gaps"]) == (2, 1, {"pending": 1, "unbound": 1})
+    assert result["totals"]["inclusive_input"]["known"] == 40
+
+
+def test_delegated_native_stop_and_private_labels(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["claude"])
+    agent = "private-agent-marker"
+    trace = Path(cli.trace(agent, DELEGATION_CASES["claude"]["child"]))
+    raw = json.loads(trace.read_text())
+    model = "claude-opus-4-private-customer-marker"
+    raw["message"]["model"] = model
+    trace.write_text(json.dumps(raw) + "\n")
+    event = dict(hook_event_name="SubagentStop", cwd=str(cli.repo), session_id=cli.parent,
+                 agent_id=agent, agent_transcript_path=str(trace), at=STOP, prompt=SECRET, error="private-error-marker")
+    rejected = cli.delegate(dict(event, session_id="private-session-marker"), status=1)
+    assert not cli.delegated.exists()
+    success = cli.delegate(event)
+    cli.delegate(event)
+    report = cli.report("--journal", cli.driver)
+    row = phase_coverage(report)
+    assert (row["attempts"], row["measured"], row["inventory_closed"], row["driver_measured"]) == (1, 1, False, False)
+    assert row["coverage"] == "partial" and row["gaps"]["unknown_counters"] == 1
+    phase, = report["rollups"]["phases"]
+    child, = phase["by_role_model"]
+    assert (child["role"], child["harness"], child["model_basis"]) == ("subagent", "claude", "pseudonymous_alias")
+    assert child["model"].startswith("alias-")
+    assert [child["tokens"][k]["known"] for k in ("fresh_input", "cache_read", "cache_write")] == [8, 3, 2]
+    assert child["tokens"]["output"] == {"known": 0, "unknown_rows": 1}
+    retained = cli.delegated.read_text() + cli.snapshot().read_text() + json.dumps(report)
+    diagnostics = rejected.stderr + rejected.stdout + success.stderr + success.stdout
+    assert all(marker not in retained + diagnostics for marker in
+               (agent, model, SECRET, str(cli.base), "private-session-marker", "private-error-marker"))
+    journal = json.loads(cli.delegated.read_text())
+    public = json.dumps(report) + diagnostics
+    assert all(value not in public for scope in journal["scopes"] for value in
+               (scope["worktree"], scope["project"], scope["id"], scope["root"]))
+    assert all(attempt["id"] not in public for attempt in journal["attempts"])
+    assert set(cli.delegated.parent.iterdir()) == {cli.delegated, cli.scope, cli.delegated.with_suffix(".json.lock")}
+    assert not (cli.delegated.stat().st_mode | cli.snapshot().stat().st_mode) & 0o077
+
+
+@pytest.mark.parametrize("variant", ["revoked", "foreign-checkout", "new-root", "driver-alias",
+                                     "symlink", "hardlink", "controller", "trace-escape"])
+def test_delegated_refused_paths_preserve_state(delegation, variant):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["private"])
+    start = dict(event="start", attempt="child", parent=cli.parent, at=START)
+    driver = cli.driver.read_bytes()
+    state = cli.base / "controller"
+    state.mkdir(mode=0o700)
+    for name, contents in [("controller.json", b'{"version":1,"limit":1,"attempts":[]}'),
+                           ("controller.lock", b"1"), ("implementation.json", driver)]:
+        (state / name).write_bytes(contents)
+        (state / name).chmod(0o600)
+    controller = fixture_snapshot(state)
+    cli.delegate(start)
+    original = cli.delegated.read_bytes()
+    assert fixture_snapshot(state) == controller
+    repo, journal, root = cli.repo, cli.delegated, cli.traces
+    trace = Path(cli.trace("child", [40, 10, 5, 1]))
+    config = json.loads(cli.scope.read_text())
+    if variant == "revoked":
+        cli.scope.unlink()
+    elif variant == "foreign-checkout":
+        repo = cli.base / "linked"
+        git(cli.repo, "worktree", "add", "--quiet", "--detach", repo)
+    elif variant == "new-root":
+        root = cli.base / "unapproved-traces"
+        root.mkdir(mode=0o700)
+    elif variant == "trace-escape":
+        outside = cli.base / "private-trace-marker"
+        trace.rename(outside)
+        trace.symlink_to(outside)
+    else:
+        if variant == "controller":
+            journal = state / "other.json"
+        elif variant == "driver-alias":
+            journal = cli.driver
+        else:
+            journal = cli.delegated.with_name("alias.json")
+            if variant == "symlink":
+                journal.symlink_to(cli.delegated)
+            else:
+                journal.hardlink_to(cli.delegated)
+        # Match the path in the scope so the unsafe object itself is exercised.
+        cli.scope.write_text(json.dumps(dict(config, journal=str(journal))))
+    event = dict(start, event="stop", at=STOP, trace=str(trace))
+    result = cli.call(CAPTURE, "delegate", "--repo", repo, "--journal", journal, "--scope", cli.scope,
+                      "--trace-root", root, data=event, status=1)
+    assert result.stderr and str(cli.base) not in result.stderr + result.stdout
+    assert cli.driver.read_bytes() == driver and cli.delegated.read_bytes() == original
+    assert fixture_snapshot(state) == controller
+    assert not list(cli.delegated.parent.glob(".usage-capture-*"))
+
+
+def test_delegated_atomic_failure_and_retry(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["private"])
+    start = dict(event="start", attempt="child", parent=cli.parent, at=START)
+    stop = dict(start, event="stop", at=STOP, trace=cli.trace("child", [40, 10, 5, 1]))
+    # Inject an OS failure at the actual commit point, independent of effective UID.
+    fault = ("import sys; sys.path.insert(0, sys.argv.pop(1)); import usage_capture as cap; "
+             "from unittest.mock import patch; "
+             "patch.object(cap.Path, 'replace', side_effect=OSError('private-error-marker')).start(); "
+             "sys.exit(cap.main())")
+    initial = cli.driver.read_bytes()
+    for event in (start, stop):
+        before = cli.delegated.read_bytes() if cli.delegated.exists() else None
+        done = subprocess.run([sys.executable, "-I", "-B", "-c", fault, str(cli.scripts), "delegate",
+                               "--repo", cli.repo, "--journal", cli.delegated, "--scope", cli.scope,
+                               "--trace-root", cli.traces], input=json.dumps(event), text=True, capture_output=True,
+                              env=dict(os.environ, DVT_CURRENT_TURN="driver-turn"))
+        assert done.returncode == 1 and done.stderr
+        assert "private-error-marker" not in done.stderr + done.stdout and str(cli.base) not in done.stderr
+        assert not list(cli.delegated.parent.glob(".usage-capture-*"))
+        if before is None:
+            assert not cli.delegated.exists()
+        else:
+            assert cli.delegated.read_bytes() == before
+            row = phase_coverage(cli.report(snapshot=cli.snapshot().with_name("after-failure.json")))
+            assert row["attempts"] == row["gaps"]["pending"] == 1 and row["measured"] == 0
+        cli.delegate(event)
+    assert cli.driver.read_bytes() == initial
+    assert phase_coverage(cli.report())["measured"] == 1
+
+
+@pytest.mark.parametrize("bad", ["wrong-root", "extra-member", "negative", "inconsistent", "forged-role"])
+def test_delegated_invalid_closure(delegation, bad):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["family"])
+    cli.delegate(dict(event="start", attempt="child", parent=cli.parent, at=START))
+    before = cli.delegated.read_bytes()
+    close = dict(event="close", at=STOP, expected=[cli.parent, "child"],
+                 summaries=[dict(covers=["child"], input_tokens=10)])
+    if bad == "wrong-root":
+        close["expected"].remove(cli.parent)
+    elif bad == "extra-member":
+        close["summaries"][0]["covers"].append("never-launched")
+    elif bad == "negative":
+        close["summaries"][0]["input_tokens"] = -1
+    elif bad == "inconsistent":
+        close["summaries"][0]["cached_input_tokens"] = 11
+    else:
+        close["role"] = "implementation"
+    cli.delegate(close, status=1)
+    assert cli.delegated.read_bytes() == before
+
+
+@pytest.mark.parametrize("mismatch", ["session", "turn"])
+def test_delegated_stop_needs_matching_trace(delegation, mismatch):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["helper"])
+    name = "another-session" if mismatch == "session" else "child"
+    trace = Path(cli.trace(name, [40, 10, 5, 1]))
+    if mismatch == "turn":
+        trace.write_text(trace.read_text().replace("driver-turn", "another-turn"))
+    cli.delegate(dict(event="stop", attempt="child", parent=cli.parent, trace=str(trace), at=STOP), status=1)
+    result = cli.report()
+    row = phase_coverage(result)
+    assert row["gaps"]["unbound"] >= 1
+    assert row["attempts"] == row["measured"] == result["coverage"]["observations"] == 0
+
+
+def test_delegated_completed_child_with_unmeasured_driver(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["family"])
+    cli.delegate(dict(event="stop", attempt="child", parent=cli.parent, at=STOP,
+                      trace=cli.trace("child", [40, 10, 5, 1])))
+    cli.hook("Stop", STOP)
+    cli.delegate(dict(event="close", at=STOP, expected=[cli.parent, "child"], summaries=[]))
+    result = cli.report("--journal", cli.driver)
+    row = phase_coverage(result)
+    assert (row["attempts"], row["measured"], row["driver_measured"], row["coverage"]) == (2, 1, False, "partial")
+    assert result["totals"]["inclusive_input"]["known"] == 40
+    assert "missing_transcript" in cli.check("--completed", cli.parent, status=1).stderr
+
+
+def test_delegated_scope_switch_refuses_reparenting(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["helper"])
+    registration = dict(event="start", attempt="child", parent=cli.parent, at=START)
+    cli.delegate(registration)
+    first_scope = cli.scope.read_bytes()
+    cli.authorize(DELEGATION_CASES["helper"], phase="phase-2", at=OBSERVED)
+    before = cli.delegated.read_bytes()
+    cli.delegate(dict(registration, at=OBSERVED), status=1)
+    cli.delegate(dict(registration, attempt="grandchild", parent="child", at=OBSERVED), status=1)
+    assert cli.delegated.read_bytes() == before
+    cli.scope.write_bytes(first_scope)
+    cli.delegate(dict(registration, attempt="unregistered", at=STOP), status=1)
+    cli.delegate(dict(registration, event="stop", at=STOP, trace=cli.trace("child", [40, 10, 5, 1])))
+    phase, = cli.report()["rollups"]["phases"]
+    assert phase["phase"] == "phase-1" and phase["tokens"]["inclusive_input"]["known"] == 40

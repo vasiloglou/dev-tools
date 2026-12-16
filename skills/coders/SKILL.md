@@ -71,6 +71,14 @@ Follow the documented stream integration, privacy and replay guidance. [Developm
 
 Ask the owner before changing client settings or launching a stream controller, including in auto mode. Honor matching prior explicit approval for this client, checkout, source, commands and private data scope. Offer **Skip setup** so independent preparation can continue with numbered milestone phase completion pending. The full phase capture decision lives in `process-phase` in the milestone workflow.
 
+### Include native child usage
+
+Obtain explicit owner approval for the launcher, worktree, phase, trace root and private files. After driver entry, create a version 1 scope from that run's binding. Keep the scope mode 0600 and its directory mode 0700 outside Git and controller state. Use separate private locations for the driver journal, delegated journal and trace root. Both plugins accept the same scope. [Create the private scope and route events](https://vasiloglou.github.io/dev-tools/coders.html#delegated-capture)
+
+Have one trusted adapter send each child event once on stdin to `usage_capture.py delegate --repo DIR --journal DELEGATED --scope FILE --trace-root ROOT`. Keep ordinary driver events on their existing route. Register launches, retain pending registrations across restart and close against the launcher's exact inventory. To withdraw, disable the child route and remove the scope file.
+
+Import with `--delegated-journal DELEGATED` and add `--journal DRIVER` for independent driver evidence. Replay the new snapshot with its digest and `--rollups`. Keep measured child tokens and report gaps even when the driver is missing. Phase completion still requires the driver's matching measured check. Imports without the delegated option and existing version 1 snapshots use the original format. Older readers require version 1 inputs.
+
 ### Drive one measured Codex turn
 
 Set `installed_plugin_root` and `approved_checkout` to the trusted installation and target checkout paths. Change directory to the approved checkout root and run the passive command with Python 3.11 or newer.

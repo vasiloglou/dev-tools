@@ -13,6 +13,11 @@ import tempfile
 import unittest
 from unittest import mock
 
+import pytest
+
+import test_usage_capture as native
+from test_usage_capture import delegation
+
 
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/coders/scripts/usage_accounting.py"
 STAMP = "2026-12-06T22:12:00Z"
@@ -397,3 +402,135 @@ class HistoricalUsageTest(unittest.TestCase):
         self.assertEqual(inventory["tracked"]["milestone"]["codex"]["ephemeral"], 1)
         self.assertEqual(inventory["local_only"]["pull_request"]["claude"]["failed"], 1)
         self.assertEqual(inventory["usage_join_status"], "not_attempted")
+
+
+@pytest.mark.parametrize("driver_first", [True, False])
+def test_delegated_exhaustive_detail_and_replay(delegation, driver_first):
+    cli = delegation
+    case = native.DELEGATION_CASES["full"]
+    cli.authorize(case)
+    link = dict(attempt="child", parent=cli.parent)
+    cli.delegate(dict(link, event="start", at=native.START))
+    child = dict(link, event="stop", at=native.STOP, trace=cli.trace("child", case["child"], history=True))
+    driver = cli.trace("driver", case["driver"])
+    if driver_first:
+        cli.hook("Stop", native.STOP, driver)
+    cli.delegate(child)
+    if not driver_first:
+        cli.hook("Stop", native.STOP, driver)
+    close = dict(event="close", expected=[cli.parent, "child"], at=native.STOP,
+                 summaries=[dict(covers=[cli.parent, "child"], input_tokens=150)])
+    cli.delegate(close)
+    sources = ("--journal", cli.driver, "--codex-root", cli.traces)
+    report = cli.report(*sources)
+    snapshot = cli.snapshot().read_bytes()
+    cli.delegate(child)
+    cli.delegate(close)
+    assert cli.report(*sources) == report and cli.snapshot().read_bytes() == snapshot
+    row = native.phase_coverage(report)
+    assert (row["coverage"], row["measured"], row["attempts"], row["driver_measured"]) == ("complete", 2, 2, True)
+    assert json.loads(cli.check("--completed", cli.parent).stdout)["observations"] == 1
+    phase, = report["rollups"]["phases"]
+    for totals in (report["totals"], phase["tokens"]):
+        assert [totals[k]["known"] for k in ("inclusive_input", "fresh_input", "cache_read", "output")] == [150, 120, 30, 17]
+    assert {r["role"]: r["tokens"]["inclusive_input"]["known"] for r in phase["by_role_model"]} == {
+        "implementation": 100, "subagent": 50}
+
+
+def test_delegated_partial_summary_and_detail(delegation):
+    report = native.native_family(delegation, native.DELEGATION_CASES["partial"])
+    coverage = native.phase_coverage(report)
+    assert coverage["measured"] == 1 and coverage["gaps"]["missing"] >= 1
+    assert not coverage["driver_measured"] and coverage["coverage"] == "partial"
+    phase, = report["rollups"]["phases"]
+    child, = phase["by_role_model"]
+    for group in (report["rollups"]["project"], phase):
+        assert group["tokens"]["inclusive_input"] == {"known": 150, "unknown_rows": 0}
+        summary, = group["summaries"]
+        assert (summary["bucket"], summary["total"], summary["non_additive_detail"]) == ("inclusive_input", 150, 40)
+    within, = child["within_summaries"]
+    assert child["role"] == "subagent" and within["non_additive_detail"] == 40
+    assert report["totals"]["inclusive_input"]["known"] == 150
+    assert [report["totals"][k]["known"] for k in ("fresh_input", "cache_read", "output")] == [30, 10, 5]
+
+
+def test_delegated_disputed_overlap_keeps_disjoint_buckets(delegation):
+    cli = delegation
+    cli.authorize(native.DELEGATION_CASES["helper"])
+    cli.delegate(dict(event="stop", parent=cli.parent, attempt="child", at=native.STOP,
+                      trace=cli.trace("child", [40, 10, 5, 1])))
+    cli.delegate(dict(event="close", at=native.STOP, expected=["child", "sibling"], summaries=[
+        dict(covers=["child", "sibling"], input_tokens=150), dict(covers=["child"], input_tokens=40)]))
+    report = cli.report()
+    assert native.phase_coverage(report)["gaps"]["conflicting_summary"] >= 1
+    for totals in (report["totals"], report["rollups"]["phases"][0]["tokens"]):
+        assert totals["inclusive_input"]["known"] == 0 and totals["inclusive_input"]["unknown_rows"] > 0
+        assert totals["output"] == {"known": 5, "unknown_rows": 0}
+    assert all(s["basis"] == "disputed" and s["total"] is None for s in report["summaries"])
+
+
+@pytest.mark.parametrize("conflicting_binding", [True, False], ids=["shared-response", "cross-phase-summary"])
+def test_delegated_cross_phase_evidence(delegation, conflicting_binding):
+    cli = delegation
+    for phase, name in [("phase-1", "first"), ("phase-2", "second")]:
+        start, observed, stop = (native.START, native.OBSERVED, native.STOP) if name == "first" else (
+            native.DAY + "T11:00:00+00:00", native.DAY + "T11:01:00+00:00", native.DAY + "T11:02:00+00:00")
+        cli.authorize(native.DELEGATION_CASES["helper"], phase=phase, at=start)
+        trace = Path(cli.trace(name, [40, 10, 5, 1], at=observed))
+        if conflicting_binding and name == "second":
+            trace.write_text(trace.read_text().replace("response-second", "response-first"))
+        cli.delegate(dict(event="stop", attempt=name, parent=cli.parent, at=stop, trace=str(trace)))
+    if not conflicting_binding:
+        members = ["first", "second", "missing"]
+        cli.delegate(dict(event="close", expected=members, at=stop,
+                          summaries=[dict(covers=members, input_tokens=150)]))
+    report = cli.report()
+    rollups = report["rollups"]
+    assert {row["phase"] for row in rollups["phases"]} == {"phase-1", "phase-2"}
+    if conflicting_binding:
+        assert all(row["observations"] == 0 for row in rollups["phases"])
+        assert report["coverage"]["issues"]["conflicting_binding"] >= 1
+        assert all(row["measured"] == 0 and row["gaps"]["conflicting_binding"] for row in report["coverage"]["phases"])
+        assert rollups["unassigned"]["observations"] == 1
+        only, = rollups["unassigned"]["by_role_model"]
+        assert only["role"] == "unknown" and only["tokens"]["inclusive_input"]["known"] == 40
+    else:
+        assert all(row["tokens"]["inclusive_input"]["known"] == 0 for row in rollups["phases"])
+        assert rollups["project"]["tokens"]["inclusive_input"]["known"] == 150
+        assert rollups["project"]["summaries"][0]["non_additive_detail"] == 80
+        assert all(row["tokens"]["output"]["known"] == 5 for row in rollups["phases"])
+        assert rollups["milestones"][0]["tokens"]["inclusive_input"]["known"] == 0
+
+
+def test_delegated_independent_driver_source(delegation):
+    cli = delegation
+    result = native.native_family(cli, native.DELEGATION_CASES["full"])
+    assert native.phase_coverage(result)["driver_measured"]
+    helper_only = cli.report(snapshot=cli.snapshot().with_name("delegated-only.json"))
+    row = native.phase_coverage(helper_only)
+    assert row["coverage"] == "partial" and not row["driver_measured"]
+    other = cli.driver.with_name("unbound.json")
+    shutil.copy2(cli.driver, other)
+    snapshot = cli.snapshot().with_name("refused.json")
+    failure = cli.call(native.HISTORY, "import", "--repo", cli.repo, "--start", native.DAY, "--end", "2026-12-17",
+                       "--journal", other, "--delegated-journal", cli.delegated, "--snapshot", snapshot, status=1)
+    assert failure.stderr and not snapshot.exists()
+
+
+def test_delegated_missing_cache_split_and_untrusted_summary(delegation):
+    cli = delegation
+    cli.authorize(native.DELEGATION_CASES["helper"])
+    trace = Path(cli.trace("child", [40, None, 5, 0]))
+    records = [json.loads(line) for line in trace.read_text().splitlines()]
+    payload = records[-1]["payload"]
+    del payload["usage"]["cached_input_tokens"]
+    payload["summaries"] = [dict(covers=["child"], input_tokens=150)]
+    trace.write_text("".join(json.dumps(record) + "\n" for record in records))
+    cli.delegate(dict(event="stop", attempt="child", parent=cli.parent, at=native.STOP, trace=str(trace)))
+    report = cli.report()
+    assert not report["summaries"]
+    assert native.phase_coverage(report)["gaps"]["unknown_counters"] == 1
+    tokens = report["totals"]
+    assert tokens["inclusive_input"] == {"known": 40, "unknown_rows": 0}
+    assert tokens["fresh_input"] == tokens["cache_read"] == {"known": 0, "unknown_rows": 1}
+    assert tokens["reasoning_output"] == {"known": 0, "unknown_rows": 0}

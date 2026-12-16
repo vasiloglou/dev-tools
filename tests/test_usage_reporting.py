@@ -9,6 +9,11 @@ import sys
 import tempfile
 import unittest
 
+import pytest
+
+import test_usage_capture as native
+from test_usage_capture import delegation
+
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "skills/coders/scripts/usage_accounting.py"
@@ -160,3 +165,76 @@ class UsageReportTest(unittest.TestCase):
         leaked=self.call()
         self.assertEqual(leaked.returncode,1)
         self.assertNotIn("PRIVATE-SYNTHETIC-MARKER",leaked.stdout+leaked.stderr)
+
+
+def test_delegated_legacy_readers(delegation):
+    cli = delegation
+    revision = "0d47df77f2c081abcfd836b21d616578b6a3cbde"
+    installed = cli.scripts
+    provider = installed.parents[2].name
+    directory = Path("plugins") / provider / "skills/coders/scripts"
+    old = cli.base / "pinned" / directory
+    listing = subprocess.check_output(["git", "ls-tree", "-r", "-z", "--name-only", revision, "--", directory], cwd=ROOT)
+    paths = [Path(name.decode()) for name in listing.split(b"\0") if name]
+    assert {native.CAPTURE.name, native.HISTORY.name} <= {p.name for p in paths}
+    for path in paths:
+        destination = old / path.relative_to(directory)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(subprocess.check_output(["git", "show", f"{revision}:{path.as_posix()}"], cwd=ROOT))
+
+    # Produce both formats with their actual installed writers.
+    report = native.native_family(cli, native.DELEGATION_CASES["family"])
+    current_snapshot = cli.snapshot()
+    current_digest = report["snapshot_sha256"]
+    current_driver = cli.driver
+    cli.scripts = old
+    cli.driver = cli.base / "legacy-driver/journal.json"
+    cli.arm()
+    cli.hook("UserPromptSubmit", native.START)
+    parent = cli.check().stdout.strip()
+    cli.hook("Stop", native.STOP, cli.trace("driver", [100, 20, 12, 4]))
+    completed = json.loads(cli.check("--completed", parent).stdout)
+    assert completed["status"] == "completed" and completed["observations"] == 1
+    old_snapshot = cli.snapshot().with_name("legacy.json")
+    window = ("--repo", cli.repo, "--start", native.DAY, "--end", "2026-12-17")
+    imported = cli.call(native.HISTORY, "import", *window, "--journal", cli.driver, "--snapshot", old_snapshot)
+    legacy = json.loads(imported.stdout)
+    digest = sha256(old_snapshot.read_bytes()).hexdigest()
+    assert legacy["schema_version"] == 1 and legacy["snapshot_sha256"] == digest
+    replay = ("report", "--snapshot", old_snapshot, "--sha256", digest, "--rollups")
+    control = cli.call(native.HISTORY, *replay).stdout
+    assert json.loads(control)["totals"]["fresh_input"]["known"] == 80
+
+    inputs = [cli.driver, current_driver, cli.delegated, old_snapshot, current_snapshot]
+    before = [p.read_bytes() for p in inputs]
+    refused = old_snapshot.with_name("refused.json")
+    check = cli.call(native.CAPTURE, "check", "--repo", cli.repo, "--milestone", "fixture", "--phase", "phase-1",
+                     "--harness", "codex", "--session", "driver", "--completed", cli.parent,
+                     "--journal", cli.delegated, status=1)
+    collect = cli.call(native.HISTORY, "import", *window, "--journal", cli.delegated, "--snapshot", refused, status=1)
+    reject = cli.call(native.HISTORY, "report", "--snapshot", current_snapshot, "--sha256", current_digest, status=1)
+    assert "unsupported usage journal" in check.stderr and "unsupported usage journal" in collect.stderr
+    assert "invalid private snapshot or digest" in reject.stderr
+    assert not any(out.stdout for out in (check, collect, reject)) and not refused.exists()
+    cli.scripts = installed
+    assert cli.call(native.HISTORY, *replay).stdout == control
+    assert [p.read_bytes() for p in inputs] == before
+
+
+@pytest.mark.parametrize("fault", ["digest", "invalid-coverage"])
+def test_delegated_replay_validates_snapshot(delegation, fault):
+    cli = delegation
+    report = native.native_family(cli, native.DELEGATION_CASES["helper"])
+    snapshot = cli.snapshot()
+    digest = report["snapshot_sha256"]
+    if fault == "digest":
+        digest = "0" * 64
+    else:
+        data = json.loads(snapshot.read_bytes())
+        data["delegated"][0]["measured"] = data["delegated"][0]["attempts"] + 1
+        snapshot.write_bytes(canonical(data))
+        digest = sha256(snapshot.read_bytes()).hexdigest()
+    before = snapshot.read_bytes()
+    rejected = cli.call(native.HISTORY, "report", "--snapshot", snapshot, "--sha256", digest, "--rollups", status=1)
+    assert "invalid private snapshot or digest" in rejected.stderr and not rejected.stdout
+    assert snapshot.read_bytes() == before

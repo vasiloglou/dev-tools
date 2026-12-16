@@ -42,17 +42,24 @@ def private_path(path, worktree=None):
 
 
 @contextmanager
-def transaction(location, worktree):
+def transaction(location, worktree, *, delegated=False):
     path = private_path(location, worktree)
     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     if path.parent.stat().st_mode & 0o077:
         raise ValueError("usage journal directory must be private")
     lock_path = path.with_name(path.name + ".lock")
-    with os.fdopen(os.open(lock_path, os.O_RDWR | os.O_NOFOLLOW | os.O_CREAT, 0o600), "rb+") as lock:
+    if delegated:
+        history.private_directory(path.parent)
+        if lock_path.exists() or lock_path.is_symlink():
+            history.private_regular(lock_path.lstat())
+    flags = os.O_RDWR | os.O_NOFOLLOW | os.O_CREAT | os.O_NONBLOCK
+    with os.fdopen(os.open(lock_path, flags, 0o600), "rb+") as lock:
+        if delegated:
+            history.private_regular(os.fstat(lock.fileno()))
         if os.fstat(lock.fileno()).st_mode & 0o077:
             raise ValueError("usage journal lock must be private")
         fcntl.flock(lock, fcntl.LOCK_EX)
-        state = history.read_capture_state(path)
+        state = history.read_delegated(path, create=True) if delegated else history.read_capture_state(path)
         yield state
         fd, name = tempfile.mkstemp(prefix=".usage-capture-", dir=path.parent)
         pending = Path(name)
@@ -61,7 +68,17 @@ def transaction(location, worktree):
                 stream.write(history.serialize(state))
                 stream.flush()
                 os.fsync(stream.fileno())
+            if delegated:
+                history.private_directory(path.parent)
+                if path.exists() or path.is_symlink():
+                    history.private_regular(path.lstat())
             pending.replace(path)
+            if delegated:
+                directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+                try:
+                    os.fsync(directory)
+                finally:
+                    os.close(directory)
         finally:
             pending.unlink(missing_ok=True)
 
@@ -233,7 +250,7 @@ def annotate(row, run, role=None):
             "scope": "phase" if run["phase"] else "milestone", "scope_basis": "explicit_binding", "role": role or run["role"], "run": run["id"]}
 
 
-def measure_trace(harness, raw_path, root, worktree, run, ended, event, child=False):
+def measure_trace(harness, raw_path, root, worktree, run, ended, event, child=False, *, delegated=False):
     if not isinstance(raw_path, str) or not raw_path:
         return [], {"missing_transcript": 1}
     if root is None:
@@ -254,13 +271,16 @@ def measure_trace(harness, raw_path, root, worktree, run, ended, event, child=Fa
     start_date = datetime.fromisoformat(run["started"]).date()
     end_date = datetime.fromisoformat(ended).date() + timedelta(days=1)
     issues = history.Counter()
-    _, rows = history.read_file(harness, path, {worktree}, {}, start_date, end_date, issues)
+    _, rows = history.read_file(harness, path, {worktree}, {}, start_date, end_date, issues,
+                                native_session=agent if delegated else None,
+                                native_turn=run["turn"] if delegated and harness == "codex" else None,
+                                partial=delegated)
     matched = [
         annotate(row, run, "subagent" if child else None)
-        for row in history.select_evidence(rows, issues)
+        for row in (rows if delegated else history.select_evidence(rows, issues))
         if run["started"] <= row["timestamp"] <= ended
         and (row["session"] == run["session"] if not child else
-             harness == "claude" or row["session"] == identifier(harness, agent))
+             (not delegated and harness == "claude") or row["session"] == identifier(harness, agent))
         and (harness != "codex" or run["turn"] is None or row.get("turn") == run["turn"])
     ]
     if not matched and not any(issues.values()):
@@ -329,6 +349,223 @@ def hook(location, harness, event, trace_root):
         run["measurement"] = "observed" if observed else "unavailable"
         if not child:
             run.update(status=END_EVENTS[name], ended=at)
+
+
+def delegated_label(value):
+    if not isinstance(value, str) or not SLUG.fullmatch(value):
+        raise ValueError("invalid delegated identity")
+    return value
+
+
+def delegated_scope(location, repo, scope_file, trace_root):
+    worktree = history.git_owner(repo.resolve())
+    if worktree is None:
+        raise ValueError("delegated capture requires a Git worktree")
+    scope = history.private_object(private_path(scope_file, worktree))
+    history.shape(scope, ("version", "project", "worktree", "milestone", "phase", "activation",
+                          "harness", "parent", "root", "journal", "driver_journal"))
+    location = private_path(location, worktree)
+    driver = private_path(Path(scope["driver_journal"]), worktree)
+    history.private_directory(location.parent)
+    history.private_directory(trace_root)
+    lock = location.with_name(location.name + ".lock")
+    if (location.name in {"controller.json", "controller.lock", "qualification.json", "implementation.json"}
+            or type(scope["version"]) is not int or scope["version"] != 1
+            or scope["project"] != history.project_identity(worktree)
+            or scope["worktree"] != history.digest(str(worktree))
+            or scope["harness"] not in history.HARNESSES
+            or not SLUG.fullmatch(scope["milestone"]) or not PHASE.fullmatch(scope["phase"])
+            or not delegated_label(scope["parent"]) or not scope["activation"]
+            or scope["journal"] != str(location) or scope["root"] != str(trace_root)
+            or scope["driver_journal"] != str(driver) or driver.parent == location.parent
+            or scope_file.absolute() in (lock, location, driver)
+            or location.is_relative_to(trace_root) or trace_root.is_relative_to(location.parent)
+            or history.git_owner(location.parent) is not None):
+        raise ValueError("invalid delegated scope")
+    for folder in (location.parent, *location.parent.parents):
+        if any(os.path.lexists(folder / marker) for marker in ("controller.lock", "controller.json")):
+            raise ValueError("select a journal outside controller state")
+    driver_state = history.private_object(driver)
+    if driver_state.get("version") != 1 or not isinstance(driver_state.get("worktrees"), dict):
+        raise ValueError("invalid independent driver source")
+    keys = ("project", "milestone", "phase", "activation")
+    current = driver_state["worktrees"].get(scope["worktree"], {})
+    active = current.get("role") == "implementation" and all(current.get(k) == scope[k] for k in keys)
+    runs = [r for r in driver_state["runs"] if r["id"] == scope["parent"]]
+    if runs and (len(runs) != 1 or runs[0]["role"] != "implementation" or
+                 any(runs[0].get(k) != scope[k] for k in (*keys, "harness", "worktree"))):
+        raise ValueError("invalid independent parent")
+    binding = {k: scope[k] for k in (*keys, "harness", "worktree")}
+    binding.update(id=history.digest(history.serialize(scope)), root=identifier(scope["harness"], scope["parent"]),
+                   driver=scope["parent"] if runs else None, source=history.digest(str(driver)),
+                   journal=history.digest(str(location)))
+    turn = runs[0]["turn"] if runs else identifier(scope["harness"], os.environ.get("DVT_CURRENT_TURN"))
+    return worktree, scope, binding, turn, active, runs[0] if runs else None
+
+
+def member_list(values, harness):
+    if not isinstance(values, list) or not values:
+        raise ValueError("expected a delegated membership list")
+    members = sorted(identifier(harness, delegated_label(v)) for v in values)
+    if len(set(members)) != len(members):
+        raise ValueError("duplicate delegated member")
+    return members
+
+
+def close_inventory(binding, event, attempts):
+    expected = member_list(event["expected"], binding["harness"])
+    summaries = []
+    if not isinstance(event["summaries"], list):
+        raise ValueError("invalid delegated summaries")
+    for item in event["summaries"]:
+        history.shape(item, ("covers",), history.SUMMARY_FIELDS)
+        covers = member_list(item["covers"], binding["harness"])
+        if not set(covers) <= set(expected):
+            raise ValueError("summary outside launch inventory")
+        amounts = {k: item[k] for k in history.SUMMARY_FIELDS if k in item}
+        history.summary_tokens(binding["harness"], amounts)
+        summaries.append(dict(covers=covers, amounts=amounts))
+    close = dict(at=event["at"], expected=expected, summaries=summaries)
+    if (any(a["id"] not in expected or a["started"] > close["at"] for a in attempts)
+            or binding["driver"] and binding["root"] not in expected
+            or binding.get("close") not in (None, close)):
+        raise ValueError("inconsistent delegated inventory")
+    binding["close"] = close
+
+
+def capture_descendant(binding, attempts, event, worktree, trace_root, driver):
+    kind = event["event"]
+    harness = binding["harness"]
+    name, parent = event["attempt"], event["parent"]
+    identity, link = identifier(harness, name), identifier(harness, parent)
+    local = {a["id"]: a for a in attempts if a["scope"] == binding["id"]}
+    foreign = {a["id"] for a in attempts if a["scope"] != binding["id"]}
+    if identity == binding["root"] or identity in foreign or link in foreign:
+        raise ValueError("cross-scope delegated link")
+    seen = {identity}
+    ancestor = link
+    while ancestor != binding["root"]:
+        if ancestor in seen:
+            raise ValueError("cyclic delegated link")
+        if ancestor not in local:
+            break
+        seen.add(ancestor)
+        ancestor = local[ancestor]["parent"]
+    attempt = local.get(identity)
+    stop_only = attempt is None and kind == "stop"
+    at = event["at"]
+    closure = binding.get("close")
+    if closure and (identity not in closure["expected"] or kind == "start" and at > closure["at"]):
+        raise ValueError("attempt outside closed inventory")
+    if attempt is None:
+        if kind != "start" and ancestor != binding["root"]:
+            return "unbound"
+        attempt = dict(scope=binding["id"], id=identity, parent=link, started=at,
+                       ended=None, status="pending", observations=[], issues={})
+        attempts.append(attempt)
+    if attempt["parent"] != link or attempt["started"] > at:
+        raise ValueError("inconsistent delegated registration")
+    if kind == "start":
+        if attempt["started"] != at:
+            raise ValueError("conflicting delegated registration")
+        return
+    ended = attempt["ended"]
+    if ended and (ended != at or attempt["end_event"] != kind):
+        raise ValueError("conflicting delegated completion")
+    path = event.get("trace")
+    if path is not None:
+        target = Path(path)
+        if not target.is_absolute() or target.resolve() != target or not target.is_relative_to(trace_root):
+            raise ValueError("invalid delegated trace location")
+        if target.exists():
+            history.private_regular(target.lstat())
+            for directory in target.parents:
+                info = directory.stat()
+                if info.st_uid != os.getuid() or info.st_mode & 0o022:
+                    raise ValueError("unsafe delegated trace directory")
+                if directory == trace_root:
+                    break
+    session = parent
+    if harness == "claude" and driver and link == binding["root"] and path:
+        candidate = Path(path).parent.parent.name
+        if identifier(harness, candidate) == driver["session"]:
+            session = candidate
+    run = {**binding, "id": history.digest(binding["id"] + identity), "session": identity,
+           "role": "subagent", "started": binding["activation"] if attempt["started"] == at else attempt["started"]}
+    rows, issues = measure_trace(harness, path, trace_root, worktree, run, at,
+                                 dict(session_id=session, agent_id=name), True, delegated=True)
+    if stop_only and not rows:
+        attempts.remove(attempt)
+        return "unbound"
+    if issues.get("unconfirmed_child"):
+        raise ValueError("delegated trace does not match registration")
+    status = {"interrupt": "interrupted", "fail": "failed"}.get(kind)
+    if not status:
+        status = "measured" if rows else "missing" if not path or "unreadable_or_malformed_source" in issues else "unsupported"
+    for raw in rows:
+        row = history.delegated_model(raw)
+        if row not in attempt["observations"]:
+            attempt["observations"].append(row)
+    if attempt["observations"] and kind == "stop":
+        status = "measured"
+    retained = Counter(attempt["issues"]) | Counter({k: v for k, v in issues.items() if v})
+    if rows:
+        retained.pop("missing_transcript", None)
+    attempt.update(ended=at, end_event=kind, status=status, issues=dict(retained))
+
+
+def delegate(location, repo, scope, event, *, trace_root):
+    worktree, consent, config, turn, active, driver = delegated_scope(location, repo, scope, trace_root)
+    if event.get("hook_event_name") == "SubagentStop":
+        if (set(event) & {"role", "origin", "authority", "scope", "activation", "project", "phase",
+                          "worktree", "milestone", "journal", "driver_journal", "harness"}
+                or event.get("cwd") != str(worktree)
+                or event.get("session_id") != consent["parent"] and
+                (not driver or identifier(config["harness"], event.get("session_id")) != driver["session"])):
+            raise ValueError("invalid delegated stop")
+        event = dict(event="stop", at=event.get("at", now()), attempt=event.get("agent_id"),
+                     parent=consent["parent"], trace=event.get("agent_transcript_path"))
+    kind = event.get("event")
+    if kind == "SubagentStop":
+        kind = "stop"
+    if kind not in ("start", "stop", "interrupt", "fail", "close"):
+        raise ValueError("invalid delegated event")
+    event = {**event, "event": kind, "at": history.delegated_time(event["at"])}
+    if event["at"] < history.delegated_time(config["activation"]):
+        raise ValueError("event predates activation")
+    if kind == "close":
+        history.shape(event, ("event", "at", "expected", "summaries"))
+    else:
+        history.shape(event, ("event", "at", "attempt", "parent"),
+                      ("trace",) if kind in ("stop", "interrupt", "fail") else ())
+        if delegated_label(event["attempt"]) == delegated_label(event["parent"]):
+            raise ValueError("cyclic delegated link")
+    reason = None
+    with transaction(location, worktree, delegated=True) as state:
+        if history.private_object(scope.expanduser().absolute()) != consent:
+            raise ValueError("delegated consent changed")
+        binding = next((s for s in state["scopes"] if s["id"] == config["id"]), None)
+        if binding is None:
+            if any(all(s[k] == config[k] for k in ("worktree", "activation", "root", "harness"))
+                   for s in state["scopes"]):
+                raise ValueError("conflicting delegated scope")
+            if not active:
+                raise ValueError("inactive delegated scope")
+            binding = {**config, "turn": turn, "close": None}
+            state["scopes"].append(binding)
+        local = [a for a in state["attempts"] if a["scope"] == binding["id"]]
+        if kind == "close":
+            close_inventory(binding, event, local)
+        else:
+            if not active and not any(a["id"] == identifier(config["harness"], event.get("attempt")) for a in local):
+                raise ValueError("unregistered attempt in inactive scope")
+            reason = capture_descendant(binding, state["attempts"], event, worktree, trace_root, driver)
+            if reason:
+                issue = dict(scope=binding["id"], at=event["at"], reason=reason)
+                if issue not in state["issues"]:
+                    state["issues"].append(issue)
+    if reason:
+        raise ValueError("unbound delegated completion")
 
 
 def review_argv(argv, harness):
@@ -457,6 +694,9 @@ def main(argv=None):
     mode = checker.add_mutually_exclusive_group()
     mode.add_argument("--completed", metavar="RUN_ID")
     mode.add_argument("--runs", action="store_true", help="list scoped runs for recovery")
+    delegated = sub.add_parser("delegate")
+    for name in ("repo", "journal", "scope", "trace-root"):
+        delegated.add_argument("--" + name, type=Path, required=True)
     observer = sub.add_parser("hook")
     observer.add_argument("--journal", type=Path, default=default_journal)
     observer.add_argument("--harness", choices=history.HARNESSES, required=True)
@@ -465,6 +705,14 @@ def main(argv=None):
     try:
         if args.command == "arm":
             arm(args.journal, args.repo, args.milestone, args.phase, args.role)
+        elif args.command == "delegate":
+            try:
+                delegate(args.journal, args.repo, args.scope, history.decode(sys.stdin.buffer.read()),
+                         trace_root=args.trace_root)
+            except (OSError, ValueError, KeyError, IndexError, AttributeError, TypeError, RuntimeError,
+                    OverflowError, subprocess.CalledProcessError):
+                print("usage capture: delegated event refused or private journal unavailable", file=sys.stderr)
+                return 1
         elif args.command == "check":
             print(check_phase(args.journal, args.repo, args.milestone, args.phase, args.harness,
                               args.session, args.completed, args.runs))

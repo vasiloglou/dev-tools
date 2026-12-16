@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "2b8d9fea74e4abd9f4b5f023d66a2245d9f32b592794bcc9d9bae04062e794e4"
+CASE_SHA256 = "a6dc3654796b15408e30662efb5a69c6fe186621ae9af4d2b4142d0ccd8204b0"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1061,6 +1061,42 @@ print(sys.argv[1])
         ]
         return observed(out, [True, 2, 2, "test-failed", 1, 1]) + [inputs], failures + denials
 
+    def _delegated_child(self, path, folder):
+        """Send one trusted Claude child stop using only private synthetic inputs."""
+        driver = folder / "driver.json"
+        scope = folder / "scope.json"
+        journal = folder / "delegated" / "journal.json"
+        traces = folder / "traces"
+        journal.parent.mkdir(mode=0o700)
+        traces.mkdir(mode=0o700)
+        trace = traces / "parent/subagents/agent-child.jsonl"
+        trace.parent.mkdir(parents=True, mode=0o700)
+        at = "2026-01-01T12:00:00+00:00"
+        worktree = digest(os.fsencode(self.root))
+        binding = dict(project=digest(os.fsencode(self.root / ".git")), milestone="fixture",
+                       phase="phase-1", activation=at)
+        driver.write_text(json.dumps(dict(version=1, runs=[], worktrees={
+            worktree: dict(binding, role="implementation")})))
+        scope.write_text(json.dumps(dict(binding, version=1, worktree=worktree, harness="claude",
+                                         parent="parent", root=str(traces), journal=str(journal),
+                                         driver_journal=str(driver))))
+        usage = dict(input_tokens=8, cache_read_input_tokens=3, cache_creation_input_tokens=2)
+        trace.write_text(json.dumps(dict(type="assistant", cwd=str(self.root), timestamp=at,
+                                         sessionId="child", requestId="request", version="2.1.334",
+                                         message=dict(id="message", model="claude-opus-4-8", usage=usage))) + "\n")
+        for source in (driver, scope, trace):
+            source.chmod(0o600)
+        args = ["delegate", "--repo", self.root, "--journal", journal, "--scope", scope, "--trace-root", traces]
+        event = dict(event="stop", at=at, attempt="child", parent="parent", trace=str(trace))
+        before = _snapshot(folder)
+        observed(command(path, *args, stdin=json.dumps(event)), ("", ""))
+        after = _snapshot(folder)
+        for output in (journal, journal.with_suffix(".json.lock")):
+            mode, _ = after.pop(output.relative_to(folder))
+            require(mode & 0o077 == 0, "delegated output is not private")
+        require(after == before, "delegate changed its private inputs")
+        return journal, args, event
+
     def usage_accounting(self, path):
         parse = load(path)["codex_observation"]
         usage = dict(input_tokens=11, cached_input_tokens=3, output_tokens=7, reasoning_output_tokens=2)
@@ -1077,7 +1113,36 @@ print(sys.argv[1])
             _, err = command(path, "report", "--snapshot", snapshot, "--sha256", "0" * 64,
                              code=1, reason="invalid private snapshot or digest")
             require(_snapshot(Path(folder)) == before, "digest refusal changed snapshot")
-            return [values, json.loads(out)["coverage"]["observations"]], err.strip()
+            private = Path(folder)
+            journal, _, _ = self._delegated_child(path.with_name("usage_capture.py"), private)
+            native = private / "native.json"
+            window = ["import", "--repo", self.root, "--start", "2026-01-01", "--end", "2026-01-02",
+                      "--delegated-journal", journal]
+            before = _snapshot(private)
+            imported, diagnostic = command(path, *window, "--snapshot", native)
+            observed(diagnostic, "")
+            report = json.loads(imported)
+            checksum = digest(native.read_bytes())
+            observed(report["snapshot_sha256"], checksum)
+            after = _snapshot(private)
+            mode, _ = after.pop(native.relative_to(private))
+            require(mode & 0o077 == 0 and after == before, "delegated import changed private inputs or permissions")
+            other_driver = private / "other-driver.json"
+            shutil.copyfile(private / "driver.json", other_driver)
+            other_driver.chmod(0o600)
+            before = _snapshot(private)
+            replay, diagnostic = command(path, "report", "--snapshot", native, "--sha256", checksum, "--rollups")
+            observed(diagnostic, "")
+            replayed = json.loads(replay)
+            phase, = replayed.pop("rollups")["phases"]
+            observed(replayed, report)
+            effect = dict(version=report["schema_version"], coverage=report["coverage"]["phases"],
+                          observations=phase["observations"], roles=[r["role"] for r in phase["by_role_model"]],
+                          tokens=phase["tokens"])
+            denial = command(path, *window, "--snapshot", private / "refused.json", "--journal", other_driver,
+                             code=1, reason="invalid delegated import or private destination")
+            require(_snapshot(private) == before, "replay or refused delegated import changed private state")
+            return [values, json.loads(out)["coverage"]["observations"], effect], [err.strip(), denial]
 
     def _capture_checkout(self, path, journal, sibling, binding, harness):
         key = digest(os.fsencode(self.root))
@@ -1150,7 +1215,18 @@ print(sys.argv[1])
             finally:
                 invoke(self.root, "git", "worktree", "remove", sibling)
             coverage = [actual["observations"], actual["tokens"]["fresh_input"]["known"]]
-            return [coverage, checks], err.strip()
+            private = Path(folder)
+            delegated, route, event = self._delegated_child(path, private)
+            state = json.loads(delegated.read_bytes())
+            attempt, = state["attempts"]
+            row, = attempt["observations"]
+            effect = dict(version=state["version"], kind=state["kind"], status=attempt["status"],
+                          phase=row["phase"], role=row["role"], tokens=row["tokens"])
+            before = _snapshot(private)
+            denial = command(path, *route, stdin=json.dumps(dict(event, role="implementation")),
+                             code=1, reason="delegated event refused")
+            require(_snapshot(private) == before, "refused delegated event changed private state")
+            return [coverage, checks, effect], [err.strip(), denial]
 
     def governed(self, path):
         """Exercise one protected PR and both clients without client hooks or settings."""

@@ -151,6 +151,18 @@ python3 /updated/plugin/skills/commit-checks/scripts/reach_upgrade.py post-upgra
     <a class="btn" href="phase.html">Phase workflow</a>
   </div>
 </div></section>
+<section id="delegated-rollups" class="wrap"><h2>Replay a phase with delegated work</h2>
+<p>After the authorized launcher records child events, import the two journals for the same project and half-open UTC date window. Use canonical private paths. Set <code>SNAPSHOT</code> to a new file in an owner-only directory outside Git. For child evidence alone, omit <code>--journal</code>. <a href="coders.html#delegated-capture">Create the private scope and route child events</a>.</p>
+<pre class="code">python3 -E -s -S -B "$SCRIPTS/usage_accounting.py" import --repo "$REPO" \
+  --start 2026-12-16 --end 2026-12-17 --journal "$DRIVER" \
+  --delegated-journal "$DELEGATED_DIR/journal.json" --snapshot "$SNAPSHOT"</pre>
+<p>Keep the import report's <code>snapshot_sha256</code> as <code>DIGEST</code>. Replay reads the saved bytes. When evidence arrives later, import to a fresh snapshot and retain the original digest.</p>
+<pre class="code">python3 -E -s -S -B "$SCRIPTS/usage_accounting.py" report \
+  --snapshot "$SNAPSHOT" --sha256 "$DIGEST" --rollups</pre>
+<p>For example, suppose a Codex driver records 100 input tokens including 20 cached, and a child records 40 including 10 cached. With 12 and 5 output tokens respectively, the measured subtotal is 110 fresh input, 30 cache reads and 17 output. Repeating the child stop adds nothing. If a second child has no trace, <code>coverage.phases</code> shows two measured attempts out of three, one missing and partial coverage. <code>rollups.phases</code> separates the implementation and subagent observations by harness, provider and model.</p>
+<p>Read each counter's known sum with its unknown-row count. Claude transcript output stays unknown. Reasoning tokens are included in output. For a trusted summary of 150 input tokens that already covers 40 tokens of child detail, read the total as 150. The 40 are non-additive detail. Indivisible cross-phase totals stay at project scope. The report withholds disputed contributions.</p>
+<p>Pending, missing, interrupted, failed and unsupported attempts can coexist with measured tokens. A late completion can contribute to the original phase in a later window with zero new launches. Complete coverage requires a closed inventory, resolved counters and independent measured driver evidence. With the other conditions satisfied, an open inventory leaves coverage unknown. A missing driver leaves coverage partial. Only the independent driver check can supply phase completion evidence.</p>
+<p>Both plugins replay version 1 snapshots. Importing a delegated journal creates a version 2 snapshot and requires a reader that supports this format. Keep the original driver journal for existing arm, hook and check commands. Older readers refuse the delegated journal and version 2 snapshots. Keep private identifiers, trace paths, journals and detailed reports local.</p></section>
 <section class="wrap"><h2>Required milestone phase capture</h2>
 <p>Keep the journal (0600) in an owner-only directory (0700) outside Git.
 The writer checks the immediate directory even when the file is private. If a
