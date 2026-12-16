@@ -17,6 +17,7 @@ POLICY = ".devtools/reachability.json"
 PRIOR = "skills/commit-checks/references/upgrade-prior.json"
 SELECTION = "skills/process-phase/references/verification-selection.md"
 PROVE = "skills/process-phase/templates/PROVE.md"
+REGEX_PREVIOUS = "31a88c748421527cfab973edaedd1bf3bc7d737a"  # plugins-v0.2.45^{}
 SUPPORTED_RELEASES = {
     "plugins-v0.1.53": "4ab142d046900e81ea71de500c4d61562a75064f",
     "plugins-v0.1.54": "11191b6b37a2ae5f64b2c288ed52f8877721d78b",
@@ -432,6 +433,11 @@ def test_upgrade_prior_catalog():
                                  for name in ("CONTEXT", "PLAN", "PROVE", "SUMMARY", "TESTS"))
             for path in paths:
                 expected.setdefault(path, set()).add(hashlib.sha256(released(revision, provider, path)).hexdigest())
+    for provider in ("dvtp", "dvtm"):
+        for path in (".claude-plugin/plugin.json", "skills/commit-checks/SKILL.md", PRIOR,
+                     "skills/commit-checks/references/components-check.yml",
+                     "skills/commit-checks/scripts/check.py", "skills/commit-checks/scripts/install.py"):
+            expected[path].add(hashlib.sha256(released(REGEX_PREVIOUS, provider, path)).hexdigest())
     catalog = (ROOT / PRIOR).read_bytes()
     assert {k: sorted(v) for k, v in json.loads(catalog).items()} == {k: sorted(v) for k, v in expected.items()}
     for provider in ("dvtp", "dvtm"):
@@ -735,10 +741,15 @@ def routed_release(repo, tmp_path, tag, workflow, provider):
     )
 
     old = f"dvt-{workflow}" if tag == "plugins-v0.1.53" else PLUGINS[workflow]
-    previous, version = extract_plugin(tmp_path, SUPPORTED_RELEASES[tag], old)
+    revision = REGEX_PREVIOUS if tag == "plugins-v0.2.45" else SUPPORTED_RELEASES[tag]
+    previous, version = extract_plugin(tmp_path, revision, old)
     assert tag == f"plugins-v{version}"
     installer = previous / "skills/commit-checks/scripts/install.py"
     subprocess.run([sys.executable, "-I", installer, "--root", repo, "--prepare-manual"], check=True)
+    if tag == "plugins-v0.2.45":
+        assert not (repo / UNIT / "scripts/regex_review.py").exists()
+        put(repo, ".github/workflows/components-check.yml",
+            (previous / "skills/commit-checks/references/components-check.yml").read_bytes())
     put(repo, ".devtools/project.md", "Keep the selected workflow.\n")
     put(repo, ".devtools/components_index.settings.json", '{"package_dir":"src"}\n')
     put(repo, POLICY, json.dumps(dict(version=1, runtime=True, threshold=37, source_dirs=["src"],
@@ -755,7 +766,7 @@ def routed_release(repo, tmp_path, tag, workflow, provider):
 @pytest.mark.parametrize("workflow", ["phase", "milestone"])
 @pytest.mark.parametrize("tag,switch", [
     ("plugins-v0.1.53", True), ("plugins-v0.1.96", True), ("plugins-v0.2.0", True),
-    ("plugins-v0.1.96", False), ("plugins-v0.2.0", False),
+    ("plugins-v0.1.96", False), ("plugins-v0.2.0", False), ("plugins-v0.2.45", False),
 ])
 def test_parity_upgrade_reach(project, tmp_path, workflow, tag, switch):
     from test_workflow_routing_setup import PLUGINS, snapshot
@@ -787,8 +798,13 @@ def test_parity_upgrade_reach(project, tmp_path, workflow, tag, switch):
     assert git(repo, "rev-parse", "HEAD") == head and not git(repo, "diff", "--cached")
     after = snapshot(repo)
     for path, original in before.items():
-        if not path.is_relative_to(UNIT):
+        if tag == "plugins-v0.2.45" and path == Path(".github/workflows/components-check.yml"):
+            assert after[path][1] == (plugin / "skills/commit-checks/references/components-check.yml").read_bytes()
+        elif not path.is_relative_to(UNIT):
             assert after[path] == original
+    if tag == "plugins-v0.2.45":
+        from test_commit_checks import exercise_regex_delivery
+        exercise_regex_delivery(tmp_path, repo / UNIT)
     assert (repo / UNIT / "plugin/.claude-plugin/plugin.json").read_bytes() == (
         plugin / ".claude-plugin/plugin.json").read_bytes()
     save(repo)
@@ -809,7 +825,7 @@ def test_parity_upgrade_reach(project, tmp_path, workflow, tag, switch):
 
 
 @pytest.mark.parametrize("workflow", ["phase", "milestone"])
-@pytest.mark.parametrize("tag", ["plugins-v0.1.53", "plugins-v0.1.96", "plugins-v0.2.0"])
+@pytest.mark.parametrize("tag", ["plugins-v0.1.53", "plugins-v0.1.96", "plugins-v0.2.0", "plugins-v0.2.45"])
 def test_parity_upgrade_reach_edited_checker(project, tmp_path, workflow, tag):
     from test_workflow_routing_setup import PLUGINS, snapshot
 

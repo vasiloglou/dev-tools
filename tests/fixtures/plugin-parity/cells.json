@@ -295,8 +295,8 @@
     },
     "commits": {
       "mode": "both",
-      "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison",
-      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check duplicate Claude declarations, capture gaps, missing milestone trials, sync exclusion of plugin companions and route failure alone. Verify text actions for a missing module page, implicit hook, unresolved provider and withheld consent for capture and trials",
+      "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison. Check an unselected legacy installation and a protected regex decision after reconciliation.",
+      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check duplicate Claude declarations, capture gaps, missing milestone trials, sync exclusion of plugin companions and route failure alone. Verify text actions for a missing module page, implicit hook, unresolved provider and withheld consent for capture and trials. Reject missing regex delivery, stale pins, candidate approval or removal, integration drift and duplicate calls above the ceiling.",
       "owners": {
         "skills/commit-checks/SKILL.md": "--staged",
         "skills/commit-checks/scripts/check.py": "@check",
@@ -306,7 +306,8 @@
         "skills/commit-checks/references/components-check.yml": "--range \"$BASE_SHA..$HEAD_SHA\"",
         "skills/commit-checks/references/phase_tool.sha256": "sha256",
         "skills/commit-checks/references/toolchain.json": "\"requires-python\": \">=3.11\"",
-        "skills/commit-checks/references/upgrade-prior.json": "skills/commit-checks/scripts/check.py"
+        "skills/commit-checks/references/upgrade-prior.json": "skills/commit-checks/scripts/check.py",
+        "skills/commit-checks/scripts/regex_review.py": "@regex_review"
       }
     },
     "reach": {
@@ -400,12 +401,12 @@
       "dvtm": "d23d3fa6c93d415bbe8c54d469f84eec8ee25517a42d74a6c044f7119458c5b2"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "63cad71709da51f78ab7c632ef342e1dd51f5baeb3a5e9436115d0519ef90545",
-      "dvtm": "9e68f770b424cd3c44839d1ed711429405eb9a2553b8e94038e09ae60948506f"
+      "dvtp": "1badb718edb530b4f51d4162039db36a9bf27d99e60f72460e583d1d198e7b00",
+      "dvtm": "19350facdb697d006628d03490a6386eb5de49bc87b2bfee21b4b684702c0f5c"
     },
-    "skills/commit-checks/references/components-check.yml": "2106b358c82405cc29bcb2d653e594b23877281e127082244c636873e0602af9",
+    "skills/commit-checks/references/components-check.yml": "c0489971665ba47eb98f49305f48cf8c0a27697dd990aecbb6d53342b7b6c8e8",
     "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
-    "skills/commit-checks/references/upgrade-prior.json": "41a200d96352c1a621514ccf18984c1767f2dda3cb68fa54f8de53f8cbde03fc",
+    "skills/commit-checks/references/upgrade-prior.json": "36d496674c8e37a09e206aa08f3d7cee24aa482b4ae90130771e6a2ef1f79fc6",
     "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
     "skills/components/SKILL.md": {
       "dvtm": "e8e9d29aa19de5e340341b796b2875d8284b36e2bdf93961368eb793b133bb84",
@@ -1097,9 +1098,13 @@
         ],
         {
           "required": false
-        }
+        },
+        "regex review unselected"
       ],
-      "commit checks could not run: project_rules must be true or false"
+      [
+        "commit checks could not run: project_rules must be true or false",
+        "restore regex_review.py"
+      ]
     ],
     "install": [
       [
@@ -1295,6 +1300,19 @@
         }
       ],
       "Select the supported Codex client."
+    ],
+    "regex_review": [
+      [
+        "regex review exited 0",
+        "covered by EX-17",
+        "tests/test_patterns.py"
+      ],
+      [
+        "src/parser.py:3:12 parse compile occurrence 1 of 1",
+        "stale or mismatched regex target binding",
+        "reconcile .devtools/regex-review.json",
+        "occurrence 2 of 2"
+      ]
     ]
   }
 }

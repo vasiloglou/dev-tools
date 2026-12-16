@@ -30,7 +30,7 @@ ORIGIN = "skills/commit-checks"
 LEGACY_HOOK = "1c2310bf4d5c43c9afde6e976269c9fe00a4f8ae53b845b20add413aa8023049"
 RUNTIME = ("hooks/pre-commit", "hooks/dvt-python", "scripts/check.py", "scripts/install.py", "scripts/reach_changes.py",
            "scripts/reach_evidence.py", "scripts/reach_evidence.orm.json", "scripts/reach_probe.py", "scripts/reach_gate.py",
-           "scripts/python_contracts.py", "scripts/governed.py")
+           "scripts/python_contracts.py", "scripts/governed.py", "scripts/regex_review.py")
 
 
 def git(root, *args, optional=False):
@@ -985,6 +985,7 @@ def main():
     parser.add_argument("--json", action="store_true", help="render the feature report as JSON")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="project root")
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--bind-regex-target", metavar="REF", help="pin the owner-selected integration ref for this worktree")
     mode.add_argument("--after-sync", action="store_true", help="report existing hooks without failing the sync")
     mode.add_argument("--prepare-manual", action="store_true", help="deliver the checker without changing Git configuration")
     mode.add_argument("--doctor", action="store_true", help="inspect without installing and print JSON rows")
@@ -999,6 +1000,18 @@ def main():
     if bool(args.target) != args.phase_readiness:
         parser.error("--phase-readiness requires --target REF")
     try:
+        if args.bind_regex_target is not None:
+            if args.passive or args.target is not None:
+                parser.error("--bind-regex-target takes only --root and a fully qualified ref")
+            root = args.root.resolve(strict=True)
+            repo = Path(git(root, "rev-parse", "--show-toplevel")).resolve()
+            unit, _ = unit_location(root)
+            if unit.resolve() != unit or not unit.is_relative_to(root) or unit == root:
+                raise ValueError("invalid commit-checks unit location")
+            # Setup always uses the installer's own companion, even for a synced unit.
+            reader = runpy.run_path(str(UNIT / "scripts/regex_review.py"))
+            reader["bind_target"](repo, root.relative_to(repo), ref=args.bind_regex_target)
+            return 0
         return install(args.root.resolve(), doctor=args.doctor, passive=args.passive, after_sync=args.after_sync,
                        prepare_manual=args.prepare_manual, target=args.target)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, subprocess.TimeoutExpired) as exc:

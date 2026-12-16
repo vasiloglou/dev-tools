@@ -1239,6 +1239,7 @@ def test_paired_catalog(installed, side):
     paths["skills/coders/scripts/trial_comparison.py"] = "100644"
     paths["skills/commit-checks/scripts/governed.py"] = "100644"
     paths["skills/commit-checks/scripts/feature_choices.py"] = "100644"
+    paths["skills/commit-checks/scripts/regex_review.py"] = "100644"
     paths["skills/commit-checks/references/feature-inventory.json"] = "100644"
 
     for entry in ("process-phase", "process-milestone-phase"):
@@ -1251,7 +1252,7 @@ def test_paired_catalog(installed, side):
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 195 and len(inventory["executable"]) == 7
+    assert len(inventory["shared"]) == 196 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5

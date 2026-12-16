@@ -7,6 +7,7 @@ if sys.version_info < (3, 11):  # toolchain minimum
     raise SystemExit(2)
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -719,8 +720,64 @@ def governed(root, action, *args, others=()):
     return 0
 
 
+def regex_selected(repo, prefix, *, tree, head, target):
+    """Only absence at every authority permits a legacy delivery without the reader."""
+    revisions = [tree, head]
+    if target is None:
+        key = hashlib.sha256(str(prefix).encode()).hexdigest()
+        for option, filename in (("--git-common-dir", "selection.json"), ("--git-dir", "binding.json")):
+            directory = git(repo, "rev-parse", "--path-format=absolute", option).removesuffix(b"\n")
+            record = Path(os.fsdecode(directory)) / "devtools/regex-review" / key / filename
+            try:
+                record.lstat()
+            except FileNotFoundError:
+                continue
+            return True
+    else:
+        revisions.extend([target, *git(repo, "merge-base", "--all", target, head).decode().split()])
+    policy = str(prefix / ".devtools/regex-review.json")
+    return any(rev and git(repo, "--literal-pathspecs", "ls-tree", "-z", rev, "--", policy)
+               for rev in dict.fromkeys(revisions))
+
+
+def regex_status(repo, prefix, *, tree, head, target, parents) -> int:
+    """Judge the frozen tree before any checkout-provided commands."""
+    companion = Path(__file__).resolve().with_name("regex_review.py")
+    try:
+        if companion.is_symlink() or not companion.is_file():
+            if regex_selected(repo, prefix, tree=tree, head=head, target=target):
+                raise ValueError(f"restore {companion.name} from the trusted release")
+            print("regex review unselected")
+            status = 0
+        else:
+            reader = runpy.run_path(str(companion))
+            if target is not None:
+                status = reader["compare"](repo, prefix, target=target, tip=head, tree=tree)
+            else:
+                selected = reader["resolve_target"](repo, prefix, head=head, tree=tree)
+                if selected is None:
+                    print("regex review unselected locally")
+                    status = 0
+                elif not head:
+                    raise ValueError("fetch protected history before reviewing an unborn branch")
+                else:
+                    status = reader["staged_compare"](repo, prefix, target=selected, head=head,
+                                                      tree=tree, parents=parents)
+        if type(status) is not int or status not in (0, 1):
+            raise ValueError("invalid evaluator result")
+    except (Exception, SystemExit) as exc:
+        # A broken standalone evaluator must not suppress independent checks.
+        print(f"regex review exited 2: {companion.name}: {exc}. Restore inputs, fetch history "
+              "and refresh with install.py --bind-regex-target REF.", flush=True)
+        return 2
+    print(f"regex review exited {status}", flush=True)
+    return status
+
+
 def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
     root = temp / "checkout"
+    status = 0
+    head = parent
     root.mkdir()
     object_format = git(repo, "rev-parse", "--show-object-format").decode().strip()
     git(root, "init", "-q", "--template=", "--object-format=" + object_format, env=env)
@@ -734,15 +791,28 @@ def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
         private = temp / "source-index"
         if index.exists():
             shutil.copyfile(index, private)
-        tree = git(repo, "write-tree", env=dict(os.environ, GIT_INDEX_FILE=str(private))).decode().strip()
+        try:
+            tree = git(repo, "write-tree", env=dict(os.environ, GIT_INDEX_FILE=str(private))).decode().strip()
+        except ValueError as exc:
+            raise ValueError(f"repair the selected index and resolve conflicts: {exc}") from exc
         heads = Path(os.fsdecode(git(repo, "rev-parse", "--path-format=absolute", "--git-path", "MERGE_HEAD").rstrip(b"\n")))
         if heads.is_symlink() or (heads.exists() and not heads.is_file()):
             raise ValueError("restore regular merge metadata")
-        others = heads.read_text("ascii").splitlines() if heads.exists() else []
-        if any(not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", ref) for ref in others):
-            raise ValueError("invalid merge parent")
+        others = os.fsdecode(heads.read_bytes()).splitlines() if heads.exists() else []
+        if heads.exists() and (not others or not head):
+            raise ValueError("restore merge metadata and HEAD")
+        for ref in others:
+            if len(ref) != len(head) or not re.fullmatch(r"[a-f0-9]+", ref):
+                raise ValueError("restore valid merge parents")
+            try:
+                kind = git(repo, "cat-file", "-t", ref)
+            except ValueError as exc:
+                raise ValueError(f"fetch missing merge parent {ref}") from exc
+            if kind != b"commit\n":
+                raise ValueError(f"restore merge parent {ref} as a commit")
+        status = regex_status(repo, prefix, tree=tree, head=head, target=None, parents=others)
         if governed(root, "judge", parent, tree, others=others):
-            return 1
+            return max(status, 1)
         refs = git(repo, "for-each-ref", "--format=update %(refname) %(objectname)", "refs/heads")
         git(root, "update-ref", "--no-deref", "HEAD", parent, env=env)
         if refs:
@@ -757,9 +827,10 @@ def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
     project = inside(root, prefix)
     if not project.is_dir():
         print(f"skip: project {prefix} absent from this revision")
-        return 0
+        return status
     names = git(project, "diff", "--relative", "--cached", "--no-renames", "--name-only", "-z", parent, "--", ".", env=env)
-    return check_view(project, env, parent, [os.fsdecode(n) for n in names.split(b"\0") if n], staged, sha, merge)
+    paths = [os.fsdecode(n) for n in names.split(b"\0") if n]
+    return max(status, check_view(project, env, parent, paths, staged, sha, merge))
 
 
 def main():
@@ -803,8 +874,9 @@ def main():
                            (line.split() for line in history.decode().splitlines())]
         status = 0
         if args.revisions:
+            status = regex_status(repo, prefix, tree=stop, head=stop, target=start, parents=())
             if governed(repo, "replay_range", start, stop):
-                return 1
+                return max(status, 1)
             gate = Path(__file__).with_name("reach_gate.py")
             common = git(repo,"merge-base","--all",start,stop).decode().split()
             if not common:
@@ -813,8 +885,8 @@ def main():
             if report["state"] == "enabled":
                 if not gate.is_file():
                     raise ValueError("enabled reachability policy requires the commit-checks gate companion")
-                status = run_check(repo,env,"cumulative reachability",
-                                   [sys.executable,"-I",gate,"pr","--target",start,"--head",stop,"--summary"])
+                status = max(status, run_check(repo,env,"cumulative reachability",
+                                   [sys.executable,"-I",gate,"pr","--target",start,"--head",stop,"--summary"]))
             else:
                 print(report["detail"])
             safety = ".devtools/python-safety.json"

@@ -69,6 +69,18 @@ def assign(repo, index, name):
     run(repo, sys.executable, index, "write")
 
 
+INVENTORY_TEST = """import ast
+from pathlib import Path
+
+def test_patterns():
+    tree = ast.parse(Path("src/parser.py").read_bytes())
+    actual = [(call.func.attr, call.args[0].value) for call in ast.walk(tree)
+              if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
+              and isinstance(call.func.value, ast.Name) and call.func.value.id == "re"]
+    assert actual == expected
+"""
+
+
 def test_regex_review_staged_inventory(repo, tmp_path_factory):
     import hashlib
 
@@ -79,16 +91,7 @@ def test_regex_review_staged_inventory(repo, tmp_path_factory):
     header = "import re\ndef parse(s):\n    return "
     put(repo, source, header + "s\n")
     # The project test accepts whatever signatures its own inventory lists.
-    test = """import ast
-from pathlib import Path
-
-def test_patterns():
-    tree = ast.parse(Path("src/parser.py").read_bytes())
-    actual = [(call.func.attr, call.args[0].value) for call in ast.walk(tree)
-              if isinstance(call, ast.Call) and isinstance(call.func, ast.Attribute)
-              and isinstance(call.func.value, ast.Name) and call.func.value.id == "re"]
-    assert actual == expected
-"""
+    test = INVENTORY_TEST
     put(repo, inventory, test + "expected = []\n")
     commit(repo, "protect parser and inventory")
     linked = tmp_path_factory.mktemp("linked")
@@ -909,7 +912,7 @@ def test_regex_review_signatures(regex_project):
     put(root, REGEX_SOURCE, header + "\n".join(equivalent) + "\nr.compile(flags=0, pattern='z')")
     regex_views(root, 0)
     put(root, REGEX_SOURCE, header + "\n".join(changed))
-    for i, (op, args) in enumerate(operands.items()):
+    for op, args in operands.items():
         put(root, f"src/{op}.py", f"""import re
 import re as r
 from re import {op}, {op} as a
@@ -1039,11 +1042,11 @@ def test_regex_review_identity(regex_project):
     put(root, "src/moved.py", REGEX_A)
     put(root, REGEX_SOURCE, "\n".join([
         REGEX_A.replace("parse", "other"), REGEX_A.replace("example", "other"),
-        REGEX_A.replace("compile(r", "compile(br"), REGEX_A.replace(")", ")", 1).replace('")', '", re.I)'),
+        REGEX_A.replace("compile(r", "compile(br"), REGEX_A.replace('")', '", re.I)'),
         REGEX_A.replace("compile", "search").replace('")', '", s)'),
         REGEX_HEADER + "re.compile(p)", "if ok: re = other\n" + REGEX_A.split("\n", 1)[1]]))
     for out in regex_views(root, 1):
-        assert out.count("occurrence") == 7 and "EX-17" not in out
+        assert out.count("occurrence") == 8 and "EX-17" not in out
         assert "uncertain" in out and "unresolved" in out and "src/moved.py" in out
 
 
@@ -1083,6 +1086,7 @@ def test_regex_review_history(regex_project, first, merge):
         if merge:
             git(root, "add", "-A")
             side = index_commit(root, "HEAD")
+            git(root, "restore", "--staged", "--worktree", path)
             git(root, "merge", "--no-ff", "--no-edit", side)
         else:
             commit(root, "revert " + path)
@@ -1280,7 +1284,9 @@ def test_regex_review_bytes(regex_project, tmp_path_factory):
         assert "EX-17" in out and not sentinel.exists()
     put(root, REGEX_INVENTORY, trap + "import re\nre.compile('extra')")
     for out in regex_views(root, 1):
-        assert out.count("occurrence") == 1 and not sentinel.exists()
+        assert out.count("covered by EX-17") == 2 and not sentinel.exists()
+        assert out.count("occurrence") == 3
+        assert REGEX_INVENTORY + ":3:1 <module> compile occurrence 1 of 1" in out
 
 
 @pytest.mark.parametrize("failure", ["syntax", "encoding", "inventory", "baseline", "link", "gitlink",
@@ -1365,12 +1371,22 @@ def test_regex_review_combined_exits(regex_project, regex, raw, override):
         changed.append(REGEX_SOURCE)
     put(root, SETTINGS, {"commands": {"quality": [sys.executable, "-c", f"exit({raw})"],
                                     "second": [sys.executable, "-c", "exit(0)"]}})
-    put(root, ".devtools/commit-overrides/allow.json",
-        {"command": "quality" if override else "unrelated", "reason": "fixture", "files": changed})
+    if override:
+        put(root, ".devtools/commit-overrides/allow.json",
+            {"command": "quality", "reason": "fixture", "files": changed})
     effective = 0 if raw == 1 and override else min(raw, 2)
     for out in regex_views(root, max(regex, effective)):
         assert out.index(f"regex review exited {regex}") < out.index(f"quality exited {raw}") < out.index("second exited 0")
         assert ("override .devtools" in out) == (override and raw == 1)
+
+
+def test_regex_review_unrelated_override(regex_project):
+    root = regex_project()
+    put(root, SETTINGS, {"commands": {"quality": [sys.executable, "-c", "exit(1)"]}})
+    put(root, ".devtools/commit-overrides/allow.json",
+        {"command": "unrelated", "reason": "fixture", "files": [SETTINGS]})
+    for out in regex_views(root, 1):
+        assert "quality exited 1" in out and "override .devtools" not in out
 
 
 
@@ -1458,3 +1474,250 @@ def test_regex_review_binding(repo, regex_project, tmp_path_factory):
     assert "binding" in check(root, "--staged", code=2)
     enroll(root)
     assert "reconcile" in check(root, "--staged", code=2)
+
+
+def test_regex_review_component_rules_alone(repo, regex_project):
+    index = seed_index(repo)
+    shutil.copyfile(ROOT / "skills/components/scripts/rules_check.py", index.with_name("rules_check.py"))
+    put(repo, ".devtools.toml", '[[sync]]\nsource="skills/components/scripts/rules_check.py"\ndest="scripts/rules_check.py"\n')
+    put(repo, "catalog/rules.json", (ROOT / "examples/ledger-ownership.rules.json").read_text())
+    put(repo, SETTINGS, {"project_rules": True})
+    put(repo, "src/app/ledger.py", '"""Own the ledger."""\n')
+    with (repo / "catalog/COMPONENTS.md").open("a") as stream:
+        stream.write("\n### app.ledger\n- does: Own allocation counter.\n- verbs: allocate\n"
+                     "- status: canonical\n- modules: src/app/ledger.py\n")
+    run(repo, sys.executable, index, "write")
+    root = regex_project(policy=None)
+    put(root, REGEX_SOURCE, REGEX_A)
+    for out in regex_views(root, 0):
+        assert "unselected" in out and "project rules exited 0" in out
+
+
+def test_regex_review_empty_range_and_unborn(regex_project):
+    root = regex_project(policy="invalid")
+    assert REGEX_POLICY in check(root, "--range", "main..main", code=2)
+    git(root, "switch", "--orphan", "empty")
+    put(root, REGEX_POLICY, REGEX_EMPTY)
+    git(root, "add", ".")
+    assert "unborn" in check(root, "--staged", code=2)
+
+
+def test_regex_review_mode_and_deletion(regex_project):
+    root = regex_project()
+    git(root, "update-index", "--chmod=+x", REGEX_INVENTORY)
+    for out in regex_views(root, 0, stage=False):
+        assert out.count(REGEX_INVENTORY) == 1
+    git(root, "rm", "-f", REGEX_INVENTORY)
+    git(root, "commit", "-qm", "remove")
+    put(root, REGEX_INVENTORY, "expected = []\n")
+    for out in regex_views(root, 0):
+        assert out.count(REGEX_INVENTORY) == 1 and "history" in out
+
+
+
+def test_regex_review_control_flow(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """import re as r
+import other
+class C:
+    first = r.compile('a')
+    r = other
+    second = r.compile('a')
+def loops():
+    import re
+    for re in xs: re.compile('a')
+    re.compile('b')
+def branch():
+    try:
+        from re import match as m
+    except ImportError:
+        m = other
+    m('x', s)
+def join():
+    if flag:
+        from re import finditer as f
+    else:
+        from re import finditer as f
+    f('x', s)
+def annotated():
+    r: object
+    r.compile('a')
+def default(r=r.compile('d')): r.compile('e')
+def outer():
+    import re as r
+    class Inner:
+        r = other
+        nested = [r.compile('q') for x in xs]
+        def method(self):
+            nonlocal r
+            r.compile('i')
+def assign():
+    import re as rx
+    rx = rx.compile('a')
+    rx.compile('a')
+""")
+    for out in regex_views(root, 1):
+        assert out.count("occurrence") == 8
+        assert out.count("uncertain") == 2
+        for site in ("C compile", "loops compile", "branch match", "join finditer",
+                     "<module> compile", "outer.Inner.<comp> compile", "outer.Inner.method compile",
+                     "assign compile"):
+            assert site in out
+
+
+def test_regex_review_structural_arguments(regex_project):
+    before = """import re
+re.sub('a', replacement, text, count, re.I)
+re.search(pattern='b', string=text)
+re.split('x', text, 1, flags=custom)
+re.compile(*seq)
+re.compile('x', **kwargs)
+"""
+    root = regex_project(source=before)
+    neutral = before.replace("replacement", "r").replace("text", "input_").replace("count", "42")
+    put(root, REGEX_SOURCE, neutral)
+    regex_views(root, 0)
+    put(root, REGEX_SOURCE, neutral.replace("kwargs", "options").replace("seq", "values").replace("custom", "mask"))
+    for out in regex_views(root, 1):
+        assert out.count("unresolved") == out.count("occurrence") == 3
+
+
+@pytest.mark.parametrize("mode", ["selection", "binding", "base"])
+def test_regex_review_missing_reader_signs(repo, regex_project, tmp_path_factory, mode):
+    import hashlib
+
+    root = regex_project(policy=REGEX_EMPTY if mode == "base" else None)
+    checker = tmp_path_factory.mktemp("reader") / "check.py"
+    shutil.copyfile(CHECK, checker)
+    command = [sys.executable, checker, "--root", root]
+    if mode == "base":
+        for project in (repo, root):
+            (project / REGEX_POLICY).unlink()
+            put(project, "branch", project.name)
+            commit(project, "remove")
+        assert "regex_review.py" in run(root, *command, "--range", "main..HEAD", code=2)
+        return
+    key = hashlib.sha256(b".").hexdigest()
+    selection = repo / ".git/devtools/regex-review" / key / "selection.json"
+    binding = Path(git(root, "rev-parse", "--absolute-git-dir")) / "devtools/regex-review" / key / "binding.json"
+    (binding if mode == "selection" else selection).unlink()
+    assert "regex_review.py" in run(root, *command, "--staged", code=2)
+    assert "unselected" in run(root, *command, "--range", "main..HEAD")
+
+
+def test_regex_review_unavailable_tree(repo, regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, REGEX_A)
+    commit(root, "candidate")
+    tree = git(repo, "rev-parse", "main:src")
+    (repo / ".git/objects" / tree[:2] / tree[2:]).unlink()
+    for args in (("--staged",), ("--range", "main..HEAD")):
+        out = check(root, *args, code=2)
+        assert "tree" in out and "fetch" in out
+
+
+def test_regex_review_conflicting_history_keeps_other_evidence(repo, regex_project):
+    second = "tests/second.py"
+    put(repo, second, "before = True")
+    root = regex_project(policy=dict(REGEX_EMPTY, inventory=[REGEX_INVENTORY, second]))
+    put(root, REGEX_INVENTORY, "a = 1")
+    o1 = commit(root, "O1")
+    put(repo, REGEX_INVENTORY, "b = 2")
+    t1 = commit(repo, "T1")
+    put(root, second, "edited = True")
+    git(root, "add", ".")
+    g = index_commit(root, o1, t1)
+    git(root, "reset", "--hard", g)
+    t2 = index_commit(repo, t1, o1)
+    git(repo, "reset", "--hard", t2)
+    enroll(root)
+    for name in (REGEX_INVENTORY, second):
+        git(root, "restore", "--source=main", name)
+    merge_metadata(root, [t2])
+    for out in regex_views(root, 0, parents=[t2]):
+        assert out.count(REGEX_INVENTORY) == out.count(second) == 1
+        assert "uncertain" in out and "history: " + second in out
+
+
+def exercise_regex_delivery(tmp, unit):
+    """Replay the corpus with the actual delivered tools outside the proposed checkout."""
+    import hashlib
+
+    base, root = tmp / "protected", tmp / "topic"
+    git(tmp, "init", "-q", "--template=", "-b", "main", base)
+    git(base, "config", "user.name", "Example")
+    git(base, "config", "user.email", "example@example.invalid")
+    checker = unit / "scripts/check.py"
+    installer = unit / "scripts/install.py"
+    for path in (Path(sys.executable), checker, unit / "scripts/regex_review.py"):
+        resolved = path.resolve(strict=True)
+        print(resolved, hashlib.sha256(resolved.read_bytes()).hexdigest())
+        if path != Path(sys.executable):
+            assert path == resolved and path.read_bytes() == CHECK.with_name(path.name).read_bytes()
+    put(base, REGEX_POLICY, REGEX_EMPTY)
+    put(base, REGEX_SOURCE, REGEX_HEADER + "s\n")
+    put(base, REGEX_INVENTORY, INVENTORY_TEST + "expected = []\n")
+    for directory in ("hooks", "scripts"):
+        shutil.copytree(unit / directory, base / ".devtools/commit-checks" / directory,
+                        ignore=shutil.ignore_patterns("__pycache__"))
+    commit(base, "protected")
+    git(base, "worktree", "add", "-qb", "topic", root, "main")
+    bind = [sys.executable, "-I", installer, "--root", root, "--bind-regex-target", REGEX_MAIN]
+    run(root, *bind)
+    git(root, "config", "core.hooksPath", ".devtools/commit-checks/hooks")
+    before = git(root, "rev-parse", "HEAD")
+    put(root, REGEX_SOURCE, REGEX_A)
+    put(root, REGEX_INVENTORY, INVENTORY_TEST + r'expected = [("compile", r"\bexample\b")]' + "\n")
+    run(root, sys.executable, "-I", "-B", "-c",
+        'import runpy; runpy.run_path("tests/test_patterns.py")["test_patterns"]()')
+    git(root, "add", ".")
+    refusal = git(root, "commit", "-qm", "try", code=1, env=dict(os.environ, DVT_PYTHON=sys.executable))
+    assert git(root, "rev-parse", "HEAD") == before
+    for out in (refusal, *regex_views(root, 1, checker=checker)):
+        assert "src/parser.py:3:12 parse compile occurrence 1 of 1" in out
+        assert out.count(REGEX_INVENTORY) == 1
+    git(root, "restore", "--staged", ".")
+    run(root, sys.executable, checker, "--staged")
+    git(root, "config", "--unset", "core.hooksPath")
+
+    replacement = put(root, ".devtools/commit-checks/scripts/check.py", "raise SystemExit(0)\n")
+    for policy in (None, "invalid", REGEX_SAMPLE):
+        if policy is None:
+            (root / REGEX_POLICY).unlink()
+        else:
+            put(root, REGEX_POLICY, policy)
+        for addition in (False, True):
+            put(root, REGEX_SOURCE, REGEX_A if addition else REGEX_HEADER + "s\n")
+            for out in regex_views(root, int(addition), checker=checker):
+                assert ("parse compile" in out) == addition and "EX-17" not in out
+    shutil.copyfile(checker, replacement)
+    put(root, REGEX_POLICY, REGEX_EMPTY)
+    commit(root, "candidate")
+    put(base, REGEX_POLICY, REGEX_SAMPLE)
+    commit(base, "decision")
+    assert "stale" in run(root, sys.executable, checker, "--staged", code=2)
+    run(root, *bind)
+    for out in regex_views(root, 2, checker=checker):
+        assert "reconcile" in out
+    git(root, "merge", "--no-edit", "main")
+    for out in regex_views(root, 0, checker=checker):
+        assert "covered by EX-17" in out and out.count(REGEX_INVENTORY) == 1
+    git(base, "merge", "--ff-only", "topic")
+    run(root, *bind)
+    # One extra copy and five calls differing in one identity field each.
+    put(root, "src/moved.py", REGEX_A)
+    put(root, REGEX_SOURCE, "".join([
+        REGEX_A * 2, REGEX_A.replace("parse", "other"), REGEX_A.replace("example", "other"),
+        REGEX_A.replace('")', '", re.I)'), REGEX_A.replace("compile", "search").replace('")', '", s)')]))
+    put(root, REGEX_POLICY, dict(REGEX_SAMPLE, decisions=[dict(REGEX_SAMPLE["decisions"][0], max_count=2)]))
+    for out in regex_views(root, 1, checker=checker):
+        assert "occurrence 2 of 2" in out and "EX-17" not in out
+        assert out.count("occurrence 1 of 1") == 5
+        assert "src/moved.py" in out and "other compile" in out and "parse search" in out
+    incomplete = tmp / "check.py"
+    shutil.copyfile(checker, incomplete)
+    for out in regex_views(root, 2, checker=incomplete):
+        assert "restore regex_review.py" in out
+    legacy = tmp / "legacy"
+    git(tmp, "init", "-q", "--template=", legacy)
+    assert "unselected" in run(legacy, sys.executable, incomplete, "--staged")

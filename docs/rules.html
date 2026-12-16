@@ -335,6 +335,31 @@ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
     <a class="btn" href="https://github.com/vasiloglou/gnd-public">GND on GitHub</a>
   </div>
 </div></section>
+<section id="regex-review"><div class="wrap narrow">
+  <h2>Review new Python regex calls</h2>
+  <p>Suppose a change adds <code>re.compile(r"\bexample\b")</code> to a parser and
+    adds the same signature to a test inventory. The test can succeed. With
+    <a href="adopt.html#regex-review">regex review enabled</a>, the checker reports
+    both paths and exits 1. Project rules and their overrides cannot clear that finding.</p>
+  <p>The protected target and its unique merge base with the candidate must agree on
+    <code>.devtools/regex-review.json</code> byte for byte. The policy selects source
+    directories and required inventory files. Inventory edits remain visible even
+    after a revert. Only net new calls count. The hook checks the selected index
+    and the range command compares the committed tip against the same baseline.</p>
+  <p>The reader follows standard Python <code>re</code> imports and aliases.
+    It counts calls by path, enclosing symbol, operation, pattern and flags.
+    Moving a line is neutral. Copying a call or changing its flags can require
+    review. Dynamic expressions compare by syntax, so changed runtime values
+    can escape detection. Wrappers and other engines are outside this check.</p>
+  <p>For a legitimate flat token, the owner lands a separate decision on the
+    protected target. Include the exact literal identity, maximum total count,
+    owner, rationale and review reference. Reconcile and rerun. An approved
+    count of one leaves a second copy open. Candidate decisions have no effect.</p>
+  <p>Read the regex verdict before later command results. Exit 0 includes approved,
+    clean, pending and unselected cases. Exit 1 calls for review. Exit 2 requires
+    repairing the named input, history, binding or tools. See the
+    <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#python-regex-review">policy and comparison contract</a>.</p>
+</div></section>
 <section><div class="wrap narrow">
   <h2>Rules for a recorded component search</h2>
   <p>Enable <code>require_search</code> in the component index settings to judge new modules, grown modules and coder briefs. <code>changed --staged</code> reads the Git index. <code>changed --range BASE..TIP</code> judges each commit against its parent. A finding that was already present in the parent is standing.</p>

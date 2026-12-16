@@ -23,6 +23,136 @@ With an installed plugin, run its `skills/commit-checks/scripts/install.py --roo
 
 The installer reports GND readiness when a project requirement needs it. An unavailable required check refuses the commit until its equipment is ready.
 
+## Python regex review
+
+An inventory test can succeed when a change adds both a pattern and the
+signature that the test expects. With this optional check, the owner reviews
+new Python `re` calls separately. Component rules and GND selection are
+independent. Installing or syncing the tools never enrolls a project.
+
+### Prepare the trusted inputs
+
+Install the capable hook and protect the range job before proposing a policy.
+Use a trusted release outside the checkout. Fetch the owner's chosen integration
+ref and bind it in **each worktree**, including the one proposing activation.
+Run from the project root. These examples assume a local integration branch
+`refs/heads/main` and a separate topic branch. Substitute the actual direct
+`refs/heads/…` or `refs/remotes/…` ref throughout. Reject aliases such as
+`HEAD`, symbolic refs, revision expressions and the current branch.
+
+Claude Code uses the selected plugin root.
+
+```sh
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/check.py" --staged
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD
+```
+
+In Codex replace RELEASE with the absolute path to the selected installation.
+
+```sh
+"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
+"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --staged
+"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD
+```
+
+For sync use a trusted source's launcher and scripts with the same arguments.
+Binding saves the repository, project prefix, exact ref and commit outside the
+checkout. Under `devtools/regex-review/<sha256-of-UTF-8-prefix>/`, the common
+Git directory holds `selection.json` and the worktree Git directory holds
+`binding.json`. The root prefix is `.`. Refresh after the target advances.
+A missing, mismatched or stale record requires repair even if the target has
+no policy. To switch refs the owner must remove the old enrollment and rebind.
+Someone able to replace both records controls local selection.
+
+Without either record, a policy entry in HEAD or the selected index requires
+binding. With neither sign the result is locally unselected. A fresh clone
+can miss remote protection. Require an independent trusted check of the
+intended target and actual hook delivery before protected use. A missing hook
+cannot report its absence. Supply the required [range workflow](references/components-check.yml)
+independently of the proposal with full history and trusted base and tip IDs.
+Keep the checker's and adjacent `regex_review.py`'s SHA-256 pins together in
+that trusted job. Verify the pair even when another policy chooses the runner.
+An old bundle can silently skip review.
+
+### Policy and decisions
+
+Start with a tracked UTF-8 `.devtools/regex-review.json` like this.
+
+```json
+{"version":1,"roots":["src"],"inventory":["tests/test_patterns.py"],"decisions":[]}
+```
+
+Use exactly these keys and types. Reject duplicate keys, entries and decision
+identities. Both path lists must be nonempty. Use literal, case-sensitive
+project-relative POSIX paths without empty, dot or parent segments, backslashes
+or NUL. A root of `.` selects the whole project. Roots select directory
+prefixes, may overlap or be absent, and include every tracked `.py` once.
+Require regular inventory files at both ends, even outside the roots. Do not
+follow links or cross submodules. Treat inventory under a selected root like
+any other Python source.
+
+For a legitimate flat token, land a separate owner decision in `decisions`
+on the protected target. Reconcile the branch and rerun. For example, one
+`re.compile(r"\bexample\b")` in `parse` could use this decision.
+
+```json
+{"path":"src/parser.py","symbol":"parse","operation":"compile","pattern":{"str":"\\bexample\\b"},"flags":{"int":0},"max_count":1,"owner":"Example Maintainer","rationale":"Recognizes one fixed word in a flat token stream.","review":"EX-17"}
+```
+
+All fields are required. Use an in-scope Python path, qualified symbol,
+supported operation, decoded string or bytes as lowercase even-length hex
+(`{"bytes":"78"}`), nonnegative integer flags and a positive integer ceiling.
+Empty patterns are valid. Supply nonblank owner, rationale and review text.
+The project authenticates the review and judges the grammar. Candidate edits
+and inventory changes grant no approval.
+
+### What the checker compares
+
+The staged hook freezes Git's selected index, including an alternate index,
+and uses HEAD plus pending merge parents for ancestry. A range uses the
+supplied base as the target and compares the tip once before the usual
+per-commit checks. It needs no local binding. With protection, require one
+best merge base and identical policy bytes there and at the target. Fetch
+history and reconcile drift before retrying. With policy absent from both,
+a candidate policy is pending and otherwise the check is unselected.
+
+The reader parses source bytes without running the code or compiling patterns.
+It follows `import re` and absolute `from re import …`, including aliases and
+lexical shadowing. It compares counts by path, dotted class or function
+scope (`<module>`, `<lambda>` and `<comp>` for unnamed scopes), operation,
+pattern and flags. Repeated names aggregate. The pattern is argument one or
+`pattern=`. Use `flags=` or positional slot 2 for compile, 3 for match,
+fullmatch, search, findall and finditer, 4 for split, 5 for sub and subn.
+Omitted flags mean zero. Standard flag constants and known bitwise unions
+compare by value. Input text, replacements and substitution counts normally
+do not affect identity.
+
+A line move is neutral. Each occurrence above the larger of the baseline
+count and the approved total needs review. The checker lists excess calls
+from the end in source order with one-based line and character column.
+Covered increases cite the review. A ceiling of one cannot clear a second copy.
+Ambiguous bindings are uncertain. Dynamic expressions compare by syntax,
+with ambiguous arguments compared together. Clarify new unresolved or
+uncertain calls into reviewable literals. Unchanged syntax can hide changed
+runtime values. Wildcard imports, wrappers, reflection and monkey patches
+can escape detection.
+
+Inventory notices show net mode or content changes and earlier edits outside
+target ancestry, even after a revert. Merges compare to their shared baseline
+with the target, so clean inheritance is neutral. For multiple earlier bases
+use an agreed entry or the agreed latest changes by ancestry. Report conflicting
+bases as uncertain without assigning authorship. Reverted calls leave no net
+obligation.
+
+Read the regex result before project commands. Exit 0 covers clean, approved,
+pending or unselected comparisons. Exit 1 means calls need review. Exit 2
+means evaluation is unavailable, including invalid trusted policy, unreadable
+history, source or inventory, or missing required tools. Repair the named
+input and rerun. Keep each raw command result. A scoped override can clear
+only its own command's 1. Other nonzero command exits count as 2. The highest
+effective result wins. Git reports hook rejection separately.
+
 ## Diagnose one checkout
 
 An empty list from `install.py --doctor` can mean the project never selected

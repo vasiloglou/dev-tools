@@ -1,0 +1,13 @@
+{
+  "action": "new",
+  "reason": "No standalone reader counts pattern and flag identities by lexical scope. Keep a standard library companion with commits.check for installed and sync deliveries.",
+  "files": [
+    "skills/commit-checks/scripts/regex_review.py"
+  ],
+  "receipts": [
+    "2905efdd2589460ab71871baaf22607f",
+    "cca03201939a45b8b172ce46281c4366"
+  ],
+  "version": 1,
+  "id": "e0ac6d50f58744afa99953291b02a5f9"
+}

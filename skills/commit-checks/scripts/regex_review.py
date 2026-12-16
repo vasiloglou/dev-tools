@@ -1,0 +1,675 @@
+"""Review staged or cumulative Python regex calls against a protected target."""
+
+import ast
+from collections import Counter
+from functools import cache
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import tokenize
+from typing import NamedTuple
+
+
+POLICY = ".devtools/regex-review.json"
+FLAGS_SLOT = {"compile": 2, "match": 3, "fullmatch": 3, "search": 3, "findall": 3,
+              "finditer": 3, "split": 4, "sub": 5, "subn": 5}
+
+
+class Pending(NamedTuple):
+    repo: Path
+    objects: str
+
+
+def git(repo, *args, optional=False):
+    env = None
+    if isinstance(repo, Pending):
+        env = dict(os.environ, GIT_OBJECT_DIRECTORY=repo.objects,
+                   GIT_AUTHOR_NAME="commit checks", GIT_AUTHOR_EMAIL="checks@invalid",
+                   GIT_COMMITTER_NAME="commit checks", GIT_COMMITTER_EMAIL="checks@invalid")
+        repo = repo.repo
+    result = subprocess.run(["git", "-C", repo, *args], capture_output=True, env=env)
+    if optional and result.returncode == 1:
+        return None
+    if result.returncode:
+        raise ValueError(f"git {args[0]} failed: {os.fsdecode(result.stderr).strip()}")
+    return result.stdout
+
+
+def staged_compare(repo, prefix, *, target, head, tree, parents):
+    """Keep the synthetic tip private, including for pending octopus merges."""
+    objects = git(repo, "rev-parse", "--path-format=absolute", "--git-path", "objects")
+    with tempfile.TemporaryDirectory(prefix="regex-review-") as directory:
+        info = Path(directory) / "info"
+        info.mkdir()
+        (info / "alternates").write_bytes(objects)
+        view = Pending(repo, directory)
+        args = [arg for parent in (head, *parents) for arg in ("-p", parent)]
+        tip = git(view, "commit-tree", tree, *args, "-m", "staged comparison").decode().strip()
+        return compare(view, prefix, target=target, tip=tip, tree=tree)
+
+
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate JSON key")
+    return fields
+
+
+def locations(repo, prefix):
+    key = hashlib.sha256(str(prefix).encode()).hexdigest()
+    directory = Path("devtools/regex-review") / key
+    paths = [git(repo, "rev-parse", "--path-format=absolute", option).removesuffix(b"\n")
+             for option in ("--git-common-dir", "--git-dir")]
+    common, local = (Path(os.fsdecode(path)).resolve(strict=True) for path in paths)
+    return common, common / directory / "selection.json", local / directory / "binding.json"
+
+
+def target_record(repo, common, prefix, ref):
+    if not isinstance(ref, str) or not ref.startswith(("refs/heads/", "refs/remotes/")):
+        raise ValueError("choose a fully qualified integration ref")
+    git(repo, "check-ref-format", ref)
+    if (git(repo, "symbolic-ref", "-q", ref, optional=True) is not None
+            or git(repo, "symbolic-ref", "-q", "HEAD", optional=True) == os.fsencode(ref) + b"\n"):
+        raise ValueError("choose a direct ref other than the current branch")
+    commit = git(repo, "show-ref", "--verify", "--hash", ref).decode().strip()
+    if git(repo, "cat-file", "-t", commit) != b"commit\n":
+        raise ValueError(f"{ref} must name a commit")
+    return dict(version=1, repository=str(common), prefix=str(prefix), ref=ref, commit=commit)
+
+
+def read_record(path):
+    if path.is_symlink() or not path.is_file():
+        raise ValueError(f"missing or invalid {path.name}")
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+    except ValueError as exc:
+        raise ValueError(f"invalid {path.name}: {exc}") from exc
+    if not isinstance(value, dict) or type(value.get("version")) is not int:
+        raise ValueError(f"invalid {path.name}")
+    return value
+
+
+def present(path):
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def bind_target(repo, prefix, *, ref):
+    common, selection, binding = locations(repo, prefix)
+    record = target_record(repo, common, prefix, ref)
+    if present(selection) and read_record(selection).get("ref") != ref:
+        raise ValueError("remove the existing enrollment before changing the selected ref")
+    for path in (selection, binding):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=path.parent) as scratch:
+            staged = Path(scratch) / path.name
+            staged.write_text(json.dumps(record) + "\n", encoding="utf-8")
+            staged.replace(path)
+    print(f"Bound regex review to {ref} at {record['commit']}")
+
+
+def resolve_target(repo, prefix, *, head, tree):
+    common, selection, binding = locations(repo, prefix)
+    if not any(present(path) for path in (selection, binding)):
+        name = (prefix / POLICY).as_posix()
+        if any(rev and git(repo, "--literal-pathspecs", "ls-tree", "-z", rev, "--", name)
+               for rev in (head, tree)):
+            raise ValueError(f"{POLICY} needs a trusted target")
+        return None
+    selected = read_record(selection)
+    current = target_record(repo, common, prefix, selected.get("ref"))
+    if selected != current or read_record(binding) != current:
+        raise ValueError("stale or mismatched regex target binding")
+    return current["commit"]
+
+
+def read_policy(data: bytes) -> dict:
+    policy = json.loads(data.decode("utf-8"), object_pairs_hook=unique_fields)
+    if (not isinstance(policy, dict) or set(policy) != {"version", "roots", "inventory", "decisions"}
+            or type(policy["version"]) is not int or policy["version"] != 1):
+        raise ValueError(f"{POLICY} needs a version 1 policy")
+    for field in ("roots", "inventory"):
+        paths = policy[field]
+        if not isinstance(paths, list) or not paths:
+            raise ValueError(f"{POLICY} needs {field}")
+        for name in paths:
+            if field == "roots" and name == ".":
+                continue
+            if (not isinstance(name, str) or not name.strip() or "\\" in name or "\0" in name
+                    or any(part in {"", ".", ".."} for part in name.split("/"))):
+                raise ValueError(f"invalid path in {POLICY} {field}")
+        if len(set(paths)) != len(paths):
+            raise ValueError(f"duplicate path in {POLICY} {field}")
+    if not isinstance(policy["decisions"], list):
+        raise ValueError("decisions must be a list")
+    seen = set()
+    for row in policy["decisions"]:
+        validate_decision(row, policy["roots"])
+        key = identity(row)
+        if key in seen:
+            raise ValueError("duplicate decision")
+        seen.add(key)
+    return policy
+
+
+def validate_decision(row, roots):
+    fields = {"path", "symbol", "operation", "pattern", "flags", "max_count", "owner", "rationale", "review"}
+    if not isinstance(row, dict) or set(row) != fields:
+        raise ValueError("invalid decision fields")
+    for name in fields - {"pattern", "flags", "max_count"}:
+        if not isinstance(row[name], str) or not row[name].strip():
+            raise ValueError(f"invalid decision {name}")
+    path = row["path"]
+    if (not path.endswith(".py") or "\\" in path or "\0" in path
+            or any(part in {"", ".", ".."} for part in path.split("/"))
+            or not any(root == "." or path.startswith(root + "/") for root in roots)):
+        raise ValueError("invalid decision path")
+    if row["symbol"] != "<module>" and any(
+            not part.isidentifier() and part not in {"<lambda>", "<comp>"}
+            for part in row["symbol"].split(".")):
+        raise ValueError("invalid qualified symbol")
+    if row["operation"] not in FLAGS_SLOT:
+        raise ValueError("unsupported decision operation")
+    if type(row["max_count"]) is not int or row["max_count"] < 1:
+        raise ValueError("invalid max_count")
+    pattern, flags = row["pattern"], row["flags"]
+    if (not isinstance(flags, dict) or set(flags) != {"int"}
+            or type(flags["int"]) is not int or flags["int"] < 0):
+        raise ValueError("invalid flags")
+    if not isinstance(pattern, dict) or len(pattern) != 1:
+        raise ValueError("expected one literal pattern")
+    kind, value = next(iter(pattern.items()))
+    if not isinstance(value, str) or kind not in ("bytes", "str"):
+        raise ValueError("invalid pattern literal")
+    if kind == "bytes" and (len(value) % 2 or any(c not in "0123456789abcdef" for c in value)):
+        raise ValueError("invalid pattern hex")
+
+
+def identity(row):
+    pattern, flags = row["pattern"], row["flags"]
+    if isinstance(pattern, dict):
+        kind, value = next(iter(pattern.items()))
+        pattern = (kind, bytes.fromhex(value) if kind == "bytes" else value)
+        flags = ("int", flags["int"])
+    return (row["path"], row["symbol"], row["operation"], pattern, flags, row.get("uncertain", False))
+
+
+# Bindings are sets of possible imports. None denotes a non-import or absent binding.
+FLAGS = {"NOFLAG": 0, "T": 1, "TEMPLATE": 1, "I": 2, "IGNORECASE": 2, "L": 4, "LOCALE": 4,
+         "M": 8, "MULTILINE": 8, "S": 16, "DOTALL": 16, "U": 32, "UNICODE": 32,
+         "X": 64, "VERBOSE": 64, "DEBUG": 128, "A": 256, "ASCII": 256}
+UNKNOWN = frozenset({None})
+
+
+def resolved(node, bindings):
+    if isinstance(node, ast.Name):
+        return bindings.get(node.id, UNKNOWN)
+    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+        return {node.attr if name == "re" else None for name in bindings.get(node.value.id, UNKNOWN)}
+    return UNKNOWN
+
+
+def argument_key(node, *, kind, bindings) -> tuple:
+    if node is None and kind == "flags":
+        return ("int", 0)
+    if isinstance(node, ast.Constant):
+        value = node.value
+        if kind == "pattern" and type(value) in (str, bytes):
+            return (type(value).__name__, value)
+        if kind == "flags" and type(value) is int and value >= 0:
+            return ("int", value)
+    if kind == "flags":
+        values = {FLAGS.get(name) for name in resolved(node, bindings)}
+        if len(values) == 1 and None not in values:
+            return ("int", values.pop())
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+            left, right = (argument_key(part, kind=kind, bindings=bindings) for part in (node.left, node.right))
+            if left[0] == right[0] == "int":
+                return ("int", left[1] | right[1])
+    return ("unresolved", ast.dump(node) if node is not None else "missing")
+
+
+def arguments(node, operation, bindings):
+    keywords = {item.arg: item.value for item in node.keywords}
+    slot = FLAGS_SLOT[operation] - 1
+    positional = node.args
+    pattern = positional[0] if positional else keywords.get("pattern")
+    if (pattern is None or None in keywords or len(keywords) != len(node.keywords)
+            or any(isinstance(arg, ast.Starred) for arg in positional)
+            or positional and "pattern" in keywords or len(positional) > slot and "flags" in keywords):
+        return ("unresolved", tuple(ast.dump(arg) for arg in [*positional, *node.keywords])), ("int", 0)
+    flags = positional[slot] if len(positional) > slot else keywords.get("flags")
+    return (argument_key(pattern, kind="pattern", bindings=bindings),
+            argument_key(flags, kind="flags", bindings=bindings))
+
+
+class Locals(ast.NodeVisitor):
+    """Collect this block's declarations without entering nested scopes."""
+
+    def __init__(self):
+        self.names = set()
+        self.globals = set()
+        self.nonlocals = set()
+
+    def visit_Global(self, node):
+        self.globals.update(node.names)
+
+    def visit_Nonlocal(self, node):
+        self.nonlocals.update(node.names)
+
+    def visit_Name(self, node):
+        if isinstance(node.ctx, (ast.Store, ast.Del)):
+            self.names.add(node.id)
+
+    def visit_alias(self, node):
+        self.names.add(node.asname or node.name.split(".")[0])
+
+    def visit_ExceptHandler(self, node):
+        if node.name:
+            self.names.add(node.name)
+        self.generic_visit(node)
+
+    visit_MatchAs = visit_MatchStar = visit_ExceptHandler
+
+    def visit_MatchMapping(self, node):
+        if node.rest:
+            self.names.add(node.rest)
+        self.generic_visit(node)
+
+    def visit_FunctionDef(self, node):
+        self.names.add(node.name)
+        for expr in node.decorator_list:
+            self.visit(expr)
+        self.visit(node.args)
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    def visit_ClassDef(self, node):
+        self.names.add(node.name)
+        for expr in [*node.decorator_list, *node.bases, *node.keywords]:
+            self.visit(expr)
+
+    def visit_Lambda(self, node):
+        self.visit(node.args)
+
+    def visit_comprehension(self, node):
+        self.visit(node.iter)
+        for condition in node.ifs:
+            self.visit(condition)
+
+
+class Reader(ast.NodeVisitor):
+    """Follow imports within the current execution scope and join alternative bindings."""
+
+    def __init__(self, path):
+        self.path = path
+        self.bindings = {}
+        self.scope = []
+        self.rows = []
+        self.module = self.bindings
+        self.class_outer = None
+
+    def block(self, statements):
+        for statement in statements:
+            self.visit(statement)
+
+    def bind(self, name, value=None):
+        self.bindings[name] = {value}
+
+    def visit_Import(self, node):
+        for item in node.names:
+            self.bind(item.asname or item.name.split(".")[0], "re" if item.name == "re" else None)
+
+    def visit_ImportFrom(self, node):
+        for item in node.names:
+            supported = not node.level and node.module == "re" and (item.name in FLAGS_SLOT or item.name in FLAGS)
+            self.bind(item.asname or item.name, item.name if supported else None)
+
+    def visit_Name(self, node):
+        if isinstance(node.ctx, (ast.Store, ast.Del)):
+            self.bind(node.id)
+
+    def visit_Assign(self, node):
+        self.visit(node.value)
+        self.block(node.targets)
+
+    def visit_NamedExpr(self, node):
+        self.visit(node.value)
+        self.visit(node.target)
+
+    visit_AugAssign = visit_NamedExpr
+
+    def visit_AnnAssign(self, node):
+        if node.value:
+            self.visit_NamedExpr(node)
+        self.visit(node.annotation)
+
+    def visit_ExceptHandler(self, node):
+        if node.type:
+            self.visit(node.type)
+        if node.name:
+            self.bind(node.name)
+        self.block(node.body)
+
+    def visit_MatchAs(self, node):
+        self.generic_visit(node)
+        if node.name:
+            self.bind(node.name)
+
+    visit_MatchStar = visit_MatchAs
+
+    def visit_MatchMapping(self, node):
+        self.generic_visit(node)
+        if node.rest:
+            self.bind(node.rest)
+
+    def nested(self, name, body, *, args=None, targets=(), is_class=False):
+        outer, enclosing = self.bindings, self.class_outer
+        inherited = enclosing if enclosing is not None else outer
+        local = Locals()
+        for statement in [*targets, *body]:
+            local.visit(statement)
+        self.bindings = inherited.copy()
+        self.class_outer = inherited if is_class else None
+        if not is_class:
+            for key in local.names - local.globals - local.nonlocals:
+                self.bind(key)
+        for key in local.globals:
+            self.bindings[key] = self.module.get(key, UNKNOWN)
+        if args:
+            for arg in (*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg):
+                if arg:
+                    self.bind(arg.arg)
+        self.scope.append(name)
+        self.block(body)
+        self.scope.pop()
+        self.bindings, self.class_outer = outer, enclosing
+
+    def visit_FunctionDef(self, node):
+        self.block(node.decorator_list)
+        self.visit(node.args)
+        if node.returns:
+            self.visit(node.returns)
+        self.bind(node.name)
+        self.nested(node.name, node.body, args=node.args)
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    def visit_ClassDef(self, node):
+        self.block([*node.decorator_list, *node.bases, *node.keywords])
+        self.nested(node.name, node.body, is_class=True)
+        self.bind(node.name)
+
+    def visit_Lambda(self, node):
+        self.visit(node.args)
+        self.nested("<lambda>", [node.body], args=node.args)
+
+    def visit_ListComp(self, node):
+        first, *rest = node.generators
+        self.visit(first.iter)
+        body = [*first.ifs]
+        for generator in rest:
+            body.extend([generator.iter, *generator.ifs])
+        body.extend([node.key, node.value] if isinstance(node, ast.DictComp) else [node.elt])
+        self.nested("<comp>", body, targets=[g.target for g in node.generators])
+
+    visit_DictComp = visit_SetComp = visit_GeneratorExp = visit_ListComp
+
+    def alternatives(self, *branches):
+        start = self.bindings.copy()
+        outcomes = []
+        for branch in branches:
+            self.bindings.clear()
+            self.bindings.update(start)
+            self.block(branch)
+            outcomes.append(self.bindings.copy())
+        for key in set().union(*outcomes):
+            self.bindings[key] = set().union(*(state.get(key, UNKNOWN) for state in outcomes))
+
+    def visit_If(self, node):
+        self.visit(node.test)
+        self.alternatives(node.body, node.orelse)
+
+    def visit_IfExp(self, node):
+        self.visit(node.test)
+        self.alternatives([node.body], [node.orelse])
+
+    def visit_BoolOp(self, node):
+        self.visit(node.values[0])
+        for expr in node.values[1:]:
+            self.alternatives([], [expr])
+
+    def visit_For(self, node):
+        self.visit(node.iter)
+        self.alternatives([], [node.target, *node.body])
+        self.block(node.orelse)
+
+    visit_AsyncFor = visit_For
+
+    def visit_While(self, node):
+        self.visit(node.test)
+        self.alternatives([], node.body)
+        self.block(node.orelse)
+
+    def visit_Try(self, node):
+        self.alternatives([*node.body, *node.orelse], *([handler] for handler in node.handlers))
+        self.block(node.finalbody)
+
+    visit_TryStar = visit_Try
+
+    def visit_Match(self, node):
+        self.visit(node.subject)
+        self.alternatives([], *([case] for case in node.cases))
+
+    def visit_Call(self, node):
+        names = resolved(node.func, self.bindings)
+        for operation in sorted(names & FLAGS_SLOT.keys()):
+            pattern, flags = arguments(node, operation, self.bindings)
+            self.rows.append(dict(path=self.path, symbol=".".join(self.scope) or "<module>", operation=operation,
+                                  pattern=pattern, flags=flags, uncertain=len(names) > 1,
+                                  line=node.lineno, column=node.col_offset))
+        self.generic_visit(node)
+
+
+def resolve_calls(tree, *, path):
+    reader = Reader(path)
+    reader.visit(tree)
+    return reader.rows
+
+
+def calls(path: str, data: bytes) -> list[dict]:
+    tree = ast.parse(data, filename=path)
+    encoding, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
+    lines = data.decode(encoding).replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    rows = resolve_calls(tree, path=path)
+    for row in rows:
+        line = lines[row["line"] - 1].encode()
+        row["column"] = 1 + len(line[:row["column"]].decode())
+    return rows
+
+
+def increases(before, after, *, decisions):
+    approvals = {identity(row): row for row in decisions}
+    baseline = Counter(map(identity, before))
+    totals = Counter(map(identity, after))
+    seen = Counter()
+    for row in sorted(after, key=lambda item: (item["path"], item["line"], item["column"])):
+        key = identity(row)
+        seen[key] += 1
+        if seen[key] > baseline[key]:
+            decision = approvals.get(key, {})
+            review = decision.get("review") if seen[key] <= decision.get("max_count", 0) else None
+            yield dict(row, ordinal=seen[key], total=totals[key]), review
+
+
+def findings(before, after, *, decisions) -> list[dict]:
+    return [row for row, review in increases(before, after, decisions=decisions) if not review]
+
+
+def entries(repo, rev, *paths, recursive=False):
+    result = {}
+    args = ("-rzt",) if recursive else ("-z",)
+    for row in git(repo, "--literal-pathspecs", "ls-tree", *args, rev, "--", *paths).split(b"\0"):
+        if row:
+            metadata, raw = row.split(b"\t", 1)
+            mode, _, oid = metadata.decode().split()
+            result[os.fsdecode(raw)] = mode, oid
+    return result
+
+
+def regular(files, name):
+    entry = files.get(name)
+    if not entry or entry[0] not in ("100644", "100755"):
+        raise ValueError(f"restore regular file {name}")
+    return entry[1]
+
+
+def blob(repo, oid, name):
+    try:
+        return git(repo, "cat-file", "blob", oid)
+    except ValueError as exc:
+        raise ValueError(f"fetch missing blob for {name}: {exc}") from exc
+
+
+def scan(repo, prefix, rev, policy):
+    files = entries(repo, rev, *([str(prefix)] if prefix.parts else []), recursive=True)
+    rows = []
+    for root in policy["roots"]:
+        directory = prefix / root
+        for part in (directory, *directory.parents):
+            if str(part) in files and files[str(part)][0] != "040000":
+                raise ValueError(f"restore tree at {part}")
+    for name in policy["inventory"]:
+        blob(repo, regular(files, str(prefix / name)), name)
+    for path, (mode, oid) in files.items():
+        # Recursive ls-tree with -t also emits the ancestors of a nested prefix.
+        if mode == "040000":
+            continue
+        name = Path(path).relative_to(prefix)
+        if not any(name.is_relative_to(root) for root in policy["roots"]):
+            continue
+        if mode == "160000":
+            raise ValueError(f"cannot review gitlink {path}")
+        if path.endswith(".py"):
+            data = blob(repo, regular(files, path), path)
+            try:
+                rows.extend(calls(str(name), data))
+            except (ValueError, LookupError, SyntaxError, RecursionError) as exc:
+                raise ValueError(f"repair Python source {name}: {exc}") from exc
+    return rows
+
+
+@cache
+def inventory_entry(repo, rev, path):
+    entry = entries(repo, rev, path).get(path)
+    if entry and entry[0] != "160000":
+        try:
+            git(repo, "cat-file", "-e", entry[1])
+        except ValueError as exc:
+            raise ValueError(f"fetch missing inventory object for {path}") from exc
+    return entry
+
+
+def ancestry(repo, *revisions):
+    history = git(repo, "rev-list", "--topo-order", "--parents", *revisions)
+    for row in history.decode().splitlines():
+        commit, *parents = row.split()
+        yield commit, parents
+
+
+def historical_entry(repo, bases, *, path):
+    """Return the last shared inventory value or mark incomparable changes."""
+    values = {inventory_entry(repo, rev, path) for rev in bases}
+    if len(values) == 1:
+        return values.pop()
+    # Children precede their parents. Once a change survives, none of its
+    # ancestors can survive, even along a different branch of the graph.
+    superseded = set()
+    surviving = set()
+    for commit, parents in ancestry(repo, *bases):
+        if commit not in superseded:
+            value = inventory_entry(repo, commit, path)
+            if not parents and value is None:
+                continue
+            if parents and all(inventory_entry(repo, p, path) == value for p in parents):
+                continue
+            surviving.add(value)
+        superseded.update(parents)
+    return surviving.pop() if len(surviving) == 1 else Ellipsis
+
+
+def inventory_events(repo, *, target, tip, base, paths) -> list[dict]:
+    events = {path: dict(path=path, changed=False, history=False, uncertain=set()) for path in paths}
+    for path in paths:
+        events[path]["changed"] = inventory_entry(repo, base, path) != inventory_entry(repo, tip, path)
+    for commit, parents in ancestry(repo, tip, "^" + target):
+        bases = parents
+        if len(parents) > 1:
+            bases = git(repo, "merge-base", "--all", target, commit).decode().split()
+        for path, event in events.items():
+            previous = historical_entry(repo, bases, path=path) if bases else None
+            current = inventory_entry(repo, commit, path)
+            if previous is Ellipsis:
+                event["uncertain"].update(bases)
+            elif previous != current:
+                event["history"] = True
+    return list(events.values())
+
+
+def compare(repo, prefix, *, target, tip, tree) -> int:
+    name = str(prefix / POLICY)
+    bases = (git(repo, "merge-base", "--all", target, tip, optional=True) or b"").decode().split()
+    policies = {rev: entries(repo, rev, name) for rev in dict.fromkeys([target, *bases, tree])}
+    if len(bases) != 1:
+        if not any(policies.values()) and not isinstance(repo, Pending):
+            print("regex review unselected")
+            return 0
+        raise ValueError("fetch history and reconcile to obtain one merge base")
+    base = bases[0]
+    if not policies[base] and not policies[target]:
+        print("regex review pending" if policies[tree] else "regex review unselected")
+        return 0
+    if git(repo, "rev-parse", "--is-shallow-repository").strip() == b"true":
+        raise ValueError("fetch complete protected history")
+    if (not policies[base] or not policies[target]
+            or regular(policies[base], name) != regular(policies[target], name)):
+        raise ValueError(f"reconcile {POLICY} with the integration target")
+    try:
+        policy = read_policy(blob(repo, regular(policies[target], name), name))
+    except ValueError as exc:
+        raise ValueError(f"repair {POLICY}: {exc}") from exc
+    before = scan(repo, prefix, base, policy)
+    after = scan(repo, prefix, tree, policy)
+    paths = {str(prefix / path): path for path in policy["inventory"]}
+    for event in inventory_events(repo, target=target, tip=tip, base=base, paths=paths):
+        path = event["path"]
+        labels = []
+        if event["changed"]:
+            labels.append("changed")
+        if event["history"]:
+            labels.append("history")
+        if event["uncertain"]:
+            labels.append("uncertain bases " + " ".join(sorted(event["uncertain"])))
+        if labels:
+            print(f"regex inventory {', '.join(labels)}: {paths[path]}")
+    status = 0
+    for row, review in increases(before, after, decisions=policy["decisions"]):
+        labels = []
+        if review:
+            labels.append("covered by " + review)
+        else:
+            status = 1
+        if "unresolved" in (row["pattern"][0], row["flags"][0]):
+            labels.append("unresolved")
+        if row["uncertain"]:
+            labels.append("uncertain")
+        print(f"{row['path']}:{row['line']}:{row['column']} {row['symbol']} {row['operation']} "
+              f"occurrence {row['ordinal']} of {row['total']}", *labels)
+    return status
