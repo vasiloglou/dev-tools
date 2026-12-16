@@ -72,6 +72,8 @@ from types import MappingProxyType
 from typing import NamedTuple
 
 VERSION = "1.0.0"
+# Refresh after reviewing changes to skills/commit-checks/scripts/governed.py.
+GOVERNED_SHA256 = "7ac9337c00d22768b882e144f875008fbc2a599616a8e9f6bb237c25b53bbe03"
 SCRIPT_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = SCRIPT_DIR.parent / "templates"
 GATES_FILE = SCRIPT_DIR / "gates.json"
@@ -1190,7 +1192,22 @@ def _usage_policy(pl, nn):
         if not release.is_absolute() or (not PLUGIN and release.resolve().is_relative_to(pl.root)):
             raise ValueError("select a trusted governance release")
         helper = native["safe"](release, "skills/commit-checks/scripts/governed.py")
-        governed = runpy.run_path(str(helper))
+        if PLUGIN:
+            governed = runpy.run_path(str(helper))
+        else:
+            # Synced scripts have no release manifest. Match the two policy
+            # participants by content, including the standalone Git reader.
+            installed = native["safe"](release, ".claude-plugin/plugin.json").is_file()
+            peer = "process-phase" if installed else "phase/process-phase"
+            tool = native["safe"](release, f"skills/{peer}/scripts/phase_tool.py")
+            if tool.read_bytes() != Path(__file__).read_bytes():
+                raise ValueError("different phase tool")
+            source = helper.read_bytes()
+            if hashlib.sha256(source).hexdigest() != GOVERNED_SHA256:
+                raise ValueError("different governance reader")
+            # Execute exactly the verified bytes, without reopening the file.
+            governed = {"__file__": str(helper), "__name__": "<run_path>"}
+            exec(compile(source, str(helper), "exec", dont_inherit=True), governed)
         required = governed["roadmap_capture"](db, nn, selection.get("driver"), retained) or required
     return "required" if required else "optional"
 

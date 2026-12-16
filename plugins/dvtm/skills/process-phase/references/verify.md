@@ -100,7 +100,11 @@ never committed plugin settings, sync alone does not require creating them.
 
 For a governed project, use the installed plugin or set `DVT_GOVERNANCE_RELEASE`
 for a synced or source script to the canonical absolute path of the matching
-trusted full dev-tools release outside the project. Check for uncommitted
+trusted full dev-tools release outside the project. Synced and source status compare the release's
+phase tool byte for byte and check the governance reader against the digest
+in the running tool. If either differs, policy stays pending. Resync from
+the selected release or choose the release that supplied the scripts.
+Check for uncommitted
 changes to state, roadmap, settings or decisions. Reconcile them with the
 owner before retrying.
 

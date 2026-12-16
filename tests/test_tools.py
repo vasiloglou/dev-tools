@@ -12679,6 +12679,18 @@ def test_desktop_usage_synced(desktop_roadmap):
     governance(p.root, p.plugin, "phase", "codex")
     commit(p.root)
     desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    p.env["DVT_GOVERNANCE_RELEASE"] = str(p.plugin.resolve())
+    desktop_status(p, "required", "missing", "arrange_capture", script=script)
+    # A different phase tool or policy reader must not decide synced status.
+    peer = p.plugin / "skills/process-phase/scripts/phase_tool.py"
+    peer.write_bytes(peer.read_bytes() + b"\n# different release\n")
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    peer.write_bytes(script.read_bytes())
+    helper = p.plugin / "skills/commit-checks/scripts/governed.py"
+    helper.write_bytes(b"raise AssertionError('mismatched reader executed')\n")
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
+    helper.unlink()
+    desktop_status(p, "pending", "missing", "resolve_policy", script=script)
     p.env["DVT_GOVERNANCE_RELEASE"] = str(ROOT.resolve())
     desktop_status(p, "required", "missing", "arrange_capture", script=script)
     (p.planning / "DECISIONS.md").write_text("# Replacement\n")
