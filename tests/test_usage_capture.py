@@ -891,6 +891,9 @@ def test_entry_read_only_lookups(checkout, monkeypatch, mode):
 DELEGATION_CASES = {case["id"]: case for case in json.loads((
     ROOT / ".planning/milestones/delegated-token-accounting/notes/phase-1/cases.json"
 ).read_text())}
+LAUNCH_CASES = {case["id"]: case for case in json.loads((
+    ROOT / ".planning/milestones/delegated-token-accounting/notes/phase-2/cases.json"
+).read_text())}
 DAY = "2026-12-16"
 START = DAY + "T10:00:00+00:00"
 OBSERVED = DAY + "T10:01:00+00:00"
@@ -902,6 +905,8 @@ class DelegationCLI:
         import shutil
 
         self.base = base.resolve()
+        self.plugin = plugin
+        self.bin = self.base / "bin"
         self.scripts = self.base / plugin / "skills/coders/scripts"
         shutil.copytree(ROOT / "plugins" / plugin / "skills/coders/scripts", self.scripts)
         self.repo = self.base / "repo"
@@ -913,27 +918,42 @@ class DelegationCLI:
         self.delegated = self.base / "delegated/journal.json"
         self.delegated.parent.mkdir(mode=0o700)
         self.scope = self.delegated.with_name("scope.json")
+        self.launch_journal = self.base / "launch/launches.json"
+        self.launch_scope = self.launch_journal.with_name("scope.json")
         self.traces = self.base / "traces"
         self.traces.mkdir(mode=0o700)
 
-    def call(self, script, *args, data=None, clock=None, status=0):
-        command = [sys.executable, "-B", str(self.scripts / script.name)]
+    def call(self, script, *args, data=None, clock=None, setup="", status=0):
+        target = self.scripts / script.name if script in (CAPTURE, HISTORY) else script
+        command = [sys.executable, "-B", str(target)]
         if clock:
             # Drive the installed CLI parser with just its lifecycle clock fixed.
-            command = [sys.executable, "-I", "-B", "-c",
-                       "import sys; sys.path.insert(0, sys.argv.pop(1)); "
-                       "import usage_capture; at = sys.argv.pop(1); "
-                       "usage_capture.now = lambda: at; sys.exit(usage_capture.main())",
-                       str(self.scripts), clock]
+            driver = f"""
+import runpy, sys
+sys.path.insert(0, sys.argv.pop(1))
+import usage_capture
+at = sys.argv.pop(1)
+usage_capture.now = lambda: at
+target = sys.argv.pop(1)
+sys.argv[0] = target
+{setup}
+main = usage_capture.main
+if target != usage_capture.__file__:
+    main = runpy.run_path(target)["main"]
+    main.__globals__["now"] = lambda precise=False: at
+sys.exit(main())
+"""
+            command = [sys.executable, "-I", "-B", "-c", driver, str(self.scripts), clock, str(target)]
         result = subprocess.run([*command, *map(str, args)], cwd=self.repo, text=True,
                                 env={**os.environ, "HOME": str(self.base), "PYTHONPATH": "",
-                                     "NO_COLOR": "1"},
+                                     "NO_COLOR": "1", "PATH": str(self.bin) + os.pathsep + os.environ["PATH"]},
                                 input=json.dumps(data) if data is not None else None,
                                 capture_output=True)
         if args[0] == "delegate" and result.returncode == 2:
             assert "invalid choice: 'delegate'" in result.stderr, result.stderr
             pytest.fail("installed usage_capture.py lacks the delegate subcommand")
-        assert result.returncode == status, result.stderr + result.stdout
+        expected = status if isinstance(status, tuple) else (status,)
+        assert result.returncode in expected, result.stderr + result.stdout
         return result
 
     def arm(self, phase="phase-1", at=START):
@@ -995,13 +1015,35 @@ class DelegationCLI:
         path.chmod(0o600)
         return str(path)
 
+    def authorize_launch(self, sources, *, parent=None, driver=None, native=None, activation=START):
+        history = runpy.run_path(str(self.scripts / HISTORY.name))
+        binding = dict(version=1, project=history["project_identity"](self.repo),
+                       worktree=history["digest"](str(self.repo)), milestone="fixture", phase="phase-2",
+                       activation=activation, parent=parent, driver_journal=str(driver) if driver else None,
+                       native_journal=str(native) if native else None, journal=str(self.launch_journal),
+                       sources=list(sources))
+        self.launch_scope.parent.mkdir(mode=0o700, exist_ok=True)
+        self.launch_scope.write_text(json.dumps(binding))
+        self.launch_scope.chmod(0o600)
+
+    def launch_command(self, command, *args, clock=OBSERVED, **kwargs):
+        return self.call(CAPTURE, command, "--repo", self.repo, "--launch-scope", self.launch_scope,
+                         *args, clock=clock, **kwargs)
+
+    def close_launches(self, expected, at=STOP):
+        inventory = self.launch_scope.with_name("inventory.json")
+        inventory.write_text(json.dumps(dict(version=1, expected=expected, at=at)))
+        inventory.chmod(0o600)
+        self.launch_command("launch-close", "--inventory", inventory, clock=at)
+
     def snapshot(self, start=DAY, end="2026-12-17"):
         return self.base / "snapshots" / f"{start}-{end}.json"
 
-    def report(self, *sources, start=DAY, end="2026-12-17", snapshot=None):
+    def report(self, *sources, start=DAY, end="2026-12-17", snapshot=None, native=True):
         snapshot = snapshot or self.snapshot(start, end)
         imported = self.call(HISTORY, "import", "--repo", self.repo, "--start", start, "--end", end,
-                             "--delegated-journal", self.delegated, "--snapshot", snapshot, *sources)
+                             *(("--delegated-journal", self.delegated) if native else ()),
+                             "--snapshot", snapshot, *sources)
         digest = hashlib.sha256(snapshot.read_bytes()).hexdigest()
         assert json.loads(imported.stdout)["snapshot_sha256"] == digest
         replay = self.call(HISTORY, "report", "--snapshot", snapshot, "--sha256", digest, "--rollups")
@@ -1015,8 +1057,8 @@ def delegation(tmp_path, request, monkeypatch):
     return DelegationCLI(tmp_path, request.param)
 
 
-def native_family(cli, case):
-    cli.authorize(case)
+def native_family(cli, case, *, phase="phase-1", registered=None):
+    cli.authorize(case, phase=phase)
     children = [name for name in ("child", "grandchild") if name in case]
     if "missing" in case:
         children.append(case["missing"])
@@ -1024,6 +1066,8 @@ def native_family(cli, case):
         for name in children:
             parent = "child" if name == "grandchild" else cli.parent
             cli.delegate(dict(event="start", attempt=name, parent=parent, at=START))
+    if registered is not None:
+        registered()
     for name in reversed(children):
         parent = "child" if name == "grandchild" else cli.parent
         trace = cli.trace(name, case[name]) if name in case else None
@@ -1034,12 +1078,12 @@ def native_family(cli, case):
     sources = []
     if case.get("driver") is not None:
         cli.hook("Stop", STOP, cli.trace("driver", case["driver"]))
-        completed = json.loads(cli.check("--completed", cli.parent).stdout)
+        completed = json.loads(cli.check("--completed", cli.parent, phase=phase).stdout)
         assert completed["observations"] == 1
         sources.extend(["--journal", cli.driver])
     else:
-        assert json.loads(cli.check("--runs").stdout) == []
-        assert "no matching driver run" in cli.check("--completed", "0" * 64, status=1).stderr
+        assert json.loads(cli.check("--runs", phase=phase).stdout) == []
+        assert "no matching driver run" in cli.check("--completed", "0" * 64, phase=phase, status=1).stderr
     if case.get("closed") or "summary" in case:
         summaries = []
         if "summary" in case:
@@ -1410,3 +1454,118 @@ def test_delegated_scope_switch_refuses_reparenting(delegation):
     cli.delegate(dict(registration, event="stop", at=STOP, trace=cli.trace("child", [40, 10, 5, 1])))
     phase, = cli.report()["rollups"]["phases"]
     assert phase["phase"] == "phase-1" and phase["tokens"]["inclusive_input"]["known"] == 40
+
+
+def launch_with_interrupted_settlement(cli, attempt):
+    # Kill the collector at the atomic journal replacement, after the adapter
+    # has consumed the real stream. Only a durable receipt can settle this run.
+    setup = """
+import json, os
+from pathlib import Path
+scope = Path(sys.argv[sys.argv.index('--launch-scope') + 1])
+journal = Path(json.loads(scope.read_text())['journal'])
+replace = os.replace
+def interrupt(src, dst, *args, **kwargs):
+    if Path(dst) == journal:
+        attempts = json.loads(Path(src).read_bytes())['attempts']
+        if any(a['source'] == 'codex-exec' and a['status'] == 'completed' for a in attempts):
+            os._exit(73)
+    return replace(src, dst, *args, **kwargs)
+os.replace = interrupt
+"""
+    cli.launch_command("launch", "--attempt", attempt, "--", "codex", "exec", "--ephemeral",
+                       "--json", "measure", setup=setup, status=73)
+    pending, = (a for a in json.loads(cli.launch_journal.read_bytes())["attempts"]
+                if a["status"] == "pending")
+    assert pending["source"] == "codex-exec" and pending["ended"] is None
+
+
+def recover_launch(cli, attempt):
+    args = ("launch-recover", "--attempt", attempt)
+    cli.launch_command(*args, clock=STOP)
+    settled = json.loads(cli.launch_journal.read_bytes())
+    cli.launch_command(*args, clock=STOP)
+    assert json.loads(cli.launch_journal.read_bytes()) == settled
+
+
+def assert_launch_family(report):
+    assert report["schema_version"] == 3 and "launch_attempts" not in report
+    coverage, = report["coverage"]["phases"]
+    assert (coverage["milestone"], coverage["phase"], coverage["attempts"], coverage["measured"],
+            coverage["coverage"]) == ("fixture", "phase-2", 7, 4, "partial")
+    assert coverage["driver_measured"] and coverage["inventory_closed"]
+    assert coverage["gaps"] == {"missing": 1, "unsupported": 1, "interrupted": 1, "unknown_counters": 2}
+    phase, = report["rollups"]["phases"]
+    assert (phase["milestone"], phase["phase"], phase["observations"]) == ("fixture", "phase-2", 4)
+    buckets = ("inclusive_input", "fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
+    for tokens in (report["totals"], phase["tokens"]):
+        assert [tokens[key]["known"] for key in buckets] == [200, 158, 42, 0, 28, 5]
+        assert [tokens[key]["unknown_rows"] for key in buckets] == [0, 0, 0, 2, 0, 2]
+    roles = phase["by_role_model"]
+    assert all(r["observations"] == 1 and (r["harness"], r["provider"]) == ("codex", "openai") for r in roles)
+    assert {r["role"]: [r["tokens"][k]["known"] for k in buckets] for r in roles} == {
+        "implementation": [100, 80, 20, 0, 12, 4], "subagent": [40, 30, 10, 0, 5, 1],
+        "helper": [50, 40, 10, 0, 8, 0], "review": [10, 8, 2, 0, 3, 0]}
+
+
+def deliver_launch_family(cli, workflow, reviews_first):
+    import signal
+    from test_review_tool import launch_review
+
+    driver, native = cli.driver.read_bytes(), cli.delegated.read_bytes()
+    cli.authorize_launch(["codex-exec", "review-codex", "review-agy"], parent=cli.parent,
+                         driver=cli.driver, native=cli.delegated)
+    helper = LAUNCH_CASES["combined"]["redeliver"]
+    launch_with_interrupted_settlement(cli, helper)
+    if not reviews_first:
+        recover_launch(cli, helper)
+    for reviewer in ("codex", "agy"):
+        run, _ = launch_review(cli, workflow, reviewer, "round-" + reviewer,
+                               "--launch-scope", cli.launch_scope, "--attempt", reviewer,
+                               "--usage-journal", cli.driver)
+        assert run["usage_capture"] == ("unsupported" if reviewer == "agy" else "observed")
+    if reviews_first:
+        recover_launch(cli, helper)
+    cli.launch_command("launch", "--attempt", "second-helper", "--", "codex", "exec",
+                       "--ephemeral", "--json", "interrupt", status=(-signal.SIGTERM, 128 + signal.SIGTERM))
+    cli.close_launches([helper, "codex", "agy", "second-helper"])
+    assert (cli.bin / "dispatches").read_text().splitlines() == ["codex", "codex", "agy", "codex"]
+    assert cli.driver.read_bytes() == driver and cli.delegated.read_bytes() == native
+
+
+def test_delegated_launch_family(delegation):
+    from test_review_tool import install_launch_clients
+
+    case = LAUNCH_CASES["combined"]
+    for launches_first in (False, True):
+        cli = (DelegationCLI(delegation.base / "reversed", delegation.plugin)
+               if launches_first else delegation)
+        install_launch_clients(cli)
+
+        def deliver():
+            workflow = "process-phase" if launches_first else "process-milestone-phase"
+            deliver_launch_family(cli, workflow, reviews_first=launches_first)
+
+        native_family(cli, DELEGATION_CASES["family"], phase="phase-2",
+                      registered=deliver if launches_first else None)
+        if not launches_first:
+            deliver()
+        assert json.loads(cli.check("--completed", cli.parent, phase="phase-2").stdout)["observations"] == 1
+        snapshot = cli.snapshot().with_name("combined.json")
+        for _ in range(case["imports"]):
+            report = cli.report("--journal", cli.driver, "--launch-journal", cli.launch_journal, snapshot=snapshot)
+            assert_launch_family(report)
+        saved = json.loads(snapshot.read_bytes())
+        launched = [r for r in saved["observations"] if r["role"] in {"helper", "review"}]
+        assert len(launched) == 2
+        assert all(datetime.fromisoformat(r["timestamp"]) == datetime.fromisoformat(OBSERVED) for r in launched)
+        assert sorted((r["source"], r["status"]) for r in saved["launch_attempts"]) == [
+            ("codex-exec", "completed"), ("codex-exec", "interrupted"),
+            ("review-agy", "completed"), ("review-codex", "completed")]
+        assert {(r["source"], r["attempts"], r["measured"], r["inventory_closed"]) for r in saved["launches"]} == {
+            ("codex-exec", 2, 1, True), ("review-codex", 1, 1, True), ("review-agy", 1, 0, True)}
+        for journal in (cli.driver, cli.delegated, cli.launch_journal):
+            journal.rename(journal.with_suffix(".offline"))
+        replay = cli.call(HISTORY, "report", "--snapshot", snapshot, "--sha256",
+                          hashlib.sha256(snapshot.read_bytes()).hexdigest(), "--rollups")
+        assert json.loads(replay.stdout) == report

@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+from test_usage_capture import DAY, LAUNCH_CASES, OBSERVED, delegation
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("sync", ROOT / "devtools/sync.py")
 sync = importlib.util.module_from_spec(SPEC)
@@ -3294,3 +3296,154 @@ def test_verified_native_panel_retry(panel, tmp_path, side):
     coordinator.database.unlink()
     assert p.unit("complete")["verification"]["panel"]
     assert not seen
+
+
+LAUNCH_ANSWER = "Café\nVERDICT: APPROVE"
+LAUNCH_CLIENT = r'''#!/usr/bin/env python3
+import json, os, signal, sys
+from pathlib import Path
+
+binary = Path(__file__)
+args = sys.argv[1:]
+if args == ["login", "status"]:
+    sys.exit(0)
+clients = json.loads(binary.with_name("clients.json").read_text())
+log = binary.with_name("dispatches")
+with log.open("a") as stream:
+    print(binary.name, file=stream)
+session = "session-" + str(len(log.read_text().splitlines()))
+answer = clients["answer"]
+if binary.name == "agy":
+    print(clients["agy"], end="")
+elif binary.name == "claude":
+    if "--output-format" in args:
+        print(json.dumps(dict(type="result", subtype="success", result=answer,
+                              session_id=session, modelUsage=clients["claude"])))
+    else:
+        print(answer)
+else:
+    if args[-1] == "interrupt":
+        os.kill(os.getpid(), signal.SIGTERM)
+    review = "-o" in args
+    if review:
+        Path(args[args.index("-o") + 1]).write_text(answer + "\n")
+    if "--json" in args:
+        usage = clients["codex_review" if review else "helper"]
+        print(json.dumps(dict(type="thread.started", thread_id=session)))
+        print(json.dumps(dict(type="turn.completed", usage=usage)))
+'''
+
+
+def install_launch_clients(cli):
+    case = LAUNCH_CASES["combined"]
+    clients = {"answer": LAUNCH_ANSWER,
+               "claude": {"claude-opus-4-8": LAUNCH_CASES["mixed"]["claude"]}}
+    for source in ("helper", "codex_review"):
+        keys = ("input_tokens", "cached_input_tokens", "output_tokens", "reasoning_output_tokens")
+        clients[source] = {key: value for key, value in zip(keys, case[source], strict=True)
+                           if value is not None}
+    events = agy_events()
+    events[0]["init"]["agent"] = "dvt-review"
+    events[-1]["result"]["response"] = LAUNCH_ANSWER + "\n"
+    clients["agy"] = agy_stdout(events)
+    cli.bin.mkdir()
+    (cli.bin / "clients.json").write_text(json.dumps(clients))
+    for name in LAUNCH_CASES["review"]["routes"]:
+        executable = cli.bin / name
+        executable.write_text(LAUNCH_CLIENT)
+        executable.chmod(0o700)
+    settings = cli.repo / ".devtools/review_tool.settings.json"
+    settings.parent.mkdir()
+    settings.write_text(json.dumps({"agy_model": AGY_MODEL}))
+    (cli.repo / "subject.txt").write_text("Synthetic review subject\n")
+
+
+def launch_review(cli, workflow, reviewer, folder, *flags, background=False):
+    watcher = ROOT / "plugins" / cli.plugin / "skills" / workflow / "scripts/review_tool.py"
+    cli.call(watcher, "brief", folder, "--subject", "spec", "--question", "Is the subject correct?",
+             "--file", "subject.txt")
+    cli.call(watcher, "run", folder, "--reviewer", reviewer, *flags,
+             *([] if background else ["--wait"]), clock=None if background else OBSERVED)
+    out = cli.repo / folder
+    deadline = time.monotonic() + 20
+    while True:
+        run = json.loads((out / "run.json").read_bytes())
+        if run["state"] not in ("starting", "running"):
+            break
+        assert time.monotonic() < deadline, f"watcher still {run['state']}"
+        time.sleep(0.05)
+    assert (run["state"], run["exit"]) == ("done", 0), run
+    answer = (out / "review.md").read_bytes()
+    assert answer == (LAUNCH_ANSWER + "\n").encode()
+    assert run["review_sha256"] == hashlib.sha256(answer).hexdigest()
+    (out / "FINDINGS.md").write_text("No findings.\n")
+    status = cli.call(watcher, "status", folder, "--format", "json")
+    assert json.loads(status.stdout)["ok"]
+    return run, answer
+
+
+@pytest.mark.parametrize("workflow", ["process-phase", "process-milestone-phase"])
+@pytest.mark.parametrize("reviewer", LAUNCH_CASES["review"]["routes"])
+@pytest.mark.parametrize("with_driver", [False, True], ids=["no-driver", "unmeasured-driver"])
+def test_delegated_launch_review_routes(delegation, workflow, reviewer, with_driver):
+    from datetime import date, datetime, timedelta, timezone
+
+    cli = delegation
+    install_launch_clients(cli)
+    # The detached watcher uses the real clock. Both it and the clocked foreground
+    # run fall after activation, including on hosts running before the fixture day.
+    first_day = min(date.fromisoformat(DAY), datetime.now(timezone.utc).date())
+    activation = first_day.isoformat() + "T00:00:00+00:00"
+    cli.harness = "codex"
+    parent = None
+    if with_driver:
+        cli.arm("phase-2", at=activation)
+        cli.hook("UserPromptSubmit", activation)
+        parent = cli.check(phase="phase-2").stdout.strip()
+    source = "review-" + reviewer
+    cli.authorize_launch([source], activation=activation, parent=parent,
+                         driver=cli.driver if with_driver else None)
+    original = cli.driver.read_bytes() if with_driver else None
+    plain, answer = launch_review(cli, workflow, reviewer, "control")
+    assert not cli.launch_journal.exists()
+    expected_status = "unsupported" if reviewer == "agy" else "observed"
+    for index, name in enumerate(("scoped", "both"), 1):
+        legacy = ["--usage-journal", cli.driver] if name == "both" else []
+        run, actual = launch_review(cli, workflow, reviewer, name, "--launch-scope", cli.launch_scope,
+                                    "--attempt", "call-" + name, *legacy, background=name == "both")
+        assert actual == answer and run["review_sha256"] == plain["review_sha256"]
+        assert run["usage_capture"] == expected_status
+        assert str(cli.launch_scope) not in json.dumps(run) and "call-" + name not in json.dumps(run)
+        assert (cli.driver.read_bytes() if cli.driver.exists() else None) == original
+        attempts = json.loads(cli.launch_journal.read_bytes())["attempts"]
+        assert len(attempts) == index and len({row["id"] for row in attempts}) == index
+        for attempt in attempts:
+            assert (attempt["source"], attempt["status"]) == (source, "completed")
+            if reviewer == "agy":
+                assert attempt["observations"] == []
+            else:
+                row, = attempt["observations"]
+                assert (row["role"], row["scope_basis"], row["run"]) == ("review", "review_launch", attempt["id"])
+                tokens = row["tokens"]
+                if reviewer == "claude":
+                    assert row["model"] == "claude-opus-4-8"
+                    assert (tokens["fresh_input"], tokens["cache_read"], tokens["cache_write"],
+                            tokens["output"]) == (8, 3, 2, None)
+                else:
+                    assert (tokens["fresh_input"], tokens["cache_read"], tokens["output"]) == (8, 2, 3)
+    # Import both receipt times even across a real UTC midnight.
+    end = max(date.fromisoformat(DAY), date.fromisoformat(run["finished"][:10])) + timedelta(days=1)
+    sources = ["--journal", cli.driver] if with_driver else []
+    report = cli.report("--launch-journal", cli.launch_journal, *sources, native=False,
+                        start=activation[:10], end=end.isoformat())
+    coverage, = report["coverage"]["phases"]
+    assert coverage["coverage"] == "partial" and not coverage["driver_measured"]
+    assert coverage["measured"] == (0 if reviewer == "agy" else 2)
+    cli.check("--completed", parent or "0" * 64, phase="phase-2", status=1)
+
+    before = cli.launch_journal.read_bytes()
+    legacy, actual = launch_review(cli, workflow, reviewer, "legacy", "--usage-journal", cli.driver)
+    assert actual == answer and legacy["review_sha256"] == plain["review_sha256"]
+    assert legacy["usage_capture"] == ("observed" if with_driver and reviewer != "agy" else "setup_unavailable")
+    assert cli.launch_journal.read_bytes() == before
+    assert (cli.bin / "dispatches").read_text().splitlines() == [reviewer] * 4
