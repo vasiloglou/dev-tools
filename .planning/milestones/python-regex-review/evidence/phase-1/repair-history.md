@@ -1,0 +1,17 @@
+# Phase 1 review and repairs
+
+The [approved spec](../../notes/phase-1-spec.md) and six owner decisions remain in effect. The owner requested auto=true and authorized Gemini via agy with no tools, fallback or added credits. Live review used the locally generated reviewer plugin. The project and its two shipped copies of the checker remain on the working 0.2.46 build.
+
+| Review | Reproduced finding | Repair |
+| --- | --- | --- |
+| [Round 1](../../notes/reviews/phase-1-r1/FINDINGS.md) | Exception and loop paths, dotted imports, historical roots, unselected legacy comparison and a runner temp alias | 82f8b712 |
+| [Round 2](../../notes/reviews/phase-1-r2/FINDINGS.md) | Cleanup on transfers and sequential exception groups | bc6da7f3 |
+| [Round 3](../../notes/reviews/phase-1-r3/FINDINGS.md) | Suppression, suite stops and enclosing handlers | 90efca0c |
+| [Round 4](../../notes/reviews/phase-1-r4/FINDINGS.md) | Assignment expressions in comprehensions | 0606fa31 |
+| [Round 5](../../notes/reviews/phase-1-r5/FINDINGS.md) | Target expressions, skipped comparisons, augmented assignment and dictionary order | 29da2c25 |
+
+Each review followed an action-free two-message exchange. The owner extended the original review and repair recheck by one round and then by at most two more. Each response requested changes. The fifth reviewed d20c4c0b, confirming the preceding repair. The measured repair sessions completed with 55, 49, 36, 38 and 50 observations. The private session details remain outside Git.
+
+The final regression selection on beast-3 first demonstrated 24 failures. The repair also addressed related expression ordering in boolean operands, annotations, defaults, assertion messages and flags. The regex-focused command across the selected consumers exited 0 with 193 cases and no skips. Earlier checks in [focused.md](focused.md) describe their original revision. Superseded or interrupted shipping runs do not count toward the current revision.
+
+The fifth ledger records the repairs. The changed files need an independent review on the new head. The phase 1 review allowance is exhausted. Keep phase 1 active pending that gate. No attestation, numbered completion record, dependent phase start or close is claimed.
