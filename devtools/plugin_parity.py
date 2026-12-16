@@ -3026,6 +3026,22 @@ def route_observations(lane, cell, result):
     require(actual == expected and len(effects) == 7, f"incomplete route observations: {lane} {cell}")
 
 
+def verified_probe_paths(requests, observations, tools):
+    """Validate both installations against independent observations in request order."""
+    for provider in PROVIDERS:
+        require(tools[provider].keys() == requests.keys(), f"{provider}: incomplete probe results")
+    verified = []
+    for path, (probe, mode) in requests.items():
+        require(tools["dvtp"][path] == tools["dvtm"][path], f"divergent probe: {path}")
+        expected = observations[probe]
+        for provider in PROVIDERS:
+            actual = tools[provider][path]
+            require(json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True),
+                    f"{provider}/{path}: unexpected {mode} observation {actual!r}")
+        verified.append(path)
+    return verified
+
+
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
@@ -3038,17 +3054,7 @@ def check():
         try:
             # Consume in canonical order, independent of completion order.
             tools = {p: worker.result() for p, worker in workers.items()}
-            for provider in PROVIDERS:
-                require(tools[provider].keys() == requests.keys(), f"{provider}: incomplete probe results")
-            verified = set()
-            for path, (probe, mode) in requests.items():
-                require(tools["dvtp"][path] == tools["dvtm"][path], f"divergent probe: {path}")
-                expected = cases["observations"][probe]
-                for provider in PROVIDERS:
-                    actual = tools[provider][path]
-                    require(json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True),
-                            f"{provider}/{path}: unexpected {mode} observation {actual!r}")
-                verified.add(path)
+            verified = verified_probe_paths(requests, cases["observations"], tools)
             evidence = {"inputs": inputs, "tools": tools}
             for lane in ("solo", "dual"):
                 rows = {}

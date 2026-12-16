@@ -240,8 +240,9 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `worker()` | function | 2934 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
 | `installed_probes(provider, requests)` | function | 2970 | (no docstring) |
 | `route_observations(lane, cell, result)` | function | 2993 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `check()` | function | 3029 | (no docstring) |
-| `main()` | function | 3077 | (no docstring) |
+| `verified_probe_paths(requests, observations, tools)` | function | 3029 | Validate both installations against independent observations in request order. |
+| `check()` | function | 3045 | (no docstring) |
+| `main()` | function | 3083 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

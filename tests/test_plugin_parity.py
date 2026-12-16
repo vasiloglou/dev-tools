@@ -1607,6 +1607,24 @@ def test_parity_prove_numeric_and_advisory(repo, provider, anchor, change, diagn
 
 
 
+def test_parity_result_replay_without_installation(tmp_path):
+    # The reachability snapshot contains Python sources but no workflow or case catalog.
+    runner = tmp_path / "plugin_parity.py"
+    shutil.copyfile(ROOT / RUNNER, runner)
+    validate = runpy.run_path(str(runner))["verified_probe_paths"]
+    requests = {"z.py": ["last", "both"], "a.py": ["first", "phase"]}
+    observations = {"first": [1, "refused"], "last": ["found", "missing"]}
+    results = {"a.py": observations["first"], "z.py": observations["last"]}
+    tools = {side: dict(results) for side in SIDES}
+    assert validate(requests, observations, tools) == list(requests)
+    tools["dvtm"]["a.py"] = [True, "refused"]
+    with pytest.raises(ValueError, match="dvtm/a.py: unexpected"):
+        validate(requests, observations, tools)
+    tools["dvtp"]["a.py"] = tools["dvtm"]["a.py"]
+    with pytest.raises(ValueError, match="dvtp/a.py: unexpected"):
+        validate(requests, observations, tools)
+
+
 @pytest.mark.parametrize("fault", [None, "dvtp", "dvtm", "both", "missing", "substitute", "paired-substitute", "route"])
 def test_parity_pool_overlaps_and_validates_in_canonical_order(tmp_path, monkeypatch, fault):
     from concurrent.futures import ThreadPoolExecutor
