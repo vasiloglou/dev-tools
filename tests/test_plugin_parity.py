@@ -69,6 +69,15 @@ def test_disposable_project_disables_background_maintenance(tmp_path, monkeypatc
     assert runner["_snapshot"](project) != before
 
 
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_preview_accounting(repo, provider):
+    catalog = repo / CELLS
+    expected = json.loads(catalog.read_bytes())["observations"]["usage_accounting"]
+    catalog.unlink()
+    preview = runpy.run_path(str(repo / RUNNER))["preview_accounting"]
+    assert preview(provider) == expected
+
+
 def test_offline_parity():
     check_summary(gate(ROOT))
 

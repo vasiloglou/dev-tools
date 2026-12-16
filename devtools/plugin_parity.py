@@ -3002,6 +3002,21 @@ def preview_install(provider):
             return {"check": list(shared), "install": list(doctor)}
 
 
+def preview_accounting(provider):
+    """Replay the installed usage accounting probe and return its JSON observation pair."""
+    if provider not in PROVIDERS:
+        raise ValueError("unknown provider")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve()
+        package = install(root, provider)
+        project = project_at(root)
+        with (patch.dict(os.environ, environment(root), clear=True),
+              patch.object(sys, "path", sys.path.copy()), chdir(project)):
+            probes = Probes(package)
+            pair = probes.usage_accounting(package / "skills/coders/scripts/usage_accounting.py")
+            return json.loads(json.dumps(pair))
+
+
 def probe_requests(cases):
     return {path: (label[1:], feature["mode"]) for feature in cases["features"].values()
             for path, label in feature["owners"].items() if label.startswith("@")}

@@ -236,15 +236,16 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `Probes.review_tool(self, path)` | method | 2952 | (no docstring) |
 | `Probes.phase_verification(self, path)` | method | 2974 | (no docstring) |
 | `preview_install(provider)` | function | 2985 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
-| `probe_requests(cases)` | function | 3005 | (no docstring) |
-| `worker()` | function | 3010 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 3046 | (no docstring) |
-| `route_observations(lane, cell, result)` | function | 3069 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `probe_batches(requests)` | function | 3105 | Keep each workflow and the shared checks in separate private installations. |
-| `collect_probes(batches, workers)` | function | 3114 | Reject a misplaced result before a later batch can overwrite it. |
-| `verified_probe_paths(requests, observations, tools)` | function | 3127 | Validate both installations against independent observations in request order. |
-| `check()` | function | 3143 | (no docstring) |
-| `main()` | function | 3183 | (no docstring) |
+| `preview_accounting(provider)` | function | 3005 | Replay the installed usage accounting probe and return its JSON observation pair. |
+| `probe_requests(cases)` | function | 3020 | (no docstring) |
+| `worker()` | function | 3025 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 3061 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 3084 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `probe_batches(requests)` | function | 3120 | Keep each workflow and the shared checks in separate private installations. |
+| `collect_probes(batches, workers)` | function | 3129 | Reject a misplaced result before a later batch can overwrite it. |
+| `verified_probe_paths(requests, observations, tools)` | function | 3142 | Validate both installations against independent observations in request order. |
+| `check()` | function | 3158 | (no docstring) |
+| `main()` | function | 3198 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release
