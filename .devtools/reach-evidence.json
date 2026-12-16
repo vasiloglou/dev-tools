@@ -111357,6 +111357,23 @@
         "stdout": ""
       }
     },
+    "e78151a232466cba0ebd15229512a0c909461ed2ba133e0ecae5fc4efd3def5a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 178. cmd_brief now renders and validates the brief before creating its directory. The build root packages the reviewer unchanged by invocation. Require matching exports on both trees and exercise phase packet behavior separately through test_native_kimi_compact_phase_packet.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e7831bc36b324af7e922c333caf23720b33a9de52be70d3113df2185a680ae7e": {
       "base": {
         "argv": [

@@ -137,6 +137,20 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <skill>/scripts/review_tool.py run <dir>
   GLM uses the Z.ai Coding Plan API with `ZAI_API_KEY`. Qwen and
   DeepSeek use OpenRouter with `OPENROUTER_API_KEY`. Supply secrets through the invoking
   environment. The helper does not read a repository dotenv file or record keys.
+- **Native phase and close reviews.** Under single-reviewer policy, set
+  `kimi_model` to `k3.1-pro` and select Kimi in the protected settings, or
+  use `--reviewer kimi` with `reviewer` set to `auto`. Each round needs a
+  completed Kimi run with the configured command and output destination,
+  matching requested and observed model, session evidence of high effort,
+  and hashes for both briefs and the answer. The attestation credits the
+  final round's reviewer. A project requiring a Full panel still uses its panel gate.
+- **Compact Kimi phase packets.** For a clean milestone phase, add
+  `--compact-kimi-phase` to the `brief` command and name the corresponding
+  `notes/phase-N-spec.md` with `--file`. Repeat `--file` for additional phase
+  specs in those notes. Kimi receives the question, claims, full committed
+  diff, complete named specs, deleted paths and every verified path and hash.
+  The helper checks even the files represented only by digest. A close round
+  sends the plan, records and exit evidence in full.
 - **Effort and identity.** Kimi `k3.1-pro`, GLM `glm-5.4`, Qwen
   `qwen/qwen4-max`, Antigravity CLI `gemini-4-neon-high`, and DeepSeek
   `deepseek/deepseek-v4.1-flash-1017` use the provider's `high` setting. These routes

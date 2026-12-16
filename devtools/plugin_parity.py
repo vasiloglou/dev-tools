@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "91390488ba802ac0be8f954ef3a1125e52cad30887169e93e6605bcfddaf7137"
+CASE_SHA256 = "f26256cbfafa5d8b92f8eeccfb80fc3e87f7a5393c7f819ff05b7680b0ceec09"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -3154,7 +3154,19 @@ runpy.run_path(sys.argv[0], run_name="__main__")
 
     def phase_verification(self, path):
         state = load(path.with_name("milestone_state.py"))
-        tool = load(path, require=state["require"], run_command=state["run_command"])
+        tool = load(path, require=state["require"], run_command=state["run_command"], digest=digest)
+        review = load(self.plugin / "skills/process-phase/scripts/review_tool.py")
+        settings = dict(review["DEFAULT_SETTINGS"], kimi_model="k3.1-pro")
+        argv, stdout = review["command"]("kimi", settings)
+        raw, rendered, answer = b"packet brief", b"rendered brief", "VERDICT: APPROVE"
+        run = dict(reviewer="kimi", state="done", exit=0, model="k3.1-pro", observed_model="k3.1-pro",
+                   transport="kimi", effort="high", effort_control={"thinkingEffort": "high"}, argv=argv,
+                   stdout=stdout, brief_sha256=digest(rendered), packet_brief_sha256=digest(raw),
+                   review_sha256=digest(answer.encode()))
+        proof = ("claude", settings, raw, rendered, answer)
+        observed(tool["single_review"](review, run, *proof), "kimi")
+        refused("configured read-only command", tool["single_review"], review, dict(run, argv=argv[:-1]),
+                *proof, error=review["Stop"])
         slow = {"command": "pytest tests"}
         valid = observed(tool["validate_commands"]({"A": "pytest tests/test_sample.py"}, slow), None)
         refusal = refused("collection alone", tool["validate_commands"], {"A": "pytest --collect-only"}, slow)

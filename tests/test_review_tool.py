@@ -3774,3 +3774,173 @@ def test_plan_triage_numbered_findings_open_blocker(tmp_path, panel):
     assert replay(tmp_path, ledger, answers, {"O1"}, False)["agy", "F1"]["Disposition"] == "open"
     with pytest.raises(panel[0]["Stop"]):
         replay(tmp_path, ledger, answers, {"O1"}, True)
+
+
+
+def test_native_kimi_compact_phase_packet(project, monkeypatch):
+    import runpy
+
+    tool = runpy.run_path(str(project / SCRIPT))
+    notes = project / ".planning/milestones/totals/notes"
+    notes.mkdir(parents=True)
+    specs = [notes / f"phase-{number}-spec.md" for number in (1, 2)]
+    for spec in specs:
+        spec.write_text(f"Acceptance criteria for {spec.stem}.\n")
+    base = commit(project, "approve phase specs")
+    source = project / "notes/example.txt"
+    source.write_bytes(b"def total():\r\n    return 2\r\n")
+    commit(project, "implement totals")
+    folder = notes / "reviews/phase-1-r1"
+    args = ["brief", str(folder), "--subject", "phase", "--base", base, "--compact-kimi-phase",
+            "--question", "Does total meet the spec?", "--claim", "It returns two."]
+    code, output = review(project, *args)
+    assert code == 2 and "name this phase's spec" in output and not folder.exists()
+    for spec in specs:
+        args.extend(["--file", str(spec.relative_to(project))])
+    code, output = review(project, *args)
+    assert code == 0, output
+    brief = json.loads((folder / "brief.json").read_bytes())
+    run = dict(reviewer="kimi", model="k3.1-pro", brief_sha256=sha(folder / "BRIEF.md"),
+               packet_brief_sha256=sha(folder / "brief.json"))
+    packets = []
+
+    def receive(run, packet):
+        packets.append(json.loads(packet))
+        run.update(observed_model=run["model"], effort_control={"thinkingEffort": "high"})
+        return "VERDICT: APPROVE"
+
+    send = tool["packet_review"]
+    monkeypatch.setitem(send.__globals__, "packet_cli_review", receive)
+    send(project, folder, run, brief)
+    packet, = packets
+    assert (packet["subject"], packet["question"], packet["claims"]) == (
+        "phase", "Does total meet the spec?", ["It returns two."])
+    expected = {}
+    for path in [folder / "diff.patch", *specs, source]:
+        label = path.relative_to(project).as_posix()
+        expected[label] = {"path": label, "sha256": sha(path)}
+        if path != source:
+            expected[label]["text"] = path.read_bytes().decode()
+    assert {row["path"]: row for row in packet["files"]} == expected
+    other = json.loads(tool["bound_packet"](project, folder, brief, reviewer="agy"))
+    assert all("text" in row for row in other["files"])
+
+    original = source.read_bytes()
+    source.write_bytes(original + b"# changed\n")
+    with pytest.raises(tool["Stop"], match=r"changed since the brief: notes/example\.txt"):
+        send(project, folder, run, brief)
+    assert len(packets) == 1
+    source.write_bytes(original)
+    brief["files"] = [row for row in brief["files"] if row["path"] != source.relative_to(project).as_posix()]
+    (folder / "BRIEF.md").write_text(tool["brief_text"](project, folder, brief))
+    with pytest.raises(tool["Stop"], match="inventory or patch"):
+        tool["bound_packet"](project, folder, brief, reviewer="kimi")
+
+
+def native_kimi_candidate(tmp_path, side, **policy):
+    from test_tools import CLOSE, VERIFICATION, ProgressProject, git_in, verified_candidate
+
+    p = ProgressProject(tmp_path, side, "milestone")
+    notes = p.prepare(verification=VERIFICATION, close=CLOSE)
+    settings = {"kimi_model": "k3.1-pro", **policy}
+    (p.root / ".devtools/review_tool.settings.json").write_text(json.dumps(settings))
+    commit(p.root, "set the protected review policy before phase entry")
+    git_in(p.root, "branch", "-f", "main", "HEAD")
+    return p, *verified_candidate(p, notes=notes)
+
+
+def native_kimi_run(p, out):
+    """Retain an offline Kimi completion for the installed brief."""
+    import runpy
+
+    helper = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))
+    model = "k3.1-pro"
+    argv, stdout = helper["command"]("kimi", {"kimi_model": model})
+    run = dict(state="done", exit=0, reviewer="kimi", transport="kimi", model=model,
+               observed_model=model, effort="high", effort_control={"thinkingEffort": "high"},
+               argv=argv, stdout=stdout, brief_sha256=sha(out / "BRIEF.md"),
+               packet_brief_sha256=sha(out / "brief.json"), review_sha256=sha(out / "review.md"))
+    (out / "run.json").write_text(json.dumps(run))
+    return run
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_native_kimi_phase_and_close_replay(tmp_path, side):
+    from test_tools import EXIT_CHECK, attest, verification_fixture, verified_record
+    from test_usage_capture import fixture_driver
+
+    p, notes, path, out = native_kimi_candidate(tmp_path, side, reviewer="kimi")
+    native_kimi_run(p, out)
+    commit(p.root, "retain Kimi phase review")
+    private = fixture_driver(p)
+    phase = attest(p, private)
+    assert phase["reviewer"] == "kimi"
+    record = verified_record(p, notes, path, phase)
+    commit(p.root, "record phase attestation")
+    Path(private["journal"]).unlink()
+    assert p.unit("complete")["verification"]["reviewer"] == "kimi"
+
+    path = notes.parent / "evidence/close/verification.json"
+    plan = notes / "reader-plan.md"
+    sweep = {"Who archives the result?": {"answer": "The owner."},
+             "Keep the fixture?": {"answer": "Yes."}}
+    verification_fixture(p, plan, path, [EXIT_CHECK], sweep=sweep)
+    commit(p.root, "retain close exit and question sweep")
+    inputs = [plan, notes.parent / "001-plan.md", record, path]
+    out = notes / "reviews/close-r1"
+    fixture_round(p, out, files=inputs)
+    native_kimi_run(p, out)
+    commit(p.root, "retain Kimi close review")
+    close = attest(p, close=True)
+    assert close["reviewer"] == "kimi"
+
+    receipt = p.root / close["attestation"]
+    ruling = notes / "close-ruling.md"
+    decision = dict(scope="close", decision="owner approved", milestone="reader", project=p.project,
+                    planning_dir="my plans", plan_sha256=sha(plan), attestation_sha256=sha(receipt))
+    ruling.write_text("dvt-decision " + json.dumps(decision) + "\n")
+    p.record("reader", "close", 3, EXIT_CHECK, [*inputs, *sorted(out.iterdir()), receipt, ruling], output="false")
+    commit(p.root, "record close attestation and ruling")
+    closed = p.unit("close")
+    assert closed["status"] == "closed" and closed["verification"]["reviewer"] == "kimi"
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_native_kimi_run_proof(tmp_path, side):
+    from test_tools import attest
+    from test_usage_capture import fixture_driver
+
+    p, _, _, out = native_kimi_candidate(tmp_path, side)
+    private = fixture_driver(p)
+    run = native_kimi_run(p, out)
+    for field, value in (
+        ("model", "other"), ("observed_model", "other"), ("effort", "low"),
+        ("effort_control", {"thinkingEffort": "low"}), ("packet_brief_sha256", None),
+        ("packet_brief_sha256", "0" * 64), ("transport", "agy"), ("argv", run["argv"][1:]),
+        ("stdout", "review.log"), ("state", "starting"), ("exit", 1),
+        ("brief_sha256", "0" * 64), ("review_sha256", "0" * 64),
+    ):
+        damaged = dict(run)
+        if value is None:
+            del damaged[field]
+        else:
+            damaged[field] = value
+        (out / "run.json").write_text(json.dumps(damaged))
+        commit(p.root, f"damage Kimi {field}")
+        attest(p, private, error="BAD_REVIEW")
+    (out / "run.json").write_text(json.dumps(run))
+    commit(p.root, "restore Kimi proof under automatic reviewer policy")
+    assert attest(p, private)["reviewer"] == "kimi"
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("policy", [{"reviewer": "claude"}, {"kimi_model": ""}, {"panel_policy": "required"}],
+                         ids=["other-reviewer", "unconfigured-model", "full-panel"])
+def test_native_kimi_protected_policy(tmp_path, side, policy):
+    from test_tools import attest
+    from test_usage_capture import fixture_driver
+
+    p, _, _, out = native_kimi_candidate(tmp_path, side, **policy)
+    native_kimi_run(p, out)
+    commit(p.root, "retain single Kimi run under the selected policy")
+    attest(p, fixture_driver(p), error="BAD_REVIEW")
