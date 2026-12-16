@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Judge typed prerequisite facts in the installed rules checker",
+  "files": [
+    "skills/components/scripts/rules_check.py"
+  ],
+  "receipts": [
+    "8f002451809647e5af4232544d4ef599"
+  ],
+  "version": 1,
+  "id": "8dfb0920caee4239b35e0da380044420"
+}

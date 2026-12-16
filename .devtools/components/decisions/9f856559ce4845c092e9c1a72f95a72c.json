@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Add paired opt-in and legacy cases to installed probes",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "7684439929944c95aad5fab543e92f35"
+  ],
+  "version": 1,
+  "id": "9f856559ce4845c092e9c1a72f95a72c"
+}
