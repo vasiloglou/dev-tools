@@ -222,7 +222,7 @@ For an enrolled milestone with a verified identical installation move, follow th
 
 Submit and stop hooks receive event JSON on stdin in a separate process. Reading a turn ID there cannot export `DVT_CURRENT_TURN` into the Desktop skill's shell. Native Desktop delivery is unverified. For native capture the trusted launcher must supply the fresh binding independently. With an external supervisor, the Desktop chat requests the work and a separate Codex CLI turn performs it.
 
-If optional capture is declined, continue the ordinary roadmap without launching a controller. For opt-in, save `NN-DVT-VERIFICATION.json` and its matching owner decision as described under **Installed selection** in the roadmap skill's `references/verify.md`. [Installed selection](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/verify.md#installed-selection)
+If optional capture is declined, continue the ordinary roadmap without launching a controller. For opt-in, save `NN-DVT-VERIFICATION.json` and its matching owner decision as described under **Installed selection** in the roadmap skill's `references/verify.md`. [Installed selection](https://github.com/vasiloglou/dev-tools/blob/main/skills/phase/process-phase/references/verify.md#installed-selection)
 
 From the approved checkout root run the passive check with the selected installation.
 

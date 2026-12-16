@@ -154,16 +154,52 @@ def desktop_route(case, request, monkeypatch, capfd):
                     assert row[key] not in out and row[key] not in err
 
 
-def test_desktop_route_guide(desktop_route):
-    skills, _ = desktop_route
+def desktop_section(skills):
     guide = (skills / "coders/SKILL.md").read_text()
     section = re.search(r"^## From Codex Desktop[ \t]*\n(.*?)(?=^## |\Z)", guide, re.M | re.S)
     assert section
+    return section[1]
+
+
+def test_desktop_route_guide(desktop_route):
+    skills, _ = desktop_route
+    section = desktop_section(skills)
     for term in ("DVT_CURRENT_TURN", "01.1", "drive(", "advance(", "inspect --repo"):
-        assert term in section[1]
+        assert term in section
     roadmap = (skills / "process-roadmap-phase/SKILL.md").read_text()
     assert "From Codex Desktop" in roadmap
-    assert "](../coders/SKILL.md#from-codex-desktop)" in roadmap
+    root = Path(__file__).resolve().parents[1]
+    for page, path, heading in (
+        (section, "skills/phase/process-phase/references/verify.md", "Installed selection"),
+        (roadmap, "skills/coders/SKILL.md", "From Codex Desktop"),
+    ):
+        anchor = heading.lower().replace(" ", "-")
+        url = f"https://github.com/vasiloglou/dev-tools/blob/main/{path}#{anchor}"
+        assert f"]({url})" in page
+        assert f"## {heading}" in (root / path).read_text().splitlines()
+
+
+def test_desktop_route_guide_example(desktop_route, case, monkeypatch):
+    skills, host = desktop_route
+    guide = skills / "coders/SKILL.md"
+    snippet, = re.findall(r"^```python\n(.*?)^```$", desktop_section(skills), re.M | re.S)
+
+    def authorize_turn(route, work):
+        return route == case.route and work["purpose"] == "qualification" and work["files"] == []
+
+    original_advance = case.controller.advance
+
+    def advance(route, selection, supervisor):
+        case.edit, case.edit_path = True, "01.1.txt"
+        return original_advance(route, selection, supervisor)
+
+    monkeypatch.setattr(case.controller, "advance", advance)
+    env = dict(route=case.route, selection=host.selected, installed_provider=host.selected["provider"],
+               supervisor=host, authorize_turn=authorize_turn)
+    exec(compile(snippet, str(guide), "exec"), env)
+    assert env["result"] == {"status": "completed"}
+    assert (case.b / "01.1.txt").read_text() == EDIT
+    assert host.completed == ["01.1"]
 
 
 def test_desktop_route_measured(case, desktop_route):
