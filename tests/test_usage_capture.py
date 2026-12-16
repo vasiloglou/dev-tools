@@ -548,6 +548,13 @@ print(json.dumps({"type": "result", "session_id": f"private-session-canary-{coun
     assert imported["coverage"]["issues"]["duplicate_rows"] == 1
     assert snapshot.stat().st_mode & 0o077 == 0
     journal.unlink()
+    missing = snapshot.with_name("missing.json")
+    missing_import = json.loads(call(accounting, *collect, missing, *window))
+    assert missing_import["coverage"]["observations"] == 0
+    missing_report = json.loads(call(accounting, "report", "--snapshot", missing,
+                                     "--sha256", missing_import["snapshot_sha256"], "--rollups"))
+    assert missing_report["rollups"]["project"]["coverage"] == "unavailable"
+    assert missing_report["rollups"]["phases"] == []
     for folder in repo.glob("round-*"):
         shutil.rmtree(folder)
 

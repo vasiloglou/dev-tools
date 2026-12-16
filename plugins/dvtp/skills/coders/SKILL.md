@@ -69,6 +69,28 @@ The scripts below live in this skill's `scripts/` directory in either plugin var
 - `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N` associates upcoming turns with a phase. Omit `--phase` for milestone-wide work. Native command hooks and supported stream controllers supply turn evidence as described below.
 - `usage_accounting.py report --snapshot FILE --sha256 DIGEST --rollups` replays the private snapshot and exposes project, milestone, phase and unassigned totals. Add `--prices FILE` for a dated API-equivalent USD scenario. Read the unpriced coverage alongside any amount.
 
+### Recover observed counts after restart
+
+Choose one authorized journal per snapshot and retain its path privately. For a supervised implementation, select `implementation.json` from the retained controller state. Only the qualified supervisor writes it. Exclude the no-edit `qualification.json`. Keep all additional files out of controller state, including review journals, snapshots and digest receipts.
+
+Review capture supports only Codex and Claude Code reviewers on Python 3.11+. It excludes Gemini via `agy`. Arm the approved review worktree separately with `usage_capture.py arm --journal FILE --repo DIR --milestone NAME --phase phase-N --role review`. From that worktree, opt in at launch with `review_tool.py run ROUND --usage-journal FILE` using the same private review journal. After the review, check that `usage_capture` in the round's `run.json` is `observed`. In either plugin the reviewer is under `skills/process-milestone-phase/scripts/`. An ephemeral helper leaves no retained session file. Its usage stays a gap unless an authorized producer captured supported observations at launch.
+
+From the approved checkout, set `CODERS` to the selected installation's `skills/coders/scripts` directory and `PYTHON` to its trusted Python 3.11+ interpreter. Set `JOURNAL` to the chosen private journal path. Set `START` and `END` to inclusive start and exclusive end dates in UTC. Choose a different private folder outside controller state and all worktrees for the snapshot and its separate digest receipt.
+
+```sh
+"$PYTHON" "$CODERS/usage_accounting.py" import --repo . --start "$START" --end "$END" --journal "$JOURNAL" --snapshot "$SNAPSHOT"
+```
+
+Retain the returned `snapshot_sha256` separately as `DIGEST`. A missing journal alone yields an empty import and unavailable coverage. Actual usage is unknown. The importer refuses a symlinked journal. Add `--codex-root` or `--claude-root` only with explicit permission for that historical root, project and date window. Compatible Codex `token_usage_record` and Claude assistant usage rows can supply observations. Codex `token_count` snapshots alone and incompatible sources supply no per-turn counts. Unbound history stays unassigned.
+
+After restart, read the saved snapshot with its retained digest. Report each journal separately. Reports can overlap and cannot be summed.
+
+```sh
+"$PYTHON" "$CODERS/usage_accounting.py" report --snapshot "$SNAPSHOT" --sha256 "$DIGEST" --rollups
+```
+
+Each scope with observations has `partial` coverage. An empty scope has `unavailable` coverage. `driver_observations` counts explicitly bound implementation rows. Replay leaves `driver` unverified and `phase_total` null even when driver rows exist. `observed_helpers` counts distinct bound review launches and identifiable bound child sessions. `observed_input` adds the known `fresh_input`, `cache_read` and `cache_write` buckets once. Read each bucket's `unknown_rows` alongside its subtotal. Reasoning is already included in output. For example, two bound reviews with one observation each, 10 and 20 input tokens and zero output, account for 30 observed input tokens and two helpers.
+
 Follow the documented stream integration, privacy and replay guidance. [Development token accounting documentation](https://vasiloglou.github.io/dev-tools/coders.html#count-development-tokens)
 
 Ask the owner before changing client settings or launching a stream controller, including in auto mode. Honor matching prior explicit approval for this client, checkout, source, commands and private data scope. Offer **Skip setup** so independent preparation can continue with numbered milestone phase completion pending. The full phase capture decision lives in `process-phase` in the milestone workflow.

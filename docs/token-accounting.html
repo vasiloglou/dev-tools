@@ -44,14 +44,14 @@
     <div>
       <span class="num">Import</span>
       <h3>Recover a bounded UTC period</h3>
-      <p>The importer is opt-in. Name the authorized Codex and Claude Code trace roots. The importer keeps observations that match your project and writes a private snapshot outside its worktrees.</p>
+      <p>For historical import, obtain explicit authorization for the project, UTC window and each trace root you name. Compatible Codex <code>token_usage_record</code> rows and Claude assistant usage rows can supply observations. Codex <code>token_count</code> snapshots alone and incompatible sources provide no per-turn counts. The importer keeps observations that match your project and writes a private snapshot outside its worktrees.</p>
       <p>The <code>--end</code> date is exclusive, so this command covers December 6 alone.</p>
     </div>
     <div>
 <pre class="code"><span class="dim">$</span> python3.12 PATH/usage_accounting.py import \
   --repo DIR --start 2026-12-06 --end 2026-12-07 \
   --snapshot FILE --codex-root ~/.codex --claude-root ~/.claude</pre>
-      <p class="caption">Replace PATH with the installed script directory and choose your repository and snapshot paths.</p>
+      <p class="caption">In either plugin, replace PATH with the installed <code>skills/coders/scripts</code> directory. Include only the roots authorized for this window. To replay journal evidence alone, replace the two root options with <code>--journal FILE</code> pointing to the selected private journal.</p>
     </div>
   </div>
 
@@ -65,7 +65,7 @@
     <div>
 <pre class="code"><span class="dim">$</span> python3.12 PATH/usage_capture.py arm \
   --journal FILE --repo DIR --milestone NAME --phase phase-N</pre>
-      <p class="caption">The journal is private and lives outside the Git worktrees.</p>
+      <p class="caption">The default journal is <code>~/.local/state/dev-tools-usage/journal.json</code>. Review capture supports only Codex and Claude Code reviewers on Python 3.11+. It excludes Gemini via <code>agy</code>. Arm the approved review worktree separately with the command above and <code>--role review</code>. From that worktree run <code>review_tool.py run ROUND --usage-journal FILE</code> with the same private journal. After the review, check that <code>usage_capture</code> in the round's <code>run.json</code> is <code>observed</code>. Ephemeral helpers leave no session file. Without an authorized collector at launch their usage stays unknown.</p>
     </div>
   </div>
 
@@ -78,7 +78,7 @@
     <div>
 <pre class="code"><span class="dim">$</span> python3.12 PATH/usage_accounting.py report \
   --snapshot FILE --sha256 DIGEST --rollups --prices RATES</pre>
-      <p class="caption">Use the digest from the import report to verify the saved snapshot. <code>--prices</code> is optional.</p>
+      <p class="caption">Use one authorized journal per snapshot. For a supervised implementation use the retained <code>implementation.json</code> written by the qualified supervisor. Exclude <code>qualification.json</code>. Keep additional files out of controller state. Save the snapshot and a separate <code>snapshot_sha256</code> receipt in a different private folder outside all worktrees. After restart use that digest to verify the snapshot. Reports from different journals can overlap and cannot be summed. A missing journal alone imports as empty and leaves actual usage unknown. The importer refuses a symlinked journal. <code>--prices</code> is optional.</p>
     </div>
   </div>
 </div></section>
@@ -116,6 +116,8 @@ python3 /updated/plugin/skills/commit-checks/scripts/reach_upgrade.py post-upgra
     Even a complete match covers only the enumerated window. Keep receipts
     private. The public view includes only the recovery status.</p>
   <h2>Reading the numbers</h2>
+  <p>Coverage is <code>partial</code> for a scope with observations and <code>unavailable</code> for an empty scope. Replay counts explicitly bound implementation rows in <code>driver_observations</code>. Even with such rows, the driver stays <code>unverified</code> and <code>phase_total</code> stays null. Unbound historical observations stay unassigned.</p>
+  <p>For example, two distinct bound reviews with one observation each, 10 and 20 input tokens and zero output, account for 30 observed input tokens. <code>observed_helpers</code> counts each bound review launch and each identifiable bound child session once. <code>observed_input</code> adds the known <code>fresh_input</code>, <code>cache_read</code> and <code>cache_write</code> buckets once. Check each bucket's <code>unknown_rows</code> for gaps. Output already includes reasoning tokens.</p>
   <p>This table typesets the rollups of a synthetic fixture report with seven observations. The fixture uses simulated observations.</p>
   <div class="table-scroll"><table>
     <caption>Synthetic example, typeset from the replay report for December 6, 2026 UTC</caption>
