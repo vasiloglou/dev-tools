@@ -22,3 +22,9 @@ dvt-decision {"project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a", "planning_d
 
 The owner instructed “Approve the capture controller for #178 and continue with auto=true”. Scope is the linked checkout and branch for phase 1, private Codex CLI 0.177.4 with gpt-6.2-astra via the installed controller, five launches including qualification, one hour each. Read-only shell, scoped writes and private transcript accounting as proposed. No hook edits. Qualification observed entry, stop and completion. Use scoped patch files for large edits and verify them before application. Renew the unchanged spec decision.
 dvt-decision {"project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a", "planning_dir": ".planning", "milestone": "numbered-findings", "phase": "phase-1", "scope": "spec", "plan_sha256": "e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d", "spec_sha256": "d3dd468ed78bca196ca00f3b277cad4c0a87e5ada5ca89996621ce23c9050293", "decision": "owner delegated (auto=true)"}
+
+## 2026-12-16 · verifier amendment
+
+The owner instructed “Fix the native verifier to accept Kimi for phase and close reviews, then finish #178 with auto=true.” Extend the scope to O4. The original phase launch returned no answer and the supplementary review approved the patch. The native gate requires its own phase evidence. One original Kimi call and one original controller launch remain. Any expansion requires separate consent.
+
+dvt-decision {"project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a", "planning_dir": ".planning", "milestone": "numbered-findings", "phase": "phase-1", "plan_sha256": "e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d", "spec_sha256": "a504682367cd67810c065016ebaa6fbd5455c1b5410762af83154aed9251907f", "scope": "spec", "decision": "owner delegated (auto=true)"}

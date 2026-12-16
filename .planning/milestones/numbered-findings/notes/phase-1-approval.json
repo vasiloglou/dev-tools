@@ -4,9 +4,9 @@
   "milestone": "numbered-findings",
   "phase": "phase-1",
   "plan_sha256": "e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d",
-  "spec_sha256": "d3dd468ed78bca196ca00f3b277cad4c0a87e5ada5ca89996621ce23c9050293",
+  "spec_sha256": "a504682367cd67810c065016ebaa6fbd5455c1b5410762af83154aed9251907f",
   "decision": "delegated (auto=true) approved",
-  "delegation_sha256": "dc456659b35a363baa77491ee16c3d4474f9f78874a1682540ccaf87e483e0be",
+  "delegation_sha256": "ddd941c5155ad68268a14cab8d5174610bcd6c80b353061d9abe2f4f0dd564b9",
   "hook_exception": null,
   "format": "milestone-phase/2",
   "branch": "codex/numbered-findings",
@@ -25,24 +25,30 @@
     "plugins/dvtm/skills/process-milestone-phase/references/review-tool.md",
     "plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py",
     "plugins/dvtm/skills/process-phase/references/review-tool.md",
+    "plugins/dvtm/skills/process-phase/scripts/phase_verification.py",
     "plugins/dvtm/skills/process-phase/scripts/review_tool.py",
+    "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_verification.py",
     "plugins/dvtp/.claude-plugin/plugin.json",
     "plugins/dvtp/skills/process-milestone-phase/references/review-tool.md",
     "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py",
     "plugins/dvtp/skills/process-phase/references/review-tool.md",
+    "plugins/dvtp/skills/process-phase/scripts/phase_verification.py",
     "plugins/dvtp/skills/process-phase/scripts/review_tool.py",
+    "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_verification.py",
     "skills/milestone/process-phase/references/review-tool.md",
     "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
     "tests/fixtures/plugin-parity/cells.json",
     "tests/test_plugin_parity.py",
     "tests/test_release_plugins.py",
-    "tests/test_review_tool.py"
+    "tests/test_review_tool.py",
+    "tests/test_tools.py"
   ],
   "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
   "plan_record": "001-plan.md",
   "plan_record_sha256": "e909a57c0fa6592c02ef110abec7f2f30728057af2eef656799e3542e6dcc9aa",
-  "ruling_sha256": "5f1a956db7edd543f9063b343302d774cf8e131fcacec9845a3625bb5d678551",
-  "previous": "228dceb614dc31a16835ac8e76f6a1eb7779735ef33d712134ea4f08343d5ac1",
+  "ruling_sha256": "99898e5fd3e17a8ec92ff0f417fd334a4b07cfaedb9d995ef6c8af1045e15b65",
+  "previous": "840b8899daaec75fde7b8cdaae43a988bf28e5de59da48258df28fa14b8be354",
   "dependencies": {},
   "obligations": {
     "O1": [
@@ -55,6 +61,9 @@
       "FOCUSED",
       "REQ-180",
       "BUILD"
+    ],
+    "O4": [
+      "KIMI"
     ]
   },
   "requirements": {
@@ -62,7 +71,8 @@
     "REQ-179": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py tests/test_tools.py -q -k plan_triage",
     "FOCUSED": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py tests/test_plugin_parity.py tests/test_release_plugins.py -q",
     "REQ-180": "bash devtools/ci_local.sh parity",
-    "BUILD": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check"
+    "BUILD": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+    "KIMI": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py tests/test_tools.py -q -k native_kimi"
   },
   "verification": {
     "driver": "codex",

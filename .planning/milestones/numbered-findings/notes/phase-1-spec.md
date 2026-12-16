@@ -64,3 +64,17 @@ One parser and its validation caller, focused tests, one parity probe, two docum
 ## Approval instrument
 
 Spec prose with the exact commands above. Keep the first-result checkpoint at 30 minutes from measured entry. Three Kimi calls remain for diff, any necessary authorized follow-up and close.
+
+## Amendment on 2026-12-16 · Native Kimi reviews
+
+The owner requested “Fix the native verifier to accept Kimi for phase and close reviews, then finish #178 with auto=true.” This adds O4 to the phase after the first review attempt at feb17202. The original plan review covered the numbered finding contract. This amendment has its own ruling. Keep earlier O1–O3, release, verification, documentation and review obligations. The owner extends the provider boundary only for native Kimi review. The existing plan and close requirements stay in force.
+
+**O4 / KIMI**. A real Kimi plan review succeeded. Native Verification.review and review_round in phase.state instead require the opposite harness even for a configured independent Kimi run. Use review.rounds validation for Kimi only when permitted by the protected policy. Require the recorded Kimi transport, configured and observed model, high effort with its control, exact read-only command and output destination, successful completion, bound brief and answer hashes. Preserve Full panel enforcement, other harness defaults and refusals, each round’s independent checks, ledger and revision identity. Report the actual final reviewer during live verification and historical replay. Keep close inputs complete.
+
+The original phase packet included over two megabytes of files. Kimi returned no verdict on that attempt. A separate spec review accepted the full patch but could not attest the phase. For clean Kimi phase packets, keep the full checked inventory and send the exact diff and spec with changed file digests. Verify every input before delivery. Keep other providers and subjects intact. Never count a spec review as phase evidence.
+
+Test first through the installed exports and native evidence paths, including acceptance for phase and close, rejected substitutions and damaged proof. Cover the exact Kimi packet, including unchanged checks for files represented by digest. Update the review reference, milestone page and installed parity tests, rebuild both packages under a new patch release and refresh reviewed pins and the index. Reuse existing component and parity checks. No changes to project settings or the global plugin cache.
+
+~~~sh
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py tests/test_tools.py -q -k native_kimi
+~~~
