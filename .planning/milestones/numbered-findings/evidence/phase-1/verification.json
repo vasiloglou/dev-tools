@@ -1,0 +1,46 @@
+{
+  "head": "1f6e92f61daaccd45fbe2d8b3af58c54c5160644",
+  "approval_sha256": "3743760abd65eea1ced67b8d002cc8f05210324bec669134e4aaab88990a67b6",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py -q -k numbered_findings",
+      "exit": 0,
+      "output": "19 passed in 9.43s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py tests/test_tools.py -q -k plan_triage",
+      "exit": 0,
+      "output": "97 passed in 133.82s (0:02:13)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py tests/test_plugin_parity.py tests/test_release_plugins.py -q",
+      "exit": 0,
+      "output": "619 passed, 1 skipped in 1284.05s (0:21:24)"
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 197 paths, 56 executable pairs, 0 skipped, sha256=06359c8b5bee735f363315903b427179d45da6a793f6a76c9fa43efa06c5ad06"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py tests/test_tools.py -q -k native_kimi",
+      "exit": 0,
+      "output": "11 passed in 89.49s (0:01:29)"
+    }
+  ],
+  "slow": {
+    "command": "devtools/ci_local.sh",
+    "trigger": "milestone close",
+    "reason": "full platform matrix once at close"
+  },
+  "refactoring": {
+    "decision": "none needed",
+    "reason": "Both live status and replay share declarations and plan_rows. Native review_round delegates to single_review, which reuses plan_run for Kimi and keeps panel validation separate."
+  },
+  "round": 1
+}
