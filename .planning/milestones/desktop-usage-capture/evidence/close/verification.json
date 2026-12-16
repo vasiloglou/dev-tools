@@ -1,5 +1,5 @@
 {
-  "head": "a29cffd087ac68f766f5976880b6654c3a1994b0",
+  "head": "c8de105efd13c6a075160185d5bdffa8aac5206b",
   "plan_sha256": "941546569572ac8ee6031695579b45843a94e78b5b58f8dc3411c0267fcfb932",
   "slow": {
     "command": "devtools/ci_local.sh",
@@ -11,7 +11,7 @@
       "name": "exit",
       "command": "bash devtools/ci_local.sh parity",
       "exit": 0,
-      "output": "plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=3442b32753054a2886b13e116258821ccbe93f4b3210db9d87816bf0917e4d38\n"
+      "output": "plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=03249242596b01d3e7d8473f285b00415f14171299c36067a7abdae4fc07b816\n"
     },
     {
       "name": "build",
@@ -37,5 +37,13 @@
       "owner": "dev-tools owner",
       "target": "Next governed completion milestone, decision row parser"
     }
-  }
+  },
+  "product_head": "5953f6ce905f00bb1e6e01d8ddbc45bdbd037ff8",
+  "repairs": [
+    "005-repair.md",
+    "006-index-repair.md"
+  ],
+  "related_issue": "https://github.com/vasiloglou/dev-tools/issues/174",
+  "coverage": "Private replay of 14 completed implementation turns after two qualifications. The Desktop conversation and reviewer usage are outside the subtotal.",
+  "matrix": "matrix.json"
 }

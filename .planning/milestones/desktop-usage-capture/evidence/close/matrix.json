@@ -1,0 +1,148 @@
+{
+  "gates": [
+    [
+      "devtools/ci_local.sh",
+      1,
+      "= 47 failed, 6441 passed, 4 skipped, 166 warnings, 6 subtests passed in 5071.61s (1:24:31) ="
+    ],
+    [
+      "uv run --no-project --python 3.14 --with pytest python -m pytest tests/test_usage_controller.py::test_t06_write_barrier[revocation] -q --tb=short -rfs -p no:cacheprovider",
+      0,
+      "1 passed in 6.12s"
+    ],
+    [
+      "uv run --no-project --python 3.14 --with pytest python -m pytest 'tests/test_usage_controller.py::test_t06_write_barrier[revocation]' 'tests/test_usage_controller.py::test_t07_measured_edit' 'tests/test_usage_controller.py::test_t08_incomplete_turn[early-stop]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[foreign-stop]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[no-observation]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[failed]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[interrupted]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[disconnect]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[timeout]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[unknown-dispatch]' 'tests/test_usage_controller.py::test_t04_reused_turn' 'tests/test_usage_controller.py::test_recover_no_edit_qualification' 'tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-valid]' 'tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-missing]' 'tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-id]' 'tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-cwd]' 'tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-cli_version]' 'tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-model_provider]' -q --tb=short -rfs -p no:cacheprovider",
+      0,
+      "18 passed in 65.59s (0:01:05)"
+    ],
+    [
+      "uv run --no-project --python 3.14 --with pytest python -m pytest 'tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write[phase-codex]' 'tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write[phase-claude]' -q --tb=short -rfs -p no:cacheprovider",
+      1,
+      "1 failed, 1 passed in 25.49s"
+    ],
+    [
+      "uv run --no-project --python 3.14 --with pytest python -m pytest 'tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write[phase-codex]' 'tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write[phase-claude]' 'tests/test_workflow_routing_guard.py::test_pr135_roadmap_lifecycle' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[note-codex]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[note-claude]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[comment-codex]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[comment-claude]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[advance-codex]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[advance-claude]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[registration-codex]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[registration-claude]' 'tests/test_workflow_routing_guard.py::test_guard_reapproval_uses_committed_plan_set' -q --tb=short -rfs -p no:cacheprovider",
+      1,
+      "2 failed, 10 passed in 75.79s (0:01:15)"
+    ],
+    [
+      "bash devtools/ci_local.sh parity",
+      1,
+      "plugin parity failed or returned incomplete evidence"
+    ],
+    [
+      "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      0,
+      ""
+    ],
+    [
+      "bash devtools/ci_local.sh parity",
+      1,
+      "plugin parity failed or returned incomplete evidence"
+    ],
+    [
+      "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      0,
+      ""
+    ],
+    [
+      "bash devtools/ci_local.sh parity",
+      0,
+      "plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=03249242596b01d3e7d8473f285b00415f14171299c36067a7abdae4fc07b816"
+    ],
+    [
+      "uv run --no-project --python 3.14 --with pytest python -m pytest 'tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write[phase-codex]' 'tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write[phase-claude]' 'tests/test_workflow_routing_guard.py::test_pr135_roadmap_lifecycle' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[note-codex]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[note-claude]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[comment-codex]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[comment-claude]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[advance-codex]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[advance-claude]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[registration-codex]' 'tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[registration-claude]' 'tests/test_workflow_routing_guard.py::test_guard_reapproval_uses_committed_plan_set' -q --tb=short -rfs -p no:cacheprovider",
+      0,
+      "12 passed in 52.62s"
+    ],
+    [
+      "uv run --no-project --python 3.14 --with pytest python -m pytest 'tests/test_plugin_parity.py::test_parity_hollow_observations' 'tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-wrong-local-id-both]' 'tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_branch[dvtm-skills/process-phase/scripts/milestone_permissions.py]' 'tests/test_plugin_parity.py::test_parity_incomplete_route_observations' 'tests/test_release_plugins.py::test_a_change_needs_a_bump_before_it_can_be_tagged' 'tests/test_release_plugins.py::test_nothing_to_release_without_a_plugin_change' -q --tb=short -rfs -p no:cacheprovider",
+      0,
+      "6 passed in 1329.01s (0:22:09)"
+    ],
+    [
+      "uv run --no-project --python 3.14 --with pytest python -m pytest 'tests/test_from_gsd.py::test_a_converted_project_passes_the_phase_tools_check' 'tests/test_from_gsd.py::test_a_phase_gsd_did_not_finish_is_carried_no_further_than_its_discussion' 'tests/test_from_gsd.py::test_numbers_that_do_not_start_at_one_need_the_phase_gaps_setting' 'tests/test_from_gsd.py::test_a_project_between_milestones_gets_one_phase_to_fill_in' 'tests/test_from_gsd.py::test_phases_gsd_put_off_are_listed_and_not_queued' 'tests/test_from_gsd.py::test_a_workstream_can_be_the_plan_that_is_moved' 'tests/test_from_gsd.py::test_a_folder_slug_that_starts_with_a_digit_is_not_the_phases_slug' 'tests/test_tools.py::test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch' 'tests/test_tools.py::test_a_new_project_is_clean_after_sync_and_setup' 'tests/test_tools.py::test_the_skill_check_can_be_limited_to_what_the_sync_delivered' 'tests/test_own_index.py::test_the_index_shows_which_script_runs_which' 'tests/test_usage_controller.py::test_t06_write_barrier[revocation]' 'tests/test_usage_controller.py::test_t07_measured_edit' 'tests/test_usage_controller.py::test_t08_incomplete_turn[early-stop]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[foreign-stop]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[no-observation]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[failed]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[interrupted]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[disconnect]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[timeout]' 'tests/test_usage_controller.py::test_t08_incomplete_turn[unknown-dispatch]' 'tests/test_usage_controller.py::test_t04_reused_turn' 'tests/test_usage_controller.py::test_recover_no_edit_qualification' 'tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-valid]' 'tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-missing]' 'tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-id]' 'tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-cwd]' 'tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-cli_version]' 'tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-model_provider]' -q --tb=short -rfs -p no:cacheprovider",
+      0,
+      "29 passed in 227.21s (0:03:47)"
+    ],
+    [
+      "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range b57b1988..c8de105e",
+      0,
+      "component search exited 0"
+    ]
+  ],
+  "failed_ids": {
+    "from_gsd": [
+      "tests/test_from_gsd.py::test_a_converted_project_passes_the_phase_tools_check",
+      "tests/test_from_gsd.py::test_a_phase_gsd_did_not_finish_is_carried_no_further_than_its_discussion",
+      "tests/test_from_gsd.py::test_numbers_that_do_not_start_at_one_need_the_phase_gaps_setting",
+      "tests/test_from_gsd.py::test_a_project_between_milestones_gets_one_phase_to_fill_in",
+      "tests/test_from_gsd.py::test_phases_gsd_put_off_are_listed_and_not_queued",
+      "tests/test_from_gsd.py::test_a_workstream_can_be_the_plan_that_is_moved",
+      "tests/test_from_gsd.py::test_a_folder_slug_that_starts_with_a_digit_is_not_the_phases_slug"
+    ],
+    "tools": [
+      "tests/test_tools.py::test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch",
+      "tests/test_tools.py::test_a_new_project_is_clean_after_sync_and_setup",
+      "tests/test_tools.py::test_the_skill_check_can_be_limited_to_what_the_sync_delivered"
+    ],
+    "own_index": [
+      "tests/test_own_index.py::test_the_index_shows_which_script_runs_which"
+    ],
+    "usage_controller": [
+      "tests/test_usage_controller.py::test_t06_write_barrier[revocation]",
+      "tests/test_usage_controller.py::test_t07_measured_edit",
+      "tests/test_usage_controller.py::test_t08_incomplete_turn[early-stop]",
+      "tests/test_usage_controller.py::test_t08_incomplete_turn[foreign-stop]",
+      "tests/test_usage_controller.py::test_t08_incomplete_turn[no-observation]",
+      "tests/test_usage_controller.py::test_t08_incomplete_turn[failed]",
+      "tests/test_usage_controller.py::test_t08_incomplete_turn[interrupted]",
+      "tests/test_usage_controller.py::test_t08_incomplete_turn[disconnect]",
+      "tests/test_usage_controller.py::test_t08_incomplete_turn[timeout]",
+      "tests/test_usage_controller.py::test_t08_incomplete_turn[unknown-dispatch]",
+      "tests/test_usage_controller.py::test_t04_reused_turn",
+      "tests/test_usage_controller.py::test_recover_no_edit_qualification",
+      "tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-valid]",
+      "tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-missing]",
+      "tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-id]",
+      "tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-cwd]",
+      "tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-cli_version]",
+      "tests/test_usage_controller.py::test_t11_lazy_trace_before_edit[lazy-model_provider]"
+    ],
+    "workflow_routing_guard": [
+      "tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write[phase-codex]",
+      "tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write[phase-claude]",
+      "tests/test_workflow_routing_guard.py::test_pr135_roadmap_lifecycle",
+      "tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[note-codex]",
+      "tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[note-claude]",
+      "tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[comment-codex]",
+      "tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[comment-claude]",
+      "tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[advance-codex]",
+      "tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[advance-claude]",
+      "tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[registration-codex]",
+      "tests/test_workflow_routing_guard.py::test_approval_survives_metadata_but_never_rebinds_a_changed_plan[registration-claude]",
+      "tests/test_workflow_routing_guard.py::test_guard_reapproval_uses_committed_plan_set"
+    ],
+    "plugin_parity": [
+      "tests/test_plugin_parity.py::test_parity_hollow_observations",
+      "tests/test_plugin_parity.py::test_capture_checkout_mutations[codex-wrong-local-id-both]",
+      "tests/test_plugin_parity.py::test_parity_milestone_permissions_rejects_permissive_branch[dvtm-skills/process-phase/scripts/milestone_permissions.py]",
+      "tests/test_plugin_parity.py::test_parity_incomplete_route_observations"
+    ],
+    "release_plugins": [
+      "tests/test_release_plugins.py::test_a_change_needs_a_bump_before_it_can_be_tagged",
+      "tests/test_release_plugins.py::test_nothing_to_release_without_a_plugin_change"
+    ]
+  },
+  "host": "beast-3",
+  "base": "31a88c74",
+  "full": "a29cffd0",
+  "product": "5953f6ce",
+  "execution": "macOS 3.14 using pinned GND. The full run supplied -n 12 --dist worksteal to the outer pytest invocation only. No Linux container runtime. Three filesystem skips for non-UTF-8 paths and one opt-in live synthetic review skip. The suite exited 1. All 47 failed IDs were selected once each across the final three serial reruns on 5953f6ce with Command Line Tools Git. No production deadlines or test timeouts changed.",
+  "analysis": [
+    "007 accounts separately for slow CI and the declared close predicates. Earlier red and green checks for the 11 failures requiring changes are in 005 and 006.",
+    "Seventeen explicit controller deadlines and one early-stop observation mismatch. Twelve routing denials or verification failures. Two earlier routing reruns remained red. Four parity probes and one tag simulation reported 240-second timeouts. One release simulation unexpectedly reported first release. Its initial tag attempt was unchecked in the fixture. Load sensitivity is plausible, not established for every case.",
+    "The first parity retry on 5953f6ce hit a 240-second timeout. The second selected the system Python ahead of the virtual environment and failed to import contextlib.chdir. Putting the project Python 3.11 first with the direct Git path restored the declared environment. The final parity digest matches 005. The build check had already exited 0.",
+    "All gate output fields are selected verbatim lines. Raw process logs are outside the repository. The original suite result is unchanged."
+  ]
+}
