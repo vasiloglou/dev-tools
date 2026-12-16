@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "a6dc3654796b15408e30662efb5a69c6fe186621ae9af4d2b4142d0ccd8204b0"
+CASE_SHA256 = "66a91e2f72a27767f72e38913745e878a51c9e819bfb689b59375ceae3b0375d"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -807,6 +807,64 @@ class _RoadmapProbe:
         raise AssertionError("unselected review")
 
 
+class _LaunchFixture:
+    """A scoped journal and synthetic Codex on a private, Git-only fixture PATH."""
+
+    def __init__(self, project, private, source):
+        self.project = project
+        self.folder = private / "scoped"
+        self.folder.mkdir(mode=0o700)
+        self.scope = self.folder / "consent.json"
+        self.journal = self.folder / "launches.json"
+        self.legacy = self.folder / "legacy" / "driver.json"
+        binding = dict(project=digest(os.fsencode(project / ".git")), milestone="fixture",
+                       phase="phase-2", activation="2000-01-01T00:00:00+00:00")
+        checkout = digest(os.fsencode(project))
+        if source == "review-codex":
+            self.legacy.parent.mkdir(mode=0o700)
+            driver = dict(version=1, runs=[], worktrees={checkout: dict(binding, role="implementation")})
+            self.legacy.write_text(json.dumps(driver))
+            self.legacy.chmod(0o600)
+        self.scope.write_text(json.dumps(dict(binding, version=1, worktree=checkout, parent=None,
+            driver_journal=str(self.legacy) if self.legacy.exists() else None, native_journal=None,
+            journal=str(self.journal), sources=[source])))
+        self.scope.chmod(0o600)
+        binaries = self.folder / "bin"
+        binaries.mkdir(mode=0o700)
+        (binaries / "git").symlink_to(shutil.which("git"))
+        client = binaries / "codex"
+        client.write_text("""#!/bin/sh
+if [ "$1 $2" = "login status" ]; then exit 0; fi
+[ "$1" = exec ] || exit 2
+echo exec >> "$0.calls"
+while [ "$#" -gt 0 ]; do
+    if [ "$1" = "-o" ]; then
+        shift
+        echo 'VERDICT: APPROVE' > "$1" || exit 2
+    fi
+    shift
+done
+echo '{"type":"thread.started","thread_id":"fixture"}'
+echo '{"type":"turn.completed","usage":{"input_tokens":11,"cached_input_tokens":3,"output_tokens":7,"reasoning_output_tokens":2}}'
+""")
+        client.chmod(0o700)
+        self.env = dict(environment(self.folder), PATH=str(binaries))
+
+    def helper(self, path, *, code=0):
+        return command(path, "launch", "--repo", self.project, "--launch-scope", self.scope,
+                       "--attempt", "helper", "--", "codex", "exec", "--ephemeral", "--json", "fixture",
+                       env=self.env, code=code)
+
+    def observation(self):
+        require(self.journal.stat().st_mode & 0o077 == 0, "launch journal is not private")
+        observed((self.folder / "bin/codex.calls").read_text(), "exec\n")
+        attempt, = json.loads(self.journal.read_bytes())["attempts"]
+        row, = attempt["observations"]
+        observed(row["run"], attempt["id"])
+        return [attempt["source"], attempt["status"], row["role"], row["tokens"]["fresh_input"],
+                row["tokens"]["cache_read"], row["tokens"]["output"], row["tokens"]["reasoning_output"]]
+
+
 class Probes:
     """One isolated interpreter and Git fixture per installed probe batch.
 
@@ -1097,6 +1155,37 @@ print(sys.argv[1])
         require(after == before, "delegate changed its private inputs")
         return journal, args, event
 
+    def _launch_accounting(self, path, private):
+        launch = _LaunchFixture(self.root, private, "codex-exec")
+        launch.helper(path.with_name("usage_capture.py"))
+        snapshot = private / "launch-snapshot.json"
+        args = ["import", "--repo", self.root, "--start", "2000-01-01", "--end", "9999-12-31"]
+        before = _snapshot(private)
+        out, _ = command(path, *args, "--launch-journal", launch.journal, "--snapshot", snapshot)
+        report = json.loads(out)
+        after = _snapshot(private)
+        mode, raw = after.pop(snapshot.relative_to(private))
+        require(mode & 0o077 == 0 and after == before, "launch import changed inputs or permissions")
+        checksum = digest(raw)
+        observed(report["snapshot_sha256"], checksum)
+        attempt, = json.loads(raw)["launch_attempts"]
+        require("launch_attempts" not in report, "public report exposed private attempts")
+        source, = report["coverage"]["launches"]
+        totals = report["totals"]
+        effect = [report["schema_version"], source["source"], source["attempts"], source["measured"],
+                  attempt["status"], totals["inclusive_input"]["known"], totals["fresh_input"]["known"],
+                  totals["cache_read"]["known"], totals["output"]["known"], totals["reasoning_output"]["known"]]
+
+        moved = launch.journal.with_name("moved.json")
+        launch.journal.rename(moved)
+        before = _snapshot(private)
+        replay, _ = command(path, "report", "--snapshot", snapshot, "--sha256", checksum)
+        observed(json.loads(replay), report)
+        _, denial = command(path, *args, "--launch-journal", moved, "--snapshot", private / "denied.json",
+                            code=1, reason="invalid delegated import")
+        require(_snapshot(private) == before, "replay or refused launch import changed private state")
+        return effect, denial.strip()
+
     def usage_accounting(self, path):
         parse = load(path)["codex_observation"]
         usage = dict(input_tokens=11, cached_input_tokens=3, output_tokens=7, reasoning_output_tokens=2)
@@ -1142,7 +1231,9 @@ print(sys.argv[1])
             denial = command(path, *window, "--snapshot", private / "refused.json", "--journal", other_driver,
                              code=1, reason="invalid delegated import or private destination")
             require(_snapshot(private) == before, "replay or refused delegated import changed private state")
-            return [values, json.loads(out)["coverage"]["observations"], effect], [err.strip(), denial]
+            launched, refused_launch = self._launch_accounting(path, private)
+            positive = [values, json.loads(out)["coverage"]["observations"], effect, launched]
+            return positive, [err.strip(), denial, refused_launch]
 
     def _capture_checkout(self, path, journal, sibling, binding, harness):
         key = digest(os.fsencode(self.root))
@@ -1188,6 +1279,15 @@ print(sys.argv[1])
         require(self.worktree() == before, "progress probe changed the checkout")
         return [out.strip(), walks], err.strip()
 
+    def _launch_capture(self, path, private):
+        launch = _LaunchFixture(self.root, private, "codex-exec")
+        launch.helper(path)
+        effect = launch.observation()
+        before = _snapshot(launch.folder)
+        _, denial = launch.helper(path, code=1)
+        require(_snapshot(launch.folder) == before, "duplicate helper changed private state or dispatched")
+        return effect, denial.strip()
+
     def usage_capture(self, path):
         # Read synthetic journal states. Never arm capture or invoke a hook.
         key = digest(os.fsencode(self.root))
@@ -1226,7 +1326,8 @@ print(sys.argv[1])
             denial = command(path, *route, stdin=json.dumps(dict(event, role="implementation")),
                              code=1, reason="delegated event refused")
             require(_snapshot(private) == before, "refused delegated event changed private state")
-            return [coverage, checks, effect], [err.strip(), denial]
+            launched, refused_launch = self._launch_capture(path, private)
+            return [coverage, checks, effect, launched], [err.strip(), denial, refused_launch]
 
     def governed(self, path):
         """Exercise one protected PR and both clients without client hooks or settings."""
@@ -2949,6 +3050,32 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         options["--phase"] = "1"
         return observed(selected, [[files[0]], [files[1]]]), refused("only one", select, config, items)
 
+    def _launch_review(self, path):
+        with (tempfile.TemporaryDirectory(dir=self.root.parent) as private,
+              tempfile.TemporaryDirectory(dir=self.root) as rounds):
+            launch = _LaunchFixture(self.root, Path(private), "review-codex")
+            legacy = _snapshot(launch.legacy.parent)
+
+            def dispatch(out, code):
+                command(path, "brief", out, "--subject", "spec", "--question", "Is the source correct?",
+                        "--file", self.source.relative_to(self.root), env=launch.env)
+                command(path, "run", out, "--reviewer", "codex", "--wait", "--usage-journal", launch.legacy,
+                        "--launch-scope", launch.scope, "--attempt", "review", env=launch.env, code=code)
+                return json.loads((out / "run.json").read_bytes())
+
+            first = Path(rounds) / "first"
+            run = dispatch(first, 0)
+            answer = (first / "review.md").read_bytes()
+            observed(answer, b"VERDICT: APPROVE\n")
+            observed(run["review_sha256"], digest(answer))
+            success = [run["state"], run["exit"], run["usage_capture"], *launch.observation()]
+            require(_snapshot(launch.legacy.parent) == legacy, "scoped reviewer changed the legacy journal")
+
+            before = _snapshot(launch.folder)
+            denied = dispatch(Path(rounds) / "duplicate", 1)
+            require(_snapshot(launch.folder) == before, "refused review changed state or dispatched")
+            return success, [denied["state"], denied["exit"], denied["usage_capture"]]
+
     def review_tool(self, path):
         tool = load(path)
         refused("unknown reviewer", tool["command"], "mlx-local", tool["DEFAULT_SETTINGS"], error=tool["Stop"])
@@ -2969,7 +3096,9 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         observed(problems, [])
         ids = observed([r["Id"] for r in rows], ["F1", "F2"])
         missing = check(self.root, header + first, True, plan_answers=replies)[1]
-        return [observed(choices, ["claude", "codex"]), ids], [err, observed(missing, ["codex: missing F2"])]
+        launched, refused_launch = self._launch_review(path)
+        negative = [err, observed(missing, ["codex: missing F2"]), refused_launch]
+        return [observed(choices, ["claude", "codex"]), ids, launched], negative
 
     def phase_verification(self, path):
         state = load(path.with_name("milestone_state.py"))
@@ -3000,6 +3129,28 @@ def preview_install(provider):
             doctor = probes.install(package / scripts / "install.py")
             require(_snapshot(root) == before, "installer preview changed the disposable tree")
             return {"check": list(shared), "install": list(doctor)}
+
+
+def preview_launch():
+    """Exercise both shared launch entry points using missing private inputs."""
+    scripts = ROOT / "skills/coders/scripts"
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve()
+        project = project_at(root)
+        with (patch.dict(os.environ, environment(root), clear=True), chdir(project),
+              patch.object(sys, "path", [str(scripts), *sys.path]), patch.dict(sys.modules),
+              patch.object(sys, "dont_write_bytecode", True), redirect_stderr(StringIO())):
+            for name in ("usage_accounting", "usage_capture"):
+                sys.modules.pop(name, None)
+            import usage_accounting
+            import usage_capture
+
+            capture = usage_capture.main(["launch-recover", "--repo", str(project), "--launch-scope",
+                                          str(root / "scope.json"), "--attempt", "missing"])
+            accounting = usage_accounting.main([
+                "import", "--repo", str(project), "--start", "2026-01-01", "--end", "2026-01-02",
+                "--launch-journal", str(root / "journal.json"), "--snapshot", str(root / "snapshot.json")])
+            return [capture, accounting]
 
 
 def preview_accounting(provider):

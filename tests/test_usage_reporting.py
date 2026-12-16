@@ -319,17 +319,23 @@ def test_delegated_launch_import_bindings(launch_cli):
     cli.authorize_launch(["codex-exec"], driver=cli.driver, native=cli.delegated, parent=cli.parent)
     cli.helper("private-key")
     sources = ["--journal", cli.driver, "--delegated-journal", cli.delegated]
-    combined = cli.launch_report(*sources)
+    combined_path = cli.snapshot().with_name("combined.json")
+    combined = cli.launch_report(*sources, snapshot=combined_path)
     assert combined["totals"]["inclusive_input"] == {"known": 200, "unknown_rows": 0}
     assert not combined["summaries"] and combined["coverage"]["observations"] == 3
-    assert cli.launch_report("--journal", cli.driver)["coverage"]["phases"][0]["gaps"]["missing"] == 1
+    missing_path = cli.snapshot().with_name("without-native.json")
+    missing = cli.launch_report("--journal", cli.driver, snapshot=missing_path)
+    assert missing["coverage"]["phases"][0]["gaps"]["missing"] == 1
+    assert missing["totals"]["inclusive_input"] == {"known": 150, "unknown_rows": 0}
     same_bytes = cli.driver.with_name("unbound.json")
     shutil.copy2(cli.driver, same_bytes)
     alias = cli.launch_journal.with_name("hardlink.json")
-    existing = cli.snapshot().read_bytes()
-    before = {p: p.read_bytes() for p in (cli.driver, cli.delegated, cli.launch_scope, cli.launch_journal)}
-    for supplied, destination in [(["--journal", same_bytes], cli.snapshot()),
-                                  (["--delegated-journal", cli.launch_journal], cli.snapshot()),
+    unused = cli.snapshot().with_name("refused.json")
+    before = {p: p.read_bytes() for p in (cli.driver, cli.delegated, cli.launch_scope, cli.launch_journal,
+                                          cli.snapshot(), combined_path, missing_path)}
+    for supplied, destination in [(["--journal", same_bytes], unused),
+                                  (["--delegated-journal", cli.launch_journal], unused),
+                                  (sources, cli.snapshot()),
                                   (sources, cli.driver), (sources, cli.delegated), (sources, cli.launch_scope),
                                   (sources, cli.launch_journal), (sources, alias)]:
         if destination == alias:
@@ -338,4 +344,5 @@ def test_delegated_launch_import_bindings(launch_cli):
                           "--end", "2026-12-17", "--launch-journal", cli.launch_journal, *supplied,
                           "--snapshot", destination, status=1)
         assert result.stderr and not result.stdout and str(cli.base) not in result.stderr
-        assert all(p.read_bytes() == data for p, data in before.items()) and cli.snapshot().read_bytes() == existing
+        assert all(p.read_bytes() == data for p, data in before.items())
+        assert not unused.exists()

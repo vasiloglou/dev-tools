@@ -225,8 +225,8 @@
     },
     "usage": {
       "mode": "both",
-      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Record a delegated child and replay its partial phase totals by digest. Inspect the Codex target with qualification pending. Advance and resume one ordinary roadmap through local close for each harness.",
-      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Reject a child event claiming implementation authority and a different independent journal without changing private state. Refuse controller inspection for an unsupported client. Stop before a revoked local close for each harness. Refuse the opposite provider before authorization or workflow effects on each harness.",
+      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Record a delegated child and replay its partial phase totals by digest. Measure a scoped Codex helper and replay its launch totals from a private snapshot. Inspect the Codex target with qualification pending. Advance and resume one ordinary roadmap through local close for each harness.",
+      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Reject a child event claiming implementation authority and a different independent journal without changing private state. Refuse a duplicate helper dispatch and a relocated launch journal. Refuse controller inspection for an unsupported client. Stop before a revoked local close for each harness. Refuse the opposite provider before authorization or workflow effects on each harness.",
       "owners": {
         "skills/coders/scripts/usage_accounting.py": "@usage_accounting",
         "skills/coders/scripts/usage_capture.py": "@usage_capture",
@@ -235,8 +235,8 @@
     },
     "review": {
       "mode": "both",
-      "positive": "Select the other reviewer, check the panel verdict, match both plan findings and settle inherited questions",
-      "negative": "Reject absent driver, unsupported verdict, omitted plan finding F2 and unanswered question",
+      "positive": "Select the other reviewer, check the panel verdict, match both plan findings and settle inherited questions. Measure a scoped Codex review through both workflow paths while preserving the legacy journal",
+      "negative": "Reject absent driver, unsupported verdict, omitted plan finding F2 and unanswered question. Refuse a duplicate scoped review before dispatch",
       "owners": {
         "skills/review-pr/SKILL.md": "read the supplied PR diff after opening this skill",
         "skills/review-panel/SKILL.md": "panel-synthesis --round-id ROUND --clusters CLAIMS.json",
@@ -396,8 +396,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "b705686c0f09f5ba4706e5081ac4090d10bcb40c88340b0bb7c1969775b8b855",
-      "dvtm": "5ccbeb1453aeae2dc34c565349d1e6b866f0830f150f366699d62b296ae26706"
+      "dvtp": "b950b53fa423670891156ccbc39b033e59bc0bf766402ba3078ee931ccee8b9f",
+      "dvtm": "97113b41c5cf02eb70f14fd7daf642da2d5637a7b21740f13854d94ed43f0f1b"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtp": "63cad71709da51f78ab7c632ef342e1dd51f5baeb3a5e9436115d0519ef90545",
@@ -472,7 +472,7 @@
     "skills/process-milestone-phase/references/milestone-record-format.md": "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
     "skills/process-milestone-phase/references/review-and-record.md": "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720",
     "skills/process-milestone-phase/references/review-convergence.md": "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb",
-    "skills/process-milestone-phase/references/review-tool.md": "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01",
+    "skills/process-milestone-phase/references/review-tool.md": "17f23c929aa6122df903097f81218d2dd412b4e4629ba9840a90f6b0c4cdd642",
     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
     "skills/process-milestone-phase/references/spec-note-contract.md": "8af40d405f35f0a3a7dc7fdf36a19b287b2e39219e06ce85191a05ab7f2ca209",
     "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
@@ -507,7 +507,7 @@
     },
     "skills/process-phase/references/review-and-record.md": "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720",
     "skills/process-phase/references/review-convergence.md": "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb",
-    "skills/process-phase/references/review-tool.md": "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01",
+    "skills/process-phase/references/review-tool.md": "17f23c929aa6122df903097f81218d2dd412b4e4629ba9840a90f6b0c4cdd642",
     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
     "skills/process-phase/references/spec-note-contract.md": "8af40d405f35f0a3a7dc7fdf36a19b287b2e39219e06ce85191a05ab7f2ca209",
     "skills/process-phase/references/specify.md": {
@@ -991,11 +991,13 @@
             "output": {"known": 0, "unknown_rows": 1},
             "reasoning_output": {"known": 0, "unknown_rows": 1}
           }
-        }
+        },
+        [3, "codex-exec", 1, 1, "completed", 11, 8, 3, 7, 2]
       ],
       [
         "usage accounting: invalid private snapshot or digest",
-        ["", "usage accounting: invalid delegated import or private destination\n"]
+        ["", "usage accounting: invalid delegated import or private destination\n"],
+        "usage accounting: invalid delegated import or private destination"
       ]
     ],
     "usage_capture": [
@@ -1047,11 +1049,13 @@
             "output": null,
             "reasoning_output": null
           }
-        }
+        },
+        ["codex-exec", "completed", "helper", 8, 3, 7, 2]
       ],
       [
         "usage capture: arm the implementation worktree for this milestone and phase before its next prompt",
-        ["", "usage capture: delegated event refused or private journal unavailable\n"]
+        ["", "usage capture: delegated event refused or private journal unavailable\n"],
+        "usage capture: launch refused or private evidence unavailable"
       ]
     ],
     "review_tool": [
@@ -1063,13 +1067,15 @@
         [
           "F1",
           "F2"
-        ]
+        ],
+        ["done", 0, "observed", "review-codex", "completed", "review", 8, 3, 7, 2]
       ],
       [
         "error: reviewer = auto, and neither Claude Code nor Codex is running this: pass --reviewer\n",
         [
           "codex: missing F2"
-        ]
+        ],
+        ["failed", 1, "setup_unavailable"]
       ]
     ],
     "phase_verification": [

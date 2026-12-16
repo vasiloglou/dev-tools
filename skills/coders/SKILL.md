@@ -77,7 +77,39 @@ Obtain explicit owner approval for the launcher, worktree, phase, trace root and
 
 Have one trusted adapter send each child event once on stdin to `usage_capture.py delegate --repo DIR --journal DELEGATED --scope FILE --trace-root ROOT`. Keep ordinary driver events on their existing route. Register launches, retain pending registrations across restart and close against the launcher's exact inventory. To withdraw, disable the child route and remove the scope file.
 
-Import with `--delegated-journal DELEGATED` and add `--journal DRIVER` for independent driver evidence. Replay the new snapshot with its digest and `--rollups`. Keep measured child tokens and report gaps even when the driver is missing. Phase completion still requires the driver's matching measured check. Imports without the delegated option and existing version 1 snapshots use the original format. Older readers require version 1 inputs.
+Import with `--delegated-journal DELEGATED` and add `--journal DRIVER` for independent driver evidence. Replay the new snapshot with its digest and `--rollups`. Keep measured child tokens and report gaps even when the driver is missing. Phase completion still requires the driver's matching measured check. Imports without either delegated journal option and existing version 1 snapshots use the original format. Older readers require version 1 inputs.
+
+### Capture separate helper and reviewer launches
+
+Obtain explicit owner consent for the trusted launcher, checkout, phase, sources and private files. Arming the driver grants no helper or reviewer authority. For either installation use the resolved coders scripts with Python 3.11 or newer. Under an owner-only directory outside Git and controller state, create a fresh 0700 launch directory and a 0600 regular scope file. Use canonical absolute paths without symbolic or hard links. Reserve a separate v3 journal in that directory. Keep any v1 driver and v2 native journals in their own directories.
+
+Create the following private JSON object, substituting the approved values. The project digest is SHA-256 of the resolved Git common directory path. The worktree digest is SHA-256 of the resolved checkout root path. Hash the UTF-8 path text without a trailing newline. Use an ISO 8601 activation with UTC offset. Use a null parent for explicit phase-level authorization. To bind a parent, name the independently registered implementation run or authorized native attempt, supply its journal and copy the matching binding and activation. Use null for each absent input. Select only the approved sources from the example, with each appearing once. [Create a launch scope](https://vasiloglou.github.io/dev-tools/coders.html#launch-capture)
+
+```json
+{"version":1,"project":"PROJECT_DIGEST","worktree":"WORKTREE_DIGEST","milestone":"MILESTONE","phase":"phase-2","activation":"APPROVED_UTC_TIME","parent":null,"driver_journal":null,"native_journal":null,"journal":"/private/launch-dir/launches.json","sources":["codex-exec","review-codex","review-claude","review-agy"]}
+```
+
+Have the launcher assign a stable private key per intended dispatch. Claim the key before starting the child. A duplicate claim or setup failure exits 1 before dispatch. Give a separately authorized retry a fresh key. Use the installed coders scripts and the workflow’s own review_tool.py. In a synced installation keep the coders scripts under the same skills directory. The commands below abbreviate those paths.
+
+```text
+usage_capture.py launch --repo DIR --launch-scope FILE --attempt KEY -- codex exec --ephemeral --json PROMPT
+review_tool.py run ROUND --reviewer codex --launch-scope FILE --attempt REVIEW_KEY --wait
+usage_capture.py launch-recover --repo DIR --launch-scope FILE --attempt KEY
+usage_capture.py launch-close --repo DIR --launch-scope FILE --inventory INVENTORY
+```
+
+The helper inherits stdin and stderr and tees stdout byte for byte. Keep the stream private. The launcher returns the child’s status. A collection failure after dispatch adds a redacted diagnostic. Recover using the original scope and key. Recovery settles a durable matching terminal receipt once or recognizes prior settlement, without dispatch. Missing terminal proof exits 1 and leaves the attempt pending. Keep confirmed increments from failed or interrupted calls. An incomplete record or lost stream leaves a gap.
+
+For reviews, pair the scope and key on the normal foreground or background launch. Codex uses completed turn usage and Claude uses terminal structured per-model usage. An agy verdict has unsupported usage. With both capture options present, only the launch journal receives the review. Dry-run creates no claim. Read the answer, digest and verdict independently of capture status. Omit the separate legacy journal flag as well when disabling all reviewer capture.
+
+Close each scope with a private inventory shaped like `{"version":1,"expected":["helper-key","review-key"],"at":"CLOSURE_UTC_TIME"}`. Supply every registered key exactly once. Closure prevents new registrations and allows pending members to settle. Disable routing and revoke the scope file to withdraw. Obtain fresh consent for changed bindings or sources.
+
+```text
+usage_accounting.py import --repo DIR --start DATE --end NEXT_DATE --launch-journal LAUNCHES --snapshot FILE
+usage_accounting.py report --snapshot FILE --sha256 DIGEST --rollups
+```
+
+Add the bound `--delegated-journal NATIVE` and `--journal DRIVER` when available. Keep the private schema 3 snapshot and its import digest. Reimport late evidence to a new file. Read per-source coverage beside the role and model rollups. Keep private attempt keys, ordinal breakdowns, prompts, answers, raw streams and paths out of shared accounting artifacts. Join evidence only by proven call identity or explicit summary membership. Keep equal but distinct calls. Exclude disputed amounts, leave conflicting phase assignments unassigned and report unknown counters as gaps. Missing driver evidence leaves coverage partial. Only the independently measured implementation run can satisfy the driver check.
 
 ### Drive one measured Codex turn
 

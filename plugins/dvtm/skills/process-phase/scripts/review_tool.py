@@ -81,6 +81,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock, Thread
@@ -808,10 +809,39 @@ def dispatch_local(adapter, host, request, checks, packet, recheck):
     return adapter["_generate"](host, request["approved"], checks, packet, recheck).encode()
 
 
-def _launch_digest(root, out, run, journal, settings):
+def capture_module(*, scoped=False):
+    if sys.version_info >= (3, 11):
+        for parent in Path(__file__).resolve().parents:
+            scripts = parent / "coders" / "scripts"
+            if (scripts / "usage_capture.py").is_file():
+                sys.path.insert(0, str(scripts))
+                try:
+                    import usage_capture
+                    return usage_capture
+                finally:
+                    sys.path.pop(0)
+            if scoped and parent.name == "skills":
+                break
+    return None
+
+
+def scoped_capture():
+    try:
+        module = capture_module(scoped=True)
+    except (ImportError, SyntaxError, OSError):
+        module = None
+    if not all(callable(getattr(module, name, None)) for name in
+               ("claim_review", "finish_review", "capture_review", "review_scope_bytes", "launch_path", "JournalSetupError")):
+        raise Stop("review usage setup unavailable")
+    return module
+
+
+def _launch_digest(root, out, run, journal, settings, *, launch=None):
     """Compare the legacy parent and watcher inputs. This checksum supplies no authority."""
     values = [str(root.resolve()), str(out.resolve()), run, str(journal.resolve()) if journal else None,
               settings, sha256(out / "brief.json")]
+    if launch is not None:
+        values.append(launch)
     return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).digest()
 
 
@@ -819,9 +849,28 @@ def _launch_digest(root, out, run, journal, settings):
 # cannot take launch authority from stdin, an environment variable or a file.
 _BACKGROUND = """
 import runpy, sys
-main = runpy.run_path(sys.argv[1])["main"]
-raise SystemExit(main(sys.argv[2:], pending=sys.stdin.buffer.read(33)))
+main = runpy.run_path(sys.argv[1])["background_main"]
+raise SystemExit(main(sys.argv[2:], sys.stdin.buffer))
 """
+
+
+LAUNCH_FRAME_LIMIT = 16384
+
+
+def background_main(argv, pipe):
+    digest = pipe.read(32)
+    payload = pipe.read(LAUNCH_FRAME_LIMIT + 1)
+    if len(digest) != 32 or len(payload) > LAUNCH_FRAME_LIMIT:
+        return 1
+    launch = None
+    if payload:
+        try:
+            launch = json.loads(payload)
+        except (ValueError, RecursionError):
+            return 1
+        if not isinstance(launch, dict) or set(launch) != {"scope", "scope_sha256", "attempt"}:
+            return 1
+    return main(argv, pending=digest, launch=launch)
 
 
 def cmd_run(args, settings) -> int:
@@ -834,6 +883,13 @@ def cmd_run(args, settings) -> int:
     name = pick_reviewer(args, settings)
     if name not in REVIEWERS or hasattr(args, "automatic"):
         raise Stop("unsupported review launch")
+    scope, attempt = getattr(args, "launch_scope", None), getattr(args, "attempt", None)
+    if (scope is None) != (attempt is None):
+        print("--launch-scope and --attempt are required together")
+        return 1
+    if scope is not None and name not in ("codex", "claude", "agy"):
+        print("unsupported scoped reviewer")
+        return 1
     if not args.dry_run and (problems := plan_dispatch(root, out, brief, name)):
         print("\n".join(problems))
         return 1
@@ -878,45 +934,61 @@ def cmd_run(args, settings) -> int:
                    packet_brief_sha256=sha256(out / "brief.json"))
     elif name == "claude" and settings["max_review_effort"]:
         run["effort"] = "high"
+    launch, payload = None, b""
+    if scope is not None:
+        try:
+            capture = scoped_capture()
+            path = capture.launch_path(scope.absolute(), root)
+            launch = dict(scope=str(path), attempt=attempt,
+                          scope_sha256=hashlib.sha256(capture.review_scope_bytes(path)).hexdigest())
+            payload = json.dumps(launch).encode()
+            if len(payload) > LAUNCH_FRAME_LIMIT:
+                raise Stop("review launch description too large")
+        except (Stop, OSError, ValueError, RuntimeError, subprocess.CalledProcessError):
+            run.update(state="failed", exit=1, finished=now(), review_sha256=None,
+                       usage_capture="setup_unavailable", note="review usage setup unavailable")
+            write_json(out / "run.json", run)
+            return 1
     write_json(out / "run.json", run)
     journal = getattr(args, "usage_journal", None)
-    pending = _launch_digest(root, out, run, journal, settings)
+    pending = _launch_digest(root, out, run, journal, settings, launch=launch)
     if args.wait:
-        return watch(root, out, journal, pending=pending)
+        return watch(root, out, journal, pending=pending, launch=launch)
     capture_args = ["--usage-journal", str(journal.resolve())] if journal else []
     child = subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", _BACKGROUND,
                               str(Path(__file__).resolve()), "_watch", str(out.resolve()), *capture_args],
                              cwd=root, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                              start_new_session=True)
     with child.stdin:
-        child.stdin.write(pending)
+        child.stdin.write(pending + payload)
     print(f"started {name} on {args.dir} in the background; review_tool.py status {args.dir}")
     return 0
 
 
-def reviewer_command(argv, root, journal, run, sink, log):
+def reviewer_command(argv, root, journal, run, sink, log, *, launch=None):
     if not argv or run["reviewer"] not in ("claude", "codex"):
         raise Stop("no pending reviewer command")
     timeout = run["timeout_minutes"] * 60
-    if journal is not None and sys.version_info >= (3, 11):
-        for parent in Path(__file__).resolve().parents:
-            scripts = parent / "coders" / "scripts"
-            if not (scripts / "usage_capture.py").is_file():
-                continue
-            sys.path.insert(0, str(scripts))
+    if launch is not None or journal is not None:
+        options = {}
+        if launch is not None:
+            run["usage_capture"] = "setup_unavailable"
+            options["launch"] = launch
+        capture = scoped_capture() if launch is not None else capture_module()
+        if capture:
             try:
-                from usage_capture import JournalSetupError, capture_review
-                try:
-                    code, capture_status = capture_review(
-                        argv, root, journal, run["reviewer"], run["model"], sink, log, timeout
-                    )
-                except JournalSetupError:
-                    break
-                run["usage_capture"] = capture_status
+                code, status = capture.capture_review(argv, root, journal, run["reviewer"], run["model"],
+                                                      sink, log, timeout, **options)
+            except capture.JournalSetupError:
+                if launch is not None:
+                    raise Stop("review usage setup unavailable") from None
+            except (OSError, subprocess.TimeoutExpired) as error:
+                if launch is not None:
+                    run["usage_capture"] = getattr(error, "usage_capture", "measurement_unavailable")
+                raise
+            else:
+                run["usage_capture"] = status
                 return code
-            finally:
-                sys.path.pop(0)
-    if journal is not None:
         run["usage_capture"] = "setup_unavailable"
     return subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=sink, stderr=log,
                           timeout=timeout, check=False).returncode
@@ -1220,7 +1292,26 @@ def kimi_result(run: dict, home: Path, output: str) -> str:
     )
 
 
-def packet_cli_review(run: dict, packet: str) -> str:
+def scoped_agy_command(root, run, launch, argv, **options):
+    run["usage_capture"] = "setup_unavailable"
+    capture = scoped_capture()
+    try:
+        claim = capture.claim_review(root, "agy", launch)
+    except capture.JournalSetupError:
+        raise Stop("review usage setup unavailable") from None
+    code = failure = None
+    try:
+        result = subprocess.run(argv, **options)
+        code = result.returncode
+        return result
+    except (OSError, subprocess.TimeoutExpired) as error:
+        failure = error
+        raise
+    finally:
+        run["usage_capture"] = capture.finish_review(root, launch, claim, code, failure, [], {"unsupported": 1})
+
+
+def packet_cli_review(run: dict, packet: str, *, dispatch=None) -> str:
     name = run["reviewer"]
     if name not in ("agy", "kimi"):
         raise Stop("unsupported packet client")
@@ -1239,8 +1330,8 @@ def packet_cli_review(run: dict, packet: str) -> str:
             env = {"PATH": os.environ.get("PATH", os.defpath), "HOME": str(home), "TMPDIR": folder}
             message = {"event": "user", "message": {"content": PACKET_RULES + "\n\n" + packet}}
             wire = (json.dumps(message, ensure_ascii=False) + "\n").encode("utf-8")
-            result = subprocess.run(argv, cwd=scratch, env=env, input=wire, capture_output=True,
-                                    timeout=timeout, check=False)
+            result = (dispatch or subprocess.run)(argv, cwd=scratch, env=env, input=wire, capture_output=True,
+                                                  timeout=timeout, check=False)
             if result.returncode:
                 raise Stop(f"agy exited {result.returncode} before completing the review")
             response = agy_result(run, result.stdout.decode("utf-8"), require_agent=True)
@@ -1279,12 +1370,18 @@ def review_log(out, brief):
     return out / "review.log"
 
 
-def packet_review(root: Path, out: Path, run: dict, brief: dict) -> None:
+def packet_review(root: Path, out: Path, run: dict, brief: dict, *, launch=None) -> None:
     if (sha256(out / "BRIEF.md") != run["brief_sha256"]
             or sha256(out / "brief.json") != run["packet_brief_sha256"]):
         raise Stop("the review brief changed before launch")
     packet = bound_packet(root, out, brief)
-    text = api_review(run, packet) if run["reviewer"] in API_ROUTES else packet_cli_review(run, packet)
+    if launch is not None:
+        if run["reviewer"] != "agy":
+            run["usage_capture"] = "setup_unavailable"
+            raise Stop("unsupported scoped reviewer")
+        text = packet_cli_review(run, packet, dispatch=partial(scoped_agy_command, root, run, launch))
+    else:
+        text = api_review(run, packet) if run["reviewer"] in API_ROUTES else packet_cli_review(run, packet)
     if run["observed_model"] != run["model"] or not run["effort_control"]:
         raise Stop("the requested model and high effort could not be established")
     if terminal_verdict(text) not in VERDICTS:
@@ -1298,7 +1395,7 @@ def packet_review(root: Path, out: Path, run: dict, brief: dict) -> None:
     (out / "review.md").write_text(text, encoding="utf-8")
 
 
-def watch(root: Path, out: Path, journal=None, *, pending=None) -> int:
+def watch(root: Path, out: Path, journal=None, *, pending=None, launch=None) -> int:
     run = read_json(out / "run.json")
     name = run.get("reviewer")
     if name not in REVIEWERS or "automatic" in run or "reservation" in run:
@@ -1308,7 +1405,7 @@ def watch(root: Path, out: Path, journal=None, *, pending=None) -> int:
     settings = load_runtime_settings(root)
     require_legacy_review(settings)
     expected = ([], "review.md") if name in API_ROUTES else command(name, settings)
-    if (pending != _launch_digest(root, out, run, journal, settings)
+    if (pending != _launch_digest(root, out, run, journal, settings, launch=launch)
             or (run.get("argv"), run.get("stdout")) != expected
             or sha256(out / "BRIEF.md") != run.get("brief_sha256")):
         raise Stop("no matching pending review")
@@ -1329,13 +1426,14 @@ def watch(root: Path, out: Path, journal=None, *, pending=None) -> int:
             if run["reviewer"] == "gemini":
                 raise Stop(AGY_MIGRATION)
             if run["reviewer"] in MODELS:
-                if journal is not None:
+                if journal is not None and launch is None:
                     run["usage_capture"] = "setup_unavailable"
-                packet_review(root, out, run, read_json(out / "brief.json"))
+                packet_review(root, out, run, read_json(out / "brief.json"), launch=launch)
                 code = 0
             else:
                 sink = log if run["stdout"] == "review.log" else files.enter_context(open(out / run["stdout"], "wb"))
-                code = reviewer_command(argv, root, journal, run, sink, log)
+                options = {"launch": launch} if launch is not None else {}
+                code = reviewer_command(argv, root, journal, run, sink, log, **options)
         except subprocess.TimeoutExpired:
             note = "stopped after {} minutes".format(run["timeout_minutes"])
         except Stop as error:
@@ -3592,7 +3690,7 @@ def cmd_sanitize(args, settings) -> int:
     return 0
 
 
-def main(argv=None, *, pending=b"") -> int:
+def main(argv=None, *, pending=b"", launch=None) -> int:
     def reviewer_choice(value):
         if value == "gemini":
             raise argparse.ArgumentTypeError(AGY_MIGRATION)
@@ -3617,6 +3715,8 @@ def main(argv=None, *, pending=b"") -> int:
     run.add_argument("--wait", action="store_true", help="run in the foreground")
     run.add_argument("--dry-run", action="store_true", help="print the command and start nothing")
     run.add_argument("--usage-journal", type=Path, help="retain normalized usage in an armed private journal")
+    run.add_argument("--launch-scope", type=Path, help="private scope authorizing reviewer usage capture")
+    run.add_argument("--attempt", help="unique reviewer attempt within the launch scope")
     status = sub.add_parser("status", help="report rounds, ledgers and unreviewed files")
     status.add_argument("paths", nargs="+")
     status.add_argument("--format", choices=("text", "json"), default="text")
@@ -3650,7 +3750,7 @@ def main(argv=None, *, pending=b"") -> int:
         settings = load_runtime_settings(historical=args.command == "status")
         if args.command == "_watch":
             require_legacy_review(settings)
-            return watch(repo_root(), Path(args.dir), args.usage_journal, pending=pending)
+            return watch(repo_root(), Path(args.dir), args.usage_journal, pending=pending, launch=launch)
         if args.command in ("panel-prepare", "panel-gate"):
             return cmd_panel_caller(args, settings)
         if args.command == "panel-synthesis":

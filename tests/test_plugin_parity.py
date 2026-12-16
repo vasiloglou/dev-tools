@@ -78,6 +78,11 @@ def test_parity_preview_accounting(repo, provider):
     assert preview(provider) == expected
 
 
+def test_parity_preview_launch():
+    preview = runpy.run_path(str(ROOT / RUNNER))["preview_launch"]
+    assert preview() == [1, 1]
+
+
 def test_offline_parity():
     check_summary(gate(ROOT))
 

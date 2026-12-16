@@ -676,11 +676,15 @@ def test_delegated_launch_stream_reconciliation(launch_cli, variant, inclusive, 
     assert phase["observations"] == (1 if variant in ("truncated", "cache", "reasoning", "no-boundary") else 2)
 
 
-@pytest.mark.parametrize("variant", native.LAUNCH_CASES["collision"]["variants"])
+@pytest.mark.parametrize("variant", [*native.LAUNCH_CASES["collision"]["variants"], "turn_only", "ordinal_only"])
 def test_delegated_launch_history_collision(launch_cli, variant):
     cli = launch_cli
     case = native.LAUNCH_CASES["collision"]
     turn = native.stream_turn("shared", case["helper"])
+    if variant in ("turn_only", "ordinal_only"):
+        del turn["response_id"]
+    if variant == "ordinal_only":
+        del turn["turn_id"]
     native.stream_wire(cli, [turn], session="shared")
     cli.helper("first")
     trace = Path(cli.trace("shared", case["history"], history=True))
@@ -694,6 +698,13 @@ def test_delegated_launch_history_collision(launch_cli, variant):
         cli.helper("other-binding", clock=native.STOP)
     rows(trace, *history)
     report = cli.launch_report("--codex-root", cli.traces)
+    if variant in ("turn_only", "ordinal_only"):
+        assert report["totals"]["inclusive_input"] == {"known": 50, "unknown_rows": 1}
+        source, = report["coverage"]["launches"]
+        assert source["gaps"]["uncertain_overlap"] == 1
+        return
+    if variant == "distinct_call":
+        assert report["totals"]["inclusive_input"] == {"known": 100, "unknown_rows": 0}
     expected = {"same": 1, "different_amount": 0, "different_phase": 1, "distinct_call": 2}[variant]
     assert report["coverage"]["observations"] == expected
     assert report["totals"].get("inclusive_input", {}).get("known", 0) == 50 * expected
@@ -704,6 +715,28 @@ def test_delegated_launch_history_collision(launch_cli, variant):
         assert report["coverage"]["issues"]["conflicting_binding"] == 1
         assert report["rollups"]["unassigned"]["tokens"]["output"]["known"] == 8
         assert all(p["measured"] == 0 for p in report["coverage"]["phases"])
+
+
+def test_delegated_launch_response_proof_binding(launch_cli):
+    cli = launch_cli
+    confirmed = native.stream_turn("confirmed", native.LAUNCH_CASES["collision"]["helper"])
+    local = native.stream_turn("local", native.LAUNCH_CASES["collision"]["helper"])
+    del local["response_id"]
+    native.stream_wire(cli, [confirmed, local])
+    cli.helper("two-turns")
+    report = cli.launch_report()
+    assert report["totals"]["inclusive_input"] == {"known": 100, "unknown_rows": 0}
+    state = json.loads(cli.launch_journal.read_bytes())
+    first, second = state["attempts"][0]["observations"]
+    proof = first["response_proof"]
+    assert "response_proof" not in second
+    assert proof not in cli.snapshot().read_text() and proof not in json.dumps(report)
+    second["response_proof"] = proof
+    cli.launch_journal.write_text(json.dumps(state))
+    destination = cli.snapshot().with_name("invalid-proof.json")
+    cli.call(native.HISTORY, "import", "--repo", cli.repo, "--start", native.DAY, "--end", "2026-12-17",
+             "--launch-journal", cli.launch_journal, "--snapshot", destination, status=1)
+    assert not destination.exists()
 
 
 def test_delegated_launch_cross_phase_summary(delegation):
@@ -769,13 +802,14 @@ def test_delegated_launch_unknown_and_closed_inventory(launch_cli):
     for closed in (False, True):
         if closed:
             cli.close_launches(["zero"])
-        report = cli.launch_report("--journal", cli.driver)
+        snapshot = cli.snapshot().with_name("closed.json" if closed else "open.json")
+        report = cli.launch_report("--journal", cli.driver, snapshot=snapshot)
         phase, = report["coverage"]["phases"]
         assert (phase["attempts"], phase["measured"], phase["coverage"], phase["gaps"]) == (
             2, 2, "complete" if closed else "unknown", {})
         sources = {r["source"]: r for r in report["coverage"]["launches"]}
         assert sources["review-agy"]["attempts"] == 0 and sources["review-agy"]["inventory_closed"] is closed
-        attempt, = json.loads(cli.snapshot().read_bytes())["launch_attempts"]
+        attempt, = json.loads(snapshot.read_bytes())["launch_attempts"]
         assert set(attempt["tokens"].values()) == {0}
 
 

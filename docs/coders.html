@@ -273,6 +273,32 @@ dict(event="stop", attempt=child, parent=parent, at=ended_at, trace=trace_path)
 dict(event="close", at=closed_at, expected=launched_attempts, summaries=[])</pre>
   <p>Use <code>interrupt</code> or <code>fail</code> in place of <code>stop</code> for those outcomes. A trusted Claude <code>SubagentStop</code> can supply a matching stop without a recorded start. An unregistered stop with an unknown parent records an <code>unbound</code> gap and exits nonzero. For a bound parent, a trace from a different session, Codex root turn or checkout is refused without recording a gap or attempt. Only the launcher can close the inventory. Include every launched attempt and the independently launched driver. Each optional summary names its covered members in <code>covers</code> and supplies the counters actually known, for example <code>dict(covers=covered_attempts, input_tokens=inclusive_input)</code> for Codex. Keep scope and authority fields out of events.</p>
   <p>After a restart, deliver late evidence under the original authorized scope. A registration survives restart once its journal write succeeds. If a write failed, use the launcher’s private inventory to recover it or record the gap. To withdraw, disable the adapter route and remove its scope file. Keep prior snapshots private for replay. <a href="token-accounting.html#delegated-rollups">Import and interpret delegated coverage</a>.</p>
+  <h3 id="launch-capture">Capture a separate helper or reviewer</h3>
+  <p>Get owner approval for the launcher, checkout, phase, source list and private files. A phase can authorize helpers without a driver. For a phase-level scope, set <code>REPO</code> to the checkout root, <code>SCRIPTS</code> to the installed coders scripts, and <code>LAUNCH_DIR</code> to a new canonical path under an owner-only parent outside Git and controller state. Set <code>MILESTONE</code>, <code>PHASE</code> and <code>ACTIVATION</code> to the approved labels and offset-aware timestamp. This example enables a Codex helper and a Codex reviewer. Select only the approved sources.</p>
+  <pre class="code">export REPO SCRIPTS LAUNCH_DIR MILESTONE PHASE ACTIVATION
+umask 077
+python3 -I -B - &lt;&lt;'PY'
+import json, os, runpy
+from pathlib import Path
+
+env = os.environ
+repo = Path(env["REPO"]).resolve()
+reader = runpy.run_path(str(Path(env["SCRIPTS"]) / "usage_accounting.py"))
+folder = Path(env["LAUNCH_DIR"])
+folder.mkdir(mode=0o700)
+scope = dict(version=1, project=reader["project_identity"](repo), worktree=reader["digest"](str(repo)),
+             milestone=env["MILESTONE"], phase=env["PHASE"], activation=env["ACTIVATION"],
+             parent=None, driver_journal=None, native_journal=None, journal=str(folder / "launches.json"),
+             sources=["codex-exec", "review-codex"])
+with (folder / "scope.json").open("x") as stream:
+    json.dump(scope, stream)
+PY</pre>
+  <p>For a parent-bound launch, copy the matching project, worktree, milestone, phase and activation from the bound record. Set <code>parent</code> to its implementation run or native attempt ID and supply the corresponding canonical journal path. Use separate directories for these read-only inputs. Other available sources are <code>review-claude</code> and <code>review-agy</code>. Use regular 0600 files without aliases.</p>
+  <pre class="code">SCOPE="$LAUNCH_DIR/scope.json"
+python3 -E -s -S -B "$SCRIPTS/usage_capture.py" launch --repo "$REPO" --launch-scope "$SCOPE" \
+  --attempt "$KEY" -- codex exec --ephemeral --json "$PROMPT"</pre>
+  <p>Choose one private key per intended dispatch. Refused setup or a duplicate key stops before dispatch. Once the child starts, it keeps its process result even if collection fails. For a pending launch, run <code>usage_capture.py launch-recover --repo DIR --launch-scope FILE --attempt KEY</code>. Recovery uses durable terminal evidence and never calls the provider. Without a matching receipt the attempt stays pending. Assign a new key only to an authorized new dispatch.</p>
+  <p>Close with <code>usage_capture.py launch-close --repo DIR --launch-scope FILE --inventory INVENTORY</code>. The private JSON inventory contains <code>version</code> equal to 1, <code>expected</code> listing every registered key once, and <code>at</code> with the closure timestamp. Pending members can still settle. To disable collection, remove the launch routing and revoke the scope. Changes to sources or bindings need fresh consent. <a href="phase.html#review-usage">Capture a reviewer</a> · <a href="token-accounting.html#launch-replay">Import and replay launches</a>.</p>
   <h2>Replay token totals and estimate API-equivalent cost</h2>
   <p>Use the installed <code>skills/coders/scripts/usage_accounting.py report --snapshot FILE --sha256 DIGEST</code> command with the private snapshot and the <code>snapshot_sha256</code> from the import report. Replay reads the saved evidence independently of the original traces or Git checkout. Add <code>--rollups</code> for project, milestone, phase and unassigned totals with a role and model breakdown.</p>
   <p>Add <code>--prices FILE</code> with a dated <a href="https://github.com/vasiloglou/dev-tools/blob/main/examples/token-accounting-api-rates.json">rate card</a> to estimate a direct API-equivalent scenario in USD. Pricing requires an observed provider and model, the context tier and all four disjoint token counters. Nonzero cache writes require their recorded TTL and matching rate. The report lists unpriced observations by reason and preserves their token subtotals. Scopes with no priced evidence show an unavailable estimate. Reasoning tokens are part of output and contribute once.</p>
