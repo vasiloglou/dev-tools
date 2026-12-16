@@ -529,6 +529,102 @@ def test_observations(story, capsysbinary, case):
             assert re.search("capacity|slot", target["waits"])
 
 
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("fault", [None, "no-marker", "missing-inputs", "native-citation"])
+def test_installed_native_completion(tmp_path, monkeypatch, capsysbinary, side, fault):
+    from test_tools import ProgressProject, commit as commit_progress
+
+    p = ProgressProject(tmp_path, side, "milestone")
+    notes = p.prepare()
+    p.legacy_start()
+    record = p.finish(notes)
+    plan = notes / "reader-plan.md"
+    result = record.parent / "evidence/phase-1/git.txt"
+    output_path = result.relative_to(p.root).as_posix()
+    history = result.with_name("inputs.json")
+    history.write_bytes(encoded(dict(project=p.project, slug="reader", unit=P1, plan_sha256=digest(plan.read_bytes()),
+                                     base=p.project, predecessor=None, links=[])))
+    body = dict(inputs=dict(path=history.relative_to(p.root).as_posix(), sha256=digest(history.read_bytes())),
+                outputs={"result": dict(path=output_path, sha256=digest(result.read_bytes()))})
+    if fault != "no-marker":
+        with record.open("ab") as stream:
+            stream.write(b"\ndvt-roadmap-record " + encoded(body))
+    if fault == "missing-inputs":
+        uncommitted = history.read_bytes()
+        history.unlink()
+    if fault == "native-citation":
+        result.write_text("different from the recorded gate output\n")
+        body["outputs"]["result"]["sha256"] = digest(result.read_bytes())
+        # The roadmap proof by itself now agrees with the changed bytes.
+        prefix, _, _ = record.read_bytes().rpartition(b"dvt-roadmap-record ")
+        record.write_bytes(prefix + b"dvt-roadmap-record " + encoded(body))
+    commit_progress(p.root)
+    if fault == "missing-inputs":
+        history.write_bytes(uncommitted)
+
+    git(p.root, "branch", "topic/consumer")
+    observing = tmp_path / "observer"
+    git(p.root, "worktree", "add", "-qb", "observation", observing, "main")
+    units = [{"slug": "reader", "ref": "refs/heads/topic/work", "base": {"ref": "refs/heads/main"},
+              "writes": {P1: [output_path], P2: ["src/reader.py"], "close": ["report/"]}},
+             {"slug": "consumer", "ref": "refs/heads/topic/consumer", "base": {"output": "result"},
+              "writes": {P1: ["consumer/"], "close": ["consumer/"]}}]
+    manifest = dict(version=1, milestones=units,
+                    outputs=[dict(id="result", **{"from": "reader"}, unit=P1, path=output_path, proof="digest")],
+                    inputs=[dict(to="consumer", phase=P1, output="result", mode="base")])
+    write(observing, "my plans/roadmaps/example.json", json.dumps(manifest))
+    commit_progress(observing)
+    monkeypatch.chdir(observing)
+
+    def ordinary(slug, unit, tip):
+        assert (slug, unit) != ("reader", P1), "native approval requires installed verification"
+        return None
+
+    before = feature_snapshot(tmp_path)
+    entry = p.plugin / "skills/process-roadmap/scripts/roadmap.py"
+    main = runpy.run_path(str(entry))["main"]
+    assert main(["example", "--harness", "codex"], observer={"verify": ordinary}) == 0
+    out, err = capsysbinary.readouterr()
+    assert not err
+    _, producer, consumer = out.decode().splitlines()
+    if fault:
+        assert "current=phase-1 last=-" in producer and "1:record" in producer
+        assert "verified=-" in consumer and "1:need-result" in consumer
+    else:
+        assert "current=phase-2 last=phase-1" in producer and "phases=done,wait" in producer
+        assert "verified=result" in consumer
+    assert feature_snapshot(tmp_path) == before
+
+
+@pytest.mark.parametrize("missing", [True, False])
+def test_ready_topic_needs_starting_ref(story, capsysbinary, missing):
+    s = story()
+    s.start(0, s.project)
+    s.ready(0)
+    if missing:
+        git(s.writer, "branch", "-D", "main")
+    else:
+        git(s.writer, "switch", "-q", "main")
+        s.blob("different-base", b"starting ref moved after the topic forked\n")
+        s.save("advance the declared starting ref")
+    target = row(checked(s, capsysbinary), s, 0)
+    assert target["phases"].startswith("wait,") and target["next"] == "reconcile-base"
+    assert "1:base" in target["waits"].split(",")
+
+
+def test_recorded_artifact_needs_committed_copy(story, capsysbinary):
+    s = story()
+    s.early()
+    for i in (3, 4):
+        git(s.writer, "switch", "-q", s.items[i]["ref"].removeprefix("refs/heads/"))
+        s.finish(i, {"decision": "supported"})
+    git(s.writer, "switch", "-q", s.items[5]["ref"].removeprefix("refs/heads/"))
+    for unit in (P1, P2, P3):
+        s.accept(5, unit)
+    target = row(checked(s, capsysbinary), s, 5)
+    assert target["last"] == P2 and "3:record" in target["waits"].split(",")
+
+
 # A snapshot alone misses attempted operations and writes subsequently undone.
 # The audit hook is dormant outside the bounded entry call. Git children are
 # restricted to local inspection. Keep attempted effects even if main handles an error.

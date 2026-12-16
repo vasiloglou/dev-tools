@@ -55,10 +55,19 @@ still needs both the PyRel and Soufflé decisions and its own predecessor.
 ## What counts as evidence
 
 Pin each ref once per observation, including HEAD, and recheck before reporting.
-Derive phase order from the committed plan. With a missing plan, show the
+Use the committed plan's `dvt-close` phase order when declared, otherwise use its phase headings.
+A ready topic with an unverified starting ref waits for reconciliation. With a missing plan, show the
 declared phases in numeric order and hold the milestone. A confirmed new
 topic may read its plan and gates at its declared base. An absent producer
 cannot supply an output. Uncertain history or a moving ref requires rechecking.
+
+For a phase with a committed native approval history, preview replays the stable
+installed milestone reader on the declared topic revision. Its plan binding,
+approved branch and completion record must agree. A missing reader or a contract
+that needs live verification holds the phase. Ordinary verifier callbacks cover
+ordinary decisions and close. Native completion also requires the roadmap record
+and its committed inputs before the phase or any scheduled output earns credit.
+A completed artifact input needs matching bytes at its destination at the record revision.
 
 Bind each verified fact to `project` (the unique root commit), `slug`, `unit`, `tip` and `plan_sha256`.
 The verifier supplies `review` and `ruling` pins with `path` and `sha256`. For a phase, `spec_ruling` also

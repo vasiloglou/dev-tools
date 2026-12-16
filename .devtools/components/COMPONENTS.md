@@ -731,7 +731,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +15 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
-- reread: 2026-12-15. The roadmap-preview milestone case checks a committed draft from an isolated installation, refuses an unknown output and compares the disposable repository after both commands.
+- reread: 2026-12-16. The roadmap-preview case still checks success and refusal in each isolated installation. The catalog now binds the instructions for native phase evidence.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax and numbered plan findings.
@@ -745,7 +745,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-15. Release and local CI pin the catalog and runner that exercise the installed milestone roadmap preview. The previous catalog covered 196 paths and 56 executable pairs.
+- reread: 2026-12-16. The release and local parity checks pin the revised catalog and runner for 201 paths and 57 executable pairs, including the milestone preview.
 
 ## Taking the skills into a project
 
@@ -973,11 +973,11 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - modules: skills/milestone/process-roadmap/scripts/roadmap.py
 - uses: (none)
 - used_by: (none)
-- runs: routing.setup
+- runs: phase.state, routing.setup
 - run_by: plugins.parity
-- also_runs: routing.setup
+- also_runs: phase.state, routing.setup
 - tests: tests/test_process_roadmap.py, tests/test_plugin_parity.py, tests/test_plugins.py, tests/test_sync.py
-- reread: 2026-12-15. The standalone reader checks the configured planning root and reports waits for unavailable decisions and host observations.
+- reread: 2026-12-16. The observer checks committed inputs and starting refs. It replays native phase binding and completion through phase.state from the isolated installation and verifies the cited roadmap inputs before crediting a result.
 
 ### milestone.permissions
 - does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.
@@ -1015,7 +1015,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: coders.attribution, coders.capture, coders.usage, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
-- run_by: commits.check, components.rules, milestone.grants, phase.codex_gate, plugins.parity
+- run_by: commits.check, components.rules, milestone.grants, milestone.preview, phase.codex_gate, plugins.parity
 - part_of: subsystem.phase_status, subsystem.rule_check
 - also_runs: coders.attribution, coders.capture, coders.usage, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
 - tests: tests/test_tools.py, tests/test_phase_branches.py, tests/test_governed_completion.py, tests/test_dependency_exposure.py

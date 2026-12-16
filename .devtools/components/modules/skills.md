@@ -1435,46 +1435,47 @@ Read a milestone roadmap and its committed evidence from local Git snapshots.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Invalid` | class(ValueError) | 16 | A request has no valid preview. |
-| `require(condition, message)` | function | 20 | (no docstring) |
-| `document(raw)` | function | 25 | (no docstring) |
-| `fields(obj, *keys)` | function | 37 | (no docstring) |
-| `ident(value)` | function | 41 | (no docstring) |
-| `normalized(value)` | function | 46 | (no docstring) |
-| `path_name(value, *, scope)` | function | 50 | (no docstring) |
-| `branch(value)` | function | 59 | (no docstring) |
-| `inside(scopes, path)` | function | 68 | (no docstring) |
-| `overlap(left, right)` | function | 72 | (no docstring) |
-| `selection(selected)` | function | 77 | (no docstring) |
-| `decode(raw, *, selected)` | function | 83 | (no docstring) |
-| `graph(manifest, *, orders)` | function | 157 | (no docstring) |
-| `Snapshot` | class | 178 | (no docstring) |
-| `Snapshot.git(self, *args, fresh)` | method | 188 | (no docstring) |
-| `Snapshot.resolve(self, ref, *, fresh)` | method | 198 | (no docstring) |
-| `Snapshot.ancestor(self, older, newer)` | method | 216 | (no docstring) |
-| `Snapshot.resolve_object(self, oid)` | method | 221 | (no docstring) |
-| `Snapshot.entry(self, revision, path)` | method | 224 | (no docstring) |
-| `Snapshot.blob(self, rev, path)` | method | 249 | (no docstring) |
-| `Snapshot.bound(self, rev, pin, expected)` | method | 255 | (no docstring) |
-| `plan_order(data, writes)` | function | 265 | (no docstring) |
+| `Invalid` | class(ValueError) | 18 | A request has no valid preview. |
+| `require(condition, message)` | function | 22 | (no docstring) |
+| `document(raw)` | function | 27 | (no docstring) |
+| `fields(obj, *keys)` | function | 39 | (no docstring) |
+| `ident(value)` | function | 43 | (no docstring) |
+| `normalized(value)` | function | 48 | (no docstring) |
+| `path_name(value, *, scope)` | function | 52 | (no docstring) |
+| `branch(value)` | function | 61 | (no docstring) |
+| `inside(scopes, path)` | function | 70 | (no docstring) |
+| `overlap(left, right)` | function | 74 | (no docstring) |
+| `selection(selected)` | function | 79 | (no docstring) |
+| `decode(raw, *, selected)` | function | 85 | (no docstring) |
+| `graph(manifest, *, orders)` | function | 159 | (no docstring) |
+| `Snapshot` | class | 180 | (no docstring) |
+| `Snapshot.git(self, *args, fresh)` | method | 190 | (no docstring) |
+| `Snapshot.resolve(self, ref, *, fresh)` | method | 200 | (no docstring) |
+| `Snapshot.ancestor(self, older, newer)` | method | 218 | (no docstring) |
+| `Snapshot.resolve_object(self, oid)` | method | 223 | (no docstring) |
+| `Snapshot.entry(self, revision, path)` | method | 226 | (no docstring) |
+| `Snapshot.blob(self, rev, path)` | method | 251 | (no docstring) |
+| `Snapshot.bound(self, rev, pin, expected)` | method | 257 | (no docstring) |
+| `plan_order(data, writes)` | function | 267 | (no docstring) |
 | `predicate(kind, data)` | function | 282 | (no docstring) |
-| `Evidence` | class | 296 | Keep the accepted prefix and its proven outputs for one observation. |
-| `Evidence.folder(self, slug)` | method | 326 | (no docstring) |
-| `Evidence.check_paths(self, slug, tip)` | method | 329 | (no docstring) |
-| `Evidence.set_plan(self, slug, tip)` | method | 343 | (no docstring) |
-| `Evidence.base(self, slug)` | method | 350 | (no docstring) |
-| `Evidence.fact(self, slug, unit, tip)` | method | 357 | (no docstring) |
-| `Evidence.gate(self, slug, unit, tip, fact)` | method | 370 | (no docstring) |
-| `Evidence.input_links(self, key, tip)` | method | 393 | (no docstring) |
-| `Evidence.accept(self, key, tip, pin, previous)` | method | 411 | (no docstring) |
-| `Evidence.evaluate(self, manifest)` | method | 478 | (no docstring) |
-| `live_state(observation)` | function | 514 | (no docstring) |
-| `row(evidence, slug, live, selected)` | function | 526 | (no docstring) |
-| `observe(root, manifest, *, planning, observer, db, selected)` | function | 585 | (no docstring) |
-| `render(rows, *, name, live)` | function | 596 | (no docstring) |
-| `delivery(root, harness)` | function | 608 | (no docstring) |
-| `preview(root, name, *, harness, selected, observer)` | function | 642 | (no docstring) |
-| `main(argv, *, observer)` | function | 670 | (no docstring) |
+| `installed_fact(db, plugin, planning, slug, unit, tip, topic)` | function | 361 | (no docstring) |
+| `Evidence` | class | 378 | Keep the accepted prefix and its proven outputs for one observation. |
+| `Evidence.folder(self, slug)` | method | 409 | (no docstring) |
+| `Evidence.check_paths(self, slug, tip)` | method | 412 | (no docstring) |
+| `Evidence.set_plan(self, slug, tip)` | method | 426 | (no docstring) |
+| `Evidence.base(self, slug)` | method | 433 | (no docstring) |
+| `Evidence.fact(self, slug, unit, tip)` | method | 440 | (no docstring) |
+| `Evidence.gate(self, slug, unit, tip, fact)` | method | 460 | (no docstring) |
+| `Evidence.input_links(self, key, tip, *, historical)` | method | 485 | (no docstring) |
+| `Evidence.accept(self, key, tip, pin, previous)` | method | 503 | (no docstring) |
+| `Evidence.evaluate(self, manifest)` | method | 570 | (no docstring) |
+| `live_state(observation)` | function | 609 | (no docstring) |
+| `row(evidence, slug, live, selected)` | function | 621 | (no docstring) |
+| `observe(root, manifest, *, planning, observer, db, selected, plugin)` | function | 680 | (no docstring) |
+| `render(rows, *, name, live)` | function | 691 | (no docstring) |
+| `delivery(root, harness)` | function | 703 | (no docstring) |
+| `preview(root, name, *, harness, selected, observer)` | function | 737 | (no docstring) |
+| `main(argv, *, observer)` | function | 765 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
 Components: phase.coder_pool

@@ -8,8 +8,10 @@ import os
 from pathlib import Path
 import re
 import runpy
+import stat
 import subprocess
 import sys
+from types import SimpleNamespace
 import unicodedata
 
 
@@ -48,7 +50,7 @@ def normalized(value):
 
 
 def path_name(value, *, scope=False):
-    require(isinstance(value, str) and value and not re.search(r"[\x00-\x20\x7f\\:*?\[\]]", value),
+    require(isinstance(value, str) and value and not re.search(r"[\x00-\x1f\x7f\\:*?\[\]]", value),
             "invalid-path")
     parts = (value.removesuffix("/") if scope else value).split("/")
     require(all(normalized(p) not in ("", ".", "..", ".git") and not p.endswith(".")
@@ -59,7 +61,7 @@ def path_name(value, *, scope=False):
 def branch(value):
     require(isinstance(value, str) and value.startswith("refs/heads/"), "invalid-ref")
     path_name(value)
-    require(not any(c in value for c in ("~", "^", "@{", ".."))
+    require(not any(c in value for c in (" ", "~", "^", "@{", ".."))
             and all(not p.startswith(".") and not p.endswith(".lock") for p in value.split("/")),
             "invalid-ref")
     return value
@@ -273,8 +275,6 @@ def plan_order(data, writes):
             require(len(close) == 1, "plan-order")
             declared = document(close[0])
             require(isinstance(declared, dict) and isinstance(declared.get("phases"), list), "plan-order")
-            if phases:
-                require(set(phases) == set(declared["phases"]), "plan-order")
             phases = declared["phases"]
     return [*phases, "close"]
 
@@ -293,11 +293,94 @@ def predicate(kind, data):
         and isinstance(value["reason"], str) and bool(value["reason"].strip()))
 
 
+def _native_snapshot(root, planning, slug, unit, tip, topic):
+    """Called in an isolated interpreter with the installed plugin as its working directory."""
+    root = Path(root)
+    plugin = Path.cwd()
+    scripts = plugin / "skills/process-phase/scripts"
+    reader = scripts / "milestone_state.py"
+    require(reader.resolve() == reader and reader.is_file(), "missing-native-reader")
+
+    # Only replay the installed reader's Git observations. Some optional native
+    # contracts need a coordinator or a live test replay and must wait here.
+    def read_only(event, args):
+        if event == "subprocess.Popen":
+            executable, argv, cwd, _ = args
+            argv = [os.fsdecode(word) for word in argv]
+            words = argv[1:]
+            if words[:2] == ["-C", str(root)]:
+                words = words[2:]
+            if words[:1] == ["--no-replace-objects"]:
+                words = words[1:]
+            require(executable == "git" and (cwd and Path(cwd) == root or argv[1:3] == ["-C", str(root)])
+                    and words and (words[0] in {"cat-file", "ls-tree", "log", "merge-base",
+                                                "rev-list", "rev-parse", "diff-tree"}
+                                   or words == ["branch", "--show-current"])
+                    and not any(w.startswith("--output") or w in {"--textconv", "--ext-diff", "--filters"}
+                                for w in words), "native-read")
+        elif event == "open":
+            name, _, flags = args
+            if isinstance(name, (str, bytes)):
+                path = Path(os.fsdecode(name)).resolve()
+                require(not path.is_relative_to(root) and
+                        (path.is_relative_to(plugin) or path.is_relative_to(Path(os.__file__).resolve().parent)),
+                        "native-read")
+            elif isinstance(name, int) and (flags & os.O_ACCMODE) == os.O_WRONLY:
+                require(stat.S_ISFIFO(os.fstat(name).st_mode), "native-read")
+                return
+            require(not flags & (os.O_CREAT | os.O_TRUNC | os.O_RDWR | os.O_WRONLY), "native-read")
+        elif event.startswith(("socket.", "sqlite3.connect", "fcntl.", "os.exec", "os.spawn")) or event in {
+            "os.system", "os.remove", "os.rename", "os.rmdir", "os.mkdir", "os.chmod", "os.link",
+            "os.symlink", "os.truncate", "os.utime",
+        }:
+            raise Invalid("native-read")
+
+    sys.addaudithook(read_only)
+    api = runpy.run_path(str(reader))
+    checkout = api["Checkout"](root, SimpleNamespace(PLUGIN=plugin), revision=tip)
+    milestone = api["Milestone"](checkout, planning, slug, unit)
+    binding = milestone.binding(tip)
+    fact = dict(project=checkout.project, slug=slug, unit=unit, tip=tip, plan_sha256=binding["plan_sha256"])
+    if any(name[4:] == unit + ".md" for name in milestone.inventory(tip)):
+        try:
+            proof = milestone.completion()
+        except api["Refusal"]:
+            return dict(fact, wait="record")
+        state = proof.state
+        details = proof.details
+        fact["record"] = dict(path=f"{milestone.home}/{details['record']}", revision=details["record_revision"],
+                              sha256=details["record_sha256"])
+    else:
+        state = milestone.state(tip)
+        if state.status != "ready":
+            fact["wait"] = "verify"
+    require(state.binding == binding and "refs/heads/" + state.receipt["branch"] == topic, "native-binding")
+    return fact
+
+
+def installed_fact(db, plugin, planning, slug, unit, tip, topic):
+    entry = Path(__file__).resolve()
+    if (not plugin or plugin.is_relative_to(db.root)
+            or plugin / "skills/process-roadmap/scripts/roadmap.py" != entry):
+        return None
+    # Keep the host's environment untouched and project import paths out of the
+    # interpreter. Only this installation supplies Python code to the reader.
+    run = ("import json,runpy,sys\n"
+           "read = runpy.run_path(sys.argv[1])['_native_snapshot']\n"
+           "print(json.dumps(read(*sys.argv[2:])))")
+    env = dict(db.env, GIT_CONFIG_PARAMETERS="'core.fsmonitor=false' 'log.showSignature=false'")
+    result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", run, str(entry), str(db.root),
+                             planning, slug, unit, tip, topic], cwd=plugin, env=env, timeout=60,
+                            stdin=subprocess.DEVNULL, capture_output=True)
+    return document(result.stdout) if result.returncode == 0 else None
+
+
 class Evidence:
     """Keep the accepted prefix and its proven outputs for one observation."""
 
-    def __init__(self, db, manifest, planning, observer):
-        self.db, self.planning = db, planning
+    def __init__(self, db, manifest, planning, observer, plugin):
+        self.db, self.planning, self.plugin = db, planning, plugin
+        self.native = set()
         self.verify = observer.get("verify")
         new = observer.get("new")
         self.new = new if isinstance(new, (list, tuple, set)) else ()
@@ -358,8 +441,15 @@ class Evidence:
         key = slug, unit, tip
         if key not in self.facts:
             try:
-                self.facts[key] = self.verify(*key) if callable(self.verify) and tip else None
-            except (OSError, ValueError, LookupError):
+                approval = f"{self.folder(slug)}/notes/{unit}-approval.json"
+                if (tip and unit != "close"
+                        and self.db.git("log", "-1", "--no-show-signature", "--format=%H", tip, "--", approval)):
+                    self.native.add(key)
+                    self.facts[key] = installed_fact(self.db, self.plugin, self.planning, *key,
+                                                     self.items[slug]["ref"])
+                else:
+                    self.facts[key] = self.verify(*key) if callable(self.verify) and tip else None
+            except (OSError, ValueError, LookupError, subprocess.SubprocessError):
                 self.facts[key] = None
         fact = self.facts[key]
         if (isinstance(fact, dict) and self.project and fact.get("project") == self.project
@@ -375,6 +465,8 @@ class Evidence:
             return "verify"
         if fact.get("plan_sha256") != self.plans[slug]:
             return "plan-ruling"
+        if (slug, unit, tip) in self.native:
+            return fact.get("wait")
         for key, reason in (("review", "plan-review"), ("ruling", "plan-ruling")):
             pin = fact.get(key)
             if not fields(pin, "path", "sha256") or self.db.bound(tip, pin) is None:
@@ -390,7 +482,7 @@ class Evidence:
                 return "spec-ruling"
         return None
 
-    def input_links(self, key, tip):
+    def input_links(self, key, tip, *, historical=False):
         links = []
         for edge in self.inputs[key]:
             name = edge["output"]
@@ -403,7 +495,7 @@ class Evidence:
                     continue
             else:
                 entry = self.db.entry(tip, edge["dest"])
-                if entry and self.db.bound(tip, dict(path=edge["dest"], sha256=proof["sha256"])) is None:
+                if (entry or historical) and self.db.bound(tip, dict(path=edge["dest"], sha256=proof["sha256"])) is None:
                     continue
             links.append(dict(output=name, mode=edge["mode"], dest=edge.get("dest", proof["path"]), **proof))
         return links
@@ -441,7 +533,7 @@ class Evidence:
         history = document(data)
         if not fields(history, "project", "slug", "unit", "plan_sha256", "base", "predecessor", "links"):
             return False
-        links = self.input_links(key, rev)
+        links = self.input_links(key, rev, historical=True)
         base = history["base"]
         start = self.base(slug)
         if (not self.db.ancestor(base, rev) or not start or
@@ -501,6 +593,9 @@ class Evidence:
                         reason = "record"
                 except (ValueError, UnicodeError, TypeError, KeyError):
                     reason = "record"
+            elif (reason is None and not previous and "ref" in item["base"]
+                  and not self.db.ancestor(self.base(slug), tip)):
+                reason = "base"
             elif not reason and unit == "close":
                 reason = "close-ruling"
             self.reasons[key] = reason
@@ -508,7 +603,7 @@ class Evidence:
 
 ACTIONS = {"plan": "write-plan", "plan-review": "review-plan", "plan-ruling": "rule-plan",
            "spec": "write-spec", "spec-ruling": "rule-spec", "close-ruling": "rule-close",
-           "verify": "verify-decision", "topic": "reconcile-topic", "record": "recheck-record"}
+           "verify": "verify-decision", "topic": "reconcile-topic", "base": "reconcile-base", "record": "recheck-record"}
 
 
 def live_state(observation):
@@ -566,7 +661,7 @@ def row(evidence, slug, live, selected):
             elif missing:
                 action = "verify-inputs"
             elif gate:
-                state = "wait" if gate in ("verify", "record", "topic") or resource else "gate"
+                state = "wait" if gate in ("verify", "record", "topic", "base") or resource else "gate"
                 action = ACTIONS[gate]
             elif resource:
                 action = "check-live" if resource == "live" else "wait-" + resource
@@ -582,11 +677,11 @@ def row(evidence, slug, live, selected):
                 verified=verified, waits=waits, next=action)
 
 
-def observe(root, manifest, *, planning, observer, db=None, selected=None):
+def observe(root, manifest, *, planning, observer, db=None, selected=None, plugin=None):
     if db is None:
         db = Snapshot(root)
         db.resolve("HEAD")
-    evidence = Evidence(db, manifest, planning, observer or {})
+    evidence = Evidence(db, manifest, planning, observer or {}, plugin)
     evidence.evaluate(manifest)
     live = live_state(observer or {})
     rows = [row(evidence, slug, live, selected is None or slug in selected) for slug in evidence.items]
@@ -636,7 +731,7 @@ def delivery(root, harness):
             planning = marker.read_text(encoding="utf-8").strip()
             require(config.get("planning_dir", planning) == planning, "planning-conflict")
     require(not saved or saved.get("planning_dir") == planning, "planning-conflict")
-    return path_name(planning)
+    return path_name(planning), plugin
 
 
 def preview(root, name, *, harness, selected=None, observer=None):
@@ -644,7 +739,7 @@ def preview(root, name, *, harness, selected=None, observer=None):
     require(harness in ("claude", "codex"), "invalid-harness")
     root = Path(root).resolve()
     selected = selection(selected)
-    planning = delivery(root, harness)
+    planning, plugin = delivery(root, harness)
     path = f"{planning}/roadmaps/{name}.json"
     for _ in range(2):
         db = Snapshot(root)
@@ -655,7 +750,7 @@ def preview(root, name, *, harness, selected=None, observer=None):
         raw = db.blob(head, path)
         require(raw is not None, "missing-manifest")
         manifest = decode(raw, selected=selected)
-        result = observe(root, manifest, planning=planning, observer=observer, db=db, selected=selected)
+        result = observe(root, manifest, planning=planning, observer=observer, db=db, selected=selected, plugin=plugin)
         if all(db.resolve(ref, fresh=True) == tip for ref, tip in db.tips.items()):
             return render(**result, name=name)
     # Continuing ref movement precludes a verified prefix for this observation.
