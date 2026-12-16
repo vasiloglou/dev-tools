@@ -161,7 +161,7 @@ def test_desktop_route_guide(desktop_route):
     assert section
     for term in ("DVT_CURRENT_TURN", "01.1", "drive(", "advance(", "inspect --repo"):
         assert term in section[1]
-    roadmap = (skills / "process-phase/SKILL.md").read_text()
+    roadmap = (skills / "process-roadmap-phase/SKILL.md").read_text()
     assert "From Codex Desktop" in roadmap
     assert "](../coders/SKILL.md#from-codex-desktop)" in roadmap
 

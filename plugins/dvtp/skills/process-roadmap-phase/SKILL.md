@@ -65,6 +65,8 @@ on a clean branch. Only for explicitly selected capture add
 attestation with the ordinary state changes. Later `evidence-check --phase NN`
 checks that public record without accessing the driver journal.
 
+From a Desktop chat, use the installed hand-off before measured edits. In a synced or source layout, open the selected provider's coders skill and find **From Codex Desktop**. It covers the no-edit qualification and one supervised advance for the saved phase. Declining optional capture starts no controller. Required work waits for fresh driver entry, including governed entry where applicable. [From Codex Desktop](../coders/SKILL.md#from-codex-desktop)
+
 For one explicitly requested unattended roadmap, the ongoing trusted supervisor calls the installed coders `advance(route, selection, supervisor)` with roadmap scope. Restore the saved verification choices and the full padded phase ID. Without capture run ordinary implementation. Complete the final regression and local close, then return to the supervisor.
 
 # process-phase

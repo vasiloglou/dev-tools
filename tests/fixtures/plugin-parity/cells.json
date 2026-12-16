@@ -396,8 +396,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "df74d6c692600fd3a58129acec040807ad94ce4f714631e5f691b549bcf8f81b",
-      "dvtm": "d23d3fa6c93d415bbe8c54d469f84eec8ee25517a42d74a6c044f7119458c5b2"
+      "dvtp": "821ab1e9be05c8087e717d85311adbaf0d23c00c9d9f0c2ea4cac3c45cc6f4a4",
+      "dvtm": "15a12934f7597245a69647295daf3de7cb4889a0fc0daa601c768e3df3db61bc"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtp": "63cad71709da51f78ab7c632ef342e1dd51f5baeb3a5e9436115d0519ef90545",
@@ -546,8 +546,8 @@
     "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
     "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
     "skills/process-roadmap-phase/SKILL.md": {
-      "dvtp": "996b1b81d0a82dd446d23b6cd550dee8ef853a00c352e7d029cc0db2b84ddeee",
-      "dvtm": "e111f23bded87ef425bdcf2a774f7a6d848a16fd5e37ef50034cd80787665204"
+      "dvtp": "bc16bfe5e68682aae1b6de8c5eece2ae2137367f8fcccf408b903c88d39ce754",
+      "dvtm": "b6d66c1985d93bdbb578437d0da943b5b604f3fc58ed1c942e8ee65bd835b0f9"
     },
     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/process-roadmap-phase/references/artifact-formats.md": "26eb5ca658d2f2e2426907d3adfae988d2751684181c7621aabe5c7ca167357a",

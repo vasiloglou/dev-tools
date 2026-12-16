@@ -140,7 +140,7 @@ Use this integration when the owner selects unattended progress. Run the coordin
 | Scope | Support for unattended progress |
 | --- | --- |
 | Driver | Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout. |
-| Client | The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified. |
+| Client | The owner chat can stay in its original checkout. Native Desktop hook delivery and unattended Claude Code remain unverified. |
 | Manual capture | If qualification fails, leave the gate pending. The owner can explicitly select manual capture. |
 | Milestone | Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase. |
 | Roadmap | Roadmap approval covers one selected phase. The next pointer grants no launch authority. |
@@ -217,6 +217,46 @@ Inspect the client's loaded sources with the owner, even on a synced or unenroll
 For Codex, count the current checkout's local handlers and those inherited from main. A sibling's local pair affects only that sibling. Keep the complete inventory for a signed repair. Check every local pair for conflicts before changing an inherited pair. Compare literal arguments and review each event's original spelling. Only the owner can identify unrelated synchronous groups after checking every command in them.
 
 For an enrolled milestone with a verified identical installation move, follow the [private owner procedure](https://vasiloglou.github.io/dev-tools/milestone.html#capture-repair). Resolve the selected workflow first. In either `dvtp` or `dvtm`, use the verified Codex invoking root or Claude Code plugin root and `skills/process-milestone-phase/scripts/milestone_grants.py` (also under `skills/process-phase/scripts/`). The owner supplies a complete private inventory and excludes other writers through reload. Run `capture-preview` with the pinned Python and `-I -S -B` outside Git. Only an exact stale proposal signed separately in `dev-tools-capture-repair` can go to `capture-apply`. Never publish the preview or signature. On refusal inspect again before doing anything. Changed assets or scope need fresh trust and a decision on affected terms. After a repair review the changed commands in the client, reload and repeat both measured checks above.
+
+## From Codex Desktop
+
+Submit and stop hooks receive event JSON on stdin in a separate process. Reading a turn ID there cannot export `DVT_CURRENT_TURN` into the Desktop skill's shell. Native Desktop delivery is unverified. For native capture the trusted launcher must supply the fresh binding independently. With an external supervisor, the Desktop chat requests the work and a separate Codex CLI turn performs it.
+
+If optional capture is declined, continue the ordinary roadmap without launching a controller. For opt-in, save `NN-DVT-VERIFICATION.json` and its matching owner decision as described under **Installed selection** in the roadmap skill's `references/verify.md`. [Installed selection](${CLAUDE_PLUGIN_ROOT}/skills/process-phase/references/verify.md#installed-selection)
+
+From the approved checkout root run the passive check with the selected installation.
+
+```sh
+python3 -E -s -B "$installed_plugin_root/skills/coders/scripts/usage_controller.py" inspect --repo "$approved_checkout" --client codex
+```
+
+Exit 0 leaves qualification pending. Obtain separate consent for the CLI launches and private data access. Bind the checkout, branch, provider, account, model, prompts, files and authorized state and trace roots. Check revocation, deadline, remaining launch capacity and any spend cap before dispatch and each edit. A fresh run needs capacity for qualification and implementation. Keep native observers disabled on this controller route.
+
+In the trusted external supervisor, reuse the isolated Python import path and approved `route` from **Drive one measured Codex turn** and the callbacks from **Advance from a trusted supervisor**. Use the setup portions of those examples. The host resolves `installed_provider` from the approved dvtp or dvtm installation and validates the saved decision for this checkout and phase before supplying its normalized `selection`. Its `work("01.1", "implementation")` callback supplies the authorized prompt and files for `roadmap.01.1` and `phase-01`.
+
+```python
+from usage_controller import Blocked, advance, drive
+
+expected = dict(scope="roadmap", provider=installed_provider, harness="codex",
+                milestone=None, phase="01.1", phases=["01.1"],
+                verification=dict(native=True, capture=True, review=False, refactoring=False))
+qualification = dict(milestone="roadmap.01.1", phase="phase-01", purpose="qualification",
+                     prompt="Reply ready without editing.", files=[], reviews=0)
+try:
+    if selection != expected:
+        raise Blocked("Restore the approved capture-only selection for phase 01.1.")
+    if drive(route, qualification, authorize_turn)["status"] != "qualified":
+        raise Blocked("Qualification pending.")
+    result = advance(route, selection, supervisor)
+    if result["status"] != "completed":
+        raise Blocked("Phase completion pending.")
+except Blocked as pending:
+    supervisor.record_pending(str(pending))
+```
+
+The controller takes `current_turn` from the App Server `turn/start` response, checks fresh entry before a scoped write and checks observed usage after the matching driver's `turn/completed` and stop. The supervisor runs the gates, final regression, attestation and local close for this phase. Keep prompts, paths, turn identifiers, journals, traces and attestation input private.
+
+Without a supervisor, offer setup and leave required work pending. Refuse edits on missing qualification, changed checkout or provider, mixed producers, exhausted capacity or revoked consent. An interruption or a child-only stop leaves driver completion pending. Reconcile the work and charges before authorized re-verification. Governed work also requires `governed.py enter` before edits and attestation for that admitted run. Leave it pending if the host cannot perform both.
 
 ## Agent versions
 
