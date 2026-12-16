@@ -1,6 +1,6 @@
 # Independent review of Python regex changes
 
-**Status · 2026-12-15 · Evidence lane, draft.** No review has run yet. The released workflow requires a committed draft and reviewer authorization first. The plan gate is pending. No phase has started.
+**Status · 2026-12-15 · Evidence lane, draft.** Gemini 4 Neon High via agy requested changes on SHA-256 `f2f0795b40dc85618a6256ca4075c54688ffb25e654617c5e5351f90eef4c318`. This revision addresses findings 2–5. The [milestone history](../README.md) tracks the independent review of these bytes. The plan gate is pending. No phase has started.
 
 **Goal.** An owner can tell when a change adds a Python regex and also edits the test inventory that would accept it. Only an independent decision can clear the finding.
 
@@ -9,7 +9,7 @@
 **Completion** requires C1 and C2 in order, both installed providers and sync evidence, the integrated gates in §9, the question sweep, independent close review and a separate owner ruling and close record.
 
 dvt-mvp {"version":1,"outcome":"Expose self-approval in a linked worktree","core":["phase-1"],"requirement":"MVP","command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py::test_regex_review_staged_inventory -q","expected":"Inventory test exits 0, staged check exits 1 naming src/parser.py, parse, line, compile and tests/test_patterns.py, restored index exits 0","checkpoint":"First focused run or 60 minutes of phase 1 implementation"}
-dvt-plan-review {"driver":"codex"}
+dvt-plan-review {"driver":"codex","decision":"owner selected","rounds":[1,2],"budget":2,"stop":"Stop after the second agy review, including the first response with numeric identifiers. No further dispatch."}
 dvt-close {"phases":["phase-1","phase-2"],"questions":["Which pattern changes can static analysis miss?","Which evidence distinguishes a working checkout from an installed release?"],"requirements":{"exit":"uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py tests/test_commit_install.py -k regex_review -q","parity":"bash devtools/ci_local.sh parity"},"slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"milestone close on beast-3","reason":"Run the full local suite once at close with pinned GND"}}
 
 ## 0. Binding design rules
@@ -29,27 +29,41 @@ The owner selected planning in the evidence lane for [#173](https://github.com/v
 
 Baseline `31a88c748421527cfab973edaedd1bf3bc7d737a` on main. The [roadmap](../../../ROADMAP.md) assigns no prerequisite. [Held by checks, phase 6](../../held-by-checks/009-phase-6.md#refuted-premises) distinguishes clone state from history. Its [close](../../held-by-checks/010-close.md#question-sweep-and-residuals) preserves the limits of passive inspection. [Consumer readiness](../../consumer-readiness/008-close.md#boundary) leaves live activation to the owner. [Structured Prove parsing](../../structured-prove-parsing/006-close.md#open-questions) closed its bounded parser work. No prior approval, exception or open question transfers.
 
-| Source and observed evidence | Proposed obligation | Phase and proof |
-|---|---|---|
-| #173 criteria 1–2. `components.index` reads imports and `components.reach` tracks bindings in `python_reach.py`. The Prove audit in `tests/test_phase_trials.py` tests aliases for specific readers. Index search for regex found no dedicated component. | O1 Select paths and compare resolved calls with multiplicity | 1 · MVP, CALLS |
-| #173 criteria 3–4. `commits.check` in `skills/commit-checks/scripts/check.py` supplies staged snapshots and cumulative comparisons in `main`. `python_contracts.py` checks target drift. | O2 Keep policy, approvals and inventory evidence separate across both views | 1 · HISTORY |
-| #173 criterion 5. `commits.install` in `install.py` resolves delivery and reports hook readiness. The managed hook executes its adjacent checker. | O3 Identify effective enforcement and require a usable checker | 2 · HOOK |
-| #173 criterion 6. `check_view` invokes `components.rules` with `--base` when selected. `rules_check.py check` judges configured facts. | O4 Explain coverage and demonstrate a failing control | 2 · GUIDE |
-| Project gates, CONTRIBUTING.md installed behavior. `plugins.build`, `plugins.parity`, `plugins.release` and `sync.copies` own delivery. | O5 and O6 Ship each change through both workflows and preserve upgrades | 1 and 2 respectively · SHIP |
+| ID | Source and observed evidence | Obligation | Phase and proof |
+|---|---|---|---|
+| O1 | #173 criteria 1–2. `components.index` reads imports. `components.reach` tracks bindings. The Prove audit tests specific aliases. No dedicated regex component surfaced. | Select paths and compare resolved calls with multiplicity | 1 · MVP, CALLS |
+| O2 | #173 criteria 3–4. `commits.check` supplies staged snapshots and cumulative comparisons. `python_contracts.py` checks target drift. | Separate policy, approvals and inventory evidence across both views | 1 · HISTORY |
+| O3 | #173 criterion 5. `commits.install` resolves delivery. The managed hook runs its adjacent checker. | Identify actual dispatch and require a usable checker | 2 · HOOK |
+| O4 | #173 criterion 6. `check_view` invokes `components.rules` with `--base` when selected. | Explain coverage and demonstrate a failing control | 2 · GUIDE |
+| O5 | Project gates and CONTRIBUTING.md installed behavior. `plugins.build` and `plugins.parity` own the exports and checks. | Ship the comparison through both workflows | 1 · SHIP |
+| O6 | Same gates. `plugins.release` and `sync.copies` own release and sync. | Ship diagnostics in both workflows and preserve upgrades | 2 · SHIP |
 
 The index covered 48 of 48 modules. Only `cleanup.scan` had an older description. Reuse Git views and delivery checks. Evaluate import helpers against the local scope cases before relying on them. No existing advisory query establishes owner approval.
 
 ## 2. Contract proposal and product behavior
 
-**Selection.** Use a separate, versioned project policy under `.devtools/` listing guarded Python roots, reviewed inventory files and bounded owner decisions. An owner enables it on the integration branch after installing a capable checker. Keep enabled policy authoritative until a separate owner change on that branch. Candidate policy edits cannot change their own verdict. Report candidate-only setup as pending activation. A project without selection keeps existing outcomes, including with `project_rules` enabled.
+**Authority.** The owner selects guarded Python roots, inventory files and decisions in a versioned policy under `.devtools/` on the protected integration target. Install a capable checker before activation. Keep the owner’s staged target binding outside the checkout, scoped to repository and project prefix. Resolve it for each linked worktree. Bind a named integration ref, refreshed before protected use. For `--range BASE..TIP`, trusted CI supplies BASE independently. Pin the resolved target commit once per invocation.
 
-**Comparison.** Resolve a trusted integration target from owner-controlled local setup for the hook and from BASE for `--range BASE..TIP`. Pin the target commit once per invocation. Record required local enrollment outside the checkout so removing a policy on the branch cannot look like opting out. Use the unique merge base with HEAD or TIP for the source baseline and require the protected policy to agree with the target. Reconcile drift before judging. Compare the baseline with the actual index tree or TIP. Never use a feature-branch parent as the decision source. Preserve existing parent checks. Identify inventory edits anywhere in the proposed history, including edits preceding the call, and include staged changes. Flag coincident edits even when approved. Inventory contents never confer authority. A standalone edit is informational. A reverted call leaves no net new pattern obligation.
+**Staged selection.** Phase 1 must test each row, including a fresh clone and a checkout updated after activation. Policy presence includes invalid files. Any inspection error exits 2 with a remedy.
+
+| Local target | Policy in HEAD or selected index | Staged action |
+|---|---|---|
+| Missing, no enrollment | Neither | 0, unselected locally. No claim about remote protection. |
+| Missing, no enrollment | Either or both | 2, bind the trusted target before checking, even for proposed setup |
+| Broken binding or enrollment missing its required target | Any | 2, restore the binding |
+| Resolved | Any | Apply the common comparison below, even if the candidate removed its policy |
+
+A standalone hook cannot detect protection when all local signs are absent. Protected projects require a separate trusted preflight against the owner-supplied target before local use (§9) and an independent CI range check. Neither may infer opt-out from the checkout.
+
+**Common comparison.** Require a unique merge base M of the pinned target T and HEAD (staged) or TIP (range). Missing or ambiguous ancestry exits 2 when protection or policy is indicated. Preserve legacy checks when no policy or enrollment is present. Compare policy blobs at M and T, including absence. A difference exits 2 with instructions to reconcile and rerun. Candidate policy edits never affect this comparison. If both lack policy, exit 0 with pending activation for a policy in the candidate tree, otherwise unselected. If both have identical valid policy, apply it even to a candidate that edits or deletes it. Keep existing behavior for unrelated unselected projects, including those using `project_rules` alone.
+
+Compare calls at M with the actual index tree or TIP. For inventory paths report any edit relative to a parent in the proposed history (commits reachable from HEAD or TIP excluding T and its ancestors), plus the staged delta against HEAD. Include reverted edits and changes on merged branches. Inventory never grants authority. An inventory edit alone is informational while every required file remains readable. A reverted call leaves no net new obligation.
 
 **Call identity.** Cover standard-library `re` pattern-taking functions including compile, match, fullmatch, search, split, findall, finditer, sub and subn. Resolve module and direct imports with aliases and respect local shadowing. Compare counts by project-relative path, qualified enclosing symbol, resolved operation, pattern and flags. Normalize positional and keyword arguments and literal spellings. Report each excess occurrence with line and column. A pure line move is neutral. A new copy, changed literal or flag, or move across symbols or files is reviewable. For dynamic expressions compare structural syntax and label unresolved values. An unchanged expression can hide a changed runtime value. Do not infer runtime equivalence.
 
 **Owner decision.** For a legitimate flat-token grammar the owner first lands a separate decision on the protected target. Bind it to the exact call identity, maximum total count including existing occurrences, rationale, owner and review reference. Reconcile the branch with that target and rerun. Show the matched reference. A declaration on the candidate or a copied signature cannot clear another call. A ceiling of one cannot authorize a second copy after the first lands. Trust comes from the project's protected target and its review process. The checker cannot authenticate a name typed into a file.
 
-**Results.** Exit 0 for clean, fully covered or unselected checks with distinct messages, 1 for outstanding findings, 2 for unavailable required evaluation. Preserve unrelated failures. Required evaluation names the affected input and remedy on missing target binding, ambiguous ancestry, invalid policy, missing required inventory, unreadable guarded source or stale enforcement. The spec must distinguish a legitimate source deletion from a failed read.
+**Checker exits.** The trusted `check.py` reports 0 for clean, approved, pending or unselected, 1 for outstanding calls and 2 for unavailable evaluation. Name the input and remedy for unsupported or invalid trusted policy, unavailable evaluator, unresolved required ancestry, missing inventory or unreadable guarded input. Run this comparison before project commands. Continue independent checks and return the highest status across 0, 1 and 2. External readiness has its own exits in §9. A legacy bundle need not recognize this policy.
 
 ## 3. Dependencies and artifact homes
 
@@ -61,7 +75,7 @@ Keep the implementation in shared `skills/commit-checks/` and use component read
 
 ### Phase 1
 
-**C1 · Review new calls from a trusted baseline.** First prove the example through the public staged command. Extend that same comparison to the real pre-commit hook and cumulative range. Require the §9 matrix with the same decision for equivalent staged and committed trees. Include a working approval, a second copy after integration and an attempted same-branch approval. Ship the checker, target setup, scope limits and command guidance together. Retain dynamic-value limits in the record.
+**C1 · Review new calls from a trusted baseline.** First prove the example through the public staged command. Extend that same comparison to the real pre-commit hook and cumulative range. Test §2 selection and §9 phase 1 cases. Require the same call verdict for equivalent trees and trusted inputs. Include a working approval, a second copy after integration and an attempted same-branch approval. Ship the checker, target setup, scope limits and command guidance together. Retain dynamic-value limits in the record.
 
 dvt-obligation {"id":"O1","producer":"phase-1","consumer":"phase-1"}
 dvt-obligation {"id":"O2","producer":"phase-1","consumer":"phase-1"}
@@ -96,27 +110,33 @@ No blanket regex prohibition, automatic grammar verdict, execution of consumer c
 
 ## 8. Execution, approval and review
 
-Use released `dvtm` 0.2.45, manual gates and the project's `review_tool.py`. Commit the draft with permission. One authorized independent Claude Code round with `--subject plan` precedes the plan gate. Retain the brief, verbatim answer, classifications before repair, dispositions, growth measurements and any digest delta. Additional rounds require an owner budget and stop rule. Record the ruling by path and digest only when given.
+Codex drives planning under released `dvtm` 0.2.45 with manual gates. The owner replaced Claude Code with agy after a quota refusal and authorized one further review after repairs. Stop after two agy answers. Preserve the [first answer](review-history/plan-r1/review.md) and its [classification](review-history/plan-r1/FINDINGS.md) outside native numbering because the released helper cannot parse its numeric IDs. Use `review_tool.py` with `--subject plan` on the committed revision for the first eligible native round. Keep the original answer, classify before repair, measure growth and record dispositions. Only an owner ruling binds the plan path, digest and any review delta.
 
 Each phase needs admission, hook readiness, component searches and reuse decision, harvested spec, owner gate, tests first, implementation, focused verification, independent diff review, refactoring review and a numbered record. Propose corpus-first approval for exits and validation. Bind the driver, commands and slow cadence at each spec gate. Require private token capture with arm, fresh driver entry and matching completed-run evidence for each phase. Missing observations block advancement. Do not carry earlier waivers forward. Record actual cost and questions before detailing phase 2.
 
 ## 9. Verification and close
 
-The MVP node and `regex_review` cases are proposed tests to author. Run focused checks on beast-3 via SSH with Python 3.11 and pinned GND where required. Record commands, exits, executed counts and skips. Require exit 0 from the assertions and no skipped required case. The following exits refer to the checker in an otherwise clean fixture.
+Use beast-3 over SSH for focused tests with Python 3.11 and pinned GND where required. Record commands, exits, counts and skips. Require exit 0 from each test selection with every required case executed. The exits below are the commands under test in otherwise clean fixtures.
 
-| Linked worktree case | Staged and cumulative expected result |
+**Phase 1 · MVP, CALLS, HISTORY.** Author and run the exact MVP node, then all `regex_review` cases in `tests/test_commit_checks.py`. Exercise §2 and this matrix through staged and cumulative checks in a linked worktree wherever both apply. Include direct imports, aliases and canonical imports. Preserve refused commits in disposable histories. Test Git’s hook refusal separately from checker exits.
+
+| Case | Required observation |
 |---|---|
-| Unchanged, line-only move, unrelated file or shadowed non-regex call | 0, no new call |
-| New call, changed pattern or flags, additional duplicate | 1, exact path, symbol, operation, location and count |
-| Same-change inventory expansion with a new call | 1, both paths visible despite the green inventory test |
-| Call and inventory in separate commits, either order | 1 with both paths once both are present, including the second staged view over a committed first change |
-| Matching prior decision on target, branch reconciled | 0, matched reference and any inventory change visible |
-| Candidate-only decision or wrong scope on a protected base | 1, outstanding call remains |
-| Required evaluation unavailable | 2 with affected input and recovery action |
+| Unchanged, line move, unrelated edit, shadowed name or deleted source | 0, no new call |
+| New, duplicated or changed pattern, flags or move across files or symbols | 1, exact path, symbol, operation, location and count |
+| Same-change inventory expansion with a new call | 1, both paths despite the green inventory test |
+| Call and inventory in separate commits, either order | Call alone 1, inventory alone 0 with notice, both 1 naming both paths even in the second staged view |
+| Inventory edit reverted with a new call retained, including via merge | 1, still disclose the inventory path. Revert the call too for 0 with notice. |
+| Target adds matching decision after divergence | 2 for drift, then 0 after reconciliation with reference and inventory edit visible. A second copy above the ceiling exits 1. |
+| Candidate-only decision, wrong scope or policy removal plus replacement checker | With each variant a new uncovered call still exits 1 via the trusted runner. Policy-only edits or removal with no new calls exit 0 under unchanged target rules. |
+| Unselected target with proposed policy, or component rules alone | 0 pending or unselected respectively. With guard enabled and component rules off, a new call exits 1. |
+| Alternate index containing a new call under a nested project, unstaged reversal | 1 for that index and committed equivalent. A clean selected index ignores unstaged additions and exits 0. |
+| No unique base under protection, unsupported schema, missing evaluator, failed source read or missing or deleted mandatory inventory | 2 with remedy. Exercise each separately. |
+| Later project command reports 1 | Observe the protected result first. For regex results 0, 1 and 2 (unsupported schema) require combined exits 1, 1 and 2 and both diagnostics. |
 
-**Phase 1 · MVP, CALLS, HISTORY.** Run the exact MVP command above, then the proposed `regex_review` selection in `tests/test_commit_checks.py`. Assert the matrix for canonical imports, aliases and direct imports. Use disposable history construction to preserve refused commits for range tests. Check Git's actual hook refusal separately from the checker exit. Include an unselected control with component rules enabled and an enabled control with component rules off.
+**Phase 2 · HOOK, GUIDE.** Run the integrated `exit` selection above. Exercise trusted `install.py --phase-readiness --target REF` against the real checkout. Use the supplied target to establish protection even with no local evidence. Compare the local binding and supplied ref by resolved commit and project prefix. Fail inspection with 2 for unreadable inputs, invalid trusted policy or unresolved supplied target. Under protection require 1 with recovery advice for absent or mismatched local enrollment, missing hook, stale bundle or unverifiable manual dispatch. Test each, including absent enrollment with policy removed from both HEAD and index. Pair a current plugin with a known old hook observed separately to exit 0. Confirm inspection never executes that hook. Require 0 for correctly bound managed dispatch or verified manual dispatch to known capable bytes. For manual dispatch require a reviewed launcher with unconditional status propagation. A matching line alone is insufficient.
 
-**Phase 2 · HOOK, GUIDE.** Run the integrated `exit` selection above. Assert named plugin and checker identities, effective coverage and recovery for missing, stale, current and unselected installations. Preserve readiness exit 1 for an unusable hook and 2 for inspection errors. Show a required preflight refusal even if an old hook reports success. In a fresh linked worktree follow the published example through refusal and correction. Capture both results. Select affected upgrade, sync and report callers in the spec.
+With no selection preserve existing readiness results. Test the same manual hook with the expected line but unverified control flow (0 unselected, 1 protected) and a missing hook (1 in either case). Compare source-only and installed-plugin checkouts with identical working dispatch (both 0), then remove dispatch with the release still installed (1). Assert release or source identity, hook path, bundled checker identity, rule selection and unknowns separately. Follow the published example in a fresh linked checkout. Capture refusal and correction. Select affected upgrade, sync and report callers in the spec.
 
 **Both phases · SHIP.** Use [project gates](../../../../.devtools/project.md#gates) for build, merge-base parity, isolated behavior with success and refusal mutations, strict and changed index, staged and range checks and applicable reachability evidence. Bump and regenerate with skill changes. Recheck previous-release upgrade and relevant focused suites. Exact new fixture selectors beyond the declared commands remain for the specs.
 
@@ -130,4 +150,4 @@ The MVP node and `regex_review` cases are proposed tests to author. Run focused 
 | Phase 1 owner gate | Ratify policy schema, supported signatures, dynamic-expression limits, binding of the local target and handling of policy changes. Which pattern changes can static analysis miss? |
 | Phase 2 owner gate | Ratify compatibility of diagnostics and required preflight. Which evidence distinguishes a working checkout from an installed release? |
 
-The owner's request authorizes planning. Implementation remains pending the plan ruling, execution request and phase 1 owner gate.
+The owner authorized planning, local commits and the two agy reviews. Implementation remains pending the plan ruling, execution request and phase 1 owner gate.
