@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
     runner = "devtools/plugin_parity.py"
     reviewed = {
-        runner: "821f1fcdec48b540e50de7b056c31acdcef82955105d3003a6adacabdc3ff80e",
-        "tests/fixtures/plugin-parity/cells.json": "2b8d9fea74e4abd9f4b5f023d66a2245d9f32b592794bcc9d9bae04062e794e4",
+        runner: "47e1c7153232400bb42e40d4d6035507d3af0c0636ad2cc54170d43b5c81e5a5",
+        "tests/fixtures/plugin-parity/cells.json": "523ab5aa6de374580e3698a4936d13aadf3dd2c7df4022256970b858661ce827",
     }
     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]

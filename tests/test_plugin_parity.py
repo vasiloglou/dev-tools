@@ -1604,3 +1604,15 @@ def test_parity_prove_numeric_and_advisory(repo, provider, anchor, change, diagn
     rebuild(repo)
     done = run_probe(repo, "phase_tool", provider)
     assert done.returncode == 1 and diagnostic in done.stderr, done.stderr
+
+
+def test_parity_numbered_plan_findings(repo):
+    mutation = """
+original_plan_rows = plan_rows
+def plan_rows(text, rows, answers, obligations):
+    if any("#### 1." in answer for answer in answers.values()):
+        return ["numbered findings were dropped"]
+    return original_plan_rows(text, rows, answers, obligations)
+"""
+    broken = run_probe(repo, "review_tool", mutation=mutation)
+    assert broken.returncode == 1 and "numbered findings were dropped" in broken.stderr, broken

@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "2b8d9fea74e4abd9f4b5f023d66a2245d9f32b592794bcc9d9bae04062e794e4"
+CASE_SHA256 = "523ab5aa6de374580e3698a4936d13aadf3dd2c7df4022256970b858661ce827"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -2852,6 +2852,11 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         observed(problems, [])
         ids = observed([r["Id"] for r in rows], ["F1", "F2"])
         missing = check(self.root, header + first, True, plan_answers=replies)[1]
+        numbered = {"codex": "### Review Findings\n#### 1. Missing case\n#### 2. Missing flag\n"
+                             "### Checks\n#### 3. Input\nVERDICT: CHANGES_REQUESTED\n"}
+        observed(check(self.root, complete, True, plan_answers=numbered)[1], [])
+        omitted = check(self.root, header + first, True, plan_answers=numbered)[1]
+        observed(omitted, ["codex: missing F2"])
         return [observed(choices, ["claude", "codex"]), ids], [err, observed(missing, ["codex: missing F2"])]
 
     def phase_verification(self, path):

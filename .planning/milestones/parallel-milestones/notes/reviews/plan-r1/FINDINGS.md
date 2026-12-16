@@ -2,7 +2,7 @@
 
 Gemini 4 Neon High through `agy` requested changes to the original draft at `2d2e8c6ea9dffa50cdef252f20522e4e310b07a7`. The digest is `82a7e288f8547897c32bb0d565d96c801403ff09b286796858e62ca09318ff92`. The [answer](review.md) is unchanged. It names defects with numeric headings 1–7. F1–F7 below refer to those exact numbers in order. The numeric headings and ledger rows correspond one to one.
 
-**Gate status.** The released 0.2.45 helper verified the response, model, effort and packet digests. Its `declarations` reader extracted zero finding IDs because the headings omit the F prefix. The review status check cannot match the rows to the original answer. Preserve the original and resolve that format issue before the plan gate. No further round has been selected.
+**Checker result.** The released 0.2.45 reader recognized no IDs in the numbered headings. On beast-3 both locally rebuilt 0.2.46 plugins replayed the original answer and committed ledger history with seven matching rows and no round problems. The answer SHA-256 remains `129c10d65d7ab848315d81ffa023b921fb4ec6c70315565054cedbf085da7739`. The status command exited 1 because the plan changed after review. The approval reader requires the owner's `dvt-plan-delta` at the plan gate. No second round was selected.
 
 **Method.** Replayed the examples against the committed plan and inspected the corresponding source at its parent `31a88c74`. These are contract checks. No scheduler has been implemented. The original classification is in `b223d038`. Fixed rows refer to plan changes and proposed regression cases. No scheduler tests have run. The ledger makes no ruling.
 

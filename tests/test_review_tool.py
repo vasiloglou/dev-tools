@@ -3294,3 +3294,40 @@ def test_verified_native_panel_retry(panel, tmp_path, side):
     coordinator.database.unlink()
     assert p.unit("complete")["verification"]["panel"]
     assert not seen
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+def test_plan_triage_numbered_defects(tmp_path, side):
+    import runpy
+    check = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
+    first = plan_row("agy")
+    second = plan_row("agy", "F2")
+    text = ("### Contract Defects (Blocking)\n\n#### 1. One writer\n"
+            "1. Reproduce it\n2. Observe the conflict\n"
+            "~~~text\n#### 2. Example only\n~~~\n"
+            "#### 2. Lost proof\n### What Was Verified\n#### 3. Inputs\n"
+            "VERDICT: CHANGES_REQUESTED\n")
+    replies = {"agy": text}
+    assert not check(tmp_path, plan_ledger(first, second), True, plan_answers=replies)[1]
+    assert check(tmp_path, plan_ledger(first), True, plan_answers=replies)[1] == ["agy: missing F2"]
+    assert check(tmp_path, plan_ledger(first, first, second), True, plan_answers=replies)[1]
+    assert check(tmp_path, plan_ledger(second), True, plan_answers=replies)[1] == ["agy: missing F1"]
+    assert check(tmp_path, "No findings.", True, plan_answers=replies)[1]
+    assert replies["agy"] == text
+
+
+def test_plan_triage_numbered_heading_boundaries(tmp_path):
+    import runpy
+    check = runpy.run_path(str(ROOT / "plugins/dvtm/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
+    one = plan_ledger(plan_row())
+    heading = "## Findings\n### 1. Lost update\n"
+    verdict = "VERDICT: CHANGES_REQUESTED\n"
+    assert not check(tmp_path, one, True, plan_answers={"codex": heading + verdict})[1]
+    for invalid in ("## Evidence\n### 1. Lost update\n", "## Findings\n1. A list item\n",
+                    "## Findings\n#### 1. Too deep\n", "```md\n" + heading + "```\n",
+                    heading + "### 1. Repeated\n", heading + "F1. Another defect\n",
+                    heading + "### 03. Malformed\n", heading + "### 3. Skipped\n"):
+        assert check(tmp_path, one, True, plan_answers={"codex": invalid + verdict})[1], invalid
+    for extra in ("### 3. Skipped\n", "F2. Ambiguous second format\n"):
+        ledger = plan_ledger(plan_row(), plan_row(fid="F3" if extra.startswith("#") else "F2"))
+        assert check(tmp_path, ledger, True, plan_answers={"codex": heading + extra + verdict})[1]

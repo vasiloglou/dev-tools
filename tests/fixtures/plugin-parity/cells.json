@@ -235,8 +235,8 @@
     },
     "review": {
       "mode": "both",
-      "positive": "Select the other reviewer, check the panel verdict, match both plan findings and settle inherited questions",
-      "negative": "Reject absent driver, unsupported verdict, omitted plan finding F2 and unanswered question",
+      "positive": "Select the other reviewer, check the panel verdict, match explicit IDs and numbered plan findings and settle inherited questions",
+      "negative": "Reject absent driver, unsupported verdict, omitted plan finding F2 in either format and unanswered question",
       "owners": {
         "skills/review-pr/SKILL.md": "read the supplied PR diff after opening this skill",
         "skills/review-panel/SKILL.md": "panel-synthesis --round-id ROUND --clusters CLAIMS.json",

@@ -2794,6 +2794,35 @@ def declarations(answer):
     return labels + [fid for fid in summaries if fid not in declared]
 
 
+def numbered_findings(answer):
+    """Read numeric subheadings only within an explicit findings or defects section."""
+    # The standalone synced reviewer cannot import the phase tool's Markdown reader.
+    section = fence = None
+    numbers = []
+    for line in answer.splitlines():
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
+                fence = None
+            continue
+        if marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
+            fence = marker[1]
+            continue
+        heading = re.match(r" {0,3}(#{1,6})[ \t]+(.+)", line)
+        if not heading:
+            continue
+        level, title = len(heading[1]), heading[2].strip()
+        if section and level <= section:
+            section = None
+        if re.fullmatch(r"(?:(?:plan|contract|review) )?(?:findings|defects)(?: \([^)]+\))?", title, re.I):
+            section = level
+        elif section and level == section + 1:
+            item = re.match(r"([0-9]+)\.[ \t]+\S", title)
+            if item:
+                numbers.append(item[1])
+    return numbers
+
+
 def plan_convergence(history):
     """Measure each seat independently. Missing evidence can establish no stop or permission."""
     reports = sum(len(rows) for seats in history for rows in seats.values())
@@ -3330,6 +3359,11 @@ def plan_rows(text, rows, answers, obligations):
     expected, problems = set(), []
     for seat, answer in answers.items():
         labels = declarations(answer)
+        numbers = numbered_findings(answer)
+        if numbers:
+            if labels or any(number != str(i) for i, number in enumerate(numbers, 1)):
+                problems.append(f"{seat}: use one finding format and consecutive unique numbers starting at 1")
+            labels.extend("F" + number for number in numbers)
         verdict = terminal_verdict(answer)
         if (verdict not in VERDICTS or sum(terminal_verdict(line.lstrip("# ")) in VERDICTS
                                            for line in answer.splitlines()) != 1
