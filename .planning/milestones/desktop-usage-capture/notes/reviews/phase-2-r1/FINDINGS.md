@@ -2,5 +2,5 @@
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | GitHub source links fail | yes | hardening | open | — | Both relative source targets are absent. Verify repository paths and headings alongside the installed instructions. |
-| F2 | Guide snippet can drift | yes | hardening | open | — | The committed tests check words and run a separate example. Retain the successful external snippet exercise in the suite. |
+| F1 | GitHub source links fail | yes | hardening | fixed | 68f72a11 | Two broken source-relative targets reproduced. test_desktop_route_guide checks both canonical source links and heading targets for both installs. |
+| F2 | Guide snippet can drift | yes | hardening | fixed | 68f72a11 | test_desktop_route_guide_example now executes the snippet from both installed guides against a synthetic peer. |
