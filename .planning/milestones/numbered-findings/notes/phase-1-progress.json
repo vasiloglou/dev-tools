@@ -1,0 +1,10 @@
+{
+  "action": "start",
+  "approval_sha256": "840b8899daaec75fde7b8cdaae43a988bf28e5de59da48258df28fa14b8be354",
+  "head": "2b4089132ce69151f7920324f85850d52d02e521",
+  "milestone": "numbered-findings",
+  "phase": "phase-1",
+  "planning_dir": ".planning",
+  "previous": null,
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
+}
