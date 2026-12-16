@@ -28,6 +28,14 @@ Use the released dvtm controller with Codex CLI 0.177.4, gpt-6.2-astra and the e
 
 Keep the first qualification and measured test-writing turn in the original ledger. A preflight rejected 0.178.0 before launch. Use a separate private installation of 0.177.4 and a new route ledger capped at five launches. This authorizes one no-edit qualification and four remaining coding turns, seven launches in total across the two ledgers. Preserve the 900-second limit, model, account, checkout, review restrictions, spec and fixtures.
 
+## Controller extension
+
+2026-12-15 · Owner ruling after two configuration refusals
+
+> Allow up to four additional launches including up to two qualifications, stop when the implementation checks are satisfied.
+
+The original two launches and the five reservations on the pinned route remain charged. Two of those five were refused before turn entry when the effective configuration fingerprint differed. The digest alone does not identify the changed setting. Retain both ledgers. Authorize a further ledger capped at four attempts, including at most two no-edit qualifications, for native evidence integration and verification repairs only. Preserve the private pinned 0.177.4 executable, model, account, checkout, 900-second maximum and zero reviewer launches. Stop as soon as the implementation checks are satisfied. The spec, examples and estimates are unchanged.
+
 Owner approved the spec and estimates on these bytes.
 
 ## Bound inputs (SHA-256)
