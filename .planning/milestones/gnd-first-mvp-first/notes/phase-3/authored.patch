@@ -1,0 +1,965 @@
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index b14085d1..16eb842d 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.47
++0.2.48
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 2f22f7bd..038862fc 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -40,8 +40,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "67215fbdb73eb9329bee9b2ca63f8590b133be0ffc7344e1880f859fb86b776a",
+-    "tests/fixtures/plugin-parity/cells.json": "d6fa467ef2935254fe205eef783623b99382ce979aa3a2a8d3c4322da7f3949d",
++    "devtools/plugin_parity.py": "0972f86a95978dc480c799e724da64b3c7c9c6ab7cca7434042f830673ccd4f2",
++    "tests/fixtures/plugin-parity/cells.json": "e68a3ff5e993a32b2c5d55f948276b4331e7aab99623cccc7d93a821426ce009",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 97c19e29..c9651e61 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "d6fa467ef2935254fe205eef783623b99382ce979aa3a2a8d3c4322da7f3949d"
++CASE_SHA256 = "e68a3ff5e993a32b2c5d55f948276b4331e7aab99623cccc7d93a821426ce009"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+@@ -2819,6 +2819,15 @@ runpy.run_path(sys.argv[0], run_name="__main__")
+             missing = observed(exc.args[0], "DEPENDENCY")
+         else:
+             raise ValueError("missing refusal: DEPENDENCY")
++        body = ("## Boundary of this run\none report\n# Claim\nindexed\n"
++                "## Gate output (verbatim)\nsample output\n~~~stdout\n# Claim\n~~~~\n## Open questions\n")
++        sections = observed(state["check_sections"](body, "plan"), {
++            "# Claim": "indexed", "## Gate output (verbatim)": "sample output\n    # Claim",
++            "## Boundary": "one report", "## Open questions": "",
++        })
++        exposed = body.replace("~~~stdout\n", "").replace("~~~~\n", "")
++        ambiguous = refused("missing or ambiguous record section: # Claim", state["check_sections"],
++                            exposed, "plan", error=state["Refusal"])
+         with tempfile.TemporaryDirectory(dir=self.root.parent) as scratch:
+             project = project_at(Path(scratch))
+             client = "codex" if path.parents[1].name == "process-phase" else "claude"
+@@ -2826,8 +2835,39 @@ runpy.run_path(sys.argv[0], run_name="__main__")
+                          delivery=dict.fromkeys(CLIENTS, "disabled") | {client: "plugin"})
+             (project / CONFIG).write_text(json.dumps(route))
+             with chdir(project):
+-                ready, refusal = self.premise_approval(path.with_name("phase_tool.py"), project, client, receipt, spec)
+-        return [good, first.contracts[db.head]["requirement"], ready], [duplicate, missing, refusal]
++                tool = path.with_name("phase_tool.py")
++                ready, refusal = self.premise_approval(tool, project, client, receipt, spec)
++                route["workflow"] = "phase" if path.parents[1].name == "process-roadmap-phase" else "milestone"
++                (project / CONFIG).write_text(json.dumps(route))
++                inspected, regex = self.reader_audit(tool, project)
++        return ([good, first.contracts[db.head]["requirement"], ready, sections, inspected],
++                [duplicate, missing, refusal, ambiguous, regex])
++
++    def reader_audit(self, tool, project):
++        source = project / "outline.py"
++        parse = "return [line[2:] for line in text.splitlines() if line.startswith('# ')]"
++        clean = ("from re import findall as collect\n"
++                 f"def headings(text):\n    {parse}\n"
++                 "def index_report(payload):\n    return headings(payload)\n")
++        substituted = clean.replace(parse, "return collect(r'(?m)^# (.+)$', text)")
++        args = ("reader-audit", "--source", source.name, "--reader", "headings", "--consumer", "index_report",
++                "--format", "json")
++
++        def audit(raw, code):
++            source.write_bytes(raw.encode())
++            reply = json.loads(command(tool, *args, code=code)[0])
++            observed(reply["ok"], code == 0)
++            data = reply["data"]
++            observed([data["source"], data["sha256"], data["reader"], data["consumer"]],
++                     [source.name, digest(raw.encode()), "headings", "index_report"])
++            return reply
++
++        accepted = audit(clean, 0)["data"]
++        inspected = observed(accepted["inspected"], {"headings": 2, "index_report": 4})
++        denied = audit(substituted, 1)
++        observed(denied["error"]["code"], "READER_AUDIT")
++        observed([denied["data"]["function"], denied["data"]["line"]], ["headings", 3])
++        return inspected, observed(denied["error"]["message"], "outline.py:3 (headings): regex call in structured reader")
+ 
+     def premise_approval(self, tool, project, client, receipt, spec):
+         # Background packing after a fixture commit can change .git/objects
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index c9c16239..92e6cf64 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "67215fbdb73eb9329bee9b2ca63f8590b133be0ffc7344e1880f859fb86b776a",
+-        "tests/fixtures/plugin-parity/cells.json": "d6fa467ef2935254fe205eef783623b99382ce979aa3a2a8d3c4322da7f3949d",
++        runner: "0972f86a95978dc480c799e724da64b3c7c9c6ab7cca7434042f830673ccd4f2",
++        "tests/fixtures/plugin-parity/cells.json": "e68a3ff5e993a32b2c5d55f948276b4331e7aab99623cccc7d93a821426ce009",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/docs/milestone.html b/docs/milestone.html
+index e0866fe0..10ed902b 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -779,6 +779,14 @@ PY</pre>
+     </li>
+     <li>
+       <h3>Implement and verify</h3>
++      <p>A numbered record can quote <code># Claim</code> inside fenced gate output.
++        Remove the fence and the duplicate heading makes the record ambiguous.
++        Verification and the question sweep read those sections the same way.</p>
++      <p>When a Python reader changes, select its project-relative file and direct
++        consumer at the owner gate. The installed
++        <code>phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME</code>
++        checks the named functions and direct local reader helpers. The owner
++        reviews indirect calls and the meaning of the parsed result.</p>
+       <p>Run focused tests for the change and its affected consumers. <strong>A declared behaviour needs a test that can fail it.</strong> After the example works, choose the smallest ready addition within the approved scope. Check its effect and rerun the original example. Optional additions need your selection. Keep all required verification, review and close gates, even when a single phase delivers everything.</p>
+     </li>
+     <li>
+diff --git a/docs/phase.html b/docs/phase.html
+index 72325ed6..44bb1f0e 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -148,6 +148,12 @@
+     </li>
+     <li>
+       <h3>Verify</h3>
++      <p>For a changed structured Python reader, the owner selects its file and
++        the function that consumes it. From the project root use the installed
++        <code>phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME</code>
++        with a relative path. It inspects direct calls and can locate a multiline
++        regex in a reader or a second parse in the consumer. Keep a focused
++        example for runtime behavior and review indirect calls separately.</p>
+       <p>For an installed plugin, an owner can select extra completion checks
+         in <code>NN-DVT-VERIFICATION.json</code> under the planning root.
+         Bind its digest in the phase decision. Keep the focused results and
+diff --git a/skills/milestone/process-phase/references/milestone-record-format.md b/skills/milestone/process-phase/references/milestone-record-format.md
+index 53e83f9f..936663fd 100644
+--- a/skills/milestone/process-phase/references/milestone-record-format.md
++++ b/skills/milestone/process-phase/references/milestone-record-format.md
+@@ -108,13 +108,29 @@ for an exit code -- write "exited 0", not "passed"; "exited 3", not "failed".
+ 
+ ## Refactoring review
+ 
+-- Required for phase-scoped records (station: "phase-N"); optional
+-  elsewhere. Exactly two honest answers: refactors EXECUTED, each named
++- The native reader requires this section for every scope except `plan`.
++  Exactly two honest answers: refactors EXECUTED, each named
+   and behavior-preserving, or "none needed" argued from what the work
+   actually touched. A deferred refactor is an open question with a named
+   target, never silent debt.
+ ```
+ 
++The native record check and question sweep use the same section reader.
++It accepts a leading UTF-8 BOM and CRLF at the record boundary. In the body,
++any physical line starting with `#` ends the preceding section. The required
++titles shown above can appear in any order. A title must start at column zero
++and match exactly, optionally followed by a literal space and a suffix, as
++in `## Boundary of this run`. Each required title must occur once. Content
++is trimmed at the section edges. Only `## Open questions` may be empty.
++
++A fence opens with three or more backticks or tildes after zero to three
++spaces. A closer allows the same indentation range and must use the same
++character at least as many times, followed only by optional spaces. Fence
++markers and blank captured lines are omitted. Each nonblank captured line
++keeps its indentation and gains four spaces, so a heading printed in gate
++output stays in that section. An unclosed fence, a missing or repeated
++required heading, or missing required content produces `BAD_RECORD`.
++
+ Rules the shape carries:
+ 
+ - **The claim never merges families.** A record about one gate's outcome cites another gate's result by digest if it needs to; it never presents the two as one verdict.
+diff --git a/skills/milestone/process-phase/references/review-and-record.md b/skills/milestone/process-phase/references/review-and-record.md
+index 84f6d542..91c9730d 100644
+--- a/skills/milestone/process-phase/references/review-and-record.md
++++ b/skills/milestone/process-phase/references/review-and-record.md
+@@ -35,6 +35,13 @@ input the tests and fixtures lack. The review helper writes it into every
+ `phase` and `pr` brief; a project's own instrument carries the same
+ instruction.
+ 
++For a changed structured reader, compare the selected reader and consumer with
++the diff. Check a legal input that resembles a delimiter inside quoted output,
++then expose that delimiter and check the expected result. Record the audit's
++source digest, inspected names and exit alongside the behavioral evidence.
++Identify any indirect calls or other consumers that still need owner review.
++
++
+ ### The rules that make a review evidence
+ 
+ - **Reproduce before believing.** Every finding is reproduced against the code
+diff --git a/skills/milestone/process-phase/references/standing-rules.md b/skills/milestone/process-phase/references/standing-rules.md
+index 493b6981..64af0f50 100644
+--- a/skills/milestone/process-phase/references/standing-rules.md
++++ b/skills/milestone/process-phase/references/standing-rules.md
+@@ -103,6 +103,22 @@ rule's one home; the review brief and the other references cite it.
+   rule. A wider pattern that also matches the reviewer's input is the same
+   defect with one more example.
+ 
++When a diff changes a Python reader for structured text, the reviewer identifies
++the reader and its consuming function. The owner selects the pair at the spec
++gate. From the project root run the installed
++`phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME --format json`.
++Use a project-relative regular file and two distinct module-level functions in
++that file. The audit reads Python syntax, follows direct local calls from the
++reader, and checks for one direct reader call and a second parse in the consumer.
++A regex call in the reader or its inspected helpers is grounds for refusal.
++A whole-token check on a separate identifier remains valid. Prove retains its
++own stricter no-regex audit.
++
++Review dynamic dispatch, cross-module calls, runtime reachability and
++independent implementations of the same grammar with the owner. Record the
++scope of any unsupported inspection and test the reader on real inputs.
++
++
+ ### The repair round is itself a hazard
+ 
+ A repair pass over a reviewed artifact introduces defects of its own. Any
+diff --git a/skills/milestone/process-phase/references/verification-selection.md b/skills/milestone/process-phase/references/verification-selection.md
+index ad9a741a..9d09fb49 100644
+--- a/skills/milestone/process-phase/references/verification-selection.md
++++ b/skills/milestone/process-phase/references/verification-selection.md
+@@ -185,6 +185,15 @@ what the phase is and is not claiming.
+    when the remainder stays on its broader cadence. Delete or consolidate a
+    redundant assertion only after identifying the surviving protective case.
+ 
++For a changed structured Python reader, name the selected project-relative
++file, reader and consumer in the ledger. Run the installed
++`phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME --format json`
++on those bytes. Retain the reported names and digest, and the line and reason
++for a refusal. Pair the syntax check with a valid input and a mutation that
++the reader must refuse. An empty or unsupported inspection leaves the
++obligation open for the owner.
++
++
+ ## Exhaustive historical replays — explicit request only
+ 
+ An exhaustive historical replay is outside the reduced phase selection. Changes
+diff --git a/skills/phase/process-phase/references/implement.md b/skills/phase/process-phase/references/implement.md
+index 375a0e0a..bf91da48 100644
+--- a/skills/phase/process-phase/references/implement.md
++++ b/skills/phase/process-phase/references/implement.md
+@@ -291,6 +291,14 @@ coders round --phase-dir "$phase_folder" --task "$task_id" --coder "$actual_tool
+ 
+ Use a project-unique id such as NN-MM-T1 in every round and commit for that task. Choose accepted, scope-refused, test-failed or failed. Use `--discarded` when none of the round's edits survive. If later work discards an earlier round's edits, repeat that row with `--replace --discarded` before the task commit. If the supervisor edits the task itself, including when it takes over discarded work, treat that edit as the next primary round. Measure elapsed seconds, run the same scope gate and focused tests, and log the supervisor's actual tool/model and retention decision before committing. Include its trailer alongside any earlier coder whose edits survived. Stage the phase's coders-rounds.jsonl after collecting the track results. SUMMARY still records stuck-task approvals.
+ 
++When changing a structured Python reader, identify the reader and its direct
++consumer in the diff. Use one reader for the body. For example, exercise a
++heading inside captured output, then remove the fence to expose a duplicate.
++For an owner-selected pair, run the installed
++`phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME --format json`
++from the project root with the actual relative path and module function names.
++
++
+ ### 2.4 Corrective work
+ 
+ A failing test drives the next focused fix. Normal fixes within approved scope
+diff --git a/skills/phase/process-phase/references/verify.md b/skills/phase/process-phase/references/verify.md
+index 5e56b6ce..6274485c 100644
+--- a/skills/phase/process-phase/references/verify.md
++++ b/skills/phase/process-phase/references/verify.md
+@@ -21,6 +21,12 @@ For a declared paid entry point, the transition into Verify reads previously rec
+ 3. Complete only the remaining static checks in `gates.md`. Reuse valid existing
+    results; optional code review is not a blocking gate. Replays may be ordinary
+    tests, not a separate validation campaign.
++   For a selected structured reader, check the installed
++   `phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME --format json`
++   result against the changed file, digest and function names. Retain the
++   command and exit with the focused cases. A refusal gives a reason and,
++   for a detected call, its line. Take unsupported syntax, indirect calls and
++   questions about runtime behavior to the owner.
+ 4. Write `NN-VERIFICATION.md` from `../templates/VERIFICATION.md`: acceptance
+    outcomes, commands/results, remaining failures and dispositions. Link the
+    focused results and final log; do not create per-round evidence packets or
+diff --git a/skills/phase/process-phase/scripts/milestone_state.py b/skills/phase/process-phase/scripts/milestone_state.py
+index b35087a3..0b15c174 100644
+--- a/skills/phase/process-phase/scripts/milestone_state.py
++++ b/skills/phase/process-phase/scripts/milestone_state.py
+@@ -531,31 +531,46 @@ def record_header(header):
+     return fields
+ 
+ 
+-def check_sections(body, scope):
+-    sections = ["# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"]
+-    if scope != "plan":
+-        sections.append("## Refactoring review")
+-    # Example headings in captured stdout do not begin or duplicate a section.
++def _record_lines(body):
++    """Yield visible physical lines, indenting nonblank captured output."""
+     fence = None
+-    visible = []
+     for line in body.split("\n"):
++        marker = line.lstrip(" ")
++        fence_indent = len(line) - len(marker) <= 3
+         if fence:
+-            if re.fullmatch(r" {0,3}" + fence + r" *", line):
++            if fence_indent and marker.startswith(fence) and not marker.rstrip(" ").strip(fence[0]):
+                 fence = None
+             elif line.strip():
+-                visible.append("    " + line)
+-        elif match := re.match(r" {0,3}(`{3,}|~{3,})", line):
+-            fence = match[1][0] + "{%d,}" % len(match[1])
++                yield "    " + line
++        elif fence_indent and marker.startswith(("```", "~~~")):
++            fence = marker[:len(marker) - len(marker.lstrip(marker[0]))]
+         else:
+-            visible.append(line)
++            yield line
+     require(not fence, "BAD_RECORD", "unterminated output fence")
+-    body = "\n".join(visible) + "\n"
++
++
++def check_sections(body, scope):
++    sections = ["# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"]
++    if scope != "plan":
++        sections.append("## Refactoring review")
++    occurrences = {title: [] for title in sections}
++    lines = None
++    for line in _record_lines(body):
++        if line.startswith("#"):
++            lines = None
++            for title in sections:
++                if line == title or line.startswith(title + " "):
++                    lines = []
++                    occurrences[title].append(lines)
++                    break
++        elif lines is not None:
++            lines.append(line)
+     content = {}
+-    for title in sections:
+-        matches = re.findall(r"^" + re.escape(title) + r"(?: [^\n]*)?\n((?:(?!^#).)*)", body, re.M | re.S)
+-        require(len(matches) == 1 and (matches[0].strip() or title == "## Open questions"),
++    for title, matches in occurrences.items():
++        value = "\n".join(matches[0]).strip() if len(matches) == 1 else ""
++        require(len(matches) == 1 and (value or title == "## Open questions"),
+                 "BAD_RECORD", f"missing or ambiguous record section: {title}")
+-        content[title] = matches[0].strip()
++        content[title] = value
+     return content
+ 
+ 
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index ca49fc87..ffa0610a 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -28,6 +28,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
+     phase_tool.py wave-exposure NN W --base FULL_SHA [--source-root src] [--harness codex|claude]
+                     [--missing-first | --candidate FULL_SHA --stage first|repair --manifest FILE --manifest-sha256 HEX]
+     phase_tool.py facts --phase NN
++    phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME
+ 
+ Common options: --format json|md, --root DIR.
+ Exit codes: 0 ok, 1 domain failure, 2 usage error or a settings file it cannot use.
+@@ -8702,6 +8703,205 @@ def governed_replay(root, rev, branch):
+     return False
+ 
+ 
++def _reader_module_nodes(tree):
++    """Only bindings in module code can supply globals to the selected functions."""
++    pending = list(tree.body)
++    while pending:
++        node = pending.pop()
++        yield node
++        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
++            pending.extend(ast.iter_child_nodes(node))
++
++
++def _reader_regex(expr, engines, imports):
++    """Recognize re bindings and the pattern API on an explicitly imported object."""
++    methods = {"search", "match", "fullmatch", "split", "findall", "finditer", "sub", "subn", "scanner"}
++    while isinstance(expr, (ast.Call, ast.Attribute)):
++        if isinstance(expr, ast.Call):
++            expr = expr.func
++        else:
++            if expr.attr in methods and isinstance(expr.value, ast.Name) and expr.value.id in imports:
++                return True
++            expr = expr.value
++    return isinstance(expr, ast.Name) and expr.id in engines
++
++
++def _reader_imports(nodes, inherited=((), ())):
++    engines, imports = map(set, inherited)
++    assignments = []
++    for node in nodes:
++        if isinstance(node, (ast.Import, ast.ImportFrom)):
++            for alias in node.names:
++                name = alias.asname or alias.name.split(".")[0]
++                imports.add(name)
++                module = node.module if isinstance(node, ast.ImportFrom) else alias.name
++                if (module or "").split(".")[0] in {"re", "regex"}:
++                    engines.add(name)
++        elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value:
++            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
++            assignments.extend((target.id, node.value) for target in targets if isinstance(target, ast.Name))
++    # An imported matcher, a bound method and a compiled pattern can all be renamed.
++    while True:
++        sizes = len(engines), len(imports)
++        for name, value in assignments:
++            if _reader_regex(value, engines, imports):
++                engines.add(name)
++            elif isinstance(value, ast.Name) and value.id in imports:
++                imports.add(name)
++        if sizes == (len(engines), len(imports)):
++            return engines, imports
++
++
++def _reader_body_names(fn, body):
++    names = {body}
++    aliases = [(node.value.id, target.id) for node in ast.walk(fn)
++               if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.Name)
++               for target in (node.targets if isinstance(node, ast.Assign) else [node.target])
++               if isinstance(target, ast.Name)]
++    while more := {target for source, target in aliases if source in names} - names:
++        names.update(more)
++    return names
++
++
++def _reader_eager(parent, child):
++    """Which subexpressions of this statement must be evaluated on entry?"""
++    if isinstance(parent, (ast.If, ast.IfExp, ast.While)):
++        return child is parent.test
++    if isinstance(parent, ast.For):
++        return child is parent.iter
++    if isinstance(parent, ast.BoolOp):
++        return child is parent.values[0]
++    if isinstance(parent, ast.Compare):
++        return child in (parent.left, parent.comparators[0])
++    if isinstance(parent, ast.stmt):
++        return isinstance(parent, (ast.Expr, ast.Return, ast.Assign, ast.AnnAssign)) and child is parent.value
++    return not isinstance(parent, (ast.ListComp, ast.DictComp, ast.SetComp, ast.GeneratorExp))
++
++
++class ReaderAudit:
++    """Syntactic evidence for the named pair and direct local reader dependencies."""
++
++    def __init__(self, tree, data):
++        self.data = data
++        nodes = list(_reader_module_nodes(tree))
++        self.functions = {n.name: n for n in nodes if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
++        _, self.ambiguous = _exposure_bindings(tree)
++        self.imports = _reader_imports(nodes)
++
++    def refuse(self, name, node, reason):
++        line = getattr(node, "lineno", 1)
++        message = f"{self.data['source']}:{line} ({name}): {reason}"
++        raise ToolError("READER_AUDIT", message, data=dict(self.data, line=line, function=name))
++
++    def function(self, name):
++        fn = self.functions.get(name)
++        if fn is None or name in self.ambiguous:
++            self.refuse(name, fn, "missing or ambiguous module function")
++        if not isinstance(fn, ast.FunctionDef) or fn.decorator_list:
++            self.refuse(name, fn, "expected an undecorated module function")
++        if all(isinstance(stmt, ast.Pass) or isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant)
++               for stmt in fn.body):
++            self.refuse(name, fn, "empty function")
++        self.data["inspected"][name] = fn.lineno
++        return fn
++
++    def calls(self, fn):
++        nodes = list(ast.walk(fn))
++        bindings = _reader_imports(nodes, self.imports)
++        if "*" in bindings[1]:
++            self.refuse(fn.name, fn, "unsupported wildcard import")
++        local = {n.id for n in nodes if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del))}
++        local.update(n.arg for n in nodes if isinstance(n, ast.arg))
++        local.update(n.asname or n.name.split(".")[0] for n in nodes if isinstance(n, ast.alias))
++        for node in nodes:
++            if node is not fn and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
++                self.refuse(fn.name, node, "unsupported nested scope")
++            if isinstance(node, ast.Call):
++                name = node.func.id if isinstance(node.func, ast.Name) else None
++                if name in self.functions and name in local:
++                    self.refuse(fn.name, node, f"ambiguous local binding for {name}")
++                yield node, name, _reader_regex(node.func, *bindings)
++
++    def inspect_reader(self, name):
++        pending = [name]
++        while pending:
++            name = pending.pop()
++            if name in self.data["inspected"]:
++                continue
++            fn = self.function(name)
++            for call, target, regex in self.calls(fn):
++                if regex:
++                    self.refuse(name, call, "regex call in structured reader")
++                if target in self.functions:
++                    pending.append(target)
++
++    def owner_call(self, fn, calls, reader):
++        owners = sorted((call for call, target, _ in calls if target == reader.name),
++                        key=lambda n: (n.lineno, n.col_offset))
++        if len(owners) != 1:
++            self.refuse(fn.name, owners[1] if owners else fn, f"expected one direct call to {reader.name}")
++        owner, = owners
++        for stmt in fn.body:
++            if owner in ast.walk(stmt):
++                break
++            for node in ast.walk(stmt):
++                if isinstance(node, ast.Return):
++                    self.refuse(fn.name, node, "return can bypass reader")
++        parents = {child: node for node in ast.walk(stmt) for child in ast.iter_child_nodes(node)}
++        child = owner
++        while parent := parents.get(child):
++            if not _reader_eager(parent, child):
++                self.refuse(fn.name, owner, "unsupported call context can bypass reader")
++            child = parent
++        parameters = reader.args.posonlyargs + reader.args.args
++        if not parameters:
++            self.refuse(reader.name, reader, "expected an explicit body parameter")
++        body = owner.args[0] if owner.args else next(
++            (k.value for k in owner.keywords if k.arg == parameters[0].arg), None)
++        if not isinstance(body, ast.Name):
++            self.refuse(fn.name, owner, "expected a named body argument")
++        return owner, _reader_body_names(fn, body.id)
++
++    def inspect_consumer(self, name, reader):
++        fn = self.function(name)
++        calls = list(self.calls(fn))
++        owner, bodies = self.owner_call(fn, calls, self.functions[reader])
++        for call, target, regex in calls:
++            if call is owner:
++                continue
++            arguments = [*call.args, *(kw.value for kw in call.keywords)]
++            mentions_body = any(isinstance(n, ast.Name) and n.id in bodies for n in ast.walk(call))
++            forwards_body = any(isinstance(arg, ast.Name) and arg.id in bodies for arg in arguments)
++            method = call.func
++            divides_body = (isinstance(method, ast.Attribute)
++                            and method.attr in {"split", "rsplit", "splitlines", "partition", "rpartition"}
++                            and any(isinstance(n, ast.Name) and n.id in bodies for n in ast.walk(method.value)))
++            if divides_body or regex and mentions_body or forwards_body and target not in {"len", "bool"}:
++                self.refuse(name, call, "possible second parse of the reader body")
++
++
++def cmd_reader_audit(pl, args):
++    data = dict(source=args.source, reader=args.reader, consumer=args.consumer, inspected={})
++    try:
++        path = pl.root / dedup_path(args.source)
++        if (path.suffix != ".py" or Path(args.source).anchor or not path.is_relative_to(pl.root)
++                or path.resolve() != path or not path.is_file()):
++            raise ValueError("expected a project-relative regular Python file")
++        raw = path.read_bytes()
++        data["sha256"] = dedup_digest(raw)
++        tree = ast.parse(raw, filename=args.source)
++        compile(tree, args.source, "exec")  # Check scope errors that ast.parse alone accepts.
++        if args.reader == args.consumer or not all(n.isidentifier() for n in (args.reader, args.consumer)):
++            raise ValueError("select two distinct module function names")
++        audit = ReaderAudit(tree, data)
++        audit.inspect_reader(args.reader)
++        audit.inspect_consumer(args.consumer, args.reader)
++    except (ValueError, OSError, RuntimeError, SyntaxError) as exc:
++        line = getattr(exc, "lineno", None) or 0
++        raise ToolError("READER_AUDIT", f"{args.source}:{line}: {exc}", data=dict(data, line=line)) from exc
++    return data
++
++
+ def cmd_milestone(pl, args):
+     return native_adapter()["run"](pl, args, sys.modules[__name__])
+ 
+@@ -8716,6 +8916,7 @@ class SingleValue(argparse.Action):
+ 
+ 
+ COMMANDS = {
++    "reader-audit": cmd_reader_audit,
+     "adoption": cmd_adoption,
+     "milestone": cmd_milestone,
+     "wave-exposure": cmd_wave_exposure,
+@@ -8742,6 +8943,9 @@ def build_parser() -> Parser:
+     common.add_argument("--format", choices=["json", "md"], default=argparse.SUPPRESS)
+     common.add_argument("--root", default=argparse.SUPPRESS)
+     sub = parser.add_subparsers(dest="cmd", required=True, parser_class=Parser)
++    p = sub.add_parser("reader-audit", parents=[common], allow_abbrev=False, help="inspect one reader and its consumer")
++    for option in ("--source", "--reader", "--consumer"):
++        p.add_argument(option, required=True, action=SingleValue)
+     p = sub.add_parser("adoption", parents=[common], allow_abbrev=False, help="preview adoption or show a requested route")
+     action = p.add_mutually_exclusive_group()
+     action.add_argument("--preview", choices=ADOPTION_MODES, action=SingleValue)
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 5b420cf2..72b6c3fe 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -137,8 +137,8 @@
+     },
+     "milestone": {
+       "mode": "milestone",
+-      "positive": "Resolve the two coordinators, read the gate of a native numbered record, verify the independent plan round, bind the first listing check and accept a spec with a matching authorized observation. Match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path. Keep only matched actions and verify separate one-time consent after revocation",
+-      "negative": "Refuse duplicate record fields, missing review evidence, missing spec or ruling instructions, unselected phases, additions without core proof and spec approval relying on an assumption. Refuse an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation. Block omitted actions, total refusals, standing fallback and one-time resume without proof",
++      "positive": "Resolve the two coordinators, read the gate of a native numbered record, verify the independent plan round, bind the first listing check and accept a spec with a matching authorized observation. Match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path. Keep only matched actions and verify separate one-time consent after revocation. Preserve a captured heading as gate output and identify the named Python reader and its consumer",
++      "negative": "Refuse duplicate record fields, missing review evidence, missing spec or ruling instructions, unselected phases, additions without core proof and spec approval relying on an assumption. Refuse an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation. Block omitted actions, total refusals, standing fallback and one-time resume without proof. Refuse an exposed duplicate heading and locate the multiline regex substituted for a structured reader",
+       "owners": {
+         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
+         "skills/process-milestone/SKILL.md": "attest-close",
+@@ -471,14 +471,14 @@
+     },
+     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
+     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+-    "skills/process-milestone-phase/references/milestone-record-format.md": "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
+-    "skills/process-milestone-phase/references/review-and-record.md": "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720",
++    "skills/process-milestone-phase/references/milestone-record-format.md": "5b6bc47a431f4d678acf0000542a424f22f679199ea7cd36486ffa96ccd6bd46",
++    "skills/process-milestone-phase/references/review-and-record.md": "5d83c46e31ad31d03d9904ecd61ed68dbd8c715d7d5d9dde4f6bde563b9e22f1",
+     "skills/process-milestone-phase/references/review-convergence.md": "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb",
+     "skills/process-milestone-phase/references/review-tool.md": "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01",
+     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+     "skills/process-milestone-phase/references/spec-note-contract.md": "8af40d405f35f0a3a7dc7fdf36a19b287b2e39219e06ce85191a05ab7f2ca209",
+-    "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
+-    "skills/process-milestone-phase/references/verification-selection.md": "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
++    "skills/process-milestone-phase/references/standing-rules.md": "c9dbd774733846aa29d673fa02fd0d57cd3424e159038c69a8ac6963be17dd46",
++    "skills/process-milestone-phase/references/verification-selection.md": "a876320d7a295b0d9f75a45cda25c8c2a1e968eeceb2e3bb907b23a9477900e3",
+     "skills/process-milestone/SKILL.md": {
+       "dvtp": "48dd39051df75a4ea4449c6ff3e021f835f615e16d01cc36482e13af8e49af9d",
+       "dvtm": "9ab8a9ede93d9272a2fed194004a58feb627fd2412cc4e1c3f993c7de38622fe"
+@@ -498,16 +498,16 @@
+     "skills/process-phase/references/discuss.md": "99527017f799ca07440c879f6ecf2d4aa1401477727ed39ff9005200dbeb06f6",
+     "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
+     "skills/process-phase/references/implement.md": {
+-      "dvtp": "e56ecf4a08e47219221474fa988b62124a20e4a70842b6e5114420738172185d",
+-      "dvtm": "42a053398560f7081762cc72e4f4acf66dbe8e276980a299d14e088e88eb2c63"
++      "dvtp": "105ff9b1850d8ebf6260725e76491cdbd65e451fc7af80f84ace151c51c5a3b3",
++      "dvtm": "02e47260592b51cbae6ccd17da1fd44fc037f03b12baf1e6ef02a576dba9d4a0"
+     },
+-    "skills/process-phase/references/milestone-record-format.md": "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
++    "skills/process-phase/references/milestone-record-format.md": "5b6bc47a431f4d678acf0000542a424f22f679199ea7cd36486ffa96ccd6bd46",
+     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
+     "skills/process-phase/references/plan.md": {
+       "dvtp": "0afeb4cf6464f7b0959f7f0d47b99d4e8b74e9c5411855e42d3c6a473ac0a4d4",
+       "dvtm": "ab660569b59ae8b01f3a75460be662c749c41b0c5b6769f65916b94c8dfb47ab"
+     },
+-    "skills/process-phase/references/review-and-record.md": "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720",
++    "skills/process-phase/references/review-and-record.md": "5d83c46e31ad31d03d9904ecd61ed68dbd8c715d7d5d9dde4f6bde563b9e22f1",
+     "skills/process-phase/references/review-convergence.md": "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb",
+     "skills/process-phase/references/review-tool.md": "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01",
+     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+@@ -516,12 +516,12 @@
+       "dvtp": "dd227a7ba85d62d53846ff44bf4b60cc6fbda421d502248ba6aa9030ea744df7",
+       "dvtm": "f921fb1983d3bbc1bbd1e8e19fd456b998e32bc7c9355c02a84f8467e5284e26"
+     },
+-    "skills/process-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
++    "skills/process-phase/references/standing-rules.md": "c9dbd774733846aa29d673fa02fd0d57cd3424e159038c69a8ac6963be17dd46",
+     "skills/process-phase/references/trials.md": "3d94f3e8d1f140755dcbf235a810b0b3276a3b1840ce855acbf18e40a5d42f7a",
+-    "skills/process-phase/references/verification-selection.md": "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
++    "skills/process-phase/references/verification-selection.md": "a876320d7a295b0d9f75a45cda25c8c2a1e968eeceb2e3bb907b23a9477900e3",
+     "skills/process-phase/references/verify.md": {
+-      "dvtp": "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
+-      "dvtm": "0753791d7d554b4254c204d7edadfdc5fc6e9d8dd12225d9ab571aa2a11053a3"
++      "dvtp": "dc5097bbbff879e810a63c1d1ad28634407cb67b861d903679f755e95b4a7dcb",
++      "dvtm": "5e854d8988a862ba21031e24d6c6d650ed39aa62e0b23beff17827ee3548f4b0"
+     },
+     "skills/process-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
+     "skills/process-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",
+@@ -557,8 +557,8 @@
+     "skills/process-roadmap-phase/references/discuss.md": "99527017f799ca07440c879f6ecf2d4aa1401477727ed39ff9005200dbeb06f6",
+     "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
+     "skills/process-roadmap-phase/references/implement.md": {
+-      "dvtp": "e56ecf4a08e47219221474fa988b62124a20e4a70842b6e5114420738172185d",
+-      "dvtm": "42a053398560f7081762cc72e4f4acf66dbe8e276980a299d14e088e88eb2c63"
++      "dvtp": "105ff9b1850d8ebf6260725e76491cdbd65e451fc7af80f84ace151c51c5a3b3",
++      "dvtm": "02e47260592b51cbae6ccd17da1fd44fc037f03b12baf1e6ef02a576dba9d4a0"
+     },
+     "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
+     "skills/process-roadmap-phase/references/plan.md": {
+@@ -571,8 +571,8 @@
+     },
+     "skills/process-roadmap-phase/references/trials.md": "3d94f3e8d1f140755dcbf235a810b0b3276a3b1840ce855acbf18e40a5d42f7a",
+     "skills/process-roadmap-phase/references/verify.md": {
+-      "dvtp": "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
+-      "dvtm": "0753791d7d554b4254c204d7edadfdc5fc6e9d8dd12225d9ab571aa2a11053a3"
++      "dvtp": "dc5097bbbff879e810a63c1d1ad28634407cb67b861d903679f755e95b4a7dcb",
++      "dvtm": "5e854d8988a862ba21031e24d6c6d650ed39aa62e0b23beff17827ee3548f4b0"
+     },
+     "skills/process-roadmap-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
+     "skills/process-roadmap-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",
+@@ -872,12 +872,24 @@
+           ]
+         },
+         "LIST",
+-        "ready"
++        "ready",
++        {
++          "# Claim": "indexed",
++          "## Gate output (verbatim)": "sample output\n    # Claim",
++          "## Boundary": "one report",
++          "## Open questions": ""
++        },
++        {
++          "headings": 2,
++          "index_report": 4
++        }
+       ],
+       [
+         "('BAD_RECORD', 'duplicate or misplaced record field: station')",
+         "DEPENDENCY",
+-        "BAD_PREMISE"
++        "BAD_PREMISE",
++        "('BAD_RECORD', 'missing or ambiguous record section: # Claim')",
++        "outline.py:3 (headings): regex call in structured reader"
+       ]
+     ],
+     "phase_selection": [
+diff --git a/tests/test_phase_trials.py b/tests/test_phase_trials.py
+index 4134aeb5..8868ceb8 100644
+--- a/tests/test_phase_trials.py
++++ b/tests/test_phase_trials.py
+@@ -2550,6 +2550,21 @@ def test_prove_parser_contract_decision_lines():
+     assert api["_trial_decisions"]("prose\r\n| DEC-123 |") == {"DEC-123"}
+ 
+ 
++def test_gnd_first_reader_flat_identifier(project):
++    repo, run = project
++    path = repo / "registry.py"
++    path.write_text("from re import fullmatch as token\n"
++                    "def rows(block): return block.splitlines()\n"
++                    "def register(block, key):\n"
++                    "    assert token(r'EXP-[0-9]{3}', key)\n"
++                    "    return rows(block)\n")
++    args = ("reader-audit", "--reader", "rows", "--consumer", "register", "--source", path.name)
++    assert run(*args, plain=True)["ok"]
++    path.write_text(path.read_text().replace("}', key)", "}', block)"))
++    refusal = run(*args, plain=True, code=1)
++    assert refusal["data"]["line"] == 4 and "second parse" in refusal["error"]["message"]
++
++
+ def test_prove_parser_contract_missing_events():
+     import runpy
+     with pytest.raises(ValueError):
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index b4ba5c71..57d6932b 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -659,6 +659,44 @@ def test_parity_prerequisite_refusal_in_one_installation(repo):
+         assert runner["installed_probes"](side, requests) == expected
+ 
+ 
++@pytest.mark.parametrize("provider", SIDES)
++def test_gnd_first_reader_parity(repo, provider):
++    runner = runpy.run_path(str(repo / RUNNER))
++    cases = json.loads((repo / CELLS).read_bytes())
++    requests = {path: request for path, request in runner["probe_requests"](cases).items()
++                if request[0] == "milestone_state"}
++    entries = ("process-phase", "process-roadmap-phase")
++    assert set(requests) == {f"skills/{entry}/scripts/milestone_state.py" for entry in entries}
++    expected = cases["observations"]["milestone_state"]
++    for positive, negative in runner["installed_probes"](provider, requests).values():
++        assert [positive, negative] == expected
++        assert len(positive) == len(negative) == 5
++        assert positive[-2]["## Gate output (verbatim)"] == "sample output\n    # Claim"
++        assert set(positive[-1]) == {"headings", "index_report"}
++        assert "missing or ambiguous record section: # Claim" in negative[-2]
++        assert negative[-1] == "outline.py:3 (headings): regex call in structured reader"
++
++    # Change the delivered implementation after selecting its independently owned probe.
++    if provider == "dvtp":
++        entry, module = entries[0], "milestone_state.py"
++        anchor = 'len(matches) == 1 and (value or title == "## Open questions")'
++        replacement = "len(matches) >= 1"
++        diagnostic = "missing refusal: missing or ambiguous record section: # Claim"
++    else:
++        entry, module = entries[1], "phase_tool.py"
++        anchor = 'self.refuse(name, call, "regex call in structured reader")'
++        replacement = "pass"
++        diagnostic = "expected exit 1"
++    path = f"skills/{entry}/scripts/milestone_state.py"
++    target = (repo / "plugins" / provider / path).with_name(module)
++    source = target.read_text()
++    assert source.count(anchor) == 1
++    target.write_text(source.replace(anchor, replacement))
++    with pytest.raises(ValueError) as failure:
++        runner["installed_probes"](provider, {path: requests[path]})
++    assert path in str(failure.value) and diagnostic in str(failure.value)
++
++
+ def test_parity_mvp_first_missing_proof(repo):
+     path = repo / "plugins/dvtp/skills/process-phase/scripts/milestone_state.py"
+     original = path.read_bytes()
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index 380c822c..97bfd1e7 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -6541,6 +6541,180 @@ def test_progress_record_sections(native_progress):
+     p.unit("complete", error="BAD_RECORD")
+ 
+ 
++@pytest.mark.parametrize("mark", ["`", "~"])
++def test_gnd_first_reader_sections(mvp_reader, mark):
++    read = mvp_reader["check_sections"]
++    claim, gates, boundary, questions = "# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"
++    capture = f"   {mark * 4}output\n# Claim\n  \n  indented\n{mark * 3}\n  {mark * 5}  "
++    body = (f"{boundary} of the trial\nlocal\n### Nested\nomit\n{gates}\nstart\n{capture}\nend\n"
++            f"{claim}\n  observed\u2028# Claim\n\n    still here  \n# Claimant\nomit\n{questions}")
++    expected = {claim: "observed\u2028# Claim\n\n    still here",
++                gates: f"start\n    # Claim\n      indented\n    {mark * 3}\nend",
++                boundary: "local", questions: ""}
++    assert read(body, "plan") == expected
++    review = "## Refactoring review"
++    assert read(body + f"\n{review}\nreviewed", "phase-7") == {**expected, review: "reviewed"}
++    for changed, scope, reason in (
++        (body + "\n# Claim again\nseen", "plan", claim),
++        (body.replace("local\n", " \n"), "plan", boundary),
++        (body.replace("local\n", f"{mark * 3}\n \t\n{mark * 3}\n"), "plan", boundary),
++        (body.replace(f"  {mark * 5}  ", f"    {mark * 5}"), "plan", "unterminated output fence"),
++        (body.replace(f"  {mark * 5}  ", f"{mark * 5}\t"), "plan", "unterminated output fence"),
++        (body.replace(" of the trial", "\tof the trial"), "plan", boundary),
++        (body.replace(f"  {mark * 5}  ", mark * 3), "plan", "unterminated output fence"),
++        (body.replace(f"  {mark * 5}  ", "~~~" if mark == "`" else "```"), "plan", "unterminated output fence"),
++        (body.replace(f"{gates}\n", ""), "plan", gates),
++        (body, "phase-7", review),
++    ):
++        with pytest.raises(mvp_reader["Refusal"]) as error:
++            read(changed, scope)
++        message = reason if reason.startswith("unterminated") else f"missing or ambiguous record section: {reason}"
++        assert error.value.args == ("BAD_RECORD", message)
++
++
++@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
++@pytest.mark.parametrize("entry", ["process-phase", "process-roadmap-phase"])
++def test_gnd_first_reader_history(side, entry):
++    import runpy
++    state = runpy.run_path(str(ROOT / "plugins" / side / "skills" / entry / "scripts/milestone_state.py"))
++    manifest = ROOT / ".planning/milestones/gnd-first-mvp-first/notes/phase-3/history.json"
++    assert progress_digest(manifest) == "3b6d273cd2452d25b9c879f1fb282883bfe388c317d07228d7c4fa5a14080b83"
++    expected = json.loads(manifest.read_bytes())
++    assert len(expected) == 244
++    actual = {}
++    for name in expected:
++        path = ROOT / name
++        raw = path.read_bytes()
++        body = raw.decode().removeprefix("\ufeff").replace("\r\n", "\n").partition("\n---\n")[2]
++        try:
++            result = state["check_sections"](body, path.stem[4:])
++            disposition = "accepted"
++        except state["Refusal"] as exc:
++            result = list(exc.args)
++            disposition = result[-1]
++        digest = hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
++        actual[name] = [hashlib.sha256(raw).hexdigest(), digest, disposition]
++    assert actual == expected
++
++
++def test_gnd_first_reader_record_boundary(native_progress):
++    import runpy
++    p = native_progress
++    (p.planning / "milestones/sample").mkdir(parents=True)
++    path = p.record("sample", "phase-2", 2, "collect rows", [p.settings], output="collected")
++    raw = path.read_text().replace('output: "collected"', "output: >\n    collected\n    two rows")
++    raw = raw.replace("    collected\n\n## Boundary", "~~~\n# Claim\n~~~\n\n## Boundary")
++    assert "\n# Claim\n~~~" in raw
++    state = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/milestone_state.py"))
++    read = state["record_fields"]
++    gates = ([("collect rows", "0")], {p.settings.relative_to(p.root).as_posix(): progress_digest(p.settings)})
++    assert read(("\ufeff" + raw.replace("\n", "\r\n")).encode(), "sample", "phase-2") == gates
++    with pytest.raises(state["Refusal"]) as exc:
++        read(raw.replace("~~~\n", "").encode(), "sample", "phase-2")
++    assert exc.value.args == ("BAD_RECORD", "missing or ambiguous record section: # Claim")
++
++
++def test_gnd_first_reader_installed(native_progress):
++    p = native_progress
++    for entry in ("process-phase", "process-roadmap-phase"):
++        script = p.plugin / "skills" / entry / "scripts/milestone_state.py"
++        target = p.root / "record.py"
++        shutil.copyfile(script, target)
++        args = ("reader-audit", "--source", target.name, "--reader", "check_sections", "--consumer", "record_fields")
++        data = p.run(*args, entry=entry)
++        assert (data["source"], data["sha256"]) == (target.name, progress_digest(script))
++        assert {"record_fields", "check_sections"} <= data["inspected"].keys()
++        before = target.read_text()
++        owner_call = "    check_sections(body, scope)\n"
++        assert before.count(owner_call) == 1
++        for extra in ("    body.splitlines()\n", "    re.findall('^#', body, re.M)\n"):
++            target.write_text(before.replace(owner_call, owner_call + extra))
++            refusal = p.run(*args, entry=entry, error="READER_AUDIT", message="record_fields")
++            assert refusal["line"] == target.read_text().splitlines().index(extra.strip("\n")) + 1
++
++
++@pytest.mark.parametrize("client", ["claude", "agents"])
++def test_gnd_first_reader_copied(project, tmp_path, client):
++    if client == "agents":
++        from test_dependency_exposure import installed_reader
++        script = installed_reader(tmp_path, "sync")
++    else:
++        script = project / ".claude/skills/process-phase/scripts/phase_tool.py"
++    target = project / "edited.py"
++    target.write_text("raise AssertionError('source executed')\n"
++                      "def collect(lines): return lines.splitlines()\n"
++                      "def verify(text): return collect(text)\n")
++    args = ("--format", "json", "reader-audit", "--source", target.name, "--reader", "collect", "--consumer", "verify")
++    for clean in (True, False):
++        if not clean:
++            target.write_text(target.read_text().replace("return collect(text)", "return text.splitlines()"))
++        code, out = tool(project, *args, script=script)
++        assert code == (0 if clean else 1), out
++        assert json.loads(out)["ok"] is clean
++
++
++def test_gnd_first_reader_mutations(tmp_path):
++    name = "renamed.py"
++    source = tmp_path / name
++    args = ("--format", "json", "reader-audit", "--source", name, "--reader", "unfold", "--consumer", "inspect_rows")
++    prefix = "raise AssertionError('never import me')\n"
++
++    def inspect(declaration="", helper="return part.splitlines()", consumer="return unfold(payload)",
++                reason=None, location=None):
++        raw = (f"{prefix}{declaration}\ndef pieces(part):\n    {helper}\n"
++               f"def unfold(value):\n    return pieces(value)\ndef inspect_rows(payload):\n    {consumer}\n")
++        source.write_text(raw)
++        code, out = tool(tmp_path, *args, script=ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
++        reply = json.loads(out)
++        assert reply["ok"] is (reason is None) and code == (0 if reason is None else 1), reply
++        data = reply["data"]
++        assert (data["source"], data["sha256"], data["reader"], data["consumer"]) == (
++            name, progress_digest(source), "unfold", "inspect_rows")
++        if reason:
++            assert reason in reply["error"]["message"]
++            assert location in raw.splitlines()[data["line"] - 1]
++        else:
++            assert data["inspected"].keys() == {"pieces", "unfold", "inspect_rows"}
++
++    inspect()
++    for declaration, call in (
++        ("import re as engine", "engine.findall('^#', part, engine.M)"),
++        ("from re import search as seek", "seek('(?m)^#', part)"),
++        ("from re import compile as build\nrows = build('(?m)^#')", "rows.search(part)"),
++        ("from patterns import headings as compiled", "compiled.findall(part)"),
++    ):
++        inspect(declaration, helper=f"return {call}", reason="regex", location=call)
++    for consumer, reason, location in (
++        ("return payload.splitlines()", "direct call", "def inspect_rows"),
++        ("unfold(payload)\n    return unfold(payload)", "direct call", "return unfold"),
++        ("if payload:\n        return []\n    return unfold(payload)", "bypass", "return []"),
++        ("return unfold(payload) if payload else []", "bypass", "if payload"),
++        ("if False:\n        unfold(payload)\n    return []", "bypass", "unfold(payload)"),
++        ("unfold = pieces\n    return unfold(payload)", "ambiguous", "return unfold"),
++        ("unfold(payload)\n    return pieces(payload)", "second parse", "return pieces"),
++        ("unfold(payload)\n    alias = payload\n    return alias.split('\\n')", "second parse", "alias.split"),
++        ("unfold(payload)\n    return scan('(?m)^#', payload)", "second parse", "return scan"),
++    ):
++        inspect("from re import search as scan", consumer=consumer, reason=reason, location=location)
++    inspect("def pieces(x): return []", reason="ambiguous", location="def pieces")
++
++
++def test_gnd_first_reader_audit_inputs(tmp_path):
++    target = tmp_path / "reader.py"
++    target.write_text("def read(text): return text.splitlines()\ndef consume(text): return read(text)\n")
++    (tmp_path / "link.py").symlink_to(target)
++    (tmp_path / "broken.py").write_text("def read(:\n")
++    for path, reader, consumer in ((str(target), "read", "consume"), ("../reader.py", "read", "consume"),
++                                   ("link.py", "read", "consume"), ("broken.py", "read", "consume"),
++                                   ("missing.py", "read", "consume"), ("reader.py", "read", "read"),
++                                   ("reader.py", "read", "missing"), ("reader.py", "obj.read", "consume")):
++        code, out = tool(tmp_path, "--format", "json", "reader-audit", "--source", path, "--reader", reader,
++                         "--consumer", consumer, script=ROOT / "skills/phase/process-phase/scripts/phase_tool.py")
++        reply = json.loads(out)
++        assert code == 1 and reply["error"]["code"] == "READER_AUDIT", reply
++        assert reply["data"]["source"] == path
++
++
+ def test_progress_output_must_follow_start(native_progress):
+     p = native_progress
+     notes = p.prepare()
