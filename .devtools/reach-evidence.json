@@ -247,6 +247,16 @@
         "stdout": ""
       }
     },
+    "00a6b575dfd9fa445071df04b423bfdc80e3811ac63679c2d21fb852e55b5dbd": {
+      "disposition": "Delegated token accounting phase 1. devtools/plugin_parity.py Probes.usage_accounting line 1100. unresolved:self._delegated_child (unsupported_target). The subject replay exercises installed import, replay and driver mismatch refusal. The build checks packaging only. No independent dependency execution claim.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "00b4ca86e02c7c977f6e715415807949d7177ad2a5e8b8e96fb54b13826f2c68": {
       "base": {
         "argv": [
@@ -3641,6 +3651,23 @@
         "stdout": ""
       }
     },
+    "079678ba62fe7b7300b98d4a90163757e6ed7e8e350878be3f24ce6443e29405": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py validate_observations line 628. Keep reasoning bounded by known output and check native labels and provenance. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "07a61ca940366b99cf52b170003cab69cc7138fea5bc31691ddf950ca61a4be9": {
       "base": {
         "argv": [
@@ -6057,6 +6084,23 @@
         "stdout": ""
       }
     },
+    "0d038c042f6e524defb3ef96c22050e87594c4e80322b853210110c165017c7e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py read_snapshot line 669. Move version, encoding, date, manifest, review and capture validation into validate_snapshot after digest verification. V2 adds native coverage checks. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0d0b633f591a3eb9414c90f46e7393c1a09c4866d8f4922fb70dc9c0af802c45": {
       "base": {
         "argv": [
@@ -7251,6 +7295,16 @@
         "stdout": ""
       },
       "disposition": "Prove configuration, _trial_bindings line 3685 (local). Replace the line scan with _resolve_pins. The configuration corpus and test_prove_configuration_isolation exercise damaged keys and independent trials. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "101f52b8b2722bf6be49817df95e8328167b58b766d0f7ac34bc54eed96258c1": {
+      "disposition": "Delegated token accounting phase 1. devtools/plugin_parity.py Probes.usage_accounting line 1100. unresolved:native.relative_to (unsupported_target). The subject replay exercises installed import, replay and driver mismatch refusal. The build checks packaging only. No independent dependency execution claim.",
       "head": {
         "argv": [
           "--check"
@@ -16780,6 +16834,16 @@
         "stdout": ""
       }
     },
+    "2653218e47f03aa8b3e89f5c915bcdd9cb68f990eb9d3e2452a9893346fc690a": {
+      "disposition": "Delegated token accounting phase 1. devtools/plugin_parity.py Probes.usage_accounting line 1100. unresolved:shutil.copyfile (unsupported_target). The subject replay exercises installed import, replay and driver mismatch refusal. The build checks packaging only. No independent dependency execution claim.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "266111289a38215bc5561e8abed667259762e68e7e792c5503ee8f70189cc8b2": {
       "disposition": "Phase 6. Probes.install line 1204, column 25, line.partition. Check each guidance line's leading action against that ordered list. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -20348,6 +20412,23 @@
         "stdout": ""
       }
     },
+    "2deaed08a0a365d9a773ff58712d9cd59de02dbadcfb0f70cdd61b656010f77e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_capture.py main line 469. Preserve check and hook dispatch alongside the separate delegate command. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2decdea9a20a4630c664b12001ac292cc9c88dd1044a76facd551c1a318e236c": {
       "base": {
         "argv": [
@@ -22489,6 +22570,91 @@
         "stdout": ""
       }
     },
+    "32ca5ab459c206907b5c246772f3cbd47ef76e0a257989cb2c696ee40d743c85": {
+      "disposition": "Delegated token accounting phase 1. devtools/plugin_parity.py Probes.usage_accounting line 1100. plugin_parity:Probes.usage_accounting (unsupported_target). The subject replay exercises installed import, replay and driver mismatch refusal. The build checks packaging only. No independent dependency execution claim.",
+      "focus": {
+        "entry": {
+          "name": "preview_accounting",
+          "path": "devtools/plugin_parity.py"
+        },
+        "head": {
+          "args": [
+            "dvtm"
+          ],
+          "expect": [
+            [
+              [
+                8,
+                3,
+                null,
+                7,
+                2
+              ],
+              0,
+              {
+                "coverage": [
+                  {
+                    "attempts": 1,
+                    "carried_in": 0,
+                    "coverage": "partial",
+                    "driver_measured": false,
+                    "gaps": {
+                      "unknown_counters": 1
+                    },
+                    "inventory_closed": false,
+                    "measured": 1,
+                    "milestone": "fixture",
+                    "phase": "phase-1",
+                    "resolved_later": 0
+                  }
+                ],
+                "observations": 1,
+                "roles": [
+                  "subagent"
+                ],
+                "tokens": {
+                  "cache_read": {
+                    "known": 3,
+                    "unknown_rows": 0
+                  },
+                  "cache_write": {
+                    "known": 2,
+                    "unknown_rows": 0
+                  },
+                  "fresh_input": {
+                    "known": 8,
+                    "unknown_rows": 0
+                  },
+                  "output": {
+                    "known": 0,
+                    "unknown_rows": 1
+                  },
+                  "reasoning_output": {
+                    "known": 0,
+                    "unknown_rows": 1
+                  }
+                },
+                "version": 2
+              }
+            ],
+            [
+              "usage accounting: invalid private snapshot or digest",
+              [
+                "",
+                "usage accounting: invalid delegated import or private destination\n"
+              ]
+            ]
+          ]
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "32cd21195262019b1e30f0446d5f9af2314e9ca08367e3d864eda5c4fb9f6411": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -22633,6 +22799,23 @@
     },
     "32ff0c5a1dd250c72f0392c0762f36c803c1f463010f544fbe576a2d63dc45de": {
       "disposition": "Phase 5. locations line 268, column 12, sources.update. Map the index, rules and phase tools to their source paths for source delivery. Static result unsupported target. dvtm preview_install compares shared and installed workflow results for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "330dff02f4db314f69be49eb7ec04ac1cf891bc449c2248248bd3e25babafcd1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py read_snapshot line 671. Move version, encoding, date, manifest, review and capture validation into validate_snapshot after digest verification. V2 adds native coverage checks. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
       "head": {
         "argv": [
           "--check"
@@ -28781,6 +28964,23 @@
         "stdout": ""
       }
     },
+    "409779ebbab2cdacf91d347e2db32e71da4e97cfb21c69cec0aaf085c112154d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py read_file line 263. Validate native identity and keep partial native observations distinct from legacy parsing. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "40a95d50cdf86f9225b0078ed15bfc0766544198c85090364c7ad100913c5dcd": {
       "base": {
         "argv": [
@@ -30458,6 +30658,16 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged index in both snapshots. Component search fixtures exercise staged and historical comparisons separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "44622312cef986891cfe033488b9551e6308b6191b51f019448b5799ee69f1de": {
+      "disposition": "Delegated token accounting phase 1. devtools/plugin_parity.py Probes.usage_accounting line 1100. unresolved:replayed.pop (unsupported_target). The subject replay exercises installed import, replay and driver mismatch refusal. The build checks packaging only. No independent dependency execution claim.",
       "head": {
         "argv": [
           "--check"
@@ -32330,6 +32540,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "47aecb0ec50d0fba4d28d0f9d95088d3f3d9b02b2da692c5c512be7f539c336b": {
+      "disposition": "Delegated token accounting phase 1. devtools/plugin_parity.py Probes.usage_accounting line 1100. unresolved:other_driver.chmod (unsupported_target). The subject replay exercises installed import, replay and driver mismatch refusal. The build checks packaging only. No independent dependency execution claim.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -34501,6 +34721,23 @@
     },
     "4c5011aacb9ffc18a23ee3fb9fa84d7df12144415fb45f3121733dc4bea1fbb2": {
       "disposition": "Probes.install at 1170, private_gaps. Exercise the missing page, implicit hook and withheld private declarations together, with a distinct expected row for each gap. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4c624c9b8539e5ec0d2e1074b7b2917a37f6cec303f79850f735d045006683cf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py main line 974. Accept the optional delegated journal while retaining the date and source checks. Delegate errors receive a fixed diagnostic. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
       "head": {
         "argv": [
           "--check"
@@ -39820,6 +40057,23 @@
     },
     "57c3a49509ea286cc1dbe78a42b80ea48c6310c2db8be394e695d8e7a4c896cf": {
       "disposition": "Probes.install at 962, unlink. Delete only the authorized copy of the capture observer to distinguish missing delivery from an unrelated outside path. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "57c4bb210bbd3cced9a978704ba90e9c1ec1afc3ac86f9247ce99ffee3abbba6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py read_snapshot line 655. Move version, encoding, date, manifest, review and capture validation into validate_snapshot after digest verification. V2 adds native coverage checks. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
       "head": {
         "argv": [
           "--check"
@@ -48638,6 +48892,16 @@
         "stdout": ""
       }
     },
+    "6ad8e27c6ccb2a52410f37e71206f22b2aaa3d2afbecde1f556c68259a7c39e3": {
+      "disposition": "Delegated token accounting phase 1. devtools/plugin_parity.py Probes.usage_accounting line 1100. unresolved:after.pop (unsupported_target). The subject replay exercises installed import, replay and driver mismatch refusal. The build checks packaging only. No independent dependency execution claim.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6adefb21f43e2911831c8dce27872c84d01944ba01be2a776adb3ade2406e479": {
       "base": {
         "argv": [
@@ -53661,6 +53925,23 @@
         "stdout": ""
       },
       "disposition": "PR 147 integration with main after PR 149. Cumulative base removed_arm at devtools/plugin_parity.py:worker line 1066. The disposable worker verifies its interpreter against DVT_PYTHON at startup and creates private Git files even under a shared umask. The signed proposal and execution use the same copy. Both providers must return complete results with zero skipped pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7646746a39b0115c6118a3475db928523e13dc847215e0df847f04b7a19210df": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py codex_observation line 172. Compare inclusive counts only when both inputs are known. Partial native counters preserve unknowns. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
       "head": {
         "argv": [
           "--check"
@@ -63444,6 +63725,23 @@
         "stdout": ""
       }
     },
+    "8b1a4c2d6257a15225aec6fb5be82596a78d392beab9d389141b0bfb62a76614": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py read_snapshot line 664. Move version, encoding, date, manifest, review and capture validation into validate_snapshot after digest verification. V2 adds native coverage checks. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8b1b2af3cc65e4ced1785fd30951117b71c241b68af44517866cbd726c633043": {
       "base": {
         "argv": [
@@ -64090,6 +64388,23 @@
         "stdout": ""
       },
       "disposition": "skills/phase/process-phase/scripts/milestone_state.py observe at origin/main 950-951, now at 953-954. Test actions still require locked acceptance and an active unrecorded phase. The new entry and attestation call leaves those preconditions intact. Both build checks compare package output without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8c7ae600a33ecf11f54275d2d2f946b6d0b23782503e56451e1addb4b2938925": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py main line 979. Accept the optional delegated journal while retaining the date and source checks. Delegate errors receive a fixed diagnostic. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
       "head": {
         "argv": [
           "--check"
@@ -65726,6 +66041,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5, merge base skills/commit-checks/scripts/check.py locations lines 120\u2013121. Retained. The fallback selects the bundled component index when the project label cannot supply it. Compare build --check at both endpoints for packaged consistency. This does not establish branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9001876754c509611ec652604ab51a388e8dec28d940ca86e6c2c0f9b8ff1629": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py merge_capture line 422. Share validated driver state with reconciliation. The driver journal stays independent. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
       "head": {
         "argv": [
           "--check"
@@ -67996,6 +68328,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "94bb2b90c8d85fac550e04106e3d948786400d7e60edb6572f728cf3e229b47f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py merge_capture line 442. Share validated driver state with reconciliation. The driver journal stays independent. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -72920,6 +73269,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9f51a6cb22ffb9ec76e0ce93b21f3fffd6014652f4a98746eb9a557b2d393db9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py read_snapshot line 662. Move version, encoding, date, manifest, review and capture validation into validate_snapshot after digest verification. V2 adds native coverage checks. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -78455,6 +78821,16 @@
         "stdout": ""
       }
     },
+    "aabc5453a7268e049010e65d1564932bf4f82430aafa8b637100c23c74e3525f": {
+      "disposition": "Delegated token accounting phase 1. devtools/plugin_parity.py Probes.usage_accounting line 1100. unresolved:path.with_name (unsupported_target). The subject replay exercises installed import, replay and driver mismatch refusal. The build checks packaging only. No independent dependency execution claim.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "aac8caeca3155e9a15f3a2acd2a96eae722a03a9e76cd1d6ad812ac90dc353df": {
       "disposition": "Phase 5. Probes.install line 1152, column 23, expected.copy. Require the ordered Claude actions without using local capture or trial settings. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
       "head": {
@@ -79879,6 +80255,23 @@
     },
     "aed7826c5c6cbff9fe67e2e54cbb1fd9ffde6ee2dfb16dc7a2e2660a6c0cc6ff": {
       "disposition": "locations at 346, plugin_at. Use plugin_at to recognize the plugin enclosing a selected index. Retain the existing equipment if no applicable manifest exists. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "aee8ef0f9b459be3a3a90b864254934daf2d8e09e6b72214bc48480b867f4666": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_capture.py main line 472. Preserve check and hook dispatch alongside the separate delegate command. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
       "head": {
         "argv": [
           "--check"
@@ -82864,6 +83257,23 @@
         "stdout": ""
       }
     },
+    "b593d2f85a77cece3604665ebda22b1318252721025dc2a981b9795beba534a1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py read_snapshot line 658. Move version, encoding, date, manifest, review and capture validation into validate_snapshot after digest verification. V2 adds native coverage checks. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b59acdbd54ff22765a512daa41e7cf8549a95dacf11cf1bda02042c7aa59c3b1": {
       "base": {
         "argv": [
@@ -83908,6 +84318,16 @@
         "stdout": ""
       },
       "disposition": "The builder packages but does not invoke settings reads. Linked-worktree and refused-launch fixture tests verify the operation-specific external pin and preserve legacy project settings.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b7a152fa38e3004e5636e8cef83610b1c47c67a263a000974937eeedbcf28f88": {
+      "disposition": "Delegated token accounting phase 1. devtools/plugin_parity.py Probes.usage_accounting line 1100. plugin_parity:digest (unproved). The subject replay exercises installed import, replay and driver mismatch refusal. The build checks packaging only. No independent dependency execution claim.",
       "head": {
         "argv": [
           "--check"
@@ -88411,6 +88831,23 @@
         "stdout": ""
       }
     },
+    "c1e1de5b21041a4c4b92221ced4ea652f979221a041400aaacc2364d41df5529": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py read_snapshot line 644. Move version, encoding, date, manifest, review and capture validation into validate_snapshot after digest verification. V2 adds native coverage checks. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c1e244e1091fe593dfadef8fd6bc0124aa657886014a4dad625886b15279029b": {
       "base": {
         "argv": [
@@ -90035,6 +90472,16 @@
         "stdout": ""
       },
       "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main. Rebind the same subject and scenarios after regenerating the plugin with pytest replay fixes.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c5bf3d67267b6d4c3ce61b0d7c6ccc95b2f48b244d139208ec451f7dd984a946": {
+      "disposition": "Delegated token accounting phase 1. devtools/plugin_parity.py Probes.usage_accounting line 1100. unresolved:native.read_bytes (unsupported_target). The subject replay exercises installed import, replay and driver mismatch refusal. The build checks packaging only. No independent dependency execution claim.",
       "head": {
         "argv": [
           "--check"
@@ -96567,6 +97014,23 @@
         "stdout": ""
       },
       "disposition": "Phase 3. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2674. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d33e8c899df408f39fd1b4df8e1b120aa64da6a41826e58e78bfb3db6ef0ba8e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py read_snapshot line 667. Move version, encoding, date, manifest, review and capture validation into validate_snapshot after digest verification. V2 adds native coverage checks. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
       "head": {
         "argv": [
           "--check"
@@ -108032,6 +108496,23 @@
         "stdout": ""
       }
     },
+    "ecee82589508d61a46a670291c39347a7e2f13f7a7c1dfed9cd3b1835c33aa08": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py read_snapshot line 649. Move version, encoding, date, manifest, review and capture validation into validate_snapshot after digest verification. V2 adds native coverage checks. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ecf664c3a7e292d8a1bd5ac623850a83ec1297d4729931a746deb56de8838d83": {
       "base": {
         "argv": [
@@ -115399,6 +115880,23 @@
         "stdout": ""
       },
       "disposition": "devtools/plugin_parity.py check at origin/main 1170. The second loop over the same lanes still counts absent matrix cells at 1613. The zero-skip requirement now accompanies 44 executable pairs. Both build checks compare package output. They do not trace this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fc543c078483cfc4514045b023645c0e1576b2ebee78628670ce44e4c9553981": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Delegated token accounting phase 1. skills/coders/scripts/usage_accounting.py read_file line 291. Validate native identity and keep partial native observations distinct from legacy parsing. Build replay checks packaging at both endpoints. The build route to the old arm is unproved. Focused usage suites exercise the public behavior.",
       "head": {
         "argv": [
           "--check"
