@@ -73,3 +73,7 @@ The owner selected agy for the phase 1 diff after Claude Code was unavailable. U
 > Retry the phase 1 diff review with agy. Split the packet into smaller chunks and increase the timeout. Don’t rerun the tests.
 
 Four sandboxed agy requests covered the frozen phase 1 product diff with 24-minute CLI timeouts. All returned validated answers. [Review and findings](../evidence/phase-1/agy-split/README.md). Changes requested. Keep phase 1 open. No test rerun, product change or close review.
+
+## Phase 1 split review repairs (2026-12-17)
+
+Owner authorized additional supervised Codex turns for valid agy findings, beginning with the 256-file limit, focused regressions only on beast-3, local commits and a repeat split agy review. Supervisor caps this allocation at 12 turns including qualification.

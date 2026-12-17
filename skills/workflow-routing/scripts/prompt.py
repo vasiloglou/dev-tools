@@ -393,8 +393,11 @@ def _close_edges(root, head, budget, *, prior=False):
                     raise ValueError("missing path in raw diff")
                 path = Path(os.fsdecode(raw))
                 if path in edge.changes:
-                    raise ValueError("ambiguous edge")
-                edge.changes[path] = (status, _FileEntry(mode, oid))
+                    # A rename and a type change can share a raw path. Keep both
+                    # endpoints visible, but never qualify this path as an addition.
+                    edge.changes[path] = (b"?", _FileEntry(b"", b""))
+                else:
+                    edge.changes[path] = (status, _FileEntry(mode, oid))
         if edge:
             yield edge
 
@@ -624,6 +627,8 @@ def _native_text(path, raw):
     if path.suffix.lower() == ".json" or raw.lstrip().startswith(b"{"):
         return _structured_decision(json.loads(raw, object_pairs_hook=unique_object))
     text = raw.decode("utf-8-sig")
+    check_references = bool(re.fullmatch(r"[0-9]{3}-close\.md", path.name)
+                            or re.search(r"(?:^|[-_.])plan(?:[-_.]|$)", path.name, re.I))
     fence = ""
     for line in re.split(r"\r\n?|\n", text):
         marker = line.lstrip(" ")
@@ -638,13 +643,30 @@ def _native_text(path, raw):
                 raise ValueError("ambiguous declaration fence")
             continue
         if (re.search(r"dvt-(?:close|obligation|mvp|plan-review|decision|sweep)", line, re.I)
-                or re.search(r"(?:^|[/\s(])(?:verification\.json|attestation\.json|close-ruling\.md|"
-                             r"close-delegation\.md|(?:question|close)-sweep\.[\w.-]+)\b", line, re.I)
+                or (check_references and re.search(
+                    r"(?:^|[/\s(])(?:verification\.json|attestation\.json|close-ruling\.md|"
+                    r"close-delegation\.md|(?:question|close)-sweep\.[\w.-]+)\b", line, re.I))
                 or re.search(r'"(?:sweep|question_sweep|decision|attestation)"\s*:', line, re.I)
                 or re.match(r"(?:sweep|question_sweep)\s*:", marker, re.I)):
             return True
     if fence:
         raise ValueError("incomplete declaration scan")
+    return False
+
+
+def _external_native_signal(path, raw):
+    name = path.name.casefold()
+    if (name.startswith(("close-ruling.", "close-delegation.", "close-decision."))
+            or re.fullmatch(r"phase-[0-9]+[a-z]?-(?:approval|ruling|delegation)\..+", name)
+            or re.fullmatch(r"(?:(?:close|question|owner|phase-[0-9]+[a-z]?)[-_.])?"
+                            r"(?:decision|approval|ruling|delegation|verification|attestation|sweep)"
+                            r"\.(?:json|md|txt|ya?ml)", name)):
+        return True
+    if path.suffix.casefold() == ".json":
+        return _native_path(path) or _native_text(path, raw)
+    if path.suffix.casefold() in {".md", ".txt"} and (
+            _native_path(path) or re.search(r"(?:^|[-_.])plan(?:[-_.]|$)", name)):
+        return _native_text(path, raw)
     return False
 
 
@@ -717,6 +739,9 @@ def _native_sections(body, phase):
     active = None
     for line, _ in _native_lines(body):
         if line.startswith("#"):
+            if active == "## Open questions":
+                # Only a peer or higher ATX heading clearly ends the question list.
+                _require_close(re.match(r"^#{1,2}[ \t]+\S", line))
             active = next((s for s in titles if line == s or line.startswith(s + " ")), None)
             if active:
                 _require_close(active not in sections)
@@ -810,6 +835,9 @@ def _sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
+_REVIEW_SETTINGS = Path(".devtools/review_tool.settings.json")
+
+
 class _NativeProof:
     def __init__(self, root, planning, candidate, tree, blobs, history, budget):
         self.root, self.history, self.budget = root, history, budget
@@ -819,6 +847,8 @@ class _NativeProof:
         self.notes = self.home / "notes"
         self.plan = self.notes / (self.home.name + "-plan.md")
         self.project = planning / "PROJECT.md"
+        self.intake = self.notes / "auto-intake.md"
+        self.first_intake = None
         self.unit = dict(project=history.project, planning_dir=str(planning), milestone=self.home.name)
         self.inputs = {}
         self.required = set()
@@ -828,6 +858,50 @@ class _NativeProof:
 
     def raw(self, path):
         return self.blobs[self.tree[path].oid]
+
+    def load_history(self, phases, inspected):
+        paths = {self.notes / (phase + "-progress.json") for phase in phases}
+        # A settings directory cannot stand in for an absent settings file.
+        _require_close(not any(_REVIEW_SETTINGS in p.parents for p in self.history.paths))
+        paths.update(p for p in (self.intake, _REVIEW_SETTINGS) if p in self.history.paths)
+        inspected.update(paths)
+        _require_close(len(inspected) <= 256)
+        ids = set()
+        for path in paths:
+            for _, status, entry in self.history.paths[path]:
+                if status == b"D":
+                    continue
+                _require_close(entry.mode in _REGULAR)
+                ids.add(entry.oid)
+        self.blobs.update(_close_objects(self.root, ids - self.blobs.keys(), b"blob", self.budget))
+
+    def intake_bytes(self, at):
+        entry = self.history.entry(self.intake, at)
+        _require_close(entry and entry.mode in _REGULAR)
+        self.required.add(self.intake)
+        self.first_intake = at if self.first_intake is None else min(at, self.first_intake)
+        return self.blobs[entry.oid]
+
+    def intake_grant(self, at, decision, *, receipt=None):
+        raw = self.intake_bytes(at)
+        last = raw.rstrip().rsplit(b"\n", 1)[-1]
+        _require_close(_decision(last) == dict(decision, decision="owner delegated (auto=true)"))
+        if receipt is not None:
+            _require_close(receipt["delegation_sha256"] == _sha(raw))
+
+    def preserve_intake(self):
+        if self.first_intake is None:
+            return
+        entry = self.history.entry(self.intake, self.first_intake)
+        previous = self.blobs[entry.oid]
+        for index, status, current in self.history.paths[self.intake]:
+            if index > self.first_intake:
+                _require_close(status == b"M" and current.mode == entry.mode)
+                raw = self.blobs[current.oid]
+                _require_close(raw == previous or raw.startswith(
+                    previous if previous.endswith(b"\n") else previous + b"\n"))
+                previous = raw
+        _require_close(previous == self.raw(self.intake))
 
     def pin(self, path, at):
         _require_close(self.history.entry(path, at) == self.tree[path])
@@ -841,13 +915,15 @@ class _NativeProof:
             _require_close(_literal_native_path(str(name)))
             if path == self.path:
                 _require_close(_sha(self.raw(name)) == sha)
+            elif name == self.intake:
+                _require_close(_sha(self.intake_bytes(at)) == sha)
             else:
                 _require_close(self.pin(name, at) == sha)
         self.required.update(refs)
         phase = scope == "close" or bool(re.fullmatch(_NATIVE_PHASE, scope))
         return fields, refs, _native_sections(body, phase)
 
-    def review(self, subject, folder, driver, inputs, at, base=None):
+    def review(self, subject, folder, driver, inputs, at, base=None, *, latest=True):
         brief_path = folder / "brief.json"
         brief = _document(self.raw(brief_path))
         reviewed = self.history.position[brief["head"]]
@@ -884,7 +960,7 @@ class _NativeProof:
         answer = self.raw(folder / "review.md").decode().strip()
         ledger = self.raw(folder / "FINDINGS.md").decode().strip()
         # A findings ledger requiring repair or a panel packet needs its own replay.
-        self.review_command(run, reviewer, at)
+        self.review_command(run, reviewer, at if latest else reviewed)
         rendered = self.raw(folder / "BRIEF.md").decode().splitlines()
         listed = [line for line in rendered if line.startswith("| `")]
         _require_close(listed == ["| `{}` | `{}` |".format(r["path"], r["sha256"]) for r in brief["files"]])
@@ -897,11 +973,9 @@ class _NativeProof:
         return reviewed, hashes
 
     def review_command(self, run, reviewer, at):
-        path = Path(".devtools/review_tool.settings.json")
-        settings = {}
-        if self.history.entry(path, at):
-            self.pin(path, at)
-            settings = _document(self.raw(path))
+        entry = self.history.entry(_REVIEW_SETTINGS, at)
+        self.required.add(_REVIEW_SETTINGS)
+        settings = _document(self.blobs[entry.oid]) if entry else {}
         _require_close(settings.get("reviewer", "auto") in ("auto", reviewer)
                        and settings.get("panel_policy", "legacy") == "legacy")
         prompt = "Read {dir}/BRIEF.md and follow it."
@@ -959,7 +1033,7 @@ class _NativeProof:
         for i in range(1, number + 1):
             prefix = reviews / f"{scope}-r{i}"
             reviewed, hashes = self.review("close" if close else "phase", prefix, driver, inputs, parent,
-                                           None if close else self.history.edges[base].revision)
+                                           None if close else self.history.edges[base].revision, latest=i == number)
             _require_close(previous <= reviewed <= (parent if close else tested))
             previous = reviewed
             proof.update(hashes)
@@ -1013,9 +1087,7 @@ class _NativeProof:
         decision = dict(unit, scope="spec", plan_sha256=binding["plan_sha256"], spec_sha256=binding["spec_sha256"])
         grant = receipt["delegation_sha256"]
         if receipt["decision"] == "delegated (auto=true) approved":
-            intake = self.notes / "auto-intake.md"
-            _require_close(grant == self.pin(intake, approved)
-                           and _decision(self.raw(intake)) == dict(decision, decision="owner delegated (auto=true)"))
+            self.intake_grant(approved, decision, receipt=receipt)
         else:
             _require_close(receipt["decision"] == "owner approved" and grant is None)
         _require_close(_decision(self.raw(ruling)) == dict(decision, decision=receipt["decision"],
@@ -1149,16 +1221,13 @@ def _native_close(root, planning, candidate, tree, blobs, inspected, citations, 
 
     # Resolve all prior record citations in one batch, including external phase evidence.
     required = {proof.project}
-    settings = Path(".devtools/review_tool.settings.json")
-    if history.entry(settings, proof.head):
-        required.add(settings)
+    if history.entry(_REVIEW_SETTINGS, proof.head):
+        required.add(_REVIEW_SETTINGS)
     for prior in inventory:
         _, refs, _ = _close_record(proof.raw(prior), prior, prior.stem[4:], details=True)
         required.update(refs)
     _extend_close_tree(root, edge.revision, tree, blobs, inspected, required, budget)
-    checkpoint_ids = {entry.oid for phase in phases
-                      for _, _, entry in history.paths[proof.notes / (phase + "-progress.json")]}
-    blobs.update(_close_objects(root, checkpoint_ids - blobs.keys(), b"blob", budget))
+    proof.load_history(phases, inspected)
     questions = set(contract["questions"])
     plan_record = None
     for prior, at in zip(inventory, origins):
@@ -1174,10 +1243,7 @@ def _native_close(root, planning, candidate, tree, blobs, inspected, citations, 
                            gate["command"] in {f"ruling: {who} {action} {expected}"
                                               for who in ("owner", "delegated (auto=true)") for action in ("approved", "amended")})
             if gate["command"].startswith("ruling: delegated "):
-                intake = proof.notes / "auto-intake.md"
-                proof.pin(intake, at)
-                _require_close(_decision(proof.raw(intake)) == dict(proof.unit, scope="plan", plan_sha256=plan_sha,
-                                                                   decision="owner delegated (auto=true)"))
+                proof.intake_grant(at, dict(proof.unit, scope="plan", plan_sha256=plan_sha))
             selection = _declaration(proof.raw(proof.plan), "dvt-plan-review")
             _require_close(selection.keys() == {"driver"})
             plan_reviews = proof.notes / "reviews"
@@ -1194,8 +1260,10 @@ def _native_close(root, planning, candidate, tree, blobs, inspected, citations, 
     row, tested = proof.verify(path, None, proof.head, proof.unit, contract, plan_sha, base, driver, inputs)
     _require_close(all(p.is_relative_to(proof.home) for p in history.delta(history.added(terminal), tested)))
     count = _native_sweep(questions, row["sweep"])
+    proof.preserve_intake()
     proof.reviewed_bytes(inspected)
-    _require_close(not candidate.later_paths.intersection(proof.required))
+    _require_close(not candidate.later_paths.intersection(proof.required)
+                   and not any(_REVIEW_SETTINGS in p.parents for p in candidate.later_paths))
     return {"count": count, "source": str(verification.relative_to(planning))}, proof.required
 
 
@@ -1242,9 +1310,12 @@ def _close_evidence(root, planning, candidate, *, budget):
         if _sha(objects[tree[name].oid]) != sha:
             raise ValueError("citation digest mismatch")
 
+    milestone_files = [name for name in tree if name.is_relative_to(directory)]
     native = (bool(fields.keys() & {"slow_gate", "slow_cadence"})
-              or any(name.is_relative_to(directory / "evidence") or _native_path(name) for name in tree)
-              or any(_native_text(name, objects[entry.oid]) for name, entry in tree.items()))
+              or any(name.is_relative_to(directory / "evidence") or _native_path(name) for name in milestone_files)
+              or any(_native_text(name, objects[tree[name].oid]) for name in milestone_files)
+              or any(_external_native_signal(name, objects[tree[name].oid])
+                     for name in citations if not name.is_relative_to(directory)))
     result = {"milestone": directory.name, "state": "closed", "revision": edge.revision,
               "record": path.relative_to(planning).as_posix()}
     message = objects[edge.revision.encode()]
@@ -1272,8 +1343,17 @@ def _close_workspace(root, head, paths, budget, tree):
     # Status can trust stat-cache hits, assume-unchanged bits and clean filters.
     if len(tree) > 256:
         raise ValueError("worktree evidence exceeds lookup limit")
-    names = list(map(str, paths))
-    index = budget.git(root, "ls-files", "-t", "--stage", "--others", "--exclude-standard", "-z", "--", *names)
+    if _REVIEW_SETTINGS in paths and _REVIEW_SETTINGS not in tree:
+        settings = root / _REVIEW_SETTINGS
+        _require_close(settings.resolve() == settings and not os.path.lexists(settings))
+    directory = paths[0]
+    subtree = directory.parent
+    diff_options = ("--quiet", "--no-renames", "--no-ext-diff", "--no-textconv")
+    budget.git(root, "diff-index", "--cached", *diff_options, "--ignore-submodules=none", head, "--", str(subtree))
+    names = [str(subtree), *(str(path) for path in paths[1:] if not path.is_relative_to(subtree))]
+    index = budget.git(root, "-c", "core.untrackedCache=false", "ls-files", "-v", "--stage", "--others",
+                       "--exclude-standard", "-z", "--", *names)
+    archives = set()
     seen = set()
     for row in index.split(b"\0")[:-1]:
         if not row.startswith(b"H "):
@@ -1281,7 +1361,12 @@ def _close_workspace(root, head, paths, budget, tree):
         metadata, name = row[2:].split(b"\t", 1)
         mode, oid, stage = metadata.split()
         path = Path(os.fsdecode(name))
-        if stage != b"0" or tree.get(path) != _FileEntry(mode, oid) or path in seen:
+        if stage != b"0" or mode not in _REGULAR:
+            raise ValueError("unmerged or nonregular milestone entry")
+        if path not in tree and subtree in path.parents and not path.is_relative_to(directory):
+            archives.add(subtree / path.relative_to(subtree).parts[0])
+            continue
+        if tree.get(path) != _FileEntry(mode, oid) or path in seen:
             raise ValueError("staged evidence change")
         seen.add(path)
         disk = root / path
@@ -1300,6 +1385,19 @@ def _close_workspace(root, head, paths, budget, tree):
             raise ValueError("worktree bytes differ")
     if tree.keys() != seen:
         raise ValueError("staged evidence removal")
+    if archives:
+        # Even a raw diff can consult a clean filter for a racily clean index entry.
+        keys = budget.git(root, "config", "--null", "--name-only", "--list").split(b"\0")
+        overrides = []
+        for key in set(keys):
+            section, _, setting = key.rpartition(b".")
+            if section.startswith(b"filter.") and setting in (b"clean", b"process", b"required"):
+                if b"=" in key:
+                    raise ValueError("filter name cannot be overridden unambiguously")
+                overrides.extend(("-c", os.fsdecode(key) + ("=false" if setting == b"required" else "=")))
+        budget.git(root, *overrides, "-c", "core.filemode=true", "-c", "core.trustctime=true",
+                   "-c", "core.checkStat=default", "diff-files", *diff_options, "--ignore-submodules=all",
+                   "--", *map(str, sorted(archives)))
 
 
 def _close_continuity(root, planning, candidate, evidence, *, head, budget):
@@ -1317,8 +1415,8 @@ def _close_continuity(root, planning, candidate, evidence, *, head, budget):
             raise ValueError("unsupported correction")
         result["corrections"] = {"count": count, "latest": path.relative_to(planning).as_posix()}
 
-    subtree = planning / "milestones"
-    paths = [subtree, *(path for path in citations if not path.is_relative_to(subtree))]
+    directory = candidate.path.parent
+    paths = [directory, *(path for path in citations if not path.is_relative_to(directory))]
     tree = _close_tree(root, head, paths, budget)
     for _ in range(2):
         _close_workspace(root, head, paths, budget, tree)
