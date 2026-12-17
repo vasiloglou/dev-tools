@@ -441,8 +441,9 @@ def test_upgrade_prior_catalog():
     for provider in ("dvtp", "dvtm"):
         for path in (".claude-plugin/plugin.json", "skills/commit-checks/SKILL.md", PRIOR,
                      "skills/commit-checks/references/components-check.yml",
-                     "skills/commit-checks/scripts/check.py", "skills/commit-checks/scripts/install.py"):
-            expected[path].add(hashlib.sha256(released(REGEX_PREVIOUS, provider, path)).hexdigest())
+                     "skills/commit-checks/scripts/check.py", "skills/commit-checks/scripts/governed.py",
+                     "skills/commit-checks/scripts/install.py"):
+            expected.setdefault(path, set()).add(hashlib.sha256(released(REGEX_PREVIOUS, provider, path)).hexdigest())
     catalog = (ROOT / PRIOR).read_bytes()
     assert {k: sorted(v) for k, v in json.loads(catalog).items()} == {k: sorted(v) for k, v in expected.items()}
     for provider in ("dvtp", "dvtm"):

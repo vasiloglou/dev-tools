@@ -12228,6 +12228,23 @@
         "stdout": ""
       }
     },
+    "1a1b335bb8c711963e1f4d620f866980e0552a80f855e937f47dbe9464d505db": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 4. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 230). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1a2b184a8eb4873e1a06696476b403455ad0745d519a518d43ef5a1961df7bd0": {
       "base": {
         "argv": [
@@ -15945,23 +15962,6 @@
         "stdout": ""
       },
       "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py reachability_status line 311. Split by reader. Ordinary Git still reads the final revision's preference. Passive inspection reads only the regular blob identified by the isolated policy lookup. test_startup_isolated_preference_read checks a decline and a redirected preference. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "229ae859e8f5c11232444965e0d32db20b8e2511e9fdd493681b98ee38fe4cc9": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review PR 182 after integrating PR 179. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 230). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
       "head": {
         "argv": [
           "--check"
@@ -30294,6 +30294,23 @@
         "stdout": ""
       }
     },
+    "4087506b98b45e89db65f152f30f0227efb96f8d82bfd4e4c09fc8ee29a8211c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 4. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 238). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "408c126fc6fd95901dbd8f166f8c6a1ecc6b1e30b515642052f384875b50e536": {
       "base": {
         "argv": [
@@ -35015,6 +35032,23 @@
     },
     "496510338be302d364e5de5b0b48af7cc1fc55d5847ae2d80764f34fbb498d91": {
       "disposition": "Phase 5. Probes.install line 1102, column 20, args.extend. Prepare the selected consent, delivery and output options and compare the checkout before and after diagnosis. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4969551f4f5d47f3aefa533eeb380f1bbf4b173a723dac81de838456f3f5ab5e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 4. Replay the build check with the export inventory on both revisions. The refusal in devtools/release_plugins.py check_behavior at line 222 still rejects failed and incomplete probes. The combined catalog now requires 198 paths, 57 executable pairs and zero skipped cases.",
       "head": {
         "argv": [
           "--check"
@@ -41631,23 +41665,6 @@
         "stdout": ""
       }
     },
-    "574b4fbb8001e36858ca5b959981555335576da0a2fee1ce1142a3b11b4a2718": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review PR 182 after integrating PR 179. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 238). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "575f777f0dce17f56d2b440c44a83872ad1af93b98369b99a2f1f3d26234bee4": {
       "base": {
         "argv": [
@@ -42094,23 +42111,6 @@
     },
     "57e28e2233eb3e3dd1f31c41a0e8d05babb535f46991d60284bd45faea56f033": {
       "disposition": "locations at 325, script.parents[3].is_relative_to. Reject plugin discovery above the checkout root before considering a manifest in the script's ancestor directory. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "57fa8432fc2f444cbe46e84459156b1d74881e6356b921f4d5403c52f1bee441": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review PR 182 after integrating PR 179. Replay the build check with the export inventory on both revisions. The refusal in devtools/release_plugins.py check_behavior at line 222 still rejects failed and incomplete probes. The combined catalog now requires 198 paths, 57 executable pairs and zero skipped cases.",
       "head": {
         "argv": [
           "--check"
@@ -44367,23 +44367,6 @@
     },
     "5cf60e12d91f7a8446d5762299f3947373d25e2164cd9ffc5842b556d4c5c293": {
       "disposition": "Probes.install at 1078-1079, dict. Construct the nine configured, selected and unverified expectations with explicit evidence and no corrective actions. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "5cfa960b495a53bec00a330e58353dd87f54f2d63684510004a885960ba3c8bf": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review PR 182 after integrating PR 179. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in readiness_report (subject commit-checks.scripts.install:readiness_report, line 142). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
       "head": {
         "argv": [
           "--check"
@@ -47115,6 +47098,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "621b78d46419dcd742be5a7134c37254dc1c66aa42d9987e4606708d8aded770": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 4. Replay the build root with the inventory on both revisions. In skills/commit-checks/scripts/check.py snapshot (base line 743), per-parent validation replaces the aggregate merge ID check. Each parent must match the HEAD hash length, contain lowercase hex and resolve to a commit.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -79513,23 +79513,6 @@
     },
     "a47645a31b8b06494c0efc9d579a2d629a504908f0fe005daad926c0ebb0b923": {
       "disposition": "Phase 5. Probes.install line 1256, column 32, dict. Require broken capture with partial evidence and review_capture guidance. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "a4768464dde5637411c1f61df6d0f5b58e1fa0401fc116883071f2ad13c0b56d": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review PR 182 after integrating PR 179. Replay the build root with the inventory on both revisions. In skills/commit-checks/scripts/check.py snapshot (base line 743), per-parent validation replaces the aggregate merge ID check. Each parent must match the HEAD hash length, contain lowercase hex and resolve to a commit.",
       "head": {
         "argv": [
           "--check"
@@ -121454,6 +121437,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "fb2bcf032b653d707464aea0f54bb680db9351c00d51487e92dd20a996d18dad": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 4. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in readiness_report (subject commit-checks.scripts.install:readiness_report, line 142). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

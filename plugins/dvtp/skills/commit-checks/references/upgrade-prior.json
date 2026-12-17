@@ -69,6 +69,9 @@
     "c3797e590368ead3f06bad9e214a7aa6cfc9753902f4724f5930f62a94cccb8a",
     "3556543e6d2eabb5aee0bc83b9597abc82702840094db5435199e8b32857c222"
   ],
+  "skills/commit-checks/scripts/governed.py": [
+    "85d723b7c1ab6bd9e879b55cb538cd5ee9d618168073fbec47c55773f61e374c"
+  ],
   "skills/commit-checks/scripts/install.py": [
     "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9",
     "d4550a62295b2d4ac1fba859ea269fdcbcf86add496aefbb92080061715f26b1",
