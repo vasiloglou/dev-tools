@@ -23,12 +23,121 @@ KIMI = "kimi/default"
 
 def score(coder, ok=True):
     return dict(coder=coder, outcome="accepted" if ok else "test-failed",
-                test_exit=0 if ok else 1, attempts=1, seconds=123456,
+                test_exit=0 if ok else 1, attempts=1, seconds=None,
                 findings={"private-person": 1}, account="secret-profile")
 
 
 def pair(trial=GLM, passed=True, primary=PRIMARY):
     return dict(eligible=True, reason=None, primary=score(primary), trial=score(trial, passed))
+
+
+def measured(i):
+    result = pair(passed=i != 9)
+    for side, fresh, seconds in [("primary", 1000 + 100 * i, 10 + i), ("trial", 2123, 2 * i)]:
+        counters = dict(fresh_input=fresh, cache_read=300, cache_write=50, output=200, reasoning_output=180)
+        result[side].update(seconds=seconds, tokens={k: dict(known=v, unknown_rows=0) for k, v in counters.items()})
+    return result
+
+
+def test_averages_use_the_same_frozen_jobs(tmp_path):
+    update = runpy.run_path(str(SCRIPT))["update"]
+    public = tmp_path / "results.json"
+    public.write_text("[]\n")
+    with sqlite3.connect(":memory:") as db:
+        visible = {str(i) for i in range(20)}
+        for i in range(10):
+            assert public.read_bytes() == b"[]\n"
+            update(db, public, visible, str(i), str(i), [measured(i)])
+        # Include the failed trial, all input buckets and output once. Round only after averaging.
+        first = public.read_bytes()
+        assert json.loads(first) == [["Codex · GPT-6.2 Astra", "GLM 5.4", 4, 4, [2000, 2700], [15, 10]]]
+        update(db, public, visible, "9", "9", [measured(9)])
+        conflict = measured(9)
+        conflict["primary"]["seconds"] += 1
+        with pytest.raises(ValueError):
+            update(db, public, visible, "9", "9", [conflict])
+        for i in range(10, 20):
+            assert public.read_bytes() == first
+            update(db, public, visible, str(i), str(i), [measured(i)])
+        assert json.loads(public.read_bytes())[0][4:] == [[3000, 2700], [25, 30]]
+
+
+@pytest.mark.parametrize("gap", ["fresh_input", "cache_read", "cache_write", "output", "seconds", "reasoning_output"])
+def test_metric_requires_both_models_for_ten_jobs(tmp_path, gap):
+    update = runpy.run_path(str(SCRIPT))["update"]
+    public = tmp_path / "results.json"
+    public.write_text("[]\n")
+    with sqlite3.connect(":memory:") as db:
+        visible = {str(i) for i in range(10)}
+        for i in range(10):
+            row = measured(i)
+            if i == 6:
+                if gap == "seconds":
+                    row["primary"]["seconds"] = None
+                else:
+                    row["trial"]["tokens"][gap]["unknown_rows"] = 1
+            update(db, public, visible, str(i), str(i), [row])
+        original = public.read_bytes()
+        tokens = [2000, 2700] if gap in ("seconds", "reasoning_output") else None
+        seconds = None if gap == "seconds" else [15, 10]
+        assert json.loads(original)[0][2:] == [4, 4, tokens, seconds]
+        # Later observations cannot change a released batch.
+        update(db, public, visible, "6", "6", [measured(6)])
+        assert public.read_bytes() == original
+
+
+def test_old_ledger_and_measured_zero(tmp_path):
+    update = runpy.run_path(str(SCRIPT))["update"]
+    public = tmp_path / "results.json"
+    old = [["Codex · GPT-6.2 Astra", "GLM 5.4", 4, 4]]
+    public.write_text(json.dumps(old))
+    with sqlite3.connect(":memory:") as db:
+        db.execute("""CREATE TABLE scores (job TEXT, trial TEXT, blob TEXT, model TEXT, p INTEGER,
+                    t INTEGER, batch INTEGER, UNIQUE(job, trial), UNIQUE(blob, trial))""")
+        for i in range(10):
+            db.execute("INSERT INTO scores VALUES (?, ?, ?, ?, 1, 1, 1)", (str(i), old[0][1], str(i), old[0][0]))
+        db.commit()
+        visible = {str(i) for i in range(20)}
+        for i in range(10, 20):
+            assert json.loads(public.read_bytes()) == old
+            row = measured(i)
+            row["primary"]["seconds"] = 0
+            for field in row["trial"]["tokens"].values():
+                field["known"] = 0
+            update(db, public, visible, str(i), str(i), [row])
+        assert json.loads(public.read_bytes())[0][4:] == [[3000, 0], [0, 30]]
+
+
+def test_open_batch_can_fill_gaps_but_rejects_inconsistent_measurements(tmp_path):
+    update = runpy.run_path(str(SCRIPT))["update"]
+    public = tmp_path / "results.json"
+    public.write_text("[]\n")
+    with sqlite3.connect(":memory:") as db:
+        visible = {str(i) for i in range(10)}
+        update(db, public, visible, "0", "0", [pair()])
+        for bad in (True, -1, 1.5, "private"):
+            row = measured(0)
+            row["primary"]["seconds"] = bad
+            with pytest.raises(ValueError):
+                update(db, public, visible, "0", "0", [row])
+        row = measured(0)
+        row["trial"]["tokens"]["reasoning_output"]["known"] = 201
+        with pytest.raises(ValueError):
+            update(db, public, visible, "0", "0", [row])
+        for i in range(10):
+            update(db, public, visible, str(i), str(i), [measured(i)])
+        assert json.loads(public.read_bytes())[0][4:] == [[2000, 2700], [15, 10]]
+
+
+@pytest.mark.parametrize("extra", [
+    [[100, 200]], [[123, 200], None], [None, [10, 11]], [None, [0, False]], [[None, 100], None],
+    [[100, 200, 300], None], [None, [-5, 5]], ["secret", None], [None, [5, 15], "secret"],
+])
+def test_refuse_unrounded_or_malformed_metrics(tmp_path, extra):
+    public = tmp_path / "results.json"
+    public.write_text(json.dumps([["Codex · GPT-6.2 Astra", "GLM 5.4", 4, 3, *extra]]))
+    with pytest.raises(ValueError):
+        runpy.run_path(str(SCRIPT))["_snapshot"](public)
 
 
 def test_nonoverlapping_batches(tmp_path):
@@ -113,6 +222,8 @@ def test_public_contract():
     for key, name in [("PRIMARIES", "primary"), ("TRIALS", "trial")]:
         labels = json.loads(page.split(f"const {name} = ", 1)[1].split(";", 1)[0])
         assert labels == list(tool[key].values())
+    assert f'validMeans(tokens, {tool["TOKEN_STEP"]})' in page
+    assert f'validMeans(seconds, {tool["TIME_STEP"]})' in page
     assert "innerHTML" not in page
     tool["_snapshot"](ROOT / SNAPSHOT)
     policy = (ROOT / ".devtools/project.md").read_text()
@@ -154,9 +265,10 @@ def test_real_wave_and_consent(tmp_path):
             code = "import runpy; runpy.run_path(" + repr(file) + ")[" + repr(test) + "]()"
             subprocess.run([sys.executable, "-B", "-c", code], cwd=tree, env=p.env, check=True)
             results.append(dict(path=node, exit=0))
+        usage = dict(fresh_input=150, cache_read=20, cache_write=10, output=50, reasoning_output=30)
         observations[key] = dict(assignment_sha256=saved["assignments"][key]["sha256"], candidate=candidate,
                                  workspace_sha256=digest(os.fsencode(tree.resolve())), tests=results,
-                                 seconds=None, usage=[], review=None)
+                                 seconds=27, usage=[usage, usage], review=None)
     note = p.root / ".git/coders-comparisons" / (packet["packet_sha256"] + ".json")
     note.parent.mkdir()
     note.write_bytes(encoded(observations))
@@ -179,7 +291,8 @@ def test_real_wave_and_consent(tmp_path):
     invoke()
     assert private.stat().st_mode & 0o777 == 0o600
     with sqlite3.connect(private) as db:
-        assert db.execute("SELECT COUNT(*) FROM scores").fetchone() == (1,)
+        assert db.execute("SELECT p_tokens, t_tokens, p_seconds, t_seconds FROM scores").fetchall() == [
+            (460, 460, 27, 27)]
     observations["trial"]["tests"] = []
     note.write_bytes(encoded(observations))
     invoke(error=True)

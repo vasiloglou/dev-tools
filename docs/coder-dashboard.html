@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coder comparison dashboard · dev-tools</title>
-<meta name="description" content="Compare how often models pass the same coding tests. Each result covers ten distinct jobs with no individual outcomes.">
+<meta name="description" content="Compare pass rates, average token usage and execution time for two models working on the same ten coding jobs.">
 <link rel="stylesheet" href="assets/style.css">
 <style>
-.board { max-width: 970px; }
+.board { max-width: 1060px; }
 .results { padding: 10px 0 38px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 28px 4px; }
 .panel h2 { font-size: 1.6rem; margin-bottom: 10px; }
@@ -16,17 +16,32 @@
 .notice svg { flex: none; color: var(--accent); }
 .notice p { margin: 4px 0 0; max-width: 54ch; }
 [hidden] { display: none; }
-.pair { display: grid; grid-template-columns: minmax(14rem, 1fr) 2fr; gap: 12px 24px; align-items: center; border-top: 1px solid var(--line); padding: 22px 0; }
-.model { font-weight: 600; font-size: 1rem; }
-.role { display: inline-block; width: 5.5em; color: var(--muted); font-size: .85rem; font-weight: 400; }
-.range { display: grid; grid-template-columns: 1fr 5.5rem; gap: 12px; align-items: center; text-align: right; font: 600 .94rem var(--mono); }
+.scores { table-layout: fixed; }
+.scores th, .scores td { padding: 12px; vertical-align: middle; }
+.scores th { font: 600 .88rem var(--sans); letter-spacing: normal; text-transform: none; }
+.scores th:first-child { width: 29%; }
+.scores th:nth-child(2) { width: 35%; }
+.scores th:nth-child(n+3), .average { text-align: right; }
+.pair + .pair { border-top: 2px solid var(--line); }
+.pair th.model { font-size: 1rem; background: transparent; color: var(--ink); }
+.role { display: block; color: var(--muted); font-size: .81rem; font-weight: 400; }
+.range, .average { font: 600 .94rem var(--mono); }
+.average { overflow-wrap: anywhere; }
+.missing { font: .9rem var(--sans); color: var(--muted); }
+.range { display: grid; grid-template-columns: 1fr 5.5rem; gap: 12px; align-items: center; text-align: right; }
 .track { background: var(--sunk); height: 11px; border-radius: 3px; }
 .track span { display: block; width: 20%; height: 100%; border-radius: 3px; background: var(--ok); }
 .trial .track span { background: var(--accent); }
 .band h2 { font-size: 1.55rem; }
-@media (max-width: 700px) {
-  .pair { grid-template-columns: 1fr; gap: 6px; }
-  .model:nth-child(3) { margin-top: 8px; }
+@media (max-width: 840px) {
+  .scores, .scores tbody { display: block; }
+  .scores thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .pair tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .scores .pair tr > * { width: auto; padding: 0; border: none; text-align: left; }
+  .model, .pass { grid-column: 1 / -1; }
+  .pair tr:first-child { border-top: none; }
+  .role { display: inline-block; min-width: 4.6em; }
+  .average::before, .pass::before { display: block; content: attr(data-label); font: .83rem var(--sans); color: var(--muted); margin-bottom: 4px; }
   .panel { padding: 18px 16px 4px; }
   .notice { align-items: flex-start; flex-direction: column; gap: 12px; }
 }
@@ -50,15 +65,16 @@
 <main>
 <div class="page-head"><div class="wrap board">
   <p class="eyebrow">Coder comparison dashboard</p>
-  <h1>How often do solutions pass?</h1>
+  <h1>How do coding models compare?</h1>
   <p class="lede">Two models tackle the same coding jobs independently.
-    Compare how often each model’s solution passed every acceptance test.</p>
+    Compare pass rates, average token usage and average execution time
+    per job.</p>
 </div></div>
 
 <section class="results"><div class="wrap board">
   <div class="panel">
     <h2>Latest 10 jobs per model pair</h2>
-    <p>Each range covers one complete batch. The next 10 jobs replace it together.</p>
+    <p>Each pair updates after 10 new jobs. Both averages use the same jobs as the pass rate.</p>
     <noscript><p>Enable JavaScript to load the anonymous results.</p></noscript>
     <div id="notice" class="notice" role="status" hidden>
       <svg aria-hidden="true" width="70" height="56" viewBox="0 0 70 56" fill="none" stroke="currentColor" stroke-width="2">
@@ -77,16 +93,20 @@
       <p>Codex and Claude take turns as the primary coder. GLM, Kimi, DeepSeek,
         Qwen 4 Max and Gemini provide alternatives. Different pairs may get
         different jobs, so compare the two models within each pair.</p>
-      <p>A failed test counts against the solution. Incomplete comparisons,
-        rehearsals and assisted repairs stay out.</p>
+      <p>Each job counts once per pair. A solution that fails a test still
+        contributes to the averages. Incomplete comparisons, rehearsals
+        and assisted repairs stay out.</p>
     </div>
     <div>
-      <h2>What stays private?</h2>
-      <p>The dashboard shows only model names and pass rates in broad ranges.
-        It leaves out individual results, contributor names, accounts, code,
-        job identifiers and dates.</p>
-      <p>Each job counts once per pair. If two models try the same job against
-        Codex, each gets its own comparison with Codex.</p>
+      <h2>How to read the averages</h2>
+      <p>Per job, we count input tokens (including cache reads and writes)
+        and output tokens (including reasoning). We round average usage
+        to the nearest 100 tokens and average execution time to the nearest
+        5 seconds.</p>
+      <p>“Unavailable” means one or both models lack a measurement for at
+        least one job. We hide that average for both models. Individual
+        results, names of contributors, accounts, code and dates stay
+        off the dashboard.</p>
     </div>
   </div>
   <div class="next"><a class="btn" href="coder-comparisons.html">See how comparisons work</a></div>
@@ -116,33 +136,62 @@ function element(tag, name, text = "") {
   node.textContent = text;
   return node;
 }
-function addModel(group, role, name, band) {
-  const label = element("div", "model");
+const headings = ["Model", "Pass rate", "Avg. tokens", "Avg. time"];
+function validMeans(values, step) {
+  return values === null || (Array.isArray(values) && values.length === 2 &&
+    values.every(n => Number.isSafeInteger(n) && n >= 0 && n % step === 0));
+}
+function duration(seconds) {
+  if (seconds < 60) return seconds + " s";
+  const minutes = Math.floor(seconds / 60);
+  return minutes.toLocaleString("en-US") + " min" + (seconds % 60 ? " " + seconds % 60 + " s" : "");
+}
+function addModel(group, role, name, band, tokens, seconds) {
+  const row = document.createElement("tr");
+  const label = element("th", "model");
+  label.scope = "row";
   label.append(element("span", "role", role), name);
+  const pass = element("td", "pass");
+  pass.dataset.label = headings[1];
   const range = element("div", "range " + role.toLowerCase());
   const track = element("div", "track");
   const interval = element("span", "");
   interval.style.marginLeft = (band * 20) + "%";
   track.append(interval);
   range.append(track, bands[band]);
-  group.append(label, range);
+  pass.append(range);
+  row.append(label, pass);
+  for (const [title, text] of [[headings[2], tokens?.toLocaleString("en-US")],
+                              [headings[3], seconds == null ? null : duration(seconds)]]) {
+    const cell = element("td", "average" + (text == null ? " missing" : ""), text ?? "Unavailable");
+    cell.dataset.label = title;
+    row.append(cell);
+  }
+  group.append(row);
 }
 function render(rows) {
   if (!Array.isArray(rows) || rows.length > primary.length * trial.length) throw Error();
-  const fragment = document.createDocumentFragment();
+  const table = element("table", "scores");
+  table.setAttribute("aria-label", "Results per model for each pair of coders");
+  const header = table.createTHead().insertRow();
+  for (const title of headings) {
+    const cell = element("th", "", title);
+    cell.scope = "col";
+    header.append(cell);
+  }
   const seen = new Set();
   for (const row of rows) {
-    if (!Array.isArray(row) || row.length !== 4) throw Error();
-    const [a, b, x, y] = row;
+    if (!Array.isArray(row) || ![4, 6].includes(row.length)) throw Error();
+    const [a, b, x, y, tokens = null, seconds = null] = row;
     if (!primary.includes(a) || !trial.includes(b) || seen.has(a + b) ||
+        !validMeans(tokens, 100) || !validMeans(seconds, 5) ||
         ![x, y].every(i => Number.isInteger(i) && i >= 0 && i < bands.length)) throw Error();
     seen.add(a + b);
-    const group = element("div", "pair");
-    group.setAttribute("role", "group");
+    const group = element("tbody", "pair");
     group.setAttribute("aria-label", a + " and " + b);
-    addModel(group, "Primary", a, x);
-    addModel(group, "Trial", b, y);
-    fragment.append(group);
+    addModel(group, "Primary", a, x, tokens?.[0], seconds?.[0]);
+    addModel(group, "Trial", b, y, tokens?.[1], seconds?.[1]);
+    table.append(group);
   }
   if (!rows.length) {
     message("Waiting for the first group of 10 jobs",
@@ -150,7 +199,7 @@ function render(rows) {
     return;
   }
   notice.hidden = true;
-  pairs.replaceChildren(fragment);
+  pairs.replaceChildren(table);
 }
 async function refresh() {
   try {
