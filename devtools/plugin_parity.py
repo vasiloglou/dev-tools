@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "494d2f93afe7675e3f2106ebb307248ba4ac33f022aeeec42a3497749ee0cc99"
+CASE_SHA256 = "83191923bf512d7e55f9c65a2274ef94ce3f98a66ceb9fc6dea8df12323cbc91"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -426,6 +426,73 @@ def route_cell(cell, dual):
             raise ValueError(f"{'dual' if dual else 'solo'} {cell}: {exc}") from exc
 
 
+def exercise_milestone_close(project, plugin, client, settings):
+    """Run the registered submit command on two close introductions with the same parent."""
+    root = project.parent
+    env = environment(root)
+    if client == "claude":
+        env["CLAUDE_PLUGIN_ROOT"] = str(plugin)
+    with tempfile.TemporaryDirectory(dir=root) as temp:
+        checkout = shutil.copytree(project, Path(temp) / "resume project", symlinks=True)
+        group, = json.loads((checkout / settings).read_bytes())["hooks"]["UserPromptSubmit"]
+        handler, = group["hooks"]
+        event = json.dumps(dict(hook_event_name="UserPromptSubmit", cwd=str(checkout), prompt="resume"))
+        unknown = dict(source="dev-tools/workflow-routing", workflow="milestone",
+                       worktree=digest(os.fsencode(checkout))[:16], phase="unknown", gate="unknown")
+
+        def git(*args):
+            return invoke(checkout, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                          *args, env=env)[0].strip()
+
+        def submit(expected):
+            before = _snapshot(root)
+            out, err = invoke(checkout, "/bin/sh", "-c", handler["command"], stdin=event, env=env)
+            require(_snapshot(root) == before, "milestone close callback changed the disposable tree")
+            require(not err and len(out.encode()) <= 2048, "unexpected milestone close callback output")
+            envelope = json.loads(out)
+            context = json.loads(envelope["hookSpecificOutput"].pop("additionalContext"))
+            require(envelope == {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit"}}
+                    and context == expected, "incorrect milestone close context")
+
+        directory = Path(".planning/milestones/demo")
+        plan = directory / "notes/demo-plan.md"
+        (checkout / plan.parent).mkdir(parents=True)
+        (checkout / plan).write_text("# Demo plan\n")
+        (checkout / "example.py").write_text("enabled = False\n")
+        git("add", ".")
+        git("commit", "-qm", "Configure milestone routing and record the plan")
+        gate = '  - command: "git diff --check"\n    exit: 0\n'
+
+        def record(number, scope, gates, body):
+            path = directory / f"{number:03d}-{scope}.md"
+            skill = "process-phase" if scope == "phase-1" else "process-milestone"
+            content = (f"---\nmilestone: demo\nstation: {scope}\nskill: {skill}\nscope: {scope}\n"
+                       f"date: 2026-12-16\ngates:\n{gates}---\n\n{body}\n")
+            (checkout / path).write_text(content)
+            git("add", path)
+            git("commit", "-qm", f"docs({scope}): record the outcome", "-m", f"Record: {path}")
+            return path
+
+        record(1, "phase-1", gate, "Phase 1 is complete.")
+        record(2, "AB2", gate, "review pending")
+        checksum = digest((checkout / plan).read_bytes())
+        ruling = (f'  - command: "ruling: owner approved {plan} sha256 {checksum}"\n'
+                  '    exit: "n/a -- ruling"\n')
+        citation = f"evidence:\n  - path: {plan}\n    sha256: {checksum}\n"
+        path = record(3, "close", gate + ruling + citation, "The owner accepts one residual.")
+        relative = path.relative_to(".planning").as_posix()
+        completion = dict(milestone="demo", state="closed", revision=git("rev-parse", "HEAD"), record=relative,
+                          residuals=dict(count="unknown", source=relative))
+        submit(dict(unknown, completion=completion))
+
+        # Keep the ruling and citation consistent with each other but false for the committed plan.
+        close = checkout / path
+        close.write_text(close.read_text().replace(checksum, "0" * 64))
+        git("add", path)
+        git("commit", "--amend", "--no-edit", "-q")
+        submit(unknown)
+
+
 def exercise_route(project, plugins, provider, mode, client):
     root = project.parent
     events = []
@@ -540,6 +607,7 @@ def exercise_route(project, plugins, provider, mode, client):
         inspect(foreign)
     else:
         if mode == "milestone":
+            exercise_milestone_close(project, plugin, client, settings)
             events.append(milestone_setup(project, plugin, client))
         event = dict(cwd=str(project), hook_event_name="UserPromptSubmit", prompt="status")
         before = _snapshot(root)

@@ -53,3 +53,11 @@ The local exports await phase packaging. The reader withholds native results pen
 > Commit the T1 reader, tests and evidence locally. I authorize additional supervised Codex turns to finish phase 1 with auto=true. Run T2–T7 on beast-3 and proceed with the approved Claude Code diff review.
 
 Include regenerated exports, component index and version 0.2.57 at the T1 checkpoint because the local origin/main already has 0.2.56. Keep later changes separate. Continue on the approved measured route with a new limit of 18 turns including qualification, at most 30 minutes each. Scope writes to phase 1 implementation, tests, documentation, component and parity inputs. Reserve one independent Claude Code call for the diff and leave the close review unspent.
+
+### 2026-12-16 · Local commit authority
+
+The owner answered the phase 1 commit question in the #176 conversation.
+
+> Yes, commit the tested phase 1 changes and review evidence locally
+
+Keep the tested change and the independent review evidence in separate local commits. The owner reserved publication, merging and tagging. The earlier procedural rulings and the phase 1 D3 requirement remain in force.

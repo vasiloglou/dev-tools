@@ -945,6 +945,23 @@ dest = ".claude/skills/process-phase/scripts/milestone_state.py"</pre>
     <code>DVT_PYTHON</code> or <code>python3</code> (3.11 or newer) and reads
     the current worktree. Ambiguous state appears as <code>unknown</code>.
     The owning workflow still controls the approval gates.</p>
+  <p>With milestone routing enabled, a resume prompt can show a verified
+    historical close while the current phase and gate are both <code>unknown</code>.
+    The <code>completion</code> object names the milestone, its original close
+    revision and the numbered record relative to the configured planning root.
+    If consecutive corrections cite that close, it also reports their count
+    and the latest correction path.</p>
+  <p>For a record-format close, the hook checks a successful gate and the
+    owner's approval bound to the exact plan. Its residual count is
+    <code>unknown</code>. Follow <code>residuals.source</code> to the close record
+    to read what the owner accepted. For a native close, the hook checks the
+    decision, attestation and question sweep. The source points to the verification
+    file, and the count includes only accepted residuals with owners.</p>
+  <p>Unrelated maintenance can leave the close visible. An intervening merge,
+    newer milestone activity, damaged evidence or a lookup that exceeds its
+    limits can hide a real close. Inspect the records if <code>completion</code>
+    is absent. To update this opt-in hook after upgrading a plugin or syncing
+    the skills, preview and reapply the saved workflow and client selections.</p>
   <p>Add <code>--write-guard</code> to preview and apply for the opt-in
     <code>PreToolUse</code> guard. It covers Codex <code>apply_patch</code>
     from the worktree root and Claude Code <code>Write</code> and

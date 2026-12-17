@@ -177,7 +177,21 @@ or changed definition. In Claude Code, trust the checkout and restart the
 session to reload project settings. Doctor verifies the files. Observe a real
 prompt to verify activation. The callback supplies read-only workflow and
 state facts, using `unknown` when it cannot bind them to this checkout.
-The owning workflow still decides whether an owner gate permits changes.
+With milestone routing enabled, a resume prompt can report a verified historical
+close in `completion` while the current phase and gate remain `unknown`.
+Read `record` relative to the configured planning root at the original close
+`revision`. Verified consecutive corrections identify the latest correction
+and their count. Unrelated maintenance can leave the close visible.
+
+For a record-format close, the hook checks a successful gate and the owner's
+ruling bound to the exact plan. Read the cited close record for residuals when
+the count is `unknown`. For a native close, it checks the decision, attestation
+and question sweep. Follow `residuals.source` to the verification file for
+the count of accepted residuals with owners. Answered and deferred questions
+are excluded. An intervening merge, a newer milestone event, changed evidence
+or an incomplete or over-budget lookup can hide a historical close. Inspect
+the records when `completion` is absent. The owning workflow still decides
+whether an owner gate permits changes.
 
 Add `--write-guard` to preview and apply to also register a `PreToolUse`
 handler for each enabled harness. Subsequent applies preserve the selection.

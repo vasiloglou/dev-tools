@@ -1135,6 +1135,61 @@ def old_project(project, plugin, workflow, client):
     return planning
 
 
+def check_delivered_close(project, client, *, stale_companion=None):
+    from test_workflow_routing_hooks import (
+        CHECK_GATE, CLOSE_DIR, CLOSE_FILE, CLOSE_PLAN, FIRST, PRIOR, callback, close_context,
+        close_text, closed, commit, commit_record, facts, file_sha, git, record_text,
+    )
+
+    write(project, CLOSE_PLAN, "# Demo plan\n")
+    commit(project, "Configure milestone routing and record the plan")
+    for path, scope, body in ((FIRST, "phase-1", "Phase complete."), (PRIOR, "AB2", "review pending")):
+        commit_record(project, path, record_text(CLOSE_DIR, scope, CHECK_GATE, "", body))
+    content = close_text(project)
+    revision = commit_record(project, CLOSE_FILE, content)
+    expected = close_context(project, closed(revision))
+    assert facts(callback(project, client, shell=True)) == expected
+    if stale_companion is not None:
+        path = project / COMPANION
+        current = path.read_bytes()
+        path.write_bytes(stale_companion)
+        try:
+            assert callback(project, client, shell=True) == ""
+        finally:
+            path.write_bytes(current)
+        assert facts(callback(project, client, shell=True)) == expected
+
+    # Introduce the same close on the same parent, with a false but internally consistent digest.
+    git(project, "reset", "--hard", "HEAD^")
+    damaged = content.replace(file_sha(project, CLOSE_PLAN), "0" * 64)
+    assert damaged != content
+    commit_record(project, CLOSE_FILE, damaged)
+    assert facts(callback(project, client, shell=True)) == close_context(project)
+
+
+@pytest.mark.parametrize("client", DESTINATIONS)
+def test_verified_close_receipt_bound_upgrade(project, tmp_path, client):
+    from test_workflow_routing_hooks import file_sha
+
+    provider = "dvtm"
+    prior = prior_plugin(tmp_path, ORIGINAL_ROUTING, provider)
+    client_settings(project, client, **{provider: True})
+    args = ("--workflow", "milestone", f"--{client}", "plugin", f"--{client}-plugin-root")
+    check_exit(installed_setup(project, prior, "apply", *args, prior), 0)
+    receipt = project / HOOK_RECEIPT
+    previous = json.loads(receipt.read_bytes())["current"]["sha256"]
+    assert previous == file_sha(project, COMPANION)
+    stale = (project / COMPANION).read_bytes()
+    shutil.rmtree(prior)
+
+    plugin = paired_plugin(tmp_path, provider)
+    check_exit(installed_setup(project, plugin, "apply", *args, plugin, f"--{client}-provider", provider), 0)
+    current = json.loads(receipt.read_bytes())["current"]
+    assert current["config"]["providers"] == {client: provider}
+    assert current["sha256"] == file_sha(project, COMPANION) != previous
+    check_delivered_close(project, client, stale_companion=stale)
+
+
 def change_enablement(project, client, provider):
     """The operator changes enablement separately, retaining existing native hooks."""
     if client == "codex":

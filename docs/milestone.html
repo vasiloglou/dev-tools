@@ -944,6 +944,14 @@ PY</pre>
     separate close ruling and commit both with the numbered close record.
     Verify it with <code>milestone close</code>. These commands authorize no
     payment, issue action or publication.</p>
+  <p>On resume, an enabled milestone submit hook can cite the original close
+    revision and record while the current phase and gate remain unknown.
+    For a verified native close, follow the cited verification file for the
+    count of accepted residuals with owners. A verified record-format close
+    points to the close record and reports an unknown count. An intervening
+    merge or incomplete evidence can hide a historical close from this hook.
+    See <a href="adopt.html#workflow-routing">workflow routing setup</a> for
+    opt-in and upgrade instructions.</p>
   <p>Completion checks every prerequisite at its original record commit and
     compares retained evidence with the checkout. It reconstructs the raw
     Git diff, brief, configured review command or panel packet and checks

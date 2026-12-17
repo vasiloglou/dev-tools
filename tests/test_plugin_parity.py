@@ -539,6 +539,34 @@ def test_parity_milestone_grants_detects_cache_writing_launcher(repo):
                 runner["installed_probes"](side, {path: probes[path]})
 
 
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("client", ["codex", "claude"])
+def test_parity_verified_close_solo(repo, provider, client):
+    cell = f"{provider}/milestone/{client}"
+    reader = repo / "plugins" / provider / "skills/workflow-routing/scripts/prompt.py"
+    original = reader.read_bytes()
+    signature = b"def _completion(root, planning, *, head):\n"
+    assert original.count(signature) == 1
+
+    def route():
+        script = "import runpy, sys; runpy.run_path(sys.argv[1])['route_cell'](sys.argv[2], dual=False)"
+        return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, cell],
+                              cwd=repo, capture_output=True, text=True, timeout=120)
+
+    healthy = route()
+    assert healthy.returncode == 0, healthy.stderr
+    try:
+        reader.write_bytes(original.replace(signature, signature + b"    return None\n"))
+        suppressed = route()
+    finally:
+        reader.write_bytes(original)
+    restored = route()
+    assert restored.returncode == 0, restored.stderr
+    assert suppressed.returncode != 0, f"solo {cell} accepted a reader that withheld completion"
+    diagnostic = suppressed.stderr.splitlines()[-1]
+    assert f"solo {cell}" in diagnostic and re.search(r"clos(e|ure)|completion", diagnostic), diagnostic
+
+
 def test_parity_single_route(repo):
     break_route(repo)
     done = gate(repo)

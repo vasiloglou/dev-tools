@@ -629,6 +629,19 @@ def test_parity_upgrade_sync(project, tmp_path, workflow, synced, client, capsys
     assert snapshot(project) == before
 
 
+@pytest.mark.parametrize("client", ["codex", "claude"])
+def test_verified_close_sync(project, client):
+    from test_workflow_routing_setup import check_delivered_close, check_exit, setup
+
+    git(project, "init", "-qb", "main")
+    # The example preserves an adopter's hooks. Keep fixture commits independent of commit checks.
+    git(project, "config", "core.hooksPath", ".git/hooks")
+    skills = mixed_example(project, "milestone", client)
+    entry = skills / "workflow-routing/scripts/setup.py"
+    check_exit(setup(project, "apply", "--workflow", "milestone", f"--{client}", "sync", entry=entry), 0)
+    check_delivered_close(project, client)
+
+
 def test_the_milestone_example_applies_as_it_is(tmp_path):
     project = tmp_path / "fresh"
     project.mkdir()

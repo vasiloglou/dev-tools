@@ -10,10 +10,12 @@ import os
 from pathlib import Path
 import re
 import selectors
+import shlex
 import signal
 import stat
 import subprocess
 import sys
+import textwrap
 import time
 import tomllib
 
@@ -281,6 +283,7 @@ class _CloseBudget:
         remaining, _ = signal.getitimer(signal.ITIMER_REAL)
         self.deadline = time.monotonic() + min(1.6, remaining - 0.1 if remaining else 1.6)
         self.remaining = 8 * 1024 * 1024
+        self.commits_left = 512
 
     def charge(self, size):
         self.remaining -= size
@@ -353,11 +356,14 @@ _OID = rb"(?:[0-9a-f]{40}|[0-9a-f]{64})"
 _REGULAR = {b"100644", b"100755"}
 
 
-def _close_edges(root, head, budget):
+def _close_edges(root, head, budget, *, prior=False):
     """Read the unfiltered first-parent walk, explicitly joining each edge."""
-    args = ["log", "--first-parent", "--max-count=512", "--raw", "-r", "-z", "--no-abbrev",
+    args = ["log", "--first-parent", f"--max-count={budget.commits_left}", "--raw", "-r", "-z", "--no-abbrev",
             "--format=C%H %P", "--no-decorate", "--no-notes", "--no-color", "--no-relative", "--no-show-signature",
             "--no-ext-diff", "--no-textconv", "--ignore-submodules=none", "-M", "-l0", head, "--"]
+    if prior:
+        args[1:1] = ["--root", "--diff-merges=first-parent"]
+        args[args.index("-M")] = "--no-renames"
     expected = head.encode("ascii")
     edge = None
     with closing(budget.chunks(root, args)) as chunks:
@@ -371,9 +377,10 @@ def _close_edges(root, head, budget):
                     raise ValueError("disconnected first-parent history")
                 if edge:
                     yield edge
-                if not re.fullmatch(_OID, parents):
+                if not (re.fullmatch(_OID, parents) or prior and all(
+                        re.fullmatch(_OID, parent) for parent in parents.split())):
                     raise ValueError("close interval requires a single real parent")
-                expected = parents
+                expected = parents.partition(b" ")[0]
                 edge = _CloseEdge(revision.decode(), parents.decode(), {})
                 continue
             metadata = token.removeprefix(b"\n").split(b" ")
@@ -404,6 +411,7 @@ def _close_history(root, planning, *, head, budget):
     with closing(_close_edges(root, head, budget)) as edges:
         for edge in edges:
             budget.charge(0)
+            budget.commits_left -= 1
             events = [path for path in edge.changes if path.is_relative_to(subtree)]
             if events:
                 records = [path for path in events if path.parent.parent == subtree
@@ -437,36 +445,43 @@ def _close_tree(root, revision, paths, budget):
 
 
 def _close_objects(root, ids, kind, budget):
-    """Preflight object sizes and types before asking for the batch payload."""
+    """Read one framed Git batch, checking each header before collecting its payload."""
     ids = list(dict.fromkeys(ids))
     if not ids:
         return {}
     request = b"".join(oid + b"\n" for oid in ids)
-    rows = budget.git(root, "cat-file", "--batch-check", request=request).splitlines()
-    if len(rows) != len(ids):
-        raise ValueError("incomplete object inventory")
-    sizes = []
-    for row, oid in zip(rows, ids):
-        actual, obj_type, size = row.split()
-        if actual != oid or obj_type != kind or not size.isdigit() or int(size) > MAX_FILE:
-            raise ValueError("unsupported evidence object")
-        sizes.append(int(size))
-    if sum(sizes) + sum(len(row) + 2 for row in rows) > budget.remaining:
-        raise ValueError("oversized evidence batch")
-    raw = budget.git(root, "cat-file", "--batch", request=request)
-    offset = 0
     objects = {}
-    for oid, size, row in zip(ids, sizes, rows):
-        if not raw.startswith(row + b"\n", offset):
-            raise ValueError("object identity changed")
-        offset += len(row) + 1
-        objects[oid] = raw[offset:offset + size]
-        offset += size
-        if raw[offset:offset + 1] != b"\n":
-            raise ValueError("truncated object")
-        offset += 1
-    if offset != len(raw):
-        raise ValueError("unexpected batch result")
+    pending = bytearray()
+    with closing(budget.chunks(root, ["cat-file", "--batch"], request)) as chunks:
+        def fill():
+            chunk = next(chunks, None)
+            if chunk is None:
+                raise ValueError("truncated Git object")
+            pending.extend(chunk)
+
+        for oid in ids:
+            while b"\n" not in pending:
+                if len(pending) > 96:
+                    raise ValueError("invalid object header")
+                fill()
+            end = pending.index(10)
+            actual, obj_type, length = pending[:end].split()
+            wanted = kind[oid] if isinstance(kind, dict) else kind
+            if actual != oid or obj_type != wanted or not length.isdigit() or len(length) > 9:
+                raise ValueError("unexpected object identity or type")
+            size = int(length)
+            if size > MAX_FILE:
+                raise ValueError("oversized evidence object")
+            start = end + 1
+            end = start + size
+            while len(pending) <= end:
+                fill()
+            if pending[end] != 10:
+                raise ValueError("invalid object terminator")
+            objects[oid] = bytes(pending[start:end])
+            del pending[:end + 1]
+        if pending or next(chunks, None) is not None:
+            raise ValueError("unexpected batch result")
     return objects
 
 
@@ -487,13 +502,13 @@ def _close_scalar(value):
     return value
 
 
-def _close_record(raw, path, scope):
+def _close_record(raw, path, scope, *, details=False):
     text = raw.decode("utf-8-sig").replace("\r\n", "\n")
     header, sep, body = text.partition("\n---\n")
     if not sep or not header.startswith("---\n") or not body.strip():
         raise ValueError("incomplete close record")
     fields = {}
-    blocks = {"gate", "gates", "evidence"}
+    blocks = {"gate", "gates", "evidence", "slow_gate", "slow_cadence"}
     section = None
     lines = header.split("\n")[1:]
     i = 0
@@ -513,7 +528,7 @@ def _close_record(raw, path, scope):
             if key in blocks:
                 if value and not value.startswith("#"):
                     raise ValueError("expected block")
-                fields[key] = [{}] if key == "gate" else []
+                fields[key] = [] if key in ("gates", "evidence") else [{}]
                 continue
             row = fields
         else:
@@ -528,13 +543,13 @@ def _close_record(raw, path, scope):
             row = fields[section][-1]
         if not value or key in row:
             raise ValueError("missing or duplicate value")
-        if key in ("note", "output") and re.fullmatch(r"[>|][+-]?(?: +#.*)?", value):
+        if key in ("note", "output", "reason", "trigger") and re.fullmatch(r"[>|][+-]?(?: +#.*)?", value):
             start = i
             prefix = indent + ("    " if item else "  ")
             while i < len(lines) and (not lines[i].strip() or lines[i].startswith(prefix)):
                 i += 1
-            value = "\n".join(lines[start:i]).strip()
-            if not value:
+            value = textwrap.dedent("\n".join(lines[start:i])).strip("\n")
+            if not value.strip():
                 raise ValueError("empty block scalar")
         else:
             scalar = _close_scalar(value)
@@ -543,7 +558,8 @@ def _close_record(raw, path, scope):
             value = scalar
         row[key] = value
     gate_key = "gate" if "gate" in fields else "gates"
-    if (set(fields) != {"milestone", "station", "scope", "skill", "date", "evidence", gate_key}
+    slow = fields.keys() & {"slow_cadence", "slow_gate"} if details else set()
+    if (set(fields) - slow != {"milestone", "station", "scope", "skill", "date", "evidence", gate_key}
             or fields["milestone"] != path.parent.name or fields["station"] != scope
             or fields["scope"] != scope or not fields["skill"].strip() or not fields["date"].strip()):
         raise ValueError("unexpected record fields or identity")
@@ -566,6 +582,8 @@ def _close_record(raw, path, scope):
         if not command.strip() or any(ord(c) < 32 for c in command):
             raise ValueError("invalid command")
         gates.append((command, row["exit"]))
+    if details:
+        return fields, citations, body
     return gates, citations
 
 
@@ -634,6 +652,564 @@ def _ordinary_gate(command, status):
     return status == "0" and not re.match(r"\s*ruling\s*:", command, re.I)
 
 
+def _require_close(condition):
+    if not condition:
+        raise ValueError("incomplete or conflicting native close evidence")
+
+
+def _nonblank(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _native_command(value):
+    if not _nonblank(value) or re.search(r"[\0\r\n]", value):
+        return False
+    words = shlex.shlex(value, posix=True, punctuation_chars=True)
+    words.whitespace_split = True
+    words.commenters = ""
+    return not any(word in ("--co", "--collect-only", "--collectonly") for word in words)
+
+
+def _document(raw):
+    value = json.loads(raw.decode(), object_pairs_hook=unique_object)
+    _require_close(isinstance(value, dict))
+    return value
+
+
+def _native_lines(text):
+    """Keep fenced output out of headings and declarations."""
+    fence = ""
+    for line in text.split("\n"):
+        marker = line.lstrip(" ")
+        indented = len(line) - len(marker) > 3
+        if fence:
+            if not indented and marker.startswith(fence) and not marker.rstrip(" ").strip(fence[0]):
+                fence = ""
+            elif line.strip():
+                yield "    " + line, False
+        elif not indented and marker.startswith(("\x60\x60\x60", "~~~")):
+            fence = marker[:len(marker) - len(marker.lstrip(marker[0]))]
+        else:
+            yield line, True
+    _require_close(not fence)
+
+
+def _declaration(raw, marker, *, optional=False):
+    text = raw.decode().replace("\r\n", "\n").replace("\r", "\n")
+    lines = [line for line, visible in _native_lines(text) if visible and marker in line]
+    if optional and not lines:
+        return None
+    _require_close(len(lines) == 1 and lines[0].startswith(marker + " "))
+    return _document(lines[0][len(marker) + 1:].encode())
+
+
+def _decision(raw):
+    row = _declaration(raw, "dvt-decision")
+    _require_close(raw.rstrip().split(b"\n")[-1].startswith(b"dvt-decision "))
+    return row
+
+
+def _native_sections(body, phase):
+    titles = ["# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"]
+    if phase:
+        titles.append("## Refactoring review")
+    sections = {}
+    active = None
+    for line, _ in _native_lines(body):
+        if line.startswith("#"):
+            active = next((s for s in titles if line == s or line.startswith(s + " ")), None)
+            if active:
+                _require_close(active not in sections)
+                sections[active] = []
+        elif active:
+            sections[active].append(line)
+    sections = {key: "\n".join(lines).strip() for key, lines in sections.items()}
+    _require_close(sections.keys() == set(titles) and all(
+        value or key == "## Open questions" for key, value in sections.items()))
+    return sections
+
+
+class _NativeHistory:
+    """Index original parent edges once for every phase, checkpoint and tested interval."""
+    def __init__(self, root, parent, budget):
+        with closing(_close_edges(root, parent, budget, prior=True)) as walk:
+            self.edges = list(reversed(list(walk)))
+        _require_close(self.edges and not self.edges[0].parent)
+        self.position = {edge.revision: index for index, edge in enumerate(self.edges)}
+        self.paths = {}
+        self.merges = set()
+        for index, edge in enumerate(self.edges):
+            if " " in edge.parent:
+                self.merges.add(index)
+            for name, change in edge.changes.items():
+                self.paths.setdefault(name, []).append((index, *change))
+        self.project = self.edges[0].revision
+        if self.merges:
+            roots = budget.git(root, "rev-list", "--max-parents=0", parent).decode().splitlines()
+            _require_close(roots == [self.project])
+
+    def added(self, path):
+        versions = self.paths[path]
+        _require_close(len(versions) == 1 and versions[0][1] == b"A")
+        return versions[0][0]
+
+    def entry(self, path, at):
+        for index, status, entry in reversed(self.paths.get(path, ())):
+            if index <= at:
+                return None if status == b"D" else entry
+        return None
+
+    def delta(self, before, after):
+        _require_close(0 <= before <= after and not any(before < i <= after for i in self.merges))
+        return {name for edge in self.edges[before + 1:after + 1] for name in edge.changes}
+
+
+def _native_results(fields, sections, row, selection, approval, *, close):
+    keys = {"head", "approval_sha256", "gates", "refactoring", "round", "slow"}
+    _require_close(row.keys() == (keys | {"sweep"} if close else keys)
+                   and row["approval_sha256"] == approval)
+    requirements, slow = selection["requirements"], selection["slow"]
+    _require_close(isinstance(requirements, dict) and requirements and all(map(_native_command, requirements.values()))
+                   and slow.keys() in ({"command"}, {"command", "trigger", "reason"})
+                   and all(map(_nonblank, slow.values())) and _native_command(slow["command"])
+                   and slow["command"] not in requirements.values())
+    gates = fields.get("gate", fields.get("gates"))
+    observed = row["gates"]
+    _require_close(isinstance(observed, list) and len(observed) == len(gates) == len(set(requirements.values())))
+    by_command = {g["command"]: g for g in observed}
+    _require_close(by_command.keys() == set(requirements.values()) == {g["command"] for g in gates})
+    for gate in gates:
+        result = by_command[gate["command"]]
+        _require_close(result.keys() == {"command", "exit", "output"} and type(result["exit"]) is int
+                       and result["exit"] == 0 and gate["exit"] == "0" and _nonblank(result["output"])
+                       and result["output"] == gate.get("output"))
+    if "trigger" in slow:
+        _require_close("slow_gate" not in fields and fields.get("slow_cadence") == [slow] and row["slow"] == slow)
+    else:
+        gate, = fields["slow_gate"]
+        result = row["slow"]
+        _require_close("slow_cadence" not in fields and type(result["exit"]) is int and result["exit"] == 0
+                       and _nonblank(result["output"]) and result == dict(slow, exit=0, output=gate["output"])
+                       and {k: v for k, v in gate.items() if k != "note"} == dict(result, exit="0"))
+    refactor = row["refactoring"]
+    _require_close(refactor.keys() == {"decision", "reason"} and refactor["decision"] in ("executed", "none needed")
+                   and _nonblank(refactor["reason"]) and refactor["reason"] in sections["## Refactoring review"])
+    if close:
+        _require_close(sections["## Open questions"] in ("", "None."))
+
+
+def _native_sweep(questions, sweep):
+    _require_close(isinstance(sweep, dict) and sweep.keys() == questions)
+    for disposition in sweep.values():
+        _require_close(disposition.keys() in ({"answer"}, {"residual", "owner"}, {"deferred", "owner", "target"})
+                       and all(map(_nonblank, disposition.values())))
+    return sum("residual" in row for row in sweep.values())
+
+
+def _sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+class _NativeProof:
+    def __init__(self, root, planning, candidate, tree, blobs, history, budget):
+        self.root, self.history, self.budget = root, history, budget
+        self.tree, self.blobs = tree, blobs
+        self.path = candidate.path
+        self.home = self.path.parent
+        self.notes = self.home / "notes"
+        self.plan = self.notes / (self.home.name + "-plan.md")
+        self.project = planning / "PROJECT.md"
+        self.unit = dict(project=history.project, planning_dir=str(planning), milestone=self.home.name)
+        self.inputs = {}
+        self.required = set()
+        self.records = {}
+        self.bindings = {}
+        self.head = len(history.edges) - 1
+
+    def raw(self, path):
+        return self.blobs[self.tree[path].oid]
+
+    def pin(self, path, at):
+        _require_close(self.history.entry(path, at) == self.tree[path])
+        self.required.add(path)
+        return _sha(self.raw(path))
+
+    def record(self, path, at):
+        scope = path.stem[4:]
+        fields, refs, body = _close_record(self.raw(path), path, scope, details=True)
+        for name, sha in refs.items():
+            _require_close(_literal_native_path(str(name)))
+            if path == self.path:
+                _require_close(_sha(self.raw(name)) == sha)
+            else:
+                _require_close(self.pin(name, at) == sha)
+        self.required.update(refs)
+        phase = scope == "close" or bool(re.fullmatch(_NATIVE_PHASE, scope))
+        return fields, refs, _native_sections(body, phase)
+
+    def review(self, subject, folder, driver, inputs, at, base=None):
+        brief_path = folder / "brief.json"
+        brief = _document(self.raw(brief_path))
+        reviewed = self.history.position[brief["head"]]
+        _require_close(type(brief["version"]) is int and brief["version"] == 1 and brief["subject"] == subject
+                       and reviewed <= at and brief["base"] == brief["base_commit"] == base
+                       and brief["dirty"] is False and brief["pr"] is None and _nonblank(brief["question"])
+                       and _nonblank(brief["created"]) and brief["notes"] == brief["left_out"] == []
+                       and isinstance(brief["claims"], list) and all(map(_nonblank, brief["claims"])))
+        proof = {folder / name for name in ("brief.json", "BRIEF.md", "review.md", "FINDINGS.md", "run.json")}
+        expected = set(inputs)
+        removed = set()
+        if subject == "phase":
+            start = self.history.position[base]
+            for name in self.history.delta(start, reviewed):
+                before, after = self.history.entry(name, start), self.history.entry(name, reviewed)
+                if before != after:
+                    (expected if after else removed).add(name)
+            expected.add(folder / "diff.patch")
+            proof.add(folder / "diff.patch")
+        _require_close(brief["deleted"] == sorted(map(str, removed)) and isinstance(brief["files"], list)
+                       and len(brief["files"]) == len(expected) and folder / "review.log" not in self.tree)
+        for row in brief["files"]:
+            name = Path(row["path"])
+            _require_close(row.keys() == {"path", "sha256"} and str(name) == row["path"] and name in expected
+                           and re.fullmatch(r"[a-f0-9]{64}", row["sha256"]))
+            expected.remove(name)
+            entry = self.history.entry(name, at if name == folder / "diff.patch" else reviewed)
+            _require_close(entry and entry.mode in _REGULAR)
+            _require_close(self.inputs.setdefault((name, entry.oid), row["sha256"]) == row["sha256"])
+        _require_close(not expected)
+        hashes = {p: self.pin(p, at) for p in proof}
+        reviewer = _other_reviewer(driver)
+        run = _document(self.raw(folder / "run.json"))
+        answer = self.raw(folder / "review.md").decode().strip()
+        ledger = self.raw(folder / "FINDINGS.md").decode().strip()
+        # A findings ledger requiring repair or a panel packet needs its own replay.
+        self.review_command(run, reviewer, at)
+        rendered = self.raw(folder / "BRIEF.md").decode().splitlines()
+        listed = [line for line in rendered if line.startswith("| `")]
+        _require_close(listed == ["| `{}` | `{}` |".format(r["path"], r["sha256"]) for r in brief["files"]])
+        _require_close(ledger == "No findings." and answer and answer.splitlines()[-1].strip(" *\x60") == "VERDICT: APPROVE"
+                       and not re.search(r"(?im)^\s*(?:[-*#\s]*F[1-9]\d*\b|.*VERDICT: CHANGES_REQUESTED)", answer)
+                       and run["reviewer"] == reviewer and run["state"] == "done" and type(run["exit"]) is int
+                       and run["exit"] == 0 and run["brief_sha256"] == hashes[folder / "BRIEF.md"]
+                       and hashes[folder / "review.md"] in (run.get("review_sha256"), run.get("sanitized_sha256"))
+                       and run.get("packet_brief_sha256", hashes[brief_path]) == hashes[brief_path])
+        return reviewed, hashes
+
+    def review_command(self, run, reviewer, at):
+        path = Path(".devtools/review_tool.settings.json")
+        settings = {}
+        if self.history.entry(path, at):
+            self.pin(path, at)
+            settings = _document(self.raw(path))
+        _require_close(settings.get("reviewer", "auto") in ("auto", reviewer)
+                       and settings.get("panel_policy", "legacy") == "legacy")
+        prompt = "Read {dir}/BRIEF.md and follow it."
+        if reviewer == "claude":
+            model = settings.get("claude_model", "opus")
+            effort = settings.get("max_review_effort", "")
+            _require_close(effort in ("", "high"))
+            argv = ["claude", "-p", "--model", model, "--permission-mode", "plan"]
+            if effort:
+                argv += ["--effort", "high", "--settings", '{"maxEffortLevel":"high"}']
+            argv += ["--add-dir", "{dir}", "--", prompt]
+            stdout = "review.md"
+        else:
+            model = settings.get("codex_model", "")
+            effort = settings.get("codex_effort", "high")
+            argv = ["codex", "exec", "--ephemeral"]
+            if model:
+                argv += ["-m", model]
+            argv += ["-c", f'model_reasoning_effort="{effort}"', "--sandbox", "read-only", "--color", "never",
+                     "--skip-git-repo-check", "--add-dir", "{dir}", "-o", "{dir}/review.md", prompt]
+            stdout = "review.log"
+        _require_close(run["model"] == (model or "codex default") and run["effort"] == effort
+                       and run["argv"] == argv and run["stdout"] == stdout)
+
+    def verify(self, record, at, parent, unit, selection, approval, base, driver, inputs):
+        fields, refs, sections = self.records[record]
+        scope = record.stem[4:]
+        close = scope == "close"
+        folder = self.home / "evidence" / scope
+        verification, attestation = folder / "verification.json", folder / "attestation.json"
+        raw = self.raw(attestation)
+        saved, row = _document(raw), _document(self.raw(verification))
+        _require_close({attestation, verification} <= refs.keys()
+                       and self.history.entry(attestation, parent) is None)
+        _native_results(fields, sections, row, selection, approval, close=close)
+        tested = self.history.position[row["head"]]
+        policy = self.history.position[saved["policy_base"]]
+        _require_close(base <= tested <= parent and policy <= tested)
+        # Additional protected policies require evidence beyond the basic public attestation.
+        for name in (".devtools/review_tool.settings.json", ".devtools/phase_tool.settings.json",
+                     ".devtools/python-safety.json", ".devtools/reachability.json"):
+            path = Path(name)
+            current = self.history.entry(path, parent)
+            _require_close(current == self.history.entry(path, base) == self.history.entry(path, policy))
+            if name in (".devtools/python-safety.json", ".devtools/reachability.json"):
+                _require_close(current is None)
+        number = row["round"]
+        _require_close(type(number) is int and 0 < number <= min(9999, len(self.tree)))
+        reviews = self.notes / "reviews"
+        actual = {p.parent.name for p in self.tree if p.parent.parent == reviews
+                  and re.fullmatch(re.escape(scope) + r"-r[0-9]+", p.parent.name)}
+        _require_close(actual == {f"{scope}-r{i}" for i in range(1, number + 1)})
+        proof = {verification: self.pin(verification, parent)}
+        previous = base
+        for i in range(1, number + 1):
+            prefix = reviews / f"{scope}-r{i}"
+            reviewed, hashes = self.review("close" if close else "phase", prefix, driver, inputs, parent,
+                                           None if close else self.history.edges[base].revision)
+            _require_close(previous <= reviewed <= (parent if close else tested))
+            previous = reviewed
+            proof.update(hashes)
+        delta = self.history.delta(tested, parent)
+        _require_close(delta <= proof.keys() and verification in delta
+                       and self.history.entry(verification, tested) != self.tree[verification]
+                       and all(p == verification or p.parent == prefix for p in delta))
+        if close:
+            _require_close(self.history.delta(tested, reviewed) == {verification}
+                           and self.history.entry(verification, reviewed) == self.tree[verification])
+        else:
+            _require_close(reviewed == tested)
+        expected = dict(format="phase-verification/1", **unit, scope=scope, approval_sha256=approval,
+                        revision=self.history.edges[parent].revision, tested=row["head"],
+                        base=self.history.edges[base].revision, policy_base=saved["policy_base"],
+                        evidence={str(p): sha for p, sha in proof.items()}, driver=driver,
+                        reviewer=_other_reviewer(driver), panel=False, checks={})
+        if not close:
+            expected["usage"] = "observed"
+            _require_close(self.history.edges[at].changes.keys() == {record, attestation}
+                           and self.history.added(attestation) == at)
+        _require_close(raw == (json.dumps(expected, indent=2, sort_keys=True) + "\n").encode()
+                       and all(refs.get(p) == sha for p, sha in proof.items()))
+        return row, tested
+
+    def phase(self, path, plan_record, mvp):
+        at = self.history.added(path)
+        phase = path.stem[4:]
+        unit = dict(self.unit, phase=phase)
+        spec, approval, ruling, progress = (self.notes / (phase + suffix) for suffix in
+                                            ("-spec.md", "-approval.json", "-ruling.md", "-progress.json"))
+        _, refs, _ = self.records[path]
+        _require_close({spec, approval, progress} <= refs.keys())
+        receipt = _document(self.raw(approval))
+        approved = self.history.added(approval)
+        _require_close(0 < approved < at and self.history.added(plan_record) <= approved)
+        binding = dict(unit, format="milestone-phase/2", plan_record=plan_record.name,
+                       plan_sha256=self.pin(self.plan, approved), project_sha256=self.pin(self.project, approved),
+                       plan_record_sha256=self.pin(plan_record, approved), spec_sha256=self.pin(spec, approved),
+                       ruling_sha256=self.pin(ruling, approved))
+        other = {"decision", "verification", "hook_exception", "delegation_sha256", "previous", "branch",
+                 "base_branch", "dependencies", "obligations", "paths", "requirements"}
+        _require_close(receipt.keys() == binding.keys() | other and all(receipt[k] == v for k, v in binding.items())
+                       and receipt["previous"] is None and receipt["hook_exception"] in (None, "owner approved")
+                       and all(map(_nonblank, (receipt["branch"], receipt["base_branch"])))
+                       and receipt["branch"] != receipt["base_branch"])
+        for marker in ("dvt-acceptance", "dvt-execution", "dvt-premises"):
+            _require_close(_declaration(self.raw(spec), marker, optional=True) is None)
+        selection = receipt["verification"]
+        _require_close(selection.keys() == {"driver", "slow"} and selection == _declaration(self.raw(spec), "dvt-verification"))
+        decision = dict(unit, scope="spec", plan_sha256=binding["plan_sha256"], spec_sha256=binding["spec_sha256"])
+        grant = receipt["delegation_sha256"]
+        if receipt["decision"] == "delegated (auto=true) approved":
+            intake = self.notes / "auto-intake.md"
+            _require_close(grant == self.pin(intake, approved)
+                           and _decision(self.raw(intake)) == dict(decision, decision="owner delegated (auto=true)"))
+        else:
+            _require_close(receipt["decision"] == "owner approved" and grant is None)
+        _require_close(_decision(self.raw(ruling)) == dict(decision, decision=receipt["decision"],
+                       delegation_sha256=grant, hook_exception=receipt["hook_exception"]))
+        deps = receipt["dependencies"]
+        _require_close(isinstance(deps, dict))
+        for prior, sha in deps.items():
+            prior_path = self.bindings[prior][0]
+            _require_close(self.history.added(prior_path) < approved and self.pin(prior_path, approved) == sha)
+        core = mvp["core"]
+        if phase == core[-1]:
+            _require_close(receipt["requirements"][mvp["requirement"]] == mvp["command"])
+        if phase not in core:
+            _require_close(core[-1] in deps)
+        elif core.index(phase):
+            _require_close(core[core.index(phase) - 1] in deps)
+        obligations = receipt["obligations"]
+        spec_text = self.raw(spec).decode()
+        words = set(re.findall(r"[a-zA-Z0-9]+(?:[_.-][a-zA-Z0-9]+)*", spec_text))
+        _require_close(isinstance(obligations, dict) and obligations and obligations.keys() <= words
+                       and all(isinstance(ids, list) and ids and len(ids) == len(set(ids)) for ids in obligations.values())
+                       and {key for ids in obligations.values() for key in ids} == receipt["requirements"].keys()
+                       and receipt["requirements"].keys() <= words and isinstance(receipt["paths"], list)
+                       and receipt["paths"] and all(_literal_native_path(p) for p in receipt["paths"])
+                       and set(receipt["requirements"].values()) <= {line.strip() for line in spec_text.splitlines()})
+        versions = self.history.paths[progress]
+        started = versions[0][0]
+        base = started - 1
+        active, previous = False, None
+        for index, status, entry in versions:
+            _require_close(approved < index < at and entry.mode in _REGULAR
+                           and self.history.entry(approval, index - 1) == self.tree[approval])
+            data = self.blobs[entry.oid]
+            action = "start" if previous is None else "pause" if active else "resume"
+            expected = dict(unit, action=action, previous=previous, head=self.history.edges[index].parent,
+                            approval_sha256=refs[approval])
+            _require_close(status == (b"A" if previous is None else b"M")
+                           and data == (json.dumps(expected, indent=2, sort_keys=True) + "\n").encode())
+            active, previous = not active, _sha(data)
+        _require_close(active and previous == refs[progress])
+        for name in refs:
+            if name.is_relative_to(self.home / "evidence" / phase):
+                _require_close(self.history.entry(name, started) != self.tree[name])
+        _, tested = self.verify(path, at, at - 1, unit, dict(selection, requirements=receipt["requirements"]),
+                                refs[approval], base, selection["driver"], [spec])
+        _require_close(started <= tested)
+        self.bindings[phase] = path, base, selection["driver"]
+
+    def reviewed_bytes(self, inspected):
+        _require_close(len(inspected | self.required | {p for p, _ in self.inputs}) <= 256)
+        missing = [oid for _, oid in self.inputs if oid not in self.blobs]
+        self.blobs.update(_close_objects(self.root, missing, b"blob", self.budget))
+        for (_, oid), sha in self.inputs.items():
+            _require_close(_sha(self.blobs[oid]) == sha)
+
+
+_NATIVE_PHASE = r"phase-[1-9][0-9]{0,3}[a-z]?"
+
+
+def _other_reviewer(driver):
+    return {"codex": "claude", "claude": "codex"}[driver]
+
+
+def _literal_native_path(name):
+    path = Path(name)
+    return (path.parts and path.as_posix() == name and not path.is_absolute() and ".." not in path.parts
+            and not any(part.casefold() == ".git" for part in path.parts) and not re.search(r"[\x00-\x1f\\]", name))
+
+
+def _native_close_message(raw, path, planning):
+    _, sep, message = raw.partition(b"\n\n")
+    lines = message.decode().strip().split("\n")
+    _require_close(sep and lines[0].strip())
+    if re.match(r"^[\w.-]+\(", lines[0]):
+        _require_close(re.fullmatch(r"[\w.-]+\(close\): \S.*", lines[0]))
+    prefix = str(planning / "milestones") + "/"
+    refs = [line for line in lines[1:] if line.strip().lower().startswith("record:") or
+            line.strip().startswith(prefix) and re.search(r"/[0-9]{3}-[^/]+\.md$", line.strip())]
+    _require_close(not refs or refs in ([str(path)], ["Record: " + str(path)]))
+
+
+def _native_close(root, planning, candidate, tree, blobs, inspected, citations, budget):
+    edge, path = candidate.edge, candidate.path
+    history = _NativeHistory(root, edge.parent, budget)
+    proof = _NativeProof(root, planning, candidate, tree, blobs, history, budget)
+    folder = proof.home / "evidence" / "close"
+    ruling = proof.notes / "close-ruling.md"
+    grant = proof.notes / "close-delegation.md"
+    verification, attestation = folder / "verification.json", folder / "attestation.json"
+    for marker in ("dvt-decision", "dvt-close", "dvt-sweep"):
+        _require_close(_declaration(proof.raw(path), marker, optional=True) is None)
+    verdict = _decision(proof.raw(ruling))
+    delegated = verdict.get("decision") == "delegated (auto=true) approved"
+    allowed = {path, attestation, ruling}
+    if delegated:
+        allowed.add(grant)
+    _require_close({path, attestation} <= edge.changes.keys() <= allowed
+                   and all(status == b"A" and entry == tree[p] for p, (status, entry) in edge.changes.items())
+                   and allowed - {path} <= citations.keys() and verification in citations
+                   and (delegated or grant not in tree))
+    plan_sha = proof.pin(proof.plan, proof.head)
+    decision = dict(proof.unit, scope="close", plan_sha256=plan_sha, attestation_sha256=citations[attestation])
+    if delegated:
+        _require_close(_decision(proof.raw(grant)) == dict(decision, decision="owner delegated (auto=true)"))
+        decision.update(decision="delegated (auto=true) approved", delegation_sha256=citations[grant])
+    else:
+        decision.update(decision="owner approved")
+    _require_close(verdict == decision)
+    contract = _declaration(proof.raw(proof.plan), "dvt-close")
+    phases = contract["phases"]
+    _require_close(contract.keys() == {"phases", "requirements", "questions", "slow"}
+                   and isinstance(phases, list) and phases and all(re.fullmatch(_NATIVE_PHASE, p) for p in phases)
+                   and len(phases) == len(set(phases)) and isinstance(contract["questions"], list)
+                   and all(map(_nonblank, contract["questions"])))
+    _require_close(_declaration(proof.raw(proof.plan), "dvt-prerequisites", optional=True) is None)
+    mvp = _declaration(proof.raw(proof.plan), "dvt-mvp")
+    _require_close(mvp.keys() == {"version", "outcome", "requirement", "command", "expected", "checkpoint", "core"}
+                   and type(mvp["version"]) is int and mvp["version"] == 1 and isinstance(mvp["core"], list)
+                   and mvp["core"] and mvp["core"] == phases[:len(mvp["core"])]
+                   and all(_nonblank(mvp[k]) for k in ("outcome", "requirement", "command", "expected", "checkpoint")))
+    inventory = sorted(p for p in history.paths if p.parent == proof.home and re.match(r"[0-9].*-.*\.md$", p.name))
+    _require_close(all(re.fullmatch(r"[0-9]{3}-[A-Za-z0-9_.-]+\.md", p.name) and
+                       "000" < p.name[:3] < path.name[:3] and p.stem[4:] != "close" for p in inventory)
+                   and len({p.name[:3] for p in inventory}) == len(inventory)
+                   and [p.stem[4:] for p in inventory if re.fullmatch(_NATIVE_PHASE, p.stem[4:])] == phases
+                   and set(inventory) <= citations.keys())
+    origins = [history.added(p) for p in inventory]
+    _require_close(origins == sorted(origins) and not any(i >= origins[0] for i in history.merges))
+    approvals = {p for p in tree if p.parent == proof.notes and re.fullmatch(_NATIVE_PHASE + "-approval.json", p.name)}
+    _require_close(approvals == {proof.notes / (p + "-approval.json") for p in phases})
+
+    # Resolve all prior record citations in one batch, including external phase evidence.
+    required = {proof.project}
+    settings = Path(".devtools/review_tool.settings.json")
+    if history.entry(settings, proof.head):
+        required.add(settings)
+    for prior in inventory:
+        _, refs, _ = _close_record(proof.raw(prior), prior, prior.stem[4:], details=True)
+        required.update(refs)
+    _extend_close_tree(root, edge.revision, tree, blobs, inspected, required, budget)
+    checkpoint_ids = {entry.oid for phase in phases
+                      for _, _, entry in history.paths[proof.notes / (phase + "-progress.json")]}
+    blobs.update(_close_objects(root, checkpoint_ids - blobs.keys(), b"blob", budget))
+    questions = set(contract["questions"])
+    plan_record = None
+    for prior, at in zip(inventory, origins):
+        scope = prior.stem[4:]
+        proof.records[prior] = fields, refs, sections = proof.record(prior, at)
+        questions.update(line.strip() for line in sections["## Open questions"].splitlines()
+                         if line.strip() not in ("", "None."))
+        if scope == "plan":
+            plan_record = prior
+            gate, = fields.get("gate", fields.get("gates"))
+            expected = f"{proof.plan} sha256 {plan_sha}"
+            _require_close(refs[proof.plan] == plan_sha and gate["exit"] == "n/a -- ruling" and
+                           gate["command"] in {f"ruling: {who} {action} {expected}"
+                                              for who in ("owner", "delegated (auto=true)") for action in ("approved", "amended")})
+            if gate["command"].startswith("ruling: delegated "):
+                intake = proof.notes / "auto-intake.md"
+                proof.pin(intake, at)
+                _require_close(_decision(proof.raw(intake)) == dict(proof.unit, scope="plan", plan_sha256=plan_sha,
+                                                                   decision="owner delegated (auto=true)"))
+            selection = _declaration(proof.raw(proof.plan), "dvt-plan-review")
+            _require_close(selection.keys() == {"driver"})
+            plan_reviews = proof.notes / "reviews"
+            rounds = {p.parent for p in tree if p.parent.parent == plan_reviews and re.fullmatch(r"plan-r\d+", p.parent.name)}
+            _require_close(rounds == {plan_reviews / "plan-r1"})
+            reviewed, _ = proof.review("plan", plan_reviews / "plan-r1", selection["driver"], [proof.plan], at)
+            _require_close(reviewed < at and history.entry(proof.plan, reviewed) == tree[proof.plan])
+        elif scope in phases:
+            _require_close(plan_record is not None)
+            proof.phase(prior, plan_record, mvp)
+    proof.records[path] = proof.record(path, proof.head)
+    terminal, base, driver = proof.bindings[phases[-1]]
+    inputs = [proof.plan, *inventory, verification]
+    row, tested = proof.verify(path, None, proof.head, proof.unit, contract, plan_sha, base, driver, inputs)
+    _require_close(all(p.is_relative_to(proof.home) for p in history.delta(history.added(terminal), tested)))
+    count = _native_sweep(questions, row["sweep"])
+    proof.reviewed_bytes(inspected)
+    _require_close(not candidate.later_paths.intersection(proof.required))
+    return {"count": count, "source": str(verification.relative_to(planning))}, proof.required
+
+
+def _extend_close_tree(root, revision, tree, blobs, inspected, required, budget):
+    inspected.update(required)
+    _require_close(len(inspected) <= 256)
+    external = required - tree.keys()
+    if external:
+        entries = _close_tree(root, revision, external, budget)
+        _require_close(entries.keys() == external)
+        tree.update(entries)
+        blobs.update(_close_objects(root, [row.oid for row in entries.values() if row.oid not in blobs], b"blob", budget))
+
+
 def _close_evidence(root, planning, candidate, *, budget):
     edge, path, corrections, later_paths = candidate
     directory = path.parent
@@ -645,67 +1221,64 @@ def _close_evidence(root, planning, candidate, *, budget):
     if len(inspected) > 256:
         raise ValueError("too many milestone evidence files")
     for name in tree:
-        if name.is_relative_to(directory / "evidence") or _native_path(name):
-            raise ValueError("native proof required")
         if name != path and name.parent == directory and re.match(r"[0-9]{3}-", name.name):
             if name.name[:3] >= path.name[:3]:
                 raise ValueError("ambiguous record number")
     if path.name.startswith("000-"):
         raise ValueError("invalid record number")
-    for changed, (status, entry) in edge.changes.items():
-        if changed.is_relative_to(planning / "milestones"):
-            if changed not in (path, plan) or status != b"A" or entry != tree[changed]:
-                raise ValueError("unsupported close introduction")
 
-    revisions = [edge.revision, *(rev for rev, _, _ in corrections)]
-    commits = _close_objects(root, [rev.encode() for rev in revisions], b"commit", budget)
-    _close_message(commits[edge.revision.encode()], path, "close", planning)
-    originals = _close_objects(root, [entry.oid for entry in tree.values()], b"blob", budget)
-    close = originals[tree[path].oid]
-    gates, citations = _close_record(close, path, "close")
-    if (plan not in citations or path in citations or len(inspected.union(citations)) > 256
-            or later_paths.intersection(citations)):
+    kinds = {entry.oid: b"blob" for entry in tree.values()}
+    for revision, _, entry in corrections:
+        kinds[revision.encode()] = b"commit"
+        kinds[entry.oid] = b"blob"
+    kinds[edge.revision.encode()] = b"commit"
+    objects = _close_objects(root, kinds, kinds, budget)
+    close = objects[tree[path].oid]
+    fields, citations, _ = _close_record(close, path, "close", details=True)
+    if plan not in citations or path in citations or later_paths.intersection(citations):
         raise ValueError("incomplete or discontinuous close citations")
-    ruling = (f"ruling: owner approved {plan.as_posix()} sha256 {citations[plan]}", "n/a -- ruling")
-    if len(gates) < 2 or [row for row in gates if not _ordinary_gate(*row)] != [ruling]:
-        raise ValueError("missing or conflicting owner ruling")
+    _extend_close_tree(root, edge.revision, tree, objects, inspected, citations.keys(), budget)
+    for name, sha in citations.items():
+        if _sha(objects[tree[name].oid]) != sha:
+            raise ValueError("citation digest mismatch")
 
-    external = citations.keys() - tree.keys()
-    if external:
-        entries = _close_tree(root, edge.revision, external, budget)
-        if entries.keys() != external:
-            raise ValueError("unresolved cited path")
-        tree.update(entries)
-        originals.update(_close_objects(root, [row.oid for row in entries.values()
-                                               if row.oid not in originals], b"blob", budget))
-    for name, entry in tree.items():
-        raw = originals[entry.oid]
-        if _native_path(name) or _native_text(name, raw):
-            raise ValueError("native proof required")
-        if name in citations:
-            if name != plan and name in edge.changes:
-                raise ValueError("cited earlier evidence changed at introduction")
-            if hashlib.sha256(raw).hexdigest() != citations[name]:
-                raise ValueError("citation digest mismatch")
+    native = (bool(fields.keys() & {"slow_gate", "slow_cadence"})
+              or any(name.is_relative_to(directory / "evidence") or _native_path(name) for name in tree)
+              or any(_native_text(name, objects[entry.oid]) for name, entry in tree.items()))
     result = {"milestone": directory.name, "state": "closed", "revision": edge.revision,
               "record": path.relative_to(planning).as_posix()}
-    result["residuals"] = {"count": "unknown", "source": result["record"]}
-    return result, citations, hashlib.sha256(close).hexdigest(), commits
+    message = objects[edge.revision.encode()]
+    if native:
+        _native_close_message(message, path, planning)
+        result["residuals"], citations = _native_close(root, planning, candidate, tree, objects, inspected, citations, budget)
+    else:
+        _close_message(message, path, "close", planning)
+        for changed, (status, entry) in edge.changes.items():
+            if changed.is_relative_to(planning / "milestones"):
+                if changed not in (path, plan) or status != b"A" or entry != tree[changed]:
+                    raise ValueError("unsupported close introduction")
+            if changed in citations and changed != plan:
+                raise ValueError("cited earlier evidence changed at introduction")
+        gates = [(g["command"], g["exit"]) for g in fields.get("gate", fields.get("gates"))]
+        ruling = (f"ruling: owner approved {plan.as_posix()} sha256 {citations[plan]}", "n/a -- ruling")
+        if len(gates) < 2 or [row for row in gates if not _ordinary_gate(*row)] != [ruling]:
+            raise ValueError("missing or conflicting owner ruling")
+        result["residuals"] = {"count": "unknown", "source": result["record"]}
+    return result, citations, _sha(close), objects
 
 
-def _close_workspace(root, head, paths, budget):
+def _close_workspace(root, head, paths, budget, tree):
     # Compare the index directly to the pinned tree, then hash the disk bytes.
     # Status can trust stat-cache hits, assume-unchanged bits and clean filters.
-    tree = _close_tree(root, head, paths, budget)
     if len(tree) > 256:
         raise ValueError("worktree evidence exceeds lookup limit")
     names = list(map(str, paths))
-    if budget.git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", *names):
-        raise ValueError("untracked milestone or evidence file")
-    index = budget.git(root, "ls-files", "--stage", "-z", "--", *names)
+    index = budget.git(root, "ls-files", "-t", "--stage", "--others", "--exclude-standard", "-z", "--", *names)
     seen = set()
     for row in index.split(b"\0")[:-1]:
-        metadata, name = row.split(b"\t", 1)
+        if not row.startswith(b"H "):
+            raise ValueError("untracked, unmerged or hidden evidence")
+        metadata, name = row[2:].split(b"\t", 1)
         mode, oid, stage = metadata.split()
         path = Path(os.fsdecode(name))
         if stage != b"0" or tree.get(path) != _FileEntry(mode, oid) or path in seen:
@@ -730,15 +1303,14 @@ def _close_workspace(root, head, paths, budget):
 
 
 def _close_continuity(root, planning, candidate, evidence, *, head, budget):
-    result, citations, digest, commits = evidence
+    result, citations, digest, objects = evidence
     corrections = candidate.corrections
-    blobs = _close_objects(root, [entry.oid for _, _, entry in corrections], b"blob", budget)
     start = int(candidate.path.name[:3])
     for count, (rev, path, entry) in enumerate(corrections, 1):
         if path != candidate.path.with_name(f"{start + count:03d}-close-records.md"):
             raise ValueError("correction sequence is discontinuous")
-        _close_message(commits[rev.encode()], path, "close-records", planning)
-        raw = blobs[entry.oid]
+        _close_message(objects[rev.encode()], path, "close-records", planning)
+        raw = objects[entry.oid]
         gates, refs = _close_record(raw, path, "close-records")
         if (refs != {candidate.path: digest} or len(gates) != 1
                 or not _ordinary_gate(*gates[0]) or _native_text(path, raw)):
@@ -747,8 +1319,9 @@ def _close_continuity(root, planning, candidate, evidence, *, head, budget):
 
     subtree = planning / "milestones"
     paths = [subtree, *(path for path in citations if not path.is_relative_to(subtree))]
+    tree = _close_tree(root, head, paths, budget)
     for _ in range(2):
-        _close_workspace(root, head, paths, budget)
+        _close_workspace(root, head, paths, budget, tree)
     if budget.git(root, "rev-parse", "--verify", "HEAD").decode().strip() != head:
         raise ValueError("HEAD changed")
     budget.charge(0)

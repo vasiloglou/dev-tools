@@ -11487,61 +11487,157 @@ def test_verified_native_evidence(native_progress):
     p.unit("complete", error="BAD_RECORD")
 
 
-def test_verified_native_close(native_progress):
+def test_verified_native_close(native_progress, monkeypatch):
     from test_review_tool import fixture_round
     from test_usage_capture import fixture_driver
+    from test_workflow_routing_hooks import EVENT, command, commit as commit_with_trailer, facts
+    from test_workflow_routing_setup import snapshot
+
     p = native_progress
-    notes, path, _ = verified_candidate(p)
+    # Milestone plugins ship a .planning marker. Bind the native project and its
+    # spec receipt to that root before either the plan review or the phase start.
+    p.planning = p.planning.rename(p.root / ".planning")
+    p.settings.write_text(json.dumps({"planning_dir": p.planning.name}))
+    (p.root / ".devtools/project.md").write_text("# Fixture project policy\n")
+    setup = p.plugin / "skills/workflow-routing/scripts/setup.py"
+    applied = subprocess.run([p.plugin / "bin/dvt-python", setup, "apply", "--project", p.root,
+                              "--workflow", "milestone", "--codex", "plugin", "--claude", "plugin",
+                              "--codex-plugin-root", p.plugin, "--claude-plugin-root", p.plugin],
+                             cwd=p.root, env=p.env, capture_output=True, text=True)
+    assert applied.returncode == 0, applied.stdout + applied.stderr
+    commit(p.root)
+    git_in(p.root, "branch", "-f", "main", "HEAD")
+
+    decide = p.decide
+
+    def decide_in_planning(notes, receipt):
+        receipt["planning_dir"] = p.planning.name
+        decide(notes, receipt)
+
+    archive, export = "Who archives the result?", "Who keeps the export?"
+    backup, defer = "Who retains a backup?", "When is retention reviewed?"
+    with monkeypatch.context() as patch:
+        patch.setattr(p, "decide", decide_in_planning)
+        notes = p.prepare(verification=VERIFICATION, close=dict(CLOSE, questions=[archive, export, backup, defer]))
+    notes, path, _ = verified_candidate(p, notes=notes)
     record = verified_record(p, notes, path, attest(p, fixture_driver(p)))
     commit(p.root)
+    phase_head = git_in(p.root, "rev-parse", "HEAD")
     path = notes.parent / "evidence/close/verification.json"
-    plan = notes / "reader-plan.md"
-    sweep = {"Who archives the result?": {"residual": "Owner retains local evidence."}}
-    verification_fixture(p, plan, path, [EXIT_CHECK], sweep=sweep)
-    commit(p.root)
-    attest(p, close=True, error="OPEN_QUESTIONS")
-    data = json.loads(path.read_bytes())
-    data["sweep"]["Keep the fixture?"] = {"answer": "The fixture remains in the test."}
-    path.write_text(json.dumps(data))
-    commit(p.root)
-    attest(p, close=True, error="OPEN_QUESTIONS")
-    data["sweep"]["Who archives the result?"]["owner"] = "project owner"
-    path.write_text(json.dumps(data))
-    commit(p.root)
-    attest(p, close=True, error="BAD_REVIEW")
-    out = notes / "reviews/close-r1"
-    prior = [plan, notes.parent / "001-plan.md", record, path]
-    fixture_round(p, out, files=prior)
-    commit(p.root)
-    result = attest(p, close=True)
-    assert result["reviewer"] == "claude" and "usage" not in result
-    receipt = p.root / result["attestation"]
+    receipt = path.with_name("attestation.json")
     ruling = notes / "close-ruling.md"
-    decision = dict(scope="close", decision="owner approved", milestone="reader", project=p.project,
-                    planning_dir="my plans", plan_sha256=progress_digest(plan), attestation_sha256=progress_digest(receipt))
-    ruling.write_text("Not approved.\n")
-    p.record("reader", "close", 3, EXIT_CHECK, [*prior, *sorted(out.iterdir()), receipt, ruling], output="false")
-    commit(p.root)
-    p.unit("close", error="BAD_APPROVAL")
-    git_in(p.root, "reset", "--soft", "HEAD~")
-    ruling.write_text("Owner approved the close.\ndvt-decision " + json.dumps(decision) + "\n")
-    p.record("reader", "close", 3, EXIT_CHECK, [*prior, *sorted(out.iterdir()), receipt, ruling], output="false")
-    commit(p.root)
-    assert p.unit("close")["status"] == "closed"
-    git_in(p.root, "reset", "--soft", "HEAD~")
     delegation = notes / "close-delegation.md"
-    grant = dict(decision, decision="owner delegated (auto=true)")
-    delegation.write_text("dvt-decision " + json.dumps(grant) + "\n")
-    decision.update(decision="delegated (auto=true) approved", delegation_sha256=progress_digest(delegation))
-    ruling.write_text("dvt-decision " + json.dumps(decision) + "\n")
-    p.record("reader", "close", 3, EXIT_CHECK, [*prior, *sorted(out.iterdir()), receipt, ruling], output="false")
-    commit(p.root)
-    p.unit("close", error="BAD_APPROVAL")
-    git_in(p.root, "reset", "--soft", "HEAD~")
-    p.record("reader", "close", 3, EXIT_CHECK,
-             [*prior, *sorted(out.iterdir()), receipt, ruling, delegation], output="false")
-    commit(p.root)
-    assert p.unit("close")["status"] == "closed"
+    plan = notes / "reader-plan.md"
+    prior = [plan, notes.parent / "001-plan.md", record, path]
+    out = notes / "reviews/close-r1"
+    event = json.dumps({"cwd": str(p.root), "hook_event_name": EVENT, "prompt": "resume"})
+    commands = [command(p.root, client) for client in ("codex", "claude")]
+
+    def observe(completion=None):
+        before = snapshot(p.root)
+        head = git_in(p.root, "rev-parse", "HEAD")
+        results = [subprocess.run(cmd, shell=True, cwd=p.root, env=p.env, input=event,
+                                  capture_output=True, text=True, timeout=2.5) for cmd in commands]
+        assert snapshot(p.root) == before and git_in(p.root, "rev-parse", "HEAD") == head
+        expected = {"source": "dev-tools/workflow-routing", "workflow": "milestone",
+                    "worktree": hashlib.sha256(bytes(p.root.resolve())).hexdigest()[:16],
+                    "phase": "unknown", "gate": "unknown"}
+        if completion is not None:
+            expected["completion"] = completion
+        for cmd, result in zip(commands, results, strict=True):
+            assert (result.returncode, result.stderr) == (0, "")
+            actual = facts(result.stdout)
+            assert actual == expected, (cmd, head, actual)
+            if completion:
+                assert type(actual["completion"]["residuals"]["count"]) is int
+                if "corrections" in completion:
+                    assert type(actual["completion"]["corrections"]["count"]) is int
+        assert results[0].stdout == results[1].stdout
+
+    answer = {"answer": "The fixture remains in the test."}
+    residual = {"residual": "Owner retains local evidence.", "owner": "project owner"}
+    sweep = {"Keep the fixture?": answer, defer: {"deferred": "Await policy", "owner": "owner", "target": "phase-2"},
+             archive: residual, export: answer, backup: answer}
+    missing_question = {q: row for q, row in sweep.items() if q != "Keep the fixture?"}
+    # Fork from the same completed phase. The malformed sweeps get reviewed
+    # and cited too, so absence of a close record cannot explain their refusal.
+    template = None
+    for count, rows in ((1, sweep), (0, sweep | {archive: answer}), (3, sweep | {export: residual, backup: residual}),
+                        (None, missing_question), (None, sweep | {archive: {"residual": "Retain evidence."}}),
+                        (None, sweep | {archive: residual | {"owner": "  "}})):
+        git_in(p.root, "reset", "--hard", phase_head)
+        verification_fixture(p, plan, path, [EXIT_CHECK], sweep=rows)
+        commit(p.root)
+        if count is None or count == 1:
+            attest(p, close=True, error="OPEN_QUESTIONS" if count is None else "BAD_REVIEW")
+            observe()
+        fixture_round(p, out, files=prior)
+        commit(p.root)
+        parent = git_in(p.root, "rev-parse", "HEAD")
+        cases = [("owner", None), ("delegated", None)]
+        if count is None:
+            # No live attestation can be issued. Construct its public fields
+            # from the valid control, bound to this review and verification.
+            assert template is not None
+            saved = dict(template, revision=parent, evidence={name: progress_digest(p.root / name)
+                                                              for name in template["evidence"]})
+            cases = [("owner", "OPEN_QUESTIONS")]
+        else:
+            result = attest(p, close=True)
+            assert result["reviewer"] == "claude" and "usage" not in result
+            assert p.root / result["attestation"] == receipt
+            saved = json.loads(receipt.read_bytes())
+            template = saved
+        if count == 1:
+            cases += [("prose", "BAD_APPROVAL"), ("decision", "BAD_APPROVAL"),
+                      ("project", "BAD_APPROVAL"), ("plan", "BAD_APPROVAL"),
+                      ("attestation", "BAD_VERIFICATION"), ("citation", "BAD_VERIFICATION"),
+                      ("uncited grant", "BAD_APPROVAL"), ("missing grant", "BAD_APPROVAL")]
+
+        for case, error in cases:
+            attestation = dict(saved, reviewer="codex") if case == "attestation" else saved
+            receipt.write_text(json.dumps(attestation, sort_keys=True, indent=2) + "\n")
+            evidence = [*prior, *sorted(out.iterdir()), receipt, ruling]
+            decision = dict(scope="close", decision="owner approved", milestone="reader", project=p.project,
+                            planning_dir=p.planning.name, plan_sha256=progress_digest(plan),
+                            attestation_sha256=progress_digest(receipt))
+            if case in ("delegated", "uncited grant", "missing grant"):
+                grant = dict(decision, decision="owner delegated (auto=true)")
+                delegation.write_text("dvt-decision " + json.dumps(grant) + "\n")
+                decision.update(decision="delegated (auto=true) approved", delegation_sha256=progress_digest(delegation))
+                if case == "delegated":
+                    evidence.append(delegation)
+                elif case == "missing grant":
+                    delegation.unlink()
+            elif case == "decision":
+                decision["decision"] = "owner refused"
+            elif case == "project":
+                decision["project"] = phase_head
+            elif case == "plan":
+                decision["plan_sha256"] = progress_digest(record)
+            elif case == "citation":
+                evidence.remove(record)
+            ruling.write_text("Not approved.\n" if case == "prose" else "dvt-decision " + json.dumps(decision) + "\n")
+            close = p.record("reader", "close", 3, EXIT_CHECK, evidence, output="false")
+            commit(p.root)
+            if error:
+                p.unit("close", error=error)
+                observe()
+            else:
+                assert p.unit("close")["status"] == "closed"
+                completion = {"milestone": "reader", "state": "closed", "record": "milestones/reader/003-close.md",
+                              "revision": git_in(p.root, "rev-parse", "HEAD"),
+                              "residuals": {"count": count, "source": "milestones/reader/evidence/close/verification.json"}}
+                observe(completion)
+                correction = close.with_name("004-close-records.md")
+                correction.write_text(
+                    "---\nmilestone: reader\nstation: close-records\nscope: close-records\n"
+                    "skill: process-milestone\ndate: 2026-01-02\ngate:\n  command: git diff --check\n  exit: 0\n"
+                    f"evidence:\n  - path: {close.relative_to(p.root)}\n    sha256: {progress_digest(close)}\n"
+                    "---\n\nClarify the recorded date.\n")
+                commit_with_trailer(p.root, "docs(close-records): clarify the date", str(correction.relative_to(p.root)))
+                observe(completion | {"corrections": {"count": 1, "latest": "milestones/reader/004-close-records.md"}})
+            git_in(p.root, "reset", "--hard", parent)
 
 
 def verified_roadmap(p, review=True, capture=True):
