@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "agy",
+    "--agent",
+    "dvt-review",
+    "--model",
+    "gemini-4-neon-high",
+    "--effort",
+    "high",
+    "--sandbox",
+    "--disable-slash-commands",
+    "--settings",
+    "{\"permissions\":{\"deny\":[\"read_file(*)\",\"write_file(*)\",\"command(*)\",\"read_url(*)\",\"execute_url(*)\",\"download_url(*)\",\"mcp(*)\"]}}",
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    "--print-timeout",
+    "24m"
+  ],
+  "base": "d0d8f97a498db5a8c9d3bd604309949ae0acb6d5",
+  "helper_sha256": "0df6fe158b110b10a594fd85b22e0167e642f56e4be077f69aa9a1073094dea4",
+  "original_sha256": "690e9acdd3c734f9849ec198c2d3d52905d75825f633576ee7e9c71939c49924",
+  "review_type": "Independent static phase diff review in four parts",
+  "timeout_seconds": 1560,
+  "tip": "f22f0f594c9b52a3951a39420b6b712b9db50a9d"
+}

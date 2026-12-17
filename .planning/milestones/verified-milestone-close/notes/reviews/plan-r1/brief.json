@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-16T21:55:16.222309+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/verified-milestone-close-plan.md",
+      "sha256": "93880739d9a0bd8e72a8fa46bf1fff1505a5ea453933a1f628341cf590e3c31a"
+    }
+  ],
+  "head": "dc072e553388ad135a0c8d80d1a7bba9defeebba",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "The owner selected agy in place of Claude Code for this round. Can the proposed reader honestly report the original close and accepted residuals after legacy phases, corrections and maintenance, while rejecting edited, conflicting, reopened or superseded evidence under the stated hook limits? Check falsifiability, compatibility and authority boundaries. Identify concrete blockers with a counterexample and cite plan sections.",
+  "subject": "plan",
+  "version": 1
+}

@@ -803,3 +803,402 @@ def test_roadmap_file_limits(project, install):
         bounded_file(root, state_rel)
     with pytest.raises(ValueError):
         commit_file(root, "HEAD", state_rel)
+
+
+@pytest.mark.parametrize(("planning", "delivery"), [(".planning", "plugin"), ("my plans", "sync")])
+@pytest.mark.parametrize("correction_count", [1, 2])
+def test_verified_close_resume(project, install, planning, delivery, correction_count):
+    """Case A from the phase-1 corpus, with the plan §2 context at each revision."""
+    args, _ = install("milestone", delivery, delivery, planning_dir=planning)
+    check_exit(setup(project, "apply", *args), 0)
+    assert json.loads((project / RECEIPT).read_bytes())["current"]["planning_dir"] == planning
+    milestone = f"{planning}/milestones/demo"
+    plan = f"{milestone}/notes/demo-plan.md"
+    plan_file = write(project, plan, "# Demo plan\n\nDeliver the example in phase 1.\n")
+    plan_digest = hashlib.sha256(plan_file.read_bytes()).hexdigest()
+    write(project, "example.py", "enabled = False\n")
+    commit(project, "Set up milestone routing and the demo plan")
+
+    event = {"cwd": str(project), "hook_event_name": EVENT, "prompt": "resume"}
+    unknown = {
+        "source": "dev-tools/workflow-routing", "workflow": "milestone",
+        "worktree": hashlib.sha256(bytes(project.resolve())).hexdigest()[:16],
+        "phase": "unknown", "gate": "unknown",
+    }
+
+    def observe(expected):
+        before = snapshot(project)
+        head = git(project, "rev-parse", "HEAD")
+        outputs = {client: callback(project, client, event=event, shell=True) for client in FILES}
+        assert snapshot(project) == before
+        assert git(project, "rev-parse", "HEAD") == head
+        for client, output in outputs.items():
+            actual = facts(output)
+            assert actual == expected, (head, client, command(project, client), output)
+            if "corrections" in expected.get("completion", {}):
+                assert type(actual["completion"]["corrections"]["count"]) is int
+
+    def record(number, scope, subject, gates_and_evidence, body):
+        path = f"{milestone}/{number:03d}-{scope}.md"
+        skill = "process-phase" if scope == "phase-1" else "process-milestone"
+        write(project, path, f"---\nmilestone: demo\nstation: {scope}\nskill: {skill}\n"
+              f"scope: {scope}\ndate: 2026-12-16\n{gates_and_evidence}---\n\n{body}\n")
+        commit(project, f"docs({scope}): {subject}", path)
+        return git(project, "rev-parse", "HEAD")
+
+    gate = 'gate:\n  command: "git diff --check"\n  exit: 0\n'
+    phase_revision = record(1, "phase-1", "record the phase", gate, "Phase 1 is complete.")
+    observe({**unknown, "phase": "phase-1", "gate": "recorded",
+             "milestone": "demo", "revision": phase_revision})
+
+    record(2, "AB2", "record review status", gate, "review pending")
+    observe(unknown)
+
+    close_revision = record(
+        3, "close", "record the owner-approved close",
+        'gates:\n  - command: "git diff --check"\n    exit: 0\n'
+        f'  - command: "ruling: owner approved {plan} sha256 {plan_digest}"\n'
+        '    exit: "n/a -- ruling"\n'
+        f"evidence:\n  - path: {plan}\n    sha256: {plan_digest}\n",
+        "## Accepted residuals\n\nThe owner accepts the missing offline example.",
+    )
+    close_path = "milestones/demo/003-close.md"
+    closed = {
+        "milestone": "demo", "state": "closed", "record": close_path, "revision": close_revision,
+        "residuals": {"count": "unknown", "source": close_path},
+    }
+    observe({**unknown, "completion": closed})
+
+    original = f"{planning}/{close_path}"
+    close_digest = hashlib.sha256((project / original).read_bytes()).hexdigest()
+    citation = f"evidence:\n  - path: {original}\n    sha256: {close_digest}\n"
+    corrections = [(4, "Clarify the close date.", "milestones/demo/004-close-records.md"),
+                   (5, "Clarify the residual description.", "milestones/demo/005-close-records.md")]
+    for count, (number, explanation, latest) in enumerate(corrections[:correction_count], start=1):
+        record(number, "close-records", explanation, gate + citation, explanation)
+        corrected = {**unknown, "completion": {**closed, "corrections": {"count": count, "latest": latest}}}
+        observe(corrected)
+
+    commit(project, "chore: empty maintenance commit")
+    observe(corrected)
+    if correction_count == 2:
+        write(project, "example.py", "enabled = True\n")
+        commit(project, "chore: update the example")
+        observe(corrected)
+        for number in range(3, 101):
+            commit(project, f"chore: maintenance {number}")
+        observe(corrected)
+
+
+# Shared record fixtures for installed routing and guard tests.
+CLOSE_DIR = Path(".planning/milestones/demo")
+CLOSE_PLAN = CLOSE_DIR / "notes/demo-plan.md"
+CLOSE_FILE = CLOSE_DIR / "003-close.md"
+FIRST = CLOSE_DIR / "001-phase-1.md"
+PRIOR = CLOSE_DIR / "002-AB2.md"
+AUDIT = Path("audit/check.txt")
+CHECK_GATE = '  - command: "git diff --check"\n    exit: 0\n'
+
+
+def record_text(directory, scope, gates, evidence, body):
+    skill = "process-phase" if scope.startswith("phase-") else "process-milestone"
+    return (f"---\nmilestone: {directory.name}\nstation: {scope}\nscope: {scope}\n"
+            f"date: 2026-12-16\nskill: {skill}\ngates:\n{gates}{evidence}---\n\n{body}\n")
+
+
+def file_sha(repo, path):
+    return hashlib.sha256((repo / path).read_bytes()).hexdigest()
+
+
+def citations(repo, paths):
+    return "evidence:\n" + "".join(f"  - path: {path}\n    sha256: {file_sha(repo, path)}\n"
+                                     for path in paths)
+
+
+def close_text(repo, directory=CLOSE_DIR, extra=()):
+    plan = directory / "notes" / f"{directory.name}-plan.md"
+    ruling = (f'  - command: "ruling: owner approved {plan} sha256 {file_sha(repo, plan)}"\n'
+              '    exit: "n/a -- ruling"\n')
+    return record_text(directory, "close", CHECK_GATE + ruling, citations(repo, [plan, *extra]),
+                       "PRIVATE-RECORD-CANARY\n\n## Accepted residuals\n\nPRIVATE-RESIDUAL-CANARY")
+
+
+def commit_record(repo, path, content, subject=None, trailer=None):
+    write(repo, path, content)
+    scope = path.stem.split("-", 1)[1]
+    commit(repo, subject or f"docs({scope}): record the outcome",
+           path.as_posix() if trailer is None else trailer)
+    return git(repo, "rev-parse", "HEAD")
+
+
+def corrected(repo, number=4, original=CLOSE_FILE):
+    path = original.with_name(f"{number:03d}-close-records.md")
+    content = record_text(path.parent, "close-records", CHECK_GATE, citations(repo, [original]),
+                          "Clarify the recorded date.")
+    return path, content
+
+
+def closed(revision, path=CLOSE_FILE, corrections=0):
+    record = path.relative_to(".planning").as_posix()
+    expected = {"milestone": path.parent.name, "state": "closed", "revision": revision,
+                "record": record, "residuals": {"count": "unknown", "source": record}}
+    if corrections:
+        number = int(path.name[:3]) + corrections
+        latest = path.with_name(f"{number:03d}-close-records.md").relative_to(".planning")
+        expected["corrections"] = {"count": corrections, "latest": latest.as_posix()}
+    return expected
+
+
+def close_context(repo, completion=None, **fields):
+    expected = {"source": "dev-tools/workflow-routing", "workflow": "milestone",
+                "worktree": hashlib.sha256(bytes(repo.resolve())).hexdigest()[:16],
+                "phase": "unknown", "gate": "unknown", **fields}
+    if completion is not None:
+        expected["completion"] = completion
+    return expected
+
+
+def observe_close(repo, completion=None, **fields):
+    expected = close_context(repo, completion, **fields)
+    before = snapshot(repo)
+    head = git(repo, "rev-parse", "HEAD")
+    outputs = [callback(repo, client, shell=True) for client in FILES]
+    assert outputs[0] == outputs[1]
+    assert facts(outputs[0]) == expected
+    assert snapshot(repo) == before and git(repo, "rev-parse", "HEAD") == head
+
+
+@pytest.fixture(scope="module")
+def close_seed(tmp_path_factory):
+    from test_workflow_routing_setup import ROOT
+
+    repo = tmp_path_factory.mktemp("close-seed").resolve()
+    git(repo, "init", "-q")
+    write(repo, ".devtools/project.md", "# Adopter-owned workflow policy\n")
+    plugin = ROOT / "plugins/dvtm"
+    check_exit(setup(repo, "apply", "--workflow", "milestone", "--codex", "plugin",
+                     "--claude", "plugin", "--codex-plugin-root", plugin, "--claude-plugin-root", plugin), 0)
+    write(repo, CLOSE_PLAN, "# Demo plan\n\nDeliver the offline example.\n")
+    write(repo, AUDIT, "checked\n")
+    commit(repo, "Configure milestone routing")
+    for path, scope, body in ((FIRST, "phase-1", "Phase completed."), (PRIOR, "AB2", "review pending")):
+        commit_record(repo, path, record_text(CLOSE_DIR, scope, CHECK_GATE, "", body))
+    commit_record(repo, CLOSE_FILE, close_text(repo))
+    return repo
+
+
+@pytest.fixture
+def close_repo(close_seed, tmp_path):
+    repo = (tmp_path / "checkout").resolve()
+    git(tmp_path, "clone", "--quiet", str(close_seed), str(repo))
+    # commit-tree needs an identity too, on hosts without global Git settings.
+    git(repo, "config", "user.name", "Fixture")
+    git(repo, "config", "user.email", "fixture@example.invalid")
+    return repo
+
+
+@pytest.mark.parametrize(("old", "new"), [
+    ("scope: close", "scope: plan"),
+    ("station: close", "station: review"),
+    ("exit: 0", "exit: 1"),
+    (CHECK_GATE, ""),
+    ("ruling: owner approved", "ruling: reviewer approved"),
+    ("    exit: \"n/a -- ruling\"", "    exit: 0"),
+    ("scope: close", "scope: review\nscope: close"),
+])
+def test_close_evidence_legacy_gate(close_repo, old, new):
+    repo = close_repo
+    git(repo, "reset", "--hard", "HEAD^")
+    content = close_text(repo)
+    assert old in content
+    commit_record(repo, CLOSE_FILE, content.replace(old, new))
+    observe_close(repo)
+
+
+@pytest.mark.parametrize("change", ["subject", "trailer", "digest", "wrong-plan", "missing-ruling"])
+def test_close_evidence_legacy_binding(close_repo, change):
+    repo = close_repo
+    git(repo, "reset", "--hard", "HEAD^")
+    content = close_text(repo)
+    if change == "digest":
+        content = content.replace(file_sha(repo, CLOSE_PLAN), "0" * 64)
+    elif change == "wrong-plan":
+        # A real, cited digest cannot authorize a ruling on a different file.
+        content = close_text(repo, extra=[AUDIT]).replace(
+            f"approved {CLOSE_PLAN} sha256 {file_sha(repo, CLOSE_PLAN)}",
+            f"approved {AUDIT} sha256 {file_sha(repo, AUDIT)}")
+    elif change == "missing-ruling":
+        content = record_text(CLOSE_DIR, "close", CHECK_GATE, citations(repo, [CLOSE_PLAN]),
+                              "The owner approved the close.")
+    commit_record(repo, CLOSE_FILE, content, subject="docs: close demo" if change == "subject" else None,
+                  trailer=str(PRIOR) if change == "trailer" else None)
+    observe_close(repo)
+
+
+@pytest.mark.parametrize("marker", ["plan", "verification"])
+def test_close_evidence_native_cannot_use_legacy_ruling(close_repo, marker):
+    repo = close_repo
+    git(repo, "reset", "--hard", "HEAD^")
+    if marker == "plan":
+        write(repo, CLOSE_PLAN, '# Demo plan\n\ndvt-close {"questions":[]}\n')
+    else:
+        write(repo, CLOSE_DIR / "evidence/close/verification.json", "{}\n")
+    commit(repo, "Declare native close evidence")
+    commit_record(repo, CLOSE_FILE, close_text(repo))
+    observe_close(repo)
+
+
+@pytest.mark.parametrize("change", ["gap", "wrong-record", "digest", "exit", "companion"])
+def test_close_evidence_corrections(close_repo, change):
+    repo = close_repo
+    fourth, first_text = corrected(repo)
+    commit_record(repo, fourth, first_text)
+    path, content = corrected(repo, 5)
+    if change == "gap":
+        path = path.with_name("006-close-records.md")
+    elif change == "wrong-record":
+        content = content.replace(citations(repo, [CLOSE_FILE]), citations(repo, [fourth]))
+    elif change == "digest":
+        content = content.replace(file_sha(repo, CLOSE_FILE), "0" * 64)
+    elif change == "exit":
+        content = content.replace("exit: 0", "exit: 1")
+    else:
+        write(repo, "unrelated.txt", "This correction adds two files.\n")
+    commit_record(repo, path, content)
+    observe_close(repo)
+
+
+@pytest.mark.parametrize("path", [CLOSE_PLAN, CLOSE_FILE, CLOSE_DIR / "004-close-records.md"])
+def test_close_history_changed_and_reverted_evidence(close_repo, path):
+    repo = close_repo
+    commit_record(repo, *corrected(repo))
+    target = repo / path
+    original = target.read_bytes()
+    target.write_bytes(original + b"changed\n")
+    observe_close(repo)
+    git(repo, "add", "--", str(path))
+    target.write_bytes(original)
+    observe_close(repo)
+    git(repo, "commit", "-qm", "Change the cited bytes")
+    git(repo, "restore", "--worktree", "--", str(path))
+    observe_close(repo)
+    target.write_bytes(original)
+    commit(repo, "Restore the original bytes")
+    observe_close(repo)
+
+
+@pytest.mark.parametrize("path", [CLOSE_DIR / "004-reopen.md", CLOSE_DIR.parent / "next/notes/next-plan.md"])
+def test_close_history_successor(close_repo, path):
+    write(close_repo, path, "Start new work.\n")
+    observe_close(close_repo)
+    commit(close_repo, "Start new work")
+    observe_close(close_repo)
+
+
+def test_close_workspace_archived_files(close_repo):
+    repo = close_repo
+    git(repo, "reset", "--hard", "HEAD^")
+    archive = CLOSE_DIR.parent / "archive"
+    note = write(repo, archive / "note.txt", "old\n")
+    write(repo, archive / ".gitattributes", "note.txt text eol=lf\n")
+    (note.parent / "large.bin").write_bytes(b"\0" * (9 * 1024 * 1024))
+    (note.parent / "link").symlink_to("large.bin")
+    commit(repo, "Archive the earlier milestone")
+    revision = commit_record(repo, CLOSE_FILE, close_text(repo))
+    observe_close(repo, closed(revision))
+    note.write_bytes(b"new\n")
+    observe_close(repo)
+    note.write_bytes(b"old\r\n")
+    observe_close(repo)
+
+
+def test_close_history_non_utf8_maintenance(close_repo):
+    repo = close_repo
+    revision = git(repo, "rev-parse", "HEAD")
+    git(repo, "-c", "i18n.commitEncoding=ISO-8859-1", "commit", "-q", "--allow-empty", "-m", b"chore: caf\xe9")
+    assert b"chore: caf\xe9" in subprocess.check_output(["git", "cat-file", "commit", "HEAD"], cwd=repo)
+    write(repo, "unrelated.txt", "Uncommitted maintenance.\n")
+    observe_close(repo, closed(revision))
+
+
+def test_close_history_roadmap_mode(project, install):
+    args, _ = install("phase", "plugin", "plugin")
+    check_exit(setup(project, "apply", *args), 0)
+    roadmap(project)
+    write(project, CLOSE_PLAN, "# Demo plan\n")
+    commit(project, "Prepare the roadmap and milestone plan")
+    commit_record(project, CLOSE_FILE, close_text(project))
+    observe_close(project, workflow="phase", phase="01", gate="context_approved")
+
+
+def advance_tree(repo, count):
+    parent = git(repo, "rev-parse", "HEAD")
+    tree = git(repo, "rev-parse", "HEAD^{tree}")
+    for index in range(count):
+        parent = git(repo, "commit-tree", tree, "-p", parent, "-m", f"maintenance {index + 1}")
+    git(repo, "update-ref", "HEAD", parent)
+    return parent
+
+
+def latency_within_bounds(p95, maximum):
+    return p95 <= 1.0 and maximum <= 2.0
+
+
+def latency_summary(seconds):
+    return {"seconds": seconds, "p95": sorted(seconds)[math.ceil(len(seconds) * .95) - 1],
+            "max": max(seconds)}
+
+
+def test_close_latency_slow_controls():
+    for samples, accepted in (([1.0] * 19 + [2.0], True),
+                              ([0.01] * 18 + [1.01, 1.01], False),
+                              ([0.01] * 19 + [2.01], False)):
+        summary = latency_summary(list(reversed(samples)))
+        assert latency_within_bounds(summary["p95"], summary["max"]) is accepted
+
+
+def test_close_latency_after_maintenance(close_repo):
+    from test_workflow_routing_setup import ROOT
+    import os
+    import platform
+
+    repo = close_repo
+    revision = git(repo, "rev-parse", "HEAD")
+    commit_record(repo, *corrected(repo))
+    head = advance_tree(repo, 100)
+    expected = close_context(repo, closed(revision, corrections=1))
+    before = snapshot(repo)
+    event = json.dumps({"cwd": str(repo), "hook_event_name": EVENT, "prompt": "resume"}).encode()
+    manifest = ROOT / "plugins/dvtm/.claude-plugin/plugin.json"
+    python = os.environ.get("DVT_PYTHON") or "python3"
+    report = {"fixture_head": head, "close_revision": revision,
+              "fixture_sha256": hashlib.sha256(subprocess.check_output(
+                  ["git", "ls-tree", "-rz", head], cwd=repo)).hexdigest(),
+              "versions": {"python": subprocess.check_output([python, "--version"], text=True).strip(),
+                           "git": git(repo, "--version"), "platform": platform.platform(),
+                           "dvtm": json.loads(manifest.read_bytes())["version"]},
+              "bounds_seconds": {"p95": 1.0, "max": 2.0}, "clients": {}}
+    observations = []
+    for client in FILES:
+        cmd = command(repo, client)
+        seconds = []
+        for _ in range(20):
+            started = time.monotonic()
+            try:
+                result = subprocess.run(cmd, shell=True, cwd=repo, input=event, capture_output=True, timeout=2.5)
+            except subprocess.TimeoutExpired as error:
+                result = error
+            seconds.append(time.monotonic() - started)
+            observations.append((client, result))
+        report["clients"][client] = {"command": cmd, **latency_summary(seconds)}
+    serialized = json.dumps(report, indent=2) + "\n"
+    if destination := os.environ.get("DVT_T5_REPORT"):
+        Path(destination).write_text(serialized, encoding="utf-8")
+    print(serialized)
+    assert snapshot(repo) == before and git(repo, "rev-parse", "HEAD") == head
+    for client, result in observations:
+        assert isinstance(result, subprocess.CompletedProcess), (client, result)
+        assert (result.returncode, result.stderr) == (0, b"")
+        assert facts(result.stdout.decode()) == expected, client
+    for client, row in report["clients"].items():
+        assert latency_within_bounds(row["p95"], row["max"]), (client, row)
