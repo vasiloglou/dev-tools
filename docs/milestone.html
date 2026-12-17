@@ -69,8 +69,20 @@
     Its third phase still needs the PyRel and Soufflé decisions. An ordinary standalone preview reports unknown
     workers and capacity, and waits wherever it lacks a verified workflow decision. Eligibility still requires
     a separate authority check.</p>
-  <pre class="code">/dvtm:process-roadmap derivation-backends run workers=3
-/dvtp:process-roadmap derivation-backends run workers=3</pre>
+  <ol>
+    <li>Verify the closes of 26 (prepared-derivations) and 27 (derivation-backends). Use 26’s query and cases to verify 27’s contract and corpus.</li>
+    <li>With a qualified host and per-milestone grants, start three workers from the verified contract revision.
+      <pre class="code">/dvtm:process-roadmap derivation-backends run workers=3 select=duckdb-derivations,pyrel-derivations,souffle-derivations,rule-backends</pre>
+      Use the same arguments with <code>/dvtp:process-roadmap</code> in dvtp.</li>
+    <li>If PyRel (29) fails its phase 1 gate, retain its reservation and charge. Let Soufflé (30) continue.
+      DuckDB’s qualified close (28) supplies the base for rule-backends (31). Confirm DuckDB stopped to free its slot.</li>
+    <li>Inspect <code>/dvtm:process-roadmap derivation-backends status</code>. With Soufflé’s <code>worker</code> still active, check
+      <code>last</code> for 31’s phase 2 receipt and <code>waits</code> for both missing support decisions at phase 3.
+      A failed gate supplies no decision. A verified refusal with the declared proof counts.</li>
+    <li>Let Soufflé finish. Preserve PyRel’s unaccepted work privately, restore its clean pinned checkout, resolve the gate failure
+      and have the host confirm stop and settle usage and effects. Invoke <code>/dvtm:process-roadmap derivation-backends resume</code>.
+      Retry PyRel from phase 1. Once both decisions verify, 31 resumes at phase 3 and closes. A second authorized resume after completion adds no work.</li>
+  </ol>
   <p>A qualified external supervisor reserves each worker’s checkout, paths and account slot before launch.
     A run grant binds the selection and maximum worker count. Each milestone needs its own plan and effect grants.
     Ordered phase receipts allow independent work to advance as soon as its inputs are verified.

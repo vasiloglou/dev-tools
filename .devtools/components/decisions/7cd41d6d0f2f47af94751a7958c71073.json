@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Keep transfer and stop evidence explicit in the installed skill. Exercise status, refusal and recovery from paired copies.",
+  "files": [
+    "skills/milestone/process-roadmap/SKILL.md",
+    "skills/milestone/process-roadmap/references/dispatch.md"
+  ],
+  "receipts": [
+    "f6931060eb0c471e8b0bf5d988e5c912",
+    "f9ceaa2c60d14c9199c428c0204f0e69"
+  ],
+  "version": 1,
+  "id": "7cd41d6d0f2f47af94751a7958c71073"
+}

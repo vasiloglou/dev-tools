@@ -147,6 +147,26 @@ input links. For an already recorded unit, use the [successor proof format](prev
 Stale receipts keep dependents waiting. An amended plan needs its own current
 ruling and renewed grant. Prior charges still count.
 
+## Recover an interrupted run
+
+Call the installed `roadmap.resume(root, name, harness="codex", supervisor=host)` for the exit code and public report. Supply the ordinary dispatch callbacks plus these recovery operations.
+
+| Call | Required result |
+|---|---|
+| `saved_run(name)` | Authenticate and return `{"grant": original_grant, "exclusive": True, "operations": operations}`. Attest sole coordinator ownership. Cross-machine takeover requires verified transfer and exclusion of the original writer. |
+| `attach(ticket)` | Verify the latest ticket and return the original live process handle. Continue through ordinary wait and stop confirmation without launching or charging again. |
+
+Return every unreleased operation in a list. Each entry carries `ticket` (latest private ticket), `slot` (raw reservation token), `state` (`live`, `stopped` or `unknown`) and `settled` (boolean). `settled=True` attests final charges and accounts for all external effects. Keep this inventory durable outside Git. A PID, missing heartbeat or empty local book cannot establish takeover.
+
+Match the original grant to fresh run authority and recheck each milestone binding. Reconcile attempts, slots, generations, units, checkouts and refs against shared owners. Retain ambiguous reservations. Before retrying a stopped attempt, require settlement, a clean checkout and verified history. Replay a phase or close committed before checkpoint and restore its writer pins. After cache loss, if 27 replaces contract A with B, hold 31 until 28 verifies its successor against B and 31’s base is refreshed. An edit or fork leaves the dependency unresolved.
+
+From the dev-tools checkout, exercise both isolated plugin installations with synthetic grants and local Git worktrees. Live unattended execution requires separate route qualification.
+
+```sh
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_process_roadmap.py::test_resume_journey -q
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_process_roadmap.py -k resume -q
+```
+
 ## Blocked runs
 
 Exit 0 reports completion or an ordinary wait with the missing proof, authority

@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Reconcile existing roadmap reservations and verified work with a private saved selection before reusing the same dispatch loop.",
+  "files": [
+    "skills/milestone/process-roadmap/scripts/roadmap.py",
+    "skills/milestone/process-roadmap/scripts/dispatch.py"
+  ],
+  "receipts": [
+    "ae7e91f5926c45c5bc3eed9dfea9264e",
+    "ff168862e2fa49c9976760ec1b83d15d"
+  ],
+  "version": 1,
+  "id": "045fb59b70904dbea39657092ba7fd61"
+}

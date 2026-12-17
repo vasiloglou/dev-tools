@@ -223,7 +223,8 @@ For a read-only preview across milestones, invoke `/dvtm:process-roadmap NAME`
 or `/dvtp:process-roadmap NAME`. Add `preview select=rule-backends` to focus on
 specific milestones while retaining their producers as evidence. Each row shows
 the first unfinished phase and the inputs or rulings it needs.
-[Milestone roadmap preview](docs/milestone.html#roadmap-preview)
+Use `status` to inspect an interruption and `resume` through the authorized host to continue the saved selection.
+[Six-milestone run and recovery walkthrough](docs/milestone.html#roadmap-preview)
 
 A saved workflow takes precedence over the package default. The shared checks
 also consult the sync receipt and existing planning history. An unbound project

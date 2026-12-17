@@ -735,7 +735,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +15 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
-- reread: 2026-12-17. Both plugin manifests remain paired. CI and release pin the revised proof and dispatch instructions through the case catalog and runner.
+- reread: 2026-12-17. Both plugins expose status and resume. CI and release bind the updated workflow and recovery instructions through the catalog and runner.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax and numbered plan findings.
@@ -749,7 +749,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-17. Both plugin manifests remain paired. CI and release pin the revised proof and dispatch instructions through the case catalog and runner.
+- reread: 2026-12-17. Both plugins expose status and resume. CI and release bind the updated workflow and recovery instructions through the catalog and runner.
 
 ## Taking the skills into a project
 
@@ -971,7 +971,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-14. A new standing scope requires positive matches for all remaining actions. On resume, both the offer and recording of one-time consent respect every exclusion in the standing selection.
 
 ### milestone.preview
-- does: Preview the first unfinished unit of each milestone against a committed roadmap, topic revisions, verified outputs, current gates and trusted worker observations. Report blocking dependencies across milestone boundaries. Dispatch authorized milestones in separate checkouts with atomic unit reservations, verified close and per-worker usage evidence. Recheck successor records and notify workers when input proofs change. Detect merged closes and rewritten ordinary records.
+- does: Preview the first unfinished unit of each milestone against a committed roadmap, topic revisions, verified outputs, current gates and trusted worker observations. Report blocking dependencies across milestone boundaries. Dispatch authorized milestones in separate checkouts with atomic unit reservations, verified close and per-worker usage evidence. Recheck successor records and notify workers when input proofs change. Detect merged closes and rewritten ordinary records. Report status and reconcile saved operations before resuming dispatch.
 - verbs: preview milestone roadmap, cross milestone graph, milestone dependency preview, verify roadmap input history, roadmap worker availability, parallel milestone dispatch, reserve roadmap worker, exchange milestone paths, commit input proofs
 - status: canonical
 - modules: skills/milestone/process-roadmap/scripts/roadmap.py, skills/milestone/process-roadmap/scripts/dispatch.py, skills/milestone/process-roadmap/scripts/worker.py
@@ -1107,7 +1107,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-17. Both plugin manifests remain paired. CI and release pin the revised proof and dispatch instructions through the case catalog and runner.
+- reread: 2026-12-17. Both plugins expose status and resume. CI and release bind the updated workflow and recovery instructions through the catalog and runner.
 
 ### subsystem.rule_check
 - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.

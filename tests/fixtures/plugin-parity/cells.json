@@ -399,12 +399,12 @@
   },
   "documents": {
     "skills/process-roadmap/SKILL.md": {
-      "dvtp": "07864263eec16d282018d0df630754d28e19b763ae169e28d672a2ec0b4895a4",
-      "dvtm": "1b757bf95f1f13f49be14f32fdc030a02a888c9e7a631f2f39837a9cafa54382"
+      "dvtp": "fc9830fdd0fe7b6bb900234765382e39aff6014b4fa71a988117212c9f776946",
+      "dvtm": "f7d69a5bc66a36d30342a67a2de50481a2d6552a3f5f69918743056b3fbda96d"
     },
     "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/process-roadmap/references/preview.md": "2e047a15e9d146b1b19b989544f0f0454dfaea9cff319bd800af60947adb3194",
-    "skills/process-roadmap/references/dispatch.md": "15057e5476aa4411356e5e65101f44b67cdf35280caf0ca2967aa5812d909924",
+    "skills/process-roadmap/references/dispatch.md": "20f2b8b7b582aabf1fecc1ad19f07d6d7bf23f3d87116cc357659835d7bc7f00",
     "skills/process-roadmap/examples/derivation-backends.json": "2d617d164b1da0000db9fdb97cd23e45ad7545c92ac9fd54b6910757bceccbe5",
     ".claude-plugin/plugin.json": {
       "dvtp": "2ae6e6a143a3ccc53882ef1c551e77e647d6e2d6433432ef117b9f61bfd0aa35",

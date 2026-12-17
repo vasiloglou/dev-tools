@@ -812,15 +812,13 @@ class Worker:
         tip = self.current(allow_commit=allow_commit)
         return work_paths(self.ticket, revision=tip if tip != self.ticket["tip"] else None)
 
-    def accept(self):
-        """Replay the just-attested record in the coordinator checkout before crediting it."""
-        ctx, t = self.ctx, self.ticket
-        revision = self.current(allow_commit=True)
+    @staticmethod
+    def receipt_writers(ctx, t, ev, revision):
+        """Verify the authorized commit and recover its exact written paths."""
         need(ctx.db.git("rev-list", "--parents", "-1", revision).decode().split() == [revision, t["tip"]],
              "commit ancestry", Held)
         live, changed = work_paths(t, revision=revision)
         need(not live, "uncommitted effects", Held)
-        ev = ctx.observe()
         key = t["slug"], t["unit"]
         pin = ev.records.get(key)
         need(pin and pin["revision"] == revision and ev.starting[t["slug"]] == t["base"],
@@ -835,6 +833,14 @@ class Worker:
             entry = ctx.db.entry(revision, path)
             need(entry is None or entry[0] in ("100644", "100755"), "unsafe write", Held)
             writers[path] = dict(revision=revision, entry=list(entry) if entry else None)
+        return pin, writers
+
+    def accept(self):
+        """Replay the just-attested record in the coordinator checkout before crediting it."""
+        ctx, t = self.ctx, self.ticket
+        revision = self.current(allow_commit=True)
+        ev = ctx.observe()
+        pin, writers = self.receipt_writers(ctx, t, ev, revision)
         self.current(allow_commit=True)
         observed = verified_refs(ctx, t, ev)
         with ctx.locked() as book:
@@ -986,7 +992,92 @@ def steer_changed(ctx, active, sent):
                     continue
 
 
-def coordinate(ctx):
+def saved_owners(ctx, operations):
+    """Pair the entire private inventory with the selected local reservations."""
+    with ctx.locked() as book:
+        owners = {row["slug"]: row for row in book["owners"].values() if row["slug"] in ctx.selected}
+    need(len(operations) == len(owners) <= ctx.grant["workers"], "operation inventory", Held)
+    slots = set()
+    pairs = []
+    for op in operations:
+        t = op["ticket"]
+        row = owners.pop(t["slug"], None)
+        need(row and op["slot"] is not None and t["root"] == str(ctx.root) and t["name"] == ctx.name
+             and t["head"] == ctx.head and t["harness"] == ctx.harness and t["project"] == ctx.grant["project"]
+             and fingerprint(t["grant"]) == fingerprint(ctx.grant), "operation identity", Held)
+        identity = reservation(t)
+        del identity["state"], identity["slot_id"]
+        slot = fingerprint(op["slot"])
+        need(slot not in slots and row["slot_id"] == slot
+             and fingerprint(identity) == fingerprint({k: row[k] for k in identity}),
+             "reservation identity", Held)
+        slots.add(slot)
+        pairs.append((op, row))
+    return pairs
+
+
+def recover_owner(ctx, op, saved):
+    t = deepcopy(op["ticket"])
+    live = op["state"] == "live"
+    need(live or op["state"] == "stopped" and op["settled"] is True, "unsettled operation", Held)
+    slug, unit = t["slug"], t["unit"]
+    binding = authorize(ctx, t)
+    checkout(t)
+    tree = Path(t["checkout"])
+    need(tree == Path(binding["checkout"]) and ctx.provider(tree) == ctx.grant["provider"],
+         "checkout authority", Held)
+    need(road.delivery(tree, ctx.harness) == (ctx.planning, ctx.plugin), "checkout route", Held)
+    ev = ctx.observe()
+    order = ev.orders[slug]
+    revision = ev.db.tips[t["ref"]]
+    need(revision and t["ref"] == ev.items[slug]["ref"] and order == t["order"]
+         and t["paths"] == ev.items[slug]["writes"][unit] and ev.plans[slug] == t["plan_sha256"]
+         and fingerprint(ev.fact(slug, unit, t["tip"])) == t["gate_id"], "operation evidence", Held)
+    observed = verified_refs(ctx, t, ev)
+    committed = revision != t["tip"]
+    pin, writers = None, {}
+    if committed:
+        pin, writers = Worker.receipt_writers(ctx, t, ev, revision)
+    count = order.index(unit) + int(committed)
+    need([u for u in order if (slug, u) in ev.records] == order[:count]
+         and (saved.get("result") != "completed" or unit == "close" and pin)
+         and (not saved.get("receipt") or saved["receipt"] == pin), "receipt prefix", Held)
+
+    handle = None
+    if live:
+        need(saved["state"] != "reserved" and callable(getattr(ctx.host, "attach", None)),
+             "live attachment", Held)
+        handle = ctx.host.attach(deepcopy(op["ticket"]))
+        need(handle is not None, "live attachment", Held)
+    authorize(ctx, t)
+    checkout(t)
+    with ctx.locked() as book:
+        row = match(book, t)
+        need(row == saved, "reservation changed", Held)
+        source_owners(ctx, book, t)
+        need(check_refs(ctx, t, committed=committed, observed=observed) == revision,
+             "checkout changed", Held)
+        dirty, _ = work_paths(t)
+        need(live or not dirty, "unsettled checkout", Held)
+        if pin:
+            row["receipt"] = pin
+            book["accepted"].update(writers)
+        if live:
+            row["state"] = "yielding" if row.get("result") else "active"
+        else:
+            row["state"] = "held"
+        ctx.publish(book)
+        disposition = dict(row)
+    if live:
+        return SimpleNamespace(ctx=ctx, ticket=t, slot=op["slot"], handle=handle)
+    ctx.host.release(op["slot"])
+    with ctx.locked() as book:
+        need(match(book, t) == disposition, "reservation changed", Held)
+        del book["owners"][owner_key(t)]
+        ctx.publish(book)
+
+
+def coordinate(ctx, *, operations=None):
     host = ctx.host
     active, waits, stopped, held = {}, {}, set(), set()
     actions = {}
@@ -998,6 +1089,18 @@ def coordinate(ctx):
         if binding is not None:
             need(isinstance(binding, dict) and binding.get("enforce_paths") is True,
                  "missing host scope enforcement", Integration)
+    if operations is not None:
+        for op, row in saved_owners(ctx, operations):
+            try:
+                launch = recover_owner(ctx, op, row)
+            except Exception:
+                if row["state"] != "held":
+                    hold(ctx, op["ticket"])
+                held.add(row["slug"])
+                waits[row["slug"]] = row["unit"] + " held uncertain worker effects"
+            else:
+                if launch is not None:
+                    active[row["attempt"]] = launch
     while True:
         busy = {launch.ticket["slug"] for launch in active.values()}
         pending = [s for s in ctx.selected if s not in busy | held | stopped]
@@ -1097,14 +1200,36 @@ def coordinate(ctx):
 
 
 def run(root, name, *, harness, selected=None, workers, supervisor=None):
+    return execute(root, name, harness, selected, workers, supervisor, recovering=False)
+
+
+def resume(root, name, *, harness, supervisor=None):
+    return execute(root, name, harness, None, None, supervisor, recovering=True)
+
+
+def execute(root, name, harness, selected, workers, supervisor, *, recovering):
     """Return (exit code, public report). Never print host exceptions or private credentials."""
     if not all(callable(getattr(supervisor, k, None)) for k in (
             "run_grant", "binding", "verify", "reserve", "release", "setup", "launch", "wait", "stopped")):
         return 2, "error supply a trusted roadmap supervisor\n"
     try:
+        operations = None
+        if recovering:
+            need(callable(getattr(supervisor, "saved_run", None)), "missing supervisor saved run", Integration)
+            saved = supervisor.saved_run(name)
+            need(isinstance(saved, dict) and isinstance(saved.get("grant"), dict),
+                 "missing saved run grant", Integration)
+            need(saved.get("exclusive") is True, "exclusive takeover required", Held)
+            grant = saved["grant"]
+            need(fingerprint(grant) == fingerprint(supervisor.run_grant()), "saved run authority", Held)
+            selected, workers = grant["selected"], grant["workers"]
+            operations = saved.get("operations")
+            need(isinstance(operations, list), "missing operation inventory", Held)
         ctx = Context(root, name, harness, selected, workers, supervisor)
         try:
-            return coordinate(ctx)
+            if recovering:
+                need(fingerprint(ctx.grant) == fingerprint(grant), "saved run authority", Held)
+            return coordinate(ctx, operations=operations)
         finally:
             ctx.db.close()
     except Integration as exc:

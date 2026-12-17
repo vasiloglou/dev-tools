@@ -822,8 +822,8 @@ def observe(root, manifest, *, planning, observer, db=None, selected=None, plugi
     return dict(rows=rows, live=live)
 
 
-def render(rows, *, name, live):
-    lines = [f"preview {name} live={live['status']} free={live['free']} authority=unchecked"]
+def render(rows, *, name, live, operation="preview"):
+    lines = [f"{operation} {name} live={live['status']} free={live['free']} authority=unchecked"]
     for r in rows:
         words = [r["slug"], r["selection"]]
         for key in ("current", "last", "worker", "phases", "verified", "waits", "next"):
@@ -868,7 +868,7 @@ def delivery(root, harness):
     return path_name(planning), plugin
 
 
-def preview(root, name, *, harness, selected=None, observer=None):
+def preview(root, name, *, harness, selected=None, observer=None, operation="preview"):
     ident(name)
     require(harness in ("claude", "codex"), "invalid-harness")
     root = Path(root).resolve()
@@ -890,13 +890,13 @@ def preview(root, name, *, harness, selected=None, observer=None):
         manifest = decode(raw, selected=selected)
         result = observe(root, manifest, planning=planning, observer=observer, db=db, selected=selected, plugin=plugin)
         if all(db.resolve(ref, fresh=True) == tip for ref, tip in db.tips.items()):
-            return render(**result, name=name)
+            return render(**result, name=name, operation=operation)
     # Continuing ref movement precludes a verified prefix for this observation.
     for r, item in zip(result["rows"], manifest["milestones"]):
         order = sorted((s for s in item["writes"] if s != "close"), key=lambda s: int(s[6:]))
         r.update(current=order[0], last="-", phases=["wait"] * len(order),
                  waits=[order[0].removeprefix("phase-") + ":moving-ref"], verified=[], next="observe")
-    return render(**result, name=name)
+    return render(**result, name=name, operation=operation)
 
 
 def run(root, name, *, harness, selected=None, workers, supervisor=None):
@@ -905,6 +905,15 @@ def run(root, name, *, harness, selected=None, workers, supervisor=None):
     require(script.is_file() and not script.is_symlink(), "missing-supervisor-adapter")
     return runpy.run_path(str(script))["run"](root, name, harness=harness, selected=selected,
                                               workers=workers, supervisor=supervisor)
+
+
+def resume(root, name, *, harness, supervisor=None):
+    """Resume the selection authenticated by the invoking supervisor."""
+    if not callable(getattr(supervisor, "saved_run", None)):
+        return 2, "error supply a trusted roadmap supervisor with saved run authority\n"
+    script = Path(__file__).with_name("dispatch.py")
+    require(script.is_file() and not script.is_symlink(), "missing-supervisor-adapter")
+    return runpy.run_path(str(script))["resume"](root, name, harness=harness, supervisor=supervisor)
 
 
 def main(argv=None, *, observer=None, supervisor=None):
@@ -917,14 +926,20 @@ def main(argv=None, *, observer=None, supervisor=None):
         operation = "preview"
         if args and not args[0].startswith("-"):
             operation = args.pop(0)
-            require(operation in ("preview", "run"), "unsupported-operation " +
+            require(operation in ("preview", "status", "run", "resume"), "unsupported-operation " +
                     (operation if re.fullmatch(r"[a-z0-9-]+", operation) else "?"))
         options = {}
         while args:
             flag = args.pop(0)
             flags = ("--harness", "--select", "--workers") if operation == "run" else ("--harness", "--select")
+            if operation == "resume":
+                flags = ("--harness",)
             require(flag in flags and flag not in options and args, "invalid-option")
             options[flag] = args.pop(0)
+        if operation == "resume":
+            code, report = resume(Path.cwd(), name, harness=options.get("--harness"), supervisor=supervisor)
+            print(report.rstrip(), file=sys.stderr if code == 2 else sys.stdout)
+            return code
         if operation == "run":
             if "--workers" not in options and supervisor is None:
                 raise Invalid("unsupported-operation run")
@@ -935,7 +950,7 @@ def main(argv=None, *, observer=None, supervisor=None):
             print(report.rstrip(), file=sys.stderr if code == 2 else sys.stdout)
             return code
         output = preview(Path.cwd(), name, harness=options.get("--harness"),
-                         selected=options.get("--select"), observer=observer)
+                         selected=options.get("--select"), observer=observer, operation=operation)
     except Invalid as error:
         print("error", error, file=sys.stderr)
         return 2

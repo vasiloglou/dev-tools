@@ -42,5 +42,14 @@ The application must call the installed entry with its qualified external superv
 A standalone run exits 2 with setup guidance. Follow the [dispatch contract](references/dispatch.md)
 for the host calls, required grants, synced dependencies and blocked outcomes.
 
+Use `NAME status [select=SLUG,...]` with either plugin to read the preview rows and next actions without taking a lock. Use `NAME resume` to recover the host’s saved selection and worker limit. Resume accepts only the harness flag in the installed CLI. With LAUNCHER and SKILLS resolved from the installation, try both standalone entries from the coordinator checkout.
+
+```sh
+"$LAUNCHER" -I -B "$SKILLS/process-roadmap/scripts/roadmap.py" derivation-backends status --harness codex
+"$LAUNCHER" -I -B "$SKILLS/process-roadmap/scripts/roadmap.py" derivation-backends resume --harness codex
+```
+
+Use `--harness claude` in Claude Code. Standalone status reports unknown workers and capacity. Standalone resume exits 2 requesting a supervisor.
+
 For preview return the table or refusal. Standalone preview waits for unavailable decision verification and live observations.
 A trusted host can supply these in process. An eligible row still requires a separate authority check.

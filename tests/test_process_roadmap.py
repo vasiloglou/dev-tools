@@ -2083,7 +2083,13 @@ def test_resume_commit_before_checkpoint_matches_uninterrupted_effects(story, mo
                           (3,), 1)
     with baseline.running() as run:
         refresh_result(run, baseline)
-    assert h.seen("effect") == baseline.seen("effect") and h.cost == baseline.cost
+    expected = baseline.seen("effect")
+    if unit == P2:
+        # A fresh worker revalidates the plan before starting close.
+        close_start = expected.index(("effect", slug, "close", "exit-gates"))
+        expected.insert(close_start, ("effect", slug, "close", "plan"))
+    assert h.seen("effect") == expected
+    assert h.cost == baseline.cost
     assert [r[:3] for r in h.seen("receipt")] == [r[:3] for r in baseline.seen("receipt")]
 
 
