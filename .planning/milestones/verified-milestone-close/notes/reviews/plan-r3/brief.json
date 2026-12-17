@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-16T23:26:11.495397+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/verified-milestone-close-plan.md",
+      "sha256": "6cc118902d975ffb80ec8a36450382b5c8f47266ff7597c7b0a63fb01816413f"
+    }
+  ],
+  "head": "d94f8c9b31cd3ad22d2cffb2a091c10b3af6032a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Final independent agy review for #176, round 3 of 3. Evaluate the proposed plan only. In particular retest the close commit allowlist and native evidence detection against same-commit edits, deletions, uncited additions and missing native close artifacts. Check interactions with positive fixtures. Report concrete remaining defects with line references and a falsifiable example. Use literal F-prefixed IDs. Begin each finding at column one on a new line with F1: then F2: etc. No numbered headings, duplicate IDs or nested lists. If no findings write No findings. Finish with exactly one terminal line VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED. Keep the answer concise.",
+  "subject": "plan",
+  "version": 1
+}

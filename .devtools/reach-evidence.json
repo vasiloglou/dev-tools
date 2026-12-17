@@ -1081,6 +1081,23 @@
         "stdout": ""
       }
     },
+    "0213f0d001d99bab9f44b20c4983bd4f54075579be933c2ff4b762670abb6431": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Verified milestone close phase 1. Investigated exercise_route in devtools/plugin_parity.py at both phase and cumulative bases. The transfer checks at original lines 517\u2013540 remain intact. The other branch now also compares a verified close and a bad plan digest on a disposable copy. Replay build_plugins.py --check at both endpoints for the build root. The installed parity gate separately exercises both branches.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "021814c905897c09478fa6ed208e4b7aba5c5900c92bbe2b0c95c3080bc378ca": {
       "base": {
         "argv": [
@@ -32630,6 +32647,23 @@
     },
     "4529318e87a4023129322b48033c594be720a6c4210895034630d665159ca35b": {
       "disposition": "locations at 345, locate. Locate the chosen index script before inspecting its ancestors for plugin equipment. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "452972037cffb7c8bac8d2e38b70cb617437286da7608e4d932ed39a11648fc2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Verified milestone close phase 1. Investigated exercise_route in devtools/plugin_parity.py at both phase and cumulative bases. The provider argument at original line 462 remains conditional on two installations. The new isolated milestone check takes the single-provider path. Replay build_plugins.py --check at both endpoints for the build root. The installed parity gate separately exercises both branches.",
       "head": {
         "argv": [
           "--check"

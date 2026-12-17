@@ -1,0 +1,94 @@
+[
+  {
+    "fixture": "test_verified_close_resume_1__0",
+    "planning": ".planning",
+    "subject": "docs(close): record the owner-approved close",
+    "revision": "286cd2ec86268a51ad3108b00dbb9e1af35e98c2",
+    "contexts": {
+      "codex": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "8f2c7302531b54b4",
+        "phase": "unknown",
+        "gate": "unknown"
+      },
+      "claude": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "8f2c7302531b54b4",
+        "phase": "unknown",
+        "gate": "unknown"
+      }
+    }
+  },
+  {
+    "fixture": "test_verified_close_resume_1_m0",
+    "planning": "my plans",
+    "subject": "docs(close): record the owner-approved close",
+    "revision": "557a6c933b5c50998a169644cb9c2f91aad4777b",
+    "contexts": {
+      "codex": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "35d3a89b3ebfe92f",
+        "phase": "unknown",
+        "gate": "unknown"
+      },
+      "claude": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "35d3a89b3ebfe92f",
+        "phase": "unknown",
+        "gate": "unknown"
+      }
+    }
+  },
+  {
+    "fixture": "test_verified_close_resume_2__0",
+    "planning": ".planning",
+    "subject": "docs(phase-1): record the phase",
+    "revision": "052492ba974d716692c1b68e0412705474ab4d77",
+    "contexts": {
+      "codex": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "c5271656f84fb3fc",
+        "phase": "phase-1",
+        "gate": "recorded",
+        "milestone": "demo",
+        "revision": "052492ba974d716692c1b68e0412705474ab4d77"
+      },
+      "claude": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "c5271656f84fb3fc",
+        "phase": "phase-1",
+        "gate": "recorded",
+        "milestone": "demo",
+        "revision": "052492ba974d716692c1b68e0412705474ab4d77"
+      }
+    }
+  },
+  {
+    "fixture": "test_verified_close_resume_2_m0",
+    "planning": "my plans",
+    "subject": "docs(close): record the owner-approved close",
+    "revision": "b3efbce1b1470fa022c4816b00c9d941c70d1e9f",
+    "contexts": {
+      "codex": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "104f675fad107ce7",
+        "phase": "unknown",
+        "gate": "unknown"
+      },
+      "claude": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "104f675fad107ce7",
+        "phase": "unknown",
+        "gate": "unknown"
+      }
+    }
+  }
+]

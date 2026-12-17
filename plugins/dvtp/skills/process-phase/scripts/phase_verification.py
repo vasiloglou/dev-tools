@@ -600,7 +600,7 @@ def attest(m, state, pl, args, close, reroute):
     return dict(result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
 
 
-def close_record(m, state):
+def close_record(m, state, *, refresh=False):
     db = m.git
     name = m.latest(db.head, "close", "MISSING_RECORD")
     path = m.home + "/" + name
@@ -627,7 +627,15 @@ def close_record(m, state):
     for source in citations:
         require(db.read(source) == db.historical(rev, source, BAD), "BAD_RECORD", "changed close evidence")
     require(m.inventory(db.head)[-1] == name, "BAD_RECORD", "numbered records follow the close")
-    return dict(status="closed", record=name, record_sha256=digest(db.read(path)), verification=result)
+    sha = digest(db.read(path))
+    count = sum("residual" in row for row in check.row["sweep"].values())
+    receipt = dict(revision=rev, record=path, sha256=sha, evidence=list(citations), count=count)
+    try:
+        m.cache_close(receipt)
+    except (OSError, RuntimeError, Refusal) as exc:
+        if refresh:
+            raise Refusal("CLOSE_CACHE", "could not publish the private close receipt") from exc
+    return dict(status="closed", record=name, record_sha256=sha, verification=result)
 
 
 def roadmap_selection(db, pl, nn, path, rev, *, entry=False):

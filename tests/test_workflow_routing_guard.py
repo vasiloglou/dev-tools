@@ -658,3 +658,45 @@ def test_paired_split_controls(project, tmp_path, operation):
             decision(guard(project, client), "approval")
         else:
             assert EVENT not in json.loads((project / FILES[client]).read_bytes())["hooks"]
+
+
+
+@pytest.mark.parametrize("approval", ["pending", "approved", "stale"])
+def test_historical_close_preserves_guard(project, install, approval):
+    from test_workflow_routing_hooks import CLOSE_FILE, CLOSE_PLAN, close_text, closed, commit_record, observe_close
+
+    args, _ = install("milestone", "plugin", "plugin")
+    check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+    write(project, CLOSE_PLAN, "# Demo plan\n")
+    commit(project, "Set up the guard and the milestone plan")
+    base = git(project, "rev-parse", "HEAD")
+    baseline = {}
+    for with_close in (False, True):
+        git(project, "reset", "--hard", base)
+        if with_close:
+            revision = commit_record(project, CLOSE_FILE, close_text(project))
+            observe_close(project, closed(revision))
+        milestone(project, approved=approval != "pending")
+        if approval == "stale":
+            write(project, SPEC, "Edited since the ruling.\n")
+        before = snapshot(project)
+        for client in FILES:
+            group, = json.loads((project / FILES[client]).read_bytes())["hooks"][EVENT]
+            handler, = group["hooks"]
+            request = json.dumps(event(project, client)).encode()
+            result = subprocess.run(handler["command"], shell=True, cwd=project, input=request,
+                                    capture_output=True, timeout=2.5)
+            assert (result.returncode, result.stderr) == (0, b"")
+            if approval == "approved":
+                assert result.stdout == b""
+            else:
+                assert json.loads(result.stdout) == {"hookSpecificOutput": {
+                    "hookEventName": EVENT, "permissionDecision": "deny",
+                    "permissionDecisionReason": "dev-tools: milestone phase-3 needs revision-bound "
+                                                "spec approval in auto-intake.md",
+                }}
+            if with_close:
+                assert result.stdout == baseline[client]
+            else:
+                baseline[client] = result.stdout
+        assert snapshot(project) == before

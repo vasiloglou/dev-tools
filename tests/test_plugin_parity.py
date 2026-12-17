@@ -539,6 +539,42 @@ def test_parity_milestone_grants_detects_cache_writing_launcher(repo):
                 runner["installed_probes"](side, {path: probes[path]})
 
 
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("client", ["codex", "claude"])
+@pytest.mark.parametrize("suppress_completion", [False, True], ids=["delivered", "mutated"])
+def test_parity_verified_close_solo(tmp_path, monkeypatch, provider, client, suppress_completion):
+    from test_workflow_routing_hooks import CLOSE_FILE, callback, close_context, close_text, facts
+    from test_workflow_routing_setup import (
+        check_delivered_close, check_exit, client_settings, installed_setup, paired_plugin,
+    )
+
+    for key in tuple(os.environ):
+        if key.startswith("GIT_"):
+            monkeypatch.delenv(key)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("PATH", git_path(tmp_path))
+    monkeypatch.setenv("DVT_PYTHON", sys.executable)
+    project = runpy.run_path(str(ROOT / RUNNER))["project_at"](tmp_path.resolve())
+    plugin = paired_plugin(tmp_path, provider)
+    client_settings(project, client, **{provider: True})
+    if suppress_completion:
+        reader = plugin / "skills/workflow-routing/scripts/prompt.py"
+        original = reader.read_bytes()
+        signature = b"def _completion(root, planning, *, head):\n"
+        assert original.count(signature) == 1
+        reader.write_bytes(original.replace(signature, signature + b"    return None\n"))
+
+    check_exit(installed_setup(project, plugin, "apply", "--workflow", "milestone", f"--{client}", "plugin",
+                               f"--{client}-plugin-root", plugin, f"--{client}-provider", provider), 0)
+    if suppress_completion:
+        with pytest.raises(AssertionError):
+            check_delivered_close(project, client)
+        assert (project / CLOSE_FILE).read_text() == close_text(project)
+        assert facts(callback(project, client, shell=True)) == close_context(project)
+    else:
+        check_delivered_close(project, client)
+
+
 def test_parity_single_route(repo):
     break_route(repo)
     done = gate(repo)
