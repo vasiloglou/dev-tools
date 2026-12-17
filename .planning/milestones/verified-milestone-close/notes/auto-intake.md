@@ -61,3 +61,9 @@ The owner answered the phase 1 commit question in the #176 conversation.
 > Yes, commit the tested phase 1 changes and review evidence locally
 
 Keep the tested change and the independent review evidence in separate local commits. The owner reserved publication, merging and tagging. The earlier procedural rulings and the phase 1 D3 requirement remain in force.
+
+### 2026-12-16 · Phase diff reviewer change
+
+> use agy
+
+The owner selected agy for the phase 1 diff after Claude Code was unavailable. Used the configured gemini-4-neon-high route at high effort. The regular phase packet was truncated before the product code. The compact delivery retry returned no verifiable answer. See [the attempts](../evidence/phase-1/agy-diff/README.md). The required independent product review remains outstanding. Preserve both phase attempts, the three earlier plan rounds and the reserved close review. No further calls launched.

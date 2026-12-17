@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "agy",
+    "--agent",
+    "dvt-review",
+    "--model",
+    "gemini-4-neon-high",
+    "--effort",
+    "high",
+    "--sandbox",
+    "--disable-slash-commands",
+    "--settings",
+    "{\"permissions\":{\"deny\":[\"read_file(*)\",\"write_file(*)\",\"command(*)\",\"read_url(*)\",\"execute_url(*)\",\"download_url(*)\",\"mcp(*)\"]}}",
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    "--print-timeout",
+    "8m"
+  ],
+  "error": "agy did not return a usable single-review stream",
+  "events_received": 3,
+  "exit": 1,
+  "head": "f22f0f594c9b52a3951a39420b6b712b9db50a9d",
+  "model": "gemini-4-neon-high",
+  "observed_model": null,
+  "packet_sha256": "690e9acdd3c734f9849ec198c2d3d52905d75825f633576ee7e9c71939c49924",
+  "review_type": "Compact independent phase diff review, advisory",
+  "reviewer": "agy",
+  "started": "2026-12-17T04:34:02+00:00",
+  "state": "failed",
+  "timeout_minutes": 10
+}
