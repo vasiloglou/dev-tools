@@ -1,0 +1,47 @@
+{
+  "diffs": [
+    "tests/test_tools.py"
+  ],
+  "effort_control": {
+    "argv": [
+      "--effort",
+      "high"
+    ]
+  },
+  "events": 9,
+  "exit": 0,
+  "finished": "2026-12-17T05:17:51+00:00",
+  "input_bytes": 71553,
+  "input_sha256": "92395d44780bdee57fb198c39367f17174be0259e10a7c44736c207e9bd23d12",
+  "marker": "END-176-native-47da51bd14",
+  "marker_received": true,
+  "model": "gemini-4-neon-high",
+  "observed_model": "gemini-4-neon-high",
+  "part": "native",
+  "reader_ranges": [
+    [
+      1,
+      77
+    ],
+    [
+      488,
+      1269
+    ],
+    [
+      1331,
+      1342
+    ],
+    [
+      1751,
+      1756
+    ]
+  ],
+  "review_sha256": "57314fddb1443125cfdf133c9241f446ca5c89e5bc8da93ef6619de90c972957",
+  "reviewer": "agy",
+  "started": "2026-12-17T05:09:45+00:00",
+  "state": "done",
+  "task": "Review phase 1 part 2/4 on its own merits. Native authority, earlier evidence, question sweep, attestation and decision bindings, including the native comparison tests. Focus on supported trees and false positives. Static review only. No tests or tools. Give concrete file/line counterexamples and expected vs actual behavior. No speculation about omitted files. Prioritize material errors, at most four findings, under 550 words total. Use IDs F101, F102, etc. Do not report chunking as a defect. Only if the last field is visible, copy its value exactly before your terminal verdict. Finish promptly.",
+  "verdict": "VERDICT: CHANGES_REQUESTED",
+  "wire_bytes": 76508,
+  "wire_sha256": "edd920625a5de6b32896f121780ea5b43e7083174534006e454eabc9ba8aa4e4"
+}

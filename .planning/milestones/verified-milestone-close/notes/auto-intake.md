@@ -67,3 +67,9 @@ Keep the tested change and the independent review evidence in separate local com
 > use agy
 
 The owner selected agy for the phase 1 diff after Claude Code was unavailable. Used the configured gemini-4-neon-high route at high effort. The regular phase packet was truncated before the product code. The compact delivery retry returned no verifiable answer. See [the attempts](../evidence/phase-1/agy-diff/README.md). The required independent product review remains outstanding. Preserve both phase attempts, the three earlier plan rounds and the reserved close review. No further calls launched.
+
+### 2026-12-17 · Split phase 1 agy retry
+
+> Retry the phase 1 diff review with agy. Split the packet into smaller chunks and increase the timeout. Don’t rerun the tests.
+
+Four sandboxed agy requests covered the frozen phase 1 product diff with 24-minute CLI timeouts. All returned validated answers. [Review and findings](../evidence/phase-1/agy-split/README.md). Changes requested. Keep phase 1 open. No test rerun, product change or close review.
