@@ -83,6 +83,29 @@ link identifies its output, producer ref and record pin, path, digest, mode
 and destination. Follow these proofs through the producer's own inputs. A
 rewritten record, changed plan or changed blob holds the dependent claim.
 
+## Replacing an ordinary proof
+
+The first `dvt-roadmap-record` line has exactly `inputs` and `outputs`. On the
+declared topic, commit a new, higher-numbered record for the same unit. Its
+line adds exactly one field, `supersedes`, with three members.
+
+| Member | Required value |
+|---|---|
+| `record` | The immediately prior verified record pin with its exact `revision`, `path` and `sha256`. |
+| `check` | A blob pin (`path`, `sha256`) for JSON containing exactly `project`, `slug`, `unit`, `prior`, `plan_sha256`, `inputs` and `outputs`. Set `prior` to the old record pin. Copy `inputs` and `outputs` from the new marker. |
+| `ruling` | A blob pin for JSON containing exactly `check` (the fresh check pin) and `"decision":"approved"`. |
+
+Write the refreshed input manifest, check and ruling at new paths under the
+milestone’s `evidence/<unit>/` within its declared writes. Preserve earlier
+records and evidence for replay. At both the new record revision and the
+current topic tip, `verify(slug, unit, tip)` must return the new record pin
+and matching `supersedes` alongside the ordinary verified decision. Replacing
+a close or following up after close also requires owner authority recorded
+as `"followup":true` in the verifier fact.
+
+A gap, fork, rewritten history or missing ruling blocks the proof. A phase
+with native approval history still requires native verification.
+
 ## Trusted observations
 
 Standalone CLI calls have no live observer. Expect `live=unavailable free=?`

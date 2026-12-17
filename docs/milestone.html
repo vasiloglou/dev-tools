@@ -75,6 +75,10 @@
     A run grant binds the selection and maximum worker count. Each milestone needs its own plan and effect grants.
     Ordered phase receipts allow independent work to advance as soon as its inputs are verified.
     Shared paths require the last accepted revision and bytes. The host confirms stop before releasing a slot.</p>
+  <p>If a producer changes an output, consumers wait for a verified replacement record.
+    Refresh each affected base or artifact copy and rerun its comparisons. Even a downstream
+    phase that produces identical bytes needs a fresh receipt when its input proof changes.
+    Independent milestones can continue.</p>
   <p>A standalone run exits 2 with setup guidance. A supervised run reports ordinary waits with exit 0
     and holds uncertain effects with exit 1. <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/references/dispatch.md">Dispatch and supervisor interface</a>.</p>
   <p><a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/references/preview.md">Manifest and proof format</a>

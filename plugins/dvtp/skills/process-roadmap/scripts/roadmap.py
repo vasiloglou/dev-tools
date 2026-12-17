@@ -395,6 +395,8 @@ class Evidence:
         self.orders, self.plans, self.revisions = {}, {}, {}
         self.records, self.proofs, self.reasons, self.links = {}, {}, {}, {}
         self.facts = {}
+        self.record_history = {}
+        self.proof_history = {}
         roots = db.git("rev-list", "--max-parents=0", db.tips["HEAD"]).splitlines()
         full_history = db.git("rev-parse", "--is-shallow-repository").strip() == b"false"
         self.project = roots[0].decode() if len(roots) == 1 and full_history else None
@@ -456,7 +458,7 @@ class Evidence:
             try:
                 approval = f"{self.folder(slug)}/notes/{unit}-approval.json"
                 if (tip and unit != "close"
-                        and self.db.git("log", "-1", "--no-show-signature", "--format=%H", tip, "--", approval)):
+                        and self.db.git("log", "-1", "--full-history", "--no-show-signature", "--format=%H", tip, "--", approval)):
                     self.native.add(key)
                     self.facts[key] = installed_fact(self.db, self.plugin, self.planning, *key,
                                                      self.items[slug]["ref"])
@@ -495,11 +497,12 @@ class Evidence:
                 return "spec-ruling"
         return None
 
-    def input_links(self, key, tip, *, historical=False):
+    def input_links(self, key, tip, *, historical=False, revisions=None):
         links = []
         for edge in self.inputs[key]:
             name = edge["output"]
-            proof = self.proofs.get(name)
+            proof = (self.proofs.get(name) if revisions is None
+                     else self.proof_history.get((name, revisions.get(name))))
             if not proof or not tip:
                 continue
             if edge["mode"] == "base":
@@ -513,46 +516,141 @@ class Evidence:
             links.append(dict(output=name, mode=edge["mode"], dest=edge.get("dest", proof["path"]), **proof))
         return links
 
+    def numbered(self, slug, unit, tip):
+        folder = self.folder(slug)
+        # Include removed names so deleting a competing child cannot hide a fork.
+        names = self.db.git("log", "--full-history", "-m", "--format=", "--no-renames",
+                            "--diff-filter=A", "--name-only", "-z", tip, "--", folder).split(b"\0")
+        pattern = re.compile(re.escape(folder) + r"/([0-9]{3,})-" + re.escape(unit) + r"\.md")
+        return sorted({(int(m[1]), m[0]) for name in names
+                       if (m := pattern.fullmatch(os.fsdecode(name)))})
+
+    def unique_record(self, key, tip, pin):
+        # A branch merge may carry two rulings for different bytes at the same
+        # numbered path. Counting distinct filenames alone would miss this fork.
+        rev, path = pin["revision"], pin["path"]
+        changes = self.db.git("log", "--full-history", "--no-show-signature", "--format=%H",
+                              tip, "--", path).splitlines()
+        for oid in changes:
+            other = oid.decode()
+            if other == rev:
+                continue
+            if self.db.entry(other, path) is None:
+                continue
+            if not self.db.ancestor(other, rev) and self.db.bound(other, pin) is None:
+                return False
+            if (*key, rev) not in self.native:
+                prior = self.fact(*key, other).get("record")
+                if isinstance(prior, dict) and prior.get("path") == path and prior != pin:
+                    return False
+        return True
+
+    def successor(self, key, tip, pin, body, current):
+        slug, unit = key
+        rev = pin["revision"]
+        authority = body["supersedes"]
+        require(fields(authority, "record", "check", "ruling"))
+        prior = authority["record"]
+        require(fields(prior, "revision", "path", "sha256") and prior["revision"] != rev
+                and self.db.ancestor(prior["revision"], rev)
+                and self.db.entry(prior["revision"], pin["path"]) is None)
+        closed = unit == "close" or self.numbered(slug, "close", rev)
+        snapshots = (rev, tip) if current and rev != tip else (rev,)
+        for snapshot in snapshots:
+            fact = self.fact(slug, unit, snapshot)
+            require((slug, unit, snapshot) not in self.native and fact.get("supersedes") == authority
+                    and (not closed or fact.get("followup") is True))
+        check, ruling = authority["check"], authority["ruling"]
+        folder = f"{self.folder(slug)}/evidence/{unit}/"
+        for blob in (body["inputs"], check, ruling):
+            require(fields(blob, "path", "sha256") and path_name(blob["path"]).startswith(folder)
+                    and inside(self.items[slug]["writes"][unit], blob["path"])
+                    and self.db.entry(prior["revision"], blob["path"]) is None
+                    and self.db.bound(rev, blob) is not None and self.db.bound(tip, blob) is not None)
+        expected = dict(project=self.project, slug=slug, unit=unit, prior=prior,
+                        plan_sha256=self.plans[slug], inputs=body["inputs"], outputs=body["outputs"])
+        require(document(self.db.bound(rev, check)) == expected
+                and document(self.db.bound(rev, ruling)) == dict(check=check, decision="approved"))
+        return prior
+
     def accept(self, key, tip, pin, previous):
+        names = self.numbered(*key, tip)
+        if not names or len({n for n, _ in names}) != len(names):
+            return False
+        head = pin
+        versions = {}
+        outputs = {}
+        for index in reversed(range(len(names))):
+            current = index == len(names) - 1
+            if not fields(pin, "revision", "path", "sha256") or pin["path"] != names[index][1]:
+                return False
+            verified = self.record_version(key, tip, pin, previous, current, replacement=index > 0)
+            if not verified:
+                return False
+            body, base, proven = verified
+            versions[(*key, pin["revision"])] = pin, base
+            outputs.update({(name, pin["revision"]): proof for name, proof in proven.items()})
+            if current:
+                live_base, live_outputs = base, proven
+            if index:
+                pin = self.successor(key, tip, pin, body, current)
+        self.record_history.update(versions)
+        self.proof_history.update(outputs)
+        self.proofs.update(live_outputs)
+        self.starting[key[0]] = live_base
+        self.records[key] = head
+        return True
+
+    def record_version(self, key, tip, pin, previous, current, *, replacement):
         slug, unit = key
         folder = self.folder(slug)
-        if not fields(pin, "revision", "path", "sha256") or not isinstance(pin["path"], str):
-            return False
         rev = pin["revision"]
-        if (not self.db.ancestor(rev, tip) or not re.fullmatch(
-                re.escape(folder) + r"/[0-9]{3,}-" + re.escape(unit) + r"\.md", pin["path"])):
-            return False
-        if previous and not self.db.ancestor(previous["revision"], rev):
+        if not self.db.ancestor(rev, tip):
             return False
         historical = self.fact(slug, unit, rev)
-        if historical.get("record") != pin or self.gate(slug, unit, rev, historical):
+        if (historical.get("record") != pin or self.gate(slug, unit, rev, historical)
+                or not self.unique_record(key, tip, pin)):
             return False
         plan = self.db.blob(rev, f"{folder}/notes/{slug}-plan.md")
         if plan is None or sha256(plan).hexdigest() != self.plans[slug]:
             return False
         record = self.db.bound(rev, pin)
-        if record is None:
+        if record is None or self.db.bound(tip, pin) is None:
             return False
         marker = b"dvt-roadmap-record "
         lines = [line[len(marker):] for line in record.splitlines() if line.startswith(marker)]
         if len(lines) != 1:
             return False
         body = document(lines[0])
-        if not fields(body, "inputs", "outputs") or not fields(body["inputs"], "path", "sha256"):
+        members = ("inputs", "outputs", "supersedes") if replacement else ("inputs", "outputs")
+        if not fields(body, *members) or not fields(body["inputs"], "path", "sha256"):
             return False
         data = self.db.bound(rev, body["inputs"])
-        if data is None:
+        if data is None or self.db.bound(tip, body["inputs"]) is None:
             return False
         history = document(data)
         if not fields(history, "project", "slug", "unit", "plan_sha256", "base", "predecessor", "links"):
             return False
-        links = self.input_links(key, rev, historical=True)
-        base = history["base"]
-        start = self.base(slug)
-        if (not self.db.ancestor(base, rev) or not start or
-                (base != start and ("output" in self.items[slug]["base"] or not self.db.ancestor(base, start)))):
+        revisions = None if current else {link["output"]: link["record"]["revision"] for link in history["links"]}
+        links = self.input_links(key, rev, historical=True, revisions=revisions)
+        if current and links != self.input_links(key, tip, historical=True):
             return False
-        if previous and base != self.starting[slug]:
+        base = history["base"]
+        if not self.db.ancestor(base, rev):
+            return False
+        if previous:
+            predecessor = history["predecessor"]
+            order = self.orders[slug]
+            prior_unit = order[order.index(unit) - 1]
+            if (self.record_history.get((slug, prior_unit, predecessor["revision"])) != (predecessor, base)
+                    or not self.db.ancestor(predecessor["revision"], rev) or current and previous != predecessor):
+                return False
+            previous = predecessor
+        elif "output" in self.items[slug]["base"]:
+            output = self.items[slug]["base"]["output"]
+            if not any(link["output"] == output and link["record"]["revision"] == base for link in links):
+                return False
+        elif not self.db.ancestor(base, self.base(slug)):
             return False
         for link in links:
             if link["mode"] == "base" and (not self.db.ancestor(link["record"]["revision"], base)
@@ -572,13 +670,10 @@ class Evidence:
             if not fields(claim, "path", "sha256"):
                 return False
             blob = self.db.bound(rev, claim, out["path"])
-            if blob is None or not predicate(out["proof"], blob):
+            if blob is None or (current and self.db.bound(tip, claim) is None) or not predicate(out["proof"], blob):
                 return False
             proven[name] = dict(ref=self.items[slug]["ref"], record=pin, **claim)
-        self.proofs.update(proven)
-        self.starting[slug] = base
-        self.records[key] = pin
-        return True
+        return body, base, proven
 
     def evaluate(self, manifest):
         self.starting = {}
@@ -614,6 +709,8 @@ class Evidence:
                         reason = "record"
                 except (ValueError, UnicodeError, TypeError, KeyError):
                     reason = "record"
+            elif reason is None and exists and self.numbered(slug, unit, tip):
+                reason = "record"
             elif (reason is None and not previous and "ref" in item["base"]
                   and not self.db.ancestor(self.base(slug), tip)):
                 reason = "base"

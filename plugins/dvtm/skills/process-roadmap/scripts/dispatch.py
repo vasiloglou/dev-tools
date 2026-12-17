@@ -369,8 +369,12 @@ def relevant_refs(ev, slug, unit):
                 source = producers[edge["output"]]
                 proof = ev.proofs.get(edge["output"])
                 if proof:
-                    sources[edge["output"]] = dict(slug=source[0], output=edge["output"],
-                                                   plan_sha256=ev.plans[source[0]], **proof)
+                    item_proof = sources.setdefault(edge["output"], dict(
+                        slug=source[0], output=edge["output"], plan_sha256=ev.plans[source[0]],
+                        comparisons=[], **proof))
+                    comparison = [item, prior, edge.get("dest", "base")]
+                    if comparison not in item_proof["comparisons"]:
+                        item_proof["comparisons"].append(comparison)
                 visit(source)
     visit((slug, unit))
     for source in sources.values():
@@ -420,11 +424,11 @@ def candidate(ctx, ev, slug, unit):
         # still obtain that ruling before close-record. A failed proof stays failed.
         reason = ev.gate(slug, unit, tip, ev.fact(slug, unit, tip))
     need(not reason, reason or "gate")
-    base = ev.starting.get(slug) or ev.base(slug)
-    need(base and ev.db.ancestor(base, tip), "topic base")
     links = ev.links[key]
     missing = [e["output"] for e in ev.inputs[key] if not any(l["output"] == e["output"] for l in links)]
     need(not missing, "need " + ",".join(missing))
+    base = ev.starting.get(slug) or ev.base(slug)
+    need(base and ev.db.ancestor(base, tip), "topic base")
     for link in links:
         if link["mode"] == "base":
             need(ev.db.ancestor(link["record"]["revision"], base) and ev.db.bound(base, link) is not None,
@@ -483,7 +487,14 @@ def verified_refs(ctx, t, ev=None):
     try:
         ev = ev or ctx.observe()
         observed, sources = relevant_refs(ev, t["slug"], t["unit"])
-        need((observed | {"HEAD": ev.db.tips["HEAD"]}) == actual and sources == t["sources"],
+        if actual[t["ref"]] in (None, t["tip"]):
+            fact = ev.fact(t["slug"], t["unit"], t["tip"])
+            need(fingerprint(fact) == t["gate_id"], reason, Held)
+        order = ev.orders[t["slug"]]
+        index = order.index(t["unit"])
+        prior = ev.records.get((t["slug"], order[index - 1])) if index else None
+        need((observed | {"HEAD": ev.db.tips["HEAD"]}) == actual and sources == t["sources"]
+             and prior == t["predecessor"] and ev.links[t["slug"], t["unit"]] == t["inputs"],
              reason, Held)
     except (Wait, road.Invalid):
         raise Held(reason) from None
@@ -652,7 +663,7 @@ def admit(snapshot, slug, unit, *, host):
     if not t["new"]:
         clean_checkout(t)
     t.update(attempt=uuid.uuid4().hex, coordinator_pid=os.getpid())
-    observed = verified_refs(ctx, t)
+    observed = verified_refs(ctx, t, ctx.observe())
     with ctx.locked() as book:
         available(ctx, book, t)
         check_refs(ctx, t, observed=observed)
@@ -690,7 +701,7 @@ def admit(snapshot, slug, unit, *, host):
         checkout(t)
         need(ctx.provider(Path(t["checkout"])) == ctx.grant["provider"], "provider authority")
         authorize(ctx, t)
-        observed = verified_refs(ctx, t)
+        observed = verified_refs(ctx, t, ctx.observe())
         with ctx.locked() as book:
             row = match(book, t)
             source_owners(ctx, book, t)
@@ -912,10 +923,12 @@ def settle(ticket, event, *, host):
         ev = ctx.observe()
         need(saved["unit"] == "close" and saved.get("receipt") and
              ev.records.get((t["slug"], "close")) == saved["receipt"], "unverified close", Held)
+        refs, _ = relevant_refs(ev, t["slug"], "close")
+        refs["HEAD"] = ctx.head
     with ctx.locked() as book:
         need(book["owners"].get(key) == saved, "changed worker disposition", Held)
         if saved["result"] == "completed":
-            need(ctx.db.resolve(t["ref"], fresh=True) == ev.db.tips[t["ref"]], "changed close", Held)
+            need(fresh_pins(ctx, refs) == refs, "changed close", Held)
     host.release(launch.slot)
     with ctx.locked() as book:
         need(book["owners"].get(key) == saved, "changed worker disposition", Held)
@@ -946,10 +959,38 @@ def wait_action(reason):
     return "check-authority"
 
 
+def steer_changed(ctx, active, sent):
+    steer = getattr(ctx.host, "steer", None)
+    if not callable(steer):
+        return
+    try:
+        ev = ctx.observe()
+    except (Wait, Held, road.Invalid):
+        return
+    for attempt, launch in active.items():
+        for source in launch.ticket["sources"]:
+            proof = ev.proofs.get(source["output"])
+            old = source["record"]["revision"]
+            if not proof or proof["record"] == source["record"]:
+                continue
+            new = proof["record"]["revision"]
+            for slug, unit, target in source["comparisons"]:
+                message = (f"{source['path']} changed from {old} to {new}. "
+                           f"Refresh {target} and rerun the {slug} {unit} comparison.")
+                if (attempt, message) in sent:
+                    continue
+                sent.add((attempt, message))
+                try:
+                    steer(attempt, message)
+                except Exception:
+                    continue
+
+
 def coordinate(ctx):
     host = ctx.host
     active, waits, stopped, held = {}, {}, set(), set()
     actions = {}
+    notices = set()
     proofs = {slug: [] for slug in ctx.selected}
     # Validate scope integration for the whole selection before writing anything.
     for slug in ctx.selected:
@@ -1014,6 +1055,7 @@ def coordinate(ctx):
             break
         try:
             event = host.wait([launch.handle for launch in active.values()])
+            steer_changed(ctx, active, notices)
             launch = active.get(event.get("attempt"))
             if launch is None:
                 continue

@@ -132,6 +132,21 @@ in one `dvt-roadmap-record` line. Replay the committed chain from the coordinato
 before acceptance. Audit actual writes including additions, deletions and both
 ends of renames. A child disposition alone cannot establish a receipt.
 
+## When an input changes
+
+Optional `host.steer(attempt, message)` tells an affected active worker the
+artifact path, old and new record revisions, comparison to rerun and base or
+destination to refresh. Delivery and acknowledgement are advisory. Admission
+and final receipt acceptance recheck the pins under the shared lock.
+
+With refresh authority, integrate the verified producer revision and matching
+bytes for a base input, or copy the exact blob to the reserved artifact
+destination. Recheck shared writer paths. Rerun affected comparisons in
+dependency order and commit a receipt binding the current predecessor and
+input links. For an already recorded unit, use the [successor proof format](preview.md#replacing-an-ordinary-proof).
+Stale receipts keep dependents waiting. An amended plan needs its own current
+ruling and renewed grant. Prior charges still count.
+
 ## Blocked runs
 
 Exit 0 reports completion or an ordinary wait with the missing proof, authority

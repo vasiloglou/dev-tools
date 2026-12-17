@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Keep one proof format and exercise it through both installed copies.",
+  "files": [
+    "skills/milestone/process-roadmap/references/dispatch.md",
+    "skills/milestone/process-roadmap/references/preview.md"
+  ],
+  "receipts": [
+    "4c36e56e2bcc4f7dbe6e0b20e126d11d",
+    "0d36af0837904416b6ceb8de9fa2e914"
+  ],
+  "version": 1,
+  "id": "1bfe41e6aaab4550b1484bfa756b3f4a"
+}
