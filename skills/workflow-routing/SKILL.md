@@ -44,11 +44,12 @@ hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
 After updating the delivered skills, preview and apply again. Resolve reported
 ownership conflicts before changing the installed copies.
 
-## Preview GND adoption for new work
+## Use GND first in both lanes
 
-Run the delivered phase tool from the project root to see the current mode and
-its source. Preview Incremental for an existing project or Native for a new
-project. Legacy keeps prerequisite checks optional. For example,
+Run the delivered `phase_tool.py adoption` from the project root. With no
+setting, Native covers all applicable decisions before the first commit.
+After it, Incremental covers new and materially changed decisions. Pin Native
+to keep it across commits. Legacy is an explicit opt-out. For example,
 
 ```sh
 ".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" adoption --preview incremental --format json
@@ -61,6 +62,11 @@ Only on acceptance, save the proposed contents in `.devtools/gnd-adoption.json`
 and commit. To decline, leave the file as found. To reverse a selection, commit
 the previous contents or restore the file's absence. The original plan ruling
 or approved roadmap plan set continues to govern work in progress.
+
+For direct work including the fast lane, start with one observable example.
+For each changed rule or constraint, follow **GND-first** in
+`{{devtools:skill_root}}/components/references/rules.md`. Keep unrelated code
+untouched. Refresh managed instructions with setup when upgrading.
 
 ## Readiness setup and upgrade troubleshooting
 

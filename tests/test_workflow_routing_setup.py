@@ -204,6 +204,8 @@ def test_gnd_first_selection_setup_preview(project, install, workflow, client, d
         assert "phase_tool.py adoption --preview" in preview.stdout
         assert snapshot(project) == before
         check_exit(setup(project, "apply", *args), 0)
+        assert "adoption --fast-lane ID --permit" in (project / "AGENTS.md").read_text()
+        assert "@AGENTS.md" in (project / "CLAUDE.md").read_text()
         assert (selection.read_text() if selection.exists() else None) == saved
         if saved:
             assert selection.stat().st_mode == before[selection.relative_to(project)][0]
@@ -1351,6 +1353,15 @@ def replacement(project, tmp_path, client="codex", *, workflow="phase", peer=Non
     check_exit(installed_setup(project, old, "apply", *options, old, f"--{client}-provider",
                                source, "--write-guard"), 0)
     return old, new, (*options, new, "--replace-provider", client, source, target)
+
+
+def test_gnd_first_selection_upgrade(project, tmp_path):
+    _, new, args = replacement(project, tmp_path)
+    agents = project / "AGENTS.md"
+    lines = agents.read_text().splitlines(keepends=True)
+    agents.write_text("".join(line for line in lines if "adoption --fast-lane" not in line))
+    check_exit(installed_setup(project, new, "apply", *args), 0)
+    assert "adoption --fast-lane" in agents.read_text()
 
 
 @pytest.mark.parametrize("problem,reason", [

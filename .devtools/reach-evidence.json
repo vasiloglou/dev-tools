@@ -15733,6 +15733,23 @@
         "stdout": ""
       }
     },
+    "1f555e875af90c93be5bdcfd91e7a14badb293a2f279a4e57bca8fd7de8b1032": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/phase_tool.py:2134. Preserve pre-catalog approvals made before a project saved any GND setting. Replay plugin consistency and exercise adoption and upgrades in tests/test_tools.py and tests/test_workflow_routing_setup.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1f5e40d61d298817dc42ae5616f92d4a8fbdb2c52cae99b45f46e65809bbdd07": {
       "disposition": "Phase 6. Probes.install line 1529, column 23, expected.copy. Start each case from the full configured expectation. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -28868,6 +28885,23 @@
         "stdout": ""
       },
       "disposition": "main at 1334. Route a selected repair population through the existing GND settings and independent binding counts. Preserve other rule selectors and refuse mixed subjects. See the repair, prerequisite and rule examples. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "394bffe17d5eef7dd70449bd840c46cc0878b7de05486b9ad2d9cf1384da5e55": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/setup.py:1374. Keep the same routing and readiness inputs and show the GND-first default during preview. Replay plugin consistency and exercise adoption and upgrades in tests/test_tools.py and tests/test_workflow_routing_setup.py.",
       "head": {
         "argv": [
           "--check"
@@ -46425,6 +46459,23 @@
     },
     "5acd5400799b60a698fb4131b9cd2391a08f31c94c60458c0f2b792dbf12a427": {
       "disposition": "Phase 6. Probes.install line 1217, column 19, invoke(project, 'git', 'rev-parse', 'HEAD')[0].strip. Read the fixture HEAD for the expected checkout and target identities. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5ad3666eff8194c82f6ffc80ed8a1b5a402be0fc794a89a0ec2be899b115c51d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/phase_tool.py:2240. Keep the paired phase or milestone and action validation for plans. Judge a direct decision without requiring a plan. Replay plugin consistency and exercise adoption and upgrades in tests/test_tools.py and tests/test_workflow_routing_setup.py.",
       "head": {
         "argv": [
           "--check"
@@ -104089,6 +104140,23 @@
         "stdout": ""
       }
     },
+    "c8ccaa053218f1a09edb8d2abac8b8f4be2fbbc44b34c91f5f00960d0996ba5c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/setup.py:1102. Allow the previous exact managed instructions on upgrade while continuing to reject edited instructions. Replay plugin consistency and exercise adoption and upgrades in tests/test_tools.py and tests/test_workflow_routing_setup.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c8ce3a8f66a95ddb6f0185c4aa6b0d8e115518af60859a41a8fa45e8e6dc5a8d": {
       "base": {
         "argv": [
@@ -116797,6 +116865,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e1d927358d248a2050f5844e8f98623b528951556b15830a8fa8115db93859f5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/setup.py:1369. Keep the same routing and readiness inputs and show the GND-first default during preview. Replay plugin consistency and exercise adoption and upgrades in tests/test_tools.py and tests/test_workflow_routing_setup.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

@@ -326,21 +326,40 @@ DIGEST with lowercase SHA-256 values.
 dvt-prerequisites {"version":1,"outcome":"list","input":{"revision":"REV","path":"sample","sha256":"TREE"},"command":"python scan.py sample","edges":[{"requires":"reader","proof":{"path":"evidence/reader.json","sha256":"DIGEST"}}]}
 ```
 
-At a new plan gate, read the project default with `phase_tool.py adoption`.
-For Incremental or Native add an `adoption` member to that JSON object.
-For example,
+### GND-first
+
+Use `phase_tool.py adoption` to read the project mode. Native applies before
+the first commit and covers all applicable decisions. Incremental applies
+afterwards and covers new or materially changed decisions. An explicit setting
+wins, including Legacy to opt out. Retain approved scope on resume.
+
+Start with one concrete input, expected result and first consumer. Put each
+supported rule or constraint in the pinned GND model and have the consumer use
+its verdict. Keep I/O and procedural work in code. Confirm an allowed case and
+a refusal through the public call. Surface unsupported decisions to the owner.
+
+**Fast lane.** For each changed decision run
+`phase_tool.py adoption --fast-lane ID --permit ACTION`. Skip this for a
+purely procedural or wording fix. Use the authorized change as scope. No
+plan, record or extra review is needed.
+
+**Plans.** For Incremental or Native add an `adoption` member to the JSON above.
 
 ```json
 {"mode":"incremental","decisions":["renew"],"consumer":"library.renew","application":"first"}
 ```
 
-List unique, nonblank decision IDs and name their first consumer. Incremental
-covers new and materially changed decisions. Native covers every applicable
-decision in the new work. The existing `input` binds the baseline. Choose
-`first`, `extend`, `new` or `none` for the application action. Only on request,
-show a route with `phase_tool.py adoption --permit ACTION` and the plan's
-`--milestone NAME` or `--phase NN`. The action must match the declaration.
-Starting the returned skill requires separate permission.
+List unique nonblank decision IDs and their first consumer. The existing
+`input` binds the baseline. Use `"decisions":[]` and `"application":"none"`
+only for work with no applicable decision. For a decision, run
+`phase_tool.py adoption --permit ACTION` with the plan's `--milestone NAME`
+or `--phase NN`. The action must match the declaration.
+
+In either lane, follow the returned skill. Choose `first` to recover just the
+affected behavior in an existing project or `extend` for a connected model
+(`gnd-existing-applications`). Choose `new` only for a new application in an
+empty destination (`gnd-application`). The route grants no write permission.
+Stay within the owner's request and leave unrelated decisions alone.
 
 List every proposed prerequisite once in `edges`. Each nonblank `requires`
 names a prerequisite of this outcome. Use `"proof":null` for an unsupported

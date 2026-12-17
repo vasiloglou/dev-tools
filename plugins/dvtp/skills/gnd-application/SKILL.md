@@ -8,15 +8,15 @@ disable-model-invocation: true
 
 # Build a new GND application
 
-Start only when the user selects this workflow. Obtain the approved plan, the empty
-destination, and the immutable GND revision. Inspect the destination including hidden
-files before writing. Stop if it contains anything. Keep input plans and independent
-control results outside that directory. Existing application changes require a different workflow.
+Use this skill for an authorized new application in an empty destination.
+Inspect it including hidden files before writing. Stop if it contains anything.
+Confirm the immutable GND revision. Keep plans and independent control results
+outside the destination. Existing applications use `gnd-existing-applications`.
 
-During selected planning, an explicit request to inspect a new-application
-route permits `phase_tool.py adoption --permit new` with `--milestone NAME`
-or `--phase NN`. Check the returned decision IDs, baseline and first consumer
-against the approved plan. Building the application requires its own request.
+Use `phase_tool.py adoption --permit new` with `--milestone NAME`, `--phase NN`
+or `--fast-lane ID`. Check the route against the approved plan. In the fast
+lane use the owner's requested decision, first consumer and fixed example as
+the plan. The route alone grants no permission to build.
 
 ## Bind the plan to a model
 

@@ -1434,7 +1434,7 @@ def test_gnd_first_adoption(tmp_path, monkeypatch, run, delivery):
 
     reader = initial_skills / "process-phase/scripts/phase_tool.py"
     preview = renewal_reader(root, reader, "adoption", "--preview", "incremental")
-    assert fields(preview, mode="legacy", source="default", file=".devtools/gnd-adoption.json",
+    assert fields(preview, mode="incremental", source="default", file=".devtools/gnd-adoption.json",
                   rollback=dict(action="remove", contents=None)) and "route" not in preview
     proposed = preview["preview"]
     assert proposed["action"] == "create" and json.loads(proposed["contents"]) == dict(version=1, mode="incremental")
@@ -1469,8 +1469,8 @@ def test_gnd_first_adoption(tmp_path, monkeypatch, run, delivery):
     setting.unlink()
     renewal_command(root, "git", "add", "-u", "--", preview["file"])
     renewal_command(root, *git_commit, "Restore the original planning default")
-    legacy = renewal_reader(root, reader, "adoption")
-    assert fields(legacy, mode="legacy", source="default") and "route" not in legacy
+    restored = renewal_reader(root, reader, "adoption")
+    assert fields(restored, mode="incremental", source="default") and "route" not in restored
     assert extension.snapshot(target) == applied_inventory
 
     # Detect even an empty hidden directory before removing the model subtree.

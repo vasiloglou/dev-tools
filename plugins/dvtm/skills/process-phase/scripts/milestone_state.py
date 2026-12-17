@@ -796,7 +796,9 @@ class Milestone:
             if required and selected is None:
                 raise ValueError("restore the approved prerequisite selection")
             if policy is None:
-                policy, _ = db.tool.adoption_setting(db.root, gate)
+                policy, saved = db.tool.adoption_setting(db.root, gate)
+                if saved is None and "adoption" not in (selected or {}):
+                    policy = "legacy"  # Retain plans approved under the former default.
             policy = db.tool.adoption_policy(selected, policy)
             required = selected is not None
         return policy, required

@@ -448,23 +448,11 @@ Version 2 trial rows include the CLI, scope and test exits and `trial: true`. A 
 
 ## Matched comparisons
 
-A task name alone can pair different briefs. Use the version 1 comparison
-for matched coverage. Both reports read existing local evidence. They never
-start a provider, rerun a test, reserve capacity, select a winner or apply a
-patch. Confirm permission to retain each candidate first.
+A task name alone can pair different briefs. Use the version 1 comparison for matched coverage. Both reports read existing local evidence. They never start a provider, rerun a test, reserve capacity, select a winner or apply a patch. Confirm permission to retain each candidate first.
 
 ### Roadmap
 
-Commit a contract on the common base. Use `--contract PATH` on an already
-authorized trial. Give a nonempty path and omit the option at import, when
-the receipt selects the contract. Without an explicit path, a root
-`contract.json` on the base with the same task ID, `brief_sha256` and
-`max_rounds` triggers full validation. Another task's lock or unrelated
-application data leaves an ordinary trial unpaired. The project must
-enable both tools in addition to the developer's local pool consent.
-Use a full primary tool/model for a matched run.
-Use literal paths, a nonempty requirement map and one locked Python test
-driver covering the requirements. Insert SHA-256 of the exact committed bytes.
+Commit a contract on the common base. Use `--contract PATH` on an already authorized trial. Give a nonempty path and omit the option at import, when the receipt selects the contract. Without an explicit path, a root `contract.json` on the base with the same task ID, `brief_sha256` and `max_rounds` triggers full validation. Another task's lock or unrelated application data leaves an ordinary trial unpaired. The project must enable both tools in addition to the developer's local pool consent. Use a full primary tool/model for a matched run. Use literal paths, a nonempty requirement map and one locked Python test driver covering the requirements. Insert SHA-256 of the exact committed bytes.
 
 ```json
 {
@@ -476,73 +464,27 @@ driver covering the requirements. Insert SHA-256 of the exact committed bytes.
 }
 ```
 
-Give both isolated copies the same base, brief, scope, test, per-command
-timeout and round limit (one with `--one-round`, otherwise two). Use the
-same interpreter as the supervisor and test argv `["/absolute/python","-B","verify.py"]`.
-Record primary rounds normally. Keep the tested primary edits in their
-separate checkout at the base, with new files added to its private index.
-After checking the final primary test exit, the supervisor can run
+Give both isolated copies the same base, brief, scope, test, per-command timeout and round limit (one with `--one-round`, otherwise two). Use the same interpreter as the supervisor and test argv `["/absolute/python","-B","verify.py"]`. Record primary rounds normally. Keep the tested primary edits in their separate checkout at the base, with new files added to its private index. After checking the final primary test exit, the supervisor can run
 
 ```sh
 coders trial --phase-dir FOLDER --import-result RESULT --primary-tree COPY --primary-test-exit 0
 coders report --phase-dir FOLDER --json
 ```
 
-Supply the observed exit even for a failure. The import joins the trial
-receipt to the ledger and creates `primary.patch` and `comparison.json`
-beside the task's run directories. Keep this entire evidence directory
-ignored and private. Reimport preserves added observations. Keep the local
-reservation and `comparison-run.json`. Losing the evidence leaves only a
-historical result. A changed primary, a different contract, unverified
-scope or an absent test cannot increase matched coverage.
+Supply the observed exit even for a failure. The import joins the trial receipt to the ledger and creates `primary.patch` and `comparison.json` beside the task's run directories. Keep this entire evidence directory ignored and private. Reimport preserves added observations. Keep the local reservation and `comparison-run.json`. Losing the evidence leaves only a historical result. A changed primary, a different contract, unverified scope or an absent test cannot increase matched coverage.
 
-Approve both paths of a rename. Both implementations record the old path
-as a deletion and the new path as an addition. Replay accepts Git’s quoted
-and unquoted UTF-8 paths when they match the approved names.
+Approve both paths of a rename. Both implementations record the old path as a deletion and the new path as an addition. Replay accepts Git’s quoted and unquoted UTF-8 paths when they match the approved names.
 
-Keep both patch files even if a coder made no edits. A verified zero-byte
-patch records zero additions and deletions. A missing file excludes the
-pair. Git can also record a regular file's executable-bit change or the
-creation or deletion of an empty file without text hunks. These paths
-still need scope approval. The observed test exit decides the outcome.
+Keep both patch files even if a coder made no edits. A verified zero-byte patch records zero additions and deletions. A missing file excludes the pair. Git can also record a regular file's executable-bit change or the creation or deletion of an empty file without text hunks. These paths still need scope approval. The observed test exit decides the outcome.
 
 ### Milestone
 
-Use `coders report --wave PATH/packet.json --json` with the committed,
-project-relative `phase-N-wave-K/packet.json` from `wave-audit`. The approved
-spec is the common brief. Assignments bind requirements, exact paths and
-the line limit. Each candidate is one direct child of the committed
-admission with at least one changed path. A mode-only change can qualify.
-Keep the assignment's `dvt-track` line on the private candidate and check
-`Coded-By` on counted history. Retain the original reservation and test lock. Keep the
-developer-local trial policy in force, including the cumulative phase cap.
-An explicit `trial_of` request still needs an eligible primary.
+Use `coders report --wave PATH/packet.json --json` with the committed, project-relative `phase-N-wave-K/packet.json` from `wave-audit`. The approved spec is the common brief. Assignments bind requirements, exact paths and the line limit. Each candidate is one direct child of the committed admission with at least one changed path. A mode-only change can qualify. Keep the assignment's `dvt-track` line on the private candidate and check `Coded-By` on counted history. Retain the original reservation and test lock. Keep the developer-local trial policy in force, including the cumulative phase cap. An explicit `trial_of` request still needs an eligible primary.
 
-Record observations privately in the Git common directory under
-`coders-comparisons/PACKET_SHA256.json` using the packet's `packet_sha256`.
-Map each track ID to an object containing `assignment_sha256` from the start
-record, `candidate` from the packet, `workspace_sha256` (SHA-256 of the
-filesystem bytes of the resolved isolated checkout path), `seconds` (whole
-seconds or null), `tests`, `usage` and `review`. Supply one `{"path":"NODE","exit":0}`
-per locked pytest node ID with its actual exit. An unlocked wave or a
-missing observation has no matched denominator. Existing review, explicit
-adoption and retention rules still apply to both commits.
+Record observations privately in the Git common directory under `coders-comparisons/PACKET_SHA256.json` using the packet's `packet_sha256`. Map each track ID to an object containing `assignment_sha256` from the start record, `candidate` from the packet, `workspace_sha256` (SHA-256 of the filesystem bytes of the resolved isolated checkout path), `seconds` (whole seconds or null), `tests`, `usage` and `review`. Supply one `{"path":"NODE","exit":0}` per locked pytest node ID with its actual exit. An unlocked wave or a missing observation has no matched denominator. Existing review, explicit adoption and retention rules still apply to both commits.
 
 ### Reading the evidence
 
-For either workflow, record only authorized, deduplicated observations in
-each candidate's `usage` list, one object per observation with `fresh_input`,
-`cache_read`, `cache_write`, `output` and `reasoning_output`. Use integers
-including measured zero, null for unknown, and an empty list for unavailable
-usage. Set `review` to null when unavailable, `[]` for a completed empty
-review or a list like `[{"id":"F1","class":"hardening","reproduced":true}]`.
-Only reproduced findings count, by blocking, hardening and completeness.
+For either workflow, record only authorized, deduplicated observations in each candidate's `usage` list, one object per observation with `fresh_input`, `cache_read`, `cache_write`, `output` and `reasoning_output`. Use integers including measured zero, null for unknown, and an empty list for unavailable usage. Set `review` to null when unavailable, `[]` for a completed empty review or a list like `[{"id":"F1","class":"hardening","reproduced":true}]`. Only reproduced findings count, by blocking, hardening and completeness.
 
-Read `comparison.pairs` for outcomes and exclusions. Each eligible pair
-counts once per fully observed metric in `coverage`, including failed tests.
-The final edit supplies additions and deletions. Attempts and time include
-retries. Token subtotals retain unknown-row counts. Keep the older `trials`
-totals separate. Replay checks consistency of the retained evidence. It
-cannot authenticate a supervisor's observations, prove runtime isolation
-or infer equivalent costs. Keep raw logs, prompts, commands, developer
-paths, account data and patches out of shared summaries.
+Read `comparison.pairs` for outcomes and exclusions. Each eligible pair counts once per fully observed metric in `coverage`, including failed tests. The final edit supplies additions and deletions. Attempts and time include retries. Token subtotals retain unknown-row counts. Keep the older `trials` totals separate. Replay checks consistency of the retained evidence. It cannot authenticate a supervisor's observations, prove runtime isolation or infer equivalent costs. Keep raw logs, prompts, commands, developer paths, account data and patches out of shared summaries.

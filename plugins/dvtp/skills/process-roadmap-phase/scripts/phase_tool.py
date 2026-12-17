@@ -4,6 +4,7 @@
 Stdlib only; requires Python 3.11 or newer. Every command prints exactly one JSON
 envelope with ``--format json`` or a short human summary with ``--format md`` (default).
 
+    phase_tool.py adoption [--fast-lane DECISION --permit first|extend|new]
     phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
     phase_tool.py milestone ACTION --name NAME --phase phase-N --harness codex|claude [--expect TOKEN]
                             [--usage-stdin (attest)] [--safety-python PYTHON (start, attest or attest-close)]
@@ -1482,7 +1483,10 @@ def cmd_setup(pl: Planning, args) -> dict:
         dest.write_text(text, encoding="utf-8")
         created.append(rel(pl.root, dest))
     if not any((pl.root / name).exists() for name in ("AGENTS.md", "CLAUDE.md")):
-        (pl.root / "AGENTS.md").write_text(TRIAL_POINTER + "\n", encoding="utf-8")
+        (pl.root / "AGENTS.md").write_text(
+            TRIAL_POINTER + "\nUse GND first unless Legacy is selected. For fast-lane rule changes, follow "
+            "the skill returned by `phase_tool.py adoption --fast-lane ID --permit first|extend|new`.\n",
+            encoding="utf-8")
         created.append("AGENTS.md")
     return {"created": created, "kept": kept,
             "next": ["describe the first phase in %s/ROADMAP.md and its requirement in REQUIREMENTS.md" % PLANNING,
@@ -1881,7 +1885,9 @@ def adoption_setting(root, revision=None):
         source = dedup_source(root, revision, ADOPTION_FILE)
         raw = source[1] if source else None
     if raw is None:
-        return "legacy", None
+        # An unborn repository has no existing baseline. Once there is a
+        # baseline, only new or materially changed decisions are in scope.
+        return ("incremental" if revision or git(root, "rev-parse", "--verify", "HEAD") else "native"), None
     contents = raw.decode("utf-8")
     value = json.loads(contents, object_pairs_hook=planning_fields)
     dedup_require(isinstance(value, dict) and value.keys() == {"version", "mode"}
@@ -1901,7 +1907,7 @@ def adoption_policy(selected, expected):
     dedup_require(isinstance(scope, dict) and scope.keys() == {"mode", "consumer", "decisions", "application"}
                   and mode != "legacy" and scope["mode"] == mode, f"adoption conflicts with {mode} selection")
     decisions = scope["decisions"]
-    dedup_require(isinstance(decisions, list) and decisions
+    dedup_require(isinstance(decisions, list) and (decisions or scope["application"] == "none")
                   and all(isinstance(v, str) and v.strip() for v in decisions)
                   and len({v.strip() for v in decisions}) == len(decisions), "adoption needs unique nonblank decision IDs")
     dedup_require(isinstance(scope["consumer"], str) and scope["consumer"].strip()
@@ -2035,6 +2041,14 @@ def prerequisite_observation(root, edge, scope, revision, helper, approval):
     return "approved_constraint"
 
 
+def outcome_facts(outcome, adoption):
+    """One decision inventory for plans and direct fixes. GND judges the route."""
+    selected = [dict(outcome=outcome, decision=d) for d in adoption.get("decisions", [])]
+    return dict(selected_outcome=[dict(outcome=outcome)], edge_scan=[dict(outcome=outcome)],
+                proposed_edge=[], failed_omission=[], approved_constraint=[], selected_decision=selected,
+                application_route=[dict(row, action=adoption["application"]) for row in selected])
+
+
 def prerequisite_facts(root, data, *, revision, approval=False):
     helper = native_adapter()
     fields = {"version", "outcome", "input", "command", "edges"}
@@ -2044,8 +2058,7 @@ def prerequisite_facts(root, data, *, revision, approval=False):
                   "expected prerequisite version 1, outcome, command, input and complete edges list")
     prerequisite_input(root, data["input"], revision, helper)
     outcome = dict(outcome=data["outcome"])
-    facts = dict(selected_outcome=[outcome], edge_scan=[outcome], proposed_edge=[], failed_omission=[],
-                 approved_constraint=[])
+    facts = outcome_facts(data["outcome"], data.get("adoption", {}))
     seen = set()
     for edge in data["edges"]:
         dedup_require(isinstance(edge, dict) and edge.keys() == {"requires", "proof"}
@@ -2069,6 +2082,9 @@ def check_prerequisites(root, data, *, revision, required=False, verified=None, 
     selected = prerequisite_selection(data, required)
     if policy is None:
         policy, _ = adoption_setting(root, revision)
+    if approval and policy == "incremental" and "adoption" not in (selected or {}):
+        if adoption_setting(root, revision)[1] is None:
+            policy = "legacy"  # Retain work approved before the implicit default.
     policy = adoption_policy(selected, policy)
     if selected is None:
         return PrerequisiteCheck(None, policy)
@@ -2130,7 +2146,8 @@ def pre_catalog_mode(pl, nn, mode, revision):
         tree = git(pl.root, "ls-tree", "-z", f"{approval}:{phase_path}")
         numbered = rf"100(?:644|755) blob [0-9a-f]+\t{re.escape(nn)}-\d+-PLAN\.md"
         if any(re.fullmatch(numbered, entry) for entry in (tree or "").split("\0")):
-            if adoption_setting(pl.root, approval)[0] == "legacy":
+            mode_at_gate, saved = adoption_setting(pl.root, approval)
+            if saved is None or mode_at_gate == "legacy":
                 return "legacy"
             break
     return mode
@@ -2236,9 +2253,20 @@ def prerequisite_proposal(pl, args):
 
 def cmd_adoption(pl, args):
     unit = args.phase is not None or args.milestone is not None
-    if unit != (args.permit is not None):
+    if args.fast_lane is None and unit != (args.permit is not None):
         raise ToolError("USAGE", "use --permit with one --phase or --milestone", exit_code=2)
     try:
+        if args.fast_lane is not None:
+            decision = args.fast_lane.strip()
+            dedup_require(decision and not args.preview, "supply one decision without a preview")
+            mode, _ = adoption_setting(pl.root)
+            if mode == "legacy":
+                return dict(mode=mode, scope=ADOPTION_MODES[mode])
+            route = dict(decisions=[decision], application=args.permit or "none")
+            findings = judge_phase_facts(pl, outcome_facts("fast-lane", route), "prerequisites")
+            dedup_require(not findings, " ".join(row["rule"] + ": " + row["message"] for row in findings))
+            dedup_require(args.permit in APPLICATION_ROUTES, "missing application route")
+            return dict(mode=mode, route=dict(route, skill=APPLICATION_ROUTES[args.permit]))
         if args.permit:
             checked = prerequisite_proposal(pl, args)
             scope = checked.policy
@@ -9241,6 +9269,7 @@ def build_parser() -> Parser:
     subject = p.add_mutually_exclusive_group()
     subject.add_argument("--phase", action=SingleValue)
     subject.add_argument("--milestone", action=SingleValue)
+    subject.add_argument("--fast-lane", metavar="DECISION", action=SingleValue)
     p = sub.add_parser("milestone", parents=[common], allow_abbrev=False,
                        help="check native milestone evidence or checkpoint a phase")
     p.add_argument("action", choices=("setup", "status", "check", "branch", "start", "pause", "resume", "amend",

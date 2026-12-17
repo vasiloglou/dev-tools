@@ -90,8 +90,11 @@ route with the reason. The owner chooses; nothing below starts before they do.
 
 - **Fix it in its own pull request.** For a `defect` with a clear cause and one
   purpose. Branch from the default branch, write the test that fails without the
-  fix and see it fail for the reported reason, make the fix, run the project's
-  whole test suite, and update the page or reference that describes the
+  fix and see it fail for the reported reason. For a changed rule or constraint
+  follow the fast lane under **GND-first** in
+  `{{devtools:skill_root}}/components/references/rules.md`.
+  Make the fix, run the project's required checks
+  and update the page or reference that describes the
   behaviour in the same change. The commit says what prompted it: the issue,
   and for a wording change the sentence that was misread. The pull request body
   links the issue with `Fixes #<N>` and says how it was reproduced. Opening it

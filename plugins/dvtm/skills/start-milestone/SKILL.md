@@ -140,16 +140,16 @@ input with its first mandatory consumer. Outline later outcomes, dependencies
 and acceptance criteria until the preceding proof is available.
 
 Before a new plan gate, use the delivered `phase_tool.py adoption` from the
-project root. Show the mode and source. Offer `adoption --preview incremental`
-for an existing project or `--preview native` for a new one. If a milestone sync omits
-the reader, offer the workflow-routing skill's sync instructions. With no
-project selection or prior declaration, the owner can decline and continue
-under Legacy. A selected plan requires the reader and its evidence.
+project root. Show the mode and source. GND-first defaults to Native before
+the first commit and Incremental thereafter. Legacy requires an explicit
+selection. Use `adoption --preview incremental` or `--preview native` to
+review overrides. If a milestone sync omits the reader, follow the
+workflow-routing skill's sync instructions.
 For Incremental or Native, have the owner review the affected decision IDs,
 first consumer, input baseline and application action. On resume or amendment
 use the selection bound by the first plan ruling.
 
-For a selected milestone, put the complete `dvt-prerequisites` declaration in
+For Incremental, Native or a Legacy milestone selecting checks, put the complete `dvt-prerequisites` declaration in
 the plan using `${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md`. Before the
 plan gate, run this check from the project root.
 
@@ -158,6 +158,8 @@ plan gate, run this check from the project root.
 ```
 
 Defer an unsupported edge or bind its evidence and recheck the amended plan.
+For implementation, follow the **GND-first** route in that reference for
+the smallest approved decision and its first consumer.
 
 ## Harvest, reconcile and partition
 

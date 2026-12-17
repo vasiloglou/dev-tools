@@ -724,11 +724,14 @@ def test_gnd_first_repair_installed_observations(repo, provider):
         probe = selected[path][0]
         assert [positive, negative] == cases["observations"][probe]
         if probe == "rules_check":
+            assert positive[-2]["decision_has_application"]["ok"]
+            assert negative[-2]["decision_has_application"]["results"][0]["binding"]["$decision"] == "include"
             assert positive[-1]["edge"]["repair_agrees_changed_model"] == 1
             assert set(negative[-1]) == {"changed_input", "changed_model"}
         else:
-            assert set(positive[-1]) == {"phase", "pr"}
-            assert set(negative[-1]) == {"spec", "plan", "close"}
+            # Session results follow the repair subjects.
+            assert set(positive[-2]) == {"phase", "pr"}
+            assert set(negative[-2]) == {"spec", "plan", "close"}
 
 
 @pytest.mark.parametrize(("name", "old", "new"), [
