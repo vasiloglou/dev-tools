@@ -102,6 +102,11 @@ on either side is dropped whole, and a credential renamed to an innocent name is
 not listed under its new name either. A PR that
 moves while its brief is written is refused: the diff must be the head's.
 
+In a later numbered round, the helper references earlier `diff.patch` files
+from the same phase or PR instead of nesting their contents. Phase packets
+keep their paths and SHA-256 hashes. Previous findings, dispositions and
+product changes stay in the diff. Older rounds replay with their original patches.
+
 The phase patch retains Git's bytes, including carriage returns and
 non-UTF-8 text. External diff tools and text conversion are disabled.
 For a changed product symlink, the digest covers the Git link blob. For

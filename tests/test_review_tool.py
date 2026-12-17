@@ -967,6 +967,19 @@ def test_r3_f2_a_quoted_pr_diff_header_is_unquoted():
     assert dropped == ["sub\tdir/.env"] and "A=2" not in kept and "ok.py" in kept
 
 
+def test_pr_patch_keeps_other_reviews_and_product_renames():
+    import runpy
+
+    tool = runpy.run_path(str(ROOT / "skills/milestone/process-phase/scripts/review_tool.py"))
+    old = ".planning/reviews/pr-7-r1/diff.patch"
+    other = ".planning/reviews/pr-8-r1/diff.patch"
+    product = f"diff --git a/{old} b/src/diff.patch\nrename from {old}\nrename to src/diff.patch\n"
+    raw = (f"diff --git a/{old} b/{old}\nnew file mode 100644\n@@ -0,0 +1 @@\n+nested\n"
+           f"diff --git a/{other} b/{other}\n@@ -0,0 +1 @@\n+other review\n" + product)
+    diff, dropped = tool["without_secrets"](raw, round_dir=".planning/reviews/pr-7-r2")
+    assert not dropped and "nested" not in diff and "other review" in diff and product in diff
+
+
 def ledger_round(project):
     plan_brief(project)
     review(project, "run", "reviews/plan-r1", "--wait")
@@ -1309,6 +1322,7 @@ def test_agy_packet(project, monkeypatch, outcome):
         assert row["event"] == "user"
         message = row["message"]["content"]
         assert tool.PACKET_RULES in message and "Phase 1 adds totals" in message and "hunter2" not in message
+        assert "F1:" in message and "F2:" in message and "No findings." in message
         assert kwargs["timeout"] == 3600
         if outcome == "timeout":
             raise subprocess.TimeoutExpired(argv, kwargs["timeout"])
@@ -1383,6 +1397,7 @@ def test_api_packet_runs_at_high_and_rejects_unverifiable_responses(
         assert request["provider"] == {"require_parameters": True}
     assert "tools" not in request and "models" not in request and "hunter2" not in str(request)
     assert "Phase 1 adds totals" in str(request) and "synthetic-test-key" not in str(request)
+    assert "F1:" in request["messages"][0]["content"]
     out = project / "reviews/plan-r1"
     run = json.loads((out / "run.json").read_text())
     assert run["state"] == ("done" if expected_exit == 0 else "failed")
@@ -1430,6 +1445,7 @@ def test_cli_packet_uses_isolated_profile_and_persists_serving_model(project, mo
         assert env["HTTPS_PROXY"] == "http://127.0.0.1:9191"
         prompt = Path(argv[argv.index("--agent-file") + 1]).read_text()
         assert "tools: []" in prompt and "Phase 1 adds totals" in prompt and "hunter2" not in prompt
+        assert "F1:" in prompt and "F2:" in prompt
         home = Path(env["KIMI_CODE_HOME"])
         assert 'effort = "high"' in (home / "config.toml").read_text()
         wire = home / "sessions/example/agents/main/wire.jsonl"
@@ -3363,23 +3379,40 @@ def test_plan_triage_full_panel(tmp_path, panel, case, monkeypatch):
     assert "plan" in str(refused["attempts"]).lower()
 
 
+def index_reader(p):
+    from test_ontology_admission import verify_entry_fixture
+    from test_tools import entry
+
+    catalog = p.root / "docs/components/COMPONENTS.md"
+    if "demo.reader" not in catalog.read_text():
+        with catalog.open("a") as stream:
+            stream.write(entry("demo.reader", "Provide the fixture answer.", "src/reader.py"))
+    verify_entry_fixture(p.root, p.plugin / "skills/components/scripts", workflow="milestone",
+                         target="reader/phase-01", component="demo.reader", positive="fixture answer")
+
+
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
 def test_verified_native_forward_retry(tmp_path, side):
     from test_tools import ProgressProject, verified_candidate, attest, git_in, verification_fixture, verified_record
     from test_usage_capture import fixture_driver
+
     p = ProgressProject(tmp_path, side, "milestone")
-    notes, path, out = verified_candidate(p)
+    notes, path, out = verified_candidate(p, change=index_reader)
     private = fixture_driver(p)
     brief = json.loads((out / "brief.json").read_bytes())
     fixture_answer(out, DEFECT, finding_ledger("open"))
     refused = commit(p.root, "retain failed verification")
     attest(p, private, error="FINDINGS")
     (p.root / "src/reader.py").write_text("answer = 43\n")
+    index_reader(p)
     repair = commit(p.root, "repair after the reviewed head")
     (out / "FINDINGS.md").write_text(finding_ledger("fixed", repair))
     tested = commit(p.root, "retain the repair disposition")
     rerun = out.with_name("phase-1-r2")
     fixture_round(p, rerun, brief["base"], [notes / "phase-1-spec.md"])
+    patch = (rerun / "diff.patch").read_bytes()
+    assert b"phase-1-r1/diff.patch b/" not in patch
+    assert b"phase-1-r1/FINDINGS.md b/" in patch and b"+answer = 43" in patch
     assert path.relative_to(p.root).as_posix() in {f["path"] for f in json.loads((rerun / "brief.json").read_bytes())["files"]}
     verification_fixture(p, notes / "phase-1-approval.json", path, round=2)
     commit(p.root, "new verification on the repaired head")
@@ -3397,7 +3430,12 @@ def test_verified_native_raw_patch(tmp_path, side, content):
     from test_tools import ProgressProject, verified_candidate, attest, verified_record
     from test_usage_capture import fixture_driver
     p = ProgressProject(tmp_path, side, "milestone")
-    notes, path, out = verified_candidate(p, change=lambda p: (p.root / "src/raw").write_bytes(content))
+
+    def raw_patch(project):
+        (project.root / "src/raw").write_bytes(content)
+        index_reader(project)
+
+    notes, path, out = verified_candidate(p, change=raw_patch)
     patch = out / "diff.patch"
     original = patch.read_bytes()
     patch.write_bytes(original + b"+unexpected\n")
@@ -4215,6 +4253,41 @@ def test_plan_triage_numbered_findings_open_blocker(tmp_path, panel):
     with pytest.raises(panel[0]["Stop"]):
         replay(tmp_path, ledger, answers, {"O1"}, True)
 
+
+
+def test_repair_packet_references_only_prior_sibling_patches(project):
+    import runpy
+
+    tool = runpy.run_path(str(project / SCRIPT))
+    notes = project / ".planning/milestones/totals/notes"
+    notes.mkdir(parents=True)
+    spec = notes / "phase-1-spec.md"
+    spec.write_text("Show the total.\n")
+    base = commit(project, "spec")
+    for number in (1, 2, 3):
+        (project / "src/diff.patch").write_text(f"product patch {number}\n")
+        commit(project, "change the product")
+        out = notes / f"reviews/phase-1-r{number}"
+        code, message = review(project, "brief", str(out), "--subject", "phase", "--base", base,
+                               "--question", "Check totals", "--file", str(spec), "--compact-kimi-phase")
+        assert code == 0, message
+        commit(project, "retain the round")
+
+    brief = json.loads((out / "brief.json").read_bytes())
+    for reviewer in ("agy", "kimi"):
+        packet = json.loads(tool["bound_packet"](project, out, brief, reviewer=reviewer))
+        files = {row["path"]: row for row in packet["files"]}
+        patch = files[(out / "diff.patch").relative_to(project).as_posix()]["text"]
+        assert "product patch 3" in patch and "product patch 1" not in patch and "product patch 2" not in patch
+        for number in (1, 2):
+            old = out.with_name(f"phase-1-r{number}") / "diff.patch"
+            name = old.relative_to(project).as_posix()
+            assert files[name] == {"path": name, "sha256": sha(old)}
+    with pytest.raises(tool["Stop"], match="invalid prior review patches"):
+        tool["brief_text"](project, out, dict(brief, prior_patches=["src/diff.patch"]))
+    old.write_text("tampered")
+    with pytest.raises(tool["Stop"], match="changed since the brief"):
+        tool["bound_packet"](project, out, brief)
 
 
 def test_native_kimi_compact_phase_packet(project, monkeypatch):

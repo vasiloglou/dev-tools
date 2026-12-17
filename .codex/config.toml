@@ -1,0 +1,8 @@
+[plugins."dvtm@dvt"]
+enabled = true
+
+[plugins."dvtp@dvt"]
+enabled = false
+
+[plugins."dvt-phase@dvt"]
+enabled = false
