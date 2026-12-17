@@ -1518,6 +1518,23 @@
         "stdout": ""
       }
     },
+    "02f7fde183f59a866fd928e99680f4ba0aadfedac554093bfec68e3e61a53947": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2879 covers rejecting empty titles (re.search). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0306ae19b9413fafb21a24dfe867ef0a4617b7a5fd62ce66831e718d424ef259": {
       "base": {
         "argv": [
@@ -5615,6 +5632,23 @@
         "stdout": ""
       }
     },
+    "0b61d7c874f7ed394d63012139eea5c976d584a0c665889fac34f790c29edb20": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2881 covers assigning implicit IDs (numbered.append). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0b66fe5392b0c413b64aaf46c4e19b54b24eec8bbf2a8e5628dbf7d1b6214c02": {
       "base": {
         "argv": [
@@ -6981,6 +7015,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 996. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0e9ca10b75afd2d82918de2b12ca4c3e45c205a862ea302142e4bad78de87ca9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2863 covers recognizing matching fence closers (].strip). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -9732,6 +9783,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "14c7dc9bb50c39f55f81ff7ef9054c97236853df208404ca82a0319564923d24": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2863 covers recognizing matching fence closers (marker[2].startswith). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -17396,6 +17464,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "25fe543d76307480fc50d460466af066d4413f1beae860f8f7f1b098cf6bde8f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2877 covers deriving the next ordinal (str). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -27450,6 +27535,23 @@
         "stdout": ""
       }
     },
+    "3ac695caf0060ae015220e3c5b04dce973b44fab7f8bdafd71256cb4ddaef75d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2876 covers distinguishing numbered bold titles from prose (line.startswith). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3ad6860841eb25ab20ff324201c9212885314134412419f6db08f395beb5b4c8": {
       "base": {
         "argv": [
@@ -33734,6 +33836,23 @@
         "stdout": ""
       }
     },
+    "4760c5dff7de0b90e8e41f2f4f73fb1e1fec1901d9d772087f93a69e0e57fe55": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. cmd_brief still hashes the patch before writing it. test_native_kimi_compact_phase_packet exercises packet delivery. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4762ca2035bcdbd34d30eddfcb06d77ab4b592f979acb2d8599fcfccf5fd0e05": {
       "base": {
         "argv": [
@@ -35364,6 +35483,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4a775ff9bc82b9374735958f1e2c528631728efa4bd7a41861ab7ea458185589": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2876 covers distinguishing numbered bold titles from prose (ordinal.end). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -47012,6 +47148,23 @@
         "stdout": ""
       }
     },
+    "6245f144407818c0751178f1044718d315cdc43d77e2b0632f136141493842f3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2860 covers ending indented examples on dedent (line.startswith). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "624a0979aa7ec6e087cc9bc88a22fb0b731580fd9b0e5f8dd0d6c0a1c9ae9f13": {
       "base": {
         "argv": [
@@ -57211,6 +57364,23 @@
         "stdout": ""
       }
     },
+    "77bab975a32a1d82a276d8740cf3af7323dd2f8f3caacaf3e4704f6dadec181f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2863 covers recognizing matching fence closers (marker.end). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "77be7be0775979daa6fe764fadbe9577c7ba570c5f3303290eb7374dd2ad9367": {
       "base": {
         "argv": [
@@ -59527,6 +59697,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "7c65d321f77738f331f1cd2553f8d5195b6c1e82ae8555f6dbb5498d39632529": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2883 covers distinguishing thematic breaks from list items (re.fullmatch). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -67517,6 +67704,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8ca68dd4abe0162293dc06d84b19b1e1b42a812ff47be916596e86d427b5af66": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2898 covers rejecting mixed declarations (ValueError). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -80185,6 +80389,23 @@
         "stdout": ""
       }
     },
+    "a6298be59f5f7ebd62fd7dfd4735eda54acbcc2bc8d02cf2dab1b09523dd610a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2860 covers ending indented examples on dedent (line.strip). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a6301f2eef5f353946ee3d8805d00cf89570f1fb9a9760931b623908e38be1cf": {
       "base": {
         "argv": [
@@ -88699,6 +88920,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b880148ae1375213ac4482b0a39831c5d6c2440701f8b4e47ea2befe17175ce1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2850 covers per-seat numbering and ambiguity checks (declarations). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -100145,6 +100383,23 @@
         "stdout": ""
       },
       "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py main lines 1251\u20131252. Retained. The intake inspector requires a harness and phase under the expanded action dispatch. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d045a3e9b4dd5b933ee7bbdb8668f28b3ac7c7897ea14b03e1785ffe90ab5932": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2866 covers recognizing fence openers (marker.end). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -114063,6 +114318,23 @@
         "stdout": ""
       }
     },
+    "ed3be40b3497c037e31d8bcc1381508bc6fe8458c1a033f97c76d2fd81a759f3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2880 covers rejecting malformed numbering (ValueError). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ed440bae4c5fdf29f4c95eed93d5af1cf5186f0782489ab42a8ef69a8bd75150": {
       "base": {
         "argv": [
@@ -116956,6 +117228,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f37abf9b9a1768004762172e751447b329c01f17edcd30d62f64ee4d38feaf38": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179. Line 2867 covers measuring nested fence indentation (marker[1].expandtabs). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
