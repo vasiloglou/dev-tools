@@ -77,3 +77,7 @@ Four sandboxed agy requests covered the frozen phase 1 product diff with 24-minu
 ## Phase 1 split review repairs (2026-12-17)
 
 Owner authorized additional supervised Codex turns for valid agy findings, beginning with the 256-file limit, focused regressions only on beast-3, local commits and a repeat split agy review. Supervisor caps this allocation at 12 turns including qualification.
+
+## Phase 1 second split review repairs (2026-12-17)
+
+Owner authorized additional supervised Codex turns for valid findings from the second split agy review, beginning with line-ending normalization, focused regressions only on beast-3, local commits and a repeat split agy review. Supervisor caps this allocation at 12 turns including qualification.

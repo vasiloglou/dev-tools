@@ -1006,6 +1006,93 @@ def close_repo(close_seed, tmp_path):
     return repo
 
 
+@pytest.mark.parametrize("normalization", ["autocrlf", "attributes"])
+def test_close_review_r2_archived_normalized_bytes(close_repo, normalization):
+    repo = close_repo
+    git(repo, "reset", "--hard", "HEAD^")
+    git(repo, "config", "core.autocrlf", "false")
+    path = CLOSE_DIR.parent / "earlier/notes/0.md"
+    note = write(repo, path, "Note 0\n")
+    if normalization == "attributes":
+        write(repo, ".gitattributes", f"{path} text\n")
+    commit(repo, "Archive an LF note")
+    revision = commit_record(repo, CLOSE_FILE, close_text(repo))
+    observe_close(repo, closed(revision))
+
+    if normalization == "autocrlf":
+        git(repo, "config", "core.autocrlf", "true")
+    note.write_bytes(b"Note 0\r\n")
+    git(repo, "add", "--", str(path))
+    git(repo, "diff-index", "--cached", "--quiet", "HEAD", "--")
+    git(repo, "diff-files", "--quiet", "--")
+    assert subprocess.check_output(["git", "show", f"HEAD:{path}"], cwd=repo) == b"Note 0\n"
+    assert note.read_bytes() == b"Note 0\r\n"
+    observe_close(repo)
+
+
+def test_close_review_r2_archived_symlink(close_repo):
+    repo = close_repo
+    git(repo, "reset", "--hard", "HEAD^")
+    archive = CLOSE_DIR.parent / "earlier/notes"
+    for name in ("original", "replacement"):
+        write(repo, archive / name, "Same contents.\n")
+    link = repo / archive / "ref"
+    link.symlink_to("original")
+    commit(repo, "Archive the reference")
+    revision = commit_record(repo, CLOSE_FILE, close_text(repo))
+    observe_close(repo, closed(revision))
+    link.unlink()
+    link.symlink_to("replacement")
+    observe_close(repo)
+
+
+@pytest.mark.parametrize(("body", "accepted"), [
+    ("decision: revoked", False),
+    ("Clarified the gate note for dvt-close.", True),
+])
+def test_close_review_r2_correction_decision(close_repo, body, accepted):
+    repo = close_repo
+    revision = git(repo, "rev-parse", "HEAD")
+    path, content = corrected(repo)
+    commit_record(repo, path, content + "\n" + body + "\n")
+    observe_close(repo, closed(revision, corrections=1) if accepted else None)
+
+
+@pytest.mark.parametrize(("path", "payload", "accepted"), [
+    ("docs/demo-sweep.yaml", "question_sweep: {}\n", False),
+    ("reports/build-verification.json", '{"tests": "passed"}\n', True),
+])
+def test_close_review_r2_external_citation(close_repo, path, payload, accepted):
+    repo = close_repo
+    git(repo, "reset", "--hard", "HEAD^")
+    write(repo, path, payload)
+    commit(repo, "Add the cited artifact")
+    revision = commit_record(repo, CLOSE_FILE, close_text(repo, extra=[path]))
+    observe_close(repo, closed(revision) if accepted else None)
+
+
+@pytest.mark.parametrize("ruling_exit", ['"n/a -- ruling"', "0"])
+def test_close_review_r2_original_ruling_only(close_repo, ruling_exit):
+    repo = close_repo
+    observe_close(repo, closed(git(repo, "rev-parse", "HEAD")))
+    git(repo, "reset", "--hard", "HEAD^")
+    content = close_text(repo).replace(CHECK_GATE, "").replace('"n/a -- ruling"', ruling_exit)
+    commit_record(repo, CLOSE_FILE, content)
+    observe_close(repo)
+
+
+@pytest.mark.parametrize("separator", ["-", "\n"], ids=["quoted-path", "escaped-newline"])
+def test_close_review_r2_quoted_citation(close_repo, separator):
+    repo = close_repo
+    git(repo, "reset", "--hard", "HEAD^")
+    path = f"audit/value{separator}second-line"
+    write(repo, path, "checked\n")
+    commit(repo, "Add the audit result")
+    content = close_text(repo, extra=[path]).replace(f"path: {path}\n", f"path: {json.dumps(path)}\n")
+    revision = commit_record(repo, CLOSE_FILE, content)
+    observe_close(repo, closed(revision) if separator == "-" else None)
+
+
 @pytest.mark.parametrize(("count", "size"), [(257, 32), (33, 128 * 1024)],
                          ids=["historical-file-count", "historical-bytes"])
 def test_close_review_unrelated_milestone_history(close_repo, count, size):
@@ -1420,19 +1507,73 @@ def test_close_review_native_question_boundary(close_repo, ambiguous):
         sections(body + ambiguous + "\nWho archives the result?\n" + tail, True)
 
 
-def native_history_proof(repo, module):
+def native_history_proof(repo, module, *extra_paths):
     from types import SimpleNamespace
 
     revision = git(repo, "rev-parse", "HEAD")
     budget = module["_CloseBudget"]()
     history = module["_NativeHistory"](repo, revision, budget)
     candidate = SimpleNamespace(path=CLOSE_FILE)
-    names = [CLOSE_DIR / "notes/auto-intake.md", module["_REVIEW_SETTINGS"]]
+    names = [CLOSE_DIR / "notes/auto-intake.md", module["_REVIEW_SETTINGS"], *extra_paths]
     tree = module["_close_tree"](repo, revision, names, budget)
     blobs = module["_close_objects"](repo, [entry.oid for entry in tree.values()], b"blob", budget)
     proof = module["_NativeProof"](repo, Path(".planning"), candidate, tree, blobs, history, budget)
     proof.load_history([], set(tree))
     return proof
+
+
+@pytest.mark.parametrize("heading", [
+    "## Open questions \rWho archives?",
+    "## Open questions\n```foo``` needs owner?\n```",
+], ids=["bare-cr", "ambiguous-fence"])
+def test_close_review_r2_native_question_boundary(close_repo, heading):
+    module = reader_globals(close_repo)
+
+    def questions(block):
+        body = ("# Claim\nVerified\n## Gate output (verbatim)\nOK\n## Boundary\nLocal\n"
+                + block + "\n## Refactoring review\nNone needed.")
+        raw = record_text(CLOSE_DIR, "phase-1", CHECK_GATE, citations(close_repo, [AUDIT]), body)
+        _, _, parsed = module["_close_record"](raw.encode(), FIRST, "phase-1", details=True)
+        return module["_native_sections"](parsed, True)["## Open questions"]
+
+    assert questions("## Open questions\nWho archives?") == "Who archives?"
+    with pytest.raises(ValueError):
+        questions(heading)
+
+
+def test_close_review_r2_native_declaration_fence(close_repo):
+    declaration = reader_globals(close_repo)["_declaration"]
+    marker = "dvt-prerequisites"
+    example = b"```text\r\ndvt-prerequisites {}\r\n```\r\n"
+    assert declaration(example, marker, optional=True) is None
+    with pytest.raises(ValueError):
+        declaration(example.replace(b"```text", b"```text`"), marker, optional=True)
+
+
+@pytest.mark.parametrize("balanced", [True, False], ids=["closed-fence", "unmatched-fence"])
+def test_close_review_r2_appended_intake_fence(close_repo, balanced):
+    repo = close_repo
+    module = reader_globals(repo)
+    path = CLOSE_DIR / "notes/auto-intake.md"
+    plan = dict(scope="plan", milestone="demo", plan_sha256="a" * 64)
+    spec = dict(plan, scope="spec", phase="phase-1", spec_sha256="b" * 64)
+
+    def grant(fields):
+        return "dvt-decision " + json.dumps(dict(fields, decision="owner delegated (auto=true)")) + "\n"
+
+    first = grant(plan)
+    write(repo, path, first)
+    commit(repo, "Delegate the plan")
+    example = "```text\nExample\n" + ("```\n" if balanced else "")
+    write(repo, path, first + example + grant(spec))
+    commit(repo, "Append the spec intake")
+    proof = native_history_proof(repo, module)
+    receipt = {"delegation_sha256": file_sha(repo, path)}
+    if balanced:
+        proof.intake_grant(proof.head, spec, receipt=receipt)
+    else:
+        with pytest.raises(ValueError):
+            proof.intake_grant(proof.head, spec, receipt=receipt)
 
 
 def test_close_review_native_intake(close_repo):
@@ -1496,22 +1637,82 @@ def test_close_review_native_settings(close_repo):
     commit(repo, "Use default settings")
     revisions.append(git(repo, "rev-parse", "HEAD"))
     proof = native_history_proof(repo, module)
+    runs = []
     for rev, model in zip(revisions, ("first", "second", "opus"), strict=True):
         at = proof.history.position[rev]
         run = dict(model=model, effort="", stdout="review.md",
                    argv=["claude", "-p", "--model", model, "--permission-mode", "plan",
                          "--add-dir", "{dir}", "--", "Read {dir}/BRIEF.md and follow it."])
-        proof.review_command(run, "claude", at)
+        runs.append((run, "claude", at, at))
         with pytest.raises(ValueError):
-            proof.review_command(dict(run, model="wrong"), "claude", at)
+            proof.review_commands([(dict(run, model="wrong"), "claude", at, at)])
+    proof.review_commands(runs)
     assert path in proof.required and path not in proof.tree
 
-    (repo / path).symlink_to("other.json")
-    commit(repo, "Replace settings with a link")
-    (repo / path).unlink()
-    commit(repo, "Remove the link")
+
+@pytest.mark.parametrize("shape", ["link", "directory", "oversized"])
+def test_close_review_r2_native_settings_link_interval(close_repo, shape):
+    repo = close_repo
+    module = reader_globals(repo)
+    path = module["_REVIEW_SETTINGS"]
+    # Both the link text and its target parse as valid default settings.
+    write(repo, path.with_name("{}"), "{}\n")
+    if shape == "link":
+        (repo / path).symlink_to("{}")
+    elif shape == "directory":
+        write(repo, path / "nested.json", "{}\n")
+    else:
+        write(repo, path, "{}" + " " * module["MAX_FILE"])
+    commit(repo, "Retain invalid old settings")
+    invalid = git(repo, "rev-parse", "HEAD")
+    git(repo, "rm", "-r", "--", str(path))
+    commit(repo, "Remove invalid settings")
+    commit(repo, "Review with default settings")
+    proof = native_history_proof(repo, module)
+    run = dict(model="opus", effort="", stdout="review.md",
+               argv=["claude", "-p", "--model", "opus", "--permission-mode", "plan",
+                     "--add-dir", "{dir}", "--", "Read {dir}/BRIEF.md and follow it."])
+    proof.review_commands([(run, "claude", proof.head, proof.head)])
+    at = proof.history.position[invalid]
     with pytest.raises(ValueError):
-        native_history_proof(repo, module)
+        proof.review_commands([(run, "claude", at, at)])
+
+
+@pytest.mark.parametrize(("draft", "approval", "accepted"), [
+    ({"claude_model": "opus"}, {}, True),
+    ({"panel_policy": "required"}, {}, False),
+    ({}, {"timeout_minutes": 30}, False),
+], ids=["equivalent-defaults", "weakened-at-approval", "changed-outside-command"])
+def test_close_review_r2_plan_policy(close_repo, draft, approval, accepted):
+    repo = close_repo
+    module = reader_globals(repo)
+    settings = module["_REVIEW_SETTINGS"]
+    folder = CLOSE_DIR / "notes/reviews/plan-r1"
+    write(repo, settings, json.dumps(draft))
+    commit(repo, "Select the draft review policy")
+    head = git(repo, "rev-parse", "HEAD")
+    sha = file_sha(repo, CLOSE_PLAN)
+    brief = dict(subject="plan", version=1, head=head, dirty=False, base=None, base_commit=None,
+                 pr=None, question="Approve?", created="today", claims=[], notes=[], deleted=[], left_out=[],
+                 files=[dict(path=str(CLOSE_PLAN), sha256=sha)])
+    write(repo, folder / "brief.json", json.dumps(brief))
+    write(repo, folder / "BRIEF.md", f"| `{CLOSE_PLAN}` | `{sha}` |\n")
+    write(repo, folder / "review.md", "VERDICT: APPROVE\n")
+    write(repo, folder / "FINDINGS.md", "No findings.\n")
+    run = dict(reviewer="claude", state="done", exit=0, model="opus", effort="", stdout="review.md",
+               argv=["claude", "-p", "--model", "opus", "--permission-mode", "plan",
+                     "--add-dir", "{dir}", "--", "Read {dir}/BRIEF.md and follow it."],
+               brief_sha256=file_sha(repo, folder / "BRIEF.md"), review_sha256=file_sha(repo, folder / "review.md"))
+    write(repo, folder / "run.json", json.dumps(run))
+    write(repo, settings, json.dumps(approval))
+    commit(repo, "Record the plan review and approval policy")
+    proof = native_history_proof(repo, module, folder)
+    proof.review("plan", folder, "codex", [CLOSE_PLAN], proof.head)
+    if accepted:
+        proof.review_commands(proof.review_runs)
+    else:
+        with pytest.raises(ValueError):
+            proof.review_commands(proof.review_runs)
 
 
 def direct_context(module, repo):

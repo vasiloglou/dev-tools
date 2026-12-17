@@ -507,6 +507,7 @@ def _close_scalar(value):
 
 def _close_record(raw, path, scope, *, details=False):
     text = raw.decode("utf-8-sig").replace("\r\n", "\n")
+    _require_close("\r" not in text)
     header, sep, body = text.partition("\n---\n")
     if not sep or not header.startswith("---\n") or not body.strip():
         raise ValueError("incomplete close record")
@@ -614,12 +615,22 @@ def _native_path(path):
             or re.fullmatch(r"phase-[0-9]+[a-z]?-(?:approval|ruling|delegation)\..+", name))
 
 
-def _structured_decision(value):
+_DECISION_VALUE = re.compile(r"(?:(?:owner|delegated \(auto=true\)) )?"
+                             r"(?:approved|refused|rejected|revoked|reopen(?:ed)?|delegated \(auto=true\))", re.I)
+
+
+def _structured_decision(value, *, external=False):
     if isinstance(value, list):
-        return any(_structured_decision(item) for item in value)
+        return any(_structured_decision(item, external=external) for item in value)
     if isinstance(value, dict):
-        return (bool({"decision", "sweep", "attestation", "question_sweep"} & value.keys())
-                or any(_structured_decision(item) for item in value.values()))
+        if {"sweep", "question_sweep"} & value.keys():
+            return True
+        if {"decision", "attestation"} & value.keys():
+            decision = value.get("decision")
+            if (not external or {"plan_sha256", "attestation_sha256", "milestone"} & value.keys()
+                    or isinstance(decision, str) and _DECISION_VALUE.fullmatch(decision)):
+                return True
+        return any(_structured_decision(item, external=external) for item in value.values())
     return False
 
 
@@ -654,19 +665,67 @@ def _native_text(path, raw):
     return False
 
 
+def _correction_signal(raw, original):
+    # A correction may describe a declaration. Only declarations and mapping
+    # fields carry authority here, including machine payloads inside fences.
+    text = raw.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
+    keys = {"decision", "ruling", "question_sweep", "sweep", "attestation", "residual",
+            "residuals", "residual_source", "residual-source", "source", "revocation", "reopen", "reopening"}
+    marker = r"^[ \t]*dvt-(?:close|obligation|mvp|plan-review|decision|sweep)\b[ \t]*(?:\{|\[|$)"
+    if re.search(marker, text, re.I | re.M):
+        return True
+    field = re.compile(r"""(?:^[ \t]*(?:-[ \t]+)?|[{,]\s*)("(?:\\.|[^"\\\n])*"|'[^'\n]*'|[\w-]+)\s*:""", re.M)
+    for match in field.finditer(text):
+        token = match[1]
+        key = json.loads(token) if token.startswith('"') else token.strip("'")
+        if key.casefold() not in keys:
+            continue
+        if (match[0].strip().casefold() == "sweep:" and
+                re.match(rf"[ \t]*unchanged(?: from {re.escape(original.name)})?\.?[ \t]*$",
+                         text[match.end():], re.I | re.M)):
+            continue
+        return True
+    return False
+
+
 def _external_native_signal(path, raw):
     name = path.name.casefold()
-    if (name.startswith(("close-ruling.", "close-delegation.", "close-decision."))
-            or re.fullmatch(r"phase-[0-9]+[a-z]?-(?:approval|ruling|delegation)\..+", name)
-            or re.fullmatch(r"(?:(?:close|question|owner|phase-[0-9]+[a-z]?)[-_.])?"
+    suffix = path.suffix.casefold()
+    if (name in {"verification.json", "attestation.json"}
+            or name.startswith(("close-ruling.", "close-delegation.", "close-decision."))
+            or re.fullmatch(r"(?:close|owner|phase-[0-9]+[a-z]?)[-_.]"
                             r"(?:decision|approval|ruling|delegation|verification|attestation|sweep)"
-                            r"\.(?:json|md|txt|ya?ml)", name)):
+                            r"\.(?:json|md|txt|ya?ml)", name)
+            or re.fullmatch(r"(?:question[-_.])?sweep\.(?:json|md|txt|ya?ml)", name)):
         return True
-    if path.suffix.casefold() == ".json":
-        return _native_path(path) or _native_text(path, raw)
-    if path.suffix.casefold() in {".md", ".txt"} and (
-            _native_path(path) or re.search(r"(?:^|[-_.])plan(?:[-_.]|$)", name)):
+    if suffix in {".md", ".txt"} and re.search(r"(?:^|[-_.])(?:plan|spec)(?:[-_.]|$)", name):
         return _native_text(path, raw)
+    if suffix == ".json":
+        return _structured_decision(json.loads(raw, object_pairs_hook=unique_object), external=True)
+    if suffix in {".md", ".txt", ".yaml", ".yml"}:
+        if raw.lstrip().startswith(b"{"):
+            try:
+                return _structured_decision(json.loads(raw, object_pairs_hook=unique_object), external=True)
+            except json.JSONDecodeError:
+                pass  # A text deliverable may start with a brace.
+        # An ordinary deliverable can quote a declaration as an example. Look
+        # for an actual ruling or sweep outside Markdown examples.
+        text = raw.decode("utf-8-sig", errors="surrogateescape").replace("\r\n", "\n").replace("\r", "\n")
+        markers = "close|obligation|mvp|plan-review|decision|sweep" if _native_path(path) else "decision|sweep"
+        signal = re.compile(rf"^[ \t]*(?:dvt-(?:{markers})\b|(?:question_sweep|sweep)\s*:)", re.I | re.M)
+        decision = re.compile(r"""^[ \t]*decision[ \t]*:[ \t]*["']?(.+?)["']?[ \t]*$""", re.I | re.M)
+        if not (signal.search(text) or decision.search(text)):
+            return False
+        visible = (_native_lines(text) if suffix in {".md", ".txt"}
+                   else ((line, True) for line in text.splitlines()))
+        for line, active in visible:
+            if not active:
+                continue
+            if signal.match(line):
+                return True
+            match = decision.fullmatch(line)
+            if match and _DECISION_VALUE.fullmatch(match[1]):
+                return True
     return False
 
 
@@ -700,6 +759,7 @@ def _document(raw):
 
 def _native_lines(text):
     """Keep fenced output out of headings and declarations."""
+    _require_close("\r" not in text)
     fence = ""
     for line in text.split("\n"):
         marker = line.lstrip(" ")
@@ -711,22 +771,25 @@ def _native_lines(text):
                 yield "    " + line, False
         elif not indented and marker.startswith(("\x60\x60\x60", "~~~")):
             fence = marker[:len(marker) - len(marker.lstrip(marker[0]))]
+            _require_close(fence[0] != "`" or "`" not in marker[len(fence):])
         else:
             yield line, True
     _require_close(not fence)
 
 
-def _declaration(raw, marker, *, optional=False):
-    text = raw.decode().replace("\r\n", "\n").replace("\r", "\n")
+def _declaration(raw, marker, *, optional=False, historical=False):
+    text = raw.decode().replace("\r\n", "\n")
     lines = [line for line, visible in _native_lines(text) if visible and marker in line]
+    if historical:
+        lines = lines[-1:]
     if optional and not lines:
         return None
     _require_close(len(lines) == 1 and lines[0].startswith(marker + " "))
     return _document(lines[0][len(marker) + 1:].encode())
 
 
-def _decision(raw):
-    row = _declaration(raw, "dvt-decision")
+def _decision(raw, *, historical=False):
+    row = _declaration(raw, "dvt-decision", historical=historical)
     _require_close(raw.rstrip().split(b"\n")[-1].startswith(b"dvt-decision "))
     return row
 
@@ -851,6 +914,8 @@ class _NativeProof:
         self.first_intake = None
         self.unit = dict(project=history.project, planning_dir=str(planning), milestone=self.home.name)
         self.inputs = {}
+        self.review_runs = []
+        self.settings_children = [p for p in history.paths if _REVIEW_SETTINGS in p.parents]
         self.required = set()
         self.records = {}
         self.bindings = {}
@@ -861,10 +926,9 @@ class _NativeProof:
 
     def load_history(self, phases, inspected):
         paths = {self.notes / (phase + "-progress.json") for phase in phases}
-        # A settings directory cannot stand in for an absent settings file.
-        _require_close(not any(_REVIEW_SETTINGS in p.parents for p in self.history.paths))
-        paths.update(p for p in (self.intake, _REVIEW_SETTINGS) if p in self.history.paths)
-        inspected.update(paths)
+        if self.intake in self.history.paths:
+            paths.add(self.intake)
+        inspected.update(paths | {_REVIEW_SETTINGS})
         _require_close(len(inspected) <= 256)
         ids = set()
         for path in paths:
@@ -884,8 +948,7 @@ class _NativeProof:
 
     def intake_grant(self, at, decision, *, receipt=None):
         raw = self.intake_bytes(at)
-        last = raw.rstrip().rsplit(b"\n", 1)[-1]
-        _require_close(_decision(last) == dict(decision, decision="owner delegated (auto=true)"))
+        _require_close(_decision(raw, historical=True) == dict(decision, decision="owner delegated (auto=true)"))
         if receipt is not None:
             _require_close(receipt["delegation_sha256"] == _sha(raw))
 
@@ -960,7 +1023,8 @@ class _NativeProof:
         answer = self.raw(folder / "review.md").decode().strip()
         ledger = self.raw(folder / "FINDINGS.md").decode().strip()
         # A findings ledger requiring repair or a panel packet needs its own replay.
-        self.review_command(run, reviewer, at if latest else reviewed)
+        policy = at if latest else reviewed
+        self.review_runs.append((run, reviewer, reviewed if subject == "plan" else policy, policy))
         rendered = self.raw(folder / "BRIEF.md").decode().splitlines()
         listed = [line for line in rendered if line.startswith("| `")]
         _require_close(listed == ["| `{}` | `{}` |".format(r["path"], r["sha256"]) for r in brief["files"]])
@@ -972,10 +1036,37 @@ class _NativeProof:
                        and run.get("packet_brief_sha256", hashes[brief_path]) == hashes[brief_path])
         return reviewed, hashes
 
-    def review_command(self, run, reviewer, at):
+    def settings_entry(self, at):
         entry = self.history.entry(_REVIEW_SETTINGS, at)
+        if entry:
+            _require_close(entry.mode in _REGULAR)
+        else:
+            # A linked ancestor or a directory at the selected revision is not absence.
+            _require_close(self.history.entry(_REVIEW_SETTINGS.parent, at) is None and not any(
+                self.history.entry(p, at) for p in self.settings_children))
+        return entry
+
+    def review_commands(self, runs):
         self.required.add(_REVIEW_SETTINGS)
-        settings = _document(self.blobs[entry.oid]) if entry else {}
+        revisions = {at for _, _, reviewed, approved in runs for at in (reviewed, approved)}
+        entries = {at: self.settings_entry(at) for at in revisions}
+        ids = {entry.oid for entry in entries.values() if entry}
+        self.blobs.update(_close_objects(self.root, ids - self.blobs.keys(), b"blob", self.budget))
+        defaults = dict(reviewer="auto", panel_policy="legacy", panel_coordinator={}, timeout_minutes=60,
+                        claude_model="opus", codex_model="", codex_effort="high", max_review_effort="",
+                        kimi_model="", glm_model="", qwen_model="", agy_model="", deepseek_model="")
+        policies = {}
+        for oid in ids:
+            values = _document(self.blobs[oid])
+            _require_close(all(k in defaults and type(v) is type(defaults[k]) for k, v in values.items()))
+            policies[oid] = defaults | values
+        for run, reviewer, reviewed, approved in runs:
+            draft, ruling = entries[reviewed], entries[approved]
+            settings = policies[draft.oid] if draft else defaults
+            _require_close(settings == (policies[ruling.oid] if ruling else defaults))
+            self.review_command(run, reviewer, settings)
+
+    def review_command(self, run, reviewer, settings):
         _require_close(settings.get("reviewer", "auto") in ("auto", reviewer)
                        and settings.get("panel_policy", "legacy") == "legacy")
         prompt = "Read {dir}/BRIEF.md and follow it."
@@ -1018,8 +1109,9 @@ class _NativeProof:
         for name in (".devtools/review_tool.settings.json", ".devtools/phase_tool.settings.json",
                      ".devtools/python-safety.json", ".devtools/reachability.json"):
             path = Path(name)
-            current = self.history.entry(path, parent)
-            _require_close(current == self.history.entry(path, base) == self.history.entry(path, policy))
+            current, original, baseline = (self.settings_entry(i) if path == _REVIEW_SETTINGS
+                                           else self.history.entry(path, i) for i in (parent, base, policy))
+            _require_close(current == original == baseline)
             if name in (".devtools/python-safety.json", ".devtools/reachability.json"):
                 _require_close(current is None)
         number = row["round"]
@@ -1261,6 +1353,7 @@ def _native_close(root, planning, candidate, tree, blobs, inspected, citations, 
     _require_close(all(p.is_relative_to(proof.home) for p in history.delta(history.added(terminal), tested)))
     count = _native_sweep(questions, row["sweep"])
     proof.preserve_intake()
+    proof.review_commands(proof.review_runs)
     proof.reviewed_bytes(inspected)
     _require_close(not candidate.later_paths.intersection(proof.required)
                    and not any(_REVIEW_SETTINGS in p.parents for p in candidate.later_paths))
@@ -1338,7 +1431,52 @@ def _close_evidence(root, planning, candidate, *, budget):
     return result, citations, _sha(close), objects
 
 
-def _close_workspace(root, head, paths, budget, tree):
+def _check_disk_blob(content, oid, budget):
+    budget.charge(len(content))
+    algorithm = "sha1" if len(oid) == 40 else "sha256"
+    blob = hashlib.new(algorithm, b"blob %d\0" % len(content))
+    blob.update(content)
+    if blob.hexdigest().encode() != oid:
+        raise ValueError("worktree bytes differ")
+
+
+def _check_archive_bytes(root, archives, sizes, budget):
+    # Blob sizes are immutable across the two workspace observations.
+    missing = dict.fromkeys(entry.oid for entry in archives.values() if entry.oid not in sizes)
+    if missing:
+        rows = budget.git(root, "cat-file", "--batch-check=%(objectsize)",
+                          request=b"\n".join(missing) + b"\n").splitlines()
+        sizes.update(zip(missing, map(int, rows), strict=True))
+
+    # CRLF cleaning shortens the file. Other conversions can preserve length.
+    attrs = budget.git(root, "check-attr", "--all", "-z", "--stdin",
+                       request=b"\0".join(map(os.fsencode, archives)) + b"\0")
+    fields = iter(_close_tokens([attrs]))
+    transformed = {Path(os.fsdecode(name)) for name, attr, _ in zip(fields, fields, fields, strict=True)
+                   if attr in (b"filter", b"ident", b"working-tree-encoding")}
+    parents = set()
+    for path, (mode, oid) in archives.items():
+        disk = root / path
+        if disk.parent not in parents:
+            if disk.parent.resolve() != disk.parent:
+                raise ValueError("linked archive directory")
+            parents.add(disk.parent)
+        info = disk.lstat()
+        if mode == b"120000":
+            if not stat.S_ISLNK(info.st_mode):
+                raise ValueError("changed archive link")
+            _check_disk_blob(os.readlink(os.fsencode(disk)), oid, budget)
+        else:
+            if (not stat.S_ISREG(info.st_mode) or info.st_size != sizes[oid]
+                    or bool(info.st_mode & stat.S_IXUSR) != (mode == b"100755")):
+                raise ValueError("changed archive file")
+            if path in transformed:
+                if info.st_size > budget.remaining:
+                    raise ValueError("archive file exceeds lookup budget")
+                _check_disk_blob(bounded_file(root, path), oid, budget)
+
+
+def _close_workspace(root, head, paths, budget, tree, archive_sizes):
     # Compare the index directly to the pinned tree, then hash the disk bytes.
     # Status can trust stat-cache hits, assume-unchanged bits and clean filters.
     if len(tree) > 256:
@@ -1353,7 +1491,7 @@ def _close_workspace(root, head, paths, budget, tree):
     names = [str(subtree), *(str(path) for path in paths[1:] if not path.is_relative_to(subtree))]
     index = budget.git(root, "-c", "core.untrackedCache=false", "ls-files", "-v", "--stage", "--others",
                        "--exclude-standard", "-z", "--", *names)
-    archives = set()
+    archives = {}
     seen = set()
     for row in index.split(b"\0")[:-1]:
         if not row.startswith(b"H "):
@@ -1361,10 +1499,12 @@ def _close_workspace(root, head, paths, budget, tree):
         metadata, name = row[2:].split(b"\t", 1)
         mode, oid, stage = metadata.split()
         path = Path(os.fsdecode(name))
-        if stage != b"0" or mode not in _REGULAR:
-            raise ValueError("unmerged or nonregular milestone entry")
+        if stage != b"0":
+            raise ValueError("unmerged milestone entry")
         if path not in tree and subtree in path.parents and not path.is_relative_to(directory):
-            archives.add(subtree / path.relative_to(subtree).parts[0])
+            if mode not in _REGULAR and mode != b"120000":
+                raise ValueError("unsupported archive entry")
+            archives[path] = _FileEntry(mode, oid)
             continue
         if tree.get(path) != _FileEntry(mode, oid) or path in seen:
             raise ValueError("staged evidence change")
@@ -1376,16 +1516,12 @@ def _close_workspace(root, head, paths, budget, tree):
         if (not stat.S_ISREG(info.st_mode) or bool(info.st_mode & stat.S_IXUSR) != (mode == b"100755")
                 or info.st_size > min(file_limit(path), budget.remaining)):
             raise ValueError("changed evidence mode or oversized file")
-        content = bounded_file(root, path)
-        budget.charge(len(content))
-        algorithm = "sha1" if len(oid) == 40 else "sha256"
-        blob = hashlib.new(algorithm, b"blob %d\0" % len(content))
-        blob.update(content)
-        if blob.hexdigest().encode() != oid:
-            raise ValueError("worktree bytes differ")
+        _check_disk_blob(bounded_file(root, path), oid, budget)
     if tree.keys() != seen:
         raise ValueError("staged evidence removal")
     if archives:
+        _check_archive_bytes(root, archives, archive_sizes, budget)
+        archive_roots = {subtree / path.relative_to(subtree).parts[0] for path in archives}
         # Even a raw diff can consult a clean filter for a racily clean index entry.
         keys = budget.git(root, "config", "--null", "--name-only", "--list").split(b"\0")
         overrides = []
@@ -1397,7 +1533,7 @@ def _close_workspace(root, head, paths, budget, tree):
                 overrides.extend(("-c", os.fsdecode(key) + ("=false" if setting == b"required" else "=")))
         budget.git(root, *overrides, "-c", "core.filemode=true", "-c", "core.trustctime=true",
                    "-c", "core.checkStat=default", "diff-files", *diff_options, "--ignore-submodules=all",
-                   "--", *map(str, sorted(archives)))
+                   "--", *map(str, sorted(archive_roots)))
 
 
 def _close_continuity(root, planning, candidate, evidence, *, head, budget):
@@ -1411,15 +1547,16 @@ def _close_continuity(root, planning, candidate, evidence, *, head, budget):
         raw = objects[entry.oid]
         gates, refs = _close_record(raw, path, "close-records")
         if (refs != {candidate.path: digest} or len(gates) != 1
-                or not _ordinary_gate(*gates[0]) or _native_text(path, raw)):
+                or not _ordinary_gate(*gates[0]) or _correction_signal(raw, candidate.path)):
             raise ValueError("unsupported correction")
         result["corrections"] = {"count": count, "latest": path.relative_to(planning).as_posix()}
 
     directory = candidate.path.parent
     paths = [directory, *(path for path in citations if not path.is_relative_to(directory))]
     tree = _close_tree(root, head, paths, budget)
+    archive_sizes = {}
     for _ in range(2):
-        _close_workspace(root, head, paths, budget, tree)
+        _close_workspace(root, head, paths, budget, tree, archive_sizes)
     if budget.git(root, "rev-parse", "--verify", "HEAD").decode().strip() != head:
         raise ValueError("HEAD changed")
     budget.charge(0)
