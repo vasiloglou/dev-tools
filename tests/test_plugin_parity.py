@@ -35,7 +35,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 197 paths, 57 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 198 paths, 57 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -76,7 +76,7 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 197
+    assert len(paths) == len(set(paths)) == 198
     assert len(cases["features"]) == 23
     assert len(cases["documents"]) == 140 and len(cases["observations"]) == 44
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
@@ -1919,7 +1919,7 @@ def test_parity_pool_overlaps_and_validates_in_canonical_order(tmp_path, monkeyp
         for lane in ("solo", "dual"):
             evidence[lane] = {cell: cell.split("/")[1:] for cell in cases[lane]}
         checksum = hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()
-        assert summary == ("8 solo, 12 dual, 196 paths, 56 executable pairs, "
+        assert summary == ("8 solo, 12 dual, 196 paths, 57 executable pairs, "
                            f"0 skipped, sha256={checksum}")
         assert validated == [(lane, cell) for lane in ("solo", "dual") for cell in cases[lane]]
     assert sorted(submitted) == sorted((side, mode) for side in SIDES for mode in runner["MODES"])

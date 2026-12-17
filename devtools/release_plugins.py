@@ -217,7 +217,7 @@ def check_behavior(head: str) -> None:
         done = subprocess.run([sys.executable, "-I", "-S", "-B", runner], cwd=folder, env=env,
                               capture_output=True, text=True)
         if done.returncode or not re.fullmatch(
-                r"plugin parity: 8 solo, 12 dual, 197 paths, 57 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                r"plugin parity: 8 solo, 12 dual, 198 paths, 57 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
                 done.stdout):
             raise Stop("plugin parity: " + (done.stderr.strip() or "missing or incomplete evidence"))
         print(done.stdout, end="")
