@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing resume reader to display a procedural close with a separately recorded owner ruling.",
+  "files": [
+    "skills/workflow-routing/scripts/prompt.py"
+  ],
+  "receipts": [
+    "b056cdd08c014a8a9d8c840b00fb8c85"
+  ],
+  "version": 1,
+  "id": "0f7a6dbe75bf429db427a53a0ea50caa"
+}
