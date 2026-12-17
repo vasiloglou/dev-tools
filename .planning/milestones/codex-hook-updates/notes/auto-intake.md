@@ -43,3 +43,10 @@ Neither refusal reached turn entry or issued an edit. The first ledger
 remains private and all four reservations remain charged. Qualification
 cannot supply phase implementation evidence. The phase needs a recovery
 ruling or additional measured capacity before product edits.
+
+The owner explicitly authorized implementation in the coordinating chat
+on 2026-12-17 with a recorded usage gap for this phase. This amends the
+procedural plan and spec requirements for measured entry and completion
+in phase 1 only. No further CLI attempts. Driver usage is unknown. Neither
+qualification counts. Keep the verification, Gemini review, local commit and
+publication boundaries in force. No change to any consumer capture gate.
