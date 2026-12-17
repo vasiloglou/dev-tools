@@ -42,7 +42,9 @@ later fix leaves an earlier failing commit visible in that range.
    run `claude --plugin-dir plugins/dvtm` after `uv run --no-project --python 3.11 python devtools/build_plugins.py`.
 
 4. **Open a pull request against `main`.** Say what changed and why, and link the issue
-   if there is one. One purpose per pull request. Each PR runs plugin and commit checks in independent Linux checkouts. The plugin job checks exports, generated files, behavior, the component index and milestone admission. The commit job judges every commit against its parent. The Phase checks job requires both jobs to succeed. Changes to governed files must include current ownership evidence and reviewed rulings. Run the tests for your changes locally. GitHub runs the full suite on Linux 3.11, Linux 3.14 and macOS 3.14 when a numbered milestone close record or a change to `.github/workflows/gates.yml` reaches `main`. Use `devtools/ci_local.sh` to reproduce a milestone-close failure locally.
+   if there is one. One purpose per pull request. The macOS Phase checks job compares plugin exports, checks generated files and verifies the component index. Changes to governed files must include current ownership evidence and reviewed rulings. Run focused tests locally.
+
+   In GitHub Actions, run `gates` on the PR branch with its number for installed behavior checks and commit replay. Leave the number blank to run the full macOS suite on the selected revision. Grant fixtures have a separate manual workflow. On macOS, `devtools/ci_local.sh` checks generated plugins and the index. Use `devtools/ci_local.sh macos-3.14` for the full suite.
 5. **Review.** You may be asked for changes before it is merged.
 
 ## dev-tools is developed with dev-tools
@@ -129,12 +131,12 @@ results to reviewed answers. For example, component search must find a
 particular symbol and refuse to show a missing component. The hook installer
 runs passive diagnosis. Usage checks read synthetic records.
 Run the probes directly with `python3 -I -S -B devtools/plugin_parity.py`.
-The PR and local checks use `bash devtools/ci_local.sh parity`, which also
+The manual PR and local checks use `bash devtools/ci_local.sh parity`, which also
 verifies the runner and catalog before requiring the complete summary.
-The local matrix runs it in the clone of HEAD. Before a dry run or tag,
+The full local suite runs it in the clone of HEAD. Before a dry run or tag,
 `release_plugins.py tag` reads the runner, cases, PR workflow and installations
 from the commit being tagged. A failed or incomplete check exits 2 before
-changing refs. A disabled PR step or one that tolerates failure blocks the
+changing refs. A disabled manual parity step or one that tolerates failure blocks the
 local and release checks too.
 
 - In [cells.json](tests/fixtures/plugin-parity/cells.json), name each feature's
@@ -229,8 +231,8 @@ refreshing its runner pin, then review the runner and refresh both caller pins.
    The phase tool checksum must match the installed script exactly.
 3. After reviewing the complete catalog, update `CASE_SHA256` in the runner.
 4. For any change to `.github/workflows/gates.yml`, review the entire workflow.
-   Check that every pull request runs both jobs independently and Phase checks
-   requires both successes. Check the shell and confirm earlier steps leave
+   Check that only Phase checks runs automatically and the manual PR run
+   requires both plugin and commit checks. Check the shell and confirm earlier steps leave
    the parity script intact. Even a comment changes the digest. After review,
    run `shasum -a 256 .github/workflows/gates.yml` and set `WORKFLOW_SHA256`
    in `devtools/plugin_parity.py` to that value.
