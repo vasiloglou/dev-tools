@@ -1,0 +1,272 @@
+[
+  {
+    "sequence": 1,
+    "purpose": "qualification",
+    "status": "qualified",
+    "exit": 0,
+    "observations": 1,
+    "trace_issues": {},
+    "tokens": {
+      "cache_read": {
+        "known": 0,
+        "unknown_rows": 0
+      },
+      "cache_write": {
+        "known": 0,
+        "unknown_rows": 0
+      },
+      "fresh_input": {
+        "known": 16951,
+        "unknown_rows": 0
+      },
+      "output": {
+        "known": 5,
+        "unknown_rows": 0
+      },
+      "reasoning_output": {
+        "known": 0,
+        "unknown_rows": 0
+      }
+    }
+  },
+  {
+    "sequence": 2,
+    "purpose": "implementation",
+    "status": "completed",
+    "exit": 0,
+    "observations": 26,
+    "trace_issues": {},
+    "tokens": {
+      "cache_read": {
+        "known": 1743175,
+        "unknown_rows": 0
+      },
+      "cache_write": {
+        "known": 0,
+        "unknown_rows": 0
+      },
+      "fresh_input": {
+        "known": 94236,
+        "unknown_rows": 0
+      },
+      "output": {
+        "known": 15258,
+        "unknown_rows": 0
+      },
+      "reasoning_output": {
+        "known": 6494,
+        "unknown_rows": 0
+      }
+    }
+  },
+  {
+    "sequence": 3,
+    "purpose": "implementation",
+    "status": "completed",
+    "exit": 0,
+    "observations": 28,
+    "trace_issues": {},
+    "tokens": {
+      "cache_read": {
+        "known": 1675014,
+        "unknown_rows": 0
+      },
+      "cache_write": {
+        "known": 0,
+        "unknown_rows": 0
+      },
+      "fresh_input": {
+        "known": 81383,
+        "unknown_rows": 0
+      },
+      "output": {
+        "known": 23546,
+        "unknown_rows": 0
+      },
+      "reasoning_output": {
+        "known": 10937,
+        "unknown_rows": 0
+      }
+    }
+  },
+  {
+    "sequence": 4,
+    "purpose": "implementation",
+    "status": "completed",
+    "exit": 0,
+    "observations": 28,
+    "trace_issues": {},
+    "tokens": {
+      "cache_read": {
+        "known": 1638806,
+        "unknown_rows": 0
+      },
+      "cache_write": {
+        "known": 0,
+        "unknown_rows": 0
+      },
+      "fresh_input": {
+        "known": 62752,
+        "unknown_rows": 0
+      },
+      "output": {
+        "known": 13500,
+        "unknown_rows": 0
+      },
+      "reasoning_output": {
+        "known": 6362,
+        "unknown_rows": 0
+      }
+    }
+  },
+  {
+    "sequence": 5,
+    "purpose": "implementation",
+    "status": "completed",
+    "exit": 0,
+    "observations": 40,
+    "trace_issues": {},
+    "tokens": {
+      "cache_read": {
+        "known": 3343459,
+        "unknown_rows": 0
+      },
+      "cache_write": {
+        "known": 0,
+        "unknown_rows": 0
+      },
+      "fresh_input": {
+        "known": 115054,
+        "unknown_rows": 0
+      },
+      "output": {
+        "known": 28358,
+        "unknown_rows": 0
+      },
+      "reasoning_output": {
+        "known": 13315,
+        "unknown_rows": 0
+      }
+    }
+  },
+  {
+    "sequence": 6,
+    "purpose": "implementation",
+    "status": "completed",
+    "exit": 0,
+    "observations": 30,
+    "trace_issues": {},
+    "tokens": {
+      "cache_read": {
+        "known": 2645076,
+        "unknown_rows": 0
+      },
+      "cache_write": {
+        "known": 0,
+        "unknown_rows": 0
+      },
+      "fresh_input": {
+        "known": 126735,
+        "unknown_rows": 0
+      },
+      "output": {
+        "known": 22681,
+        "unknown_rows": 0
+      },
+      "reasoning_output": {
+        "known": 6344,
+        "unknown_rows": 0
+      }
+    }
+  },
+  {
+    "sequence": 7,
+    "purpose": "implementation",
+    "status": "completed",
+    "exit": 0,
+    "observations": 25,
+    "trace_issues": {},
+    "tokens": {
+      "cache_read": {
+        "known": 1542195,
+        "unknown_rows": 0
+      },
+      "cache_write": {
+        "known": 0,
+        "unknown_rows": 0
+      },
+      "fresh_input": {
+        "known": 71003,
+        "unknown_rows": 0
+      },
+      "output": {
+        "known": 13934,
+        "unknown_rows": 0
+      },
+      "reasoning_output": {
+        "known": 5528,
+        "unknown_rows": 0
+      }
+    }
+  },
+  {
+    "sequence": 8,
+    "purpose": "implementation",
+    "status": "completed",
+    "exit": 0,
+    "observations": 15,
+    "trace_issues": {},
+    "tokens": {
+      "cache_read": {
+        "known": 752033,
+        "unknown_rows": 0
+      },
+      "cache_write": {
+        "known": 0,
+        "unknown_rows": 0
+      },
+      "fresh_input": {
+        "known": 76485,
+        "unknown_rows": 0
+      },
+      "output": {
+        "known": 6969,
+        "unknown_rows": 0
+      },
+      "reasoning_output": {
+        "known": 3260,
+        "unknown_rows": 0
+      }
+    }
+  },
+  {
+    "sequence": 9,
+    "purpose": "implementation",
+    "status": "completed",
+    "exit": 0,
+    "observations": 23,
+    "trace_issues": {},
+    "tokens": {
+      "cache_read": {
+        "known": 1737945,
+        "unknown_rows": 0
+      },
+      "cache_write": {
+        "known": 0,
+        "unknown_rows": 0
+      },
+      "fresh_input": {
+        "known": 106358,
+        "unknown_rows": 0
+      },
+      "output": {
+        "known": 10646,
+        "unknown_rows": 0
+      },
+      "reasoning_output": {
+        "known": 4075,
+        "unknown_rows": 0
+      }
+    }
+  }
+]

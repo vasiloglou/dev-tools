@@ -1,0 +1,131 @@
+{
+  "base": "d48c5bd674e96086042ed8d5cdc6c213807c912c",
+  "candidate": "1bf612fc1c3b31d4963196bcc4b29d4eef405ad0",
+  "estimate_sha256": "0e58083a8d57320d1b5d2ba3be54f598c4c83ea23008fea900b685abcb44d293",
+  "original_sha256": "0e58083a8d57320d1b5d2ba3be54f598c4c83ea23008fea900b685abcb44d293",
+  "approvals": [
+    {
+      "revision": "d48c5bd674e96086042ed8d5cdc6c213807c912c",
+      "sha256": "0e58083a8d57320d1b5d2ba3be54f598c4c83ea23008fea900b685abcb44d293",
+      "estimates": {
+        "source": [
+          550,
+          950
+        ],
+        "tests": [
+          380,
+          700
+        ],
+        "fixtures": [
+          30,
+          120
+        ],
+        "generated": [
+          900,
+          2200
+        ]
+      }
+    }
+  ],
+  "categories": {
+    "source": {
+      "estimate": [
+        550,
+        950
+      ],
+      "original": [
+        550,
+        950
+      ],
+      "paths": {
+        ".devtools/components/COMPONENTS.md": 6,
+        ".devtools/components/modules/_root.md": 57,
+        ".devtools/components/modules/skills.md": 73,
+        ".devtools/reach-evidence.json": 498,
+        "devtools/PLUGIN_VERSION": 1,
+        "devtools/ci_local.sh": 2,
+        "devtools/plugin_parity.py": 94,
+        "devtools/release_plugins.py": 2,
+        "docs/coders.html": 36,
+        "docs/milestone.html": 1,
+        "docs/token-accounting.html": 12,
+        "skills/coders/SKILL.md": 8,
+        "skills/coders/scripts/usage_accounting.py": 556,
+        "skills/coders/scripts/usage_capture.py": 260
+      },
+      "added": 1606,
+      "ratio": 1.6905263157894737,
+      "status": "measured"
+    },
+    "tests": {
+      "estimate": [
+        380,
+        700
+      ],
+      "original": [
+        380,
+        700
+      ],
+      "paths": {
+        "tests/test_plugin_parity.py": 71,
+        "tests/test_usage_accounting.py": 218,
+        "tests/test_usage_capture.py": 524,
+        "tests/test_usage_reporting.py": 78
+      },
+      "added": 891,
+      "ratio": 1.272857142857143,
+      "status": "measured"
+    },
+    "fixtures": {
+      "estimate": [
+        30,
+        120
+      ],
+      "original": [
+        30,
+        120
+      ],
+      "paths": {
+        "tests/fixtures/plugin-parity/cells.json": 53
+      },
+      "added": 53,
+      "ratio": 0.44166666666666665,
+      "status": "measured"
+    },
+    "generated": {
+      "estimate": [
+        900,
+        2200
+      ],
+      "original": [
+        900,
+        2200
+      ],
+      "paths": {
+        "plugins/dvtm/.claude-plugin/plugin.json": 1,
+        "plugins/dvtm/skills/coders/SKILL.md": 8,
+        "plugins/dvtm/skills/coders/scripts/usage_accounting.py": 556,
+        "plugins/dvtm/skills/coders/scripts/usage_capture.py": 260,
+        "plugins/dvtp/.claude-plugin/plugin.json": 1,
+        "plugins/dvtp/skills/coders/SKILL.md": 8,
+        "plugins/dvtp/skills/coders/scripts/usage_accounting.py": 556,
+        "plugins/dvtp/skills/coders/scripts/usage_capture.py": 260
+      },
+      "added": 1650,
+      "ratio": 0.75,
+      "status": "measured"
+    }
+  },
+  "unknown": [],
+  "planning": {
+    ".planning/milestones/delegated-token-accounting/notes/phase-1/reach-evidence.patch": 705,
+    ".planning/milestones/delegated-token-accounting/notes/reviews/phase-1-r1/BRIEF.md": 101,
+    ".planning/milestones/delegated-token-accounting/notes/reviews/phase-1-r1/FINDINGS.md": 23,
+    ".planning/milestones/delegated-token-accounting/notes/reviews/phase-1-r1/brief.json": 163,
+    ".planning/milestones/delegated-token-accounting/notes/reviews/phase-1-r1/diff.patch": 5169,
+    ".planning/milestones/delegated-token-accounting/notes/reviews/phase-1-r1/review.md": 51,
+    ".planning/milestones/delegated-token-accounting/notes/reviews/phase-1-r1/run.json": 42
+  },
+  "questions": [],
+  "reason": null
+}

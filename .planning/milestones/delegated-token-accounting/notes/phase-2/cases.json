@@ -1,0 +1,10 @@
+[
+  {"id":"combined","native":"../phase-1/cases.json#family","helper":[50,10,8,null],"codex_review":[10,2,3,null],"agy_review":"unsupported","second_helper":"interrupted","restart_after":"helper.start","redeliver":"helper","imports":2,"closed":true},
+  {"id":"helpers-only","calls":[[50,10,8,0],[50,10,8,0]],"driver":["absent","unmeasured"],"redeliver":0},
+  {"id":"stream","turns":[[20,4,3,1],[30,6,5,1]],"summary":[50,10,8,2],"variants":["full","truncated","uncertain"]},
+  {"id":"recovery","start":"2026-12-16T23:59:59Z","stop":"2026-12-17T00:00:01Z","origin":"phase-2","later":"phase-3","usage":[50,10,8,0],"deliveries":2},
+  {"id":"review","routes":["codex","claude","agy"],"legacy":true,"driver":[true,false],"exit":[0,1],"timeout":true},
+  {"id":"mixed","driver":[100,20,12,4],"claude":{"inputTokens":8,"cacheReadInputTokens":3,"cacheCreationInputTokens":2,"outputTokens":null},"other_output":0},
+  {"id":"collision","helper":[50,10,8,0],"history":[50,10,8,0],"variants":["same","different_amount","different_phase","distinct_call"]},
+  {"id":"consent","faults":["unapproved_source","hard_link","initial_write","terminal_write","revoked"]}
+]

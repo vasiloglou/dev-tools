@@ -1,0 +1,134 @@
+{
+  "base": "66d3b4a3607dea4d078b91921272ea3a9090f637",
+  "candidate": "f4fb08161dd0bf82fb37fc88d36abb16ce50e8ee",
+  "estimate_sha256": "19146acdd37691b2045c8bfe857d509dc4cb9c8112c9d9efb878c758853be334",
+  "original_sha256": "19146acdd37691b2045c8bfe857d509dc4cb9c8112c9d9efb878c758853be334",
+  "approvals": [
+    {
+      "revision": "66d3b4a3607dea4d078b91921272ea3a9090f637",
+      "sha256": "19146acdd37691b2045c8bfe857d509dc4cb9c8112c9d9efb878c758853be334",
+      "estimates": {
+        "source": [
+          1290,
+          2570
+        ],
+        "tests": [
+          650,
+          1150
+        ],
+        "fixtures": [
+          45,
+          160
+        ],
+        "generated": [
+          1400,
+          3200
+        ]
+      }
+    }
+  ],
+  "categories": {
+    "source": {
+      "estimate": [
+        1290,
+        2570
+      ],
+      "original": [
+        1290,
+        2570
+      ],
+      "paths": {
+        ".devtools/components/COMPONENTS.md": 7,
+        ".devtools/components/modules/_root.md": 69,
+        ".devtools/components/modules/skills.md": 450,
+        ".devtools/reach-evidence.json": 2770,
+        "devtools/PLUGIN_VERSION": 1,
+        "devtools/ci_local.sh": 2,
+        "devtools/plugin_parity.py": 155,
+        "devtools/release_plugins.py": 2,
+        "docs/coders.html": 26,
+        "docs/phase.html": 3,
+        "docs/token-accounting.html": 8,
+        "skills/coders/SKILL.md": 33,
+        "skills/coders/scripts/usage_accounting.py": 670,
+        "skills/coders/scripts/usage_capture.py": 675,
+        "skills/milestone/process-phase/references/review-tool.md": 12,
+        "skills/milestone/process-phase/scripts/review_tool.py": 136
+      },
+      "added": 5019,
+      "ratio": 1.9529182879377431,
+      "status": "measured"
+    },
+    "tests": {
+      "estimate": [
+        650,
+        1150
+      ],
+      "original": [
+        650,
+        1150
+      ],
+      "paths": {
+        "tests/test_plugin_parity.py": 94,
+        "tests/test_review_tool.py": 312,
+        "tests/test_usage_accounting.py": 212,
+        "tests/test_usage_capture.py": 466,
+        "tests/test_usage_reporting.py": 116
+      },
+      "added": 1200,
+      "ratio": 1.0434782608695652,
+      "status": "measured"
+    },
+    "fixtures": {
+      "estimate": [
+        45,
+        160
+      ],
+      "original": [
+        45,
+        160
+      ],
+      "paths": {
+        "tests/fixtures/plugin-parity/cells.json": 20
+      },
+      "added": 20,
+      "ratio": 0.125,
+      "status": "measured"
+    },
+    "generated": {
+      "estimate": [
+        1400,
+        3200
+      ],
+      "original": [
+        1400,
+        3200
+      ],
+      "paths": {
+        "plugins/dvtm/.claude-plugin/plugin.json": 1,
+        "plugins/dvtm/skills/coders/SKILL.md": 33,
+        "plugins/dvtm/skills/coders/scripts/usage_accounting.py": 670,
+        "plugins/dvtm/skills/coders/scripts/usage_capture.py": 675,
+        "plugins/dvtm/skills/process-milestone-phase/references/review-tool.md": 12,
+        "plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py": 136,
+        "plugins/dvtm/skills/process-phase/references/review-tool.md": 12,
+        "plugins/dvtm/skills/process-phase/scripts/review_tool.py": 136,
+        "plugins/dvtp/.claude-plugin/plugin.json": 1,
+        "plugins/dvtp/skills/coders/SKILL.md": 33,
+        "plugins/dvtp/skills/coders/scripts/usage_accounting.py": 670,
+        "plugins/dvtp/skills/coders/scripts/usage_capture.py": 675,
+        "plugins/dvtp/skills/process-milestone-phase/references/review-tool.md": 12,
+        "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py": 136,
+        "plugins/dvtp/skills/process-phase/references/review-tool.md": 12,
+        "plugins/dvtp/skills/process-phase/scripts/review_tool.py": 136
+      },
+      "added": 3350,
+      "ratio": 1.046875,
+      "status": "measured"
+    }
+  },
+  "unknown": [],
+  "planning": {},
+  "questions": [],
+  "reason": null
+}
