@@ -2945,11 +2945,11 @@ def says_none(text: str) -> bool:
     return any(line.strip() == NO_FINDINGS for line in text.splitlines())
 
 
-def _review_lines(answer):
-    """Yield non-example lines and whether they are inside a list item."""
+def _review_lines(answer, *, headings=False):
+    """Share fence and list boundaries between heading and declaration readers."""
     fence = None
     columns = [0]
-    for raw in answer.splitlines():
+    for index, raw in enumerate(answer.splitlines()):
         line = raw.expandtabs(4)
         indent = len(line) - len(line.lstrip(" "))
         if fence:
@@ -2971,6 +2971,8 @@ def _review_lines(answer):
             columns.pop()
         # A thematic break ends a list and cannot start a new item.
         if re.fullmatch(r"([-*])(?: *\1){2,} *", line[indent:]):
+            if headings:
+                yield index, raw, True
             continue
         nested = columns[-1] > 0
         item = re.match(r"(?:[0-9]{1,9}[.)]|[-*+]) +", line[indent:])
@@ -2982,7 +2984,7 @@ def _review_lines(answer):
             base = columns[-1]
             fence = marker[1], base if indent < base + 4 else indent
             continue
-        yield raw, nested
+        yield index, raw, nested or bool(headings and item)
     if fence:
         raise ValueError("ambiguous numbered findings: unclosed example fence")
 
@@ -2991,7 +2993,7 @@ def declarations(answer):
     """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
     labels, summaries, numbered = [], [], []
     competing_list = False
-    for line, nested in _review_lines(answer):
+    for _, line, nested in _review_lines(answer):
         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
         if not label:
@@ -3030,34 +3032,28 @@ def declarations(answer):
 
 def numbered_findings(answer, headings=None):
     """Read direct numbered headings and keep them out of list recognition."""
-    section = fence = previous = None
+    section = previous = None
     numbers = []
-    for index, line in enumerate(answer.splitlines()):
-        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
-        if fence:
-            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
-                fence = None
-            continue
-        if marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
-            fence = marker[1]
-            previous = None
-            continue
+    for index, line, block in _review_lines(answer, headings=True):
         heading = re.fullmatch(r" {0,3}(#{1,6})(?:[ \t]+(.*))?", line)
         underline = re.fullmatch(r" {0,3}(=+|-+)[ \t]*", line)
         if heading:
             level = len(heading[1])
             title = re.sub(r"(?:^|[ \t]+)#+[ \t]*$", "", heading[2] or "").strip()
             position = index
-        elif underline and previous:
+        elif underline and previous and previous[1] == index - 1:
             level = 1 if underline[1][0] == "=" else 2
-            title, position = previous, index - 1
+            title, position = previous
         else:
-            previous = line.strip() if not line.startswith(("    ", "\t")) and not underline else None
+            # Only adjacent paragraph text can take a Setext underline.
+            previous = None
+            if not block and not underline and not line.startswith(("    ", "\t")) and not line.lstrip().startswith(">"):
+                previous = line.strip(), index
             continue
         previous = None
         if section and level <= section:
             section = None
-        title = re.sub(r"^(\*\*|__)(.+?)\1(?=\s|$)", r"\2", title)
+        title = re.sub(r"^(\*\*|__)(.+?)\1(?!\w)", r"\2", title)
         label = re.fullmatch(r"(?:(?:plan|contract|review) )?(?:findings|defects)(?: \(([^)]+)\))?", title, re.I)
         if label:
             section = None if (label[1] or "").strip().lower() in ("none", "0") else level

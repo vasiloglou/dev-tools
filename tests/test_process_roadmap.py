@@ -2328,3 +2328,147 @@ def test_pr190_resume_after_child_exchange(story, monkeypatch):
         refresh_result(run, h)
     assert len(h.seen("launch")) == len(h.seen("attach")) == len(h.seen("release")) == 1
     assert h.account.debits == [attempt] and not h.account.active
+
+
+def test_pr190_fresh_replaced_directory_writer(story, dispatch_api):
+    s = story()
+    s.blob("src/foo/bar", b"old")
+    refresh_seed(s, scopes=[(2, P1, "src/")])
+    refresh_topic(s, 2)
+    slug = s.slugs[2]
+    old = s.head()
+    path = s.writer / "src/foo"
+    (path / "bar").unlink()
+    path.rmdir()
+    path.write_bytes(b"replacement")
+    tip = s.accept(2, P1)
+    git(s.writer, "switch", "-q", "--detach")
+    host = ResumeHost(s, (2,), 1)
+    ctx = dispatch_api.Context(s.root, NAME, "codex", [slug], 1, host)
+    try:
+        ev = ctx.observe()
+        ticket = dict(project=s.project, slug=slug, unit=P1, tip=old, checkout=str(s.writer),
+                      base=s.bases[2], predecessor=None, paths=s.items[2]["writes"][P1],
+                      inputs=ev.links[slug, P1], plan_sha256=ev.plans[slug], new=False,
+                      manifest_path=f"{s.folder(2)}/evidence/{P1}/inputs.json")
+        _, writers = dispatch_api.Worker.receipt_writers(ctx, ticket, ev, tip)
+        with ctx.locked() as book:
+            book["accepted"].update(writers)
+            ctx.publish(book)
+        with ctx.locked() as book:
+            assert book["accepted"]["src/foo/bar"]["entry"] is None
+            assert book["accepted"]["src/foo"]["entry"] == list(ctx.db.entry(tip, "src/foo"))
+        for name in ("src/foo", "src/foo/bar"):
+            dispatch_api.refresh(ctx, dict(ticket, tip=tip), name, writers[name])
+    finally:
+        ctx.db.close()
+
+
+@pytest.mark.parametrize("fault", ["before-setup", "after-setup", "upstream", "gate", "partial-setup"])
+def test_pr190_fresh_stopped_without_effects(story, monkeypatch, fault):
+    s = refresh_seed(story())
+    slug = s.slugs[2]
+    if fault.endswith("setup"):
+        git(s.root, "branch", "-D", s.items[2]["ref"][11:])
+    h = ResumeHost(s, (2,), 1)
+    setup = h.setup
+
+    def interrupt(ticket):
+        if fault == "after-setup":
+            setup(ticket)
+        elif fault == "partial-setup":
+            Path(ticket["checkout"]).mkdir()
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as edits:
+        edits.setattr(h, "setup" if fault.endswith("setup") else "launch", interrupt)
+        with pytest.raises(KeyboardInterrupt):
+            h.invoke()
+    attempt, = h.account.debits
+    h.describe(attempt, state="stopped", settled=True)
+    h.recovering = True
+    if fault == "gate":
+        tip = h.operations[attempt].read()["ticket"]["tip"]
+        s.by_tip[tip][slug, P1]["spec_ruling"] = None
+    elif fault == "upstream":
+        refresh_topic(s, 1)
+        refresh_successor(s, 1, "close", 5, changes={"contract": {"generation": "B"}})
+    requested = []
+    monkeypatch.setattr(h, "reserve", lambda t: requested.append(t))
+    for _ in range(2):
+        code, report = h.invoke()
+        assert not h.seen("launch") and h.account.debits == [attempt]
+        if fault == "partial-setup":
+            assert code == 1 and h.account.active and not h.seen("release")
+        else:
+            assert code == 0 and not h.account.active and len(h.seen("release")) == 1
+            assert not json.loads(h.book.read_bytes())["owners"]
+            if fault in ("upstream", "gate"):
+                assert not requested
+
+
+@pytest.mark.parametrize("progress", ["accept", "finish"])
+def test_pr190_fresh_live_finish_race(story, dispatch_api, monkeypatch, progress):
+    s = refresh_seed(story())
+    h = ResumeHost(s, (2,), 1)
+    ctx = dispatch_api.Context(s.root, NAME, "codex", [s.slugs[2]], 1, h)
+    monkeypatch.setattr(h, "launch", lambda ticket: "live")
+    try:
+        launch = dispatch_api.admit((ctx, ctx.observe()), s.slugs[2], P1, host=h)
+        h.describe(launch.ticket["attempt"], state="live")
+        recover = dispatch_api.recover_owner
+
+        def finish(c, op, row):
+            with c.locked() as book:
+                owner, = book["owners"].values()
+                if progress == "accept":
+                    owner["receipt"] = dict(path="record.md", revision="1"*40, sha256="2"*64)
+                else:
+                    owner.update(state="yielding", result="wait", reason="wait")
+                c.publish(book)
+            return recover(c, op, row)
+
+        monkeypatch.setitem(dispatch_api.coordinate.__globals__, "recover_owner", finish)
+        assert dispatch_api.coordinate(ctx, operations=h.saved_run(NAME)["operations"])[0] == 1
+        with ctx.locked() as book:
+            owner, = book["owners"].values()
+            if progress == "accept":
+                assert owner["state"] == "active" and owner["receipt"]["path"] == "record.md"
+            else:
+                assert owner["state"] == "yielding" and owner["result"] == "wait"
+        assert not h.seen("release")
+    finally:
+        ctx.db.close()
+
+
+@pytest.mark.parametrize("dirty", [False, True])
+def test_pr190_fresh_preinstalled_artifact(story, dispatch_api, dirty):
+    s = refresh_seed(story(), finished=(0, 1, 2, 3, 4), prefixes={5: [P1, P2]})
+    h = ResumeHost(s, (5,), 1)
+    slug = s.slugs[5]
+    root = refresh_checkout(h, slug)
+    tip = git(root, "rev-parse", "HEAD")
+    edge = s.data["inputs"][-1]
+    proof = s.proofs[edge["output"]]
+    dest = root / edge["dest"]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(refresh_bytes(s.root, proof["record"]["revision"], proof["path"]))
+    commit(root, "install verified input")
+    s.by_tip[git(root, "rev-parse", "HEAD")] = deepcopy(s.by_tip[tip])
+    ctx = dispatch_api.Context(s.root, NAME, "codex", [slug], 1, h)
+    try:
+        ev = ctx.observe()
+        t = dispatch_api.candidate(ctx, ev, slug, "phase-3")
+        worker = runpy.run_path(str(ENTRY.with_name("worker.py")))
+        if dirty:
+            dest.write_bytes(b"unapproved")
+            with pytest.raises(worker["dispatch"].Wait):
+                worker["write_inputs"](t, checkout=root, evidence=ev)
+            assert not (root / t["manifest_path"]).exists()
+        else:
+            before = dest.stat()
+            pins = worker["write_inputs"](t, checkout=root, evidence=ev)
+            assert pins[edge["dest"]] == digest(dest.read_bytes())
+            assert os.path.samestat(before, dest.stat()) and before.st_mtime_ns == dest.stat().st_mtime_ns
+    finally:
+        ctx.db.close()

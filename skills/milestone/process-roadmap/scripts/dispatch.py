@@ -545,9 +545,18 @@ def source_owners(ctx, book, t):
             need(owner["state"] != "held" and owner.get("receipt") == source["record"], "producer receipt")
 
 
+def writer_entry(db, revision, path):
+    # A regular file replacing a directory deletes its old descendants.
+    # Keep non-file ancestors visible so links and gitlinks still fail closed.
+    entry = db.entry(revision, path)
+    if entry and entry[1] is None and entry[0] in ("100644", "100755"):
+        return None
+    return entry
+
+
 def refresh(ctx, t, path, pin, *, evidence=None):
     tip = t["tip"]
-    entry = ctx.db.entry(tip, path)
+    entry = writer_entry(ctx.db, tip, path)
     reason = "refresh " + path
     actual = list(entry) if entry else None
     need(ctx.db.ancestor(pin["revision"], tip), reason)
@@ -560,9 +569,9 @@ def refresh(ctx, t, path, pin, *, evidence=None):
                     or not road.inside(evidence.items[slug]["writes"][unit], path)
                     or not ctx.db.ancestor(revision, tip)):
                 continue
-            prior = ctx.db.entry(pin["revision"], path)
+            prior = writer_entry(ctx.db, pin["revision"], path)
             if ((list(prior) if prior else None) == pin["entry"]
-                    and ctx.db.entry(revision, path) == entry):
+                    and writer_entry(ctx.db, revision, path) == entry):
                 need(not entry or entry[0] in ("100644", "100755"), reason)
                 ref = evidence.items[slug]["ref"]
                 need(ctx.db.refs([ref])[ref] == evidence.db.tips[ref], reason)
@@ -631,12 +640,12 @@ def authorize(ctx, t):
     return binding
 
 
-def hold(ctx, t, *, generation=None):
+def hold(ctx, t, *, expected=None):
     """A lost acknowledgement may race the child's exchange. Retain that attempt."""
     with ctx.locked() as book:
         row = book["owners"].get(owner_key(t))
         if (row and row["attempt"] == t["attempt"] and row["state"] != "held"
-                and (generation is None or row["generation"] == generation)):
+                and (expected is None or row == expected)):
             row["state"] = "held"
             ctx.publish(book)
 
@@ -854,7 +863,7 @@ class Worker:
         need(raw is not None and road.document(raw) == dict(expected, links=t["inputs"]), "inputs receipt", Held)
         writers = {}
         for path in changed:
-            entry = ctx.db.entry(revision, path)
+            entry = writer_entry(ctx.db, revision, path)
             need(entry is None or entry[0] in ("100644", "100755"), "unsafe write", Held)
             writers[path] = dict(revision=revision, entry=list(entry) if entry else None)
         return pin, writers
@@ -1053,12 +1062,58 @@ def saved_owners(ctx, operations):
     return pairs
 
 
+def release_stopped(ctx, t, slot, disposition):
+    ctx.host.release(slot)
+    with ctx.locked() as book:
+        need(match(book, t) == disposition, "reservation changed", Held)
+        del book["owners"][owner_key(t)]
+        ctx.publish(book)
+
+
+def retire_unused(ctx, t, saved, binding, slot):
+    """Release a settled attempt with no commit. Admission rechecks all gates."""
+    ref = t["ref"]
+    revision = fresh_pins(ctx, [ref])[ref]
+    absent = revision is None and t["new"] and t["pins"][ref] is None
+    if not absent and revision != t["tip"]:
+        return False
+    tree = Path(t["checkout"])
+    item = next(m for m in ctx.manifest["milestones"] if m["slug"] == t["slug"])
+    need(tree == Path(binding["checkout"]) and ref == binding["ref"] == item["ref"]
+         and t["paths"] == item["writes"][t["unit"]], "operation scope", Held)
+    checkout(t, absent=absent)
+    if absent:
+        need(binding.get("create") is True and saved["state"] in ("reserved", "held")
+             and not os.path.lexists(tree), "partial setup", Held)
+    else:
+        need(ctx.provider(tree) == ctx.grant["provider"]
+             and road.delivery(tree, ctx.harness) == (ctx.planning, ctx.plugin), "checkout route", Held)
+    authorize(ctx, t)
+    with ctx.locked() as book:
+        row = match(book, t)
+        need(row == saved, "reservation changed", Held)
+        checkout(t, absent=absent)
+        if absent:
+            need(not os.path.lexists(tree), "partial setup", Held)
+        else:
+            clean_checkout(t)
+        need(fresh_pins(ctx, [ref, "HEAD"]) == {ref: revision, "HEAD": ctx.head}, "changed topic", Held)
+        row["state"] = "held"
+        ctx.publish(book)
+        disposition = dict(row)
+    release_stopped(ctx, t, slot, disposition)
+    return True
+
+
 def recover_owner(ctx, op, saved):
     t = deepcopy(op["ticket"])
     live = op["state"] == "live"
     need(live or op["state"] == "stopped" and op["settled"] is True, "unsettled operation", Held)
     slug, unit = t["slug"], t["unit"]
     binding = authorize(ctx, t)
+    if (not live and not saved.get("receipt") and saved.get("result") != "completed"
+            and retire_unused(ctx, t, saved, binding, op["slot"])):
+        return None
     checkout(t)
     tree = Path(t["checkout"])
     need(tree == Path(binding["checkout"]) and ctx.provider(tree) == ctx.grant["provider"],
@@ -1107,15 +1162,13 @@ def recover_owner(ctx, op, saved):
         ctx.publish(book)
         disposition = dict(row)
     if live:
-        # The worker can exchange its reservation while the host attaches.
+        # On attachment failure compare against our own published state.
+        # Further worker progress must still prevent the fallback hold.
+        saved.update(disposition)
         launch.handle = ctx.host.attach(attach_ticket)
         need(launch.handle is not None, "live attachment", Held)
         return launch
-    ctx.host.release(op["slot"])
-    with ctx.locked() as book:
-        need(match(book, t) == disposition, "reservation changed", Held)
-        del book["owners"][owner_key(t)]
-        ctx.publish(book)
+    release_stopped(ctx, t, op["slot"], disposition)
 
 
 def coordinate(ctx, *, operations=None):
@@ -1139,7 +1192,7 @@ def coordinate(ctx, *, operations=None):
             try:
                 launch = recover_owner(ctx, op, row)
             except Exception:
-                hold(ctx, op["ticket"], generation=row["generation"])
+                hold(ctx, op["ticket"], expected=row)
                 held.add(row["slug"])
                 waits[row["slug"]] = row["unit"] + " held uncertain worker effects"
             else:

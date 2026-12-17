@@ -159,8 +159,13 @@ def write_inputs(ticket, *, checkout, evidence, before_write=None):
                           and db.bound(base, link) == source and db.bound(tip, link) == source
                           and read_file(root, dest) == source, "base inputs")
         else:
-            dispatch.need(link["mode"] == "artifact" and db.entry(tip, dest) is None, "inputs")
-            copies[dest] = source
+            dispatch.need(link["mode"] == "artifact" and road.inside(t["paths"], dest), "inputs")
+            if db.entry(tip, dest) is None:
+                copies[dest] = source
+            else:
+                # A manual refresh may have committed the exact input already.
+                dispatch.need(db.bound(tip, dict(link, path=dest)) == source
+                              and read_file(root, dest) == source, "inputs")
         pins[dest] = link["sha256"]
     copies[manifest] = encoded(dict(history, links=links))
     for path in copies:

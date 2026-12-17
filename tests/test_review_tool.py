@@ -4409,3 +4409,25 @@ def test_plan_triage_numbered_markdown_sections(tmp_path, side):
     for qualifier in ("None", "0"):
         assert not errors(f"## Findings ({qualifier})\n### 1. Verified", "No findings.")
     assert errors("## Findings\n### 1. **One**\nF2. Two", both)
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("body,count", [
+    ("### **2. Missing flag**: omitted in CLI", 2),
+    ("### **2**. Missing flag", 2),
+    ("### __2. Missing flag__—CLI", 2),
+    ("- File: dispatch.py\n---\n### 2. Missing validation", 2),
+    ("> Quoted\n---\n### 2. Missing validation", 2),
+    ("1. Repro:\n    ~~~\n   ### 2. Example\n    ~~~", 1),
+    ("1. Repro:\n\t~~~\n   ## Checks\n\t~~~\n### 2. Real defect", 2),
+    ("2. Reproduce step\n---", 1),
+])
+def test_pr190_fresh_numbered_boundaries(tmp_path, side, body, count):
+    import runpy
+    api = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))
+    prefix = "# Findings\n## 1. First\n" if body.startswith("2.") else "## Findings\n### 1. First\n"
+    answer = prefix + body + "\nVERDICT: CHANGES_REQUESTED\n"
+    for n in (1, 2):
+        ledger = plan_ledger(*(plan_row(fid=f"F{i+1}") for i in range(n)))
+        problems = api["check_ledger"](tmp_path, ledger, True, plan_answers={"codex": answer})[1]
+        assert bool(problems) == (n != count), problems

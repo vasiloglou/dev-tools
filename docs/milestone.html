@@ -87,9 +87,15 @@
   <p>A qualified external supervisor reserves each worker’s checkout, paths and account slot before launch.
     A run grant binds the selection and maximum worker count. Each milestone needs its own plan and effect grants.
     Ordered phase receipts allow independent work to advance as soon as its inputs are verified.
-    Shared paths require the last accepted revision and bytes. The host confirms stop before releasing a slot.</p>
+    Shared paths require the last accepted revision and bytes. When a file replaces a directory,
+    the reservation records deletions for the old descendants.</p>
+  <p>After an interruption, the host confirms stop and settles usage and effects. A clean checkout
+    at the reserved revision, or a new topic whose setup never began, can release its unused slot.
+    A partial checkout stays reserved. Resume checks current gates and inputs before any retry.
+    If a live worker records progress during reconciliation, its newer state takes precedence.</p>
   <p>If a producer changes an output, consumers wait for a verified replacement record.
-    Refresh each affected base or artifact copy and rerun its comparisons. Even a downstream
+    Refresh each affected base or artifact copy and rerun its comparisons. The worker reuses a committed
+    artifact when its committed and working bytes both match the verified input. Even a downstream
     phase that produces identical bytes needs a fresh receipt when its input proof changes.
     Independent milestones can continue.</p>
   <p>A standalone run exits 2 with setup guidance. A supervised run reports ordinary waits with exit 0
@@ -907,11 +913,13 @@ PY</pre>
     <code>Contract Defects (Blocking)</code>, keep the answer verbatim.
     Record the direct subheadings <code>1. …</code>, <code>2. …</code> as
     <code>F1</code>, <code>F2</code> for that seat. Section names and numbered
-    titles may use bold emphasis. A peer or higher heading ends the section,
+    titles may use bold emphasis, including punctuation immediately after the bold text.
+    A peer or higher heading ends the section,
     including a heading underlined with dashes or equals signs. The numbers must start
     at 1 and run in order without gaps. Mixing numbered headings and explicit
     finding IDs in one answer leaves the review unresolved. Plain numbered
-    lists and fenced examples do not supply numeric IDs.</p>
+    lists and fenced examples do not supply numeric IDs. A separator after a list item or
+    quotation does not turn it into a heading. Fenced examples inside lists are skipped too.</p>
   <p>A synced helper uses its own review settings. The project can also
     require a panel and select its coordinator. The review history uses the
     settings committed with each draft.</p>
