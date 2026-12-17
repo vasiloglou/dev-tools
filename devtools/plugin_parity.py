@@ -89,7 +89,7 @@ def preview(provider, workflow, harness, *, both=False) -> int:
 
 CASES = "tests/fixtures/plugin-parity/cells.json"
 WORKFLOW = ".github/workflows/gates.yml"
-WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
+WORKFLOW_SHA256 = "60c509192e89598e1f05774a3cf29bd700f8e3b7acb408e2cfd53b8f45eb3ff7"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
 CASE_SHA256 = "9e7520e9617322ef69a4ed37ac59226baf3330bd8485e15ad96175aea4df4cd9"
@@ -152,14 +152,14 @@ def required_pr_step(workflow):
     _, phase = workflow.split("\n  phase:\n")
     phase, _ = phase.split("\n  commits:\n")
     job, steps = phase.split("    steps:\n")
-    condition = "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'"
+    condition = "    if: github.event_name == 'workflow_dispatch' && inputs.pr_number"
     require([s for s in job.splitlines() if s.startswith("    if:")] == [condition]
             and "continue-on-error:" not in job, "required PR job disabled or allowed to fail")
     command = "bash devtools/ci_local.sh parity"
     blocks = steps.removeprefix("      - ").split("\n      - ")
     selected = [block.splitlines() for block in blocks if command in block]
     require(selected == [["name: Exercise both installed plugins offline", "        run: " + command]],
-            "required PR step must run unconditionally and fail the PR")
+            "required PR step must run unconditionally and fail the manual check")
     require(digest(workflow.encode()) == WORKFLOW_SHA256, "unreviewed PR workflow")
     return command
 

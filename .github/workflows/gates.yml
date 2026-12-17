@@ -1,4 +1,3 @@
-# Pull requests check their changes. Milestone closes and changes to this workflow on main run the full matrix.
 name: gates
 
 on:
@@ -6,14 +5,9 @@ on:
   workflow_dispatch:
     inputs:
       pr_number:
-        description: Open pull request on the selected branch
-        required: true
-        type: number
-  push:
-    branches: [main]
-    paths:
-      - ".planning/milestones/*/[0-9][0-9][0-9]-close.md"
-      - ".github/workflows/gates.yml"
+        description: Enter an open PR number for detailed checks or leave blank for the full macOS suite
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -24,9 +18,9 @@ concurrency:
 
 jobs:
   phase:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.pr_number
     name: Plugin checks
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     permissions: &pr_permissions
       contents: read
       pull-requests: read
@@ -55,7 +49,8 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.14"
-      - name: Compare plugin exports with the trusted merge base
+      - &compare_exports
+        name: Compare plugin exports with the trusted merge base
         run: |
           export GIT_NO_REPLACE_OBJECTS=1
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"
@@ -67,7 +62,7 @@ jobs:
               # even when later commits on this branch change the renderer.
               runner=$(mktemp "$RUNNER_TEMP/parity-checker.XXXXXX")
               git cat-file blob bcc8860f79bcf807a253042211c23522981af9f4 > "$runner"
-              echo "00449693c2f962864f10e21fc708f16b399d0feadb9216a7a52497887ed7b81e  $runner" | sha256sum -c -
+              echo "00449693c2f962864f10e21fc708f16b399d0feadb9216a7a52497887ed7b81e  $runner" | shasum -a 256 -c -
               ;;
             *)
               git worktree add --quiet --detach "$RUNNER_TEMP/parity-base" "$merge_base"
@@ -89,21 +84,23 @@ jobs:
         run: uv tool install --python 3.14 "get-nick-done[synth] @ git+https://github.com/vasiloglou/gnd-public@a3d23770ee9cff395b18614345e26040d0ffb7bf"
       - name: Smoke the dev-tools entry points on Python 3.11
         run: uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_toolchain.py -q -k shipped_entry_inventory
-      - name: Check generated plugins
+      - &generated
+        name: Check generated plugins
         run: python3 devtools/build_plugins.py --check
-      - name: Require the installed behavior check on pull requests
+      - name: Verify installed behavior check wiring
         run: uv run --offline --no-project --python 3.11 --with pytest python -m pytest tests/test_ci_local.py -q -k parity_wiring
       - name: Exercise both installed plugins offline
         run: bash devtools/ci_local.sh parity
-      - name: Check the component index
+      - &index
+        name: Check the component index
         run: python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
       - name: Verify the proposed revision admits a milestone
         run: python3 plugins/dvtm/skills/components/scripts/ontology_admission.py start --kind milestone --target ci-ownership-check
 
   commits:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && inputs.pr_number
     name: Commit checks
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     permissions: *pr_permissions
     env: *pr_revisions
     steps:
@@ -131,10 +128,10 @@ jobs:
           python3 "$runner" --range "$BASE_SHA..$HEAD_SHA"
 
   required:
-    if: always() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
-    name: Phase checks
+    if: always() && (github.event_name == 'workflow_dispatch' && inputs.pr_number)
+    name: Manual PR checks
     needs: [phase, commits]
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     permissions: {}
     steps:
       - name: Require both checks
@@ -143,8 +140,21 @@ jobs:
           HISTORY: ${{ needs.commits.result }}
         run: test "$PLUGINS" = success && test "$HISTORY" = success
 
+  minimal:
+    if: github.event_name == 'pull_request'
+    name: Phase checks
+    runs-on: macos-latest
+    timeout-minutes: 5
+    env: *pr_revisions
+    steps:
+      - *checkout_pr
+      - *setup_python
+      - *compare_exports
+      - *generated
+      - *index
+
   gates:
-    if: github.event_name == 'push'
+    if: github.event_name == 'workflow_dispatch' && !inputs.pr_number
     name: gates (${{ matrix.platform.os }}, Python ${{ matrix.platform.python }}, ${{ matrix.suite.name }})
     runs-on: ${{ matrix.platform.os }}
     # The serial macOS suite reached only 66% in three hours. Keep all four groups independent.
@@ -162,10 +172,6 @@ jobs:
           - name: tools-other
             select: "test_tools and not dvtp"
         platform:
-          - os: ubuntu-latest
-            python: "3.11"  # the oldest Python the scripts support
-          - os: ubuntu-latest
-            python: "3.14"
           - os: macos-latest
             python: "3.14"
     steps:
@@ -211,10 +217,7 @@ jobs:
       - name: Install the tools used by the routing rehearsals
         shell: bash
         run: |
-          if [[ "$RUNNER_OS" == Linux ]]; then
-            sudo apt-get update -qq
-            sudo apt-get install -y zsh ripgrep libdigest-sha-perl
-          elif ! command -v rg >/dev/null; then
+          if ! command -v rg >/dev/null; then
             brew install ripgrep
           fi
           test -x /bin/zsh

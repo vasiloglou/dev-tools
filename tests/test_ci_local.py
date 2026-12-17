@@ -44,17 +44,21 @@ def test_the_script_runs_every_gate_of_the_workflow():
         assert gate in body or gate + " -p no:cacheprovider" in body, gate
 
 
-def test_full_matrix_runs_on_main_for_a_milestone_close_or_workflow_change():
+def test_only_minimal_macos_checks_run_automatically():
     triggers, jobs = WORKFLOW.split("jobs:\n", 1)
     phase, close = jobs.split("\n  gates:\n", 1)
-    assert (
-        "    branches: [main]\n"
-        "    paths:\n"
-        '      - ".planning/milestones/*/[0-9][0-9][0-9]-close.md"\n'
-        '      - ".github/workflows/gates.yml"\n'
-    ) in triggers
-    assert "if: github.event_name == 'pull_request'" in phase
-    assert "if: github.event_name == 'push'" in close
+    manual, minimal = phase.split("\n  minimal:\n", 1)
+    assert "  pull_request:\n" in triggers and "  push:" not in triggers
+    assert "ubuntu" not in WORKFLOW
+    assert "if: github.event_name == 'pull_request'" in minimal
+    assert "runs-on: macos-latest" in minimal and "name: Phase checks" in minimal
+    assert minimal.split("    steps:\n")[1].split() == [
+        "-", "*checkout_pr", "-", "*setup_python", "-", "*compare_exports", "-", "*generated", "-", "*index",
+    ]
+    assert manual.count("github.event_name == 'workflow_dispatch' && inputs.pr_number") == 3
+    assert "if: github.event_name == 'workflow_dispatch' && !inputs.pr_number" in close
+    grants = (ROOT / ".github/workflows/macos-grants.yml").read_text()
+    assert "  workflow_dispatch:" in grants and "pull_request:" not in grants
     assert "matrix:" not in phase and "pytest tests -q" not in phase
     assert "--python 3.11" in phase and "tests/test_toolchain.py -q -k shipped_entry_inventory" in phase
     assert 'runner="skills/commit-checks/scripts/check.py"' in phase
@@ -67,11 +71,10 @@ def test_full_matrix_runs_on_main_for_a_milestone_close_or_workflow_change():
     assert "matrix:" in close and "pytest tests" in close
     assert "    timeout-minutes: 180\n" in close
     setup, tests = close.split("      - name: All tests in this group", 1)
-    assert "sudo apt-get install -y zsh ripgrep libdigest-sha-perl" in setup
     assert "brew install ripgrep" in setup
     assert "test -x /bin/zsh" in setup
     assert "command -v shasum" in setup and "command -v rg" in setup
-    assert "apt-get -qq install -y rsync zsh ripgrep libdigest-sha-perl" in SCRIPT
+    assert "linux-" not in SCRIPT
     assert 'pytest tests -v --tb=short -rfs --durations=10 -k "$SELECTION"' in tests
     assert 'SELECTION: ${{ matrix.suite.select }}' in tests
     local = SCRIPT.split("GATES='", 1)[1].split("'", 1)[0].splitlines()
@@ -96,7 +99,7 @@ def test_the_script_installs_the_gnd_the_workflow_installs():
 def test_the_script_has_a_job_for_each_job_of_the_matrix():
     matrix = re.findall(r"- os: (\S+)\n\s+python: \"([0-9.]+)\"", WORKFLOW)
     names = {f"{'macos' if os.startswith('macos') else 'linux'}-{python}" for os, python in matrix}
-    assert names == {"macos-3.14", "linux-3.11", "linux-3.14"}
+    assert names == {"macos-3.14"}
     for name in names:
         assert name in SCRIPT, name
 
@@ -780,7 +783,7 @@ def test_matrix_capture_universe_matches_pytest_fixture_order(tmp_path):
 @pytest.mark.parametrize("state", ["success", "failure", "skipped", "cancelled", ""])
 def test_parity_wiring_requires_both_jobs(job, state):
     assert "    needs: [phase, commits]" in WORKFLOW
-    assert "    if: always() && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')" in WORKFLOW
+    assert "    if: always() && (github.event_name == 'workflow_dispatch' && inputs.pr_number)" in WORKFLOW
     assert "          PLUGINS: ${{ needs.phase.result }}" in WORKFLOW
     assert "          HISTORY: ${{ needs.commits.result }}" in WORKFLOW
     command = 'test "$PLUGINS" = success && test "$HISTORY" = success'

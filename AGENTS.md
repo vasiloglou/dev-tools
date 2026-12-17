@@ -61,7 +61,7 @@ ruling), "another pass" (a review round), "the fix list" (the findings ledger).
 
 ## Commands
 
-Run focused tests during a phase. Full CI runs once at milestone close, when the numbered close record reaches main. Run the full local suite with Python 3.11 or newer and the pinned GND executable on `PATH`. [CONTRIBUTING.md](CONTRIBUTING.md) gives the GND install command.
+Run focused tests during a phase. PRs run minimal macOS checks. Full CI runs only on manual request. Run the full local suite with Python 3.11 or newer and the pinned GND executable on `PATH`. [CONTRIBUTING.md](CONTRIBUTING.md) gives the GND install command.
 
 ```bash
 uv run --no-project --python 3.11 --with pytest python -m pytest tests -q
