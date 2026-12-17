@@ -17,3 +17,9 @@ The released helper delivered the supplements as file-based spec packets with th
 ## Verification limits
 
 Gemini reviewed text only. The ledgers distinguish direct observations on beast-3 from inferences. The installed status comparison and 59 selected parser tests exited 0. Additional probes used the reviewed functions with controlled inputs and temporary test mutations in a disposable clone. No live paid worker, real machine transfer or full suite was run. The review status remains open until the findings are resolved.
+
+## Repairs after review
+
+Commit `7f0b28b3` integrates main at `83daae3c` and addresses the five blocking findings. The two ledgers link the fixes to their tests. On beast-3 the 97 review and plugin cases, 43 accounting and sync cases, and 62 roadmap cases exited 0. The eight targeted regression cases include a separate child checkpoint and resume exercise. The test groups overlap.
+
+Hosts using separate processes can enable `checkpoint_exchange` in the milestone binding to persist the latest ticket privately. A mismatched reservation retains its capacity until the host supplies matching evidence. The original Gemini verdict applies to the earlier revision. The repairs have no new independent review.
