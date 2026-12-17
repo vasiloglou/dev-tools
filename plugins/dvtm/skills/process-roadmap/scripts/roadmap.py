@@ -909,8 +909,6 @@ def run(root, name, *, harness, selected=None, workers, supervisor=None):
 
 def resume(root, name, *, harness, supervisor=None):
     """Resume the selection authenticated by the invoking supervisor."""
-    if not callable(getattr(supervisor, "saved_run", None)):
-        return 2, "error supply a trusted roadmap supervisor with saved run authority\n"
     script = Path(__file__).with_name("dispatch.py")
     require(script.is_file() and not script.is_symlink(), "missing-supervisor-adapter")
     return runpy.run_path(str(script))["resume"](root, name, harness=harness, supervisor=supervisor)

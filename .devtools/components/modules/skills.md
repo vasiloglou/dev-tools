@@ -1488,7 +1488,7 @@ Coordinate milestone workers through the invoking application's trusted supervis
 | `Worker.current(self, *, allow_commit)` | method | 774 | Check the fresh binding, checkout, owner generation and relevant immutable pins. |
 | `Worker.scope(self, paths)` | method | 793 | Check proposed literal file destinations before delegating work or writing inputs. |
 | `Worker.audit(self, *, allow_commit)` | method | 811 | (no docstring) |
-| `Worker.receipt_writers(ctx, t, ev, revision)` | method | 816 | Verify the authorized commit and recover its exact written paths. |
+| `Worker.receipt_writers(ctx, t, ev, revision, *, allow_dirty)` | method | 816 | Verify the authorized commit and recover its exact written paths. |
 | `Worker.accept(self)` | method | 838 | Replay the just-attested record in the coordinator checkout before crediting it. |
 | `Worker.exchange(self, unit)` | method | 858 | Use the existing slot for the immediate successor, or raise Wait before its effects. |
 | `Worker.finish(self, status, reason)` | method | 894 | Persist the local disposition before reporting an event. Never release the slot here. |
@@ -1498,10 +1498,10 @@ Coordinate milestone workers through the invoking application's trusted supervis
 | `steer_changed(ctx, active, sent)` | function | 968 | (no docstring) |
 | `saved_owners(ctx, operations)` | function | 995 | Pair the entire private inventory with the selected local reservations. |
 | `recover_owner(ctx, op, saved)` | function | 1019 | (no docstring) |
-| `coordinate(ctx, *, operations)` | function | 1080 | (no docstring) |
-| `run(root, name, *, harness, selected, workers, supervisor)` | function | 1202 | (no docstring) |
-| `resume(root, name, *, harness, supervisor)` | function | 1206 | (no docstring) |
-| `execute(root, name, harness, selected, workers, supervisor, *, recovering)` | function | 1210 | Return (exit code, public report). Never print host exceptions or private credentials. |
+| `coordinate(ctx, *, operations)` | function | 1084 | (no docstring) |
+| `run(root, name, *, harness, selected, workers, supervisor)` | function | 1205 | (no docstring) |
+| `resume(root, name, *, harness, supervisor)` | function | 1209 | (no docstring) |
+| `execute(root, name, harness, selected, workers, supervisor, *, recovering)` | function | 1213 | Return (exit code, public report). Never print host exceptions or private credentials. |
 
 ## skills.milestone.process-roadmap.scripts.roadmap — `skills/milestone/process-roadmap/scripts/roadmap.py`
 Components: milestone.preview
@@ -1556,7 +1556,7 @@ Read a milestone roadmap and its committed evidence from local Git snapshots.
 | `preview(root, name, *, harness, selected, observer, operation)` | function | 871 | (no docstring) |
 | `run(root, name, *, harness, selected, workers, supervisor)` | function | 902 | Dispatch through the trusted host supplied by the invoking application. |
 | `resume(root, name, *, harness, supervisor)` | function | 910 | Resume the selection authenticated by the invoking supervisor. |
-| `main(argv, *, observer, supervisor)` | function | 919 | (no docstring) |
+| `main(argv, *, observer, supervisor)` | function | 917 | (no docstring) |
 
 ## skills.milestone.process-roadmap.scripts.worker — `skills/milestone/process-roadmap/scripts/worker.py`
 Components: milestone.preview

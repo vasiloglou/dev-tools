@@ -1807,6 +1807,33 @@ class ResumeHost(RefreshHostBase):
         return super().operation(ticket, op, *args)
 
 
+@pytest.mark.parametrize("entry", [ENTRY, ENTRY.with_name("dispatch.py")], ids=["roadmap", "dispatch"])
+@pytest.mark.parametrize("name,harness", [("../escape", "codex"), (NAME, "other")])
+def test_resume_r1_invalid_invocation_never_calls_host(tmp_path, entry, name, harness):
+    from unittest.mock import Mock
+
+    host = Mock()
+    resume = runpy.run_path(str(entry))["resume"]
+    code, _ = resume(tmp_path, name, harness=harness, supervisor=host)
+    assert code == 2
+    assert not host.mock_calls
+
+
+@pytest.mark.parametrize("field", ["selected", "workers"])
+def test_resume_r1_incomplete_grant(tmp_path, dispatch_api, field):
+    from unittest.mock import Mock
+
+    grant = dict(project="a"*40, common_sha256="b"*64, provider="dvtm",
+                 manifest_sha256="c"*64, selected=["example"], workers=1)
+    del grant[field]
+    host = Mock()
+    host.saved_run.return_value = dict(grant=grant, exclusive=True, operations=[])
+    host.run_grant.return_value = grant
+    code, report = dispatch_api.resume(tmp_path, NAME, harness="codex", supervisor=host)
+    assert code == 2 and "saved run grant" in report
+    host.reserve.assert_not_called()
+
+
 def test_resume_standalone_status_and_resume(story, capsysbinary):
     s = refresh_seed(story())
     status = checked(s, capsysbinary, "status", observer=False)
@@ -1949,7 +1976,7 @@ def test_resume_before_launch_only_after_private_settlement(story, monkeypatch):
 @pytest.mark.parametrize("fault", [
     "selection", "limit", "project", "provider", "manifest", "binding", "no-saved-run",
     "unknown", "absent-operation", "extra-operation", "slot", "generation", "ticket-unit",
-    "topic-tip", "missing-ref", "checkout", "dirty", "no-exclusion",
+    "topic-tip", "missing-ref", "checkout", "dirty", "no-exclusion", "lost-attachment",
 ])
 def test_resume_ambiguous_reservation_keeps_charge(story, monkeypatch, fault):
     h, attempt = resume_interrupted_reservation(story, monkeypatch)
@@ -1967,6 +1994,9 @@ def test_resume_ambiguous_reservation_keeps_charge(story, monkeypatch, fault):
         refresh_grant(h.bindings[slug], auto=True)
     elif fault == "no-saved-run":
         monkeypatch.setattr(h, "saved_run", None)
+    elif fault == "lost-attachment":
+        h.describe(attempt, state="live")
+        monkeypatch.setattr(h, "attach", lambda ticket: h.log("attach", ticket["slug"]))
     elif fault == "no-exclusion":
         h.exclusive = False
     elif fault == "unknown":
@@ -1993,11 +2023,14 @@ def test_resume_ambiguous_reservation_keeps_charge(story, monkeypatch, fault):
         git(tree, "branch", "-D", ticket["ref"][11:])
     refs = git(s.root, "show-ref")
     code, report = h.invoke()
-    assert code in (0, 1, 2) and any(word in report.lower() for word in ("wait", "held", "error"))
+    expected = 2 if fault == "no-saved-run" else 1
+    assert code == expected and ("error" if expected == 2 else "held") in report
     assert h.account.debits == [attempt] and h.account.active == {original["slot"]: attempt}
     assert not h.seen("release") and not h.seen("launch") and git(s.root, "show-ref") == refs
     owner, = json.loads(h.book.read_bytes())["owners"].values()
-    assert owner["attempt"] == attempt and owner["paths"] == ticket["paths"]
+    assert owner["state"] == "held" and owner["attempt"] == attempt and owner["paths"] == ticket["paths"]
+    if fault == "lost-attachment":
+        assert len(h.seen("attach", slug)) == 1
 
 
 def test_resume_independent_clone_needs_exclusive_transfer(story, monkeypatch):
@@ -2022,30 +2055,45 @@ def test_resume_independent_clone_needs_exclusive_transfer(story, monkeypatch):
     assert list(old.account.active.values()) == [attempt] and not old.seen("release")
 
 
-def test_resume_lost_launch_ack_reattaches_live_child(story, monkeypatch):
-    s = refresh_seed(story(), prefixes={3: [P1, P2]})
+def test_resume_r1_live_worker_advances_during_attach(story, monkeypatch):
+    s = refresh_seed(story(), prefixes={3: [P1]})
     h = ResumeHost(s, (3,), 1)
     slug = s.slugs[3]
-    barrier = "before-worker-entry", slug, "close"
-    h.paused.add(barrier)
-    original = h.operation
-    def before_entry(ticket, op, *args):
-        if op == "started":
-            h.barrier(*barrier)
-        return original(ticket, op, *args)
-    monkeypatch.setattr(h, "operation", before_entry)
-    h.faults[slug, "launch"] = "launched"
-    assert h.invoke()[0] == 1
+    phase = "before-prepare", slug, P2
+    close = "before-exit-gates", slug, "close"
+    h.paused.update((phase, close))
+
+    def lose_coordinator(handles):
+        h.until(lambda: h.seen(*phase))
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as edits:
+        edits.setattr(h, "wait", lose_coordinator)
+        with pytest.raises(KeyboardInterrupt):
+            h.invoke()
     attempt, = h.account.debits
-    h.recovering = True
+    owner, = json.loads(h.book.read_bytes())["owners"].values()
+    assert (owner["attempt"], owner["unit"], owner["state"]) == (attempt, P2, "active")
+    attach = h.attach
+
+    def attach_during_exchange(ticket):
+        handle = attach(ticket)
+        h.resume(*phase)
+        h.until(lambda: h.seen(*close))
+        return handle
+
+    monkeypatch.setattr(h, "attach", attach_during_exchange)
     h.describe(attempt, state="live")
+    h.recovering = True
     with h.running() as run:
-        h.until(lambda: h.seen("attach", slug) and h.seen("waiting") and h.seen(*barrier))
-        assert h.account.debits == [attempt] and not h.seen("release")
-        h.resume(*barrier)
+        h.until(lambda: h.seen("waiting"))
+        assert h.seen("waiting")[-1][-1] == (h.handles[attempt].pid,)
+        assert not h.seen("release")
+        h.resume(*close)
         refresh_result(run, h)
-    assert len(h.seen("attach")) == len(h.seen("launch")) == len(h.seen("receipt")) == 1
-    assert h.seen("receipt", slug, "close") and not h.account.active
+    assert h.account.debits == [attempt] and not h.account.active
+    assert len(h.seen("launch")) == len(h.seen("attach")) == len(h.seen("release")) == 1
+    assert [event[2] for event in h.seen("receipt", slug)] == [P2, "close"]
 
 
 @pytest.mark.parametrize("unit", [P2, "close"])

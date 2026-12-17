@@ -612,7 +612,7 @@ def hold(ctx, t):
     """A lost acknowledgement may race the child's exchange. Retain that attempt."""
     with ctx.locked() as book:
         row = book["owners"].get(owner_key(t))
-        if row and row["attempt"] == t["attempt"]:
+        if row and row["attempt"] == t["attempt"] and row["state"] != "held":
             row["state"] = "held"
             ctx.publish(book)
 
@@ -813,12 +813,12 @@ class Worker:
         return work_paths(self.ticket, revision=tip if tip != self.ticket["tip"] else None)
 
     @staticmethod
-    def receipt_writers(ctx, t, ev, revision):
+    def receipt_writers(ctx, t, ev, revision, *, allow_dirty=False):
         """Verify the authorized commit and recover its exact written paths."""
         need(ctx.db.git("rev-list", "--parents", "-1", revision).decode().split() == [revision, t["tip"]],
              "commit ancestry", Held)
         live, changed = work_paths(t, revision=revision)
-        need(not live, "uncommitted effects", Held)
+        need(allow_dirty or not live, "uncommitted effects", Held)
         key = t["slug"], t["unit"]
         pin = ev.records.get(key)
         need(pin and pin["revision"] == revision and ev.starting[t["slug"]] == t["base"],
@@ -1037,18 +1037,17 @@ def recover_owner(ctx, op, saved):
     committed = revision != t["tip"]
     pin, writers = None, {}
     if committed:
-        pin, writers = Worker.receipt_writers(ctx, t, ev, revision)
+        pin, writers = Worker.receipt_writers(ctx, t, ev, revision, allow_dirty=live)
     count = order.index(unit) + int(committed)
     need([u for u in order if (slug, u) in ev.records] == order[:count]
          and (saved.get("result") != "completed" or unit == "close" and pin)
          and (not saved.get("receipt") or saved["receipt"] == pin), "receipt prefix", Held)
 
-    handle = None
     if live:
         need(saved["state"] != "reserved" and callable(getattr(ctx.host, "attach", None)),
              "live attachment", Held)
-        handle = ctx.host.attach(deepcopy(op["ticket"]))
-        need(handle is not None, "live attachment", Held)
+        launch = SimpleNamespace(ctx=ctx, ticket=t, slot=op["slot"])
+        attach_ticket = deepcopy(t)
     authorize(ctx, t)
     checkout(t)
     with ctx.locked() as book:
@@ -1059,17 +1058,22 @@ def recover_owner(ctx, op, saved):
              "checkout changed", Held)
         dirty, _ = work_paths(t)
         need(live or not dirty, "unsettled checkout", Held)
-        if pin:
+        if pin and (not dirty or row.get("receipt") == pin):
             row["receipt"] = pin
             book["accepted"].update(writers)
         if live:
-            row["state"] = "yielding" if row.get("result") else "active"
+            need("result" not in row or row["result"] in ("wait", "completed") and isinstance(row.get("reason"), str),
+                 "worker disposition", Held)
+            row["state"] = "yielding" if "result" in row else "active"
         else:
             row["state"] = "held"
         ctx.publish(book)
         disposition = dict(row)
     if live:
-        return SimpleNamespace(ctx=ctx, ticket=t, slot=op["slot"], handle=handle)
+        # The worker can exchange its reservation while the host attaches.
+        launch.handle = ctx.host.attach(attach_ticket)
+        need(launch.handle is not None, "live attachment", Held)
+        return launch
     ctx.host.release(op["slot"])
     with ctx.locked() as book:
         need(match(book, t) == disposition, "reservation changed", Held)
@@ -1094,8 +1098,7 @@ def coordinate(ctx, *, operations=None):
             try:
                 launch = recover_owner(ctx, op, row)
             except Exception:
-                if row["state"] != "held":
-                    hold(ctx, op["ticket"])
+                hold(ctx, op["ticket"])
                 held.add(row["slug"])
                 waits[row["slug"]] = row["unit"] + " held uncertain worker effects"
             else:
@@ -1209,18 +1212,30 @@ def resume(root, name, *, harness, supervisor=None):
 
 def execute(root, name, harness, selected, workers, supervisor, *, recovering):
     """Return (exit code, public report). Never print host exceptions or private credentials."""
-    if not all(callable(getattr(supervisor, k, None)) for k in (
-            "run_grant", "binding", "verify", "reserve", "release", "setup", "launch", "wait", "stopped")):
-        return 2, "error supply a trusted roadmap supervisor\n"
     try:
+        if recovering:
+            road.ident(name)
+            need(harness in ("claude", "codex"), "invalid harness", Integration)
+            need(callable(getattr(supervisor, "saved_run", None)),
+                 "supply a trusted roadmap supervisor with saved run authority", Integration)
+        need(all(callable(getattr(supervisor, k, None)) for k in (
+            "run_grant", "binding", "verify", "reserve", "release", "setup", "launch", "wait", "stopped")),
+            "supply a trusted roadmap supervisor", Integration)
         operations = None
         if recovering:
-            need(callable(getattr(supervisor, "saved_run", None)), "missing supervisor saved run", Integration)
             saved = supervisor.saved_run(name)
             need(isinstance(saved, dict) and isinstance(saved.get("grant"), dict),
                  "missing saved run grant", Integration)
             need(saved.get("exclusive") is True, "exclusive takeover required", Held)
             grant = saved["grant"]
+            need(road.fields(grant, "project", "common_sha256", "provider", "manifest_sha256", "selected", "workers")
+                 and all(isinstance(grant[k], str) for k in ("project", "common_sha256", "provider", "manifest_sha256"))
+                 and road.OID.fullmatch(grant["project"]) and grant["provider"] in ("dvtp", "dvtm")
+                 and all(re.fullmatch(r"[0-9a-f]{64}", grant[k]) for k in ("common_sha256", "manifest_sha256"))
+                 and isinstance(grant["selected"], list) and grant["selected"]
+                 and all(road.ident(slug) for slug in grant["selected"])
+                 and len(set(grant["selected"])) == len(grant["selected"])
+                 and type(grant["workers"]) is int and grant["workers"] > 0, "invalid saved run grant", Integration)
             need(fingerprint(grant) == fingerprint(supervisor.run_grant()), "saved run authority", Held)
             selected, workers = grant["selected"], grant["workers"]
             operations = saved.get("operations")
