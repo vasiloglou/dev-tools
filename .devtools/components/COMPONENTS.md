@@ -1034,7 +1034,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: plugins.parity
 - also_runs: phase.state, routing.setup, coders.controller
 - tests: tests/test_process_roadmap.py, tests/test_plugin_parity.py, tests/test_plugins.py, tests/test_sync.py, tests/test_process_roadmap_dispatch.py, tests/test_dispatch_delivery.py
-- reread: 2026-12-17. Hold pending worker effects and mismatched resume grants. Check superseding writers even when the old blob matches. Isolate fenced close declarations and use the installed phase tool for native prerequisite policy.
+- reread: 2026-12-17. On refusal, withdraw only unchanged preparation files owned by the worker. Retain uncertain effects. Check base inputs against the starting revision in preview, dispatch and proof replay.
 
 ### milestone.permissions
 - does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.
@@ -1060,7 +1060,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: coders.attribution, milestone.grants, milestone.intake, phase.state, plugins.parity
 - tests: tests/test_review_tool.py, tests/test_milestone_actions.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
-- reread: 2026-12-17. Ignore list-nested ATX headings and recognize punctuation after emphasized findings labels in both plan review readers.
+- reread: 2026-12-17. Use the same finding label grammar for explicit declarations and mixed numbered headings. Expand tabs before classifying indented examples near Setext underlines.
 
 ## The phase workflow
 

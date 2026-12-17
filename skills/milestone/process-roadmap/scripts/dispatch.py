@@ -436,10 +436,7 @@ def candidate(ctx, ev, slug, unit):
     need(not missing, "need " + ",".join(missing))
     base = ev.starting.get(slug) or ev.base(slug)
     need(base and ev.db.ancestor(base, tip), "topic base")
-    for link in links:
-        if link["mode"] == "base":
-            need(ev.db.ancestor(link["record"]["revision"], base) and ev.db.bound(base, link) is not None,
-                 "base inputs")
+    need(ev.base_inputs(base, links), "base inputs")
     new = ev.db.tips[ref] is None
     need(not new or binding.get("create") is True, "setup grant")
     index = order.index(unit)
@@ -1001,6 +998,8 @@ def owner_state(row):
 
 
 def wait_action(reason):
+    if reason in ("base", "base inputs"):
+        return "reconcile-base"
     if reason.startswith("refresh "):
         return "refresh-checkout"
     if reason.startswith("need "):

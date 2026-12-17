@@ -109,7 +109,9 @@ def create_file(root, path, data):
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())
+            created = regular(stream.fileno())
         os.fsync(parent)
+        return created
 
 
 def distinct(paths):
@@ -120,7 +122,7 @@ def distinct(paths):
         seen.append(path)
 
 
-def write_inputs(ticket, *, checkout, evidence, before_write=None):
+def write_inputs(ticket, *, checkout, evidence, before_write=None, created=None):
     """Preflight the entire transfer, then publish only new, reserved files.
 
     The caller owns the active reservation and authenticated inputs permission.
@@ -174,7 +176,9 @@ def write_inputs(ticket, *, checkout, evidence, before_write=None):
     for index, (path, data) in enumerate(copies.items()):
         if before_write is not None:
             before_write(partial=index > 0)
-        create_file(root, path, data)
+        info = create_file(root, path, data)
+        if created is not None:
+            created[path] = info
     pins[manifest] = sha256(copies[manifest]).hexdigest()
     return pins
 
@@ -197,6 +201,7 @@ class Supervisor:
 
     def reset(self):
         self.inputs_ready = False
+        self.created = {}
         self.pins = {}
         self.record = None
         self.revision = None
@@ -231,7 +236,42 @@ class Supervisor:
             self.verify_commit()
         dispatch.need(self.owner.accepted or (self.revision is None and self.usage_proof is None),
                       "unaccepted effects", dispatch.Held)
+        if self.inputs_ready and self.created and not self.owner.accepted:
+            self.undo_preparation()
         self.current(audit=True, settling=True)
+
+    def undo_preparation(self):
+        """Withdraw only this unit's unchanged, untracked preparation files."""
+        live, _ = self.owner.audit()
+        self.check_pins()
+        dispatch.need(live == self.created.keys(), "uncommitted effects", dispatch.Held)
+        db = dispatch.Database(self.root)
+        try:
+            dispatch.need(db.git("ls-files", "-z", "--", *self.created) == b"",
+                          "staged inputs", dispatch.Held)
+        finally:
+            db.close()
+        with ExitStack() as stack:
+            files = []
+            for path, original in self.created.items():
+                parent, name = stack.enter_context(parent_fd(self.root, path))
+                files.append((parent, name, original))
+                self.check_created(parent, name, original)
+            for parent, name, original in files:
+                self.check_created(parent, name, original)
+                os.unlink(name, dir_fd=parent)
+                os.fsync(parent)
+        for path in self.created:
+            del self.pins[path]
+        self.created.clear()
+
+    @staticmethod
+    def check_created(parent, name, original):
+        current = os.stat(name, dir_fd=parent, follow_symlinks=False)
+        dispatch.need(os.path.samestat(original, current) and current.st_nlink == 1
+                      and current.st_ctime_ns == original.st_ctime_ns
+                      and current.st_mtime_ns == original.st_mtime_ns
+                      and current.st_mode == original.st_mode, "changed input", dispatch.Held)
 
     def wait(self, reason):
         # advance redacts host exceptions. Preserve only deliberate, known refusals.
@@ -390,7 +430,8 @@ class Supervisor:
             self.permit(unit, "inputs", after=partial)
 
         try:
-            pins = write_inputs(t, checkout=self.root, evidence=ev, before_write=approved)
+            pins = write_inputs(t, checkout=self.root, evidence=ev, before_write=approved,
+                                created=self.created)
         except dispatch.Wait as exc:
             self.wait(dispatch.public_reason(t, str(exc)))
         self.pins.update(pins)

@@ -501,6 +501,11 @@ class Evidence:
                 return "spec-ruling"
         return None
 
+    def base_inputs(self, base, links):
+        """Require the proof and bytes on the starting base, even after a topic merge."""
+        return all(base and self.db.ancestor(link["record"]["revision"], base)
+                   and self.db.bound(base, link) is not None for link in links if link["mode"] == "base")
+
     def input_links(self, key, tip, *, historical=False, revisions=None):
         links = []
         for edge in self.inputs[key]:
@@ -666,10 +671,8 @@ class Evidence:
                 return False
         elif not self.db.ancestor(base, self.base(slug)):
             return False
-        for link in links:
-            if link["mode"] == "base" and (not self.db.ancestor(link["record"]["revision"], base)
-                                           or self.db.bound(base, link) is None):
-                return False
+        if not self.base_inputs(base, links):
+            return False
         expected = dict(project=self.project, slug=slug, unit=unit, plan_sha256=self.plans[slug],
                         base=base, predecessor=previous, links=links)
         if history != expected or len(links) != len(self.inputs[key]):
@@ -727,6 +730,8 @@ class Evidence:
                 reason = "record"
             elif (reason is None and not previous and "ref" in item["base"]
                   and not self.db.ancestor(self.base(slug), tip)):
+                reason = "base"
+            elif not reason and not self.base_inputs(self.starting.get(slug) or self.base(slug), self.links[key]):
                 reason = "base"
             elif not reason and unit == "close":
                 reason = "close-ruling"

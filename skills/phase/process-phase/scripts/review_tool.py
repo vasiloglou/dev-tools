@@ -2989,13 +2989,16 @@ def _review_lines(answer, *, headings=False):
         raise ValueError("ambiguous numbered findings: unclosed example fence")
 
 
+FINDING_LABEL = re.compile(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)")
+
+
 def declarations(answer):
     """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
     labels, summaries, numbered = [], [], []
     competing_list = False
     for _, line, nested in _review_lines(answer):
         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
-        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
+        label = FINDING_LABEL.match(item)
         if not label:
             # Plain steps can accompany explicit IDs or an empty approval. They
             # compete only when this seat also uses implicit finding numbers.
@@ -3047,7 +3050,7 @@ def numbered_findings(answer, headings=None):
         else:
             # Only adjacent paragraph text can take a Setext underline.
             previous = None
-            if not block and not underline and not line.startswith(("    ", "\t")) and not line.lstrip().startswith(">"):
+            if not block and not underline and not line.expandtabs(4).startswith("    ") and not line.lstrip().startswith(">"):
                 previous = line.strip(), index
             continue
         previous = None
@@ -3058,8 +3061,10 @@ def numbered_findings(answer, headings=None):
         if label:
             section = None if (label[1] or "").strip().lower() in ("none", "0") else level
         elif section and level == section + 1:
-            item = re.match(r"([0-9]+)\.[ \t]+\S", title)
+            item = re.match(r"([0-9]+)\.[ \t]+(\S.*)", title)
             if item:
+                if FINDING_LABEL.match(item[2]):
+                    raise ValueError("ambiguous numbered findings: explicit finding ID in heading")
                 numbers.append(item[1])
                 if headings is not None:
                     headings.add(position)

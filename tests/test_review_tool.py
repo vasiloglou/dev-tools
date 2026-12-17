@@ -4450,3 +4450,26 @@ def test_pr190_round11_headings(tmp_path, side, section, body, count):
         ledger = plan_ledger(*(plan_row(fid=f"F{i+1}") for i in range(n)))
         problems = api["check_ledger"](tmp_path, ledger, True, plan_answers={"codex": answer})[1]
         assert bool(problems) == (n != count), problems
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("title", ["F2: Missing validation", "**F1a** — follow-up", "[F1] First", "F12. Issue"])
+def test_pr190_round15_mixed(tmp_path, side, title):
+    import runpy
+    api = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))
+    answer = f"## Findings\n### 1. {title}\nVERDICT: CHANGES_REQUESTED\n"
+    errors = api["check_ledger"](tmp_path, plan_ledger(plan_row()), True, plan_answers={"codex": answer})[1]
+    assert any("ambiguous" in error or "one finding format" in error for error in errors)
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("spaces", [0, 1, 2, 3])
+def test_pr190_round15_indent(tmp_path, side, spaces):
+    import runpy
+    api = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))
+    answer = ("## Findings\n\n### 1. First\n\n" + " " * spaces +
+              "\tx = 1\n---\n\n### 2. Second\nVERDICT: CHANGES_REQUESTED\n")
+    for count in (1, 2):
+        ledger = plan_ledger(*(plan_row(fid=f"F{i+1}") for i in range(count)))
+        errors = api["check_ledger"](tmp_path, ledger, True, plan_answers={"codex": answer})[1]
+        assert bool(errors) == (count == 1), errors

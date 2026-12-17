@@ -2521,3 +2521,78 @@ def test_pr190_round13_fenced_close(story):
     code, report = h.invoke()
     assert code == 0 and h.seen("receipt", s.slugs[2], "close"), report
     assert not h.seen("launch", s.slugs[3]) and "order" in report
+
+
+@pytest.mark.parametrize("reason", ["capture", "close-ruling", "debit", "edited", "staged", "replaced"])
+def test_pr190_round14_preparation(story, reason):
+    close = reason == "close-ruling"
+    s = refresh_seed(story(), prefixes={3: [P1, P2]} if close else {})
+    h = ResumeHost(s, (3,), 1)
+    slug = s.slugs[3]
+    root = refresh_checkout(h, slug)
+    manifest = root / s.folder(3) / "evidence" / ("close" if close else P1) / "inputs.json"
+    grant = h.bindings[slug]
+    if reason == "capture":
+        refresh_grant(grant, limits=dict(grant.read()["limits"], capture=0))
+    elif close:
+        refresh_grant(grant, auto=False)
+        h.denied.add((slug, reason))
+    elif reason == "debit":
+        h.cost[slug, "capture"] = grant.read()["limits"]["capture"]
+    else:
+        def deny_after_change(name, stage):
+            if stage != "prepare":
+                return True
+            if reason == "edited":
+                manifest.write_bytes(b"owner changes")
+            elif reason == "staged":
+                git(root, "add", str(manifest))
+            else:
+                replacement = manifest.with_suffix(".tmp")
+                replacement.write_bytes(manifest.read_bytes())
+                replacement.replace(manifest)
+            return False
+        h.grant_check = deny_after_change
+    code, report = h.invoke()
+    assert not h.errors and not h.seen("receipt") and not h.cost[slug, "controller"]
+    if reason in ("edited", "staged", "replaced"):
+        assert code == 1 and h.account.active and manifest.exists()
+        assert not h.seen("release")
+    else:
+        assert code == 0 and "wait " + ("capture" if reason == "debit" else reason) in report
+        assert not manifest.exists() and not git(root, "status", "--porcelain")
+        assert not h.account.active and len(h.seen("release")) == 1
+
+
+def test_pr190_round14_base(story):
+    from test_process_roadmap_dispatch import replay
+    s = story()
+    s.items[2]["base"] = {"ref": "refs/heads/main"}
+    refresh_seed(s)
+    git(s.root, "branch", "-f", s.items[2]["ref"][11:], s.proofs["contract"]["record"]["revision"])
+    h = ResumeHost(s, (2,), 1)
+    preview = replay(h, s.slugs[2])
+    assert preview["phases"].startswith("wait,") and preview["next"] == "reconcile-base"
+    code, report = h.invoke()
+    assert code == 0 and "wait base" in report and "next=reconcile-base" in report and not h.seen("launch")
+
+
+def test_pr190_round14_preinstalled_artifact(story):
+    s = refresh_seed(story(), finished=(0, 1, 2, 3, 4), prefixes={5: [P1, P2]})
+    h = ResumeHost(s, (5,), 1)
+    slug = s.slugs[5]
+    root = refresh_checkout(h, slug)
+    before = git(root, "rev-parse", "HEAD")
+    installed, copied = s.data["inputs"][-2:]
+    proof = s.proofs[installed["output"]]
+    dest = root / installed["dest"]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(refresh_bytes(s.root, proof["record"]["revision"], proof["path"]))
+    commit(root, "install verified input before launch")
+    s.by_tip[git(root, "rev-parse", "HEAD")] = deepcopy(s.by_tip[before])
+    original = dest.stat()
+    h.denied.add((slug, "prepare"))
+    code, report = h.invoke()
+    assert code == 0 and "wait prepare" in report and not h.account.active
+    assert os.path.samestat(original, dest.stat()) and not (root / copied["dest"]).exists()
+    assert not git(root, "status", "--porcelain")
