@@ -1,0 +1,3220 @@
+diff --git a/skills/milestone/process-roadmap/references/dispatch.md b/skills/milestone/process-roadmap/references/dispatch.md
+new file mode 100644
+index 00000000..0042bbc0
+--- /dev/null
++++ b/skills/milestone/process-roadmap/references/dispatch.md
+@@ -0,0 +1,180 @@
++# Dispatch authorized milestones
++
++Bare NAME and NAME preview read the committed roadmap. To request execution use
++`/dvtm:process-roadmap NAME run workers=3` or
++`/dvtp:process-roadmap NAME run workers=3`. With sync, invoke
++`process-roadmap` explicitly. Supply an optional `select=a,b` once. The skill
++maps these arguments to `NAME run --workers 3 --select a,b --harness codex`.
++The positive worker limit is required even for a single milestone.
++
++## Host entry
++
++Run from the canonical coordinator checkout using isolated Python with bytecode
++disabled. Resolve the reader in the selected installation. Claude Code exposes
++the plugin directory through `${CLAUDE_PLUGIN_ROOT}`. Codex uses its resolved
++plugin directory. For sync use the process-roadmap directory in the receipt.
++For a synced run deliver coders, workflow-routing, milestone/process-phase and
++milestone/process-roadmap under the same client skills directory. The worker
++also needs the version-matched native wave and lock helpers. For example, add
++the following scripts-only mapping to a Codex milestone sync. For Claude Code
++use the corresponding `.claude/skills` destination. Keep the saved workflow
++set to milestone.
++
++```toml
++[[sync]]
++source = "plugins/dvtm/skills/process-roadmap-phase/scripts"
++dest = ".agents/skills/process-roadmap-phase/scripts"
++```
++
++The measured worker currently requires a qualified Codex route with one
++controller producer. Preview is available to either harness.
++
++```python
++import runpy
++
++def dispatch_selected(skill, supervisor):
++    main = runpy.run_path(str(skill / "scripts/roadmap.py"))["main"]
++    return main(["derivation-backends", "run", "--workers", "3",
++                 "--select", "rule-backends", "--harness", "codex"],
++                supervisor=supervisor)
++```
++
++The application supplies the qualified external supervisor. A standalone shell
++has no supervisor. An application with an explicit coordinator directory can
++load `scripts/dispatch.py` from the same skill and call
++`run(root, name, harness="codex", selected=["rule-backends"], workers=3, supervisor=host)`
++to receive the exit code and public report. Keep private grants, account
++credentials, journals and transcripts outside all checkouts. The manifest
++describes refs, scopes and proofs. Resolve executables and credentials through
++the trusted host.
++
++## Admission and settlement
++
++1. Validate the saved workflow, manifest and full selection. Obtain fresh run
++   authority for the root commit, canonical Git common directory digest,
++   provider, manifest digest, selected slugs in manifest order and maximum
++   workers. Obtain a separate grant for each milestone. Retain manual plan,
++   spec and close gates except where the owner delegated the named milestone.
++2. Read the contiguous verified prefix at current topic tips. Find the first
++   unfinished phase or close and check each predecessor. Fenced example
++   headings can make the fallback order ambiguous. Obtain an explicit plan
++   order before running that milestone. Unselected producers can supply proofs.
++   Scan past waiting candidates to find work that fits.
++3. Compare the current refs and reservation generation under the shared Git
++   progress lock. Reserve the milestone, checkout and all unit write paths.
++   Check native waves in both directions, including directory, case and
++   Unicode aliases. Reserve account capacity before setup or launch. A new
++   topic requires an explicit creation grant at the pinned base. Recheck the
++   checkout after setup. Launch a distinct process in that checkout and keep
++   the coordinator in its original directory.
++4. Recheck authority before every effect and on acceptance. Exchange paths
++   only after replaying the committed receipt. Check close admission even
++   when the run begins with all phase receipts. When a successor shares a
++   previous writer's path, verify the accepted revision in its ancestry and
++   the accepted blob or deletion in the checkout. A stale sibling waits for
++   a separately authorized refresh and fresh comparisons.
++5. Reconsider eligible work on verified events. Confirm a process stop against
++   its handle and replay a completed close before releasing ownership and
++   capacity. Duplicate events earn no additional credit. Retain the charge
++   and reservation when launch, stop or effects remain uncertain.
++
++A qualified DuckDB close can release the first phase of rule-backends while
++PyRel and Soufflé are still working. Its third phase needs the preceding phase
++receipt and both verified support decisions. A recorded refusal with the
++declared proof can satisfy a decision input. Silence leaves the phase waiting.
++
++## Supervisor operations
++
++| Operation | Host responsibility |
++|---|---|
++| `run_grant()` | Return the current verified binding with `project`, `common_sha256`, `provider`, `manifest_sha256`, `selected` and `workers`. Reauthorize a changed tuple. |
++| `binding(slug)` | Return a fresh milestone binding with project and common digest, slug, full topic ref, canonical checkout, creation permission, plan digest, auto decision, route, selection, account, limits and `enforce_paths=True`. Enforce the paths before any write and permit independent audit afterward. |
++| `verify(slug, unit, tip)` | Return the verified ruling and record pins for this exact revision using the preview proof format, or no decision. |
++| `reserve(ticket)`, `release(slot)` | Atomically debit shared capacity across projects. Return an opaque slot or `None` on exhaustion. Release the corresponding slot once on confirmed settlement. |
++| `setup(ticket)`, `launch(ticket)` | Create only the approved topic and checkout if requested. Confirm setup with `True`. Launch an isolated checkout child and return its private process handle. |
++| `wait(handles)`, `stopped(handle)` | Wait on active handles and report an event carrying its attempt ID. Confirm process termination independently of messages from the child. |
++
++In the child call the installed worker from the **same** delivery using the
++ticket received at launch and freshly verified route and selection.
++
++```python
++def run_child(skill, ticket, host):
++    binding = host.binding(ticket["slug"])
++    advance = runpy.run_path(str(skill / "scripts/worker.py"))["advance_worker"]
++    return advance(ticket, route=binding["route"], selection=binding["selection"],
++                   supervisor=host)
++```
++
++Bind the branch and canonical checkout in the full qualified controller
++route. Use `scope="milestone"`, the slug, `phase=None`, all ordered phases,
++the selected provider and four enabled verification checks for native
++receipts, capture, review and refactoring. Keep one private measurement
++directory and trace root per worker. Retain the controller's model, executable,
++version, timeout and turn cap. Limit capture, controller, repair, review and
++commit effects separately. Account for independent reviews before launch.
++
++The child needs fresh access to the run grant, binding and verifier. Supply
++the ordinary controller callbacks `state()`, `receipt(unit)`,
++`reconcile(unit)`, `work(unit, stage)`, `stage(stage, unit, proof)` and
++`review(stage, unit)`. Use `None` for close. Report the exact completed prefix
++and the closed, repair and recovery flags. Use
++`authorize(route, selection, unit, stage, work=None)` to check current action
++grants, including milestone intake and gate rulings. Return `True` only for an
++authorized effect. Implement `debit(attempt, unit, action, key)` as an atomic,
++idempotent charge against the remaining limit. Implement `record_path(unit)`
++with a reserved, new numbered record path for that unit.
++
++The worker verifies entry and stopped usage for each coding turn. It checks
++base ancestry and exact input bytes and copies verified artifact blobs to
++distinct reserved destinations. Each unit commits its input manifest, even
++with no inputs. Its numbered record binds the manifest digest and outputs
++in one `dvt-roadmap-record` line. Replay the committed chain from the coordinator
++before acceptance. Audit actual writes including additions, deletions and both
++ends of renames. A child disposition alone cannot establish a receipt.
++
++## When an input changes
++
++Optional `host.steer(attempt, message)` tells an affected active worker the
++artifact path, old and new record revisions, comparison to rerun and base or
++destination to refresh. Delivery and acknowledgement are advisory. Admission
++and final receipt acceptance recheck the pins under the shared lock.
++
++With refresh authority, integrate the verified producer revision and matching
++bytes for a base input, or copy the exact blob to the reserved artifact
++destination. Recheck shared writer paths. Rerun affected comparisons in
++dependency order and commit a receipt binding the current predecessor and
++input links. For an already recorded unit, use the [successor proof format](preview.md#replacing-an-ordinary-proof).
++Stale receipts keep dependents waiting. An amended plan needs its own current
++ruling and renewed grant. Prior charges still count.
++
++## Recover an interrupted run
++
++Call the installed `roadmap.resume(root, name, harness="codex", supervisor=host)` for the exit code and public report. Supply the ordinary dispatch callbacks plus these recovery operations.
++
++| Call | Required result |
++|---|---|
++| `saved_run(name)` | Authenticate and return `{"grant": original_grant, "exclusive": True, "operations": operations}`. Attest sole coordinator ownership. Cross-machine takeover requires verified transfer and exclusion of the original writer. |
++| `attach(ticket)` | Verify the latest ticket and return the original live process handle. Continue through ordinary wait and stop confirmation without launching or charging again. |
++
++Return every unreleased operation in a list. Each entry carries `ticket` (latest private ticket), `slot` (raw reservation token), `state` (`live`, `stopped` or `unknown`) and `settled` (boolean). `settled=True` attests final charges and accounts for all external effects. Keep this inventory durable outside Git. A PID, missing heartbeat or empty local book cannot establish takeover.
++
++Match the original grant to fresh run authority and recheck each milestone binding. Reconcile attempts, slots, generations, units, checkouts and refs against shared owners. Retain ambiguous reservations. Before retrying a stopped attempt, require settlement, a clean checkout and verified history. Replay a phase or close committed before checkpoint and restore its writer pins. After cache loss, if 27 replaces contract A with B, hold 31 until 28 verifies its successor against B and 31’s base is refreshed. An edit or fork leaves the dependency unresolved.
++
++From the dev-tools checkout, exercise both isolated plugin installations with synthetic grants and local Git worktrees. Live unattended execution requires separate route qualification.
++
++```sh
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_process_roadmap.py::test_resume_journey -q
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_process_roadmap.py -k resume -q
++```
++
++## Blocked runs
++
++Exit 0 reports completion or an ordinary wait with the missing proof, authority
++or resource. Exit 1 holds unresolved effects for reconciliation. Exit 2 reports
++an invalid request or missing integration. A standalone request with an
++explicit positive worker limit exits 2 with supervisor setup guidance and
++leaves the checkout untouched. Keep preview available while arranging a
++qualified host. The offline delivery probes replay a completed phase and
++exercise the installed worker through close in a linked checkout using
++synthetic authority and local Git effects. Live route qualification belongs
++to the application.
+diff --git a/skills/milestone/process-roadmap/references/preview.md b/skills/milestone/process-roadmap/references/preview.md
+new file mode 100644
+index 00000000..a3754e43
+--- /dev/null
++++ b/skills/milestone/process-roadmap/references/preview.md
+@@ -0,0 +1,153 @@
++# Roadmap preview format v1
++
++Read `<planning_dir>/roadmaps/NAME.json` at the observing checkout's HEAD. The default root is `.planning`.
++Resolve the milestone workflow for the current client. A third checkout can read both topics from local Git objects.
++
++## Manifest
++
++Use UTF-8 JSON with unique keys. The top-level fields are integer `version`
++equal to 1, a nonempty ordered `milestones` array, and `outputs` and `inputs`
++arrays. Each object has exactly the fields shown for its form. This complete
++manifest previews a single phase and its close:
++
++```json
++{
++  "version": 1,
++  "milestones": [{
++    "slug": "catalog", "ref": "refs/heads/topic/catalog",
++    "base": {"ref": "refs/heads/main"},
++    "writes": {"phase-1": ["catalog/"], "close": ["exports/catalog.json"]}
++  }],
++  "outputs": [{"id":"catalog-data","from":"catalog","unit":"close","path":"exports/catalog.json","proof":"digest"}],
++  "inputs": []
++}
++```
++
++- Use lowercase ASCII slug segments separated by hyphens for names and IDs.
++  Each milestone has a unique slug and distinct full local topic branch ref.
++  A starting base is a full local branch ref or an object such as
++  `{"output":"catalog-data"}` naming a `base` input to its first phase.
++- Declare a nonempty write array for each numbered phase and for `close`.
++  Use literal repository-relative paths. End directory scopes with a slash.
++  Units may share scopes. Metadata paths, traversal, symlinks, ambiguous refs
++  and path aliases are invalid. Path comparisons use NFC and case folding.
++- Each output ID names one producer, unit, regular file within that unit's
++  writes and proof predicate. `digest` verifies SHA-256. `qualified` also
++  requires JSON `{"decision":"qualified"}`. `decision` requires
++  `{"decision":"supported"}` or `{"decision":"refused","reason":"unsupported operator"}`
++  with a nonblank reason. An absent result or failed job supplies no decision.
++- A base input has the form
++  `{"to":"reader","phase":"phase-1","output":"catalog-data","mode":"base"}`.
++  Its bytes and producer ancestry must be present on the consumer base.
++  An artifact input uses `"mode":"artifact"` and adds a distinct `dest`
++  inside the receiving unit's writes. Check source bytes and destination
++  compatibility in place. Output paths and artifact destinations must be
++  distinct, including parent/child overlaps.
++- Build predecessor edges in effective plan order, including final phase to
++  close, and one edge per named input. Reject unknown units, outputs, duplicate
++  edges, self-dependencies and cycles across the entire graph. Selection only
++  changes which rows can become eligible. Supply each selected slug once.
++
++In the [six-milestone example](../examples/derivation-backends.json), a verified
++DuckDB result can unblock the first phase of `rule-backends`. Its third phase
++still needs both the PyRel and Soufflé decisions and its own predecessor.
++To run eligible work, use an explicit worker limit and separate authorization.
++See the [dispatch contract](dispatch.md).
++
++## What counts as evidence
++
++Pin each ref once per observation, including HEAD, and recheck before reporting.
++Use the committed plan's `dvt-close` phase order when declared, otherwise use its phase headings.
++A ready topic with an unverified starting ref waits for reconciliation. With a missing plan, show the
++declared phases in numeric order and hold the milestone. A confirmed new
++topic may read its plan and gates at its declared base. An absent producer
++cannot supply an output. Uncertain history or a moving ref requires rechecking.
++
++For a phase with a committed native approval history, preview replays the stable
++installed milestone reader on the declared topic revision. Its plan binding,
++approved branch and completion record must agree. A missing reader or a contract
++that needs live verification holds the phase. Ordinary verifier callbacks cover
++ordinary decisions and close. Native completion also requires the roadmap record
++and its committed inputs before the phase or any scheduled output earns credit.
++A completed artifact input needs matching bytes at its destination at the record revision.
++
++Bind each verified fact to `project` (the unique root commit), `slug`, `unit`, `tip` and `plan_sha256`.
++The verifier supplies `review` and `ruling` pins with `path` and `sha256`. For a phase, `spec_ruling` also
++binds `spec_sha256`. Its optional `record` pin identifies the accepted record. Credit a contiguous prefix. Each
++record pin identifies a revision, path and SHA-256. At that revision, read the
++regular blob at the cited path and verify its digest and ancestry. The record's
++`dvt-roadmap-record` JSON line pins an input history file by path and SHA-256
++and maps output IDs to path and SHA-256. The history binds project, slug, unit,
++plan digest, starting base, predecessor record and ordered input links. Each
++link identifies its output, producer ref and record pin, path, digest, mode
++and destination. Follow these proofs through the producer's own inputs. A
++rewritten record, changed plan or changed blob holds the dependent claim.
++
++## Replacing an ordinary proof
++
++The first `dvt-roadmap-record` line has exactly `inputs` and `outputs`. On the
++declared topic, commit a new, higher-numbered record for the same unit. Its
++line adds exactly one field, `supersedes`, with three members.
++
++| Member | Required value |
++|---|---|
++| `record` | The immediately prior verified record pin with its exact `revision`, `path` and `sha256`. |
++| `check` | A blob pin (`path`, `sha256`) for JSON containing exactly `project`, `slug`, `unit`, `prior`, `plan_sha256`, `inputs` and `outputs`. Set `prior` to the old record pin. Copy `inputs` and `outputs` from the new marker. |
++| `ruling` | A blob pin for JSON containing exactly `check` (the fresh check pin) and `"decision":"approved"`. |
++
++Write the refreshed input manifest, check and ruling at new paths under the
++milestone’s `evidence/<unit>/` within its declared writes. Preserve earlier
++records and evidence for replay. At both the new record revision and the
++current topic tip, `verify(slug, unit, tip)` must return the new record pin
++and matching `supersedes` alongside the ordinary verified decision. Replacing
++a close or following up after close also requires owner authority recorded
++as `"followup":true` in the verifier fact.
++
++A gap, fork, rewritten history or missing ruling blocks the proof. A phase
++with native approval history still requires native verification.
++
++## Trusted observations
++
++Standalone CLI calls have no live observer. Expect `live=unavailable free=?`
++and `worker=?`. An ordinary project decision that needs an unavailable
++verifier yields `verify` and `next=verify-decision`. Report both the decision
++and live waits where applicable. Current capacity alone cannot settle a ruling.
++
++A trusted Python host can use the same entry from the project root. Run the
++host with bytecode disabled. In this adapter the caller has already verified
++the delivery, captured the public live summary and bound its workflow verifier
++to this project. The callback takes `(slug, unit, tip)` and returns a verified
++decision for that exact revision, or `None` if unavailable.
++
++```python
++import runpy
++
++def report(release, verify, free, active, paths):
++    api = runpy.run_path(str(release / "skills/process-roadmap/scripts/roadmap.py"))
++    live = dict(status="current", free=free, active=list(active), paths=list(paths))
++    return api["main"](["derivation-backends", "preview", "--harness", "codex"],
++                       observer={"verify": verify, "live": live})
++```
++
++Pass current observations only for the generation actually observed. A stale
++host supplies `{"status":"stale"}`. Only a trusted host can attest that a topic
++has never existed via `new`, a sequence of milestone slugs. Keep private
++journals and tokens outside the report. Manifest fields cannot select a
++verifier, import a module or issue a command.
++
++## Output and exits
++
++Exit 0 prints the complete preview, including legitimate waits, with empty
++stderr. The header gives the roadmap name, live status, free slots and
++`authority=unchecked`. Each milestone row follows manifest order. Read its
++selection, first unfinished unit, last verified unit, worker, ordered phase
++states, verified input IDs, immediate waits and next action. A dash denotes
++an empty list or absent unit. Close appears under current or last.
++
++Only a selected current phase with satisfied dependencies, gates and live
++constraints can become eligible. Confirmed activity remains visible during
++a recheck. Wait reasons list the immediate predecessor first, missing inputs
++in declaration order, then current gates and resource restrictions. A valid
++preview reads evidence without launching workers, copying artifacts or
++granting authority. A malformed request, route conflict or unsupported
++operation exits 2 with a single diagnostic on stderr and empty stdout.
+diff --git a/skills/milestone/process-roadmap/scripts/dispatch.py b/skills/milestone/process-roadmap/scripts/dispatch.py
+new file mode 100644
+index 00000000..108f32a4
+--- /dev/null
++++ b/skills/milestone/process-roadmap/scripts/dispatch.py
+@@ -0,0 +1,1261 @@
++"""Coordinate milestone workers through the invoking application's trusted supervisor.
++
++Load this installed module with runpy. In the checkout child construct Worker(ticket, host)
++once. Call current() before each effect (allow_commit=True only between the authorized
++commit and acceptance), scope(paths) before granting writes, audit() before use and
++after effects, and accept() immediately
++after the native complete or close attestation. Call exchange(unit) before preparing
++the next unit, including "close" from reconcile(None) after the verified final phase.
++The initial null admission and the controller's plan effect retain the current unit.
++The ticket is updated in place.
++inputs, predecessor, outputs, manifest_path and base in it describe the current unit.
++Use evidence for the pinned Phase 1 reader. Call finish("completed"), finish("wait",
++stage) or finish("held") before reporting to the parent. Only the parent releases a
++slot, after it has independently confirmed stop. An exception with unknown effects
++requires a hold. Wait and Held carry public reason codes only.
++"""
++
++from contextlib import contextmanager
++from copy import copy, deepcopy
++from functools import lru_cache
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import re
++import runpy
++import stat
++import subprocess
++import tempfile
++from types import SimpleNamespace
++import uuid
++
++
++HERE = Path(__file__).resolve().parent
++road = SimpleNamespace(**runpy.run_path(str(HERE / "roadmap.py")))
++
++
++class Wait(ValueError):
++    """A known boundary blocked progress before the proposed effect."""
++
++
++class Held(ValueError):
++    """Ownership must survive this invocation."""
++
++
++class Integration(ValueError):
++    """The requested integration is unavailable."""
++
++
++def need(condition, reason, error=Wait):
++    if not condition:
++        raise error(reason)
++
++
++def checksum(data):
++    return sha256(data).hexdigest()
++
++
++def fingerprint(value):
++    return checksum(json.dumps(value, sort_keys=True, separators=(",", ":"),
++                               allow_nan=False).encode())
++
++
++def native_hash(value):
++    return checksum((json.dumps(value, sort_keys=True, indent=2) + "\n").encode())
++
++
++@lru_cache(maxsize=1)
++def companions():
++    home = HERE.parents[1]
++    if home.name == "milestone" and home.parent.name == "skills":
++        skills = home.parent
++        folder = skills / "phase/process-phase/scripts"
++    else:
++        skills = home
++        folder = skills / "process-phase/scripts"
++        if not (folder / "milestone_state.py").is_file():
++            folder = skills / "process-roadmap-phase/scripts"
++    def installed(path):
++        need(path.resolve() == path and path.is_file(), "missing reservation integration", Integration)
++        return SimpleNamespace(**runpy.run_path(str(path)))
++    native = installed(folder / "milestone_state.py")
++    execution = SimpleNamespace(**native.Milestone.companion("milestone_execution.py"))
++    need(hasattr(execution, "roadmap_book"), "incompatible wave integration", Integration)
++    return (native, execution, installed(folder / "phase_tool.py").registration_lock,
++            installed(skills / "workflow-routing/scripts/setup.py"))
++
++
++class Database(road.Snapshot):
++    """Refresh all ref names in one observation. Only immutable Git reads are shared."""
++
++    def __init__(self, root):
++        super().__init__(root)
++        self.batch = None
++
++    def object(self, oid):
++        need(road.OID.fullmatch(oid), "invalid revision", Held)
++        if self.batch is None:
++            self.batch = subprocess.Popen(["git", "--no-replace-objects", "cat-file", "--batch"],
++                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++                                          stderr=subprocess.DEVNULL, cwd=self.root, env=self.env)
++        self.batch.stdin.write(oid.encode() + b"\n")
++        self.batch.stdin.flush()
++        header = self.batch.stdout.readline().split()
++        need(len(header) == 3 and header[0] == oid.encode(), "missing object", Held)
++        size = int(header[2])
++        data = self.batch.stdout.read(size)
++        need(len(data) == size and self.batch.stdout.read(1) == b"\n", "invalid object", Held)
++        return header[1], data
++
++    def close(self):
++        if self.batch is not None:
++            self.batch.stdin.close()
++            self.batch.stdout.close()
++            self.batch.wait()
++            self.batch = None
++
++    def git(self, *args, fresh=False):
++        if args[:2] == ("cat-file", "blob"):
++            if args not in self.cache:
++                kind, data = self.object(args[2])
++                need(kind == b"blob", "invalid blob", Held)
++                self.cache[args] = data
++            return self.cache[args]
++        if args[:2] == ("ls-tree", "-z"):
++            # Feed Snapshot.entry the ordinary ls-tree layout. A single local
++            # cat-file process serves immutable objects throughout a worker.
++            oid = args[2]
++            kind, data = self.object(oid)
++            if kind == b"commit":
++                tree, ref = data.split(b"\n", 1)[0].split()
++                need(tree == b"tree", "invalid commit", Held)
++                kind, data = self.object(ref.decode())
++            need(kind == b"tree", "invalid tree", Held)
++            rows = []
++            width = len(oid) // 2
++            pos = 0
++            while pos < len(data):
++                end = data.index(b"\0", pos)
++                mode, name = data[pos:end].split(b" ", 1)
++                obj = data[end + 1:end + 1 + width]
++                need(len(obj) == width, "invalid tree", Held)
++                # Snapshot.entry uses the mode and object ID, including for
++                # symlinks and gitlinks. It rejects normalized name aliases.
++                kind = {b"40000": b"tree", b"160000": b"commit"}.get(mode, b"blob")
++                rows.append(mode.zfill(6) + b" " + kind + b" " + obj.hex().encode() + b"\t" + name + b"\0")
++                pos = end + 1 + width
++            return b"".join(rows)
++        return super().git(*args, fresh=fresh)
++
++    def refs(self, refs):
++        refs = set(refs)
++        result = dict.fromkeys(refs)
++        if "HEAD" in refs:
++            result["HEAD"] = self.resolve("HEAD", fresh=True)
++        refs.discard("HEAD")
++        if refs:
++            rows = self.git("for-each-ref", "--format=%(refname)%00%(objectname)%00%(objecttype)%00%(symref)",
++                            *sorted(refs), fresh=True)
++            for line in rows.splitlines():
++                name, oid, kind, sym = line.split(b"\0")
++                name = os.fsdecode(name)
++                if name in refs:
++                    need(kind == b"commit" and not sym and road.OID.fullmatch(oid.decode()),
++                         "ambiguous topic")
++                    result[name] = oid.decode()
++        return result
++
++
++def fenced_order(plan):
++    fence = None
++    ambiguous = explicit = False
++    for line in plan.splitlines():
++        marker = re.match(rb"^ {0,3}(" + b"\x60" + rb"{3,}|~{3,})(.*)$", line)
++        if marker:
++            token, tail = marker.groups()
++            if fence is None:
++                # A backtick in a backtick fence's info string rules out an opener.
++                if token.startswith(b"~") or b"\x60" not in tail:
++                    fence = token
++            elif token.startswith(fence) and not tail.strip(b" \t"):
++                fence = None
++        elif fence and (re.match(rb"^### Phase [1-9][0-9]*\b", line) or line.startswith(b"dvt-close ")):
++            ambiguous = True
++        elif fence is None and line.startswith(b"dvt-close "):
++            explicit = True
++    return ambiguous and not explicit
++
++
++class RunEvidence(road.Evidence):
++    """An ambiguous order blocks this producer and its dependents only."""
++
++    def set_plan(self, slug, tip):
++        path = f"{self.folder(slug)}/notes/{slug}-plan.md"
++        plan = self.db.blob(tip, path)
++        if plan and fenced_order(plan):
++            self.orders[slug] = road.plan_order(None, self.items[slug]["writes"])
++            self.plans[slug] = None
++            self.revisions[slug] = tip
++            return
++        super().set_plan(slug, tip)
++
++
++def gitpath(db, option):
++    raw = db.git("rev-parse", "--path-format=absolute", option, fresh=True)
++    need(raw, "checkout")
++    return Path(os.fsdecode(raw.rstrip(b"\n")))
++
++
++class Context:
++    def __init__(self, root, name, harness, selected, workers, host):
++        road.ident(name)
++        need(harness in ("claude", "codex") and type(workers) is int and workers > 0,
++             "invalid invocation", Integration)
++        self.root, self.name, self.harness = Path(root).resolve(), name, harness
++        self.host = host
++        self.planning, self.plugin = road.delivery(self.root, harness)
++        self.native, self.execution, self.registration_lock, self.routing = companions()
++        provider = self.provider(self.root)
++        self.db = Database(self.root)
++        try:
++            self.load(name, workers, selected, provider)
++        except BaseException:
++            self.db.close()
++            raise
++
++    def load(self, name, workers, selected, provider):
++        need(gitpath(self.db, "--show-toplevel") == self.root, "invalid root", Integration)
++        self.common = gitpath(self.db, "--git-common-dir").resolve()
++        head = self.db.resolve("HEAD")
++        raw = self.db.blob(head, f"{self.planning}/roadmaps/{name}.json")
++        need(raw is not None, "missing manifest", Integration)
++        self.manifest = road.decode(raw, selected=selected)
++        order = [m["slug"] for m in self.manifest["milestones"]]
++        selected = road.selection(selected)
++        self.selected = [slug for slug in order if selected is None or slug in selected]
++        roots = self.db.git("rev-list", "--max-parents=0", head).splitlines()
++        need(len(roots) == 1 and self.db.git("rev-parse", "--is-shallow-repository").strip() == b"false",
++             "project authority")
++        self.grant = dict(project=roots[0].decode(), common_sha256=checksum(os.fsencode(self.common)),
++                          provider=provider, manifest_sha256=checksum(raw), selected=self.selected, workers=workers)
++        self.head = head
++        self.refs = {"HEAD", *(m["ref"] for m in self.manifest["milestones"]),
++                     *(m["base"]["ref"] for m in self.manifest["milestones"] if "ref" in m["base"])}
++        self.path = self.common / "dvt-roadmap-reservations.json"
++        self.routing_files = route_files(self.root, self.harness)
++        self.run_authority()
++
++    def provider(self, root):
++        _, providers = self.routing.project_route(root, harness=self.harness)
++        if not providers:
++            config, _ = self.routing.saved_route(root)
++            need(config and config["delivery"].get(self.harness) == "sync" and config["workflow"] == "milestone",
++                 "provider authority")
++            # A synced workflow uses its canonical provider in controller selections.
++            return self.routing.NAMESPACES[config["workflow"]]
++        need(len(providers) == 1, "provider authority")
++        return next(iter(providers))
++
++    def run_authority(self):
++        need(fingerprint(self.host.run_grant()) == fingerprint(self.grant), "run authority")
++
++    def observe(self):
++        self.db.tips = self.db.refs(self.refs)
++        need(self.db.tips["HEAD"] == self.head, "coordinator revision changed")
++        observation = dict(verify=self.host.verify, new=self.selected)
++        # Keep this observation's tips with its facts when a later replay samples new refs.
++        # The immutable object caches and batch reader still belong to the context.
++        ev = RunEvidence(copy(self.db), self.manifest, self.planning, observation, self.plugin)
++        ev.evaluate(self.manifest)
++        return ev
++
++    @contextmanager
++    def locked(self):
++        path = self.common / "dvt-milestone-progress.lock"
++        if path.is_symlink() or path.exists() and (not path.is_file() or path.stat().st_nlink != 1):
++            raise Held("unsafe reservation lock")
++        with self.registration_lock(path, "BAD_PROGRESS"):
++            try:
++                book = self.execution.roadmap_book(self.common)
++            except (OSError, ValueError, TypeError, KeyError):
++                raise Held("invalid reservations") from None
++            yield book
++
++    def publish(self, book):
++        book["generation"] += 1
++        with tempfile.NamedTemporaryFile(dir=self.common, delete=False) as stream:
++            temp = Path(stream.name)
++            try:
++                stream.write((json.dumps(book, sort_keys=True) + "\n").encode())
++                stream.flush()
++                os.fsync(stream.fileno())
++            except BaseException:
++                temp.unlink(missing_ok=True)
++                raise
++        try:
++            os.replace(temp, self.path)
++            fd = os.open(self.common, os.O_RDONLY)
++            try:
++                os.fsync(fd)
++            finally:
++                os.close(fd)
++        finally:
++            temp.unlink(missing_ok=True)
++
++
++def route_files(root, harness):
++    paths = [".devtools/workflow-routing.json", ".devtools/phase_tool.settings.json",
++             ".devtools-receipt.json", ".devtools.toml", ".devtools/workflow-routing/hooks.json",
++             ".claude/settings.json", ".claude/settings.local.json", ".codex/config.toml"]
++    values = {}
++    for name in paths:
++        p = root / name
++        need(p.resolve() == p, "route")
++        values[name] = checksum(p.read_bytes()) if p.exists() else None
++    return values
++
++
++def first(ev, slug):
++    return next((u for u in ev.orders[slug] if (slug, u) not in ev.records), None)
++
++
++def current_binding(ctx, slug):
++    binding = ctx.host.binding(slug)
++    need(isinstance(binding, dict), "milestone authority")
++    need(binding.get("enforce_paths") is True, "missing host scope enforcement", Integration)
++    return binding
++
++
++def checkout(ticket, *, absent=False):
++    root = Path(ticket["checkout"])
++    need(root.is_absolute() and root.resolve() == root and root != Path(ticket["root"]), "checkout")
++    if absent:
++        need(not root.exists(), "checkout")
++        return
++    need(root.is_dir(), "checkout")
++    db = Database(root)
++    lines = db.git("rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir",
++                   "--symbolic-full-name", "HEAD")
++    expected = [os.fsencode(root), os.fsencode(ticket["ref"])]
++    need(lines and len(lines.splitlines()) == 3, "checkout")
++    location, common, ref = lines.splitlines()
++    need([location, ref] == expected and checksum(os.fsencode(Path(os.fsdecode(common)).resolve()))
++         == ticket["grant"]["common_sha256"], "checkout branch")
++
++
++def record_marker(record):
++    prefix = b"dvt-roadmap-record "
++    body, = [line[len(prefix):] for line in record.splitlines() if line.startswith(prefix)]
++    return road.document(body)
++
++
++def relevant_refs(ev, slug, unit):
++    refs, sources = {}, {}
++    seen = set()
++    producers = {o["id"]: pair for pair, outputs in ev.outputs.items() for o in outputs}
++    def visit(pair):
++        if pair in seen:
++            return
++        seen.add(pair)
++        item, step = pair
++        topic = ev.items[item]["ref"]
++        refs[topic] = ev.db.tips[topic]
++        base = ev.items[item]["base"]
++        if "ref" in base:
++            refs[base["ref"]] = ev.db.tips[base["ref"]]
++        for prior in ev.orders[item][:ev.orders[item].index(step) + 1]:
++            for edge in ev.inputs[item, prior]:
++                source = producers[edge["output"]]
++                proof = ev.proofs.get(edge["output"])
++                if proof:
++                    item_proof = sources.setdefault(edge["output"], dict(
++                        slug=source[0], output=edge["output"], plan_sha256=ev.plans[source[0]],
++                        comparisons=[], **proof))
++                    comparison = [item, prior, edge.get("dest", "base")]
++                    if comparison not in item_proof["comparisons"]:
++                        item_proof["comparisons"].append(comparison)
++                visit(source)
++    visit((slug, unit))
++    for source in sources.values():
++        tip = refs[source["ref"]]
++        if tip != source["record"]["revision"]:
++            # The evidence reader verified these bindings at the record revision.
++            # A later tip must still carry the same output, record and inputs receipt.
++            record = ev.db.bound(tip, source["record"])
++            need(record is not None and ev.db.bound(tip, source) is not None
++                 and ev.db.bound(tip, record_marker(record)["inputs"]) is not None,
++                 "changed proof or topic", Held)
++    return refs, list(sources.values())
++
++
++def candidate(ctx, ev, slug, unit):
++    binding = current_binding(ctx, slug)
++    ref = ev.items[slug]["ref"]
++    selection, route = binding.get("selection"), binding.get("route")
++    need(all(binding.get(k) == ctx.grant[k] for k in ("project", "common_sha256"))
++         and binding.get("ref") == ref and binding.get("slug") == slug, "milestone authority")
++    need(isinstance(selection, dict) and selection.get("scope") == "milestone"
++         and selection.get("milestone") == slug and selection.get("phase") is None
++         and selection.get("provider") == ctx.grant["provider"] and selection.get("harness") == ctx.harness,
++         "selection authority")
++    checks = selection.get("verification")
++    need(ctx.harness == "codex", "unsupported measured route", Integration)
++    need(isinstance(checks, dict) and all(checks.get(k) is True for k in
++         ("capture", "native", "review", "refactoring")), "verification authority")
++    need(isinstance(route, dict) and route.get("producer") == "controller", "capture producer")
++    need(isinstance(binding.get("checkout"), str) and route.get("repo") == binding["checkout"]
++         and route.get("branch") == ref[11:], "checkout route")
++    need(type(binding.get("auto")) is bool and isinstance(binding.get("account"), str) and binding["account"]
++         and isinstance(binding.get("limits"), dict) and all(type(binding["limits"].get(k)) is int
++         and binding["limits"][k] >= 0 for k in ("capture", "controller", "repair", "review", "commit")),
++         "milestone authority")
++    order = ev.orders[slug]
++    need(order[:-1] == selection.get("phases"), "phase order")
++    tip = ev.revisions[slug]
++    need(tip, "topic base")
++    need(ev.plans[slug], "plan order")
++    need(binding.get("plan_sha256") == ev.plans[slug], "plan authority")
++    need(first(ev, slug) == unit, "unit order")
++    key = slug, unit
++    reason = ev.reasons.get(key)
++    if reason == "close-ruling" and unit == "close":
++        # Preview marks the forthcoming close ruling as a gate. The worker must
++        # still obtain that ruling before close-record. A failed proof stays failed.
++        reason = ev.gate(slug, unit, tip, ev.fact(slug, unit, tip))
++    need(not reason, reason or "gate")
++    links = ev.links[key]
++    missing = [e["output"] for e in ev.inputs[key] if not any(l["output"] == e["output"] for l in links)]
++    need(not missing, "need " + ",".join(missing))
++    base = ev.starting.get(slug) or ev.base(slug)
++    need(base and ev.db.ancestor(base, tip), "topic base")
++    for link in links:
++        if link["mode"] == "base":
++            need(ev.db.ancestor(link["record"]["revision"], base) and ev.db.bound(base, link) is not None,
++                 "base inputs")
++    new = ev.db.tips[ref] is None
++    need(not new or binding.get("create") is True, "setup grant")
++    index = order.index(unit)
++    paths = ev.items[slug]["writes"][unit]
++    manifest_path = f"{ev.folder(slug)}/evidence/{unit}/inputs.json"
++    need(road.inside(paths, manifest_path), "inputs scope")
++    pins, sources = relevant_refs(ev, slug, unit)
++    fact = ev.fact(slug, unit, tip)
++    t = dict(root=str(ctx.root), name=ctx.name, harness=ctx.harness, project=ctx.grant["project"],
++             grant=ctx.grant, slug=slug, ref=ref, checkout=binding["checkout"], unit=unit, tip=tip,
++             base=base, paths=paths, plan_sha256=ev.plans[slug], order=order, new=new,
++             inputs=links, outputs=ev.outputs[key], predecessor=ev.records.get((slug, order[index-1])) if index else None,
++             manifest_path=manifest_path, pins=pins, sources=sources, binding_id=fingerprint(binding),
++             native=(slug, unit, tip) in ev.native, gate_id=fingerprint(fact),
++             account_id=native_hash(binding["account"]), head=ctx.head)
++    checkout(t, absent=new)
++    if not new:
++        need(ctx.provider(Path(t["checkout"])) == ctx.grant["provider"], "provider authority")
++    return t
++
++
++def owner_key(t):
++    return t["project"] + "/" + t["slug"]
++
++
++def match(book, t):
++    row = book["owners"].get(owner_key(t))
++    need(row and all(row[k] == t[k] for k in ("attempt", "unit", "tip", "base", "generation",
++                                              "binding_id", "paths", "ref")), "reservation changed", Held)
++    return row
++
++
++def fresh_pins(ctx, refs):
++    try:
++        return ctx.db.refs(refs)
++    except (Wait, road.Invalid):
++        raise Held("changed proof or topic") from None
++
++
++def verified_refs(ctx, t, ev=None):
++    """Replay moved producers outside the reservation lock, using one set of tips."""
++    pins = t["pins"] | {"HEAD": t["head"]}
++    actual = fresh_pins(ctx, pins) if ev is None else {ref: ev.db.tips[ref] for ref in pins}
++    moved = {ref for ref in pins if ref != t["ref"] and pins[ref] != actual[ref]}
++    if not moved and ev is None:
++        return actual
++    reason = "changed proof or topic"
++    producers = {source["ref"] for source in t["sources"]}
++    # Manifest topics are disjoint from all starting refs. HEAD is never a producer.
++    need(moved <= producers and all(ctx.db.ancestor(pins[r], actual[r]) for r in moved),
++         reason, Held)
++    try:
++        ev = ev or ctx.observe()
++        observed, sources = relevant_refs(ev, t["slug"], t["unit"])
++        if actual[t["ref"]] in (None, t["tip"]):
++            fact = ev.fact(t["slug"], t["unit"], t["tip"])
++            need(fingerprint(fact) == t["gate_id"], reason, Held)
++        order = ev.orders[t["slug"]]
++        index = order.index(t["unit"])
++        prior = ev.records.get((t["slug"], order[index - 1])) if index else None
++        need((observed | {"HEAD": ev.db.tips["HEAD"]}) == actual and sources == t["sources"]
++             and prior == t["predecessor"] and ev.links[t["slug"], t["unit"]] == t["inputs"],
++             reason, Held)
++    except (Wait, road.Invalid):
++        raise Held(reason) from None
++    return actual
++
++
++def check_refs(ctx, t, *, committed=False, observed=None):
++    # Locked callers supply the observation so no verifier can run under the lock.
++    actual = verified_refs(ctx, t) if observed is None else observed
++    need(fresh_pins(ctx, actual) == actual, "changed proof or topic", Held)
++    tip = actual[t["ref"]]
++    if committed:
++        need(tip and ctx.db.ancestor(t["tip"], tip), "changed topic", Held)
++    else:
++        need(tip == t["pins"][t["ref"]], "changed proof or topic", Held)
++    # Advance only producer pins. The consumer's own commit needs a separate receipt.
++    t["pins"].update((ref, actual[ref]) for ref in t["pins"] if ref != t["ref"])
++    return tip
++
++
++def native_tracks(ctx, t):
++    path = ctx.common / "dvt-milestone-waves.json"
++    if not path.exists() and not path.is_symlink():
++        return [], []
++    db = ctx.native.Checkout(ctx.root, SimpleNamespace(), revision=ctx.head)
++    native = ctx.native.Milestone(db, ctx.planning, t["slug"], t["order"][0]).execution
++    _, rows = native.reservations()
++    tracks, limits = [], []
++    for value in rows.values():
++        if native.released(value):
++            continue
++        row = value["admission"]
++        need(row["project"] == t["project"], "unmapped wave", Held)
++        need(row["milestone"] != t["slug"] and "refs/heads/" + row["branch"] != t["ref"], "wave milestone")
++        limits.append(row["limits"])
++        for item in row["assignments"].values():
++            track = item["track"]
++            need(track["paths"] and all(road.path_name(p, scope=True) for p in track["paths"]),
++                 "unmapped wave", Held)
++            tracks.append(dict(track, account=native_hash(track["account"])))
++    return tracks, limits
++
++
++def source_owners(ctx, book, t):
++    for source in t["sources"]:
++        owner = book["owners"].get(t["project"] + "/" + source["slug"])
++        if owner and not ctx.db.ancestor(source["record"]["revision"], owner["tip"]):
++            need(owner["state"] != "held" and owner.get("receipt") == source["record"], "producer receipt")
++
++
++def refresh(ctx, t, path, pin):
++    tip = t["tip"]
++    entry = ctx.db.entry(tip, path)
++    reason = "refresh " + path
++    need(ctx.db.ancestor(pin["revision"], tip) and (list(entry) if entry else None) == pin["entry"], reason)
++    if t["new"] and not Path(t["checkout"]).exists():
++        return
++    target = Path(t["checkout"]) / path
++    need(target.resolve() == target, reason)
++    if entry is None:
++        need(not target.exists(), reason)
++    else:
++        need(target.is_file() and target.stat().st_nlink == 1
++             and bool(target.stat().st_mode & stat.S_IXUSR) == (entry[0] == "100755")
++             and target.read_bytes() == ctx.db.blob(tip, path), reason)
++
++
++def available(ctx, book, t, *, exchange=False):
++    source_owners(ctx, book, t)
++    tracks, limits = native_tracks(ctx, t)
++    workers = t["grant"]["workers"]
++    for key, row in book["owners"].items():
++        need(row["project"] == t["project"], "foreign reservation", Held)
++        if key == owner_key(t):
++            if exchange:
++                match(book, exchange)
++                continue
++            if row["state"] == "held":
++                raise Held("held reservation")
++            raise Wait("reserved milestone")
++        need(row["ref"] != t["ref"] and row["checkout_id"] != native_hash(t["checkout"]), "reserved checkout")
++        workers = min(workers, row["workers"])
++        tracks.append(dict(coder=row["driver"], account=row["account_id"], paths=row["paths"]))
++    for path in t["paths"]:
++        need(not any(road.overlap(path, p) for track in tracks for p in track["paths"]), "path " + path)
++    tracks.append(dict(coder=t["harness"], account=t["account_id"], paths=t["paths"]))
++    need(len(tracks) <= workers, "capacity")
++    for limit in limits:
++        try:
++            ctx.execution.capacity(tracks, limit)
++        except ctx.native.Refusal:
++            raise Wait("wave capacity") from None
++    for path, pin in book["accepted"].items():
++        if any(road.overlap(path, p) for p in t["paths"]):
++            refresh(ctx, t, path, pin)
++
++
++def reservation(t):
++    keys = ("attempt", "unit", "ref", "tip", "base", "paths", "binding_id", "generation",
++            "account_id", "project", "slug")
++    return dict({k: t[k] for k in keys}, state="reserved", workers=t["grant"]["workers"],
++                driver=t["harness"], checkout_id=native_hash(t["checkout"]), slot_id=None,
++                coordinator_pid=t["coordinator_pid"])
++
++
++def authorize(ctx, t):
++    ctx.run_authority()
++    need(ctx.routing_files == route_files(ctx.root, ctx.harness), "route changed")
++    binding = current_binding(ctx, t["slug"])
++    need(fingerprint(binding) == t["binding_id"], "milestone authority")
++    return binding
++
++
++def hold(ctx, t):
++    """A lost acknowledgement may race the child's exchange. Retain that attempt."""
++    with ctx.locked() as book:
++        row = book["owners"].get(owner_key(t))
++        if row and row["attempt"] == t["attempt"] and row["state"] != "held":
++            row["state"] = "held"
++            ctx.publish(book)
++
++
++def discard(ctx, t):
++    with ctx.locked() as book:
++        match(book, t)
++        del book["owners"][owner_key(t)]
++        ctx.publish(book)
++
++
++def work_paths(t, *, revision=None):
++    """Inspect staged, unstaged, untracked and committed names, including both rename ends."""
++    db = Database(Path(t["checkout"]))
++    db.env.update(GIT_CONFIG_COUNT="2", GIT_CONFIG_KEY_0="core.fsmonitor", GIT_CONFIG_VALUE_0="false",
++                  GIT_CONFIG_KEY_1="core.untrackedCache", GIT_CONFIG_VALUE_1="false")
++    def paths(*args):
++        data = db.git(*args)
++        need(data is not None, "scope audit", Held)
++        return {os.fsdecode(p) for p in data.split(b"\0") if p}
++    diff = ("diff", "--no-renames", "--no-ext-diff", "--no-textconv", "--name-only", "-z",
++            "--ignore-submodules=none")
++    live = paths(*diff, "--") | paths(*diff, "--cached", "--") | paths(
++        "ls-files", "--others", "--exclude-standard", "-z", "--")
++    committed = paths(*diff, t["tip"], revision, "--") if revision else set()
++    for path in live | committed:
++        road.path_name(path)
++        need(road.inside(t["paths"], path), "undeclared write", Held)
++        p = db.root / path
++        need(p.resolve() == p and (not p.exists() or p.is_file() and p.stat().st_nlink == 1),
++             "unsafe write", Held)
++    return live, committed
++
++
++def clean_checkout(t):
++    try:
++        live, _ = work_paths(t)
++    except Held:
++        raise Wait("checkout changes") from None
++    need(not live, "checkout changes")
++
++
++def admit(snapshot, slug, unit, *, host):
++    """Reserve, debit and dispatch one candidate. Return the parent's private launch handle."""
++    ctx, ev = snapshot
++    t = candidate(ctx, ev, slug, unit)
++    authorize(ctx, t)
++    if not t["new"]:
++        clean_checkout(t)
++    t.update(attempt=uuid.uuid4().hex, coordinator_pid=os.getpid())
++    observed = verified_refs(ctx, t, ctx.observe())
++    with ctx.locked() as book:
++        available(ctx, book, t)
++        check_refs(ctx, t, observed=observed)
++        t["generation"] = book["generation"] + 1
++        book["owners"][owner_key(t)] = reservation(t)
++        ctx.publish(book)
++    # The durable pending owner already excludes every competing local writer.
++    # Account calls, setup, launch, and stop confirmation take no Git lock.
++    try:
++        slot = host.reserve(deepcopy(t))
++    except Exception:
++        hold(ctx, t)
++        raise Held("capacity acknowledgement") from None
++    if slot is None:
++        discard(ctx, t)
++        raise Wait("account capacity")
++    remote_started = False
++    try:
++        with ctx.locked() as book:
++            row = match(book, t)
++            row["slot_id"] = fingerprint(slot)
++            ctx.publish(book)
++        authorize(ctx, t)
++        if t["new"]:
++            observed = verified_refs(ctx, t)
++            with ctx.locked() as book:
++                match(book, t)
++                source_owners(ctx, book, t)
++                check_refs(ctx, t, observed=observed)
++            remote_started = True
++            need(host.setup(deepcopy(t)) is True, "setup acknowledgement", Held)
++            t["pins"] = t["pins"] | {t["ref"]: t["tip"]}
++            checkout(t)
++            clean_checkout(t)
++        checkout(t)
++        need(ctx.provider(Path(t["checkout"])) == ctx.grant["provider"], "provider authority")
++        authorize(ctx, t)
++        observed = verified_refs(ctx, t, ctx.observe())
++        with ctx.locked() as book:
++            row = match(book, t)
++            source_owners(ctx, book, t)
++            check_refs(ctx, t, observed=observed)
++            row["state"] = "active"
++            ctx.publish(book)
++        remote_started = True
++        handle = host.launch(deepcopy(t))
++        need(handle is not None, "launch acknowledgement", Held)
++    except Wait:
++        if remote_started:
++            hold(ctx, t)
++            raise Held("dispatch acknowledgement") from None
++        try:
++            host.release(slot)
++            discard(ctx, t)
++        except Exception:
++            hold(ctx, t)
++            raise Held("capacity acknowledgement") from None
++        raise
++    except Exception:
++        hold(ctx, t)
++        raise Held("dispatch acknowledgement") from None
++    return SimpleNamespace(ctx=ctx, ticket=t, slot=slot, handle=handle)
++
++
++STAGES = frozenset(("admission", "inputs", "prepare", "ready", "plan", "implementation", "gates", "diff",
++                    "repair", "affected-gates", "refactoring", "attest", "record", "commit", "complete",
++                    "exit-gates", "close-review", "sweep", "close-ruling", "close-record", "close",
++                    "capture", "controller", "review", "recovery", "close-reconciliation"))
++
++
++def public_reason(t, reason):
++    # A host exception or controller message may contain grants, journal paths or transcripts.
++    if reason in STAGES or reason in ("order", "record", "verify", "spec-ruling", "plan-ruling",
++                                      "plan authority", "milestone authority", "run authority", "capacity",
++                                      "wave capacity", "topic base", "base inputs", "checkout changes",
++                                      "scope", "receipt", "route changed", "phase order", "reserved milestone"):
++        return reason
++    return "wait"
++
++
++class Worker:
++    """Child-side checks and atomic publication. Each instance belongs to one attempt."""
++
++    def __init__(self, ticket, host):
++        self.ticket, self.host = ticket, host
++        grant = ticket["grant"]
++        self.ctx = Context(ticket["root"], ticket["name"], ticket["harness"], grant["selected"],
++                           grant["workers"], host)
++        try:
++            self.enter(ticket)
++        except BaseException:
++            self.ctx.db.close()
++            raise
++
++    def enter(self, ticket):
++        need(self.ctx.grant == ticket["grant"] and self.ctx.head == ticket["head"], "run authority", Held)
++        self.checkout_routes = route_files(Path(ticket["checkout"]), ticket["harness"])
++        planning, plugin = road.delivery(Path(ticket["checkout"]), ticket["harness"])
++        need(planning == self.ctx.planning and plugin == self.ctx.plugin, "checkout route")
++        self.current()
++        self.evidence = self.ctx.observe()
++        observed = verified_refs(self.ctx, ticket, self.evidence)
++        pin = candidate(self.ctx, self.evidence, ticket["slug"], ticket["unit"])
++        check_refs(self.ctx, ticket, observed=observed)
++        need(all(pin[k] == ticket[k] for k in pin if k != "new"), "changed admission", Held)
++        self.accepted = None
++
++    def current(self, *, allow_commit=False):
++        """Check the fresh binding, checkout, owner generation and relevant immutable pins."""
++        ctx, t = self.ctx, self.ticket
++        authorize(ctx, t)
++        if not t["native"]:
++            fact = self.host.verify(t["slug"], t["unit"], t["tip"])
++            need(fingerprint(fact) == t["gate_id"], "changed gate", Held)
++        checkout(t)
++        need(route_files(Path(t["checkout"]), t["harness"]) == self.checkout_routes, "route changed", Held)
++        observed = verified_refs(ctx, t)
++        with ctx.locked() as book:
++            row = match(book, t)
++            need(row["state"] == "active" and row["slot_id"], "reservation changed", Held)
++            source_owners(ctx, book, t)
++            tip = check_refs(ctx, t, committed=allow_commit or bool(row.get("receipt")), observed=observed)
++            if row.get("receipt"):
++                need(tip == row["receipt"]["revision"], "receipt changed", Held)
++        return tip
++
++    def scope(self, paths):
++        """Check proposed literal file destinations before delegating work or writing inputs."""
++        t = self.ticket
++        for path in paths:
++            road.path_name(path)
++            need(road.inside(t["paths"], path), "undeclared write", Held)
++            root = Path(t["checkout"])
++            target = root / path
++            need(target.resolve() == target and (not target.exists() or
++                 target.is_file() and target.stat().st_nlink == 1), "unsafe write", Held)
++            parent = root
++            for part in path.split("/"):
++                if parent.is_dir():
++                    need(all(p.name == part or road.normalized(p.name) != road.normalized(part)
++                             for p in parent.iterdir()), "path alias", Held)
++                parent = parent / part
++        return True
++
++    def audit(self, *, allow_commit=False):
++        tip = self.current(allow_commit=allow_commit)
++        return work_paths(self.ticket, revision=tip if tip != self.ticket["tip"] else None)
++
++    @staticmethod
++    def receipt_writers(ctx, t, ev, revision, *, allow_dirty=False):
++        """Verify the authorized commit and recover its exact written paths."""
++        need(ctx.db.git("rev-list", "--parents", "-1", revision).decode().split() == [revision, t["tip"]],
++             "commit ancestry", Held)
++        live, changed = work_paths(t, revision=revision)
++        need(allow_dirty or not live, "uncommitted effects", Held)
++        key = t["slug"], t["unit"]
++        pin = ev.records.get(key)
++        need(pin and pin["revision"] == revision and ev.starting[t["slug"]] == t["base"],
++             "unverified receipt", Held)
++        record = ev.db.bound(revision, pin)
++        marker = record_marker(record)
++        expected = {k: t[k] for k in ("project", "slug", "unit", "plan_sha256", "base", "predecessor")}
++        raw = ev.db.bound(revision, marker["inputs"], t["manifest_path"])
++        need(raw is not None and road.document(raw) == dict(expected, links=t["inputs"]), "inputs receipt", Held)
++        writers = {}
++        for path in changed:
++            entry = ctx.db.entry(revision, path)
++            need(entry is None or entry[0] in ("100644", "100755"), "unsafe write", Held)
++            writers[path] = dict(revision=revision, entry=list(entry) if entry else None)
++        return pin, writers
++
++    def accept(self):
++        """Replay the just-attested record in the coordinator checkout before crediting it."""
++        ctx, t = self.ctx, self.ticket
++        revision = self.current(allow_commit=True)
++        ev = ctx.observe()
++        pin, writers = self.receipt_writers(ctx, t, ev, revision)
++        self.current(allow_commit=True)
++        observed = verified_refs(ctx, t, ev)
++        with ctx.locked() as book:
++            row = match(book, t)
++            source_owners(ctx, book, t)
++            need(row["state"] == "active" and check_refs(ctx, t, committed=True, observed=observed) == revision,
++                 "changed receipt", Held)
++            need(not row.get("receipt") or row["receipt"] == pin, "changed receipt", Held)
++            row["receipt"] = pin
++            book["accepted"].update(writers)
++            ctx.publish(book)
++        self.accepted, self.evidence = pin, ev
++        return pin
++
++    def exchange(self, unit):
++        """Use the existing slot for the immediate successor, or raise Wait before its effects."""
++        ctx, t = self.ctx, self.ticket
++        if unit == t["unit"]:
++            self.current()
++            return t
++        self.current()
++        order = t["order"]
++        i = order.index(t["unit"])
++        need(self.accepted and order[i + 1:i + 2] == [unit], "unit order", Held)
++        # accept() has already replayed the graph. Resample if a sibling produced
++        # a decision between acceptance and this exchange.
++        ev = self.evidence
++        if ctx.db.refs(ctx.refs) != ev.db.tips:
++            ev = ctx.observe()
++        previous = verified_refs(ctx, t, ev)
++        need(check_refs(ctx, t, committed=True, observed=previous) == self.accepted["revision"],
++             "changed receipt", Held)
++        nxt = candidate(ctx, ev, t["slug"], unit)
++        need(nxt["predecessor"] == self.accepted and nxt["base"] == t["base"] and
++             nxt["binding_id"] == t["binding_id"], "changed predecessor", Held)
++        authorize(ctx, nxt)
++        clean_checkout(nxt)
++        observed = verified_refs(ctx, nxt)
++        with ctx.locked() as book:
++            row = match(book, t)
++            need(row["state"] == "active" and row.get("receipt") == self.accepted, "changed receipt", Held)
++            available(ctx, book, nxt, exchange=t)
++            check_refs(ctx, nxt, observed=observed)
++            nxt.update(attempt=t["attempt"], coordinator_pid=t["coordinator_pid"], generation=book["generation"] + 1)
++            book["owners"][owner_key(t)] = dict(reservation(nxt), state="active", slot_id=row["slot_id"])
++            ctx.publish(book)
++        t.update(nxt)
++        self.evidence, self.accepted = ev, None
++        return t
++
++    def finish(self, status, reason="wait"):
++        """Persist the local disposition before reporting an event. Never release the slot here."""
++        t, ctx = self.ticket, self.ctx
++        if status == "held":
++            hold(ctx, t)
++            ctx.db.close()
++            return status
++        need(status in ("completed", "wait"), "worker disposition", Held)
++        with ctx.locked() as book:
++            row = match(book, t)
++            need(row["state"] == "active", "reservation changed", Held)
++            if status == "completed":
++                need(t["unit"] == "close" and self.accepted and self.accepted == row.get("receipt"),
++                     "unverified close", Held)
++            row.update(state="yielding", result=status, reason=public_reason(t, reason))
++            ctx.publish(book)
++        ctx.db.close()
++        return status
++
++
++def settle(ticket, event, *, host):
++    """Settle a parent's launch after confirmed stop. Event contents confer no release authority."""
++    launch = ticket
++    ctx, t = launch.ctx, launch.ticket
++    if event.get("attempt") != t["attempt"] or host.stopped(launch.handle) is not True:
++        return None
++    key = owner_key(t)
++    with ctx.locked() as book:
++        row = book["owners"].get(key)
++        need(row and row["attempt"] == t["attempt"] and row["slot_id"] == fingerprint(launch.slot),
++             "uncertain owner", Held)
++        need(row["state"] == "yielding" and row.get("result") in ("wait", "completed"),
++             "uncertain worker effects", Held)
++        saved = dict(row)
++    if saved["result"] == "completed":
++        ev = ctx.observe()
++        need(saved["unit"] == "close" and saved.get("receipt") and
++             ev.records.get((t["slug"], "close")) == saved["receipt"], "unverified close", Held)
++        refs, _ = relevant_refs(ev, t["slug"], "close")
++        refs["HEAD"] = ctx.head
++    with ctx.locked() as book:
++        need(book["owners"].get(key) == saved, "changed worker disposition", Held)
++        if saved["result"] == "completed":
++            need(fresh_pins(ctx, refs) == refs, "changed close", Held)
++    host.release(launch.slot)
++    with ctx.locked() as book:
++        need(book["owners"].get(key) == saved, "changed worker disposition", Held)
++        del book["owners"][key]
++        ctx.publish(book)
++    return saved
++
++
++def owner_state(row):
++    if os.name == "posix":
++        try:
++            os.kill(row["coordinator_pid"], 0)
++        except ProcessLookupError:
++            return "held"
++        except PermissionError:
++            pass
++    return row["state"]
++
++
++def wait_action(reason):
++    if reason.startswith("refresh "):
++        return "refresh-checkout"
++    if reason.startswith("need "):
++        return "verify-inputs"
++    if reason.startswith("path ") or reason in ("capacity", "account capacity", "wave capacity",
++                                                "reserved milestone", "reserved checkout", "wave milestone"):
++        return "wait-release"
++    return "check-authority"
++
++
++def steer_changed(ctx, active, sent):
++    steer = getattr(ctx.host, "steer", None)
++    if not callable(steer):
++        return
++    try:
++        ev = ctx.observe()
++    except (Wait, Held, road.Invalid):
++        return
++    for attempt, launch in active.items():
++        for source in launch.ticket["sources"]:
++            proof = ev.proofs.get(source["output"])
++            old = source["record"]["revision"]
++            if not proof or proof["record"] == source["record"]:
++                continue
++            new = proof["record"]["revision"]
++            for slug, unit, target in source["comparisons"]:
++                message = (f"{source['path']} changed from {old} to {new}. "
++                           f"Refresh {target} and rerun the {slug} {unit} comparison.")
++                if (attempt, message) in sent:
++                    continue
++                sent.add((attempt, message))
++                try:
++                    steer(attempt, message)
++                except Exception:
++                    continue
++
++
++def saved_owners(ctx, operations):
++    """Pair the entire private inventory with the selected local reservations."""
++    with ctx.locked() as book:
++        owners = {row["slug"]: row for row in book["owners"].values() if row["slug"] in ctx.selected}
++    need(len(operations) == len(owners) <= ctx.grant["workers"], "operation inventory", Held)
++    slots = set()
++    pairs = []
++    for op in operations:
++        t = op["ticket"]
++        row = owners.pop(t["slug"], None)
++        need(row and op["slot"] is not None and t["root"] == str(ctx.root) and t["name"] == ctx.name
++             and t["head"] == ctx.head and t["harness"] == ctx.harness and t["project"] == ctx.grant["project"]
++             and fingerprint(t["grant"]) == fingerprint(ctx.grant), "operation identity", Held)
++        identity = reservation(t)
++        del identity["state"], identity["slot_id"]
++        slot = fingerprint(op["slot"])
++        need(slot not in slots and row["slot_id"] == slot
++             and fingerprint(identity) == fingerprint({k: row[k] for k in identity}),
++             "reservation identity", Held)
++        slots.add(slot)
++        pairs.append((op, row))
++    return pairs
++
++
++def recover_owner(ctx, op, saved):
++    t = deepcopy(op["ticket"])
++    live = op["state"] == "live"
++    need(live or op["state"] == "stopped" and op["settled"] is True, "unsettled operation", Held)
++    slug, unit = t["slug"], t["unit"]
++    binding = authorize(ctx, t)
++    checkout(t)
++    tree = Path(t["checkout"])
++    need(tree == Path(binding["checkout"]) and ctx.provider(tree) == ctx.grant["provider"],
++         "checkout authority", Held)
++    need(road.delivery(tree, ctx.harness) == (ctx.planning, ctx.plugin), "checkout route", Held)
++    ev = ctx.observe()
++    order = ev.orders[slug]
++    revision = ev.db.tips[t["ref"]]
++    need(revision and t["ref"] == ev.items[slug]["ref"] and order == t["order"]
++         and t["paths"] == ev.items[slug]["writes"][unit] and ev.plans[slug] == t["plan_sha256"]
++         and fingerprint(ev.fact(slug, unit, t["tip"])) == t["gate_id"], "operation evidence", Held)
++    observed = verified_refs(ctx, t, ev)
++    committed = revision != t["tip"]
++    pin, writers = None, {}
++    if committed:
++        pin, writers = Worker.receipt_writers(ctx, t, ev, revision, allow_dirty=live)
++    count = order.index(unit) + int(committed)
++    need([u for u in order if (slug, u) in ev.records] == order[:count]
++         and (saved.get("result") != "completed" or unit == "close" and pin)
++         and (not saved.get("receipt") or saved["receipt"] == pin), "receipt prefix", Held)
++
++    if live:
++        need(saved["state"] != "reserved" and callable(getattr(ctx.host, "attach", None)),
++             "live attachment", Held)
++        launch = SimpleNamespace(ctx=ctx, ticket=t, slot=op["slot"])
++        attach_ticket = deepcopy(t)
++    authorize(ctx, t)
++    checkout(t)
++    with ctx.locked() as book:
++        row = match(book, t)
++        need(row == saved, "reservation changed", Held)
++        source_owners(ctx, book, t)
++        need(check_refs(ctx, t, committed=committed, observed=observed) == revision,
++             "checkout changed", Held)
++        dirty, _ = work_paths(t)
++        need(live or not dirty, "unsettled checkout", Held)
++        if pin and (not dirty or row.get("receipt") == pin):
++            row["receipt"] = pin
++            book["accepted"].update(writers)
++        if live:
++            need("result" not in row or row["result"] in ("wait", "completed") and isinstance(row.get("reason"), str),
++                 "worker disposition", Held)
++            row["state"] = "yielding" if "result" in row else "active"
++        else:
++            row["state"] = "held"
++        ctx.publish(book)
++        disposition = dict(row)
++    if live:
++        # The worker can exchange its reservation while the host attaches.
++        launch.handle = ctx.host.attach(attach_ticket)
++        need(launch.handle is not None, "live attachment", Held)
++        return launch
++    ctx.host.release(op["slot"])
++    with ctx.locked() as book:
++        need(match(book, t) == disposition, "reservation changed", Held)
++        del book["owners"][owner_key(t)]
++        ctx.publish(book)
++
++
++def coordinate(ctx, *, operations=None):
++    host = ctx.host
++    active, waits, stopped, held = {}, {}, set(), set()
++    actions = {}
++    notices = set()
++    proofs = {slug: [] for slug in ctx.selected}
++    # Validate scope integration for the whole selection before writing anything.
++    for slug in ctx.selected:
++        binding = host.binding(slug)
++        if binding is not None:
++            need(isinstance(binding, dict) and binding.get("enforce_paths") is True,
++                 "missing host scope enforcement", Integration)
++    if operations is not None:
++        for op, row in saved_owners(ctx, operations):
++            try:
++                launch = recover_owner(ctx, op, row)
++            except Exception:
++                hold(ctx, op["ticket"])
++                held.add(row["slug"])
++                waits[row["slug"]] = row["unit"] + " held uncertain worker effects"
++            else:
++                if launch is not None:
++                    active[row["attempt"]] = launch
++    while True:
++        busy = {launch.ticket["slug"] for launch in active.values()}
++        pending = [s for s in ctx.selected if s not in busy | held | stopped]
++        if pending and len(active) < ctx.grant["workers"]:
++            try:
++                ev = ctx.observe()
++                with ctx.locked() as book:
++                    owners = {o["slug"]: owner_state(o) for o in book["owners"].values()}
++            except Exception:
++                if not active:
++                    raise
++                for slug in pending:
++                    held.add(slug)
++                    waits[slug] = "held changed observation"
++                pending = []
++            for slug in pending:
++                proofs[slug] = list(dict.fromkeys(link["output"] for unit in ev.orders[slug]
++                                                 for link in ev.links.get((slug, unit), [])))
++                if slug in owners:
++                    if owners[slug] == "held":
++                        held.add(slug)
++                        waits[slug] = "held reservation"
++                    else:
++                        waits[slug] = "wait reserved milestone"
++                        actions[slug] = wait_action("reserved milestone")
++                    continue
++                unit = first(ev, slug)
++                if unit is None:
++                    waits[slug] = "completed"
++                    stopped.add(slug)
++                    continue
++                try:
++                    launch = admit((ctx, ev), slug, unit, host=host)
++                except Wait as exc:
++                    reason = str(exc)
++                    actions[slug] = wait_action(reason)
++                    waits[slug] = unit + " wait " + reason
++                except Held as exc:
++                    held.add(slug)
++                    waits[slug] = unit + " held " + str(exc)
++                except Integration:
++                    if not active:
++                        raise
++                    held.add(slug)
++                    waits[slug] = unit + " held host integration"
++                except Exception:
++                    held.add(slug)
++                    waits[slug] = unit + " held invalid reservation or authority"
++                else:
++                    active[launch.ticket["attempt"]] = launch
++                    waits[slug] = unit + " active"
++                    if len(active) == ctx.grant["workers"]:
++                        break
++        if not active:
++            break
++        try:
++            event = host.wait([launch.handle for launch in active.values()])
++            steer_changed(ctx, active, notices)
++            launch = active.get(event.get("attempt"))
++            if launch is None:
++                continue
++            slug = launch.ticket["slug"]
++            try:
++                saved = settle(launch, event, host=host)
++            except Exception:
++                hold(ctx, launch.ticket)
++                held.add(slug)
++                waits[slug] = "held uncertain worker effects"
++            else:
++                if saved is None:
++                    continue
++                if saved["result"] == "wait":
++                    reason = public_reason(launch.ticket, saved["reason"])
++                    actions[slug] = wait_action(reason)
++                    waits[slug] = saved["unit"] + " wait " + reason
++                    if not saved.get("receipt"):
++                        stopped.add(slug)
++                else:
++                    waits[slug] = "completed"
++                    stopped.add(slug)
++            del active[launch.ticket["attempt"]]
++        except Exception:
++            for launch in active.values():
++                hold(ctx, launch.ticket)
++            raise Held("supervisor acknowledgement") from None
++    report = []
++    for slug in ctx.selected:
++        state = waits.get(slug, "wait")
++        if slug in held:
++            action = "reconcile-effects"
++        elif state == "completed":
++            action = "none"
++        else:
++            action = actions.get(slug, "check-authority")
++        report.append(f"{slug} {state} verified={','.join(proofs[slug]) or '-'} next={action}\n")
++    return int(bool(held)), "".join(report)
++
++
++def run(root, name, *, harness, selected=None, workers, supervisor=None):
++    return execute(root, name, harness, selected, workers, supervisor, recovering=False)
++
++
++def resume(root, name, *, harness, supervisor=None):
++    return execute(root, name, harness, None, None, supervisor, recovering=True)
++
++
++def execute(root, name, harness, selected, workers, supervisor, *, recovering):
++    """Return (exit code, public report). Never print host exceptions or private credentials."""
++    try:
++        if recovering:
++            road.ident(name)
++            need(harness in ("claude", "codex"), "invalid harness", Integration)
++            need(callable(getattr(supervisor, "saved_run", None)),
++                 "supply a trusted roadmap supervisor with saved run authority", Integration)
++        need(all(callable(getattr(supervisor, k, None)) for k in (
++            "run_grant", "binding", "verify", "reserve", "release", "setup", "launch", "wait", "stopped")),
++            "supply a trusted roadmap supervisor", Integration)
++        operations = None
++        if recovering:
++            saved = supervisor.saved_run(name)
++            need(isinstance(saved, dict) and isinstance(saved.get("grant"), dict),
++                 "missing saved run grant", Integration)
++            need(saved.get("exclusive") is True, "exclusive takeover required", Held)
++            grant = saved["grant"]
++            need(road.fields(grant, "project", "common_sha256", "provider", "manifest_sha256", "selected", "workers")
++                 and all(isinstance(grant[k], str) for k in ("project", "common_sha256", "provider", "manifest_sha256"))
++                 and road.OID.fullmatch(grant["project"]) and grant["provider"] in ("dvtp", "dvtm")
++                 and all(re.fullmatch(r"[0-9a-f]{64}", grant[k]) for k in ("common_sha256", "manifest_sha256"))
++                 and isinstance(grant["selected"], list) and grant["selected"]
++                 and all(road.ident(slug) for slug in grant["selected"])
++                 and len(set(grant["selected"])) == len(grant["selected"])
++                 and type(grant["workers"]) is int and grant["workers"] > 0, "invalid saved run grant", Integration)
++            need(fingerprint(grant) == fingerprint(supervisor.run_grant()), "saved run authority", Held)
++            selected, workers = grant["selected"], grant["workers"]
++            operations = saved.get("operations")
++            need(isinstance(operations, list), "missing operation inventory", Held)
++        ctx = Context(root, name, harness, selected, workers, supervisor)
++        try:
++            if recovering:
++                need(fingerprint(ctx.grant) == fingerprint(grant), "saved run authority", Held)
++            return coordinate(ctx, operations=operations)
++        finally:
++            ctx.db.close()
++    except Integration as exc:
++        return 2, "error " + str(exc) + "\n"
++    except Wait as exc:
++        return 0, "wait " + str(exc) + "\n"
++    except Held as exc:
++        return 1, "held " + str(exc) + "\n"
++    except road.Invalid:
++        return 2, "error invalid roadmap or workflow\n"
++    except (KeyError, TypeError, ValueError, OSError, UnicodeError, RecursionError):
++        return 2, "error invalid dispatch inputs\n"
++    except Exception:
++        return 1, "held supervisor unavailable\n"
+diff --git a/skills/milestone/process-roadmap/scripts/roadmap.py b/skills/milestone/process-roadmap/scripts/roadmap.py
+new file mode 100644
+index 00000000..b8e5fd27
+--- /dev/null
++++ b/skills/milestone/process-roadmap/scripts/roadmap.py
+@@ -0,0 +1,965 @@
++"""Read a milestone roadmap and its committed evidence from local Git snapshots."""
++
++from collections import defaultdict
++from graphlib import CycleError, TopologicalSorter
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import re
++import runpy
++import stat
++import subprocess
++import sys
++from types import SimpleNamespace
++import unicodedata
++
++
++class Invalid(ValueError):
++    """A request has no valid preview."""
++
++
++def require(condition, message="invalid-manifest"):
++    if not condition:
++        raise Invalid(message)
++
++
++def document(raw):
++    def unique(pairs):
++        result = dict(pairs)
++        require(len(result) == len(pairs), "duplicate-key")
++        return result
++
++    def invalid_constant(_):
++        raise Invalid("invalid-json")
++
++    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=invalid_constant)
++
++
++def fields(obj, *keys):
++    return isinstance(obj, dict) and obj.keys() == set(keys)
++
++
++def ident(value):
++    require(isinstance(value, str) and re.fullmatch("[a-z0-9]+(?:-[a-z0-9]+)*", value))
++    return value
++
++
++def normalized(value):
++    return unicodedata.normalize("NFC", value).casefold()
++
++
++def path_name(value, *, scope=False):
++    require(isinstance(value, str) and value and not re.search(r"[\x00-\x1f\x7f\\:*?\[\]]", value),
++            "invalid-path")
++    parts = (value.removesuffix("/") if scope else value).split("/")
++    require(all(normalized(p) not in ("", ".", "..", ".git") and not p.endswith(".")
++                for p in parts), "invalid-path")
++    return value
++
++
++def branch(value):
++    require(isinstance(value, str) and value.startswith("refs/heads/"), "invalid-ref")
++    path_name(value)
++    require(not any(c in value for c in (" ", "~", "^", "@{", ".."))
++            and all(not p.startswith(".") and not p.endswith(".lock") for p in value.split("/")),
++            "invalid-ref")
++    return value
++
++
++def inside(scopes, path):
++    return any(path == s or s.endswith("/") and path.startswith(s) for s in scopes)
++
++
++def overlap(left, right):
++    a, b = (normalized(s.rstrip("/")).split("/") for s in (left, right))
++    return a[:len(b)] == b or b[:len(a)] == a
++
++
++def selection(selected):
++    if isinstance(selected, str):
++        selected = selected.split(",")
++    return None if selected is None else list(selected)
++
++
++def decode(raw, *, selected):
++    m = document(raw)
++    require(fields(m, "version", "milestones", "outputs", "inputs") and type(m["version"]) is int
++            and m["version"] == 1 and all(isinstance(m[k], list) for k in ("milestones", "outputs", "inputs"))
++            and m["milestones"])
++    slugs, topics, bases, outputs, paths = {}, set(), set(), {}, []
++    for item in m["milestones"]:
++        require(fields(item, "slug", "ref", "base", "writes"))
++        slug, ref, base = ident(item["slug"]), branch(item["ref"]), item["base"]
++        require(slug not in slugs and normalized(ref) not in topics, "duplicate-milestone")
++        slugs[slug] = item
++        topics.add(normalized(ref))
++        if fields(base, "ref"):
++            bases.add(normalized(branch(base["ref"])))
++        else:
++            require(fields(base, "output"))
++            ident(base["output"])
++        writes = item["writes"]
++        require(isinstance(writes, dict) and "close" in writes and "phase-1" in writes)
++        for unit, scopes in writes.items():
++            require(unit == "close" or re.fullmatch(r"phase-[1-9][0-9]*", unit))
++            require(isinstance(scopes, list) and scopes)
++            for s in scopes:
++                path_name(s, scope=True)
++            require(len(set(map(normalized, scopes))) == len(scopes))
++    require(not topics & bases, "ambiguous-ref")
++    refs = topics | bases
++    for ref in refs:
++        parts = ref.split("/")
++        require(not any("/".join(parts[:i]) in refs for i in range(3, len(parts))), "ambiguous-ref")
++    selected = selection(selected)
++    require(selected is None or (selected and set(selected) <= slugs.keys()
++            and len(set(selected)) == len(selected)), "unknown-selection")
++
++    def scoped(slug, unit, path):
++        require(slug in slugs and unit in slugs[slug]["writes"], "unknown-unit")
++        require(inside(slugs[slug]["writes"][unit], path_name(path)), "outside-writes")
++        require(not any(overlap(path, prior) for prior in paths), "destination-conflict")
++        paths.append(path)
++
++    for out in m["outputs"]:
++        require(fields(out, "id", "from", "unit", "path", "proof"))
++        key = ident(out["id"])
++        require(key not in outputs and out["proof"] in ("digest", "qualified", "decision"))
++        scoped(out["from"], out["unit"], out["path"])
++        outputs[key] = out
++    edges, base_inputs = set(), set()
++    for edge in m["inputs"]:
++        require(isinstance(edge, dict))
++        artifact = edge.get("mode") == "artifact"
++        require(fields(edge, "to", "phase", "mode", "output", *(["dest"] if artifact else []))
++                and edge["mode"] in ("base", "artifact"))
++        slug, unit, key = edge["to"], edge["phase"], ident(edge["output"])
++        require(key in outputs, "unknown-output " + key)
++        require(slug in slugs and unit in slugs[slug]["writes"], "unknown-unit")
++        require(outputs[key]["from"] != slug and (slug, unit, key) not in edges, "invalid-edge")
++        edges.add((slug, unit, key))
++        if artifact:
++            scoped(slug, unit, edge["dest"])
++        elif unit != "close":
++            # The committed plan determines which numbered phase comes first.
++            base_inputs.add((slug, key))
++    spellings = {}
++    for path in [*paths, *(scope for item in slugs.values() for scopes in item["writes"].values()
++                           for scope in scopes)]:
++        parts = path.rstrip("/").split("/")
++        for i in range(1, len(parts) + 1):
++            literal = "/".join(parts[:i])
++            require(spellings.setdefault(normalized(literal), literal) == literal, "destination-conflict")
++    for slug, item in slugs.items():
++        if "output" in item["base"]:
++            require((slug, item["base"]["output"]) in base_inputs, "invalid-base")
++    return m
++
++
++def graph(manifest, *, orders):
++    """Order the dependencies among the milestones included in orders."""
++    deps = {}
++    for slug, units in orders.items():
++        for i, unit in enumerate(units):
++            deps[slug, unit] = [(slug, units[i-1])] if i else []
++    producers = {o["id"]: (o["from"], o["unit"]) for o in manifest["outputs"]}
++    for e in manifest["inputs"]:
++        consumer = e["to"], e["phase"]
++        producer = producers[e["output"]]
++        if consumer in deps and producer in deps:
++            deps[consumer].append(producer)
++    try:
++        return {key: deps[key] for key in TopologicalSorter(deps).static_order()}
++    except CycleError:
++        raise Invalid("cycle") from None
++
++
++OID = re.compile(r"(?:[a-f0-9]{40}|[a-f0-9]{64})")
++
++
++class Snapshot:
++    def __init__(self, root):
++        self.root = root
++        self.cache = {}
++        self.tips = {}
++        self.trees = {}
++        self.env = dict(PATH=os.defpath, LC_ALL="C", GIT_OPTIONAL_LOCKS="0",
++                        GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
++                        GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="", GIT_TERMINAL_PROMPT="0")
++
++    def git(self, *args, fresh=False):
++        if fresh or args not in self.cache:
++            proc = subprocess.run(["git", "--no-replace-objects", "--literal-pathspecs", *args],
++                                  cwd=self.root, env=self.env, stdin=subprocess.DEVNULL,
++                                  capture_output=True, check=False)
++            if proc.returncode > 1 and args[0] != "rev-parse":
++                raise Invalid("git-read")
++            self.cache[args] = None if proc.returncode else proc.stdout
++        return self.cache[args]
++
++    def resolve(self, ref, *, fresh=False):
++        if not fresh and ref in self.tips:
++            return self.tips[ref]
++        if ref == "HEAD":
++            data = self.git("rev-parse", "--verify", "--quiet", "HEAD^{commit}", fresh=fresh)
++        else:
++            data = self.git("for-each-ref", "--format=%(refname)%00%(objectname)%00%(objecttype)%00%(symref)",
++                            ref, fresh=fresh)
++            rows = [line.split(b"\0") for line in data.splitlines()]
++            exact = [row for row in rows if os.fsdecode(row[0]) == ref]
++            require(not exact or (len(exact) == 1 and exact[0][2:] == [b"commit", b""]), "ambiguous-ref")
++            data = exact[0][1] if exact else None
++        oid = data.decode("ascii").strip() if data else None
++        require(oid is None or OID.fullmatch(oid), "invalid-revision")
++        if not fresh:
++            self.tips[ref] = oid
++        return oid
++
++    def ancestor(self, older, newer):
++        return bool(isinstance(older, str) and OID.fullmatch(older) and newer
++                    and self.resolve_object(older) and
++                    self.git("merge-base", "--is-ancestor", older, newer) is not None)
++
++    def resolve_object(self, oid):
++        return self.git("rev-parse", "--verify", "--quiet", oid + "^{commit}") == (oid + "\n").encode()
++
++    def entry(self, revision, path):
++        if not revision:
++            return None
++        tree = revision
++        parts = path.rstrip("/").split("/")
++        for index, component in enumerate(parts):
++            if tree not in self.trees:
++                rows = self.git("ls-tree", "-z", tree).split(b"\0")
++                entries = {}
++                for row in filter(None, rows):
++                    header, name = row.split(b"\t", 1)
++                    mode, _, oid = header.decode("ascii").split()
++                    literal = os.fsdecode(name)
++                    entries.setdefault(normalized(literal), {})[literal] = mode, oid
++                self.trees[tree] = entries
++            aliases = self.trees[tree].get(normalized(component), {})
++            require(not aliases or aliases.keys() == {component}, "path-alias")
++            entry = aliases.get(component)
++            if not entry:
++                return None
++            mode, tree = entry
++            if mode != "040000":
++                break
++        return entry if index == len(parts) - 1 else (mode, None)
++
++    def blob(self, rev, path):
++        entry = self.entry(rev, path)
++        if entry and entry[0] in ("100644", "100755") and entry[1]:
++            return self.git("cat-file", "blob", entry[1])
++        return None
++
++    def bound(self, rev, pin, expected=None):
++        if not isinstance(pin, dict) or not isinstance(pin.get("path"), str):
++            return None
++        path = path_name(pin["path"])
++        if expected and path != expected:
++            return None
++        data = self.blob(rev, path)
++        return data if data is not None and sha256(data).hexdigest() == pin.get("sha256") else None
++
++
++def plan_order(data, writes):
++    if data is None:
++        phases = sorted((s for s in writes if s != "close"), key=lambda s: int(s[6:]))
++    else:
++        phases = ["phase-" + n for n in re.findall(r"^### Phase ([1-9][0-9]*)\b",
++                                                    data.decode("utf-8"), re.M)]
++        close = [line[len(b"dvt-close "):] for line in data.splitlines() if line.startswith(b"dvt-close ")]
++        if close:
++            require(len(close) == 1, "plan-order")
++            declared = document(close[0])
++            require(isinstance(declared, dict) and isinstance(declared.get("phases"), list), "plan-order")
++            phases = declared["phases"]
++    return [*phases, "close"]
++
++
++def predicate(kind, data):
++    if kind == "digest":
++        return True
++    try:
++        value = document(data)
++    except (UnicodeError, ValueError):
++        return False
++    if kind == "qualified":
++        return value == {"decision": "qualified"}
++    return value == {"decision": "supported"} or (
++        fields(value, "decision", "reason") and value["decision"] == "refused"
++        and isinstance(value["reason"], str) and bool(value["reason"].strip()))
++
++
++def _native_snapshot(root, planning, slug, unit, tip, topic):
++    """Called in an isolated interpreter with the installed plugin as its working directory."""
++    root = Path(root)
++    plugin = Path.cwd()
++    scripts = plugin / "skills/process-phase/scripts"
++    reader = scripts / "milestone_state.py"
++    require(reader.resolve() == reader and reader.is_file(), "missing-native-reader")
++
++    # Only replay the installed reader's Git observations. Some optional native
++    # contracts need a coordinator or a live test replay and must wait here.
++    def read_only(event, args):
++        if event == "subprocess.Popen":
++            executable, argv, cwd, _ = args
++            argv = [os.fsdecode(word) for word in argv]
++            words = argv[1:]
++            if words[:2] == ["-C", str(root)]:
++                words = words[2:]
++            if words[:1] == ["--no-replace-objects"]:
++                words = words[1:]
++            require(executable == "git" and (cwd and Path(cwd) == root or argv[1:3] == ["-C", str(root)])
++                    and words and (words[0] in {"cat-file", "ls-tree", "log", "merge-base",
++                                                "rev-list", "rev-parse", "diff-tree"}
++                                   or words == ["branch", "--show-current"])
++                    and not any(w.startswith("--output") or w in {"--textconv", "--ext-diff", "--filters"}
++                                for w in words), "native-read")
++        elif event == "open":
++            name, _, flags = args
++            if isinstance(name, (str, bytes)):
++                path = Path(os.fsdecode(name)).resolve()
++                require(not path.is_relative_to(root) and
++                        (path.is_relative_to(plugin) or path.is_relative_to(Path(os.__file__).resolve().parent)),
++                        "native-read")
++            elif isinstance(name, int) and (flags & os.O_ACCMODE) == os.O_WRONLY:
++                require(stat.S_ISFIFO(os.fstat(name).st_mode), "native-read")
++                return
++            require(not flags & (os.O_CREAT | os.O_TRUNC | os.O_RDWR | os.O_WRONLY), "native-read")
++        elif event.startswith(("socket.", "sqlite3.connect", "fcntl.", "os.exec", "os.spawn")) or event in {
++            "os.system", "os.remove", "os.rename", "os.rmdir", "os.mkdir", "os.chmod", "os.link",
++            "os.symlink", "os.truncate", "os.utime",
++        }:
++            raise Invalid("native-read")
++
++    sys.addaudithook(read_only)
++    api = runpy.run_path(str(reader))
++    checkout = api["Checkout"](root, SimpleNamespace(PLUGIN=plugin), revision=tip)
++    milestone = api["Milestone"](checkout, planning, slug, unit)
++    binding = milestone.binding(tip)
++    fact = dict(project=checkout.project, slug=slug, unit=unit, tip=tip, plan_sha256=binding["plan_sha256"])
++    if any(name[4:] == unit + ".md" for name in milestone.inventory(tip)):
++        try:
++            proof = milestone.completion()
++        except api["Refusal"]:
++            return dict(fact, wait="record")
++        state = proof.state
++        details = proof.details
++        fact["record"] = dict(path=f"{milestone.home}/{details['record']}", revision=details["record_revision"],
++                              sha256=details["record_sha256"])
++    else:
++        state = milestone.state(tip)
++        if state.status != "ready":
++            fact["wait"] = "verify"
++    require(state.binding == binding and "refs/heads/" + state.receipt["branch"] == topic, "native-binding")
++    return fact
++
++
++def installed_fact(db, plugin, planning, slug, unit, tip, topic):
++    entry = Path(__file__).resolve()
++    if (not plugin or plugin.is_relative_to(db.root)
++            or plugin / "skills/process-roadmap/scripts/roadmap.py" != entry):
++        return None
++    # Keep the host's environment untouched and project import paths out of the
++    # interpreter. Only this installation supplies Python code to the reader.
++    run = ("import json,runpy,sys\n"
++           "read = runpy.run_path(sys.argv[1])['_native_snapshot']\n"
++           "print(json.dumps(read(*sys.argv[2:])))")
++    env = dict(db.env, GIT_CONFIG_PARAMETERS="'core.fsmonitor=false' 'log.showSignature=false'")
++    result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", run, str(entry), str(db.root),
++                             planning, slug, unit, tip, topic], cwd=plugin, env=env, timeout=60,
++                            stdin=subprocess.DEVNULL, capture_output=True)
++    return document(result.stdout) if result.returncode == 0 else None
++
++
++class Evidence:
++    """Keep the accepted prefix and its proven outputs for one observation."""
++
++    def __init__(self, db, manifest, planning, observer, plugin):
++        self.db, self.planning, self.plugin = db, planning, plugin
++        self.native = set()
++        self.verify = observer.get("verify")
++        new = observer.get("new")
++        self.new = new if isinstance(new, (list, tuple, set)) else ()
++        self.items = {m["slug"]: m for m in manifest["milestones"]}
++        self.inputs, self.outputs = defaultdict(list), defaultdict(list)
++        for e in manifest["inputs"]:
++            self.inputs[e["to"], e["phase"]].append(e)
++        for o in manifest["outputs"]:
++            key = o["from"], o["unit"]
++            self.outputs[key].append(o)
++        self.orders, self.plans, self.revisions = {}, {}, {}
++        self.records, self.proofs, self.reasons, self.links = {}, {}, {}, {}
++        self.facts = {}
++        self.record_history = {}
++        self.proof_history = {}
++        roots = db.git("rev-list", "--max-parents=0", db.tips["HEAD"]).splitlines()
++        full_history = db.git("rev-parse", "--is-shallow-repository").strip() == b"false"
++        self.project = roots[0].decode() if len(roots) == 1 and full_history else None
++        for item in self.items.values():
++            db.resolve(item["ref"])
++            if "ref" in item["base"]:
++                db.resolve(item["base"]["ref"])
++        for slug, item in self.items.items():
++            tip = db.tips[item["ref"]]
++            if tip is None and slug in self.new:
++                if "output" in item["base"]:
++                    continue  # Its starting revision needs a verified producer record.
++                tip = self.base(slug)
++            self.set_plan(slug, tip)
++
++    def folder(self, slug):
++        return f"{self.planning}/milestones/{slug}"
++
++    def check_paths(self, slug, tip):
++        paths = {s for scopes in self.items[slug]["writes"].values() for s in scopes}
++        for unit in self.items[slug]["writes"]:
++            paths.update(o["path"] for o in self.outputs[slug, unit])
++            paths.update(e["dest"] for e in self.inputs[slug, unit] if "dest" in e)
++        for path in paths:
++            for rev in {self.db.tips["HEAD"], tip}:
++                entry = self.db.entry(rev, path)
++                require(not entry or entry[0] not in ("120000", "160000"), "invalid-path")
++            current = self.db.root
++            for part in path.rstrip("/").split("/"):
++                current = current / part
++                require(not current.is_symlink(), "invalid-path")
++
++    def set_plan(self, slug, tip):
++        self.check_paths(slug, tip)
++        path = f"{self.folder(slug)}/notes/{slug}-plan.md"
++        plan = self.db.blob(tip, path)
++        item = self.items[slug]
++        order = plan_order(plan, item["writes"])
++        require(len(order) == len(item["writes"]) and set(order) == item["writes"].keys(), "plan-order")
++        base = item["base"]
++        if plan is not None and "output" in base:
++            first_inputs = self.inputs[slug, order[0]]
++            require(any(e["mode"] == "base" and e["output"] == base["output"] for e in first_inputs),
++                    "invalid-base")
++        self.plans[slug] = sha256(plan).hexdigest() if plan is not None else None
++        self.orders[slug] = order
++        self.revisions[slug] = tip
++
++    def base(self, slug):
++        base = self.items[slug]["base"]
++        if "ref" in base:
++            return self.db.tips[base["ref"]]
++        proof = self.proofs.get(base["output"])
++        return proof["record"]["revision"] if proof else None
++
++    def fact(self, slug, unit, tip):
++        key = slug, unit, tip
++        if key not in self.facts:
++            try:
++                approval = f"{self.folder(slug)}/notes/{unit}-approval.json"
++                if (tip and unit != "close"
++                        and self.db.git("log", "-1", "--full-history", "--no-show-signature", "--format=%H", tip, "--", approval)):
++                    self.native.add(key)
++                    self.facts[key] = installed_fact(self.db, self.plugin, self.planning, *key,
++                                                     self.items[slug]["ref"])
++                else:
++                    self.facts[key] = self.verify(*key) if callable(self.verify) and tip else None
++            except (OSError, ValueError, LookupError, subprocess.SubprocessError):
++                self.facts[key] = None
++        fact = self.facts[key]
++        if (isinstance(fact, dict) and self.project and fact.get("project") == self.project
++                and fact.get("slug") == slug and fact.get("unit") == unit and fact.get("tip") == tip):
++            return fact
++        return {}
++
++    def gate(self, slug, unit, tip, fact):
++        folder = self.folder(slug)
++        if not self.plans[slug]:
++            return "plan"
++        if not fact:
++            return "verify"
++        if fact.get("plan_sha256") != self.plans[slug]:
++            return "plan-ruling"
++        if (slug, unit, tip) in self.native:
++            return fact.get("wait")
++        for key, reason in (("review", "plan-review"), ("ruling", "plan-ruling")):
++            pin = fact.get(key)
++            if not fields(pin, "path", "sha256") or self.db.bound(tip, pin) is None:
++                return reason
++        if unit != "close":
++            spec = self.db.blob(tip, f"{folder}/notes/{unit}-spec.md")
++            if spec is None:
++                return "spec"
++            pin = fact.get("spec_ruling")
++            if (not fields(pin, "path", "sha256", "spec_sha256")
++                    or pin["spec_sha256"] != sha256(spec).hexdigest()
++                    or self.db.bound(tip, pin) is None):
++                return "spec-ruling"
++        return None
++
++    def input_links(self, key, tip, *, historical=False, revisions=None):
++        links = []
++        for edge in self.inputs[key]:
++            name = edge["output"]
++            proof = (self.proofs.get(name) if revisions is None
++                     else self.proof_history.get((name, revisions.get(name))))
++            if not proof or not tip:
++                continue
++            if edge["mode"] == "base":
++                if (not self.db.ancestor(proof["record"]["revision"], tip)
++                        or self.db.bound(tip, proof) is None):
++                    continue
++            else:
++                entry = self.db.entry(tip, edge["dest"])
++                if (entry or historical) and self.db.bound(tip, dict(path=edge["dest"], sha256=proof["sha256"])) is None:
++                    continue
++            links.append(dict(output=name, mode=edge["mode"], dest=edge.get("dest", proof["path"]), **proof))
++        return links
++
++    def numbered(self, slug, unit, tip):
++        folder = self.folder(slug)
++        # Include removed names so deleting a competing child cannot hide a fork.
++        names = self.db.git("log", "--full-history", "-m", "--format=", "--no-renames",
++                            "--diff-filter=A", "--name-only", "-z", tip, "--", folder).split(b"\0")
++        pattern = re.compile(re.escape(folder) + r"/([0-9]{3,})-" + re.escape(unit) + r"\.md")
++        return sorted({(int(m[1]), m[0]) for name in names
++                       if (m := pattern.fullmatch(os.fsdecode(name)))})
++
++    def unique_record(self, key, tip, pin):
++        # A branch merge may carry two rulings for different bytes at the same
++        # numbered path. Counting distinct filenames alone would miss this fork.
++        rev, path = pin["revision"], pin["path"]
++        changes = self.db.git("log", "--full-history", "--no-show-signature", "--format=%H",
++                              tip, "--", path).splitlines()
++        for oid in changes:
++            other = oid.decode()
++            if other == rev:
++                continue
++            if (*key, rev) in self.native:
++                # The native reader verifies the record before the roadmap marker is attached.
++                if self.db.entry(other, path) is None or self.db.ancestor(other, rev):
++                    continue
++            if self.db.bound(other, pin) is None:
++                return False
++            if (*key, rev) not in self.native:
++                prior = self.fact(*key, other).get("record")
++                if isinstance(prior, dict) and prior.get("path") == path and prior != pin:
++                    return False
++        return True
++
++    def successor(self, key, tip, pin, body, current):
++        slug, unit = key
++        rev = pin["revision"]
++        authority = body["supersedes"]
++        require(fields(authority, "record", "check", "ruling"))
++        prior = authority["record"]
++        require(fields(prior, "revision", "path", "sha256") and prior["revision"] != rev
++                and self.db.ancestor(prior["revision"], rev)
++                and self.db.entry(prior["revision"], pin["path"]) is None)
++        closed = unit == "close"
++        if not closed:
++            # Only a strictly later close can inherit this successor.
++            for _, path in self.numbered(slug, "close", tip):
++                additions = self.db.git("log", "--full-history", "-m", "--no-renames", "--diff-filter=A",
++                                        "--no-show-signature", "--format=%H", tip, "--", path)
++                if any(oid == rev or not self.db.ancestor(rev, oid) for oid in additions.decode().splitlines()):
++                    closed = True
++                    break
++        snapshots = (rev, tip) if current and rev != tip else (rev,)
++        for snapshot in snapshots:
++            fact = self.fact(slug, unit, snapshot)
++            require((slug, unit, snapshot) not in self.native and fact.get("supersedes") == authority
++                    and (not closed or fact.get("followup") is True))
++        check, ruling = authority["check"], authority["ruling"]
++        folder = f"{self.folder(slug)}/evidence/{unit}/"
++        for blob in (body["inputs"], check, ruling):
++            require(fields(blob, "path", "sha256") and path_name(blob["path"]).startswith(folder)
++                    and inside(self.items[slug]["writes"][unit], blob["path"])
++                    and self.db.entry(prior["revision"], blob["path"]) is None
++                    and self.db.bound(rev, blob) is not None and self.db.bound(tip, blob) is not None)
++        expected = dict(project=self.project, slug=slug, unit=unit, prior=prior,
++                        plan_sha256=self.plans[slug], inputs=body["inputs"], outputs=body["outputs"])
++        require(document(self.db.bound(rev, check)) == expected
++                and document(self.db.bound(rev, ruling)) == dict(check=check, decision="approved"))
++        return prior
++
++    def accept(self, key, tip, pin, previous):
++        names = self.numbered(*key, tip)
++        if not names or len({n for n, _ in names}) != len(names):
++            return False
++        head = pin
++        versions = {}
++        outputs = {}
++        for index in reversed(range(len(names))):
++            current = index == len(names) - 1
++            if not fields(pin, "revision", "path", "sha256") or pin["path"] != names[index][1]:
++                return False
++            verified = self.record_version(key, tip, pin, previous, current, replacement=index > 0)
++            if not verified:
++                return False
++            body, base, proven = verified
++            versions[(*key, pin["revision"])] = pin, base
++            outputs.update({(name, pin["revision"]): proof for name, proof in proven.items()})
++            if current:
++                live_base, live_outputs = base, proven
++            if index:
++                pin = self.successor(key, tip, pin, body, current)
++        self.record_history.update(versions)
++        self.proof_history.update(outputs)
++        self.proofs.update(live_outputs)
++        self.starting[key[0]] = live_base
++        self.records[key] = head
++        return True
++
++    def record_version(self, key, tip, pin, previous, current, *, replacement):
++        slug, unit = key
++        folder = self.folder(slug)
++        rev = pin["revision"]
++        if not self.db.ancestor(rev, tip):
++            return False
++        historical = self.fact(slug, unit, rev)
++        if (historical.get("record") != pin or self.gate(slug, unit, rev, historical)
++                or not self.unique_record(key, tip, pin)):
++            return False
++        plan = self.db.blob(rev, f"{folder}/notes/{slug}-plan.md")
++        if plan is None or sha256(plan).hexdigest() != self.plans[slug]:
++            return False
++        record = self.db.bound(rev, pin)
++        if record is None or self.db.bound(tip, pin) is None:
++            return False
++        marker = b"dvt-roadmap-record "
++        lines = [line[len(marker):] for line in record.splitlines() if line.startswith(marker)]
++        if len(lines) != 1:
++            return False
++        body = document(lines[0])
++        members = ("inputs", "outputs", "supersedes") if replacement else ("inputs", "outputs")
++        if not fields(body, *members) or not fields(body["inputs"], "path", "sha256"):
++            return False
++        data = self.db.bound(rev, body["inputs"])
++        if data is None or self.db.bound(tip, body["inputs"]) is None:
++            return False
++        history = document(data)
++        if not fields(history, "project", "slug", "unit", "plan_sha256", "base", "predecessor", "links"):
++            return False
++        revisions = None if current else {link["output"]: link["record"]["revision"] for link in history["links"]}
++        links = self.input_links(key, rev, historical=True, revisions=revisions)
++        if current and links != self.input_links(key, tip, historical=True):
++            return False
++        base = history["base"]
++        if not self.db.ancestor(base, rev):
++            return False
++        if previous:
++            predecessor = history["predecessor"]
++            order = self.orders[slug]
++            prior_unit = order[order.index(unit) - 1]
++            if (self.record_history.get((slug, prior_unit, predecessor["revision"])) != (predecessor, base)
++                    or not self.db.ancestor(predecessor["revision"], rev) or current and previous != predecessor):
++                return False
++            previous = predecessor
++        elif "output" in self.items[slug]["base"]:
++            output = self.items[slug]["base"]["output"]
++            if not any(link["output"] == output and link["record"]["revision"] == base for link in links):
++                return False
++        elif not self.db.ancestor(base, self.base(slug)):
++            return False
++        for link in links:
++            if link["mode"] == "base" and (not self.db.ancestor(link["record"]["revision"], base)
++                                           or self.db.bound(base, link) is None):
++                return False
++        expected = dict(project=self.project, slug=slug, unit=unit, plan_sha256=self.plans[slug],
++                        base=base, predecessor=previous, links=links)
++        if history != expected or len(links) != len(self.inputs[key]):
++            return False
++        declarations = self.outputs[key]
++        if not fields(body["outputs"], *(o["id"] for o in declarations)):
++            return False
++        proven = {}
++        for out in declarations:
++            name = out["id"]
++            claim = body["outputs"][name]
++            if not fields(claim, "path", "sha256"):
++                return False
++            blob = self.db.bound(rev, claim, out["path"])
++            if blob is None or (current and self.db.bound(tip, claim) is None) or not predicate(out["proof"], blob):
++                return False
++            proven[name] = dict(ref=self.items[slug]["ref"], record=pin, **claim)
++        return body, base, proven
++
++    def evaluate(self, manifest):
++        self.starting = {}
++        # Deferred new topics cannot supply records. Verification still checks
++        # every declared input link when walking an existing producer's history.
++        self.evaluate_units(graph(manifest, orders=self.orders))
++        pending = [slug for slug in self.items if slug not in self.orders]
++        if pending:
++            for slug in pending:
++                self.set_plan(slug, self.base(slug))
++            # Check every edge again with the orders from the verified bases.
++            units = graph(manifest, orders=self.orders)
++            self.evaluate_units(key for key in units if key[0] in pending)
++
++    def evaluate_units(self, units):
++        for slug, unit in units:
++            key = slug, unit
++            item, order = self.items[slug], self.orders[slug]
++            exists = self.db.tips[item["ref"]] is not None
++            tip = self.revisions[slug]
++            self.links[key] = self.input_links(key, tip)
++            i = order.index(unit)
++            previous = self.records.get((slug, order[i-1])) if i else None
++            if i and not previous:
++                continue
++            fact = self.fact(slug, unit, tip)
++            reason = self.gate(slug, unit, tip, fact)
++            if not tip:
++                reason = "topic"
++            if reason is None and exists and fact.get("record") is not None:
++                try:
++                    if not self.accept(key, tip, fact["record"], previous):
++                        reason = "record"
++                except (ValueError, UnicodeError, TypeError, KeyError):
++                    reason = "record"
++            elif reason is None and exists and self.numbered(slug, unit, tip):
++                reason = "record"
++            elif (reason is None and not previous and "ref" in item["base"]
++                  and not self.db.ancestor(self.base(slug), tip)):
++                reason = "base"
++            elif not reason and unit == "close":
++                reason = "close-ruling"
++            self.reasons[key] = reason
++
++
++ACTIONS = {"plan": "write-plan", "plan-review": "review-plan", "plan-ruling": "rule-plan",
++           "spec": "write-spec", "spec-ruling": "rule-spec", "close-ruling": "rule-close",
++           "verify": "verify-decision", "topic": "reconcile-topic", "base": "reconcile-base", "record": "recheck-record"}
++
++
++def live_state(observation):
++    live = observation.get("live") or {}
++    status = live.get("status")
++    if status == "current":
++        free, active, paths = (live.get(k) for k in ("free", "active", "paths"))
++        if (type(free) is int and free >= 0 and isinstance(active, list)
++                and all(isinstance(a, str) for a in active) and len(set(active)) == len(active)
++                and isinstance(paths, list)):
++            try:
++                for path in paths:
++                    path_name(path, scope=True)
++            except Invalid:
++                pass
++            else:
++                return live
++    return dict(status="stale" if status == "stale" else "unavailable", free="?", active=[], paths=[])
++
++
++def row(evidence, slug, live, selected):
++    order = evidence.orders[slug]
++    complete = [unit for unit in order if (slug, unit) in evidence.records]
++    pos = len(complete)
++    current = order[pos] if pos < len(order) else "-"
++    active = slug in live["active"]
++    worker = "?" if live["status"] != "current" else "active" if active else "-"
++    phases, waits, verified = [], [], []
++    action = "none"
++    for i, unit in enumerate(order):
++        key = slug, unit
++        prefix = unit.removeprefix("phase-") + ":"
++        links = [link["output"] for link in evidence.links[key]]
++        verified.extend(k for k in links if k not in verified)
++        if unit == "close" and unit != current:
++            continue
++        reasons = []
++        if i > pos:
++            reasons.append("after-" + order[i-1].removeprefix("phase-"))
++        missing = ["need-" + e["output"] for e in evidence.inputs[key] if e["output"] not in links]
++        reasons.extend(missing)
++        state = "done" if i < pos else "wait"
++        if unit == current:
++            gate = evidence.reasons.get(key)
++            if gate:
++                reasons.append(gate)
++            resource = None
++            if live["status"] != "current":
++                resource = "live"
++            elif not active:
++                if not live["free"]:
++                    resource = "capacity"
++                for scope in evidence.items[slug]["writes"][unit]:
++                    if any(overlap(scope, path) for path in live["paths"]):
++                        reasons.append("path-" + scope.rstrip("/"))
++                        resource = resource or "path"
++            if resource and resource != "path":
++                reasons.append(resource)
++            if active:
++                state, action = "active", "observe"
++            elif missing:
++                action = "verify-inputs"
++            elif gate:
++                state = "wait" if gate in ("verify", "record", "topic", "base") or resource else "gate"
++                action = ACTIONS[gate]
++            elif resource:
++                action = "check-live" if resource == "live" else "wait-" + resource
++            elif selected:
++                state, action = "eligible", "check-authority"
++            else:
++                state, action = "evidence", "none"
++        if unit != "close":
++            phases.append(state)
++        waits.extend(prefix + reason for reason in reasons)
++    return dict(slug=slug, selection="selected" if selected else "evidence", current=current,
++                last=complete[-1] if complete else "-", worker=worker, phases=phases,
++                verified=verified, waits=waits, next=action)
++
++
++def observe(root, manifest, *, planning, observer, db=None, selected=None, plugin=None):
++    if db is None:
++        db = Snapshot(root)
++        db.resolve("HEAD")
++    evidence = Evidence(db, manifest, planning, observer or {}, plugin)
++    evidence.evaluate(manifest)
++    live = live_state(observer or {})
++    rows = [row(evidence, slug, live, selected is None or slug in selected) for slug in evidence.items]
++    return dict(rows=rows, live=live)
++
++
++def render(rows, *, name, live, operation="preview"):
++    lines = [f"{operation} {name} live={live['status']} free={live['free']} authority=unchecked"]
++    for r in rows:
++        words = [r["slug"], r["selection"]]
++        for key in ("current", "last", "worker", "phases", "verified", "waits", "next"):
++            value = r[key]
++            if isinstance(value, list):
++                value = ",".join(value) or "-"
++            words.append(f"{key}={value}")
++        lines.append(" ".join(words))
++    return "\n".join(lines) + "\n"
++
++def delivery(root, harness):
++    home = Path(__file__).resolve().parents[2]
++    source = home.name == "milestone" and home.parent.name == "skills"
++    skills = home.parent if source else home
++    setup = skills / "workflow-routing/scripts/setup.py"
++    require(setup.is_file() and setup.resolve() == setup, "missing-workflow-reader")
++    plugin = skills.parent if (skills.parent / ".claude-plugin/plugin.json").is_file() and not source else None
++    try:
++        api = runpy.run_path(str(setup))
++        api["resolve_workflow"](root, harness=harness, plugin=plugin, requested="milestone")
++        _, saved = api["saved_route"](root)
++    except (OSError, ValueError, KeyError, TypeError):
++        raise Invalid("workflow-conflict") from None
++    settings = root / ".devtools/phase_tool.settings.json"
++    if not source and not plugin:
++        for name in ("process-roadmap-phase", "process-phase"):
++            companion = skills / name / "scripts/phase_tool.settings.json"
++            if companion.is_file():
++                settings = companion
++                break
++    require(settings.resolve() == settings, "invalid-settings")
++    config = document(settings.read_bytes()) if settings.is_file() else {}
++    require(isinstance(config, dict), "invalid-settings")
++    planning = config.get("planning_dir", ".planning")
++    if not source and not plugin:
++        marker = skills / "process-phase/references/routing-planning-root.md"
++        require(marker.resolve() == marker, "invalid-settings")
++        if marker.is_file():
++            planning = marker.read_text(encoding="utf-8").strip()
++            require(config.get("planning_dir", planning) == planning, "planning-conflict")
++    require(not saved or saved.get("planning_dir") == planning, "planning-conflict")
++    return path_name(planning), plugin
++
++
++def preview(root, name, *, harness, selected=None, observer=None, operation="preview"):
++    ident(name)
++    require(harness in ("claude", "codex"), "invalid-harness")
++    root = Path(root).resolve()
++    selected = selection(selected)
++    planning, plugin = delivery(root, harness)
++    path = f"{planning}/roadmaps/{name}.json"
++    for attempt in range(2):
++        if attempt:
++            # Recheck committed evidence, but the host sampled live state and
++            # confirmed new topics before the refs changed.
++            observer = {"verify": (observer or {}).get("verify"), "live": {"status": "stale"}}
++        db = Snapshot(root)
++        location = db.git("rev-parse", "--show-toplevel")
++        require(location and Path(os.fsdecode(location.rstrip(b"\n"))).resolve() == root, "invalid-root")
++        head = db.resolve("HEAD")
++        require(head, "missing-head")
++        raw = db.blob(head, path)
++        require(raw is not None, "missing-manifest")
++        manifest = decode(raw, selected=selected)
++        result = observe(root, manifest, planning=planning, observer=observer, db=db, selected=selected, plugin=plugin)
++        if all(db.resolve(ref, fresh=True) == tip for ref, tip in db.tips.items()):
++            return render(**result, name=name, operation=operation)
++    # Continuing ref movement precludes a verified prefix for this observation.
++    for r, item in zip(result["rows"], manifest["milestones"]):
++        order = sorted((s for s in item["writes"] if s != "close"), key=lambda s: int(s[6:]))
++        r.update(current=order[0], last="-", phases=["wait"] * len(order),
++                 waits=[order[0].removeprefix("phase-") + ":moving-ref"], verified=[], next="observe")
++    return render(**result, name=name, operation=operation)
++
++
++def run(root, name, *, harness, selected=None, workers, supervisor=None):
++    """Dispatch through the trusted host supplied by the invoking application."""
++    script = Path(__file__).with_name("dispatch.py")
++    require(script.is_file() and not script.is_symlink(), "missing-supervisor-adapter")
++    return runpy.run_path(str(script))["run"](root, name, harness=harness, selected=selected,
++                                              workers=workers, supervisor=supervisor)
++
++
++def resume(root, name, *, harness, supervisor=None):
++    """Resume the selection authenticated by the invoking supervisor."""
++    script = Path(__file__).with_name("dispatch.py")
++    require(script.is_file() and not script.is_symlink(), "missing-supervisor-adapter")
++    return runpy.run_path(str(script))["resume"](root, name, harness=harness, supervisor=supervisor)
++
++
++def main(argv=None, *, observer=None, supervisor=None):
++    args = list(sys.argv[1:] if argv is None else argv)
++    old_bytecode = sys.dont_write_bytecode
++    sys.dont_write_bytecode = True
++    try:
++        require(args, "missing-name")
++        name = args.pop(0)
++        operation = "preview"
++        if args and not args[0].startswith("-"):
++            operation = args.pop(0)
++            require(operation in ("preview", "status", "run", "resume"), "unsupported-operation " +
++                    (operation if re.fullmatch(r"[a-z0-9-]+", operation) else "?"))
++        options = {}
++        while args:
++            flag = args.pop(0)
++            flags = ("--harness", "--select", "--workers") if operation == "run" else ("--harness", "--select")
++            if operation == "resume":
++                flags = ("--harness",)
++            require(flag in flags and flag not in options and args, "invalid-option")
++            options[flag] = args.pop(0)
++        if operation == "resume":
++            code, report = resume(Path.cwd(), name, harness=options.get("--harness"), supervisor=supervisor)
++            print(report.rstrip(), file=sys.stderr if code == 2 else sys.stdout)
++            return code
++        if operation == "run":
++            if "--workers" not in options and supervisor is None:
++                raise Invalid("unsupported-operation run")
++            count = options.get("--workers", "")
++            require(re.fullmatch(r"[1-9][0-9]*", count), "invalid-worker-limit")
++            code, report = run(Path.cwd(), name, harness=options.get("--harness"), selected=options.get("--select"),
++                               workers=int(count), supervisor=supervisor)
++            print(report.rstrip(), file=sys.stderr if code == 2 else sys.stdout)
++            return code
++        output = preview(Path.cwd(), name, harness=options.get("--harness"),
++                         selected=options.get("--select"), observer=observer, operation=operation)
++    except Invalid as error:
++        print("error", error, file=sys.stderr)
++        return 2
++    except (ValueError, UnicodeError, OSError, TypeError, KeyError, RecursionError):
++        print("error invalid-input", file=sys.stderr)
++        return 2
++    finally:
++        sys.dont_write_bytecode = old_bytecode
++    sys.stdout.write(output)
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/skills/milestone/process-roadmap/scripts/worker.py b/skills/milestone/process-roadmap/scripts/worker.py
+new file mode 100644
+index 00000000..0495373b
+--- /dev/null
++++ b/skills/milestone/process-roadmap/scripts/worker.py
+@@ -0,0 +1,503 @@
++"""Run the installed measured milestone controller in one reserved checkout child."""
++
++from contextlib import contextmanager, ExitStack
++from hashlib import sha256
++import importlib
++import json
++import os
++from pathlib import Path
++import re
++import runpy
++import stat
++import sys
++from types import SimpleNamespace
++
++
++HERE = Path(__file__).resolve().parent
++dispatch = SimpleNamespace(**runpy.run_path(str(HERE / "dispatch.py")))
++road = dispatch.road
++MARKER = b"dvt-roadmap-record "
++DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
++
++
++def controller():
++    """Load the controller and its two siblings from this delivery."""
++    skills = HERE.parents[1]
++    if skills.name == "milestone" and skills.parent.name == "skills":
++        skills = skills.parent
++    scripts = skills / "coders/scripts"
++    names = ("usage_accounting", "usage_capture", "usage_controller")
++    for name in names:
++        source = scripts / (name + ".py")
++        dispatch.need(source.is_file() and source.resolve() == source, "controller", dispatch.Integration)
++        if name in sys.modules:
++            dispatch.need(Path(sys.modules[name].__file__).resolve() == source,
++                          "controller", dispatch.Integration)
++    sys.path.insert(0, str(scripts))
++    try:
++        return importlib.import_module("usage_controller")
++    finally:
++        sys.path.pop(0)
++
++
++def encoded(value):
++    return (json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode()
++
++
++def exact_name(directory, part):
++    # Even on a case-sensitive volume, disallow aliases on another worker's volume.
++    dispatch.need(all(name == part or road.normalized(name) != road.normalized(part)
++                      for name in os.listdir(directory)), "path alias", dispatch.Held)
++
++
++@contextmanager
++def parent_fd(root, path, *, create=False):
++    road.path_name(path)
++    parts = path.split("/")
++    with ExitStack() as opened:
++        parent = os.open(root, DIRECTORY)
++        opened.callback(os.close, parent)
++        for part in parts[:-1]:
++            exact_name(parent, part)
++            try:
++                child = os.open(part, DIRECTORY, dir_fd=parent)
++            except FileNotFoundError:
++                if not create:
++                    raise
++                os.mkdir(part, mode=0o755, dir_fd=parent)
++                child = os.open(part, DIRECTORY, dir_fd=parent)
++            parent = child
++            opened.callback(os.close, parent)
++            dispatch.need(".git" not in os.listdir(parent), "nested checkout", dispatch.Held)
++        exact_name(parent, parts[-1])
++        directory = (root / path).parent
++        dispatch.need(directory.resolve() == directory and
++                      os.path.samestat(directory.stat(), os.fstat(parent)), "unsafe parent", dispatch.Held)
++        yield parent, parts[-1]
++
++
++def regular(fd):
++    info = os.fstat(fd)
++    dispatch.need(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "unsafe file", dispatch.Held)
++    return info
++
++
++def read_file(root, path):
++    with parent_fd(root, path) as (parent, name):
++        fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
++        with os.fdopen(fd, "rb") as stream:
++            info = regular(fd)
++            data = stream.read()
++            dispatch.need(os.path.samestat(info, os.stat(name, dir_fd=parent, follow_symlinks=False)),
++                          "file changed", dispatch.Held)
++            return data
++
++
++def unused(root, path):
++    try:
++        with parent_fd(root, path) as (parent, name):
++            os.stat(name, dir_fd=parent, follow_symlinks=False)
++    except FileNotFoundError:
++        return
++    raise dispatch.Wait("inputs")
++
++
++def create_file(root, path, data):
++    with parent_fd(root, path, create=True) as (parent, name):
++        flags = os.O_WRONLY | os.O_NOFOLLOW | os.O_CREAT | os.O_EXCL
++        with os.fdopen(os.open(name, flags, 0o644, dir_fd=parent), "wb") as stream:
++            stream.write(data)
++            stream.flush()
++            os.fsync(stream.fileno())
++        os.fsync(parent)
++
++
++def distinct(paths):
++    seen = []
++    for path in paths:
++        road.path_name(path)
++        dispatch.need(not any(road.overlap(path, other) for other in seen), "inputs")
++        seen.append(path)
++
++
++def write_inputs(ticket, *, checkout, evidence, before_write=None):
++    """Preflight the entire transfer, then publish only new, reserved files.
++
++    The caller owns the active reservation and authenticated inputs permission.
++    Return live byte digests, including inherited blobs, for subsequent checks.
++    """
++    t, db = ticket, evidence.db
++    root = Path(checkout)
++    dispatch.need(root == Path(t["checkout"]) == root.resolve(), "checkout")
++    slug, unit = key = t["slug"], t["unit"]
++    tip, base = t["tip"], t["base"]
++    links = evidence.input_links(key, tip)
++    order = evidence.orders[slug]
++    index = order.index(unit)
++    previous = evidence.records.get((slug, order[index - 1])) if index else None
++    folder = evidence.folder(slug)
++    manifest = f"{folder}/evidence/{unit}/inputs.json"
++    dispatch.need(t["ref"] == evidence.items[slug]["ref"] and tip == evidence.revisions[slug]
++                  and t["paths"] == evidence.items[slug]["writes"][unit]
++                  and t["outputs"] == evidence.outputs[key]
++                  and t["manifest_path"] == manifest and t["project"] == evidence.project and
++                  t["plan_sha256"] == evidence.plans[slug] and t["inputs"] == links and
++                  len(links) == len(evidence.inputs[key]) and (not index or previous) and
++                  t["predecessor"] == previous and base == (evidence.starting.get(slug) or evidence.base(slug))
++                  and db.ancestor(base, tip), "inputs")
++    history = {k: t[k] for k in ("project", "slug", "unit", "plan_sha256", "base", "predecessor")}
++    copies = {}
++    pins = {}
++    distinct([manifest, *(link["dest"] for link in links), *(o["path"] for o in t["outputs"])])
++    for link in links:
++        dest = link["dest"]
++        revision = link["record"]["revision"]
++        source = db.bound(revision, link)
++        dispatch.need(source is not None, "inputs")
++        if link["mode"] == "base":
++            dispatch.need(dest == link["path"] and db.ancestor(revision, base)
++                          and db.bound(base, link) == source and db.bound(tip, link) == source
++                          and read_file(root, dest) == source, "base inputs")
++        else:
++            dispatch.need(link["mode"] == "artifact" and db.entry(tip, dest) is None, "inputs")
++            copies[dest] = source
++        pins[dest] = link["sha256"]
++    copies[manifest] = encoded(dict(history, links=links))
++    for path in copies:
++        dispatch.need(road.inside(t["paths"], path) and db.entry(tip, path) is None, "inputs")
++        unused(root, path)
++    for index, (path, data) in enumerate(copies.items()):
++        if before_write is not None:
++            before_write(partial=index > 0)
++        create_file(root, path, data)
++    pins[manifest] = sha256(copies[manifest]).hexdigest()
++    return pins
++
++
++class Supervisor:
++    """Adapt the ordinary workflow callbacks to the currently owned unit."""
++
++    def __init__(self, owner, route, selection, host, api):
++        self.owner, self.t, self.host = owner, owner.ticket, host
++        self.route, self.selection, self.api = route, selection, api
++        self.root = Path(self.t["checkout"])
++        binding = dispatch.authorize(owner.ctx, self.t)
++        dispatch.need(binding["route"] == route and binding["selection"] == selection
++                      and selection["scope"] == "milestone" and selection["phase"] is None
++                      and selection["phases"] == self.t["order"][:-1], "milestone authority")
++        self.limits = binding["limits"]
++        self.charged = set()
++        self.wait_reason = None
++        self.reset()
++
++    def reset(self):
++        self.inputs_ready = False
++        self.pins = {}
++        self.record = None
++        self.revision = None
++        self.usage_before = self.usage_proof = None
++
++    def usage_files(self):
++        # The controller validates the external state directory before any workflow callback.
++        state = Path(self.route["state"])
++        digests = []
++        for name in ("controller.json", "implementation.json"):
++            try:
++                data = read_file(state, name)
++            except FileNotFoundError:
++                digests.append(None)
++            else:
++                digests.append(sha256(data).digest())
++        return tuple(digests)
++
++    def measured(self):
++        # advance has verified the stopped turn and its capture. Bind those private
++        # bytes across every subsequent effect, including barriers inside host calls.
++        observed = self.usage_files()
++        dispatch.need(self.usage_before is not None and all(observed)
++                      and all(a != b for a, b in zip(self.usage_before, observed)),
++                      "capture", dispatch.Held)
++        self.usage_before, self.usage_proof = None, observed
++
++    def confirm_wait(self):
++        if self.usage_before is not None:
++            dispatch.need(self.usage_files() == self.usage_before, "uncertain capture", dispatch.Held)
++        if self.revision is not None:
++            self.verify_commit()
++        self.current(audit=True)
++
++    def wait(self, reason):
++        # advance redacts host exceptions. Preserve only deliberate, known refusals.
++        self.wait_reason = reason
++        raise dispatch.Wait(reason)
++
++    def permit(self, unit, stage, work=None, *, after=False):
++        result = self.host.authorize(self.route, self.selection, unit, stage, work)
++        if result is False and not after:
++            self.wait(stage)
++        dispatch.need(result is True, "milestone authority", dispatch.Held)
++
++    def debit(self, stage, actions):
++        for action in actions:
++            if not self.limits[action]:
++                self.wait(action)
++        for action in actions:
++            key = dispatch.fingerprint([self.t["attempt"], self.t["unit"], stage, action])
++            if key in self.charged:
++                continue
++            allowed = self.host.debit(self.t["attempt"], self.t["unit"], action, key)
++            if allowed is False:
++                self.wait(action)
++            dispatch.need(allowed is True, "uncertain debit", dispatch.Held)
++            self.charged.add(key)
++
++    def check_pins(self):
++        if self.usage_proof is not None:
++            dispatch.need(self.usage_proof == self.usage_files(), "capture changed", dispatch.Held)
++        for path, digest in self.pins.items():
++            dispatch.need(sha256(read_file(self.root, path)).hexdigest() == digest,
++                          "input or record changed", dispatch.Held)
++
++    def current(self, *, audit=False):
++        if audit:
++            live, _ = self.owner.audit(allow_commit=self.revision is not None)
++            if self.revision:
++                dispatch.need(not live, "uncommitted effects", dispatch.Held)
++        else:
++            self.owner.current(allow_commit=self.revision is not None)
++        self.check_pins()
++
++    def verify_commit(self):
++        t, db = self.t, self.owner.ctx.db
++        revision = self.owner.current(allow_commit=True)
++        parents = db.git("rev-list", "--parents", "-1", revision).decode().split()
++        dispatch.need(parents == [revision, t["tip"]] and self.revision in (None, revision),
++                      "commit ancestry", dispatch.Held)
++        live, _ = dispatch.work_paths(t, revision=revision)
++        dispatch.need(not live, "uncommitted effects", dispatch.Held)
++        for path, digest in self.pins.items():
++            dispatch.need(db.bound(revision, dict(path=path, sha256=digest)) is not None,
++                          "commit contents", dispatch.Held)
++        self.check_pins()
++        self.revision = revision
++
++    def exchange(self, unit):
++        if unit == self.t["unit"]:
++            return
++        try:
++            self.owner.exchange(unit)
++        except dispatch.Wait as exc:
++            if self.owner.accepted:
++                self.wait(dispatch.public_reason(self.t, str(exc)))
++            raise
++        self.reset()
++
++    def state(self):
++        state = self.host.state()
++        order = self.t["order"]
++        index = order.index(self.t["unit"])
++        prefix = order[:index + int(bool(self.owner.accepted))]
++        dispatch.need(state["completed"] == [u for u in prefix if u != "close"] and
++                      state["closed"] is ("close" in prefix), "checkpoint disagreement", dispatch.Held)
++        return state
++
++    def receipt(self, unit):
++        return self.host.receipt(unit)
++
++    def authorize(self, route, selection, unit, stage, work=None):
++        dispatch.need(route == self.route and selection == self.selection, "route changed", dispatch.Held)
++        if stage == "admission" and unit is not None:
++            self.exchange(unit)
++        if unit is None and stage in ("admission", "plan"):
++            dispatch.need(work is None, "admission", dispatch.Held)
++        else:
++            dispatch.need((unit or "close") == self.t["unit"], "unit order", dispatch.Held)
++        if stage in ("gates", "affected-gates"):
++            self.measured()
++        self.current()
++        self.permit(unit, stage, work)
++        if work is not None:
++            dispatch.need(self.inputs_ready and stage in ("implementation", "repair", "recovery")
++                          and unit == work["phase"] and self.t["slug"] == work["milestone"],
++                          "implementation", dispatch.Held)
++            files = work["files"]
++            self.owner.scope(files)
++            for path in files:
++                dispatch.need(all(not road.overlap(path, pinned) for pinned in (*self.pins, self.record)),
++                              "protected evidence", dispatch.Held)
++            actions = ["capture", "controller"]
++            if stage == "repair":
++                actions.insert(0, "repair")
++            for action in actions:
++                if action != stage:
++                    self.permit(unit, action, work)
++            self.debit(stage, actions)
++        return True
++
++    def controller_capacity(self):
++        state = Path(self.route["state"])
++        with self.api.ledger(state, self.route["max_turns"], settling=True) as book:
++            rows = book["attempts"]
++            dispatch.need(not any(row["status"] in self.api.INCONCLUSIVE for row in rows),
++                          "uncertain capture", dispatch.Held)
++            if len(rows) >= book["limit"]:
++                self.wait("controller")
++
++    def prepare_inputs(self, unit):
++        t, ev = self.t, self.owner.evidence
++        self.current(audit=True)
++        if unit is not None:
++            self.controller_capacity()
++        record = self.host.record_path(unit)
++        folder = ev.folder(t["slug"])
++        dispatch.need(isinstance(record, str) and re.fullmatch(
++            re.escape(folder) + r"/[0-9]{3,}-" + re.escape(t["unit"]) + r"\.md", record),
++            "record", dispatch.Held)
++        self.owner.scope([record, *(o["path"] for o in t["outputs"])])
++        distinct([record, t["manifest_path"], *(l["dest"] for l in t["inputs"]),
++                  *(o["path"] for o in t["outputs"])])
++        unused(self.root, record)
++        self.record = record
++        plan = f"{folder}/notes/{t['slug']}-plan.md"
++        self.pins[plan] = t["plan_sha256"]
++        previous = t["predecessor"]
++        if previous:
++            self.pins[previous["path"]] = previous["sha256"]
++        fact = ev.fact(t["slug"], t["unit"], t["tip"])
++        for key in ("review", "ruling", "spec_ruling"):
++            pin = fact.get(key)
++            if pin:
++                self.pins[pin["path"]] = pin["sha256"]
++        if t["unit"] != "close":
++            spec = f"{folder}/notes/{t['unit']}-spec.md"
++            data = ev.db.blob(t["tip"], spec)
++            dispatch.need(data is not None, "spec-ruling")
++            self.pins[spec] = sha256(data).hexdigest()
++        def approved(*, partial):
++            try:
++                self.current()
++            except dispatch.Wait:
++                if partial:
++                    raise dispatch.Held("changed inputs authority") from None
++                raise
++            self.permit(unit, "inputs", after=partial)
++
++        try:
++            pins = write_inputs(t, checkout=self.root, evidence=ev, before_write=approved)
++        except dispatch.Wait as exc:
++            self.wait(dispatch.public_reason(t, str(exc)))
++        self.pins.update(pins)
++        self.inputs_ready = True
++        self.check_pins()
++
++    def reconcile(self, unit):
++        if unit is None:
++            self.exchange("close")
++        dispatch.need((unit or "close") == self.t["unit"], "unit order", dispatch.Held)
++        self.current()
++        self.permit(unit, "close-reconciliation" if unit is None else "admission")
++        result = self.host.reconcile(unit)
++        dispatch.need(result is True, "receipt", dispatch.Held)
++        if not self.inputs_ready:
++            self.prepare_inputs(unit)
++        return True
++
++    def work(self, unit, stage):
++        dispatch.need(self.inputs_ready and unit == self.t["unit"], "unit order", dispatch.Held)
++        self.current(audit=True)
++        self.permit(unit, stage)
++        self.controller_capacity()
++        work = self.host.work(unit, stage)
++        self.usage_before = self.usage_files()
++        self.usage_proof = None
++        return work
++
++    def bind_record(self):
++        t = self.t
++        outputs = {}
++        for out in t["outputs"]:
++            data = read_file(self.root, out["path"])
++            dispatch.need(road.predicate(out["proof"], data), "invalid output", dispatch.Held)
++            digest = sha256(data).hexdigest()
++            outputs[out["id"]] = dict(path=out["path"], sha256=digest)
++            self.pins[out["path"]] = digest
++        path = t["manifest_path"]
++        marker = MARKER + encoded(dict(inputs=dict(path=path, sha256=self.pins[path]), outputs=outputs))
++        with parent_fd(self.root, self.record) as (parent, name):
++            flags = os.O_RDWR | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK
++            with os.fdopen(os.open(name, flags, dir_fd=parent), "r+b") as stream:
++                regular(stream.fileno())
++                body = stream.read()
++                dispatch.need(not any(line.startswith(MARKER) for line in body.splitlines()),
++                              "duplicate record", dispatch.Held)
++                addition = (b"" if body.endswith(b"\n") else b"\n") + marker
++                stream.write(addition)
++                stream.flush()
++                os.fsync(stream.fileno())
++        self.pins[self.record] = sha256(body + addition).hexdigest()
++        self.check_pins()
++
++    def review(self, stage, unit):
++        dispatch.need(stage in ("diff", "close-review"), "review", dispatch.Held)
++        self.current(audit=True)
++        self.permit(unit, stage)
++        self.permit(unit, "review")
++        self.debit(stage, ["review"])
++        return self.host.review(stage, unit)
++
++    def stage(self, stage, unit, proof):
++        self.current(audit=True)
++        self.permit(unit, stage)
++        if stage in ("record", "close-record"):
++            self.owner.scope([self.record, *(o["path"] for o in self.t["outputs"])])
++            unused(self.root, self.record)
++        if stage in ("commit", "close", "complete"):
++            dispatch.need(self.record in self.pins, "record", dispatch.Held)
++            if stage == "complete":
++                self.verify_commit()
++            else:
++                if stage == "close":
++                    self.permit(unit, "commit")
++                self.debit(stage, ["commit"])
++        result = self.host.stage(stage, unit, proof)
++        dispatch.need(result is True, "uncertain workflow effect", dispatch.Held)
++        if stage in ("record", "close-record"):
++            self.current(audit=True)
++            self.permit(unit, stage, after=True)
++            self.bind_record()
++        elif stage in ("commit", "complete", "close"):
++            self.verify_commit()
++            if stage in ("complete", "close"):
++                self.permit(unit, stage, after=True)
++                self.owner.accept()
++        return True
++
++
++def advance_worker(ticket, *, route, selection, supervisor):
++    """Return the child's disposition. Only confirmed stop can release its slot."""
++    owner = adapter = None
++    status, reason = "held", "wait"
++    try:
++        api = controller()
++        dispatch.need(os.getpid() != ticket["coordinator_pid"], "checkout", dispatch.Held)
++        api.at_checkout(Path(ticket["checkout"]), ticket["ref"].removeprefix("refs/heads/"),
++                        ticket["grant"]["common_sha256"])
++        owner = dispatch.Worker(ticket, supervisor)
++        adapter = Supervisor(owner, route, selection, supervisor, api)
++        result = api.advance(route, selection, adapter)
++        dispatch.need(result == {"status": "completed"}, "receipt", dispatch.Held)
++        status = "completed"
++    except Exception:
++        if adapter and adapter.wait_reason:
++            try:
++                adapter.confirm_wait()
++                status, reason = "wait", adapter.wait_reason
++            except Exception:
++                status = "held"
++    if owner is None:
++        return "held"
++    try:
++        return owner.finish(status, reason)
++    except Exception:
++        owner.ctx.db.close()
++        return "held"
+diff --git a/skills/phase/process-phase/scripts/milestone_execution.py b/skills/phase/process-phase/scripts/milestone_execution.py
+index 7bdb3e7a..6544fb63 100644
+--- a/skills/phase/process-phase/scripts/milestone_execution.py
++++ b/skills/phase/process-phase/scripts/milestone_execution.py
+@@ -11,4 +11,5 @@ from pathlib import Path
+ import re
+ import runpy
++import stat
+ import subprocess
+ import sys
+@@ -36,5 +37,5 @@ def sha(value):
+ 
+ def overlaps(left, right):
+-    a, b = (unicodedata.normalize("NFC", item).casefold().split("/") for item in (left, right))
++    a, b = (unicodedata.normalize("NFC", item.rstrip("/")).casefold().split("/") for item in (left, right))
+     return a[:len(b)] == b or b[:len(a)] == a
+ 
+@@ -52,4 +53,79 @@ def capacity(tracks, limits, detail=""):
+ 
+ 
++def roadmap_book(common):
++    """Read the shared ownership file under the progress lock, failing closed on damage."""
++    code = "BAD_EXECUTION"
++    path = common / "dvt-roadmap-reservations.json"
++    try:
++        original = path.lstat()
++        require(stat.S_ISREG(original.st_mode) and original.st_nlink == 1 and not original.st_mode & 0o022,
++                code, "unsafe roadmap reservations")
++        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
++    except FileNotFoundError:
++        return dict(version=1, generation=0, owners={}, accepted={})
++    except OSError as exc:
++        raise Refusal(code, "unsafe roadmap reservations") from exc
++    with os.fdopen(fd, "rb") as stream:
++        meta = os.fstat(fd)
++        require(stat.S_ISREG(meta.st_mode) and meta.st_nlink == 1 and os.path.samestat(original, meta),
++                code, "unsafe roadmap reservations")
++        saved = document(stream.read(), code)
++    require(saved.keys() == {"version", "generation", "owners", "accepted"}
++            and type(saved["version"]) is int and saved["version"] == 1
++            and type(saved["generation"]) is int and saved["generation"] >= 0
++            and all(isinstance(saved[k], dict) for k in ("owners", "accepted")),
++            code, "invalid roadmap reservations")
++
++    def hex_id(value, pattern):
++        return isinstance(value, str) and re.fullmatch(pattern, value)
++
++    def literal(value):
++        return (isinstance(value, str) and value and not re.search(r"[\x00-\x1f\\:*?\[\]]", value)
++                and all(p.casefold() not in ("", ".", "..", ".git") for p in value.rstrip("/").split("/"))
++                and not value.endswith("//"))
++
++    oid = r"(?:[0-9a-f]{40}|[0-9a-f]{64})"
++    attempts = set()
++    for key, owner in saved["owners"].items():
++        require(isinstance(owner, dict)
++                and {"slug", "project", "unit", "generation", "attempt", "paths", "ref", "tip", "base",
++                     "checkout_id", "binding_id", "account_id", "driver", "workers", "state", "slot_id", "coordinator_pid"} <= owner.keys()
++                and hex_id(owner["project"], oid) and isinstance(owner["slug"], str)
++                and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", owner["slug"])
++                and key == owner["project"] + "/" + owner["slug"]
++                and hex_id(owner["attempt"], r"[0-9a-f]{32}") and owner["attempt"] not in attempts
++                and type(owner["generation"]) is int and 0 < owner["generation"] <= saved["generation"]
++                and type(owner["coordinator_pid"]) is int and 0 < owner["coordinator_pid"] < 2**31
++                and type(owner["workers"]) is int and owner["workers"] > 0
++                and owner["state"] in ("reserved", "active", "yielding", "held")
++                and owner["driver"] in ("codex", "claude")
++                and isinstance(owner["unit"], str) and re.fullmatch(r"(phase-[1-9][0-9]*|close)", owner["unit"])
++                and literal(owner["ref"]) and owner["ref"].startswith("refs/heads/")
++                and all(hex_id(owner[k], oid) for k in ("tip", "base"))
++                and all(hex_id(owner[k], r"[0-9a-f]{64}") for k in ("checkout_id", "binding_id", "account_id"))
++                and (owner["slot_id"] is None or hex_id(owner["slot_id"], r"[0-9a-f]{64}"))
++                and isinstance(owner["paths"], list) and owner["paths"] and all(map(literal, owner["paths"])),
++                code, "invalid roadmap owner")
++        required = {"slug", "project", "unit", "generation", "attempt", "paths", "ref", "tip", "base",
++                    "checkout_id", "binding_id", "account_id", "driver", "workers", "state", "slot_id", "coordinator_pid"}
++        require(owner.keys() <= required | {"receipt", "result", "reason"}
++                and (owner["state"] not in ("active", "yielding") or owner["slot_id"])
++                and (owner["state"] != "yielding" or owner.get("result") in ("wait", "completed")
++                     and isinstance(owner.get("reason"), str)), code, "invalid roadmap disposition")
++        if "receipt" in owner:
++            pin = owner["receipt"]
++            require(isinstance(pin, dict) and pin.keys() == {"revision", "path", "sha256"}
++                    and hex_id(pin["revision"], oid) and literal(pin["path"])
++                    and hex_id(pin["sha256"], r"[0-9a-f]{64}"), code, "invalid roadmap receipt")
++        attempts.add(owner["attempt"])
++    for path, pin in saved["accepted"].items():
++        require(literal(path) and isinstance(pin, dict) and pin.keys() == {"revision", "entry"}
++                and hex_id(pin["revision"], oid) and (pin["entry"] is None or
++                    isinstance(pin["entry"], list) and len(pin["entry"]) == 2
++                    and pin["entry"][0] in ("100644", "100755") and hex_id(pin["entry"][1], oid)),
++                code, "invalid roadmap writer revision")
++    return saved
++
++
+ class Execution:
+     def __init__(self, milestone):
+@@ -733,4 +809,30 @@ class Execution:
+             owners.append(f"{row['milestone']}/{row['phase']} wave {row['wave']} on {row['branch']}")
+             others.extend(a["track"] for a in row["assignments"].values())
++        common = Path(os.fsdecode(git(self.root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()))
++        book = roadmap_book(common)
++        for path, pin in book["accepted"].items():
++            if any(overlaps(p, path) for track in wave for p in track["paths"]):
++                merged = git(self.root, "merge-base", self.db.head, pin["revision"]).decode().strip()
++                entry = self.db.tree(self.db.head, path)
++                actual = [word.decode() for word in entry] if entry else None
++                target = safe(self.root, path)
++                require(merged == pin["revision"] and actual == pin["entry"], "POOL_LIMIT",
++                        "refresh the checkout to the accepted roadmap writer")
++                if entry:
++                    require(target.is_file() and target.stat().st_nlink == 1
++                            and bool(target.stat().st_mode & stat.S_IXUSR) == (entry[0] == b"100755")
++                            and target.read_bytes() == self.db.historical(self.db.head, path, "POOL_LIMIT"),
++                            "POOL_LIMIT", "restore the accepted roadmap bytes")
++                else:
++                    require(not target.exists(), "POOL_LIMIT", "restore the accepted roadmap deletion")
++        roadmap = book["owners"].values()
++        combined = len(others) + len(roadmap) + len(wave)
++        others = [dict(t, account=sha(t["account"])) for t in others]
++        wave = [dict(t, account=sha(t["account"])) for t in wave]
++        for owner in roadmap:
++            require(owner["project"] == self.db.project and owner["slug"] != self.m.name
++                    and owner["ref"] != "refs/heads/" + self.db.branch and owner["checkout_id"] != sha(str(self.root))
++                    and combined <= owner["workers"], "POOL_LIMIT", "roadmap milestone or capacity reserved")
++            others.append(dict(paths=owner["paths"], coder=owner["driver"], account=owner["account_id"]))
+         detail = ". Restore and resume the reserved work on " + ", ".join(owners) if owners else ""
+         require(not any(overlaps(a, b) for t in others for a in t["paths"] for entry in wave for b in entry["paths"]),

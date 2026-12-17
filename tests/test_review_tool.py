@@ -3675,6 +3675,43 @@ def test_verified_native_panel_retry(panel, tmp_path, side):
     assert not seen
 
 
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+def test_plan_triage_numbered_defects(tmp_path, side):
+    import runpy
+    check = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
+    first = plan_row("agy")
+    second = plan_row("agy", "F2")
+    text = ("### Contract Defects (Blocking)\n\n#### 1. One writer\n"
+            "1. Reproduce it\n2. Observe the conflict\n"
+            "~~~text\n#### 2. Example only\n~~~\n"
+            "#### 2. Lost proof\n### What Was Verified\n#### 3. Inputs\n"
+            "VERDICT: CHANGES_REQUESTED\n")
+    replies = {"agy": text}
+    assert not check(tmp_path, plan_ledger(first, second), True, plan_answers=replies)[1]
+    assert check(tmp_path, plan_ledger(first), True, plan_answers=replies)[1] == ["agy: missing F2"]
+    assert check(tmp_path, plan_ledger(first, first, second), True, plan_answers=replies)[1]
+    assert check(tmp_path, plan_ledger(second), True, plan_answers=replies)[1] == ["agy: missing F1"]
+    assert check(tmp_path, "No findings.", True, plan_answers=replies)[1]
+    assert replies["agy"] == text
+
+
+def test_plan_triage_numbered_heading_boundaries(tmp_path):
+    import runpy
+    check = runpy.run_path(str(ROOT / "plugins/dvtm/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
+    one = plan_ledger(plan_row())
+    heading = "## Findings\n### 1. Lost update\n"
+    verdict = "VERDICT: CHANGES_REQUESTED\n"
+    assert not check(tmp_path, one, True, plan_answers={"codex": heading + verdict})[1]
+    for invalid in ("## Evidence\n### 1. Lost update\n", "## Findings\n1. A list item\n",
+                    "## Findings\n#### 1. Too deep\n", "```md\n" + heading + "```\n",
+                    heading + "### 1. Repeated\n", heading + "F1. Another defect\n",
+                    heading + "### 03. Malformed\n", heading + "### 3. Skipped\n"):
+        assert check(tmp_path, one, True, plan_answers={"codex": invalid + verdict})[1], invalid
+    for extra in ("### 3. Skipped\n", "F2. Ambiguous second format\n"):
+        ledger = plan_ledger(plan_row(), plan_row(fid="F3" if extra.startswith("#") else "F2"))
+        assert check(tmp_path, ledger, True, plan_answers={"codex": heading + extra + verdict})[1]
+
+
 LAUNCH_ANSWER = "Café\nVERDICT: APPROVE"
 LAUNCH_CLIENT = r'''#!/usr/bin/env python3
 import json, os, signal, sys
@@ -4347,3 +4384,92 @@ def test_native_kimi_protected_policy(tmp_path, side, policy):
     native_kimi_run(p, out)
     commit(p.root, "retain single Kimi run under the selected policy")
     attest(p, fixture_driver(p), error="BAD_REVIEW")
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+def test_plan_triage_numbered_markdown_sections(tmp_path, side):
+    import runpy
+    check = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))["check_ledger"]
+    one = plan_ledger(plan_row())
+    both = plan_ledger(plan_row(), plan_row(fid="F2"))
+
+    def errors(body, ledger):
+        verdict = "APPROVE" if ledger == "No findings." else "CHANGES_REQUESTED"
+        return check(tmp_path, ledger, True, plan_answers={"codex": body + "\nVERDICT: " + verdict})[1]
+
+    for title in ("## Findings", "## **Findings**", "## Findings ##", "Findings\n--------"):
+        for second in ("**2. Missing flag**", "2. **Missing flag**", "__2. Second__", "**2.** Second"):
+            body = title + "\n### 1. Lost update\n### " + second
+            assert errors(body, one) == ["codex: missing F2"]
+            assert not errors(body, both)
+    first = "## Findings\n### 1. Lost update\n"
+    assert not errors(first + "\nChecks\n------\n### 2. Verification", one)
+    assert not errors(first + "\n---\n### 2. Still a finding", both)
+    assert not errors("## Findings\n### 1. ###", "No findings.")
+    for qualifier in ("None", "0"):
+        assert not errors(f"## Findings ({qualifier})\n### 1. Verified", "No findings.")
+    assert errors("## Findings\n### 1. **One**\nF2. Two", both)
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("body,count", [
+    ("### **2. Missing flag**: omitted in CLI", 2),
+    ("### **2**. Missing flag", 2),
+    ("### __2. Missing flag__—CLI", 2),
+    ("- File: dispatch.py\n---\n### 2. Missing validation", 2),
+    ("> Quoted\n---\n### 2. Missing validation", 2),
+    ("1. Repro:\n    ~~~\n   ### 2. Example\n    ~~~", 1),
+    ("1. Repro:\n\t~~~\n   ## Checks\n\t~~~\n### 2. Real defect", 2),
+    ("2. Reproduce step\n---", 1),
+])
+def test_pr190_fresh_numbered_boundaries(tmp_path, side, body, count):
+    import runpy
+    api = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))
+    prefix = "# Findings\n## 1. First\n" if body.startswith("2.") else "## Findings\n### 1. First\n"
+    answer = prefix + body + "\nVERDICT: CHANGES_REQUESTED\n"
+    for n in (1, 2):
+        ledger = plan_ledger(*(plan_row(fid=f"F{i+1}") for i in range(n)))
+        problems = api["check_ledger"](tmp_path, ledger, True, plan_answers={"codex": answer})[1]
+        assert bool(problems) == (n != count), problems
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("section,body,count", [
+    ("Findings", "- Repro:\n  ## Checks\n### 2. Real", 2),
+    ("Findings", "- Example:\n  ### 2. Nested", 1),
+    ("Findings", "1. Example:\n   ### 2. Nested", 1),
+    ("**Findings**:", "", 1),
+    ("__Review defects__.", "", 1),
+    ("**Findings**(Blocking)", "", 1),
+])
+def test_pr190_round11_headings(tmp_path, side, section, body, count):
+    import runpy
+    api = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))
+    answer = f"## {section}\n### 1. First\n{body}\nVERDICT: CHANGES_REQUESTED\n"
+    for n in (1, 2):
+        ledger = plan_ledger(*(plan_row(fid=f"F{i+1}") for i in range(n)))
+        problems = api["check_ledger"](tmp_path, ledger, True, plan_answers={"codex": answer})[1]
+        assert bool(problems) == (n != count), problems
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("title", ["F2: Missing validation", "**F1a** — follow-up", "[F1] First", "F12. Issue"])
+def test_pr190_round15_mixed(tmp_path, side, title):
+    import runpy
+    api = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))
+    answer = f"## Findings\n### 1. {title}\nVERDICT: CHANGES_REQUESTED\n"
+    errors = api["check_ledger"](tmp_path, plan_ledger(plan_row()), True, plan_answers={"codex": answer})[1]
+    assert any("ambiguous" in error or "one finding format" in error for error in errors)
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("spaces", [0, 1, 2, 3])
+def test_pr190_round15_indent(tmp_path, side, spaces):
+    import runpy
+    api = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))
+    answer = ("## Findings\n\n### 1. First\n\n" + " " * spaces +
+              "\tx = 1\n---\n\n### 2. Second\nVERDICT: CHANGES_REQUESTED\n")
+    for count in (1, 2):
+        ledger = plan_ledger(*(plan_row(fid=f"F{i+1}") for i in range(count)))
+        errors = api["check_ledger"](tmp_path, ledger, True, plan_answers={"codex": answer})[1]
+        assert bool(errors) == (count == 1), errors

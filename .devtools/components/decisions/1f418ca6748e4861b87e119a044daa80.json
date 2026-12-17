@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use the installed phase.state binding and completion readers for native proof. Keep cross-milestone record, starting ref and input validation in milestone.preview.",
+  "files": [
+    "skills/milestone/process-roadmap/scripts/roadmap.py"
+  ],
+  "receipts": [
+    "544c00003e6f4909bc6c3c1ff5e6eb55",
+    "2f0705670164494a8479332208091ac7"
+  ],
+  "version": 1,
+  "id": "1f418ca6748e4861b87e119a044daa80"
+}

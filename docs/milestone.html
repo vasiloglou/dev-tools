@@ -31,7 +31,7 @@
 
 <section><div class="wrap">
   <div class="section-head">
-    <h2>Four skills, four jobs</h2>
+    <h2>Milestone skills</h2>
   </div>
   <div class="grid">
     <div class="card">
@@ -48,10 +48,67 @@
       <p>Walks the whole milestone: picks the next phase whose prerequisites are met, runs it, and at the end sweeps every open question and writes the closing record.</p>
     </div>
     <div class="card">
+      <h3><a href="#roadmap-preview"><code>process-roadmap</code></a></h3>
+      <p>Preview dependencies across milestones or dispatch authorized workers into separate checkouts.</p>
+    </div>
+    <div class="card">
       <h3><code>review-pr</code></h3>
       <p>Gets an independent review at the PR's head and retains the review with its findings. Posting requires your approval. You can also supply a named PR's diff for an offline review in chat.</p>
     </div>
   </div>
+</div></section>
+
+<section id="roadmap-preview"><div class="wrap">
+  <h2>Which milestones can proceed together?</h2>
+  <p>Commit a named manifest under <code>roadmaps/</code> in the configured planning folder.
+    It names topic branches, phase write scopes and outputs consumed by later phases.
+    Ask explicitly in either plugin, or use <code>process-roadmap</code> by name in a synced client.</p>
+  <pre class="code">/dvtm:process-roadmap derivation-backends preview select=rule-backends
+/dvtp:process-roadmap derivation-backends preview select=rule-backends</pre>
+  <p>Bare NAME previews the entire roadmap. A selection keeps the other milestones visible as evidence.
+    In the six-milestone example, a qualified DuckDB result can release the first rule-backends phase.
+    Its third phase still needs the PyRel and Soufflé decisions. An ordinary standalone preview reports unknown
+    workers and capacity, and waits wherever it lacks a verified workflow decision. Eligibility still requires
+    a separate authority check.</p>
+  <ol>
+    <li>Verify the closes of 26 (prepared-derivations) and 27 (derivation-backends). Use 26’s query and cases to verify 27’s contract and corpus.</li>
+    <li>With a qualified host and per-milestone grants, start three workers from the verified contract revision.
+      <pre class="code">/dvtm:process-roadmap derivation-backends run workers=3 select=duckdb-derivations,pyrel-derivations,souffle-derivations,rule-backends</pre>
+      Use the same arguments with <code>/dvtp:process-roadmap</code> in dvtp.</li>
+    <li>If PyRel (29) fails its phase 1 gate, retain its reservation and charge. Let Soufflé (30) continue.
+      DuckDB’s qualified close (28) supplies the base for rule-backends (31). Confirm DuckDB stopped to free its slot.</li>
+    <li>Inspect <code>/dvtm:process-roadmap derivation-backends status</code>. With Soufflé’s <code>worker</code> still active, check
+      <code>last</code> for 31’s phase 2 receipt and <code>waits</code> for both missing support decisions at phase 3.
+      A failed gate supplies no decision. A verified refusal with the declared proof counts.</li>
+    <li>Let Soufflé finish. Preserve PyRel’s unaccepted work privately, restore its clean pinned checkout, resolve the gate failure
+      and have the host confirm stop and settle usage and effects. Invoke <code>/dvtm:process-roadmap derivation-backends resume</code>.
+      Retry PyRel from phase 1. Once both decisions verify, 31 resumes at phase 3 and closes. A second authorized resume after completion adds no work.</li>
+  </ol>
+  <p>A qualified external supervisor reserves each worker’s checkout, paths and account slot before launch.
+    A run grant binds the selection and maximum worker count. Each milestone needs its own plan and effect grants.
+    Ordered phase receipts allow independent work to advance as soon as its inputs are verified.
+    Shared paths require the last accepted revision and bytes. When a file replaces a directory,
+    the reservation records deletions for the old descendants.</p>
+  <p>A current observer may list held milestone names in <code>live.held</code>. Keep them separate
+    from <code>active</code>, count their slots as occupied and include their paths in <code>paths</code>.
+    Status also reads held reservations from the shared Git directory. A held milestone shows
+    <code>worker=held</code> and <code>next=reconcile-effects</code> even when another slot is free.</p>
+  <p>A refusal before the first charge can leave the worker waiting. If a later charge in the same
+    request is refused, the host retains the reservation for reconciliation. The same applies when
+    a completed turn needs repair but lacks approval, even if the turn made no edits.</p>
+  <p>After an interruption, the host confirms stop and settles usage and effects. A clean checkout
+    at the reserved revision, or a new topic whose setup never began, can release its unused slot.
+    A partial checkout stays reserved. Resume checks current gates and inputs before any retry.
+    If a live worker records progress during reconciliation, its newer state takes precedence.</p>
+  <p>If a producer changes an output, consumers wait for a verified replacement record.
+    Refresh each affected base or artifact copy and rerun its comparisons. The worker reuses a committed
+    artifact when its committed and working bytes both match the verified input. Even a downstream
+    phase that produces identical bytes needs a fresh receipt when its input proof changes.
+    Independent milestones can continue.</p>
+  <p>A standalone run exits 2 with setup guidance. A supervised run reports ordinary waits with exit 0
+    and holds uncertain effects with exit 1. <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/references/dispatch.md">Dispatch and supervisor interface</a>.</p>
+  <p><a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/references/preview.md">Manifest and proof format</a>
+    · <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/examples/derivation-backends.json">Six-milestone manifest</a></p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -859,6 +916,17 @@ PY</pre>
     Use unnumbered headings for report sections. Plain numbered steps can accompany
     explicit IDs or an empty approval. Mixed IDs, gaps, restarts, malformed items and competing
     lists make the numbering ambiguous even under <code>APPROVE</code>.</p>
+  <p>When a reviewer numbers direct headings under <code>Findings</code> or
+    <code>Contract Defects (Blocking)</code>, keep the answer verbatim.
+    Record the direct subheadings <code>1. …</code>, <code>2. …</code> as
+    <code>F1</code>, <code>F2</code> for that seat. Section names and numbered
+    titles may use bold emphasis, including punctuation immediately after the bold text.
+    A peer or higher heading ends the section,
+    including a heading underlined with dashes or equals signs. The numbers must start
+    at 1 and run in order without gaps. Mixing numbered headings and explicit
+    finding IDs in one answer leaves the review unresolved. Plain numbered
+    lists and fenced examples do not supply numeric IDs. A separator after a list item or
+    quotation does not turn it into a heading. Fenced examples inside lists are skipped too.</p>
   <p>A synced helper uses its own review settings. The project can also
     require a panel and select its coordinator. The review history uses the
     settings committed with each draft.</p>

@@ -130,6 +130,35 @@ def test_audit_instructions(installed, plugin):
 
 
 @pytest.mark.parametrize("plugin", PLUGINS)
+def test_roadmap_preview_invocations(installed, plugin):
+    release, project = installed(plugin)
+    subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                    "commit", "--allow-empty", "-qm", "Established project"], cwd=project, check=True)
+    skill = release / "skills/process-roadmap"
+    instructions = (skill / "SKILL.md").read_text()
+    assert f"/{plugin}:process-roadmap NAME [preview]" in instructions
+    assert "](references/preview.md)" in instructions and "](examples/derivation-backends.json)" in instructions
+    assert f"/{plugin}:process-roadmap NAME run workers=N" in instructions
+    assert "](references/dispatch.md)" in instructions
+    assert "advance_worker" in (skill / "references/dispatch.md").read_text()
+    assert "](../examples/derivation-backends.json)" in (skill / "references/preview.md").read_text()
+    examples = [shlex.split(line) for line in instructions.splitlines()
+                if "roadmap.py" in line and "--select" in line]
+    for argv, client, prefix in zip(examples, ("claude", "codex"), ("${CLAUDE_PLUGIN_ROOT}", "RELEASE"), strict=True):
+        assert argv == [prefix + "/bin/dvt-python", "-I", "-B", prefix + "/skills/process-roadmap/scripts/roadmap.py",
+                        "derivation-backends", "preview", "--select", "rule-backends", "--harness", client]
+        # In an established project the manifest is optional until someone requests its preview.
+        command = [arg.replace(prefix, str(release)) for arg in argv]
+        done = subprocess.run(command, cwd=project, env=dict(os.environ, DVT_PYTHON=sys.executable),
+                              capture_output=True, text=True)
+        assert (done.returncode, done.stdout, done.stderr) == (2, "", "error missing-manifest\n")
+        denied = subprocess.run([*command[:5], "run", "--workers", "1", *command[6:]], cwd=project,
+                                env=dict(os.environ, DVT_PYTHON=sys.executable), capture_output=True, text=True)
+        assert (denied.returncode, denied.stdout, denied.stderr) == (
+            2, "", "error supply a trusted roadmap supervisor\n")
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
 def test_feature_instructions(installed, plugin):
     release, project = installed(plugin)
     manifest = json.loads((release / MANIFEST).read_bytes())
@@ -1131,7 +1160,7 @@ def test_parity_union_permissions(union_files, fault):
 
 
 @pytest.mark.parametrize("side", SIDES)
-@pytest.mark.parametrize("entry", ["dependency-exposure", "gnd-existing-applications"])
+@pytest.mark.parametrize("entry", ["dependency-exposure", "gnd-existing-applications", "process-roadmap"])
 @pytest.mark.parametrize("file,old,new", [
     ("SKILL.md", None, None),
     ("agents/openai.yaml", None, None),
@@ -1283,14 +1312,17 @@ def test_paired_catalog(installed, side):
     paths = {path: mode for files in baseline.values() for path, (mode, _) in files.items()}
     assert len(paths) == 117
     expected = {Path(p).parent.name for p in paths if p.endswith("/SKILL.md")} | set(CANONICAL.values())
-    expected.update({"dependency-exposure", "gnd-existing-applications"})
-    assert len(expected) == 20
+    expected.update({"dependency-exposure", "gnd-existing-applications", "process-roadmap"})
+    assert len(expected) == 21
     paths["skills/gnd-existing-applications/SKILL.md"] = "100644"
     paths["skills/gnd-existing-applications/agents/openai.yaml"] = "100644"
     paths["skills/dependency-exposure/SKILL.md"] = "100644"
     paths["skills/dependency-exposure/agents/openai.yaml"] = "100644"
     paths["skills/dependency-exposure/references/forecast.md"] = "100644"
     paths["skills/dependency-exposure/scripts/partition_forecast.py"] = "100644"
+    for suffix in ("SKILL.md", "agents/openai.yaml", "references/preview.md", "scripts/roadmap.py",
+                   "examples/derivation-backends.json", "references/dispatch.md", "scripts/dispatch.py", "scripts/worker.py"):
+        paths[f"skills/process-roadmap/{suffix}"] = "100644"
     assert {p.parent.name for p in (package / "skills").glob("*/SKILL.md")} == expected
     shared = set(baseline["dvtp"]) & set(baseline["dvtm"])
     for origin, canonical in CANONICAL.items():
@@ -1324,7 +1356,7 @@ def test_paired_catalog(installed, side):
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 197 and len(inventory["executable"]) == 7
+    assert len(inventory["shared"]) == 205 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5
@@ -1653,6 +1685,7 @@ def test_paired_hint_from_header_only(tmp_path, monkeypatch):
     ("process-roadmap-phase", "phase"), ("process-milestone-phase", "milestone"),
     ("dependency-exposure", "phase"),
     ("start-milestone", "milestone"), ("process-milestone", "milestone"),
+    ("process-roadmap", "milestone"),
 ])
 def test_paired_workflow_guard(installed, side, entry, mode):
     plugin, root = installed(side)
@@ -1662,7 +1695,7 @@ def test_paired_workflow_guard(installed, side, entry, mode):
     assert heading and "read-only" in guard and "before" in guard
     assert "stop" in guard and "without writing" in guard and "verbatim" in guard
     assert ("allowed-tools" in fields) == (entry == "process-roadmap-phase")
-    assert (fields.get("disable-model-invocation") == "true") == (mode == "phase")
+    assert (fields.get("disable-model-invocation") == "true") == (mode == "phase" or entry == "process-roadmap")
     command, = re.findall(r"^(.+setup\.py.* resolve .+)$", guard, re.M)
     args = shlex.split(command)
     assert args == ["${CLAUDE_PLUGIN_ROOT}/bin/dvt-python",

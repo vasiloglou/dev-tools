@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import runpy
+import stat
 import subprocess
 import sys
 import tempfile
@@ -35,7 +36,7 @@ def sha(value):
 
 
 def overlaps(left, right):
-    a, b = (unicodedata.normalize("NFC", item).casefold().split("/") for item in (left, right))
+    a, b = (unicodedata.normalize("NFC", item.rstrip("/")).casefold().split("/") for item in (left, right))
     return a[:len(b)] == b or b[:len(a)] == a
 
 
@@ -49,6 +50,86 @@ def capacity(tracks, limits, detail=""):
     require(len(tracks) <= limits["effective_tracks"] and
             max(accounts.values()) <= limits["max_sessions_per_account"],
             "POOL_LIMIT", "exceeds effective tracks or shared tool/account capacity" + detail)
+
+
+def roadmap_book(common):
+    """Read the shared ownership file under the progress lock, failing closed on damage."""
+    code = "BAD_EXECUTION"
+    path = common / "dvt-roadmap-reservations.json"
+    try:
+        original = path.lstat()
+        require(stat.S_ISREG(original.st_mode) and original.st_nlink == 1 and not original.st_mode & 0o022,
+                code, "unsafe roadmap reservations")
+        fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+    except FileNotFoundError:
+        return dict(version=1, generation=0, owners={}, accepted={})
+    except OSError as exc:
+        raise Refusal(code, "unsafe roadmap reservations") from exc
+    with os.fdopen(fd, "rb") as stream:
+        meta = os.fstat(fd)
+        require(stat.S_ISREG(meta.st_mode) and meta.st_nlink == 1 and os.path.samestat(original, meta),
+                code, "unsafe roadmap reservations")
+        saved = document(stream.read(), code)
+    require(saved.keys() == {"version", "generation", "owners", "accepted"}
+            and type(saved["version"]) is int and saved["version"] == 1
+            and type(saved["generation"]) is int and saved["generation"] >= 0
+            and all(isinstance(saved[k], dict) for k in ("owners", "accepted")),
+            code, "invalid roadmap reservations")
+
+    def hex_id(value, pattern):
+        return isinstance(value, str) and re.fullmatch(pattern, value)
+
+    def literal(value):
+        return (isinstance(value, str) and value and not re.search(r"[\x00-\x1f\\:*?\[\]]", value)
+                and all(p.casefold() not in ("", ".", "..", ".git") for p in value.rstrip("/").split("/"))
+                and not value.endswith("//"))
+
+    oid = r"(?:[0-9a-f]{40}|[0-9a-f]{64})"
+    attempts = set()
+    for key, owner in saved["owners"].items():
+        require(isinstance(owner, dict)
+                and {"slug", "project", "unit", "generation", "attempt", "paths", "ref", "tip", "base",
+                     "checkout_id", "binding_id", "account_id", "driver", "workers", "state", "slot_id", "coordinator_pid"} <= owner.keys()
+                and hex_id(owner["project"], oid) and isinstance(owner["slug"], str)
+                and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", owner["slug"])
+                and key == owner["project"] + "/" + owner["slug"]
+                and hex_id(owner["attempt"], r"[0-9a-f]{32}") and owner["attempt"] not in attempts
+                and type(owner["generation"]) is int and 0 < owner["generation"] <= saved["generation"]
+                and type(owner["coordinator_pid"]) is int and 0 < owner["coordinator_pid"] < 2**31
+                and type(owner["workers"]) is int and owner["workers"] > 0
+                and owner["state"] in ("reserved", "active", "yielding", "held")
+                and owner["driver"] in ("codex", "claude")
+                and isinstance(owner["unit"], str) and re.fullmatch(r"(phase-[1-9][0-9]*|close)", owner["unit"])
+                and literal(owner["ref"]) and owner["ref"].startswith("refs/heads/")
+                and all(hex_id(owner[k], oid) for k in ("tip", "base"))
+                and all(hex_id(owner[k], r"[0-9a-f]{64}") for k in ("checkout_id", "binding_id", "account_id"))
+                and (owner["slot_id"] is None or hex_id(owner["slot_id"], r"[0-9a-f]{64}"))
+                and isinstance(owner["paths"], list) and owner["paths"] and all(map(literal, owner["paths"])),
+                code, "invalid roadmap owner")
+        required = {"slug", "project", "unit", "generation", "attempt", "paths", "ref", "tip", "base",
+                    "checkout_id", "binding_id", "account_id", "driver", "workers", "state", "slot_id", "coordinator_pid"}
+        notices = owner.get("notices", [])
+        require(isinstance(notices, list) and all(
+            isinstance(item, list) and len(item) == 6 and hex_id(item[1], oid)
+            and all(literal(value) for value in item) for item in notices),
+            code, "invalid roadmap steering coordinates")
+        require(owner.keys() <= required | {"receipt", "result", "reason", "notices"}
+                and (owner["state"] not in ("active", "yielding") or owner["slot_id"])
+                and (owner["state"] != "yielding" or owner.get("result") in ("wait", "completed")
+                     and isinstance(owner.get("reason"), str)), code, "invalid roadmap disposition")
+        if "receipt" in owner:
+            pin = owner["receipt"]
+            require(isinstance(pin, dict) and pin.keys() == {"revision", "path", "sha256"}
+                    and hex_id(pin["revision"], oid) and literal(pin["path"])
+                    and hex_id(pin["sha256"], r"[0-9a-f]{64}"), code, "invalid roadmap receipt")
+        attempts.add(owner["attempt"])
+    for path, pin in saved["accepted"].items():
+        require(literal(path) and isinstance(pin, dict) and pin.keys() == {"revision", "entry"}
+                and hex_id(pin["revision"], oid) and (pin["entry"] is None or
+                    isinstance(pin["entry"], list) and len(pin["entry"]) == 2
+                    and pin["entry"][0] in ("100644", "100755") and hex_id(pin["entry"][1], oid)),
+                code, "invalid roadmap writer revision")
+    return saved
 
 
 class Execution:
@@ -732,6 +813,32 @@ class Execution:
             row = value["admission"]
             owners.append(f"{row['milestone']}/{row['phase']} wave {row['wave']} on {row['branch']}")
             others.extend(a["track"] for a in row["assignments"].values())
+        common = Path(os.fsdecode(git(self.root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()))
+        book = roadmap_book(common)
+        for path, pin in book["accepted"].items():
+            if any(overlaps(p, path) for track in wave for p in track["paths"]):
+                merged = git(self.root, "merge-base", self.db.head, pin["revision"]).decode().strip()
+                entry = self.db.tree(self.db.head, path)
+                actual = [word.decode() for word in entry] if entry else None
+                target = safe(self.root, path)
+                require(merged == pin["revision"] and actual == pin["entry"], "POOL_LIMIT",
+                        "refresh the checkout to the accepted roadmap writer")
+                if entry:
+                    require(target.is_file() and target.stat().st_nlink == 1
+                            and bool(target.stat().st_mode & stat.S_IXUSR) == (entry[0] == b"100755")
+                            and target.read_bytes() == self.db.historical(self.db.head, path, "POOL_LIMIT"),
+                            "POOL_LIMIT", "restore the accepted roadmap bytes")
+                else:
+                    require(not target.exists(), "POOL_LIMIT", "restore the accepted roadmap deletion")
+        roadmap = book["owners"].values()
+        combined = len(others) + len(roadmap) + len(wave)
+        others = [dict(t, account=sha(t["account"])) for t in others]
+        wave = [dict(t, account=sha(t["account"])) for t in wave]
+        for owner in roadmap:
+            require(owner["project"] == self.db.project and owner["slug"] != self.m.name
+                    and owner["ref"] != "refs/heads/" + self.db.branch and owner["checkout_id"] != sha(str(self.root))
+                    and combined <= owner["workers"], "POOL_LIMIT", "roadmap milestone or capacity reserved")
+            others.append(dict(paths=owner["paths"], coder=owner["driver"], account=owner["account_id"]))
         detail = ". Restore and resume the reserved work on " + ", ".join(owners) if owners else ""
         require(not any(overlaps(a, b) for t in others for a in t["paths"] for entry in wave for b in entry["paths"]),
                 "POOL_LIMIT", "a reserved wave already owns this path" + detail)

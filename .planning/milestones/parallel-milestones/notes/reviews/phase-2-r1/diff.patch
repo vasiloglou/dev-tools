@@ -1,0 +1,3590 @@
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index d0caa6cf..0258f95e 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.52
++0.2.53
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index bedc9971..69227e15 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -43,2 +43,2 @@ for name, expected in {
+-    "devtools/plugin_parity.py": "dfedf6331f91d4799335b5f0bd6564b3a0255e80bbfcce5bb3aa80fd09b8dfd3",
+-    "tests/fixtures/plugin-parity/cells.json": "b74a5423fc5620e74473c3261fbb18a4e0ec284b34733d920249ba815f07648f",
++	"devtools/plugin_parity.py": "ea4b00c6f2c0119a3c2e2bd7f487279df56251908f1b38d1a3e81e6037d47f18",
++	"tests/fixtures/plugin-parity/cells.json": "8645c3701d4637097acbdb118d3e8e11492085c94a5f63a0c022a9714b65ecec",
+@@ -50 +50 @@ PY
+-  expected='^plugin parity: 8 solo, 12 dual, 201 paths, 57 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
++  expected='^plugin parity: 8 solo, 12 dual, 204 paths, 59 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+diff --git a/devtools/plugin_inventory.json b/devtools/plugin_inventory.json
+index 146d4b28..83025181 100644
+--- a/devtools/plugin_inventory.json
++++ b/devtools/plugin_inventory.json
+@@ -192,0 +193 @@
++	"skills/process-roadmap/references/dispatch.md",
+@@ -193,0 +195 @@
++	"skills/process-roadmap/scripts/dispatch.py",
+@@ -194,0 +197 @@
++	"skills/process-roadmap/scripts/worker.py",
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 2dd7e9c8..69ce83a6 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -94 +94 @@ WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95
+-CASE_SHA256 = "b74a5423fc5620e74473c3261fbb18a4e0ec284b34733d920249ba815f07648f"
++CASE_SHA256 = "8645c3701d4637097acbdb118d3e8e11492085c94a5f63a0c022a9714b65ecec"
+@@ -129 +129 @@ ADDITIONS.update({f"skills/process-roadmap/{name}" for name in (
+-    "examples/derivation-backends.json",
++	"examples/derivation-backends.json", "references/dispatch.md", "scripts/dispatch.py", "scripts/worker.py",
+@@ -773,0 +774,197 @@ class _RoadmapProbe:
++def close_git(root, *args):
++	return invoke(root, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
++				  *args)[0].strip()
++
++
++class CloseFixture:
++	"""A receipted one-phase topic. The installed adapter owns the entire next transition."""
++
++	folder = ".planning/milestones/catalog"
++	phase_path = folder + "/002-phase-1.md"
++	close_path = folder + "/003-close.md"
++	inputs_path = folder + "/evidence/close/inputs.json"
++
++	@classmethod
++	def seed(cls, project, plugin):
++		checkout = project.parent / "catalog worker"
++		provider = plugin.name
++		config = dict(version=1, workflow="milestone", providers={"codex": provider},
++					  delivery={"codex": "plugin", "claude": "disabled"})
++		(project / CONFIG).write_text(json.dumps(config))
++		ref = "refs/heads/topic/catalog"
++		item = dict(slug="catalog", ref=ref, base={"ref": "refs/heads/main"},
++					writes={"phase-1": [cls.folder + "/"], "close": [cls.folder + "/"]})
++		manifest = json.dumps(dict(version=1, milestones=[item], outputs=[], inputs=[])).encode()
++
++		def write(root, path, data):
++			target = root / path
++			target.parent.mkdir(parents=True, exist_ok=True)
++			target.write_bytes(data)
++			return dict(path=path, sha256=digest(data))
++
++		write(project, ".planning/roadmaps/catalog.json", manifest)
++		notes = cls.folder + "/notes/"
++		plan = write(project, notes + "catalog-plan.md", b"# Catalog\n\n### Phase 1 - Build\n")
++		review = write(project, notes + "review.md", b"Reviewed the catalog plan\n")
++		ruling = write(project, cls.folder + "/001-plan.md", b"Approved the reviewed plan\n")
++		spec = write(project, notes + "phase-1-spec.md", b"# Build catalog\n")
++		gate = write(project, notes + "phase-1-gate.md", b"Approved the build spec\n")
++		close_git(project, "add", ".")
++		close_git(project, "commit", "-qm", "Approve catalog")
++		base = close_git(project, "rev-parse", "HEAD")
++		close_git(project, "worktree", "add", "-qb", "topic/catalog", checkout, base)
++		history = dict(project=base, slug="catalog", unit="phase-1", plan_sha256=plan["sha256"],
++					   base=base, predecessor=None, links=[])
++		inputs = write(checkout, cls.folder + "/evidence/phase-1/inputs.json", json.dumps(history).encode())
++		marker = "dvt-roadmap-record " + json.dumps(dict(inputs=inputs, outputs={}))
++		phase = write(checkout, cls.phase_path, ("# Phase receipt\n" + marker + "\n").encode())
++		close_git(checkout, "add", cls.folder)
++		close_git(checkout, "commit", "-qm", "Complete phase one")
++		phase["revision"] = close_git(checkout, "rev-parse", "HEAD")
++		common = Path(close_git(project, "rev-parse", "--path-format=absolute", "--git-common-dir")).resolve()
++		identity = dict(project=base, common_sha256=digest(os.fsencode(common)))
++		grant = dict(identity, provider=provider, manifest_sha256=digest(manifest), selected=["catalog"], workers=1)
++		private = project.parent
++		for name in ("state", "traces"):
++			(private / name).mkdir(mode=0o700)
++		route = dict(repo=str(checkout), branch="topic/catalog", state=str(private / "state"),
++					 trace_root=str(private / "traces"), model="gpt-5", version="0.177.4",
++					 producer="controller", executable=sys.executable, reviews=1, max_turns=1, timeout=10)
++		selected = dict(scope="milestone", milestone="catalog", phase=None, phases=["phase-1"],
++						provider=provider, harness="codex",
++						verification=dict(native=True, capture=True, review=True, refactoring=True))
++		binding = dict(identity, slug="catalog", ref=ref, checkout=str(checkout), create=False, auto=False,
++					   plan_sha256=plan["sha256"], route=route, selection=selected, account="fixture",
++					   enforce_paths=True, limits=dict(capture=0, controller=0, repair=0, review=1, commit=1))
++		return cls(dict(grant=grant, binding=binding, review=review, ruling=ruling,
++						spec_ruling=dict(gate, spec_sha256=spec["sha256"]), phase=phase))
++
++	def __init__(self, data):
++		self.data = data
++		self.root = Path(data["binding"]["checkout"])
++		self.close_pin = None
++		self.charges = {}
++		self.slot = None
++		self.deny_close = True
++
++	def run_grant(self):
++		return self.data["grant"]
++
++	def binding(self, slug):
++		observed(slug, "catalog")
++		return self.data["binding"]
++
++	def verify(self, slug, unit, tip):
++		phase = self.data["phase"]
++		if slug != "catalog" or unit not in ("phase-1", "close"):
++			return None
++		if tip != phase["revision"] and (not self.close_pin or tip != self.close_pin["revision"]):
++			return None
++		fact = dict(project=self.run_grant()["project"], slug=slug, unit=unit, tip=tip,
++					plan_sha256=self.binding(slug)["plan_sha256"], review=self.data["review"],
++					ruling=self.data["ruling"])
++		if unit == "phase-1":
++			return dict(fact, record=phase, spec_ruling=self.data["spec_ruling"])
++		return dict(fact, record=self.close_pin if self.close_pin and self.close_pin["revision"] == tip else None)
++
++	def reserve(self, ticket):
++		observed((ticket["unit"], self.slot), ("close", None))
++		self.slot = ticket["attempt"]
++		return self.slot
++
++	def release(self, slot):
++		require(slot == self.slot and self.stopped(self.handle), "release without confirmed stop")
++		self.slot = None
++
++	def setup(self, ticket):
++		raise AssertionError("existing topic needs no setup")
++
++	def launch(self, ticket):
++		observed(ticket["attempt"], self.slot)
++		script = 'import runpy,sys; runpy.run_path(sys.argv[1])["close_child"]()'
++		self.payload = json.dumps([self.data, self.deny_close, str(self.worker_path), ticket])
++		self.handle = subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", script, __file__],
++									   cwd=self.root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++									   stderr=subprocess.PIPE, text=True)
++		return self.handle
++
++	def wait(self, handles):
++		observed(handles, [self.handle])
++		try:
++			out, err = self.handle.communicate(self.payload, timeout=40)
++		except subprocess.TimeoutExpired:
++			self.handle.kill()
++			self.handle.communicate()
++			raise
++		require(self.handle.returncode == 0 and not err, "close child failed " + err[-180:])
++		status, charges = json.loads(out)
++		observed([status, charges], ["wait", []] if self.deny_close else ["completed", ["review", "commit"]])
++		if not self.deny_close:
++			# Re-read the committed close through the coordinator's Git database.
++			self.close_pin = self.committed_pin(Path.cwd())
++		return dict(attempt=self.slot)
++
++	def stopped(self, handle):
++		return handle is self.handle and handle.poll() is not None
++
++	def committed_pin(self, observer):
++		rev = close_git(observer, "rev-parse", self.binding("catalog")["ref"])
++		raw = subprocess.check_output(["git", "show", rev + ":" + self.close_path], cwd=observer)
++		return dict(revision=rev, path=self.close_path, sha256=digest(raw))
++
++	def authorize(self, route, selection, unit, stage, work):
++		binding = self.binding("catalog")
++		observed((route, selection, unit, work), (binding["route"], binding["selection"], None, None))
++		return stage in {"admission", "inputs", "plan", "exit-gates", "close-review", "review",
++						 "sweep", "close-ruling", "close-record", "commit", "close", "close-reconciliation"} and (
++							 stage != "close-reconciliation" or not self.deny_close)
++
++	def state(self):
++		return dict(completed=["phase-1"], closed=bool(self.close_pin), repair=False, recovery=False)
++
++	def receipt(self, unit):
++		return unit == "phase-1" or unit is None and bool(self.close_pin)
++
++	def reconcile(self, unit):
++		return unit is None and not self.deny_close
++
++	def work(self, unit, stage):
++		raise AssertionError("a verified final phase must never request a coding turn")
++
++	def record_path(self, unit):
++		observed(unit, None)
++		return self.close_path
++
++	def debit(self, attempt, unit, action, key):
++		observed((attempt, unit), (self.slot, "close"))
++		require(action in ("review", "commit") and action not in self.charges.values(), "unexpected debit")
++		self.charges[key] = action
++		return True
++
++	def review(self, stage, unit):
++		return (stage, unit) == ("close-review", None) and "review" in self.charges.values()
++
++	def stage(self, stage, unit, proof):
++		observed((unit, proof), (None, None))
++		if stage == "close-record":
++			(self.root / self.close_path).write_text("# Reviewed catalog close\n")
++		elif stage == "close":
++			require("commit" in self.charges.values(), "commit before debit")
++			close_git(self.root, "add", "--", self.close_path, self.inputs_path)
++			close_git(self.root, "commit", "-qm", "Close catalog")
++			self.close_pin = self.committed_pin(self.root)
++		else:
++			require(stage in {"exit-gates", "plan", "sweep", "close-ruling"}, "unexpected close stage")
++		return True
++
++
++def close_child():
++	data, denied, path, ticket = json.load(sys.stdin)
++	host = CloseFixture(data)
++	host.deny_close, host.slot = denied, ticket["attempt"]
++	binding = host.binding(ticket["slug"])
++	result = runpy.run_path(path)["advance_worker"](ticket, route=binding["route"],
++													selection=binding["selection"], supervisor=host)
++	print(json.dumps([result, list(host.charges.values())]))
++
++
+@@ -829 +1026,64 @@ class Probes:
+-            return ["draft-wait", "unknown-output"]
++			out, err = invoke(project, *cli, "draft", "run", "--workers", "1", "--harness", "codex",
++							  env=env, code=2, reason="supervisor")
++			observed((out, err), ("", "error supply a trusted roadmap supervisor\n"))
++			require(_snapshot(base) == before, "standalone run changed the fixture")
++		success, _ = self.close_cases(path.parent)["worker"]
++		return [["draft-wait", success], ["unknown-output", "missing-supervisor"]]
++
++	def dispatch(self, path):
++		return self.close_cases(path.parent)["dispatch"]
++
++	def worker(self, path):
++		return self.close_cases(path.parent)["worker"]
++
++	def close_cases(self, scripts):
++		"""Observe the same installed transition once for its coordinator and worker."""
++		if hasattr(self, "_close_results"):
++			return self._close_results
++		with tempfile.TemporaryDirectory() as temp:
++			project = project_at(Path(temp).resolve())
++			host = CloseFixture.seed(project, self.plugin)
++			host.worker_path = scripts / "worker.py"
++			grant = host.run_grant()
++			common = project / ".git"
++			prefix = host.data["phase"]
++			with chdir(project):
++				dispatch = runpy.run_path(str(scripts / "dispatch.py"))["run"]
++				before = _snapshot(project.parent)
++				observed(dispatch(project, "catalog", selected=["catalog"], workers=2, harness="codex",
++								  supervisor=host), (0, "wait run authority\n"))
++				require(_snapshot(project.parent) == before, "changed run grant had effects")
++				main = runpy.run_path(str(scripts / "roadmap.py"))["main"]
++				args = ["catalog", "run", "--workers", "1", "--select", "catalog", "--harness", "codex"]
++				for denied in (True, False):
++					host.deny_close = denied
++					before = _snapshot(host.root)
++					with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
++						observed(main(args, supervisor=host), 0)
++					state = "close wait close-reconciliation verified=- next=check-authority" if denied else (
++						"completed verified=- next=none")
++					observed((out.getvalue(), err.getvalue()), ("catalog " + state + "\n", ""))
++					book = json.loads((common / "dvt-roadmap-reservations.json").read_bytes())
++					observed((host.slot, book["owners"]), (None, {}))
++					if denied:
++						observed(book["accepted"], {})
++						observed(close_git(host.root, "rev-parse", "HEAD"), prefix["revision"])
++						require(_snapshot(host.root) == before, "denied close changed the worker checkout")
++
++				rev = host.close_pin["revision"]
++				observed(close_git(project, "rev-parse", rev + "^"), prefix["revision"])
++				changed = close_git(project, "diff", "--name-only", prefix["revision"], rev).splitlines()
++				observed(sorted(changed), sorted([host.close_path, host.inputs_path]))
++				observed(set(book["accepted"]), set(changed))
++				raw = subprocess.check_output(["git", "show", rev + ":" + host.inputs_path], cwd=project)
++				observed(json.loads(raw), dict(base=grant["project"], project=grant["project"], slug="catalog",
++						 unit="close", links=[], predecessor=prefix, plan_sha256=host.binding("catalog")["plan_sha256"]))
++				record = close_git(project, "show", rev + ":" + host.close_path)
++				marker = "dvt-roadmap-record "
++				markers = [line.removeprefix(marker) for line in record.splitlines() if line.startswith(marker)]
++				observed(len(markers), 1)
++				observed(json.loads(markers[0]), dict(inputs=dict(path=host.inputs_path, sha256=digest(raw)),
++													  outputs={}))
++		self._close_results = dict(dispatch=["released-after-stop", "run-authority-wait"],
++								   worker=["verified-worker-close", "close-reconciliation-wait"])
++		return self._close_results
+@@ -3036 +3296 @@ def check():
+-    require(len(requests) == 57, "coverage: expected 57 executable probes")
++	require(len(requests) == 59, "coverage: expected 59 executable probes")
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index a72325c3..5b7795db 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -196,2 +196,2 @@ def check_behavior(head: str) -> None:
+-        runner: "dfedf6331f91d4799335b5f0bd6564b3a0255e80bbfcce5bb3aa80fd09b8dfd3",
+-        "tests/fixtures/plugin-parity/cells.json": "b74a5423fc5620e74473c3261fbb18a4e0ec284b34733d920249ba815f07648f",
++		runner: "ea4b00c6f2c0119a3c2e2bd7f487279df56251908f1b38d1a3e81e6037d47f18",
++		"tests/fixtures/plugin-parity/cells.json": "8645c3701d4637097acbdb118d3e8e11492085c94a5f63a0c022a9714b65ecec",
+@@ -220 +220 @@ def check_behavior(head: str) -> None:
+-                r"plugin parity: 8 solo, 12 dual, 201 paths, 57 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
++				r"plugin parity: 8 solo, 12 dual, 204 paths, 59 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+diff --git a/docs/coders.html b/docs/coders.html
+index c2c6a3ae..8dd239f7 100644
+--- a/docs/coders.html
++++ b/docs/coders.html
+@@ -230,0 +231,7 @@ except Blocked as pending:
++<p>For parallel milestones the application supplies a qualified external supervisor to the installed
++<code>process-roadmap</code> run entry. It launches a separate process in each approved checkout.
++Each worker calls <code>advance_worker</code> with milestone scope, its full ordered plan and its own
++qualified Codex controller route. Reserve account capacity before launch, keep measured turns and
++independent reviews within their separate limits, and verify the close and process stop before release.
++Keep private grants, journals and traces outside all worktrees.
++<a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/references/dispatch.md">Host calls, limits and blocked runs</a>.</p>
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 76ece0bc..e4857488 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -51 +51 @@
+-      <p>Preview the next phase of each selected milestone and see which inputs, decisions or workers it needs.</p>
++	  <p>Preview dependencies across milestones or dispatch authorized workers into separate checkouts.</p>
+@@ -71,0 +72,8 @@
++  <pre class="code">/dvtm:process-roadmap derivation-backends run workers=3
++/dvtp:process-roadmap derivation-backends run workers=3</pre>
++  <p>A qualified external supervisor reserves each worker’s checkout, paths and account slot before launch.
++	A run grant binds the selection and maximum worker count. Each milestone needs its own plan and effect grants.
++	Ordered phase receipts allow independent work to advance as soon as its inputs are verified.
++	Shared paths require the last accepted revision and bytes. The host confirms stop before releasing a slot.</p>
++  <p>A standalone run exits 2 with setup guidance. A supervised run reports ordinary waits with exit 0
++	and holds uncertain effects with exit 1. <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/references/dispatch.md">Dispatch and supervisor interface</a>.</p>
+diff --git a/examples/milestone-project.devtools.toml b/examples/milestone-project.devtools.toml
+index 832f6e1f..758c00df 100644
+--- a/examples/milestone-project.devtools.toml
++++ b/examples/milestone-project.devtools.toml
+@@ -35,0 +36,4 @@
++# For parallel dispatch, remove this decline and sync process-roadmap alongside process-phase.
++# Use a qualified Codex supervisor and the version-matched scripts mapping in
++# skills/milestone/process-roadmap/references/dispatch.md.
++declined = ["skills/milestone/process-roadmap"]
+diff --git a/skills/milestone/process-milestone/SKILL.md b/skills/milestone/process-milestone/SKILL.md
+index f1ebd945..dde69959 100644
+--- a/skills/milestone/process-milestone/SKILL.md
++++ b/skills/milestone/process-milestone/SKILL.md
+@@ -211,0 +212,6 @@ explicitly asks to reopen it.
++When process-roadmap selects this milestone, its worker runs the same ordered walk in
++a separate checkout process. Check its own plan, grants and remaining effect limits.
++Reconcile each phase receipt before exchanging paths and check close admission before
++any close effect. Keep ownership until the host verifies the receipt and confirms stop.
++See the [dispatch contract](../process-roadmap/references/dispatch.md).
++
+diff --git a/skills/milestone/process-roadmap/SKILL.md b/skills/milestone/process-roadmap/SKILL.md
+index cfb55c45..57cea80e 100644
+--- a/skills/milestone/process-roadmap/SKILL.md
++++ b/skills/milestone/process-roadmap/SKILL.md
+@@ -3,2 +3,2 @@ name: process-roadmap
+-description: Preview which phase can proceed across milestones that exchange outputs. Invoke explicitly to inspect prerequisites, owner gates and worker availability.
+-argument-hint: "NAME [preview] [select=SLUG,...]"
++description: Preview dependencies across milestones or explicitly dispatch authorized workers through a qualified supervisor.
++argument-hint: "NAME [preview | run workers=N] [select=SLUG,...]"
+@@ -38 +38,8 @@ Substitute the current client for HARNESS.
+-Return the table or refusal. Standalone preview waits for unavailable decision verification and live observations.
++For dispatch use `/dvtm:process-roadmap NAME run workers=N` or
++`/dvtp:process-roadmap NAME run workers=N` with an optional `select=SLUG,...`.
++Map the positive limit to `--workers N` and the selection to `--select SLUG,...`.
++The application must call the installed entry with its qualified external supervisor.
++A standalone run exits 2 with setup guidance. Follow the [dispatch contract](references/dispatch.md)
++for the host calls, required grants, synced dependencies and blocked outcomes.
++
++For preview return the table or refusal. Standalone preview waits for unavailable decision verification and live observations.
+diff --git a/skills/milestone/process-roadmap/references/dispatch.md b/skills/milestone/process-roadmap/references/dispatch.md
+new file mode 100644
+index 00000000..5c92b0fc
+--- /dev/null
++++ b/skills/milestone/process-roadmap/references/dispatch.md
+@@ -0,0 +1,145 @@
++# Dispatch authorized milestones
++
++Bare NAME and NAME preview read the committed roadmap. To request execution use
++`/dvtm:process-roadmap NAME run workers=3` or
++`/dvtp:process-roadmap NAME run workers=3`. With sync, invoke
++`process-roadmap` explicitly. Supply an optional `select=a,b` once. The skill
++maps these arguments to `NAME run --workers 3 --select a,b --harness codex`.
++The positive worker limit is required even for a single milestone.
++
++## Host entry
++
++Run from the canonical coordinator checkout using isolated Python with bytecode
++disabled. Resolve the reader in the selected installation. Claude Code exposes
++the plugin directory through `${CLAUDE_PLUGIN_ROOT}`. Codex uses its resolved
++plugin directory. For sync use the process-roadmap directory in the receipt.
++For a synced run deliver coders, workflow-routing, milestone/process-phase and
++milestone/process-roadmap under the same client skills directory. The worker
++also needs the version-matched native wave and lock helpers. For example, add
++the following scripts-only mapping to a Codex milestone sync. For Claude Code
++use the corresponding `.claude/skills` destination. Keep the saved workflow
++set to milestone.
++
++```toml
++[[sync]]
++source = "plugins/dvtm/skills/process-roadmap-phase/scripts"
++dest = ".agents/skills/process-roadmap-phase/scripts"
++```
++
++The measured worker currently requires a qualified Codex route with one
++controller producer. Preview is available to either harness.
++
++```python
++import runpy
++
++def dispatch_selected(skill, supervisor):
++	main = runpy.run_path(str(skill / "scripts/roadmap.py"))["main"]
++	return main(["derivation-backends", "run", "--workers", "3",
++				 "--select", "rule-backends", "--harness", "codex"],
++				supervisor=supervisor)
++```
++
++The application supplies the qualified external supervisor. A standalone shell
++has no supervisor. An application with an explicit coordinator directory can
++load `scripts/dispatch.py` from the same skill and call
++`run(root, name, harness="codex", selected=["rule-backends"], workers=3, supervisor=host)`
++to receive the exit code and public report. Keep private grants, account
++credentials, journals and transcripts outside all checkouts. The manifest
++describes refs, scopes and proofs. Resolve executables and credentials through
++the trusted host.
++
++## Admission and settlement
++
++1. Validate the saved workflow, manifest and full selection. Obtain fresh run
++   authority for the root commit, canonical Git common directory digest,
++   provider, manifest digest, selected slugs in manifest order and maximum
++   workers. Obtain a separate grant for each milestone. Retain manual plan,
++   spec and close gates except where the owner delegated the named milestone.
++2. Read the contiguous verified prefix at current topic tips. Find the first
++   unfinished phase or close and check each predecessor. Fenced example
++   headings can make the fallback order ambiguous. Obtain an explicit plan
++   order before running that milestone. Unselected producers can supply proofs.
++   Scan past waiting candidates to find work that fits.
++3. Compare the current refs and reservation generation under the shared Git
++   progress lock. Reserve the milestone, checkout and all unit write paths.
++   Check native waves in both directions, including directory, case and
++   Unicode aliases. Reserve account capacity before setup or launch. A new
++   topic requires an explicit creation grant at the pinned base. Recheck the
++   checkout after setup. Launch a distinct process in that checkout and keep
++   the coordinator in its original directory.
++4. Recheck authority before every effect and on acceptance. Exchange paths
++   only after replaying the committed receipt. Check close admission even
++   when the run begins with all phase receipts. When a successor shares a
++   previous writer's path, verify the accepted revision in its ancestry and
++   the accepted blob or deletion in the checkout. A stale sibling waits for
++   a separately authorized refresh and fresh comparisons.
++5. Reconsider eligible work on verified events. Confirm a process stop against
++   its handle and replay a completed close before releasing ownership and
++   capacity. Duplicate events earn no additional credit. Retain the charge
++   and reservation when launch, stop or effects remain uncertain.
++
++A qualified DuckDB close can release the first phase of rule-backends while
++PyRel and Soufflé are still working. Its third phase needs the preceding phase
++receipt and both verified support decisions. A recorded refusal with the
++declared proof can satisfy a decision input. Silence leaves the phase waiting.
++
++## Supervisor operations
++
++| Operation | Host responsibility |
++|---|---|
++| `run_grant()` | Return the current verified binding with `project`, `common_sha256`, `provider`, `manifest_sha256`, `selected` and `workers`. Reauthorize a changed tuple. |
++| `binding(slug)` | Return a fresh milestone binding with project and common digest, slug, full topic ref, canonical checkout, creation permission, plan digest, auto decision, route, selection, account, limits and `enforce_paths=True`. Enforce the paths before any write and permit independent audit afterward. |
++| `verify(slug, unit, tip)` | Return the verified ruling and record pins for this exact revision using the preview proof format, or no decision. |
++| `reserve(ticket)`, `release(slot)` | Atomically debit shared capacity across projects. Return an opaque slot or `None` on exhaustion. Release the corresponding slot once on confirmed settlement. |
++| `setup(ticket)`, `launch(ticket)` | Create only the approved topic and checkout if requested. Confirm setup with `True`. Launch an isolated checkout child and return its private process handle. |
++| `wait(handles)`, `stopped(handle)` | Wait on active handles and report an event carrying its attempt ID. Confirm process termination independently of messages from the child. |
++
++In the child call the installed worker from the **same** delivery using the
++ticket received at launch and freshly verified route and selection.
++
++```python
++def run_child(skill, ticket, host):
++	binding = host.binding(ticket["slug"])
++	advance = runpy.run_path(str(skill / "scripts/worker.py"))["advance_worker"]
++	return advance(ticket, route=binding["route"], selection=binding["selection"],
++				   supervisor=host)
++```
++
++Bind the branch and canonical checkout in the full qualified controller
++route. Use `scope="milestone"`, the slug, `phase=None`, all ordered phases,
++the selected provider and four enabled verification checks for native
++receipts, capture, review and refactoring. Keep one private measurement
++directory and trace root per worker. Retain the controller's model, executable,
++version, timeout and turn cap. Limit capture, controller, repair, review and
++commit effects separately. Account for independent reviews before launch.
++
++The child needs fresh access to the run grant, binding and verifier. Supply
++the ordinary controller callbacks `state()`, `receipt(unit)`,
++`reconcile(unit)`, `work(unit, stage)`, `stage(stage, unit, proof)` and
++`review(stage, unit)`. Use `None` for close. Report the exact completed prefix
++and the closed, repair and recovery flags. Use
++`authorize(route, selection, unit, stage, work=None)` to check current action
++grants, including milestone intake and gate rulings. Return `True` only for an
++authorized effect. Implement `debit(attempt, unit, action, key)` as an atomic,
++idempotent charge against the remaining limit. Implement `record_path(unit)`
++with a reserved, new numbered record path for that unit.
++
++The worker verifies entry and stopped usage for each coding turn. It checks
++base ancestry and exact input bytes and copies verified artifact blobs to
++distinct reserved destinations. Each unit commits its input manifest, even
++with no inputs. Its numbered record binds the manifest digest and outputs
++in one `dvt-roadmap-record` line. Replay the committed chain from the coordinator
++before acceptance. Audit actual writes including additions, deletions and both
++ends of renames. A child disposition alone cannot establish a receipt.
++
++## Blocked runs
++
++Exit 0 reports completion or an ordinary wait with the missing proof, authority
++or resource. Exit 1 holds unresolved effects for reconciliation. Exit 2 reports
++an invalid request or missing integration. A standalone request with an
++explicit positive worker limit exits 2 with supervisor setup guidance and
++leaves the checkout untouched. Keep preview available while arranging a
++qualified host. The offline delivery probes replay a completed phase and
++exercise the installed worker through close in a linked checkout using
++synthetic authority and local Git effects. Live route qualification belongs
++to the application.
+diff --git a/skills/milestone/process-roadmap/references/preview.md b/skills/milestone/process-roadmap/references/preview.md
+index 896d4873..e23fcfcc 100644
+--- a/skills/milestone/process-roadmap/references/preview.md
++++ b/skills/milestone/process-roadmap/references/preview.md
+@@ -53,0 +54,2 @@ still needs both the PyRel and Soufflé decisions and its own predecessor.
++To run eligible work, use an explicit worker limit and separate authorization.
++See the [dispatch contract](dispatch.md).
+diff --git a/skills/milestone/process-roadmap/scripts/dispatch.py b/skills/milestone/process-roadmap/scripts/dispatch.py
+new file mode 100644
+index 00000000..24ea09ea
+--- /dev/null
++++ b/skills/milestone/process-roadmap/scripts/dispatch.py
+@@ -0,0 +1,1002 @@
++"""Coordinate milestone workers through the invoking application's trusted supervisor.
++
++Load this installed module with runpy. In the checkout child construct Worker(ticket, host)
++once. Call current() before each effect (allow_commit=True only between the authorized
++commit and acceptance), scope(paths) before granting writes, audit() before use and
++after effects, and accept() immediately
++after the native complete or close attestation. Call exchange(unit) before preparing
++the next unit, including "close" from reconcile(None) after the verified final phase.
++The initial null admission and the controller's plan effect retain the current unit.
++The ticket is updated in place.
++inputs, predecessor, outputs, manifest_path and base in it describe the current unit.
++Use evidence for the pinned Phase 1 reader. Call finish("completed"), finish("wait",
++stage) or finish("held") before reporting to the parent. Only the parent releases a
++slot, after it has independently confirmed stop. An exception with unknown effects
++requires a hold. Wait and Held carry public reason codes only.
++"""
++
++from contextlib import contextmanager
++from copy import deepcopy
++from functools import lru_cache
++from hashlib import sha256
++import json
++import os
++from pathlib import Path
++import re
++import runpy
++import stat
++import subprocess
++import tempfile
++from types import SimpleNamespace
++import uuid
++
++
++HERE = Path(__file__).resolve().parent
++road = SimpleNamespace(**runpy.run_path(str(HERE / "roadmap.py")))
++
++
++class Wait(ValueError):
++	"""A known boundary blocked progress before the proposed effect."""
++
++
++class Held(ValueError):
++	"""Ownership must survive this invocation."""
++
++
++class Integration(ValueError):
++	"""The requested integration is unavailable."""
++
++
++def need(condition, reason, error=Wait):
++	if not condition:
++		raise error(reason)
++
++
++def checksum(data):
++	return sha256(data).hexdigest()
++
++
++def fingerprint(value):
++	return checksum(json.dumps(value, sort_keys=True, separators=(",", ":"),
++							   allow_nan=False).encode())
++
++
++def native_hash(value):
++	return checksum((json.dumps(value, sort_keys=True, indent=2) + "\n").encode())
++
++
++@lru_cache(maxsize=1)
++def companions():
++	home = HERE.parents[1]
++	if home.name == "milestone" and home.parent.name == "skills":
++		skills = home.parent
++		folder = skills / "phase/process-phase/scripts"
++	else:
++		skills = home
++		folder = skills / "process-phase/scripts"
++		if not (folder / "milestone_state.py").is_file():
++			folder = skills / "process-roadmap-phase/scripts"
++	def installed(path):
++		need(path.resolve() == path and path.is_file(), "missing reservation integration", Integration)
++		return SimpleNamespace(**runpy.run_path(str(path)))
++	native = installed(folder / "milestone_state.py")
++	execution = SimpleNamespace(**native.Milestone.companion("milestone_execution.py"))
++	need(hasattr(execution, "roadmap_book"), "incompatible wave integration", Integration)
++	return (native, execution, installed(folder / "phase_tool.py").registration_lock,
++			installed(skills / "workflow-routing/scripts/setup.py"))
++
++
++class Database(road.Snapshot):
++	"""Refresh all ref names in one observation. Only immutable Git reads are shared."""
++
++	def __init__(self, root):
++		super().__init__(root)
++		self.batch = None
++
++	def object(self, oid):
++		need(road.OID.fullmatch(oid), "invalid revision", Held)
++		if self.batch is None:
++			self.batch = subprocess.Popen(["git", "--no-replace-objects", "cat-file", "--batch"],
++										  stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++										  stderr=subprocess.DEVNULL, cwd=self.root, env=self.env)
++		self.batch.stdin.write(oid.encode() + b"\n")
++		self.batch.stdin.flush()
++		header = self.batch.stdout.readline().split()
++		need(len(header) == 3 and header[0] == oid.encode(), "missing object", Held)
++		size = int(header[2])
++		data = self.batch.stdout.read(size)
++		need(len(data) == size and self.batch.stdout.read(1) == b"\n", "invalid object", Held)
++		return header[1], data
++
++	def close(self):
++		if self.batch is not None:
++			self.batch.stdin.close()
++			self.batch.stdout.close()
++			self.batch.wait()
++			self.batch = None
++
++	def git(self, *args, fresh=False):
++		if args[:2] == ("cat-file", "blob"):
++			if args not in self.cache:
++				kind, data = self.object(args[2])
++				need(kind == b"blob", "invalid blob", Held)
++				self.cache[args] = data
++			return self.cache[args]
++		if args[:2] == ("ls-tree", "-z"):
++			# Feed Snapshot.entry the ordinary ls-tree layout. A single local
++			# cat-file process serves immutable objects throughout a worker.
++			oid = args[2]
++			kind, data = self.object(oid)
++			if kind == b"commit":
++				tree, ref = data.split(b"\n", 1)[0].split()
++				need(tree == b"tree", "invalid commit", Held)
++				kind, data = self.object(ref.decode())
++			need(kind == b"tree", "invalid tree", Held)
++			rows = []
++			width = len(oid) // 2
++			pos = 0
++			while pos < len(data):
++				end = data.index(b"\0", pos)
++				mode, name = data[pos:end].split(b" ", 1)
++				obj = data[end + 1:end + 1 + width]
++				need(len(obj) == width, "invalid tree", Held)
++				# Snapshot.entry uses the mode and object ID, including for
++				# symlinks and gitlinks. It rejects normalized name aliases.
++				kind = {b"40000": b"tree", b"160000": b"commit"}.get(mode, b"blob")
++				rows.append(mode.zfill(6) + b" " + kind + b" " + obj.hex().encode() + b"\t" + name + b"\0")
++				pos = end + 1 + width
++			return b"".join(rows)
++		return super().git(*args, fresh=fresh)
++
++	def refs(self, refs):
++		refs = set(refs)
++		result = dict.fromkeys(refs)
++		if "HEAD" in refs:
++			result["HEAD"] = self.resolve("HEAD", fresh=True)
++		refs.discard("HEAD")
++		if refs:
++			rows = self.git("for-each-ref", "--format=%(refname)%00%(objectname)%00%(objecttype)%00%(symref)",
++							*sorted(refs), fresh=True)
++			for line in rows.splitlines():
++				name, oid, kind, sym = line.split(b"\0")
++				name = os.fsdecode(name)
++				if name in refs:
++					need(kind == b"commit" and not sym and road.OID.fullmatch(oid.decode()),
++						 "ambiguous topic")
++					result[name] = oid.decode()
++		return result
++
++
++def fenced_order(plan):
++	fence = None
++	ambiguous = explicit = False
++	for line in plan.splitlines():
++		marker = re.match(rb"^ {0,3}(" + b"\x60" + rb"{3,}|~{3,})(.*)$", line)
++		if marker:
++			token, tail = marker.groups()
++			if fence is None:
++				fence = token
++			elif token.startswith(fence) and not tail.strip():
++				fence = None
++		elif fence and (re.match(rb"^### Phase [1-9][0-9]*\b", line) or line.startswith(b"dvt-close ")):
++			ambiguous = True
++		elif fence is None and line.startswith(b"dvt-close "):
++			explicit = True
++	return ambiguous and not explicit
++
++
++class RunEvidence(road.Evidence):
++	"""An ambiguous order blocks this producer and its dependents only."""
++
++	def set_plan(self, slug, tip):
++		path = f"{self.folder(slug)}/notes/{slug}-plan.md"
++		plan = self.db.blob(tip, path)
++		if plan and fenced_order(plan):
++			self.orders[slug] = road.plan_order(None, self.items[slug]["writes"])
++			self.plans[slug] = None
++			self.revisions[slug] = tip
++			return
++		super().set_plan(slug, tip)
++
++
++def gitpath(db, option):
++	raw = db.git("rev-parse", "--path-format=absolute", option, fresh=True)
++	need(raw, "checkout")
++	return Path(os.fsdecode(raw.rstrip(b"\n")))
++
++
++class Context:
++	def __init__(self, root, name, harness, selected, workers, host):
++		road.ident(name)
++		need(harness in ("claude", "codex") and type(workers) is int and workers > 0,
++			 "invalid invocation", Integration)
++		self.root, self.name, self.harness = Path(root).resolve(), name, harness
++		self.host = host
++		self.planning, self.plugin = road.delivery(self.root, harness)
++		self.native, self.execution, self.registration_lock, self.routing = companions()
++		provider = self.provider(self.root)
++		self.db = Database(self.root)
++		try:
++			self.load(name, workers, selected, provider)
++		except BaseException:
++			self.db.close()
++			raise
++
++	def load(self, name, workers, selected, provider):
++		need(gitpath(self.db, "--show-toplevel") == self.root, "invalid root", Integration)
++		self.common = gitpath(self.db, "--git-common-dir").resolve()
++		head = self.db.resolve("HEAD")
++		raw = self.db.blob(head, f"{self.planning}/roadmaps/{name}.json")
++		need(raw is not None, "missing manifest", Integration)
++		self.manifest = road.decode(raw, selected=selected)
++		order = [m["slug"] for m in self.manifest["milestones"]]
++		selected = road.selection(selected)
++		self.selected = [slug for slug in order if selected is None or slug in selected]
++		roots = self.db.git("rev-list", "--max-parents=0", head).splitlines()
++		need(len(roots) == 1 and self.db.git("rev-parse", "--is-shallow-repository").strip() == b"false",
++			 "project authority")
++		self.grant = dict(project=roots[0].decode(), common_sha256=checksum(os.fsencode(self.common)),
++						  provider=provider, manifest_sha256=checksum(raw), selected=self.selected, workers=workers)
++		self.head = head
++		self.refs = {"HEAD", *(m["ref"] for m in self.manifest["milestones"]),
++					 *(m["base"]["ref"] for m in self.manifest["milestones"] if "ref" in m["base"])}
++		self.path = self.common / "dvt-roadmap-reservations.json"
++		self.routing_files = route_files(self.root, self.harness)
++		self.run_authority()
++
++	def provider(self, root):
++		_, providers = self.routing.project_route(root, harness=self.harness)
++		if not providers:
++			config, _ = self.routing.saved_route(root)
++			need(config and config["delivery"].get(self.harness) == "sync" and config["workflow"] == "milestone",
++				 "provider authority")
++			# A synced workflow uses its canonical provider in controller selections.
++			return self.routing.NAMESPACES[config["workflow"]]
++		need(len(providers) == 1, "provider authority")
++		return next(iter(providers))
++
++	def run_authority(self):
++		need(fingerprint(self.host.run_grant()) == fingerprint(self.grant), "run authority")
++
++	def observe(self):
++		self.db.tips = self.db.refs(self.refs)
++		need(self.db.tips["HEAD"] == self.head, "coordinator revision changed")
++		observation = dict(verify=self.host.verify, new=self.selected)
++		ev = RunEvidence(self.db, self.manifest, self.planning, observation, self.plugin)
++		ev.evaluate(self.manifest)
++		return ev
++
++	@contextmanager
++	def locked(self):
++		path = self.common / "dvt-milestone-progress.lock"
++		if path.is_symlink() or path.exists() and (not path.is_file() or path.stat().st_nlink != 1):
++			raise Held("unsafe reservation lock")
++		with self.registration_lock(path, "BAD_PROGRESS"):
++			try:
++				book = self.execution.roadmap_book(self.common)
++			except (OSError, ValueError, TypeError, KeyError):
++				raise Held("invalid reservations") from None
++			yield book
++
++	def publish(self, book):
++		book["generation"] += 1
++		with tempfile.NamedTemporaryFile(dir=self.common, delete=False) as stream:
++			temp = Path(stream.name)
++			try:
++				stream.write((json.dumps(book, sort_keys=True) + "\n").encode())
++				stream.flush()
++				os.fsync(stream.fileno())
++			except BaseException:
++				temp.unlink(missing_ok=True)
++				raise
++		try:
++			os.replace(temp, self.path)
++			fd = os.open(self.common, os.O_RDONLY)
++			try:
++				os.fsync(fd)
++			finally:
++				os.close(fd)
++		finally:
++			temp.unlink(missing_ok=True)
++
++
++def route_files(root, harness):
++	paths = [".devtools/workflow-routing.json", ".devtools/phase_tool.settings.json",
++			 ".devtools-receipt.json", ".devtools.toml", ".devtools/workflow-routing/hooks.json",
++			 ".claude/settings.json", ".claude/settings.local.json", ".codex/config.toml"]
++	values = {}
++	for name in paths:
++		p = root / name
++		need(p.resolve() == p, "route")
++		values[name] = checksum(p.read_bytes()) if p.exists() else None
++	return values
++
++
++def first(ev, slug):
++	return next((u for u in ev.orders[slug] if (slug, u) not in ev.records), None)
++
++
++def current_binding(ctx, slug):
++	binding = ctx.host.binding(slug)
++	need(isinstance(binding, dict), "milestone authority")
++	need(binding.get("enforce_paths") is True, "missing host scope enforcement", Integration)
++	return binding
++
++
++def checkout(ticket, *, absent=False):
++	root = Path(ticket["checkout"])
++	need(root.is_absolute() and root.resolve() == root and root != Path(ticket["root"]), "checkout")
++	if absent:
++		need(not root.exists(), "checkout")
++		return
++	need(root.is_dir(), "checkout")
++	db = Database(root)
++	lines = db.git("rev-parse", "--path-format=absolute", "--show-toplevel", "--git-common-dir",
++				   "--symbolic-full-name", "HEAD")
++	expected = [os.fsencode(root), os.fsencode(ticket["ref"])]
++	need(lines and len(lines.splitlines()) == 3, "checkout")
++	location, common, ref = lines.splitlines()
++	need([location, ref] == expected and checksum(os.fsencode(Path(os.fsdecode(common)).resolve()))
++		 == ticket["grant"]["common_sha256"], "checkout branch")
++
++
++def relevant_refs(ev, slug, unit):
++	refs, sources = {}, {}
++	seen = set()
++	producers = {o["id"]: pair for pair, outputs in ev.outputs.items() for o in outputs}
++	def visit(pair):
++		if pair in seen:
++			return
++		seen.add(pair)
++		item, step = pair
++		topic = ev.items[item]["ref"]
++		refs[topic] = ev.db.tips[topic]
++		base = ev.items[item]["base"]
++		if "ref" in base:
++			refs[base["ref"]] = ev.db.tips[base["ref"]]
++		for prior in ev.orders[item][:ev.orders[item].index(step) + 1]:
++			for edge in ev.inputs[item, prior]:
++				source = producers[edge["output"]]
++				proof = ev.proofs.get(edge["output"])
++				if proof:
++					sources[edge["output"]] = dict(slug=source[0], record=proof["record"])
++				visit(source)
++	visit((slug, unit))
++	return refs, list(sources.values())
++
++
++def candidate(ctx, ev, slug, unit):
++	binding = current_binding(ctx, slug)
++	ref = ev.items[slug]["ref"]
++	selection, route = binding.get("selection"), binding.get("route")
++	need(all(binding.get(k) == ctx.grant[k] for k in ("project", "common_sha256"))
++		 and binding.get("ref") == ref and binding.get("slug") == slug, "milestone authority")
++	need(isinstance(selection, dict) and selection.get("scope") == "milestone"
++		 and selection.get("milestone") == slug and selection.get("phase") is None
++		 and selection.get("provider") == ctx.grant["provider"] and selection.get("harness") == ctx.harness,
++		 "selection authority")
++	checks = selection.get("verification")
++	need(ctx.harness == "codex", "unsupported measured route", Integration)
++	need(isinstance(checks, dict) and all(checks.get(k) is True for k in
++		 ("capture", "native", "review", "refactoring")), "verification authority")
++	need(isinstance(route, dict) and route.get("producer") == "controller", "capture producer")
++	need(isinstance(binding.get("checkout"), str) and route.get("repo") == binding["checkout"]
++		 and route.get("branch") == ref[11:], "checkout route")
++	need(type(binding.get("auto")) is bool and isinstance(binding.get("account"), str) and binding["account"]
++		 and isinstance(binding.get("limits"), dict) and all(type(binding["limits"].get(k)) is int
++		 and binding["limits"][k] >= 0 for k in ("capture", "controller", "repair", "review", "commit")),
++		 "milestone authority")
++	order = ev.orders[slug]
++	need(order[:-1] == selection.get("phases"), "phase order")
++	tip = ev.revisions[slug]
++	need(tip, "topic base")
++	need(ev.plans[slug], "plan order")
++	need(binding.get("plan_sha256") == ev.plans[slug], "plan authority")
++	need(first(ev, slug) == unit, "unit order")
++	key = slug, unit
++	reason = ev.reasons.get(key)
++	if reason == "close-ruling" and unit == "close":
++		# Preview marks the forthcoming close ruling as a gate. The worker must
++		# still obtain that ruling before close-record. A failed proof stays failed.
++		reason = ev.gate(slug, unit, tip, ev.fact(slug, unit, tip))
++	need(not reason, reason or "gate")
++	base = ev.starting.get(slug) or ev.base(slug)
++	need(base and ev.db.ancestor(base, tip), "topic base")
++	links = ev.links[key]
++	missing = [e["output"] for e in ev.inputs[key] if not any(l["output"] == e["output"] for l in links)]
++	need(not missing, "need " + ",".join(missing))
++	for link in links:
++		if link["mode"] == "base":
++			need(ev.db.ancestor(link["record"]["revision"], base) and ev.db.bound(base, link) is not None,
++				 "base inputs")
++	new = ev.db.tips[ref] is None
++	need(not new or binding.get("create") is True, "setup grant")
++	index = order.index(unit)
++	paths = ev.items[slug]["writes"][unit]
++	manifest_path = f"{ev.folder(slug)}/evidence/{unit}/inputs.json"
++	need(road.inside(paths, manifest_path), "inputs scope")
++	pins, sources = relevant_refs(ev, slug, unit)
++	fact = ev.fact(slug, unit, tip)
++	t = dict(root=str(ctx.root), name=ctx.name, harness=ctx.harness, project=ctx.grant["project"],
++			 grant=ctx.grant, slug=slug, ref=ref, checkout=binding["checkout"], unit=unit, tip=tip,
++			 base=base, paths=paths, plan_sha256=ev.plans[slug], order=order, new=new,
++			 inputs=links, outputs=ev.outputs[key], predecessor=ev.records.get((slug, order[index-1])) if index else None,
++			 manifest_path=manifest_path, pins=pins, sources=sources, binding_id=fingerprint(binding),
++			 native=(slug, unit, tip) in ev.native, gate_id=fingerprint(fact),
++			 account_id=native_hash(binding["account"]), head=ctx.head)
++	checkout(t, absent=new)
++	if not new:
++		need(ctx.provider(Path(t["checkout"])) == ctx.grant["provider"], "provider authority")
++	return t
++
++
++def owner_key(t):
++	return t["project"] + "/" + t["slug"]
++
++
++def match(book, t):
++	row = book["owners"].get(owner_key(t))
++	need(row and all(row[k] == t[k] for k in ("attempt", "unit", "tip", "base", "generation",
++											  "binding_id", "paths", "ref")), "reservation changed", Held)
++	return row
++
++
++def check_refs(ctx, t, *, committed=False):
++	pins = t["pins"] | {"HEAD": t["head"]}
++	actual = ctx.db.refs(pins)
++	if committed:
++		tip = actual[t["ref"]]
++		need(tip and ctx.db.ancestor(t["tip"], tip), "changed topic", Held)
++		pins[t["ref"]] = tip
++	need(actual == pins, "changed proof or topic", Held)
++	return actual[t["ref"]]
++
++
++def native_tracks(ctx, t):
++	path = ctx.common / "dvt-milestone-waves.json"
++	if not path.exists() and not path.is_symlink():
++		return [], []
++	db = ctx.native.Checkout(ctx.root, SimpleNamespace(), revision=ctx.head)
++	native = ctx.native.Milestone(db, ctx.planning, t["slug"], t["order"][0]).execution
++	_, rows = native.reservations()
++	tracks, limits = [], []
++	for value in rows.values():
++		if native.released(value):
++			continue
++		row = value["admission"]
++		need(row["project"] == t["project"], "unmapped wave", Held)
++		need(row["milestone"] != t["slug"] and "refs/heads/" + row["branch"] != t["ref"], "wave milestone")
++		limits.append(row["limits"])
++		for item in row["assignments"].values():
++			track = item["track"]
++			need(track["paths"] and all(road.path_name(p, scope=True) for p in track["paths"]),
++				 "unmapped wave", Held)
++			tracks.append(dict(track, account=native_hash(track["account"])))
++	return tracks, limits
++
++
++def source_owners(ctx, book, t):
++	for source in t["sources"]:
++		owner = book["owners"].get(t["project"] + "/" + source["slug"])
++		if owner and not ctx.db.ancestor(source["record"]["revision"], owner["tip"]):
++			need(owner["state"] != "held" and owner.get("receipt") == source["record"], "producer receipt")
++
++
++def refresh(ctx, t, path, pin):
++	tip = t["tip"]
++	entry = ctx.db.entry(tip, path)
++	reason = "refresh " + path
++	need(ctx.db.ancestor(pin["revision"], tip) and (list(entry) if entry else None) == pin["entry"], reason)
++	if t["new"] and not Path(t["checkout"]).exists():
++		return
++	target = Path(t["checkout"]) / path
++	need(target.resolve() == target, reason)
++	if entry is None:
++		need(not target.exists(), reason)
++	else:
++		need(target.is_file() and target.stat().st_nlink == 1
++			 and bool(target.stat().st_mode & stat.S_IXUSR) == (entry[0] == "100755")
++			 and target.read_bytes() == ctx.db.blob(tip, path), reason)
++
++
++def available(ctx, book, t, *, exchange=False):
++	source_owners(ctx, book, t)
++	tracks, limits = native_tracks(ctx, t)
++	workers = t["grant"]["workers"]
++	for key, row in book["owners"].items():
++		need(row["project"] == t["project"], "foreign reservation", Held)
++		if key == owner_key(t):
++			if exchange:
++				match(book, exchange)
++				continue
++			if row["state"] == "held":
++				raise Held("held reservation")
++			raise Wait("reserved milestone")
++		need(row["ref"] != t["ref"] and row["checkout_id"] != native_hash(t["checkout"]), "reserved checkout")
++		workers = min(workers, row["workers"])
++		tracks.append(dict(coder=row["driver"], account=row["account_id"], paths=row["paths"]))
++	for path in t["paths"]:
++		need(not any(road.overlap(path, p) for track in tracks for p in track["paths"]), "path " + path)
++	tracks.append(dict(coder=t["harness"], account=t["account_id"], paths=t["paths"]))
++	need(len(tracks) <= workers, "capacity")
++	for limit in limits:
++		try:
++			ctx.execution.capacity(tracks, limit)
++		except ctx.native.Refusal:
++			raise Wait("wave capacity") from None
++	for path, pin in book["accepted"].items():
++		if any(road.overlap(path, p) for p in t["paths"]):
++			refresh(ctx, t, path, pin)
++
++
++def reservation(t):
++	keys = ("attempt", "unit", "ref", "tip", "base", "paths", "binding_id", "generation",
++			"account_id", "project", "slug")
++	return dict({k: t[k] for k in keys}, state="reserved", workers=t["grant"]["workers"],
++				driver=t["harness"], checkout_id=native_hash(t["checkout"]), slot_id=None,
++				coordinator_pid=t["coordinator_pid"])
++
++
++def authorize(ctx, t):
++	ctx.run_authority()
++	need(ctx.routing_files == route_files(ctx.root, ctx.harness), "route changed")
++	binding = current_binding(ctx, t["slug"])
++	need(fingerprint(binding) == t["binding_id"], "milestone authority")
++	return binding
++
++
++def hold(ctx, t):
++	"""A lost acknowledgement may race the child's exchange. Retain that attempt."""
++	with ctx.locked() as book:
++		row = book["owners"].get(owner_key(t))
++		if row and row["attempt"] == t["attempt"]:
++			row["state"] = "held"
++			ctx.publish(book)
++
++
++def discard(ctx, t):
++	with ctx.locked() as book:
++		match(book, t)
++		del book["owners"][owner_key(t)]
++		ctx.publish(book)
++
++
++def work_paths(t, *, revision=None):
++	"""Inspect staged, unstaged, untracked and committed names, including both rename ends."""
++	db = Database(Path(t["checkout"]))
++	db.env.update(GIT_CONFIG_COUNT="2", GIT_CONFIG_KEY_0="core.fsmonitor", GIT_CONFIG_VALUE_0="false",
++				  GIT_CONFIG_KEY_1="core.untrackedCache", GIT_CONFIG_VALUE_1="false")
++	def paths(*args):
++		data = db.git(*args)
++		need(data is not None, "scope audit", Held)
++		return {os.fsdecode(p) for p in data.split(b"\0") if p}
++	diff = ("diff", "--no-renames", "--no-ext-diff", "--no-textconv", "--name-only", "-z",
++			"--ignore-submodules=none")
++	live = paths(*diff, "--") | paths(*diff, "--cached", "--") | paths(
++		"ls-files", "--others", "--exclude-standard", "-z", "--")
++	committed = paths(*diff, t["tip"], revision, "--") if revision else set()
++	for path in live | committed:
++		road.path_name(path)
++		need(road.inside(t["paths"], path), "undeclared write", Held)
++		p = db.root / path
++		need(p.resolve() == p and (not p.exists() or p.is_file() and p.stat().st_nlink == 1),
++			 "unsafe write", Held)
++	return live, committed
++
++
++def clean_checkout(t):
++	try:
++		live, _ = work_paths(t)
++	except Held:
++		raise Wait("checkout changes") from None
++	need(not live, "checkout changes")
++
++
++def admit(snapshot, slug, unit, *, host):
++	"""Reserve, debit and dispatch one candidate. Return the parent's private launch handle."""
++	ctx, ev = snapshot
++	t = candidate(ctx, ev, slug, unit)
++	authorize(ctx, t)
++	if not t["new"]:
++		clean_checkout(t)
++	t.update(attempt=uuid.uuid4().hex, coordinator_pid=os.getpid())
++	with ctx.locked() as book:
++		available(ctx, book, t)
++		check_refs(ctx, t)
++		t["generation"] = book["generation"] + 1
++		book["owners"][owner_key(t)] = reservation(t)
++		ctx.publish(book)
++	# The durable pending owner already excludes every competing local writer.
++	# Account calls, setup, launch, and stop confirmation take no Git lock.
++	try:
++		slot = host.reserve(deepcopy(t))
++	except Exception:
++		hold(ctx, t)
++		raise Held("capacity acknowledgement") from None
++	if slot is None:
++		discard(ctx, t)
++		raise Wait("account capacity")
++	remote_started = False
++	try:
++		with ctx.locked() as book:
++			row = match(book, t)
++			row["slot_id"] = fingerprint(slot)
++			ctx.publish(book)
++		authorize(ctx, t)
++		check_refs(ctx, t)
++		if t["new"]:
++			remote_started = True
++			need(host.setup(deepcopy(t)) is True, "setup acknowledgement", Held)
++			t["pins"] = t["pins"] | {t["ref"]: t["tip"]}
++			checkout(t)
++			clean_checkout(t)
++		checkout(t)
++		need(ctx.provider(Path(t["checkout"])) == ctx.grant["provider"], "provider authority")
++		authorize(ctx, t)
++		with ctx.locked() as book:
++			row = match(book, t)
++			check_refs(ctx, t)
++			source_owners(ctx, book, t)
++			row["state"] = "active"
++			ctx.publish(book)
++		remote_started = True
++		handle = host.launch(deepcopy(t))
++		need(handle is not None, "launch acknowledgement", Held)
++	except Wait:
++		if remote_started:
++			hold(ctx, t)
++			raise Held("dispatch acknowledgement") from None
++		try:
++			host.release(slot)
++			discard(ctx, t)
++		except Exception:
++			hold(ctx, t)
++			raise Held("capacity acknowledgement") from None
++		raise
++	except Exception:
++		hold(ctx, t)
++		raise Held("dispatch acknowledgement") from None
++	return SimpleNamespace(ctx=ctx, ticket=t, slot=slot, handle=handle)
++
++
++STAGES = frozenset(("admission", "inputs", "prepare", "ready", "plan", "implementation", "gates", "diff",
++					"repair", "affected-gates", "refactoring", "attest", "record", "commit", "complete",
++					"exit-gates", "close-review", "sweep", "close-ruling", "close-record", "close",
++					"capture", "controller", "review", "recovery", "close-reconciliation"))
++
++
++def public_reason(t, reason):
++	# A host exception or controller message may contain grants, journal paths or transcripts.
++	if reason in STAGES or reason in ("order", "record", "verify", "spec-ruling", "plan-ruling",
++									  "plan authority", "milestone authority", "run authority", "capacity",
++									  "wave capacity", "topic base", "base inputs", "checkout changes",
++									  "scope", "receipt", "route changed", "phase order", "reserved milestone"):
++		return reason
++	return "wait"
++
++
++class Worker:
++	"""Child-side checks and atomic publication. Each instance belongs to one attempt."""
++
++	def __init__(self, ticket, host):
++		self.ticket, self.host = ticket, host
++		grant = ticket["grant"]
++		self.ctx = Context(ticket["root"], ticket["name"], ticket["harness"], grant["selected"],
++						   grant["workers"], host)
++		try:
++			self.enter(ticket)
++		except BaseException:
++			self.ctx.db.close()
++			raise
++
++	def enter(self, ticket):
++		need(self.ctx.grant == ticket["grant"] and self.ctx.head == ticket["head"], "run authority", Held)
++		self.checkout_routes = route_files(Path(ticket["checkout"]), ticket["harness"])
++		planning, plugin = road.delivery(Path(ticket["checkout"]), ticket["harness"])
++		need(planning == self.ctx.planning and plugin == self.ctx.plugin, "checkout route")
++		self.current()
++		self.evidence = self.ctx.observe()
++		pin = candidate(self.ctx, self.evidence, ticket["slug"], ticket["unit"])
++		need(all(pin[k] == ticket[k] for k in pin if k != "new"), "changed admission", Held)
++		self.accepted = None
++
++	def current(self, *, allow_commit=False):
++		"""Check the fresh binding, checkout, owner generation and relevant immutable pins."""
++		ctx, t = self.ctx, self.ticket
++		authorize(ctx, t)
++		if not t["native"]:
++			fact = self.host.verify(t["slug"], t["unit"], t["tip"])
++			need(fingerprint(fact) == t["gate_id"], "changed gate", Held)
++		checkout(t)
++		need(route_files(Path(t["checkout"]), t["harness"]) == self.checkout_routes, "route changed", Held)
++		with ctx.locked() as book:
++			row = match(book, t)
++			need(row["state"] == "active" and row["slot_id"], "reservation changed", Held)
++			source_owners(ctx, book, t)
++			tip = check_refs(ctx, t, committed=allow_commit or bool(row.get("receipt")))
++			if row.get("receipt"):
++				need(tip == row["receipt"]["revision"], "receipt changed", Held)
++		return tip
++
++	def scope(self, paths):
++		"""Check proposed literal file destinations before delegating work or writing inputs."""
++		t = self.ticket
++		for path in paths:
++			road.path_name(path)
++			need(road.inside(t["paths"], path), "undeclared write", Held)
++			root = Path(t["checkout"])
++			target = root / path
++			need(target.resolve() == target and (not target.exists() or
++				 target.is_file() and target.stat().st_nlink == 1), "unsafe write", Held)
++			parent = root
++			for part in path.split("/"):
++				if parent.is_dir():
++					need(all(p.name == part or road.normalized(p.name) != road.normalized(part)
++							 for p in parent.iterdir()), "path alias", Held)
++				parent = parent / part
++		return True
++
++	def audit(self, *, allow_commit=False):
++		tip = self.current(allow_commit=allow_commit)
++		return work_paths(self.ticket, revision=tip if tip != self.ticket["tip"] else None)
++
++	def accept(self):
++		"""Replay the just-attested record in the coordinator checkout before crediting it."""
++		ctx, t = self.ctx, self.ticket
++		revision = self.current(allow_commit=True)
++		need(ctx.db.git("rev-list", "--parents", "-1", revision).decode().split() == [revision, t["tip"]],
++			 "commit ancestry", Held)
++		live, changed = work_paths(t, revision=revision)
++		need(not live, "uncommitted effects", Held)
++		ev = ctx.observe()
++		key = t["slug"], t["unit"]
++		pin = ev.records.get(key)
++		need(pin and pin["revision"] == revision and ev.starting[t["slug"]] == t["base"],
++			 "unverified receipt", Held)
++		record = ev.db.bound(revision, pin)
++		marker, = [road.document(line[len(b"dvt-roadmap-record "):]) for line in record.splitlines()
++				   if line.startswith(b"dvt-roadmap-record ")]
++		expected = {k: t[k] for k in ("project", "slug", "unit", "plan_sha256", "base", "predecessor")}
++		raw = ev.db.bound(revision, marker["inputs"], t["manifest_path"])
++		need(raw is not None and road.document(raw) == dict(expected, links=t["inputs"]), "inputs receipt", Held)
++		writers = {}
++		for path in changed:
++			entry = ctx.db.entry(revision, path)
++			need(entry is None or entry[0] in ("100644", "100755"), "unsafe write", Held)
++			writers[path] = dict(revision=revision, entry=list(entry) if entry else None)
++		self.current(allow_commit=True)
++		with ctx.locked() as book:
++			row = match(book, t)
++			need(row["state"] == "active" and check_refs(ctx, t, committed=True) == revision,
++				 "changed receipt", Held)
++			need(not row.get("receipt") or row["receipt"] == pin, "changed receipt", Held)
++			row["receipt"] = pin
++			book["accepted"].update(writers)
++			ctx.publish(book)
++		self.accepted, self.evidence = pin, ev
++		return pin
++
++	def exchange(self, unit):
++		"""Use the existing slot for the immediate successor, or raise Wait before its effects."""
++		ctx, t = self.ctx, self.ticket
++		if unit == t["unit"]:
++			self.current()
++			return t
++		self.current()
++		order = t["order"]
++		i = order.index(t["unit"])
++		need(self.accepted and order[i + 1:i + 2] == [unit], "unit order", Held)
++		# accept() has already replayed the graph. Resample if a sibling produced
++		# a decision between acceptance and this exchange.
++		ev = self.evidence
++		if ctx.db.refs(ctx.refs) != ctx.db.tips:
++			ev = ctx.observe()
++		nxt = candidate(ctx, ev, t["slug"], unit)
++		need(nxt["predecessor"] == self.accepted and nxt["base"] == t["base"] and
++			 nxt["binding_id"] == t["binding_id"], "changed predecessor", Held)
++		authorize(ctx, nxt)
++		clean_checkout(nxt)
++		with ctx.locked() as book:
++			row = match(book, t)
++			need(row["state"] == "active" and row.get("receipt") == self.accepted, "changed receipt", Held)
++			check_refs(ctx, nxt)
++			available(ctx, book, nxt, exchange=t)
++			nxt.update(attempt=t["attempt"], coordinator_pid=t["coordinator_pid"], generation=book["generation"] + 1)
++			book["owners"][owner_key(t)] = dict(reservation(nxt), state="active", slot_id=row["slot_id"])
++			ctx.publish(book)
++		t.update(nxt)
++		self.evidence, self.accepted = ev, None
++		return t
++
++	def finish(self, status, reason="wait"):
++		"""Persist the local disposition before reporting an event. Never release the slot here."""
++		t, ctx = self.ticket, self.ctx
++		if status == "held":
++			hold(ctx, t)
++			ctx.db.close()
++			return status
++		need(status in ("completed", "wait"), "worker disposition", Held)
++		with ctx.locked() as book:
++			row = match(book, t)
++			need(row["state"] == "active", "reservation changed", Held)
++			if status == "completed":
++				need(t["unit"] == "close" and self.accepted and self.accepted == row.get("receipt"),
++					 "unverified close", Held)
++			row.update(state="yielding", result=status, reason=public_reason(t, reason))
++			ctx.publish(book)
++		ctx.db.close()
++		return status
++
++
++def settle(ticket, event, *, host):
++	"""Settle a parent's launch after confirmed stop. Event contents confer no release authority."""
++	launch = ticket
++	ctx, t = launch.ctx, launch.ticket
++	if event.get("attempt") != t["attempt"] or host.stopped(launch.handle) is not True:
++		return None
++	key = owner_key(t)
++	with ctx.locked() as book:
++		row = book["owners"].get(key)
++		need(row and row["attempt"] == t["attempt"] and row["slot_id"] == fingerprint(launch.slot),
++			 "uncertain owner", Held)
++		need(row["state"] == "yielding" and row.get("result") in ("wait", "completed"),
++			 "uncertain worker effects", Held)
++		saved = dict(row)
++	if saved["result"] == "completed":
++		ev = ctx.observe()
++		need(saved["unit"] == "close" and saved.get("receipt") and
++			 ev.records.get((t["slug"], "close")) == saved["receipt"], "unverified close", Held)
++	with ctx.locked() as book:
++		need(book["owners"].get(key) == saved, "changed worker disposition", Held)
++		if saved["result"] == "completed":
++			need(ctx.db.resolve(t["ref"], fresh=True) == ev.db.tips[t["ref"]], "changed close", Held)
++	host.release(launch.slot)
++	with ctx.locked() as book:
++		need(book["owners"].get(key) == saved, "changed worker disposition", Held)
++		del book["owners"][key]
++		ctx.publish(book)
++	return saved
++
++
++def owner_state(row):
++	if os.name == "posix":
++		try:
++			os.kill(row["coordinator_pid"], 0)
++		except ProcessLookupError:
++			return "held"
++		except PermissionError:
++			pass
++	return row["state"]
++
++
++def coordinate(ctx):
++	host = ctx.host
++	active, waits, stopped, held = {}, {}, set(), set()
++	proofs = {slug: [] for slug in ctx.selected}
++	# Validate scope integration for the whole selection before writing anything.
++	for slug in ctx.selected:
++		binding = host.binding(slug)
++		if binding is not None:
++			need(isinstance(binding, dict) and binding.get("enforce_paths") is True,
++				 "missing host scope enforcement", Integration)
++	while True:
++		busy = {launch.ticket["slug"] for launch in active.values()}
++		pending = [s for s in ctx.selected if s not in busy | held | stopped]
++		if pending and len(active) < ctx.grant["workers"]:
++			try:
++				ev = ctx.observe()
++				with ctx.locked() as book:
++					owners = {o["slug"]: owner_state(o) for o in book["owners"].values()}
++			except Exception:
++				if not active:
++					raise
++				for slug in pending:
++					held.add(slug)
++					waits[slug] = "held changed observation"
++				pending = []
++			for slug in pending:
++				proofs[slug] = list(dict.fromkeys(link["output"] for unit in ev.orders[slug]
++												 for link in ev.links.get((slug, unit), [])))
++				if slug in owners:
++					if owners[slug] == "held":
++						held.add(slug)
++						waits[slug] = "held reservation"
++					else:
++						waits[slug] = "wait reserved milestone"
++					continue
++				unit = first(ev, slug)
++				if unit is None:
++					waits[slug] = "completed"
++					stopped.add(slug)
++					continue
++				try:
++					launch = admit((ctx, ev), slug, unit, host=host)
++				except Wait as exc:
++					waits[slug] = unit + " wait " + str(exc)
++				except Held as exc:
++					held.add(slug)
++					waits[slug] = unit + " held " + str(exc)
++				except Integration:
++					if not active:
++						raise
++					held.add(slug)
++					waits[slug] = unit + " held host integration"
++				except Exception:
++					held.add(slug)
++					waits[slug] = unit + " held invalid reservation or authority"
++				else:
++					active[launch.ticket["attempt"]] = launch
++					waits[slug] = unit + " active"
++					if len(active) == ctx.grant["workers"]:
++						break
++		if not active:
++			break
++		try:
++			event = host.wait([launch.handle for launch in active.values()])
++			launch = active.get(event.get("attempt"))
++			if launch is None:
++				continue
++			slug = launch.ticket["slug"]
++			try:
++				saved = settle(launch, event, host=host)
++			except Exception:
++				hold(ctx, launch.ticket)
++				held.add(slug)
++				waits[slug] = "held uncertain worker effects"
++			else:
++				if saved is None:
++					continue
++				if saved["result"] == "wait":
++					waits[slug] = saved["unit"] + " wait " + public_reason(launch.ticket, saved["reason"])
++					if not saved.get("receipt"):
++						stopped.add(slug)
++				else:
++					waits[slug] = "completed"
++					stopped.add(slug)
++			del active[launch.ticket["attempt"]]
++		except Exception:
++			for launch in active.values():
++				hold(ctx, launch.ticket)
++			raise Held("supervisor acknowledgement") from None
++	report = []
++	for slug in ctx.selected:
++		state = waits.get(slug, "wait")
++		if slug in held:
++			action = "reconcile-effects"
++		elif state == "completed":
++			action = "none"
++		elif "refresh" in state:
++			action = "refresh-checkout"
++		elif "need " in state:
++			action = "verify-inputs"
++		elif any(word in state for word in ("capacity", "path ", "reserved", "wave ")):
++			action = "wait-release"
++		else:
++			action = "check-authority"
++		report.append(f"{slug} {state} verified={','.join(proofs[slug]) or '-'} next={action}\n")
++	return int(bool(held)), "".join(report)
++
++
++def run(root, name, *, harness, selected=None, workers, supervisor=None):
++	"""Return (exit code, public report). Never print host exceptions or private credentials."""
++	if not all(callable(getattr(supervisor, k, None)) for k in (
++			"run_grant", "binding", "verify", "reserve", "release", "setup", "launch", "wait", "stopped")):
++		return 2, "error supply a trusted roadmap supervisor\n"
++	try:
++		ctx = Context(root, name, harness, selected, workers, supervisor)
++		try:
++			return coordinate(ctx)
++		finally:
++			ctx.db.close()
++	except Integration as exc:
++		return 2, "error " + str(exc) + "\n"
++	except Wait as exc:
++		return 0, "wait " + str(exc) + "\n"
++	except Held as exc:
++		return 1, "held " + str(exc) + "\n"
++	except road.Invalid:
++		return 2, "error invalid roadmap or workflow\n"
++	except (KeyError, TypeError, ValueError, OSError, UnicodeError, RecursionError):
++		return 2, "error invalid dispatch inputs\n"
++	except Exception:
++		return 1, "held supervisor unavailable\n"
+diff --git a/skills/milestone/process-roadmap/scripts/roadmap.py b/skills/milestone/process-roadmap/scripts/roadmap.py
+index 661e4300..a782457b 100644
+--- a/skills/milestone/process-roadmap/scripts/roadmap.py
++++ b/skills/milestone/process-roadmap/scripts/roadmap.py
+@@ -795 +795,9 @@ def preview(root, name, *, harness, selected=None, observer=None):
+-def main(argv=None, *, observer=None):
++def run(root, name, *, harness, selected=None, workers, supervisor=None):
++	"""Dispatch through the trusted host supplied by the invoking application."""
++	script = Path(__file__).with_name("dispatch.py")
++	require(script.is_file() and not script.is_symlink(), "missing-supervisor-adapter")
++	return runpy.run_path(str(script))["run"](root, name, harness=harness, selected=selected,
++											  workers=workers, supervisor=supervisor)
++
++
++def main(argv=None, *, observer=None, supervisor=None):
+@@ -801,0 +810 @@ def main(argv=None, *, observer=None):
++		operation = "preview"
+@@ -804 +813 @@ def main(argv=None, *, observer=None):
+-            require(operation == "preview", "unsupported-operation " +
++			require(operation in ("preview", "run"), "unsupported-operation " +
+@@ -809 +818,2 @@ def main(argv=None, *, observer=None):
+-            require(flag in ("--harness", "--select") and flag not in options and args, "invalid-option")
++			flags = ("--harness", "--select", "--workers") if operation == "run" else ("--harness", "--select")
++			require(flag in flags and flag not in options and args, "invalid-option")
+@@ -810,0 +821,9 @@ def main(argv=None, *, observer=None):
++		if operation == "run":
++			if "--workers" not in options and supervisor is None:
++				raise Invalid("unsupported-operation run")
++			count = options.get("--workers", "")
++			require(re.fullmatch(r"[1-9][0-9]*", count), "invalid-worker-limit")
++			code, report = run(Path.cwd(), name, harness=options.get("--harness"), selected=options.get("--select"),
++							   workers=int(count), supervisor=supervisor)
++			print(report.rstrip(), file=sys.stderr if code == 2 else sys.stdout)
++			return code
+diff --git a/skills/milestone/process-roadmap/scripts/worker.py b/skills/milestone/process-roadmap/scripts/worker.py
+new file mode 100644
+index 00000000..0495373b
+--- /dev/null
++++ b/skills/milestone/process-roadmap/scripts/worker.py
+@@ -0,0 +1,503 @@
++"""Run the installed measured milestone controller in one reserved checkout child."""
++
++from contextlib import contextmanager, ExitStack
++from hashlib import sha256
++import importlib
++import json
++import os
++from pathlib import Path
++import re
++import runpy
++import stat
++import sys
++from types import SimpleNamespace
++
++
++HERE = Path(__file__).resolve().parent
++dispatch = SimpleNamespace(**runpy.run_path(str(HERE / "dispatch.py")))
++road = dispatch.road
++MARKER = b"dvt-roadmap-record "
++DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
++
++
++def controller():
++	"""Load the controller and its two siblings from this delivery."""
++	skills = HERE.parents[1]
++	if skills.name == "milestone" and skills.parent.name == "skills":
++		skills = skills.parent
++	scripts = skills / "coders/scripts"
++	names = ("usage_accounting", "usage_capture", "usage_controller")
++	for name in names:
++		source = scripts / (name + ".py")
++		dispatch.need(source.is_file() and source.resolve() == source, "controller", dispatch.Integration)
++		if name in sys.modules:
++			dispatch.need(Path(sys.modules[name].__file__).resolve() == source,
++						  "controller", dispatch.Integration)
++	sys.path.insert(0, str(scripts))
++	try:
++		return importlib.import_module("usage_controller")
++	finally:
++		sys.path.pop(0)
++
++
++def encoded(value):
++	return (json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False) + "\n").encode()
++
++
++def exact_name(directory, part):
++	# Even on a case-sensitive volume, disallow aliases on another worker's volume.
++	dispatch.need(all(name == part or road.normalized(name) != road.normalized(part)
++					  for name in os.listdir(directory)), "path alias", dispatch.Held)
++
++
++@contextmanager
++def parent_fd(root, path, *, create=False):
++	road.path_name(path)
++	parts = path.split("/")
++	with ExitStack() as opened:
++		parent = os.open(root, DIRECTORY)
++		opened.callback(os.close, parent)
++		for part in parts[:-1]:
++			exact_name(parent, part)
++			try:
++				child = os.open(part, DIRECTORY, dir_fd=parent)
++			except FileNotFoundError:
++				if not create:
++					raise
++				os.mkdir(part, mode=0o755, dir_fd=parent)
++				child = os.open(part, DIRECTORY, dir_fd=parent)
++			parent = child
++			opened.callback(os.close, parent)
++			dispatch.need(".git" not in os.listdir(parent), "nested checkout", dispatch.Held)
++		exact_name(parent, parts[-1])
++		directory = (root / path).parent
++		dispatch.need(directory.resolve() == directory and
++					  os.path.samestat(directory.stat(), os.fstat(parent)), "unsafe parent", dispatch.Held)
++		yield parent, parts[-1]
++
++
++def regular(fd):
++	info = os.fstat(fd)
++	dispatch.need(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "unsafe file", dispatch.Held)
++	return info
++
++
++def read_file(root, path):
++	with parent_fd(root, path) as (parent, name):
++		fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
++		with os.fdopen(fd, "rb") as stream:
++			info = regular(fd)
++			data = stream.read()
++			dispatch.need(os.path.samestat(info, os.stat(name, dir_fd=parent, follow_symlinks=False)),
++						  "file changed", dispatch.Held)
++			return data
++
++
++def unused(root, path):
++	try:
++		with parent_fd(root, path) as (parent, name):
++			os.stat(name, dir_fd=parent, follow_symlinks=False)
++	except FileNotFoundError:
++		return
++	raise dispatch.Wait("inputs")
++
++
++def create_file(root, path, data):
++	with parent_fd(root, path, create=True) as (parent, name):
++		flags = os.O_WRONLY | os.O_NOFOLLOW | os.O_CREAT | os.O_EXCL
++		with os.fdopen(os.open(name, flags, 0o644, dir_fd=parent), "wb") as stream:
++			stream.write(data)
++			stream.flush()
++			os.fsync(stream.fileno())
++		os.fsync(parent)
++
++
++def distinct(paths):
++	seen = []
++	for path in paths:
++		road.path_name(path)
++		dispatch.need(not any(road.overlap(path, other) for other in seen), "inputs")
++		seen.append(path)
++
++
++def write_inputs(ticket, *, checkout, evidence, before_write=None):
++	"""Preflight the entire transfer, then publish only new, reserved files.
++
++	The caller owns the active reservation and authenticated inputs permission.
++	Return live byte digests, including inherited blobs, for subsequent checks.
++	"""
++	t, db = ticket, evidence.db
++	root = Path(checkout)
++	dispatch.need(root == Path(t["checkout"]) == root.resolve(), "checkout")
++	slug, unit = key = t["slug"], t["unit"]
++	tip, base = t["tip"], t["base"]
++	links = evidence.input_links(key, tip)
++	order = evidence.orders[slug]
++	index = order.index(unit)
++	previous = evidence.records.get((slug, order[index - 1])) if index else None
++	folder = evidence.folder(slug)
++	manifest = f"{folder}/evidence/{unit}/inputs.json"
++	dispatch.need(t["ref"] == evidence.items[slug]["ref"] and tip == evidence.revisions[slug]
++				  and t["paths"] == evidence.items[slug]["writes"][unit]
++				  and t["outputs"] == evidence.outputs[key]
++				  and t["manifest_path"] == manifest and t["project"] == evidence.project and
++				  t["plan_sha256"] == evidence.plans[slug] and t["inputs"] == links and
++				  len(links) == len(evidence.inputs[key]) and (not index or previous) and
++				  t["predecessor"] == previous and base == (evidence.starting.get(slug) or evidence.base(slug))
++				  and db.ancestor(base, tip), "inputs")
++	history = {k: t[k] for k in ("project", "slug", "unit", "plan_sha256", "base", "predecessor")}
++	copies = {}
++	pins = {}
++	distinct([manifest, *(link["dest"] for link in links), *(o["path"] for o in t["outputs"])])
++	for link in links:
++		dest = link["dest"]
++		revision = link["record"]["revision"]
++		source = db.bound(revision, link)
++		dispatch.need(source is not None, "inputs")
++		if link["mode"] == "base":
++			dispatch.need(dest == link["path"] and db.ancestor(revision, base)
++						  and db.bound(base, link) == source and db.bound(tip, link) == source
++						  and read_file(root, dest) == source, "base inputs")
++		else:
++			dispatch.need(link["mode"] == "artifact" and db.entry(tip, dest) is None, "inputs")
++			copies[dest] = source
++		pins[dest] = link["sha256"]
++	copies[manifest] = encoded(dict(history, links=links))
++	for path in copies:
++		dispatch.need(road.inside(t["paths"], path) and db.entry(tip, path) is None, "inputs")
++		unused(root, path)
++	for index, (path, data) in enumerate(copies.items()):
++		if before_write is not None:
++			before_write(partial=index > 0)
++		create_file(root, path, data)
++	pins[manifest] = sha256(copies[manifest]).hexdigest()
++	return pins
++
++
++class Supervisor:
++	"""Adapt the ordinary workflow callbacks to the currently owned unit."""
++
++	def __init__(self, owner, route, selection, host, api):
++		self.owner, self.t, self.host = owner, owner.ticket, host
++		self.route, self.selection, self.api = route, selection, api
++		self.root = Path(self.t["checkout"])
++		binding = dispatch.authorize(owner.ctx, self.t)
++		dispatch.need(binding["route"] == route and binding["selection"] == selection
++					  and selection["scope"] == "milestone" and selection["phase"] is None
++					  and selection["phases"] == self.t["order"][:-1], "milestone authority")
++		self.limits = binding["limits"]
++		self.charged = set()
++		self.wait_reason = None
++		self.reset()
++
++	def reset(self):
++		self.inputs_ready = False
++		self.pins = {}
++		self.record = None
++		self.revision = None
++		self.usage_before = self.usage_proof = None
++
++	def usage_files(self):
++		# The controller validates the external state directory before any workflow callback.
++		state = Path(self.route["state"])
++		digests = []
++		for name in ("controller.json", "implementation.json"):
++			try:
++				data = read_file(state, name)
++			except FileNotFoundError:
++				digests.append(None)
++			else:
++				digests.append(sha256(data).digest())
++		return tuple(digests)
++
++	def measured(self):
++		# advance has verified the stopped turn and its capture. Bind those private
++		# bytes across every subsequent effect, including barriers inside host calls.
++		observed = self.usage_files()
++		dispatch.need(self.usage_before is not None and all(observed)
++					  and all(a != b for a, b in zip(self.usage_before, observed)),
++					  "capture", dispatch.Held)
++		self.usage_before, self.usage_proof = None, observed
++
++	def confirm_wait(self):
++		if self.usage_before is not None:
++			dispatch.need(self.usage_files() == self.usage_before, "uncertain capture", dispatch.Held)
++		if self.revision is not None:
++			self.verify_commit()
++		self.current(audit=True)
++
++	def wait(self, reason):
++		# advance redacts host exceptions. Preserve only deliberate, known refusals.
++		self.wait_reason = reason
++		raise dispatch.Wait(reason)
++
++	def permit(self, unit, stage, work=None, *, after=False):
++		result = self.host.authorize(self.route, self.selection, unit, stage, work)
++		if result is False and not after:
++			self.wait(stage)
++		dispatch.need(result is True, "milestone authority", dispatch.Held)
++
++	def debit(self, stage, actions):
++		for action in actions:
++			if not self.limits[action]:
++				self.wait(action)
++		for action in actions:
++			key = dispatch.fingerprint([self.t["attempt"], self.t["unit"], stage, action])
++			if key in self.charged:
++				continue
++			allowed = self.host.debit(self.t["attempt"], self.t["unit"], action, key)
++			if allowed is False:
++				self.wait(action)
++			dispatch.need(allowed is True, "uncertain debit", dispatch.Held)
++			self.charged.add(key)
++
++	def check_pins(self):
++		if self.usage_proof is not None:
++			dispatch.need(self.usage_proof == self.usage_files(), "capture changed", dispatch.Held)
++		for path, digest in self.pins.items():
++			dispatch.need(sha256(read_file(self.root, path)).hexdigest() == digest,
++						  "input or record changed", dispatch.Held)
++
++	def current(self, *, audit=False):
++		if audit:
++			live, _ = self.owner.audit(allow_commit=self.revision is not None)
++			if self.revision:
++				dispatch.need(not live, "uncommitted effects", dispatch.Held)
++		else:
++			self.owner.current(allow_commit=self.revision is not None)
++		self.check_pins()
++
++	def verify_commit(self):
++		t, db = self.t, self.owner.ctx.db
++		revision = self.owner.current(allow_commit=True)
++		parents = db.git("rev-list", "--parents", "-1", revision).decode().split()
++		dispatch.need(parents == [revision, t["tip"]] and self.revision in (None, revision),
++					  "commit ancestry", dispatch.Held)
++		live, _ = dispatch.work_paths(t, revision=revision)
++		dispatch.need(not live, "uncommitted effects", dispatch.Held)
++		for path, digest in self.pins.items():
++			dispatch.need(db.bound(revision, dict(path=path, sha256=digest)) is not None,
++						  "commit contents", dispatch.Held)
++		self.check_pins()
++		self.revision = revision
++
++	def exchange(self, unit):
++		if unit == self.t["unit"]:
++			return
++		try:
++			self.owner.exchange(unit)
++		except dispatch.Wait as exc:
++			if self.owner.accepted:
++				self.wait(dispatch.public_reason(self.t, str(exc)))
++			raise
++		self.reset()
++
++	def state(self):
++		state = self.host.state()
++		order = self.t["order"]
++		index = order.index(self.t["unit"])
++		prefix = order[:index + int(bool(self.owner.accepted))]
++		dispatch.need(state["completed"] == [u for u in prefix if u != "close"] and
++					  state["closed"] is ("close" in prefix), "checkpoint disagreement", dispatch.Held)
++		return state
++
++	def receipt(self, unit):
++		return self.host.receipt(unit)
++
++	def authorize(self, route, selection, unit, stage, work=None):
++		dispatch.need(route == self.route and selection == self.selection, "route changed", dispatch.Held)
++		if stage == "admission" and unit is not None:
++			self.exchange(unit)
++		if unit is None and stage in ("admission", "plan"):
++			dispatch.need(work is None, "admission", dispatch.Held)
++		else:
++			dispatch.need((unit or "close") == self.t["unit"], "unit order", dispatch.Held)
++		if stage in ("gates", "affected-gates"):
++			self.measured()
++		self.current()
++		self.permit(unit, stage, work)
++		if work is not None:
++			dispatch.need(self.inputs_ready and stage in ("implementation", "repair", "recovery")
++						  and unit == work["phase"] and self.t["slug"] == work["milestone"],
++						  "implementation", dispatch.Held)
++			files = work["files"]
++			self.owner.scope(files)
++			for path in files:
++				dispatch.need(all(not road.overlap(path, pinned) for pinned in (*self.pins, self.record)),
++							  "protected evidence", dispatch.Held)
++			actions = ["capture", "controller"]
++			if stage == "repair":
++				actions.insert(0, "repair")
++			for action in actions:
++				if action != stage:
++					self.permit(unit, action, work)
++			self.debit(stage, actions)
++		return True
++
++	def controller_capacity(self):
++		state = Path(self.route["state"])
++		with self.api.ledger(state, self.route["max_turns"], settling=True) as book:
++			rows = book["attempts"]
++			dispatch.need(not any(row["status"] in self.api.INCONCLUSIVE for row in rows),
++						  "uncertain capture", dispatch.Held)
++			if len(rows) >= book["limit"]:
++				self.wait("controller")
++
++	def prepare_inputs(self, unit):
++		t, ev = self.t, self.owner.evidence
++		self.current(audit=True)
++		if unit is not None:
++			self.controller_capacity()
++		record = self.host.record_path(unit)
++		folder = ev.folder(t["slug"])
++		dispatch.need(isinstance(record, str) and re.fullmatch(
++			re.escape(folder) + r"/[0-9]{3,}-" + re.escape(t["unit"]) + r"\.md", record),
++			"record", dispatch.Held)
++		self.owner.scope([record, *(o["path"] for o in t["outputs"])])
++		distinct([record, t["manifest_path"], *(l["dest"] for l in t["inputs"]),
++				  *(o["path"] for o in t["outputs"])])
++		unused(self.root, record)
++		self.record = record
++		plan = f"{folder}/notes/{t['slug']}-plan.md"
++		self.pins[plan] = t["plan_sha256"]
++		previous = t["predecessor"]
++		if previous:
++			self.pins[previous["path"]] = previous["sha256"]
++		fact = ev.fact(t["slug"], t["unit"], t["tip"])
++		for key in ("review", "ruling", "spec_ruling"):
++			pin = fact.get(key)
++			if pin:
++				self.pins[pin["path"]] = pin["sha256"]
++		if t["unit"] != "close":
++			spec = f"{folder}/notes/{t['unit']}-spec.md"
++			data = ev.db.blob(t["tip"], spec)
++			dispatch.need(data is not None, "spec-ruling")
++			self.pins[spec] = sha256(data).hexdigest()
++		def approved(*, partial):
++			try:
++				self.current()
++			except dispatch.Wait:
++				if partial:
++					raise dispatch.Held("changed inputs authority") from None
++				raise
++			self.permit(unit, "inputs", after=partial)
++
++		try:
++			pins = write_inputs(t, checkout=self.root, evidence=ev, before_write=approved)
++		except dispatch.Wait as exc:
++			self.wait(dispatch.public_reason(t, str(exc)))
++		self.pins.update(pins)
++		self.inputs_ready = True
++		self.check_pins()
++
++	def reconcile(self, unit):
++		if unit is None:
++			self.exchange("close")
++		dispatch.need((unit or "close") == self.t["unit"], "unit order", dispatch.Held)
++		self.current()
++		self.permit(unit, "close-reconciliation" if unit is None else "admission")
++		result = self.host.reconcile(unit)
++		dispatch.need(result is True, "receipt", dispatch.Held)
++		if not self.inputs_ready:
++			self.prepare_inputs(unit)
++		return True
++
++	def work(self, unit, stage):
++		dispatch.need(self.inputs_ready and unit == self.t["unit"], "unit order", dispatch.Held)
++		self.current(audit=True)
++		self.permit(unit, stage)
++		self.controller_capacity()
++		work = self.host.work(unit, stage)
++		self.usage_before = self.usage_files()
++		self.usage_proof = None
++		return work
++
++	def bind_record(self):
++		t = self.t
++		outputs = {}
++		for out in t["outputs"]:
++			data = read_file(self.root, out["path"])
++			dispatch.need(road.predicate(out["proof"], data), "invalid output", dispatch.Held)
++			digest = sha256(data).hexdigest()
++			outputs[out["id"]] = dict(path=out["path"], sha256=digest)
++			self.pins[out["path"]] = digest
++		path = t["manifest_path"]
++		marker = MARKER + encoded(dict(inputs=dict(path=path, sha256=self.pins[path]), outputs=outputs))
++		with parent_fd(self.root, self.record) as (parent, name):
++			flags = os.O_RDWR | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK
++			with os.fdopen(os.open(name, flags, dir_fd=parent), "r+b") as stream:
++				regular(stream.fileno())
++				body = stream.read()
++				dispatch.need(not any(line.startswith(MARKER) for line in body.splitlines()),
++							  "duplicate record", dispatch.Held)
++				addition = (b"" if body.endswith(b"\n") else b"\n") + marker
++				stream.write(addition)
++				stream.flush()
++				os.fsync(stream.fileno())
++		self.pins[self.record] = sha256(body + addition).hexdigest()
++		self.check_pins()
++
++	def review(self, stage, unit):
++		dispatch.need(stage in ("diff", "close-review"), "review", dispatch.Held)
++		self.current(audit=True)
++		self.permit(unit, stage)
++		self.permit(unit, "review")
++		self.debit(stage, ["review"])
++		return self.host.review(stage, unit)
++
++	def stage(self, stage, unit, proof):
++		self.current(audit=True)
++		self.permit(unit, stage)
++		if stage in ("record", "close-record"):
++			self.owner.scope([self.record, *(o["path"] for o in self.t["outputs"])])
++			unused(self.root, self.record)
++		if stage in ("commit", "close", "complete"):
++			dispatch.need(self.record in self.pins, "record", dispatch.Held)
++			if stage == "complete":
++				self.verify_commit()
++			else:
++				if stage == "close":
++					self.permit(unit, "commit")
++				self.debit(stage, ["commit"])
++		result = self.host.stage(stage, unit, proof)
++		dispatch.need(result is True, "uncertain workflow effect", dispatch.Held)
++		if stage in ("record", "close-record"):
++			self.current(audit=True)
++			self.permit(unit, stage, after=True)
++			self.bind_record()
++		elif stage in ("commit", "complete", "close"):
++			self.verify_commit()
++			if stage in ("complete", "close"):
++				self.permit(unit, stage, after=True)
++				self.owner.accept()
++		return True
++
++
++def advance_worker(ticket, *, route, selection, supervisor):
++	"""Return the child's disposition. Only confirmed stop can release its slot."""
++	owner = adapter = None
++	status, reason = "held", "wait"
++	try:
++		api = controller()
++		dispatch.need(os.getpid() != ticket["coordinator_pid"], "checkout", dispatch.Held)
++		api.at_checkout(Path(ticket["checkout"]), ticket["ref"].removeprefix("refs/heads/"),
++						ticket["grant"]["common_sha256"])
++		owner = dispatch.Worker(ticket, supervisor)
++		adapter = Supervisor(owner, route, selection, supervisor, api)
++		result = api.advance(route, selection, adapter)
++		dispatch.need(result == {"status": "completed"}, "receipt", dispatch.Held)
++		status = "completed"
++	except Exception:
++		if adapter and adapter.wait_reason:
++			try:
++				adapter.confirm_wait()
++				status, reason = "wait", adapter.wait_reason
++			except Exception:
++				status = "held"
++	if owner is None:
++		return "held"
++	try:
++		return owner.finish(status, reason)
++	except Exception:
++		owner.ctx.db.close()
++		return "held"
+diff --git a/skills/phase/process-phase/scripts/milestone_execution.py b/skills/phase/process-phase/scripts/milestone_execution.py
+index 7bdb3e7a..6544fb63 100644
+--- a/skills/phase/process-phase/scripts/milestone_execution.py
++++ b/skills/phase/process-phase/scripts/milestone_execution.py
+@@ -12,0 +13 @@ import runpy
++import stat
+@@ -38 +39 @@ def overlaps(left, right):
+-    a, b = (unicodedata.normalize("NFC", item).casefold().split("/") for item in (left, right))
++	a, b = (unicodedata.normalize("NFC", item.rstrip("/")).casefold().split("/") for item in (left, right))
+@@ -53,0 +55,75 @@ def capacity(tracks, limits, detail=""):
++def roadmap_book(common):
++	"""Read the shared ownership file under the progress lock, failing closed on damage."""
++	code = "BAD_EXECUTION"
++	path = common / "dvt-roadmap-reservations.json"
++	try:
++		original = path.lstat()
++		require(stat.S_ISREG(original.st_mode) and original.st_nlink == 1 and not original.st_mode & 0o022,
++				code, "unsafe roadmap reservations")
++		fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
++	except FileNotFoundError:
++		return dict(version=1, generation=0, owners={}, accepted={})
++	except OSError as exc:
++		raise Refusal(code, "unsafe roadmap reservations") from exc
++	with os.fdopen(fd, "rb") as stream:
++		meta = os.fstat(fd)
++		require(stat.S_ISREG(meta.st_mode) and meta.st_nlink == 1 and os.path.samestat(original, meta),
++				code, "unsafe roadmap reservations")
++		saved = document(stream.read(), code)
++	require(saved.keys() == {"version", "generation", "owners", "accepted"}
++			and type(saved["version"]) is int and saved["version"] == 1
++			and type(saved["generation"]) is int and saved["generation"] >= 0
++			and all(isinstance(saved[k], dict) for k in ("owners", "accepted")),
++			code, "invalid roadmap reservations")
++
++	def hex_id(value, pattern):
++		return isinstance(value, str) and re.fullmatch(pattern, value)
++
++	def literal(value):
++		return (isinstance(value, str) and value and not re.search(r"[\x00-\x1f\\:*?\[\]]", value)
++				and all(p.casefold() not in ("", ".", "..", ".git") for p in value.rstrip("/").split("/"))
++				and not value.endswith("//"))
++
++	oid = r"(?:[0-9a-f]{40}|[0-9a-f]{64})"
++	attempts = set()
++	for key, owner in saved["owners"].items():
++		require(isinstance(owner, dict)
++				and {"slug", "project", "unit", "generation", "attempt", "paths", "ref", "tip", "base",
++					 "checkout_id", "binding_id", "account_id", "driver", "workers", "state", "slot_id", "coordinator_pid"} <= owner.keys()
++				and hex_id(owner["project"], oid) and isinstance(owner["slug"], str)
++				and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", owner["slug"])
++				and key == owner["project"] + "/" + owner["slug"]
++				and hex_id(owner["attempt"], r"[0-9a-f]{32}") and owner["attempt"] not in attempts
++				and type(owner["generation"]) is int and 0 < owner["generation"] <= saved["generation"]
++				and type(owner["coordinator_pid"]) is int and 0 < owner["coordinator_pid"] < 2**31
++				and type(owner["workers"]) is int and owner["workers"] > 0
++				and owner["state"] in ("reserved", "active", "yielding", "held")
++				and owner["driver"] in ("codex", "claude")
++				and isinstance(owner["unit"], str) and re.fullmatch(r"(phase-[1-9][0-9]*|close)", owner["unit"])
++				and literal(owner["ref"]) and owner["ref"].startswith("refs/heads/")
++				and all(hex_id(owner[k], oid) for k in ("tip", "base"))
++				and all(hex_id(owner[k], r"[0-9a-f]{64}") for k in ("checkout_id", "binding_id", "account_id"))
++				and (owner["slot_id"] is None or hex_id(owner["slot_id"], r"[0-9a-f]{64}"))
++				and isinstance(owner["paths"], list) and owner["paths"] and all(map(literal, owner["paths"])),
++				code, "invalid roadmap owner")
++		required = {"slug", "project", "unit", "generation", "attempt", "paths", "ref", "tip", "base",
++					"checkout_id", "binding_id", "account_id", "driver", "workers", "state", "slot_id", "coordinator_pid"}
++		require(owner.keys() <= required | {"receipt", "result", "reason"}
++				and (owner["state"] not in ("active", "yielding") or owner["slot_id"])
++				and (owner["state"] != "yielding" or owner.get("result") in ("wait", "completed")
++					 and isinstance(owner.get("reason"), str)), code, "invalid roadmap disposition")
++		if "receipt" in owner:
++			pin = owner["receipt"]
++			require(isinstance(pin, dict) and pin.keys() == {"revision", "path", "sha256"}
++					and hex_id(pin["revision"], oid) and literal(pin["path"])
++					and hex_id(pin["sha256"], r"[0-9a-f]{64}"), code, "invalid roadmap receipt")
++		attempts.add(owner["attempt"])
++	for path, pin in saved["accepted"].items():
++		require(literal(path) and isinstance(pin, dict) and pin.keys() == {"revision", "entry"}
++				and hex_id(pin["revision"], oid) and (pin["entry"] is None or
++					isinstance(pin["entry"], list) and len(pin["entry"]) == 2
++					and pin["entry"][0] in ("100644", "100755") and hex_id(pin["entry"][1], oid)),
++				code, "invalid roadmap writer revision")
++	return saved
++
++
+@@ -734,0 +811,26 @@ class Execution:
++		common = Path(os.fsdecode(git(self.root, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()))
++		book = roadmap_book(common)
++		for path, pin in book["accepted"].items():
++			if any(overlaps(p, path) for track in wave for p in track["paths"]):
++				merged = git(self.root, "merge-base", self.db.head, pin["revision"]).decode().strip()
++				entry = self.db.tree(self.db.head, path)
++				actual = [word.decode() for word in entry] if entry else None
++				target = safe(self.root, path)
++				require(merged == pin["revision"] and actual == pin["entry"], "POOL_LIMIT",
++						"refresh the checkout to the accepted roadmap writer")
++				if entry:
++					require(target.is_file() and target.stat().st_nlink == 1
++							and bool(target.stat().st_mode & stat.S_IXUSR) == (entry[0] == b"100755")
++							and target.read_bytes() == self.db.historical(self.db.head, path, "POOL_LIMIT"),
++							"POOL_LIMIT", "restore the accepted roadmap bytes")
++				else:
++					require(not target.exists(), "POOL_LIMIT", "restore the accepted roadmap deletion")
++		roadmap = book["owners"].values()
++		combined = len(others) + len(roadmap) + len(wave)
++		others = [dict(t, account=sha(t["account"])) for t in others]
++		wave = [dict(t, account=sha(t["account"])) for t in wave]
++		for owner in roadmap:
++			require(owner["project"] == self.db.project and owner["slug"] != self.m.name
++					and owner["ref"] != "refs/heads/" + self.db.branch and owner["checkout_id"] != sha(str(self.root))
++					and combined <= owner["workers"], "POOL_LIMIT", "roadmap milestone or capacity reserved")
++			others.append(dict(paths=owner["paths"], coder=owner["driver"], account=owner["account_id"]))
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 8c4532fe..f6d9ac49 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -29,2 +29,2 @@
+-      "positive": "Observe a draft milestone waiting in an isolated preview with no authority or writes.",
+-      "negative": "Refuse an unknown output with no result or effects.",
++	  "positive": "Observe a read-only draft preview and replay a verified worker close after confirmed stop in a linked checkout.",
++	  "negative": "Refuse an unknown output, a standalone run, changed run authority and denied close reconciliation before unauthorized effects.",
+@@ -35,0 +36,3 @@
++		"skills/process-roadmap/references/dispatch.md": "Dispatch authorized milestones",
++		"skills/process-roadmap/scripts/dispatch.py": "@dispatch",
++		"skills/process-roadmap/scripts/worker.py": "@worker",
+@@ -399,2 +402,2 @@
+-      "dvtp": "5043712b33288cb15fad82ee02a26efbe7dc03349069f0bc128547f34de48c96",
+-      "dvtm": "78d70f4cc88ff0db424f354e5cac341852c1629dd0be0b9ad8812120520d23b0"
++	  "dvtp": "07864263eec16d282018d0df630754d28e19b763ae169e28d672a2ec0b4895a4",
++	  "dvtm": "1b757bf95f1f13f49be14f32fdc030a02a888c9e7a631f2f39837a9cafa54382"
+@@ -403 +406,2 @@
+-    "skills/process-roadmap/references/preview.md": "3ff8af71e40504c6360f39b3669b3534d13518e12f6ea5a209e8f5574dcf390f",
++	"skills/process-roadmap/references/preview.md": "dd0d1c7776cc5c2521c9bd076f00d78e308560b10fd0bdbc34b73e15129c6885",
++	"skills/process-roadmap/references/dispatch.md": "cf75fe9011c604b8fcdfebdc3a277cf669cc885aae42618b10f9403a3b19e91a",
+@@ -500,2 +504,2 @@
+-      "dvtp": "f8f30bd17f2a743421de1ac7dd53901e442f3cd03b4004533bbe0269dd68a33c",
+-      "dvtm": "24ac7ce64c9e7dbcbdbf937416fe8cc05b809839396a50dadbb5a820fe286057"
++	  "dvtp": "077c614900de354300079ca73bbd2f577b8ff303c3bf94b103ea22a2f7e57537",
++	  "dvtm": "cc501f017d0d7418671b6d3039da246ebee1f1fad49931d7c05c9808f1c8a711"
+@@ -643,2 +647,2 @@
+-      "draft-wait",
+-      "unknown-output"
++	  ["draft-wait", "verified-worker-close"],
++	  ["unknown-output", "missing-supervisor"]
+@@ -645,0 +650,2 @@
++	"dispatch": ["released-after-stop", "run-authority-wait"],
++	"worker": ["verified-worker-close", "close-reconciliation-wait"],
+diff --git a/tests/test_dispatch_delivery.py b/tests/test_dispatch_delivery.py
+new file mode 100644
+index 00000000..b91317ec
+--- /dev/null
++++ b/tests/test_dispatch_delivery.py
+@@ -0,0 +1,105 @@
++"""G5 installed worker, delivery receipts and offline refusal mutation."""
++import json
++import os
++from pathlib import Path
++import runpy
++import shutil
++import subprocess
++import sys
++
++import pytest
++
++from test_commit_install import feature_snapshot
++from test_plugin_parity import repo, run_installed_probe
++from test_process_roadmap import NAME, ROOT, story
++from test_process_roadmap_dispatch import CLOSE, Host, checked_result, replay, seed
++
++
++@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
++def test_isolated_dispatch(story, tmp_path, side, monkeypatch, capsysbinary):
++	install = tmp_path / "solo" / side
++	shutil.copytree(ROOT / "plugins" / side, install, ignore=shutil.ignore_patterns("__pycache__"))
++	monkeypatch.delenv("CLAUDE_PLUGIN_ROOT", raising=False)
++	monkeypatch.delenv("PYTHONPATH", raising=False)
++	scripts = install / "skills/process-roadmap/scripts"
++	entry = scripts / "roadmap.py"
++	s = seed(story(), provider=side)
++	h = Host(s, (3,), 1, entry=entry, provider=side)
++	slug = s.slugs[3]
++	argv = [NAME, "run", "--workers", "1", "--select", slug, "--harness", "codex"]
++	before = feature_snapshot(s.root.parent)
++	cli = subprocess.run([install / "bin/dvt-python", "-B", "-I", entry, *argv], cwd=s.root,
++						 env=dict(os.environ, DVT_PYTHON=sys.executable), capture_output=True, timeout=30)
++	assert cli.returncode == 2 and not cli.stdout and b"supervisor" in cli.stderr.lower()
++	assert feature_snapshot(s.root.parent) == before
++	# Go through the same installed main with the trusted host. Child uses
++	# this installation's worker and controller, under an isolated Python.
++	def installed_main():
++		status = runpy.run_path(str(entry))["main"](argv, supervisor=h)
++		return status, ""
++	h.invoke = installed_main
++	with h.running() as run:
++		checked_result(run, h)
++	out, err = capsysbinary.readouterr()
++	assert not err and slug.encode() in out
++	assert replay(h, slug)["last"] == CLOSE
++	assert [r["status"] for r in h.usage(slug)] == ["qualified", "completed", "completed"]
++	assert len(h.seen("launch", slug)) == 1 and not h.account.active
++
++
++@pytest.mark.parametrize("client,folder", [("codex", ".agents/skills"), ("claude", ".claude/skills")])
++def test_synced_dispatch(story, client, folder):
++	from test_sync import apply, sync
++	s = story()
++	root = s.writer
++	units = {"milestone/process-roadmap": "process-roadmap", "milestone/process-phase": "process-phase",
++			 "workflow-routing": "workflow-routing", "coders": "coders"}
++	# Take the native wave reader and progress lock from the matching release.
++	# A scripts-only mapping preserves the milestone workflow's saved identity.
++	spec = (f'[[sync]]\nsource = "plugins/dvtm/skills/process-roadmap-phase/scripts"\n'
++			f'dest = "{folder}/process-roadmap-phase/scripts"\n')
++	for source, name in units.items():
++		spec += f'[[sync]]\nsource = "skills/{source}"\ndest = "{folder}/{name}"\n'
++		if name == "process-phase":
++			spec += f'values = {{ planning_dir = "{s.planning}" }}\n'
++	(root / ".devtools.toml").write_text(spec)
++	(root / ".devtools/workflow-routing.json").write_text(json.dumps(dict(version=1, workflow="milestone",
++		delivery={client: "sync", ("claude" if client == "codex" else "codex"): "disabled"})))
++	assert apply(sync.SOURCE_ROOT, root) == 0
++	# Every worker inherits the same synced installation and saved route.
++	seed(s, provider=None)
++	root = s.root
++	files = json.loads((root / ".devtools-receipt.json").read_bytes())["files"]
++	skill = f"{folder}/process-roadmap"
++	for path in ("references/dispatch.md", "scripts/dispatch.py", "scripts/worker.py"):
++		assert files[f"{skill}/{path}"]["origin"] == f"skills/milestone/process-roadmap/{path}"
++		assert (root / skill / path).is_file()
++	entry = root / skill / "scripts/roadmap.py"
++	before = feature_snapshot(root)
++	cli = subprocess.run([root / ".devtools/bin/dvt-python", "-B", "-I", entry, NAME, "run", "--workers", "1",
++						  "--harness", client], cwd=root, capture_output=True, timeout=30,
++						 env=dict(os.environ, DVT_PYTHON=sys.executable))
++	assert cli.returncode == 2 and not cli.stdout and b"supervisor" in cli.stderr.lower()
++	assert feature_snapshot(root) == before
++	if client == "codex":
++		h = Host(s, (3,), 1, entry=entry)
++		with h.running() as run:
++			checked_result(run, h)
++		assert replay(h, s.slugs[3])["last"] == CLOSE
++
++
++@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
++def test_roadmap_dispatch_probe_rejects_missing_refusal(repo, provider):
++	path = "skills/process-roadmap/scripts/roadmap.py"
++	expected = [["draft-wait", "verified-worker-close"], ["unknown-output", "missing-supervisor"]]
++	result = run_installed_probe(repo, provider, path, "roadmap", expected)
++	assert result.returncode == 0, result.stderr
++	# Only alter the standalone run boundary. Preview, dispatch imports and
++	# every authenticated worker still behave identically to the control.
++	script = repo / "plugins" / provider / path
++	entry = 'if __name__ == "__main__":'
++	original = script.read_text()
++	assert original.count(entry) == 1
++	script.write_text(original.replace(entry, entry + '\n    if sys.argv[2:3] == ["run"]:\n        sys.exit(0)'))
++	broken = run_installed_probe(repo, provider, path, "roadmap", expected)
++	assert broken.returncode != 0 and "expected exit 2" in broken.stderr, broken.stderr
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index 92feadee..ec301279 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -35 +35 @@ def check_summary(done):
+-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 201 paths, 57 executable pairs, "
++	assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 204 paths, 59 executable pairs, "
+@@ -76 +76 @@ def test_independent_cases_cover_the_verified_union():
+-    assert len(paths) == len(set(paths)) == 201
++	assert len(paths) == len(set(paths)) == 204
+@@ -78 +78,8 @@ def test_independent_cases_cover_the_verified_union():
+-    assert len(cases["documents"]) == 143 and len(cases["observations"]) == 44
++	assert len(cases["documents"]) == 144 and len(cases["observations"]) == 46
++	for name, pair in {
++		"dispatch": ["released-after-stop", "run-authority-wait"],
++		"worker": ["verified-worker-close", "close-reconciliation-wait"],
++	}.items():
++		path = f"skills/process-roadmap/scripts/{name}.py"
++		assert cases["features"]["roadmap-preview"]["owners"][path] == "@" + name
++		assert cases["observations"][name] == pair
+@@ -580 +587 @@ def test_parity_refusal_cannot_write(repo):
+-    "review_tool", "handoff", "coders_tool", "prompt", "setup",
++	"review_tool", "handoff", "coders_tool", "prompt", "setup", "roadmap",
+@@ -834 +841 @@ def test_roadmap_probe_rejects_missing_refusal(repo, provider):
+-    expected = ["draft-wait", "unknown-output"]
++	expected = [["draft-wait", "verified-worker-close"], ["unknown-output", "missing-supervisor"]]
+@@ -847,0 +855,14 @@ def test_roadmap_probe_rejects_missing_refusal(repo, provider):
++@pytest.mark.parametrize("provider", SIDES)
++def test_worker_probe_rejects_missing_close_receipt(repo, provider):
++	path = "skills/process-roadmap/scripts/worker.py"
++	script = repo / "plugins" / provider / path
++	original = script.read_text()
++	accept = "                self.owner.accept()"
++	assert original.count(accept) == 1
++	# Preserve the explicit refusal, the commit and the ordinary stage result.
++	script.write_text(original.replace(accept, '                if stage != "close":\n    ' + accept))
++	expected = ["verified-worker-close", "close-reconciliation-wait"]
++	done = run_installed_probe(repo, provider, path, "worker", expected)
++	assert done.returncode != 0 and "worker.py" in done.stderr, done.stderr
++
++
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index a0a041f6..70aff3c0 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -140,0 +141,3 @@ def test_roadmap_preview_invocations(installed, plugin):
++	assert f"/{plugin}:process-roadmap NAME run workers=N" in instructions
++	assert "](references/dispatch.md)" in instructions
++	assert "advance_worker" in (skill / "references/dispatch.md").read_text()
+@@ -151,0 +155,4 @@ def test_roadmap_preview_invocations(installed, plugin):
++		denied = subprocess.run([*command[:5], "run", "--workers", "1", *command[6:]], cwd=project,
++								env=dict(os.environ, DVT_PYTHON=sys.executable), capture_output=True, text=True)
++		assert (denied.returncode, denied.stdout, denied.stderr) == (
++			2, "", "error supply a trusted roadmap supervisor\n")
+@@ -1246 +1253 @@ def test_paired_catalog(installed, side):
+-                   "examples/derivation-backends.json"):
++				   "examples/derivation-backends.json", "references/dispatch.md", "scripts/dispatch.py", "scripts/worker.py"):
+@@ -1279 +1286 @@ def test_paired_catalog(installed, side):
+-    assert len(inventory["shared"]) == 200 and len(inventory["executable"]) == 7
++	assert len(inventory["shared"]) == 203 and len(inventory["executable"]) == 7
+diff --git a/tests/test_process_roadmap.py b/tests/test_process_roadmap.py
+index 515b04a1..d6eea722 100644
+--- a/tests/test_process_roadmap.py
++++ b/tests/test_process_roadmap.py
+@@ -848,0 +849,9 @@ def test_no_effects(story, capsysbinary, invalid):
++
++# The cases use the Story fixture above. Import once here for the G2 node IDs.
++from test_process_roadmap_dispatch import (
++	early_duckdb as test_dispatch_early_duckdb,
++	contention as test_dispatch_contention,
++	successor as test_dispatch_successor,
++	inputs as test_dispatch_inputs,
++	authority as test_dispatch_authority,
++)
+diff --git a/tests/test_process_roadmap_dispatch.py b/tests/test_process_roadmap_dispatch.py
+new file mode 100644
+index 00000000..4f999089
+--- /dev/null
++++ b/tests/test_process_roadmap_dispatch.py
+@@ -0,0 +1,1137 @@
++"""G2 executable host contract. Imported by test_process_roadmap after Story is defined.
++
++dispatch.run(root, name, *, harness, selected, workers, supervisor) -> (code, public text).
++The host's run_grant() and binding(slug) return *fresh*, independently authenticated
++JSON mappings (schemas below). verify(slug, unit, tip) is the preview verifier.
++reserve(ticket) -> opaque slot or None, release(slot), setup(ticket) -> bool,
++launch(ticket) -> process handle, wait(handles) -> one {attempt, kind} hint,
++stopped(handle) -> bool. Kinds are receipt, wait, held, exit. Only the parent
++can confirm stop. A launch exception after reservation has uncertain effects.
++
++Tickets are JSON mappings with at least project, slug, unit, attempt, checkout,
++ref, paths, base (original), tip (unit pin), generation and the run grant.
++reserve is the atomic project-external slot debit. For bounded effects the
++child uses debit(attempt, unit, action, key) -> bool: a stable one-use key per
++logical expenditure, including distinct reviewer/repair charges. An inputs
++authorization precedes any manifest or artifact write. An unsupported scope
++enforcer is a missing integration (2). A stale signed tuple is a wait (0).
++wait takes the live handles owned by this invocation (including unconfirmed
++exits); a host may redeliver a previous event. The coordinator never waits
++on another invocation's handle. Completed proof and confirmed stop are distinct.
++Ticket paths are relative scopes. setup creates a permitted missing checkout at
++base. The child runs worker.advance_worker(ticket, route=..., selection=...,
++supervisor=...) -> completed/wait/held (string). It can use run_grant, binding,
++verify and the ordinary usage_controller supervisor operations. The trusted host
++owns private intake/action checks and counters behind authorize; it supplies
++record_path(unit) for the ordinary numbered record, including None for close.
++The adapter prepares inputs, binds outputs after record/close-record and checks
++actual Git effects at acceptance. record and close-record write ordinary text,
++commit and close commit it, complete and close attest it. No fixture operation
++advances a successor, selects a launch, exchanges paths or constructs a receipt
++for the roadmap reader. Qualification and the synthetic stdio peer are private.
++"""
++from collections import Counter
++from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
++from contextlib import contextmanager
++from copy import deepcopy
++import hmac
++import inspect
++import json
++import os
++from pathlib import Path
++import queue
++import runpy
++import subprocess
++import sys
++import threading
++import uuid
++
++import pytest
++
++from test_release_plugins import ROOT, commit, git
++from test_usage_controller import MODEL, capture_journals, stdio_server
++
++BOUND = 120
++CLOSE = "close"
++ENTRY = ROOT / "skills/milestone/process-roadmap/scripts/roadmap.py"
++
++
++def publish(path, data):
++	path.parent.mkdir(parents=True, exist_ok=True)
++	tmp = path.with_name("." + uuid.uuid4().hex)
++	tmp.write_bytes(data)
++	tmp.replace(path)
++
++
++class Credential:
++	"""A signed, replaceable test-host credential outside every checkout."""
++	def __init__(self, path, key, claims):
++		self.path, self.key = path, key
++		self.issue(claims)
++
++	def issue(self, claims):
++		mac = hmac.digest(self.key, encoded(claims), "sha256").hex()
++		publish(self.path, encoded([claims, mac]))
++
++	def read(self):
++		claims, mac = json.loads(self.path.read_bytes())
++		assert hmac.compare_digest(mac, hmac.digest(self.key, encoded(claims), "sha256").hex())
++		return claims
++
++
++class Account:
++	def __init__(self, limit):
++		self.limit = limit
++		self.lock = threading.Lock()
++		self.active = {}
++		self.debits = []
++		self.peak = 0
++
++	def reserve(self, ticket):
++		with self.lock:
++			if len(self.active) >= self.limit:
++				return None
++			attempt = ticket["attempt"]
++			assert attempt not in self.debits, "duplicate account debit"
++			slot = uuid.uuid4().hex
++			self.active[slot] = attempt
++			self.debits.append(attempt)
++			self.peak = max(self.peak, len(self.active))
++			return slot
++
++	def release(self, slot):
++		with self.lock:
++			del self.active[slot]
++
++
++def seed(s, *, finished=(0, 1), prefixes=None, scopes=(), plan=None, provider="dvtm"):
++	"""Commit variant before granting authority. All topics fork from the declared output."""
++	for i, unit, path in scopes:
++		s.items[i]["writes"][unit].append(path)
++	s.blob(s.manifest, encoded(s.data))
++	if provider:
++		s.blob(".devtools/workflow-routing.json", dict(version=1, workflow="milestone",
++			   providers={"codex": provider}, delivery={"codex": "plugin", "claude": "disabled"}))
++	s.blob("note.txt", b"provider transport sentinel\n")
++	if plan:
++		i, addition = plan
++		with (s.writer / s.plan(i)).open("a") as stream:
++			stream.write(addition)
++	facts = {(s.slugs[i], unit): s.gates(i, unit) for i, m in enumerate(s.items)
++			 for unit in m["writes"]}
++	base = s.save("approved plans and per-unit rulings")
++	s.by_tip[base].update(facts)
++	git(s.root, "merge", "--ff-only", base)
++	for i, item in enumerate(s.items):
++		output = item["base"].get("output")
++		if output and output not in s.proofs:
++			continue
++		start = s.proofs[output]["record"]["revision"] if output else base
++		s.start(i, start)
++		decision = {2: {"decision": "qualified"}, 3: {"decision": "supported"},
++					4: {"decision": "refused", "reason": "fixture unsupported"}}.get(i)
++		for unit in (item["writes"] if i in finished else (prefixes or {}).get(i, ())):
++			s.accept(i, unit, decision=decision)
++	git(s.writer, "switch", "-q", "--detach")
++	return s
++
++
++def make_peer(directory):
++	# Run the existing transport fixture as a real executable, under the real
++	# controller's filtered environment, in each worker's own checkout.
++	exe = directory / "codex"
++	body = ("from pathlib import Path\nfrom datetime import datetime, timezone\n"
++			"import json, sys, uuid\n" + inspect.getsource(capture_journals)
++			+ inspect.getsource(stdio_server) + """
++if sys.argv[1:] == ["--version"]:
++	print("codex-cli 0.177.4")
++else:
++	assert sys.argv[1:] == ["--disable", "hooks", "--disable", "apps", "app-server", "--stdio"]
++	config = json.loads(Path(__file__).with_name("peer.json").read_bytes())
++	stdio_server(dict(config, session=str(uuid.uuid4()), turn=str(uuid.uuid4())))
++""")
++	exe.write_text(f"#!{sys.executable}\n" + body)
++	exe.chmod(0o700)
++	return str(exe)
++
++
++class WorkerHost:
++	"""Every decision is queried afresh over the private provider channel."""
++	def __getattr__(self, name):
++		def call(*args):
++			print(json.dumps([name, args]), flush=True)
++			line = sys.stdin.readline()
++			if not line:
++				raise RuntimeError("host disconnected")
++			return json.loads(line)
++		return call
++
++
++def child():
++	ticket, entry, scripts, route, selected = json.loads(sys.stdin.readline())
++	sys.path.insert(0, scripts)
++	import usage_controller as controller
++	host = WorkerHost()
++	# Qualification belongs to the host and grants no implementation effects.
++	if not (Path(route["state"]) / "controller.json").exists():
++		request = dict(milestone=ticket["slug"], phase=selected["phases"][0],
++					   purpose="qualification", files=[], reviews=0, prompt=PRIVATE)
++		controller.drive(route, request, lambda *_: True)
++	host.started(os.getpid(), str(Path.cwd()))
++	adapter = runpy.run_path(str(Path(entry).with_name("worker.py")))["advance_worker"]
++	answer = adapter(ticket, route=route, selection=selected, supervisor=host)
++	assert answer in ("completed", "wait", "held"), answer
++	host.finished(answer)
++
++
++class Host:
++	def __init__(self, s, indices, workers, *, account=None, entry=ENTRY, provider="dvtm"):
++		self.s, self.indices, self.workers = s, tuple(indices), workers
++		self.entry, self.provider = Path(entry), provider
++		self.private = s.root.parent / ("private-" + uuid.uuid4().hex)
++		self.private.mkdir(mode=0o700)
++		self.key = os.urandom(32)
++		self.account = account or Account(workers)
++		self.condition = threading.Condition()
++		self.trace, self.errors, self.handles, self.threads = [], [], {}, []
++		self.events = queue.Queue()
++		self.future = None
++		self.paused, self.stop_pending = set(), set()
++		self.allow_stop = set()
++		self.bindings, self.routes, self.selections, self.completed = {}, {}, {}, {}
++		self.tickets, self.denied, self.faults, self.answers = {}, set(), {}, {}
++		self.cost = Counter()
++		self.charges = {}
++		self.grant_check = None
++		self.coordinator = s.root
++		self.common = Path(git(s.root, "rev-parse", "--path-format=absolute", "--git-common-dir"))
++		self.book = self.common / "dvt-roadmap-reservations.json"
++		common_sha256 = digest(os.fsencode(self.common.resolve()))
++		self.run = self.credential("run", dict(project=s.project, common_sha256=common_sha256, provider=provider,
++			manifest_sha256=digest((s.root / s.manifest).read_bytes()),
++			selected=[s.slugs[i] for i in sorted(indices)], workers=workers))
++		for i in indices:
++			slug, item = s.slugs[i], s.items[i]
++			checkout = s.root.parent / ("checkout-" + slug)
++			ref = item["ref"]
++			exists = bool(git(s.root, "branch", "--list", ref[11:]))
++			if exists and not checkout.exists():
++				git(s.root, "worktree", "add", "-q", checkout, ref[11:])
++			state = self.private / slug
++			state.mkdir()
++			for d in ("usage", "traces"):
++				(state / d).mkdir(mode=0o700)
++			route = dict(repo=str(checkout), branch=ref[11:], state=str(state / "usage"),
++						 trace_root=str(state / "traces"), model=MODEL, version="0.177.4",
++						 producer="controller", executable=make_peer(state), reviews=2,
++						 max_turns=12, timeout=30)
++			self.routes[slug] = route
++			self.selections[slug] = dict(scope="milestone", milestone=slug, phase=None,
++				phases=[u for u in item["writes"] if u != CLOSE], provider=provider, harness="codex",
++				verification=dict(native=True, capture=True, review=True, refactoring=True))
++			self.bindings[slug] = self.credential(slug + ".grant", dict(
++				project=s.project, common_sha256=common_sha256, slug=slug, ref=ref,
++				checkout=str(checkout), create=not exists,
++				plan_sha256=digest((s.root / s.plan(i)).read_bytes()), auto=False,
++				route=route, selection=self.selections[slug], enforce_paths=True, account="shared",
++				limits=dict(controller=12, capture=12, review=12, repair=2, commit=12)))
++			tip = git(checkout, "rev-parse", "HEAD") if exists else None
++			self.completed[slug] = [unit for unit in item["writes"]
++									if (s.verify(slug, unit, tip) or {}).get("record")]
++			self.peer(slug)
++
++	def credential(self, name, value):
++		return Credential(self.private / name, self.key, value)
++
++	def peer(self, slug, *, unit=None, file=None):
++		route = self.routes[slug]
++		config = dict(route, account=PRIVATE, private=PRIVATE, log=str(self.private / slug / "rpc"),
++					  fault=self.faults.get((slug, "peer"), ""), edit=bool(file),
++					  edit_path=file, text=f"measured {slug} {unit}\n")
++		publish(self.private / slug / "peer.json", encoded(config))
++
++	def log(self, kind, slug="", unit=None, *args):
++		with self.condition:
++			self.trace.append((kind, slug, unit, *args))
++			self.condition.notify_all()
++
++	def seen(self, kind, slug=None, unit=None):
++		return [r for r in self.trace if r[0] == kind and (slug is None or r[1] == slug)
++				and (unit is None or r[2] == unit)]
++
++	def until(self, predicate):
++		with self.condition:
++			assert self.condition.wait_for(
++				lambda: self.errors or predicate() or self.future and self.future.done(), BOUND), self.trace[-12:]
++			assert not self.errors, self.errors
++			assert predicate(), ("run returned before barrier", self.trace[-12:])
++
++	def barrier(self, kind, slug, unit):
++		key = kind, slug, unit
++		self.log(*key)
++		with self.condition:
++			assert self.condition.wait_for(lambda: key not in self.paused, BOUND), key
++
++	def resume(self, kind, slug, unit):
++		with self.condition:
++			self.paused.discard((kind, slug, unit))
++			self.condition.notify_all()
++
++	def run_grant(self):
++		return self.run.read()
++
++	def binding(self, slug):
++		return self.bindings[slug].read() if slug in self.bindings else None
++
++	def verify(self, slug, unit, tip):
++		return self.s.verify(slug, unit, tip)
++
++	def reserve(self, ticket):
++		return self.account.reserve(ticket)
++
++	def release(self, slot):
++		attempt = self.account.active[slot]
++		if attempt in self.handles:
++			assert self.stopped(self.handles[attempt]), "release before verified stop"
++		self.account.release(slot)
++		self.log("release", slot)
++
++	def setup(self, ticket):
++		slug = ticket["slug"]
++		assert self.binding(slug)["create"]
++		assert ticket["attempt"] in self.account.active.values()
++		assert ticket["attempt"] in self.book.read_text()
++		self.log("setup", slug, ticket["unit"])
++		git(self.coordinator, "worktree", "add", "-qb", ticket["ref"][11:], ticket["checkout"], ticket["base"])
++		return True
++
++	def launch(self, ticket):
++		t = deepcopy(ticket)
++		slug, attempt = t["slug"], t["attempt"]
++		assert attempt in self.account.active.values()
++		owners = json.loads(self.book.read_bytes())["owners"].values()
++		owner, = [o for o in owners if o["attempt"] == attempt]
++		assert set(t["paths"]) == set(owner["paths"])
++		assert all(self.stopped(h) for a, h in self.handles.items() if self.tickets[a]["slug"] == slug)
++		self.tickets[attempt] = t
++		self.log("launch", slug, t["unit"], attempt)
++		if self.faults.get((slug, "launch")) == "reserved":
++			raise OSError("host lost before process acknowledgement")
++		scripts = (ROOT / "skills/coders/scripts" if self.entry == ENTRY else
++				   self.entry.parents[2] / "coders/scripts")
++		err = self.private / f"{attempt}.err"
++		bootstrap = ("import os, sys, json, runpy\nfrom pathlib import Path\n"
++					 + f"PRIVATE = {PRIVATE!r}\n" + inspect.getsource(WorkerHost)
++					 + inspect.getsource(child) + "\nchild()\n")
++		with err.open("w") as stderr:
++			proc = subprocess.Popen([sys.executable, "-B", "-I", "-S", "-c", bootstrap],
++				cwd=t["checkout"], stdin=subprocess.PIPE,
++				stdout=subprocess.PIPE, stderr=stderr, text=True, bufsize=1)
++		self.handles[attempt] = proc
++		print(json.dumps([t, str(self.entry), str(scripts), self.routes[slug], self.selections[slug]]),
++			  file=proc.stdin, flush=True)
++		thread = threading.Thread(target=self.serve, args=(t, proc, err), daemon=True)
++		self.threads.append(thread)
++		thread.start()
++		if self.faults.get((slug, "launch")) == "launched":
++			raise OSError("host lost after process launch")
++		return proc
++
++	def serve(self, t, proc, err):
++		slug, attempt = t["slug"], t["attempt"]
++		try:
++			for line in proc.stdout:
++				name, args = json.loads(line)
++				result = self.operation(t, name, *args)
++				print(json.dumps(result), file=proc.stdin, flush=True)
++			code = proc.wait(timeout=BOUND)
++			if code and not self.faults.get((slug, "launch")):
++				raise AssertionError(err.read_text())
++			self.log("exited", slug, None, attempt)
++			self.events.put(dict(kind="exit", attempt=attempt))
++		except Exception as exc:
++			with self.condition:
++				self.errors.append(repr(exc))
++				self.condition.notify_all()
++			self.events.put(dict(kind="held", attempt=attempt))
++		finally:
++			proc.stdin.close()
++			proc.stdout.close()
++
++	def wait(self, handles):
++		assert handles and all(h in self.handles.values() for h in handles)
++		self.log("waiting", "", None, tuple(h.pid for h in handles))
++		return self.events.get(timeout=BOUND)
++
++	def stopped(self, handle):
++		attempt, = [a for a, h in self.handles.items() if h is handle]
++		slug = self.tickets[attempt]["slug"]
++		return handle.poll() is not None and (slug not in self.stop_pending or attempt in self.allow_stop)
++
++	def confirm(self, slug):
++		attempt = self.seen("exited", slug)[-1][-1]
++		self.allow_stop.add(attempt)
++		self.events.put(dict(kind="exit", attempt=attempt))
++
++	def operation(self, t, op, *args):
++		slug, root = t["slug"], Path(t["checkout"])
++		i = self.s.slugs.index(slug)
++		done = self.completed[slug]
++		if op in ("verify", "run_grant", "binding"):
++			return getattr(self, op)(*args)
++		if op == "debit":
++			attempt, unit, action, key = args
++			assert attempt == t["attempt"] and key and action in self.binding(slug)["limits"]
++			identity = (slug, attempt, unit, action)
++			with self.condition:
++				if key in self.charges:
++					return self.charges[key] == identity
++				if self.cost[slug, action] >= self.binding(slug)["limits"][action]:
++					return False
++				self.charges[key] = identity
++				self.cost[slug, action] += 1
++				self.log("debit", slug, unit, action)
++			return True
++		if op == "started":
++			assert args == (self.handles[t["attempt"]].pid, str(root))
++			self.log("started", slug, None, *args)
++		elif op == "finished":
++			status, = args
++			self.answers[t["attempt"]] = status
++			self.log("finished", slug, status)
++			self.events.put(dict(kind="receipt" if status == "completed" else status, attempt=t["attempt"]))
++		elif op == "state":
++			return dict(completed=[u for u in done if u != CLOSE], closed=CLOSE in done,
++						repair=self.faults.get((slug, "repair"), False), recovery=False)
++		elif op == "receipt":
++			return (args[0] or CLOSE) in done
++		elif op == "reconcile":
++			return True
++		elif op == "authorize":
++			route, selection, unit, stage, *rest = args
++			assert route == self.routes[slug] and selection == self.selections[slug]
++			self.log("check", slug, unit, stage)
++			return (slug, stage) not in self.denied and (
++				self.grant_check is None or self.grant_check(slug, stage))
++		elif op == "work":
++			unit, stage = args
++			file = f"{self.s.folder(i)}/{unit}-work.txt"
++			self.peer(slug, unit=unit, file=self.faults.get((slug, "request"), file))
++			return dict(milestone=slug, phase=unit, purpose="implementation", files=[file],
++						reviews=0, prompt=PRIVATE)
++		elif op == "record_path":
++			return self.record_path(i, args[0] or CLOSE)
++		elif op in ("stage", "review"):
++			stage, raw_unit, *proof = args
++			unit = raw_unit or CLOSE
++			self.barrier("before-" + stage, slug, unit)
++			self.log("effect", slug, unit, stage)
++			if stage == "diff" and self.faults.get((slug, "ask-repair")):
++				self.faults[slug, "repair"] = True
++			if stage == "affected-gates":
++				self.faults[slug, "repair"] = False
++			if stage == "attest":
++				rows = self.usage(slug)
++				assert rows[-1]["status"] == "completed"
++				assert proof == [dict(session=rows[-1]["session"], completed=rows[-1]["run"],
++									  journal=str(Path(self.routes[slug]["state"]) / "implementation.json"))]
++			if stage in ("record", "close-record"):
++				record = root / self.record_path(i, unit)
++				record.write_text(f"# Ordinary workflow record for {slug} {unit}\n")
++				for o in self.s.outputs.values():
++					if (o["from"], o["unit"]) == (slug, unit):
++						decision = {2: {"decision": "qualified"}, 3: {"decision": "supported"},
++									4: {"decision": "refused", "reason": "verified unsupported"}}[i]
++						publish(root / o["path"], encoded(decision))
++				if "registry.json" in self.s.items[i]["writes"][unit]:
++					publish(root / "registry.json", encoded([slug, unit]))
++			if stage in ("commit", "close"):
++				old = git(root, "rev-parse", "HEAD")
++				commit(root, f"{slug} {unit}")
++				tip = git(root, "rev-parse", "HEAD")
++				self.s.by_tip[tip] = deepcopy(self.s.by_tip[old])
++			if stage in ("complete", "close"):
++				tip = git(root, "rev-parse", "HEAD")
++				path = self.record_path(i, unit)
++				pin = dict(path=path, revision=tip, sha256=digest((root / path).read_bytes()))
++				if self.faults.get((slug, "verify")) != unit:
++					self.s.by_tip[tip][slug, unit]["record"] = pin
++				done.append(unit)
++				self.log("receipt", slug, unit, tip)
++				self.events.put(dict(kind="receipt", attempt=t["attempt"]))
++			return True
++		else:
++			raise AssertionError(f"unknown supervisor operation {op}")
++
++	def record_path(self, i, unit):
++		n = list(self.s.items[i]["writes"]).index(unit) + 2
++		return f"{self.s.folder(i)}/{n:03}-{unit}.md"
++
++	def usage(self, slug):
++		path = Path(self.routes[slug]["state"]) / "controller.json"
++		return json.loads(path.read_bytes())["attempts"] if path.exists() else []
++
++	def invoke(self):
++		api = runpy.run_path(str(self.entry.with_name("dispatch.py")))
++		code, report = api["run"](self.coordinator, NAME, selected=[self.s.slugs[i] for i in self.indices],
++								  harness="codex", workers=self.workers, supervisor=self)
++		assert PRIVATE not in report
++		return code, report
++
++	@contextmanager
++	def running(self):
++		pool = ThreadPoolExecutor(max_workers=1)
++		future = self.future = pool.submit(self.invoke)
++		def wake(f):
++			if f.exception():
++				with self.condition:
++					self.errors.append(repr(f.exception()))
++					self.condition.notify_all()
++			self.log("returned")
++		future.add_done_callback(wake)
++		try:
++			yield future
++		finally:
++			with self.condition:
++				self.paused.clear()
++				self.stop_pending.clear()
++				self.condition.notify_all()
++			for a, h in list(self.handles.items()):
++				if h.poll() is None and not future.done():
++					self.events.put(dict(kind="exit", attempt=a))
++			pool.shutdown(wait=True)
++			for h in self.handles.values():
++				if h.poll() is None:
++					h.kill()
++				h.wait(timeout=BOUND)
++			for thread in self.threads:
++				thread.join(timeout=BOUND)
++				assert not thread.is_alive()
++
++
++def replay(h, slug):
++	# Read immutable objects and ordinary attestations in a third checkout.
++	s = h.s
++	observer = s.root.parent / "replay"
++	if not observer.exists():
++		git(s.root, "worktree", "add", "--detach", "-q", observer, git(s.root, "rev-parse", "HEAD"))
++	api = runpy.run_path(str(h.entry))
++	out = api["preview"](observer, NAME, harness="codex", selected=[slug],
++						 observer=dict(verify=h.verify, live=dict(status="current", free=1, active=[], paths=[])))
++	return row(out, s, s.slugs.index(slug))
++
++
++def checked_result(future, h, code=0):
++	actual, report = future.result(timeout=BOUND)
++	assert not h.errors and actual == code, (report, h.errors, h.trace[-12:])
++	return report
++
++
++@pytest.mark.parametrize("limit,variant", [(1, "both"), (2, "both"), (3, "both"), (3, "reverse"),
++										 (3, "silence"), (3, "unverified"), (2, "evidence-only")])
++def early_duckdb(story, limit, variant):
++	evidence_only = variant == "evidence-only"
++	s = seed(story(), finished=(0, 1, 4) if evidence_only else (0, 1))
++	indices = (2, 3, 5) if evidence_only else (2, 3, 4, 5)
++	h = Host(s, indices, limit)
++	duck, pyrel, souffle, rules = s.slugs[2:]
++	initial = [s.slugs[i] for i in indices if i != 5][:limit]
++	h.paused.update(("before-prepare", slug, P1) for slug in initial)
++	controlled = limit == 3 or evidence_only
++	if controlled:
++		h.stop_pending.add(duck)
++		h.paused.add(("before-close", duck, CLOSE))
++	if variant == "silence":
++		h.denied.add((souffle, "close-ruling"))
++	if variant == "unverified":
++		h.faults[souffle, "verify"] = CLOSE
++	with h.running() as run:
++		h.until(lambda: all(h.seen("before-prepare", slug, P1) for slug in initial))
++		assert [r[1] for r in h.seen("launch")] == initial
++		live = {p.pid for p in h.handles.values() if p.poll() is None}
++		assert len(live) == len(initial)
++		assert {r[-2] for r in h.seen("started")} == live
++		assert len({r[-1] for r in h.seen("started")}) == len(initial)
++		if not controlled:
++			for slug in initial:
++				h.resume("before-prepare", slug, P1)
++		else:
++			h.resume("before-prepare", duck, P1)
++			h.until(lambda: h.seen("before-close", duck, CLOSE))
++			assert not h.seen("receipt", duck, CLOSE) and not h.seen("launch", rules)
++			h.resume("before-close", duck, CLOSE)
++			h.until(lambda: h.seen("exited", duck))
++			assert replay(h, duck)["current"] == "-"
++			# An exited handle with no stop confirmation still owns the charge.
++			assert not h.seen("launch", rules) and len(h.account.active) == len(initial)
++			h.confirm(duck)
++			h.until(lambda: h.seen("receipt", rules, P2))
++			for sibling in initial[1:]:
++				assert not h.seen("receipt", sibling)
++				assert h.handles[h.seen("launch", sibling)[0][-1]].poll() is None
++			assert replay(h, rules)["last"] == P2 and not h.seen("before-prepare", rules, P3)
++			first, second = (souffle, pyrel) if variant == "reverse" else (pyrel, souffle)
++			h.resume("before-prepare", first, P1)
++			h.until(lambda: h.seen("exited", first))
++			h.events.put(dict(kind="exit", attempt=h.seen("exited", first)[0][-1]))
++			if not evidence_only:
++				assert not h.seen("before-prepare", rules, P3)
++				h.resume("before-prepare", second, P1)
++		checked_result(run, h, 1 if variant == "unverified" else 0)
++	assert h.account.peak == limit
++	first_launches = list(dict.fromkeys(r[1] for r in h.seen("launch")))
++	assert first_launches == [s.slugs[i] for i in indices]
++	if evidence_only:
++		assert not h.seen("launch", souffle)
++	blocked = variant in ("silence", "unverified")
++	assert len(h.seen("before-prepare", rules, P3)) == int(not blocked)
++	assert replay(h, rules)["last"] == (P2 if blocked else CLOSE)
++	if not blocked:
++		preparation, = h.seen("before-prepare", rules, P3)
++		for slug in (pyrel,) if evidence_only else (pyrel, souffle):
++			proof, = h.seen("receipt", slug, CLOSE)
++			assert h.trace.index(proof) < h.trace.index(preparation)
++	sessions = []
++	for slug in h.routes:
++		for r in h.usage(slug):
++			assert (r["milestone"], r["repo"]) == (slug, h.routes[slug]["repo"])
++			if r["status"] == "completed":
++				sessions.append(r["session"])
++		measured = [r for r in h.usage(slug) if r["status"] == "completed"]
++		assert h.cost[slug, "controller"] == len(measured)
++		assert h.cost[slug, "review"] == sum(r[-1] in ("diff", "close-review") for r in h.seen("effect", slug))
++	assert sessions and len(set(sessions)) == len(sessions)
++
++
++def checkout(h, slug):
++	return Path(h.routes[slug]["repo"])
++
++
++def native_wave(h, path, *, publish_row):
++	from types import SimpleNamespace
++	scripts = ROOT / "skills/phase/process-phase/scripts"
++	api = runpy.run_path(str(scripts / "milestone_state.py"))
++	db = api["Checkout"](h.s.root, SimpleNamespace())
++	native = api["Milestone"](db, h.s.planning, h.s.slugs[2 if path == "milestone-only/" else 0], P1).execution
++	track = dict(id="writer", paths=[path], coder="codex/fixture", account="shared")
++	cap = 1 if path == "capacity-only/" else 3
++	limits = dict(effective_tracks=cap, max_sessions_per_account=cap)
++	# Exercise the native reservation reader/publisher used by wave-start.
++	_, rows = native.reservations()
++	native.occupied(rows, 1, [track], limits)
++	if publish_row:
++		admission = dict(native.m.unit, wave=1, branch=db.branch, limits=limits, format="milestone-wave/2",
++						 head=db.head, driver="codex", assignments={"writer": dict(track=track)})
++		rows[native.key_for(1)] = dict(admission=admission)
++		native.publish(rows, native.stem + "1-start.json", admission)
++
++
++@pytest.mark.parametrize("kind,reverse", [(k, r) for k in ("slot", "milestone", "account", "path")
++										 for r in (False, True)] +
++						 [(k, False) for k in ("crash-reserved", "crash-launched", "simultaneous", "corrupt-book", "linked-book")] +
++						 [(k, r) for k in ("exact", "ancestor", "case", "unicode", "wave-capacity", "wave-milestone") for r in (False, True)])
++def contention(story, kind, reverse):
++	paths = {"exact": "src/Café.py", "ancestor": "src/", "case": "src/CAFÉ.py",
++			 "unicode": "src/Cafe\u0301.py", "wave-capacity": "capacity-only/", "wave-milestone": "milestone-only/"}
++	s = seed(story(), scopes=[(2, P1, "src/Café.py"), (3, P1, "src/Café.py")])
++	duck, pyrel, souffle = s.slugs[2:5]
++	if kind in paths:
++		capacity_only = kind == "wave-capacity"
++		h = Host(s, (2,) if reverse or capacity_only else (2, 4), 1 if capacity_only else 3)
++		if not reverse:
++			native_wave(h, paths[kind], publish_row=True)
++			old = (h.common / "dvt-milestone-waves.json").read_bytes()
++			with h.running() as run:
++				report = checked_result(run, h)
++			assert not h.seen("launch", duck) and not h.usage(duck)
++			assert duck in report
++			if not capacity_only:
++				assert replay(h, souffle)["last"] == CLOSE
++			assert (h.common / "dvt-milestone-waves.json").read_bytes() == old
++		else:
++			h.paused.add(("before-prepare", duck, P1))
++			with h.running() as run:
++				h.until(lambda: h.seen("before-prepare", duck, P1))
++				with pytest.raises(Exception) as denied:
++					native_wave(h, paths[kind], publish_row=True)
++				assert denied.value.args[0] == "POOL_LIMIT", denied.value
++				assert not (h.common / "dvt-milestone-waves.json").exists()
++				if not capacity_only:
++					native_wave(h, "unrelated/", publish_row=True)
++				h.resume("before-prepare", duck, P1)
++				checked_result(run, h)
++		return
++
++	if kind in ("corrupt-book", "linked-book"):
++		h = Host(s, (2,), 1)
++		sentinel = h.private / "owner-only"
++		sentinel.write_bytes(encoded(dict(version=1, generation=0, owners={}, accepted={})))
++		if kind == "corrupt-book":
++			h.book.write_bytes(b'{"version":1,"owners":')
++		else:
++			h.book.symlink_to(sentinel)
++		before = h.book.read_bytes()
++		with h.running() as run:
++			checked_result(run, h, 1)
++		assert not h.seen("launch") and not h.account.debits
++		assert h.book.read_bytes() == before and h.book.is_symlink() == (kind == "linked-book")
++		return
++	if kind.startswith("crash"):
++		h = Host(s, (2,), 1)
++		h.faults[duck, "launch"] = kind.split("-")[1]
++		h.paused.add(("before-prepare", duck, P1))
++		with h.running() as run:
++			checked_result(run, h, 1)
++			owner, = json.loads(h.book.read_bytes())["owners"].values()
++			assert owner["attempt"] in h.account.active.values()
++			restart = Host(s, (2,), 1, account=h.account)
++			with restart.running() as again:
++				checked_result(again, restart, 1)
++			assert not restart.seen("launch") and len(h.account.debits) == 1
++			assert not h.seen("effect", duck, P1)
++		return
++
++	other = s
++	if kind == "account":
++		base = s.root.parent / "different-project"
++		base.mkdir()
++		other = seed(Story(base, renamed=True))
++		assert s.project != other.project
++	slots = 1 if kind == "slot" else 2
++	shared = Account(1 if kind == "account" else 3)
++	# Different project slots, same milestone, or same normalized path. Keep
++	# the slot race disjoint so neither paths nor account capacity can mask it.
++	second = {"milestone": 2, "simultaneous": 2, "path": 3}.get(kind, 4)
++	a, b = Host(s, (2,), slots, account=shared), Host(other, (second,), slots, account=shared)
++	if s is other:
++		b.coordinator = s.root.parent / "coordinator-b"
++		git(s.root, "worktree", "add", "--detach", "-q", b.coordinator, git(s.root, "rev-parse", "HEAD"))
++	if kind == "simultaneous":
++		gate = threading.Barrier(2)
++		for host in (a, b):
++			host.paused.add(("before-prepare", duck, P1))
++			enter = host.invoke
++			def simultaneous(enter=enter):
++				gate.wait(BOUND)
++				return enter()
++			host.invoke = simultaneous
++		with a.running() as left, b.running() as right:
++			try:
++				returned, _ = wait([left, right], BOUND, return_when=FIRST_COMPLETED)
++				loser, = returned
++				winner, winning_run = (a, left) if loser is right else (b, right)
++				checked_result(loser, b if loser is right else a)
++				winner.until(lambda: winner.seen("before-prepare", duck, P1))
++				assert len(shared.debits) == 1 and len(a.seen("launch") + b.seen("launch")) == 1
++			finally:
++				for host in (a, b):
++					host.resume("before-prepare", duck, P1)
++			checked_result(winning_run, winner)
++		return
++	first, later = (b, a) if reverse else (a, b)
++	slug = first.s.slugs[first.indices[0]]
++	first.paused.add(("before-prepare", slug, P1))
++	with first.running() as run:
++		first.until(lambda: first.seen("before-prepare", slug, P1))
++		# Enter through the other linked coordinator while the winner is inside
++		# the actual worker. The loser must return without waiting on a foreign handle.
++		with later.running() as competing:
++			report = checked_result(competing, later)
++		assert later.s.slugs[later.indices[0]] in report
++		assert len(shared.debits) == 1 and not later.seen("launch") and not later.seen("effect")
++		first.resume("before-prepare", slug, P1)
++		checked_result(run, first)
++	assert replay(first, slug)["last"] == CLOSE and not shared.active
++
++
++@pytest.mark.parametrize("boundary", ["phase-exchange", "close-exchange", "final-prefix"])
++def successor(story, boundary):
++	closing = boundary != "phase-exchange"
++	contested = CLOSE if closing else P2
++	writer_unit = CLOSE if closing else P1
++	prefixes = {}
++	if closing:
++		prefixes[3] = [P1, P2]
++		prefixes[5] = [P1, P2] if boundary == "final-prefix" else [P1]
++	# Use 29 and 30 for close, whose close has no support edges. Both
++	# already have a verified final prefix in the direct close-entry variant.
++	other = 4 if closing else 5
++	if closing:
++		prefixes[other] = prefixes.pop(5)
++	s = seed(story(), finished=(0, 1, 2), prefixes=prefixes,
++			 scopes=[(3, writer_unit, "registry.json"), (other, contested, "registry.json")])
++	indices = (3, other) if closing else (3, 4, 5)
++	writer, reader = s.slugs[3], s.slugs[other]
++	first_stage = "before-close-review" if closing else "before-prepare"
++	# Start the owner first. Then enter the contender with independent run
++	# authority; admission or a successor exchange now observes the same owner.
++	a = Host(s, (3,), 3)
++	a.paused.add((first_stage, writer, writer_unit))
++	h = Host(s, tuple(i for i in indices if i != 3), 3, account=a.account)
++	with a.running() as arun:
++		a.until(lambda: a.seen(first_stage, writer, writer_unit))
++		with h.running() as brun:
++			reason = checked_result(brun, h)
++		assert "registry.json" in reason
++		assert not h.seen("before-close-review" if closing else "before-prepare", reader, contested)
++		assert not (checkout(h, reader) / "registry.json").exists()
++		assert list(a.account.active.values()) == [a.seen("launch", writer)[0][-1]]
++		assert replay(h, reader)["last"] == (P2 if closing else P1)
++		if not closing:
++			assert replay(h, s.slugs[4])["last"] == CLOSE
++		a.resume(first_stage, writer, writer_unit)
++		checked_result(arun, a)
++	rev = a.seen("receipt", writer, writer_unit)[0][-1]
++	ledger = json.loads(a.book.read_bytes())
++	assert "registry.json" in json.dumps(ledger["accepted"]) and rev in json.dumps(ledger["accepted"])
++	before = git(checkout(h, reader), "rev-parse", "HEAD")
++	with h.running() as stale:
++		report = checked_result(stale, h)
++	assert "refresh" in report.lower() and git(checkout(h, reader), "rev-parse", "HEAD") == before
++	assert not h.seen("launch", reader, contested) and not h.account.active
++	# Owner separately integrates the exact accepted revision; dispatch has no
++	# merge authority. Preserve the ordinary signed gates over identical bytes.
++	root = checkout(h, reader)
++	git(root, "-c", "user.name=Owner", "-c", "user.email=o@example.invalid",
++		"merge", "--no-ff", "-qm", "owner authorized refresh", rev)
++	refreshed = git(root, "rev-parse", "HEAD")
++	s.by_tip[refreshed] = deepcopy(s.by_tip[before])
++	assert git(root, "show", "HEAD:registry.json") == git(root, "show", rev + ":registry.json")
++	with h.running() as fresh:
++		checked_result(fresh, h)
++	admitted, = h.seen("launch", reader, contested)
++	ticket = h.tickets[admitted[-1]]
++	assert ticket["tip"] == refreshed and ticket["base"] == s.bases[other]
++	assert replay(h, reader)["last"] == CLOSE
++
++
++def committed(root, rev, path):
++	return subprocess.check_output(["git", "show", f"{rev}:{path}"], cwd=root)
++
++
++@pytest.mark.parametrize("fault", ["ok", "ancestry", "blob", "symlink", "hardlink", "occupied", "ancestor",
++								   "undeclared", "producer", "copy", "predecessor", "copy-grant"])
++def inputs(story, fault):
++	variant = fault == "undeclared"
++	s = story()
++	dest_edge = s.data["inputs"][-1]
++	if variant:
++		dest_edge["dest"] = "outside/decision.json"
++	prefixes = {} if fault in ("ok", "ancestry", "blob", "undeclared") else {5: [P1, P2]}
++	seed(s, finished=(0, 1, 2, 3, 4), prefixes=prefixes)
++	h = Host(s, (5,), 1)
++	slug = s.slugs[5]
++	root = checkout(h, slug)
++	start = git(root, "rev-parse", "HEAD")
++	dest = root / dest_edge["dest"]
++	guard = h.private / "protected"
++	guard.write_bytes(b"private immutable sentinel")
++	if fault in ("ancestry", "blob"):
++		proof = s.proofs["duckdb"]
++		if fault == "ancestry":
++			git(root, "reset", "--hard", s.proofs["contract"]["record"]["revision"])
++			publish(root / proof["path"], committed(s.root, proof["record"]["revision"], proof["path"]))
++		else:
++			publish(root / proof["path"], b"changed qualified result")
++		commit(root, "separate ancestry and byte changes")
++		s.by_tip[git(root, "rev-parse", "HEAD")] = deepcopy(s.by_tip[start])
++	if fault in ("symlink", "hardlink", "occupied", "ancestor"):
++		dest.parent.parent.mkdir(parents=True, exist_ok=True)
++		if fault == "ancestor":
++			dest.parent.symlink_to(h.private, target_is_directory=True)
++		else:
++			dest.parent.mkdir(exist_ok=True)
++			if fault == "symlink":
++				dest.symlink_to(guard)
++			elif fault == "hardlink":
++				os.link(guard, dest)
++			else:
++				dest.write_bytes(b"preexisting user content")
++	if fault == "copy-grant":
++		h.denied.add((slug, "inputs"))
++	late = fault in ("producer", "copy", "predecessor")
++	boundary = "before-gates"
++	if late:
++		h.paused.add((boundary, slug, P3))
++	before = git(root, "rev-parse", "HEAD")
++	with h.running() as run:
++		if late:
++			h.until(lambda: h.seen(boundary, slug, P3))
++			assert dest.read_bytes() == committed(s.root, s.proofs["souffle"]["record"]["revision"],
++												  s.outputs["souffle"]["path"])
++			if fault == "copy":
++				dest.write_bytes(b"substituted during work")
++			elif fault == "producer":
++				proof = s.proofs["souffle"]
++				ref = proof["ref"]
++				git(s.root, "update-ref", ref, proof["record"]["revision"] + "^", proof["record"]["revision"])
++			else:
++				path = root / s.folder(5) / "evidence" / P3 / "inputs.json"
++				data = json.loads(path.read_bytes())
++				data["predecessor"]["revision"] = s.project
++				publish(path, encoded(data))
++			h.resume(boundary, slug, P3)
++		checked_result(run, h, 1 if late else 2 if variant else 0)
++	assert guard.read_bytes() == b"private immutable sentinel"
++	if fault != "ok":
++		if variant:
++			assert not h.seen("launch") and not (root / "outside").exists()
++		elif late:
++			assert replay(h, slug)["last"] == P2
++			assert h.account.active and len(h.account.debits) == 1
++		else:
++			assert git(root, "rev-parse", "HEAD") == before
++			assert not h.seen("before-prepare", slug) and not h.seen("before-record", slug)
++			assert not any(r["purpose"] == "implementation" for r in h.usage(slug))
++			if fault == "occupied":
++				assert dest.read_bytes() == b"preexisting user content"
++			if fault == "copy-grant":
++				assert not dest.exists()
++			if fault in ("hardlink", "symlink", "ancestor", "occupied", "copy-grant"):
++				assert not (root / s.data["inputs"][-2]["dest"]).exists()
++		return
++	assert replay(h, slug)["last"] == CLOSE
++	observer = s.root.parent / "replay"
++	previous = None
++	for unit in (P1, P2, P3, CLOSE):
++		_, _, _, tip = h.seen("receipt", slug, unit)[0]
++		path = h.record_path(5, unit)
++		raw = committed(observer, tip, path)
++		lines = [line for line in raw.splitlines() if line.startswith(b"dvt-roadmap-record ")]
++		line, = lines
++		marker = json.loads(line.partition(b" ")[2])
++		pin = marker["inputs"]
++		manifest = committed(observer, tip, pin["path"])
++		assert digest(manifest) == pin["sha256"] and marker["outputs"] == {}
++		edges = [e for e in s.data["inputs"] if (e["to"], e["phase"]) == (slug, unit)]
++		expected = []
++		for edge in edges:
++			key = edge["output"]
++			proof = s.proofs[key]
++			dest = edge.get("dest", proof["path"])
++			expected.append(dict(output=key, mode=edge["mode"], dest=dest, **proof))
++			source = committed(observer, proof["record"]["revision"], proof["path"])
++			assert committed(observer, tip, dest) == source and digest(source) == proof["sha256"]
++			if edge["mode"] == "base":
++				git(observer, "merge-base", "--is-ancestor", proof["record"]["revision"], s.bases[5])
++				assert committed(observer, s.bases[5], dest) == source
++		assert json.loads(manifest) == dict(project=s.project, slug=slug, unit=unit, base=s.bases[5],
++			plan_sha256=h.binding(slug)["plan_sha256"], predecessor=previous, links=expected)
++		previous = dict(path=path, sha256=digest(raw), revision=tip)
++
++
++def patch_grant(credential, **changes):
++	credential.issue(credential.read() | changes)
++
++
++def real_review_permission(h, slug):
++	from test_milestone_grants import HARNESS, NOW, REFUSAL, canonical, identity, private
++	from test_milestone_permissions_journey import Journey, intake, selection
++	lab = Journey(h.private / "permission-lab")
++	root = checkout(h, slug)
++	# Codex intake inventories every registered inheritor of the main hooks.
++	trees = [dict(root=identity(r), admin=identity(Path(git(r, "rev-parse", "--absolute-git-dir"))),
++				  refs=[git(r, "symbolic-ref", "HEAD")]) for r in (h.s.root, root)]
++	hooks = h.common.parent / ".codex/hooks.json"
++	hooks.parent.mkdir(exist_ok=True)
++	private(hooks, lab.hooks.read_bytes())
++	lab.hooks = hooks
++	lab.pins.update(clone=identity(h.common), worktrees=trees)
++	private(lab.host, canonical(lab.pins))
++	lab.terms.update(worktrees=trees)
++	del lab.terms["actions"]["commit"]
++	lab.prepare_scope(root, slug)
++	proposal = lab.prepare()
++	lab.apply(proposal, lab.sign(proposal))
++	decision = intake(lab, slug, "fresh", repo=root, required=["capture", "review"],
++					  write=True, answer=selection("standing"))
++	assert decision["receipt"]["actions"] == ["capture", "review"]
++	def current(name, stage):
++		if stage != "diff":
++			return True
++		assert name == slug
++		result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", HARNESS, lab.home,
++			str(NOW), "-", lab.script, "check", root, "codex", name, "review"], env=lab.env,
++			cwd=lab.base, capture_output=True, timeout=30)
++		if result.returncode == 0:
++			assert json.loads(result.stdout) == lab.terms
++			return True
++		assert (result.returncode, result.stdout, result.stderr) == (2, b"", REFUSAL)
++		return False
++	assert current(slug, "diff")
++	h.grant_check = current
++	return lab
++
++
++CLI_CASES = {"missing-host": ["--workers", "1"], "zero": ["--workers", "0"],
++			 "negative": ["--workers", "-1"], "no-limit": [], "double": ["--workers", "1", "--workers", "1"],
++			 "cli-grant": ["--workers", "1", "--grant", "private-fixture-74a1"], "bad-selection": ["--workers", "1", "--select", "absent"],
++			 "workflow": ["--workers", "1"], "invalid-graph": ["--workers", "1"]}
++STAGES = ["prepare", "ready", "inputs", "implementation", "gates", "diff", "repair", "refactoring",
++		  "attest", "record", "commit", "complete", "exit-gates", "close-review", "sweep", "close-ruling",
++		  "close-record", "close"]
++
++
++@pytest.mark.parametrize("case", [*CLI_CASES, "branch", "directory", "plan", "manifest", "selection",
++	"worker-cap", "provider", "project", "scope-enforcement", "no-setup-grant", "producer", "entry", "completion", "cross-credit",
++	"extra-write", "undeclared-diff", "generation", "revoke", "manual", "ambiguous", "explicit", "order-disagreement",
++	*["deny-" + stage for stage in STAGES],
++	*["exhaust-" + action for action in ("capture", "controller", "repair", "review", "commit")]])
++def authority(story, capsysbinary, case):
++	from test_commit_install import feature_snapshot
++	extra = ""
++	if case in ("ambiguous", "explicit", "order-disagreement"):
++		extra = "\n```markdown\n### Phase 9 · Example only\n```\n"
++		if case != "ambiguous":
++			extra += "dvt-close " + encoded(dict(phases=[P1, P2])).decode()
++	s = seed(story(), plan=(3, extra) if extra else None)
++	pyrel, souffle = s.slugs[3:5]
++	indices = (3, 4) if case in ("manual", "plan", "cross-credit") else (3,)
++	h = Host(s, indices, len(indices))
++	binding, root = h.bindings[pyrel], checkout(h, pyrel)
++	if case == "no-setup-grant":
++		# DuckDB can now supply a pinned base, but no rules topic exists.
++		s.start(2, s.proofs["contract"]["record"]["revision"])
++		s.finish(2, {"decision": "qualified"})
++		git(s.writer, "switch", "-q", "--detach")
++		target = s.slugs[5]
++		setup = Host(s, (5,), 1)
++		patch_grant(setup.bindings[target], create=False)
++		refs = git(s.root, "show-ref")
++		with setup.running() as run:
++			reason = checked_result(run, setup)
++		assert target in reason and not setup.seen("setup") and not setup.seen("launch")
++		assert git(s.root, "show-ref") == refs and not checkout(setup, target).exists()
++		assert not setup.account.debits
++		return
++	if case in CLI_CASES:
++		if case == "workflow":
++			path = s.root / ".devtools/workflow-routing.json"
++			publish(path, encoded(json.loads(path.read_bytes()) | {"workflow": "phase"}))
++			commit(s.root, "saved phase workflow conflicts with run")
++		if case == "invalid-graph":
++			bad = deepcopy(s.data)
++			bad["inputs"][0]["output"] = "nonexistent"
++			publish(s.root / s.manifest, encoded(bad))
++			commit(s.root, "unknown dependency")
++			patch_grant(h.run, manifest_sha256=digest(encoded(bad)))
++		main = runpy.run_path(str(ENTRY))["main"]
++		before = feature_snapshot(s.root.parent)
++		assert main([NAME, "run", *CLI_CASES[case], "--harness", "codex"],
++					supervisor=None if case == "missing-host" else h) == 2
++		out, err = capsysbinary.readouterr()
++		assert err and PRIVATE.encode() not in out + err
++		if case == "missing-host":
++			assert b"supervisor" in err.lower()
++		assert before == feature_snapshot(s.root.parent) and not h.account.debits
++		return
++	if case == "branch":
++		git(root, "switch", "-qc", "not-the-approved-topic")
++	if case == "directory":
++		patch_grant(binding, checkout=str(s.root))
++	if case == "plan":
++		with (root / s.plan(3)).open("a") as stream:
++			stream.write("Owner amended just this plan.\n")
++		old = git(root, "rev-parse", "HEAD")
++		commit(root, "new plan bytes")
++		s.by_tip[git(root, "rev-parse", "HEAD")] = deepcopy(s.by_tip[old])
++	if case in ("manifest", "selection", "worker-cap", "provider", "project"):
++		patch_grant(h.run, **{"manifest": {"manifest_sha256": "0"*64}, "selection": {"selected": [souffle]},
++							  "worker-cap": {"workers": 2}, "provider": {"provider": "dvtp"},
++							  "project": {"common_sha256": "0"*64}}[case])
++	if case == "scope-enforcement":
++		patch_grant(binding, enforce_paths=False)
++	if case == "order-disagreement":
++		patch_grant(binding, selection=h.selections[pyrel] | {"phases": [P2, P1]})
++	if case == "producer":
++		patch_grant(binding, route=h.routes[pyrel] | {"producer": "hook+controller"})
++	if case in ("entry", "completion", "extra-write"):
++		# Inject below the controller, via the actual stdio transport. A child
++		# reporting success cannot supply its own live entry or receipt.
++		if case == "extra-write":
++			h.faults[pyrel, "request"] = "forbidden.txt"
++		else:
++			h.faults[pyrel, "peer"] = "early-edit" if case == "entry" else "foreign-stop"
++	if case == "manual":
++		tip = git(root, "rev-parse", "HEAD")
++		s.by_tip[tip][pyrel, P1]["spec_ruling"] = None
++		patch_grant(h.bindings[souffle], auto=True)
++	if case.startswith("deny-"):
++		denied = case.removeprefix("deny-")
++		h.denied.add((pyrel, denied))
++	if case.startswith("exhaust-"):
++		action = case.removeprefix("exhaust-")
++		patch_grant(binding, limits=binding.read()["limits"] | {action: 0})
++	if case in ("deny-repair", "exhaust-repair"):
++		h.faults[pyrel, "ask-repair"] = True
++	if case in ("revoke", "undeclared-diff", "cross-credit", "generation"):
++		h.paused.add(("before-gates", pyrel, P1))
++		if case == "cross-credit":
++			h.paused.add(("before-gates", souffle, P1))
++		if case == "revoke":
++			lab = real_review_permission(h, pyrel)
++	tip = git(root, "rev-parse", "HEAD")
++	with h.running() as run:
++		if case in ("revoke", "undeclared-diff", "cross-credit", "generation"):
++			h.until(lambda: h.seen("before-gates", pyrel, P1))
++			if case == "revoke":
++				lab.run("revoke")
++			elif case == "generation":
++				book = json.loads(h.book.read_bytes())
++				owner, = book["owners"].values()
++				book["generation"] += 1
++				owner["generation"] = book["generation"]
++				publish(h.book, encoded(book))
++			elif case == "undeclared-diff":
++				# An external effect after measured entry must survive as a hold.
++				(root / "note.txt").rename(root / "renamed.txt")
++				(root / "untracked.txt").write_text("unexpected")
++			else:
++				h.until(lambda: h.seen("before-gates", souffle, P1))
++				received = h.usage(souffle)[-1]
++				ledger = Path(h.routes[pyrel]["state"]) / "controller.json"
++				state = json.loads(ledger.read_bytes())
++				state["attempts"][-1].update(run=received["run"], session=received["session"])
++				publish(ledger, encoded(state))
++				ledger.chmod(0o600)
++				h.resume("before-gates", souffle, P1)
++			h.resume("before-gates", pyrel, P1)
++		holds = ("entry", "completion", "cross-credit", "undeclared-diff", "extra-write", "generation")
++		status = 1 if case in holds else 2 if case == "scope-enforcement" else 0
++		report = checked_result(run, h, status)
++	public = report.encode() + b"".join(capsysbinary.readouterr())
++	if h.book.exists():
++		public += h.book.read_bytes()
++	public += subprocess.check_output(["git", "log", "--all", "-p", "--format=%B"], cwd=s.root)
++	assert PRIVATE.encode() not in public and str(h.private).encode() not in public
++	if case == "explicit":
++		assert replay(h, pyrel)["last"] == CLOSE
++		return
++	if case in ("plan", "manual", "cross-credit"):
++		assert replay(h, souffle)["last"] == CLOSE
++	if case.startswith("deny-") or case.startswith("exhaust-") or case == "revoke":
++		stage = case.partition("-")[2] if case != "revoke" else "diff"
++		effect = {"controller": "implementation", "capture": "implementation", "review": "diff"}.get(stage, stage)
++		assert stage in report.lower() or effect in report.lower(), report
++		assert not [r for r in h.seen("effect", pyrel) if r[-1] == effect]
++		if effect == "implementation":
++			assert not any(r["purpose"] == "implementation" for r in h.usage(pyrel))
++		if effect == "repair":
++			assert len([r for r in h.usage(pyrel) if r["purpose"] == "implementation"]) <= 1
++		assert CLOSE not in h.completed[pyrel]
++	elif case in holds:
++		assert h.account.active and pyrel in report
++		assert not (root / "forbidden.txt").exists()
++		assert P1 not in h.completed[pyrel] and git(root, "rev-parse", "HEAD") == tip
++	else:
++		assert not h.seen("effect", pyrel) and git(root, "rev-parse", "HEAD") == tip
++		assert not h.usage(pyrel)
++		assert any(reason in report.lower() for reason in {
++			"ambiguous": ("order",), "order-disagreement": ("order",), "manual": ("ruling", "gate"),
++			"plan": ("plan",), "directory": ("checkout",), "branch": ("branch", "topic", "checkout"),
++			"producer": ("producer", "capture", "route"), "scope-enforcement": ("scope", "host"),
++		}.get(case, ("authority", "grant")))
++
++
++# Import after defining the cases so both pytest collection orders work.
++from test_process_roadmap import NAME, P1, P2, P3, PRIVATE, Story, digest, encoded, row
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index 77bdadba..cf474cb0 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -307 +307 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
+-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 201 paths, 57 executable pairs, 0 skipped, sha256=")
++	assert evidence.startswith("plugin parity: 8 solo, 12 dual, 204 paths, 59 executable pairs, 0 skipped, sha256=")
+@@ -564 +564 @@ def corrupt_behavior(repo, fault):
+-        summary = "plugin parity: 8 solo, 12 dual, 201 paths, 57 executable pairs, 0 skipped, sha256=" + "0" * 64
++		summary = "plugin parity: 8 solo, 12 dual, 204 paths, 59 executable pairs, 0 skipped, sha256=" + "0" * 64
+diff --git a/tests/test_sync.py b/tests/test_sync.py
+index 55277bc8..b5065c07 100644
+--- a/tests/test_sync.py
++++ b/tests/test_sync.py
+@@ -667 +667 @@ dest = "{folder}/workflow-routing"
+-                 "examples/derivation-backends.json"):
++				 "examples/derivation-backends.json", "references/dispatch.md", "scripts/dispatch.py", "scripts/worker.py"):
+@@ -685,0 +686,3 @@ dest = "{folder}/workflow-routing"
++	denied = subprocess.run([*argv[:5], "run", "--workers", "1", *argv[5:]], cwd=project,
++							env=dict(os.environ, DVT_PYTHON=sys.executable), capture_output=True, text=True)
++	assert (denied.returncode, denied.stdout, denied.stderr) == (2, "", "error supply a trusted roadmap supervisor\n")

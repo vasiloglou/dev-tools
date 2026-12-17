@@ -1,0 +1,121 @@
+def _review_lines(answer, *, headings=False):
+    """Share fence and list boundaries between heading and declaration readers."""
+    fence = None
+    columns = [0]
+    for index, raw in enumerate(answer.splitlines()):
+        line = raw.expandtabs(4)
+        indent = len(line) - len(line.lstrip(" "))
+        if fence:
+            delimiter, base = fence
+            closing = line.startswith(delimiter, indent) and not line[indent:].rstrip().strip(delimiter[0])
+            if closing and indent < base:
+                raise ValueError("ambiguous numbered findings: closing fence outside its list item")
+            if not line.strip() or indent >= base:
+                if closing and indent < base + 4:
+                    fence = None
+                continue
+            # Dedenting out of a list ends an unclosed example inside it.
+            fence = None
+        if not line.strip():
+            continue
+        # Keep the enclosing list columns so a sibling restores its parent's
+        # context. Markers inside a fence never change the list stack.
+        while columns[-1] > indent:
+            columns.pop()
+        # A thematic break ends a list and cannot start a new item.
+        if re.fullmatch(r"([-*])(?: *\1){2,} *", line[indent:]):
+            if headings:
+                yield index, raw, True
+            continue
+        nested = columns[-1] > 0
+        item = re.match(r"(?:[0-9]{1,9}[.)]|[-*+]) +", line[indent:])
+        if item and indent < columns[-1] + 4:
+            indent += item.end()
+            columns.append(indent)
+        marker = re.match(r"(`{3,}|~{3,})(.*)", line[indent:])
+        if marker and not (marker[1][0] == "`" and "`" in marker[2]):
+            base = columns[-1]
+            fence = marker[1], base if indent < base + 4 else indent
+            continue
+        yield index, raw, nested or bool(headings and item)
+    if fence:
+        raise ValueError("ambiguous numbered findings: unclosed example fence")
+
+
+def declarations(answer):
+    """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
+    labels, summaries, numbered = [], [], []
+    competing_list = False
+    for _, line, nested in _review_lines(answer):
+        item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
+        if not label:
+            # Plain steps can accompany explicit IDs or an empty approval. They
+            # compete only when this seat also uses implicit finding numbers.
+            # Recognize indented candidates, but only assign IDs at column zero.
+            candidate = line if nested else re.sub(r"^#{1,6}\s+", "", line.lstrip())
+            ordinal = re.match(r"[+-]?\d+(?:[.)](?:[ \t]+|$)|\.(?=\*\*|__))", candidate)
+            if ordinal and candidate.startswith(("**", "__"), ordinal.end()):
+                expected = str(len(numbered) + 1)
+                title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)
+                if not title or title[1] != expected or not re.search(r"[^\s*_]", title[3]):
+                    raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
+                numbered.append(f"F{expected}")
+            elif (ordinal and candidate == line) or re.match(r"[-*+]\s+", line):
+                competing_list = True
+            continue
+        fid = label[1]
+        # A code span in prose needs a label delimiter to introduce a finding.
+        code = f"`{fid}`"
+        if line.lstrip().startswith(code) and not re.match(r"[.):|–—-]|$", item[len(code):].lstrip()):
+            continue
+        cells = split_row(line) if "|" in line else []
+        if len(cells) == 2 and cells[0].strip("*_`") == fid and cells[1].lower() in CLASSES:
+            summaries.append(fid)
+        else:
+            labels.append(fid)
+    if numbered:
+        if labels or summaries or competing_list:
+            raise ValueError("ambiguous numbered findings: competing list or explicit finding IDs")
+        return numbered
+    # A class table can stand alone or summarize declarations anywhere in the report.
+    declared = set(labels)
+    return labels + [fid for fid in summaries if fid not in declared]
+
+
+def numbered_findings(answer, headings=None):
+    """Read direct numbered headings and keep them out of list recognition."""
+    section = previous = None
+    numbers = []
+    for index, line, block in _review_lines(answer, headings=True):
+        heading = re.fullmatch(r" {0,3}(#{1,6})(?:[ \t]+(.*))?", line)
+        underline = re.fullmatch(r" {0,3}(=+|-+)[ \t]*", line)
+        if heading and not block:
+            level = len(heading[1])
+            title = re.sub(r"(?:^|[ \t]+)#+[ \t]*$", "", heading[2] or "").strip()
+            position = index
+        elif underline and previous and previous[1] == index - 1:
+            level = 1 if underline[1][0] == "=" else 2
+            title, position = previous
+        else:
+            # Only adjacent paragraph text can take a Setext underline.
+            previous = None
+            if not block and not underline and not line.startswith(("    ", "\t")) and not line.lstrip().startswith(">"):
+                previous = line.strip(), index
+            continue
+        previous = None
+        if section and level <= section:
+            section = None
+        title = re.sub(r"^(\*\*|__)(.+?)\1(?!\w)", r"\2", title)
+        label = re.fullmatch(r"(?:(?:plan|contract|review) )?(?:findings|defects)(?: *\(([^)]+)\))?[:.?!—–-]?", title, re.I)
+        if label:
+            section = None if (label[1] or "").strip().lower() in ("none", "0") else level
+        elif section and level == section + 1:
+            item = re.match(r"([0-9]+)\.[ \t]+\S", title)
+            if item:
+                numbers.append(item[1])
+                if headings is not None:
+                    headings.add(position)
+    return numbers
+
+

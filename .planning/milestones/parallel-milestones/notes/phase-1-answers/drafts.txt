@@ -1,0 +1,7 @@
+preview derivation-backends live=current free=3 authority=unchecked
+prepared-derivations selected current=phase-1 last=- worker=- phases=gate,wait,wait,wait verified=- waits=1:plan-review,2:after-1,3:after-2,4:after-3 next=review-plan
+derivation-backends selected current=phase-1 last=- worker=- phases=wait,wait verified=- waits=1:need-query,1:need-cases,1:plan-review,2:after-1 next=verify-inputs
+duckdb-derivations selected current=phase-1 last=- worker=- phases=wait,wait,wait verified=- waits=1:need-contract,1:need-corpus,1:plan-review,2:after-1,3:after-2 next=verify-inputs
+pyrel-derivations selected current=phase-1 last=- worker=- phases=wait,wait verified=- waits=1:need-contract,1:need-corpus,1:plan-review,2:after-1 next=verify-inputs
+souffle-derivations selected current=phase-1 last=- worker=- phases=wait,wait verified=- waits=1:need-contract,1:need-corpus,1:plan-review,2:after-1 next=verify-inputs
+rule-backends selected current=phase-1 last=- worker=- phases=wait,wait,wait verified=- waits=1:need-contract,1:need-duckdb,1:plan-review,2:after-1,3:after-2,3:need-pyrel,3:need-souffle next=verify-inputs

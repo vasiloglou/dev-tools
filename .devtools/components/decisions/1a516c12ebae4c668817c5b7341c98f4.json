@@ -1,0 +1,19 @@
+{
+  "action": "new",
+  "reason": "The forecast covers numbered roadmap phases. A cross-milestone graph needs its own reader for declared refs, artifact and base proofs, ordered units and trusted live observations. Reuse phase.state for native facts and routing.setup for selection.",
+  "files": [
+    "skills/milestone/process-roadmap/scripts/roadmap.py"
+  ],
+  "receipts": [
+    "90f9fc12d8f94a1286ef673573e86d14",
+    "66752f20e6b5460f93a996d4b37ee69c",
+    "faea1e45251649329d53923e5f96b130",
+    "b9a887c47cda4931b2cad56f58b8123e",
+    "57ff1a77d4b849b49033ca477c2db841",
+    "8e1dd0d78ff049e1a6340c2015e61abb",
+    "4d9f2f8dc1d049ae8ca1264647727194",
+    "07406836834944d5ba7ba5b9e57a4348"
+  ],
+  "version": 1,
+  "id": "1a516c12ebae4c668817c5b7341c98f4"
+}

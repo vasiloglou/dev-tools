@@ -1,0 +1,44 @@
+{
+  "base": "bee7427f5b2700cb680f87cb5271f88748b99b5f",
+  "base_commit": "bee7427f5b2700cb680f87cb5271f88748b99b5f",
+  "claims": [
+    "The committed manifest and the effective plan determine phase order and a complete dependency graph even with selection. Invalid requests fail before any partial result or effect.",
+    "Only verified prefixes, current bindings, ancestry, producer records and committed input histories advance a phase, including native and ordinary cases observed from a third checkout.",
+    "Current gates, capacity, activity and conflicting writes determine eligibility. Missing, stale or moving observations cannot silently enable a later phase or authorize work.",
+    "The preview is read-only, handles arbitrary supported names and planning roots, and preserves existing workflows across both installed plugins and sync. The tests and parity probes detect regressions in these claims."
+  ],
+  "created": "2026-12-16T15:26:48.540369+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "9a040e07246569ce2aaac5f3dd19adcd236ab1bef60c82112c38546da2a4113a"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/phase-1-spec.md",
+      "sha256": "a1ef41cf03d2a5e2efe722cf9601878861301ebcaf43a8e4e8643398535cc70e"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/phase-1-answers/README.md",
+      "sha256": "cdcadd0c5480a15e47d311a9d05f11e3c47bb71a06be1e17981659228bd62bab"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/phase-1-answers/drafts.txt",
+      "sha256": "cf2adb611a92ab6f99e28592ef11278866ebdc81d3f2b8048aeed6b0928ad9ae"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/phase-1-answers/early.txt",
+      "sha256": "e7551801d0f65b684c212d567a0d9080bddacbc0ab3d914371472b750b886418"
+    }
+  ],
+  "head": "e0d49acf85a52e278652d358f85bc8e880d1b2e5",
+  "left_out": [],
+  "notes": [
+    "This is the delivery retry for the identical Phase 1 head. diff.patch contains the complete product, documentation and test changes including both rendered SKILL.md files and plugin manifests. For each plugin the other four new copies (agent policy, example, reference, reader) match the included source bytes and mode. Generated project index and evidence changes remain in the full phase-1-r1 patch. The spec and approved answers follow. Unchanged companion implementations are outside the supplied context."
+  ],
+  "pr": null,
+  "question": "Can the Phase 1 preview in bee7427f..e0d49acf satisfy the approved phase-1-spec.md and milestone obligations O1, O2 and O8 for #171? Try to refute each claim with inputs beyond the six examples. Trace roadmap.py, native reader integration, test assertions and both installed delivery paths. Keep later dispatch, authority and recovery features outside this review. Use numbered findings F1, F2 and so on, with repository path and line, concrete reproduction, expected and actual behavior, and consequence. Separate inspection from execution. State which claims held up and what the read-only packet could not establish. This is the delivery retry for the identical Phase 1 head. diff.patch contains the complete product, documentation and test changes including both rendered SKILL.md files and plugin manifests. For each plugin the other four new copies (agent policy, example, reference, reader) match the included source bytes and mode. Generated project index and evidence changes remain in the full phase-1-r1 patch. The spec and approved answers follow. Unchanged companion implementations are outside the supplied context. End the coverage section with the exact final line of early.txt to confirm receipt before the verdict.",
+  "subject": "phase",
+  "version": 1
+}

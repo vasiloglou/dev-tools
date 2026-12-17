@@ -695,6 +695,50 @@ def test_the_milestone_example_applies_as_it_is(tmp_path):
     assert run("check", "--project", project) == 0
 
 
+@pytest.mark.parametrize("harness,folder", [("claude", ".claude/skills"), ("codex", ".agents/skills")])
+def test_roadmap_preview_uses_synced_delivery(project, harness, folder):
+    git(project, "init", "-qb", "main")
+    (project / ".devtools.toml").write_text(f'''
+[[sync]]
+source = "skills/milestone/process-roadmap"
+dest = "{folder}/process-roadmap"
+[[sync]]
+source = "skills/milestone/process-phase"
+dest = "{folder}/process-phase"
+values = {{ planning_dir = ".plans" }}
+[[sync]]
+source = "skills/workflow-routing"
+dest = "{folder}/workflow-routing"
+''')
+    assert apply(sync.SOURCE_ROOT, project) == 0
+    skill = project / folder / "process-roadmap"
+    receipt = json.loads((project / ".devtools-receipt.json").read_bytes())["files"]
+    for name in ("SKILL.md", "agents/openai.yaml", "scripts/roadmap.py", "references/preview.md",
+                 "examples/derivation-backends.json", "references/dispatch.md", "scripts/dispatch.py", "scripts/worker.py"):
+        assert receipt[f"{folder}/process-roadmap/{name}"]["origin"] == f"skills/milestone/process-roadmap/{name}"
+    marker = project / folder / "process-phase/references/routing-planning-root.md"
+    assert marker.read_text().strip() == ".plans"
+    manifest = project / ".plans/roadmaps/derivation-backends.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_bytes((skill / "examples/derivation-backends.json").read_bytes())
+    commit(project)
+    argv = [project / ".devtools/bin/dvt-python", "-I", "-B", skill / "scripts/roadmap.py",
+            "derivation-backends", "--select", "rule-backends", "--harness", harness]
+    result = subprocess.run(argv, cwd=project, env=dict(os.environ, DVT_PYTHON=sys.executable),
+                            capture_output=True, text=True)
+    assert result.returncode == 0 and result.stderr == "", result.stderr
+    header, *rows = result.stdout.splitlines()
+    assert header == "preview derivation-backends live=unavailable free=? authority=unchecked"
+    slugs = [item["slug"] for item in json.loads(manifest.read_bytes())["milestones"]]
+    assert [line.split()[:2] for line in rows] == [
+        [slug, "selected" if slug == "rule-backends" else "evidence"] for slug in slugs]
+    assert "1:need-duckdb" in rows[-1] and "worker=?" in rows[-1]
+    denied = subprocess.run([*argv[:5], "run", "--workers", "1", *argv[5:]], cwd=project,
+                            env=dict(os.environ, DVT_PYTHON=sys.executable), capture_output=True, text=True)
+    assert (denied.returncode, denied.stdout, denied.stderr) == (2, "", "error supply a trusted roadmap supervisor\n")
+    assert git(project, "status", "--porcelain") == ""
+
+
 def test_review_pr_finds_process_phase_beside_it_in_the_milestone_example(tmp_path):
     # review-pr cites process-phase's references and runs its helper by relative path, so the
     # example must deliver both skills into one folder. project.md is the project's own file.

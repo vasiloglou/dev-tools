@@ -1,0 +1,141 @@
+plugins/dvtm/skills/coders/scripts/usage_controller.py
+    def worker(self, unit, stage):
+        if not self.verify["capture"]:
+            self.effect(unit, {"implementation": "ordinary", "repair": "repair"}[stage])
+            return None
+        self.boundary = stage
+        work = deepcopy(self.host.work(unit, stage))
+        purpose = "recovery" if stage == "recovery" else "implementation"
+        require((work["milestone"], work["phase"]) == self.binding(unit) and work["purpose"] == purpose,
+                "Restore the authorized measured unit.")
+        validate(self.route, work)
+
+        def authorized(route, proposed):
+            require(route == self.route and proposed == work, "Restore the authorized measured work.")
+            self.authorize(unit, stage, work)
+            self.eligible(repair=stage == "repair")
+            return True
+
+        authorized(self.route, work)
+        require(self.host.reconcile(unit) is True, "Reconcile the workflow before dispatch.")
+        self.eligible(repair=stage == "repair")
+        before = self.runway(unit, stage == "recovery")
+        result = drive(deepcopy(self.route), deepcopy(work), authorized)
+        self.current()
+        evidence = self.route, work, self.project, before, result
+        _measured_proof(*evidence)
+        if stage == "recovery":
+            self.expected_recovery = None  # The verified gap can now be cleared by the host.
+        self.eligible(repair=None if stage == "repair" else False)
+        return evidence
+
+    def phase(self, unit):
+        for stage in ("prepare", "ready"):
+            self.effect(unit, stage)
+        evidence = self.worker(unit, "recovery" if self.state()["recovery"] else "implementation")
+        self.effect(unit, "gates")
+        if self.verify["review"] and self.effect(unit, "diff")["repair"]:
+            evidence = self.worker(unit, "repair")
+            self.effect(unit, "affected-gates")
+
+        if self.verify["refactoring"]:
+            self.effect(unit, "refactoring")
+        if self.roadmap:
+            self.effect(unit, "regression")
+        if self.verify["native"]:
+            self.effect(unit, "attest", evidence)
+        for stage in (("local-close",) if self.roadmap else ("record", "commit", "complete")):
+            self.effect(unit, stage, evidence)
+        self.expected_recovery = False
+
+    def run(self):
+        self.authorize(None, "admission")
+        checkpoint = self.state()
+        self.prefix = checkpoint["completed"]
+        self.expected_recovery = checkpoint["recovery"]
+        direct = self.selection["scope"] == "direct"
+        target = self.selection["phase"]
+        require(not checkpoint["recovery"] or self.prefix != self.phases and target not in self.prefix,
+                "Reconcile recovery at the completed boundary.")
+        if checkpoint["closed"] or target in self.prefix:
+            if target is None:
+                self.boundary = "close-reconciliation"
+            require(self.host.reconcile(target) is True, "Reconcile the completed workflow boundary.")
+            require(self.state() == checkpoint, "Verify the reconciled completion receipt.")
+            return
+        remaining = self.phases[len(self.prefix):]
+        if direct:
+            require(remaining[:1] == [target], "Complete the named phase prerequisites.")
+            remaining = [target]
+        for index, unit in enumerate(remaining):
+            self.authorize(unit, "admission")
+            require(self.host.reconcile(unit) is True, "Reconcile the pending workflow effects.")
+            pending = self.eligible()
+            if self.verify["capture"]:
+                self.runway(unit, pending["recovery"])
+            if index == 0 and not self.roadmap:
+                self.effect(None, "plan")
+            self.phase(unit)
+        if not self.roadmap and not direct:
+            self.boundary = "close-reconciliation"
+            require(self.host.reconcile(None) is True, "Reconcile the close checkpoint.")
+            self.eligible()
+            if not remaining:
+                self.effect(None, "plan")
+            for stage in ("exit-gates", "close-review", "sweep", "close-ruling", "close-record", "close"):
+                self.effect(None, stage)
+
+
+plugins/dvtm/skills/process-phase/scripts/milestone_state.py
+    def prerequisite_policy(self, rev):
+        """Follow plan rulings in order. Only the first ruling reads a project default."""
+        db = self.git
+        policy = None
+        required = False
+        for name in self.inventory(rev):
+            if name[4:] != "plan.md":
+                continue
+            gate = self.introduction(rev, f"{self.home}/{name}")
+            plan = db.historical(gate, self.plan, "NO_PLAN")
+            selected = db.tool.prerequisite_selection(plan)
+            if required and selected is None:
+                raise ValueError("restore the approved prerequisite selection")
+            if policy is None:
+                policy, _ = db.tool.adoption_setting(db.root, gate)
+            policy = db.tool.adoption_policy(selected, policy)
+            required = selected is not None
+        return policy, required
+
+    def plan_prerequisites(self, plan, gate, rev):
+        """The plan ruling retains the declaration, input tree and transitive evidence digests."""
+        db = self.git
+        try:
+            policy, selected = self.prerequisite_policy(gate)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
+        if not selected:
+            return
+        snapshots = [gate, rev]
+        if db.live and rev == db.head:
+            snapshots.append(None)
+        identity = digest(plan)
+        for snapshot in snapshots:
+            approval = snapshot == gate
+            key = (identity, snapshot, approval)
+            if key in db.prerequisite_snapshots:
+                continue
+            try:
+                db.tool.check_prerequisites(db.root, plan, revision=snapshot, verified=db.judged_prerequisites,
+                                            approval=approval, policy=policy)
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
+            db.prerequisite_snapshots.add(key)
+
+    def binding(self, rev, *, replay=False):
+        project = self.read(rev, self.project, "NO_PROJECT")
+        plan = self.read(rev, self.plan, "NO_PLAN")
+        record = self.latest(rev, "plan", "MISSING_PLAN_GATE")
+        path = f"{self.home}/{record}"
+        revision = self.introduction(rev, path)
+        gates, citations = self.record(revision, path, "plan")
+        expected = f"{self.plan} sha256 {digest(plan)}"

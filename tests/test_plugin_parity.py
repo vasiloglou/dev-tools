@@ -35,7 +35,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 198 paths, 57 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 206 paths, 60 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -90,9 +90,16 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 198
-    assert len(cases["features"]) == 23
-    assert len(cases["documents"]) == 140 and len(cases["observations"]) == 44
+    assert len(paths) == len(set(paths)) == 206
+    assert len(cases["features"]) == 24
+    assert len(cases["documents"]) == 145 and len(cases["observations"]) == 47
+    for name, pair in {
+        "dispatch": ["released-after-stop", "run-authority-wait"],
+        "worker": ["verified-worker-close", "close-reconciliation-wait"],
+    }.items():
+        path = f"skills/process-roadmap/scripts/{name}.py"
+        assert cases["features"]["roadmap-preview"]["owners"][path] == "@" + name
+        assert cases["observations"][name] == pair
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -630,7 +637,7 @@ def test_parity_refusal_cannot_write(repo):
     "components_index", "disk_cleanup", "install", "reach_gate", "usage_capture",
     "check", "usage_accounting", "reach_upgrade", "python_contracts", "ontology_admission",
     "ontology_snapshot", "coder_pool", "codex_gate", "phase_tool", "rules_check", "partition_forecast",
-    "review_tool", "handoff", "coders_tool", "prompt", "setup",
+    "review_tool", "handoff", "coders_tool", "prompt", "setup", "roadmap",
     "reach_changes", "reach_evidence", "python_reach", "reach_probe", "feature_choices", "governed", "milestone_grants",
 ])
 def test_parity_dead_cli(repo, name):
@@ -996,6 +1003,37 @@ gate["require"](actual == json.loads(expected), f"{side}/{path}: unexpected obse
 """
     return subprocess.run([sys.executable, "-I", "-S", "-B", "-c", script, RUNNER, side, path,
                            json.dumps(expected), probe], cwd=repo, capture_output=True, text=True, timeout=360)
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_roadmap_probe_rejects_missing_refusal(repo, provider):
+    path = "skills/process-roadmap/scripts/roadmap.py"
+    expected = [["draft-wait", "verified-worker-close"], ["unknown-output", "missing-supervisor"]]
+    control = run_installed_probe(repo, provider, path, "roadmap", expected)
+    assert control.returncode == 0, control.stderr
+
+    reader = repo / "plugins" / provider / path
+    entry = 'if __name__ == "__main__":'
+    original = reader.read_text()
+    assert original.count(entry) == 1
+    mutation = entry + '\n    if sys.argv[1] == "broken":\n        sys.exit(0)'
+    reader.write_text(original.replace(entry, mutation))
+    done = run_installed_probe(repo, provider, path, "roadmap", expected)
+    assert done.returncode != 0 and "expected exit 2" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_worker_probe_rejects_missing_close_receipt(repo, provider):
+    path = "skills/process-roadmap/scripts/worker.py"
+    script = repo / "plugins" / provider / path
+    original = script.read_text()
+    accept = "                self.owner.accept()"
+    assert original.count(accept) == 1
+    # Preserve the explicit refusal, the commit and the ordinary stage result.
+    script.write_text(original.replace(accept, '                if stage != "close":\n    ' + accept))
+    expected = ["verified-worker-close", "close-reconciliation-wait"]
+    done = run_installed_probe(repo, provider, path, "worker", expected)
+    assert done.returncode != 0 and "worker.py" in done.stderr, done.stderr
 
 
 @pytest.mark.parametrize("provider", SIDES)
@@ -1792,6 +1830,18 @@ def test_parity_prove_numeric_and_advisory(repo, provider, anchor, change, diagn
     assert done.returncode == 1 and diagnostic in done.stderr, done.stderr
 
 
+def test_parity_numbered_plan_findings(repo):
+    mutation = """
+original_plan_rows = plan_rows
+def plan_rows(text, rows, answers, obligations):
+    if any("#### 1." in answer for answer in answers.values()):
+        return ["numbered findings were dropped"]
+    return original_plan_rows(text, rows, answers, obligations)
+"""
+    broken = run_probe(repo, "review_tool", mutation=mutation)
+    assert broken.returncode == 1 and "numbered findings were dropped" in broken.stderr, broken
+
+
 REGEX_PATH = "skills/commit-checks/scripts/regex_review.py"
 REGEX_RESULTS = [
     ["regex review exited 0", "covered by EX-17", "tests/test_patterns.py", "managed"],
@@ -1982,7 +2032,7 @@ def test_parity_pool_overlaps_and_validates_in_canonical_order(tmp_path, monkeyp
         for lane in ("solo", "dual"):
             evidence[lane] = {cell: cell.split("/")[1:] for cell in cases[lane]}
         checksum = hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()
-        assert summary == ("8 solo, 12 dual, 196 paths, 57 executable pairs, "
+        assert summary == ("8 solo, 12 dual, 196 paths, 60 executable pairs, "
                            f"0 skipped, sha256={checksum}")
         assert validated == [(lane, cell) for lane in ("solo", "dual") for cell in cases[lane]]
     assert sorted(submitted) == sorted((side, mode) for side in SIDES for mode in runner["MODES"])

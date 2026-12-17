@@ -1,0 +1,7 @@
+preview derivation-backends live=current free=1 authority=unchecked
+prepared-derivations selected current=- last=close worker=- phases=done,done,done,done verified=- waits=- next=none
+derivation-backends selected current=- last=close worker=- phases=done,done verified=query,cases waits=- next=none
+duckdb-derivations selected current=- last=close worker=- phases=done,done,done verified=contract,corpus waits=- next=none
+pyrel-derivations selected current=phase-1 last=- worker=active phases=active,wait verified=contract,corpus waits=2:after-1 next=observe
+souffle-derivations selected current=phase-1 last=- worker=active phases=active,wait verified=contract,corpus waits=2:after-1 next=observe
+rule-backends selected current=phase-1 last=- worker=- phases=eligible,wait,wait verified=contract,duckdb waits=2:after-1,3:after-2,3:need-pyrel,3:need-souffle next=check-authority

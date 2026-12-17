@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Preserve the existing reader and selection contract for explicit run.",
+  "files": [
+    "skills/milestone/process-roadmap/scripts/roadmap.py"
+  ],
+  "receipts": [
+    "796843eae1a740a0858d0e94e2e58d66",
+    "d0f5aeda23fb4ca7af13300721b635eb"
+  ],
+  "version": 1,
+  "id": "3823c8eb92fa4a888302fb6aa15341d8"
+}

@@ -1,0 +1,15 @@
+{
+  "action": "adapt",
+  "reason": "Use the existing evidence reader for producer advances and the existing dispatcher for plan order and wait reporting.",
+  "files": [
+    "skills/milestone/process-roadmap/scripts/dispatch.py"
+  ],
+  "receipts": [
+    "0ba11ddfff4f410c8451048cc95e19a9",
+    "e139ec2ee2a040a1b0e9fb827d4e6c78",
+    "6f91ac5f62eb468caaa3a3bc67ffb925",
+    "578b8c4c4589425c903fbae30c58c4d1"
+  ],
+  "version": 1,
+  "id": "0bc357824e6e46359dd66e19fdae9595"
+}

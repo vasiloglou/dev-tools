@@ -1,0 +1,179 @@
+{
+  "base": "cbd59f5eddb0aa122f3f0598758aefdfcfd30d0e",
+  "candidate": "17c0cc97c413a73bd2070f2e5506d094e1efc419",
+  "estimate_sha256": "2f5f299505aee9b7d7dd414f5f91d20ede8c29742b65793994d6191e8c80ba92",
+  "original_sha256": "2f5f299505aee9b7d7dd414f5f91d20ede8c29742b65793994d6191e8c80ba92",
+  "approvals": [
+    {
+      "revision": "cbd59f5eddb0aa122f3f0598758aefdfcfd30d0e",
+      "sha256": "2f5f299505aee9b7d7dd414f5f91d20ede8c29742b65793994d6191e8c80ba92",
+      "estimates": {
+        "source": [
+          2850,
+          6500
+        ],
+        "tests": [
+          950,
+          2100
+        ],
+        "fixtures": [
+          60,
+          420
+        ],
+        "generated": [
+          2600,
+          5400
+        ]
+      }
+    }
+  ],
+  "categories": {
+    "source": {
+      "estimate": [
+        2850,
+        6500
+      ],
+      "original": [
+        2850,
+        6500
+      ],
+      "paths": {
+        ".devtools/components/COMPONENTS.md": 16,
+        ".devtools/components/decisions/0a136ba5d43c4c6192c27da3510b9b1c.json": 15,
+        ".devtools/components/decisions/0bc357824e6e46359dd66e19fdae9595.json": 15,
+        ".devtools/components/decisions/3823c8eb92fa4a888302fb6aa15341d8.json": 13,
+        ".devtools/components/decisions/6ac7101058e74443a9f45b118ec3ce6a.json": 13,
+        ".devtools/components/decisions/8bbfc4af7483460b8582d54841e73334.json": 16,
+        ".devtools/components/decisions/fd272b68050240aa908c8a551b504b9e.json": 13,
+        ".devtools/components/graph.md": 3,
+        ".devtools/components/modules/_root.md": 91,
+        ".devtools/components/modules/skills.md": 145,
+        ".devtools/components/receipts/03f6b95198eb4e899e76d47f9d70520b.json": 68,
+        ".devtools/components/receipts/0ba11ddfff4f410c8451048cc95e19a9.json": 77,
+        ".devtools/components/receipts/578b8c4c4589425c903fbae30c58c4d1.json": 79,
+        ".devtools/components/receipts/5f0a30f3ee8e4ad58e4bbe246c04e1d7.json": 68,
+        ".devtools/components/receipts/6ca16267716d48ceae6521809551084e.json": 68,
+        ".devtools/components/receipts/6f91ac5f62eb468caaa3a3bc67ffb925.json": 77,
+        ".devtools/components/receipts/796843eae1a740a0858d0e94e2e58d66.json": 68,
+        ".devtools/components/receipts/79d35000220446bb93de890a80932142.json": 68,
+        ".devtools/components/receipts/8213ba4c2a224f09b8710ee04840e245.json": 75,
+        ".devtools/components/receipts/9f68750fb7ff44c1b5dda774c8f463fd.json": 74,
+        ".devtools/components/receipts/a0c516b524924427b4d8a4c238dfb010.json": 67,
+        ".devtools/components/receipts/b9ae4b2c91284b6883204a4e9148df04.json": 82,
+        ".devtools/components/receipts/d0f5aeda23fb4ca7af13300721b635eb.json": 68,
+        ".devtools/components/receipts/e139ec2ee2a040a1b0e9fb827d4e6c78.json": 70,
+        ".devtools/components/receipts/e6c1b1ab4ec34ea7a14cdeec097dceb0.json": 68,
+        ".devtools/reach-evidence.json": 544,
+        "devtools/PLUGIN_VERSION": 1,
+        "devtools/ci_local.sh": 3,
+        "devtools/plugin_inventory.json": 3,
+        "devtools/plugin_parity.py": 264,
+        "devtools/release_plugins.py": 3,
+        "docs/coders.html": 7,
+        "docs/milestone.html": 9,
+        "examples/milestone-project.devtools.toml": 4,
+        "skills/milestone/process-milestone/SKILL.md": 6,
+        "skills/milestone/process-roadmap/SKILL.md": 10,
+        "skills/milestone/process-roadmap/references/dispatch.md": 145,
+        "skills/milestone/process-roadmap/references/preview.md": 2,
+        "skills/milestone/process-roadmap/scripts/dispatch.py": 1079,
+        "skills/milestone/process-roadmap/scripts/roadmap.py": 22,
+        "skills/milestone/process-roadmap/scripts/worker.py": 503,
+        "skills/phase/process-phase/scripts/milestone_execution.py": 103
+      },
+      "added": 4125,
+      "ratio": 0.6346153846153846,
+      "status": "measured"
+    },
+    "tests": {
+      "estimate": [
+        950,
+        2100
+      ],
+      "original": [
+        950,
+        2100
+      ],
+      "paths": {
+        "tests/test_dispatch_delivery.py": 105,
+        "tests/test_plugin_parity.py": 26,
+        "tests/test_plugins.py": 9,
+        "tests/test_process_roadmap.py": 161,
+        "tests/test_process_roadmap_dispatch.py": 1137,
+        "tests/test_release_plugins.py": 2,
+        "tests/test_sync.py": 4
+      },
+      "added": 1444,
+      "ratio": 0.6876190476190476,
+      "status": "measured"
+    },
+    "fixtures": {
+      "estimate": [
+        60,
+        420
+      ],
+      "original": [
+        60,
+        420
+      ],
+      "paths": {
+        "tests/fixtures/plugin-parity/cells.json": 15
+      },
+      "added": 15,
+      "ratio": 0.03571428571428571,
+      "status": "measured"
+    },
+    "generated": {
+      "estimate": [
+        2600,
+        5400
+      ],
+      "original": [
+        2600,
+        5400
+      ],
+      "paths": {
+        "plugins/dvtm/.claude-plugin/plugin.json": 1,
+        "plugins/dvtm/skills/process-milestone/SKILL.md": 6,
+        "plugins/dvtm/skills/process-phase/scripts/milestone_execution.py": 103,
+        "plugins/dvtm/skills/process-roadmap-phase/scripts/milestone_execution.py": 103,
+        "plugins/dvtm/skills/process-roadmap/SKILL.md": 10,
+        "plugins/dvtm/skills/process-roadmap/references/dispatch.md": 145,
+        "plugins/dvtm/skills/process-roadmap/references/preview.md": 2,
+        "plugins/dvtm/skills/process-roadmap/scripts/dispatch.py": 1079,
+        "plugins/dvtm/skills/process-roadmap/scripts/roadmap.py": 22,
+        "plugins/dvtm/skills/process-roadmap/scripts/worker.py": 503,
+        "plugins/dvtp/.claude-plugin/plugin.json": 1,
+        "plugins/dvtp/skills/process-milestone/SKILL.md": 6,
+        "plugins/dvtp/skills/process-phase/scripts/milestone_execution.py": 103,
+        "plugins/dvtp/skills/process-roadmap-phase/scripts/milestone_execution.py": 103,
+        "plugins/dvtp/skills/process-roadmap/SKILL.md": 10,
+        "plugins/dvtp/skills/process-roadmap/references/dispatch.md": 145,
+        "plugins/dvtp/skills/process-roadmap/references/preview.md": 2,
+        "plugins/dvtp/skills/process-roadmap/scripts/dispatch.py": 1079,
+        "plugins/dvtp/skills/process-roadmap/scripts/roadmap.py": 22,
+        "plugins/dvtp/skills/process-roadmap/scripts/worker.py": 503
+      },
+      "added": 3948,
+      "ratio": 0.7311111111111112,
+      "status": "measured"
+    }
+  },
+  "unknown": [],
+  "planning": {
+    ".planning/milestones/parallel-milestones/evidence/phase-2/estimate-actual.json": 163,
+    ".planning/milestones/parallel-milestones/evidence/phase-2/r1-reach.json": 1,
+    ".planning/milestones/parallel-milestones/evidence/phase-2/r1-verification.md": 30,
+    ".planning/milestones/parallel-milestones/evidence/phase-2/reach.json": 1,
+    ".planning/milestones/parallel-milestones/evidence/phase-2/verification.md": 48,
+    ".planning/milestones/parallel-milestones/notes/phase-2-gate.md": 16,
+    ".planning/milestones/parallel-milestones/notes/reviews/phase-2-r1/BRIEF.md": 76,
+    ".planning/milestones/parallel-milestones/notes/reviews/phase-2-r1/FINDINGS.md": 25,
+    ".planning/milestones/parallel-milestones/notes/reviews/phase-2-r1/brief.json": 31,
+    ".planning/milestones/parallel-milestones/notes/reviews/phase-2-r1/diff.patch": 3590,
+    ".planning/milestones/parallel-milestones/notes/reviews/phase-2-r1/review.md": 32,
+    ".planning/milestones/parallel-milestones/notes/reviews/phase-2-r1/run.json": 42
+  },
+  "questions": [],
+  "reason": null
+}

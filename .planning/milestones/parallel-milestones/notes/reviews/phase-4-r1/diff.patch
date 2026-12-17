@@ -1,0 +1,851 @@
+diff --git a/README.md b/README.md
+index 6692c636..2b6ba384 100644
+--- a/README.md
++++ b/README.md
+@@ -224,5 +224,6 @@ or `/dvtp:process-roadmap NAME`. Add `preview select=rule-backends` to focus on
+ specific milestones while retaining their producers as evidence. Each row shows
+ the first unfinished phase and the inputs or rulings it needs.
+-[Milestone roadmap preview](docs/milestone.html#roadmap-preview)
++Use `status` to inspect an interruption and `resume` through the authorized host to continue the saved selection.
++[Six-milestone run and recovery walkthrough](docs/milestone.html#roadmap-preview)
+ 
+ A saved workflow takes precedence over the package default. The shared checks
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 00c8f41d..69d48bba 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.65
++0.2.66
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index a2bc56e8..6b74f35c 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -41,6 +41,6 @@ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "628f2c87795003f1dea37db99c3166db4d7312f54e3777c73ae5619ca24526f7",
+-    "tests/fixtures/plugin-parity/cells.json": "31b9fa690ab7e4f5009b9622dec41afbcd06e2ecbf99f50aefb38410b1b2dcaf",
++    "devtools/plugin_parity.py": "262cfb6624a577fc3a7e20b485a32b989cf171bfa2f20cb5f0fe35705368ffda",
++    "tests/fixtures/plugin-parity/cells.json": "2ded3866294233e3e720a86d31a29f5f3b092248c3d470a762b88012f8e408c6",
+ }.items():
+     path = Path(name)
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index b27ca8f3..7b915326 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -92,5 +92,5 @@ WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "31b9fa690ab7e4f5009b9622dec41afbcd06e2ecbf99f50aefb38410b1b2dcaf"
++CASE_SHA256 = "2ded3866294233e3e720a86d31a29f5f3b092248c3d470a762b88012f8e408c6"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index f52c7f5e..7fb0a068 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -194,6 +194,6 @@ def check_behavior(head: str) -> None:
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "628f2c87795003f1dea37db99c3166db4d7312f54e3777c73ae5619ca24526f7",
+-        "tests/fixtures/plugin-parity/cells.json": "31b9fa690ab7e4f5009b9622dec41afbcd06e2ecbf99f50aefb38410b1b2dcaf",
++        runner: "262cfb6624a577fc3a7e20b485a32b989cf171bfa2f20cb5f0fe35705368ffda",
++        "tests/fixtures/plugin-parity/cells.json": "2ded3866294233e3e720a86d31a29f5f3b092248c3d470a762b88012f8e408c6",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 85b07ebe..e788030c 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -70,6 +70,18 @@
+     workers and capacity, and waits wherever it lacks a verified workflow decision. Eligibility still requires
+     a separate authority check.</p>
+-  <pre class="code">/dvtm:process-roadmap derivation-backends run workers=3
+-/dvtp:process-roadmap derivation-backends run workers=3</pre>
++  <ol>
++    <li>Verify the closes of 26 (prepared-derivations) and 27 (derivation-backends). Use 26’s query and cases to verify 27’s contract and corpus.</li>
++    <li>With a qualified host and per-milestone grants, start three workers from the verified contract revision.
++      <pre class="code">/dvtm:process-roadmap derivation-backends run workers=3 select=duckdb-derivations,pyrel-derivations,souffle-derivations,rule-backends</pre>
++      Use the same arguments with <code>/dvtp:process-roadmap</code> in dvtp.</li>
++    <li>If PyRel (29) fails its phase 1 gate, retain its reservation and charge. Let Soufflé (30) continue.
++      DuckDB’s qualified close (28) supplies the base for rule-backends (31). Confirm DuckDB stopped to free its slot.</li>
++    <li>Inspect <code>/dvtm:process-roadmap derivation-backends status</code>. With Soufflé’s <code>worker</code> still active, check
++      <code>last</code> for 31’s phase 2 receipt and <code>waits</code> for both missing support decisions at phase 3.
++      A failed gate supplies no decision. A verified refusal with the declared proof counts.</li>
++    <li>Let Soufflé finish. Preserve PyRel’s unaccepted work privately, restore its clean pinned checkout, resolve the gate failure
++      and have the host confirm stop and settle usage and effects. Invoke <code>/dvtm:process-roadmap derivation-backends resume</code>.
++      Retry PyRel from phase 1. Once both decisions verify, 31 resumes at phase 3 and closes. A second authorized resume after completion adds no work.</li>
++  </ol>
+   <p>A qualified external supervisor reserves each worker’s checkout, paths and account slot before launch.
+     A run grant binds the selection and maximum worker count. Each milestone needs its own plan and effect grants.
+diff --git a/skills/milestone/process-roadmap/SKILL.md b/skills/milestone/process-roadmap/SKILL.md
+index 57cea80e..f4d539db 100644
+--- a/skills/milestone/process-roadmap/SKILL.md
++++ b/skills/milestone/process-roadmap/SKILL.md
+@@ -43,4 +43,13 @@ A standalone run exits 2 with setup guidance. Follow the [dispatch contract](ref
+ for the host calls, required grants, synced dependencies and blocked outcomes.
+ 
++Use `NAME status [select=SLUG,...]` with either plugin to read the preview rows and next actions without taking a lock. Use `NAME resume` to recover the host’s saved selection and worker limit. Resume accepts only the harness flag in the installed CLI. With LAUNCHER and SKILLS resolved from the installation, try both standalone entries from the coordinator checkout.
++
++```sh
++"$LAUNCHER" -I -B "$SKILLS/process-roadmap/scripts/roadmap.py" derivation-backends status --harness codex
++"$LAUNCHER" -I -B "$SKILLS/process-roadmap/scripts/roadmap.py" derivation-backends resume --harness codex
++```
++
++Use `--harness claude` in Claude Code. Standalone status reports unknown workers and capacity. Standalone resume exits 2 requesting a supervisor.
++
+ For preview return the table or refusal. Standalone preview waits for unavailable decision verification and live observations.
+ A trusted host can supply these in process. An eligible row still requires a separate authority check.
+diff --git a/skills/milestone/process-roadmap/references/dispatch.md b/skills/milestone/process-roadmap/references/dispatch.md
+index 322d9ec8..0042bbc0 100644
+--- a/skills/milestone/process-roadmap/references/dispatch.md
++++ b/skills/milestone/process-roadmap/references/dispatch.md
+@@ -148,4 +148,24 @@ Stale receipts keep dependents waiting. An amended plan needs its own current
+ ruling and renewed grant. Prior charges still count.
+ 
++## Recover an interrupted run
++
++Call the installed `roadmap.resume(root, name, harness="codex", supervisor=host)` for the exit code and public report. Supply the ordinary dispatch callbacks plus these recovery operations.
++
++| Call | Required result |
++|---|---|
++| `saved_run(name)` | Authenticate and return `{"grant": original_grant, "exclusive": True, "operations": operations}`. Attest sole coordinator ownership. Cross-machine takeover requires verified transfer and exclusion of the original writer. |
++| `attach(ticket)` | Verify the latest ticket and return the original live process handle. Continue through ordinary wait and stop confirmation without launching or charging again. |
++
++Return every unreleased operation in a list. Each entry carries `ticket` (latest private ticket), `slot` (raw reservation token), `state` (`live`, `stopped` or `unknown`) and `settled` (boolean). `settled=True` attests final charges and accounts for all external effects. Keep this inventory durable outside Git. A PID, missing heartbeat or empty local book cannot establish takeover.
++
++Match the original grant to fresh run authority and recheck each milestone binding. Reconcile attempts, slots, generations, units, checkouts and refs against shared owners. Retain ambiguous reservations. Before retrying a stopped attempt, require settlement, a clean checkout and verified history. Replay a phase or close committed before checkpoint and restore its writer pins. After cache loss, if 27 replaces contract A with B, hold 31 until 28 verifies its successor against B and 31’s base is refreshed. An edit or fork leaves the dependency unresolved.
++
++From the dev-tools checkout, exercise both isolated plugin installations with synthetic grants and local Git worktrees. Live unattended execution requires separate route qualification.
++
++```sh
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_process_roadmap.py::test_resume_journey -q
++uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_process_roadmap.py -k resume -q
++```
++
+ ## Blocked runs
+ 
+diff --git a/skills/milestone/process-roadmap/scripts/dispatch.py b/skills/milestone/process-roadmap/scripts/dispatch.py
+index afe8cfc4..44d42897 100644
+--- a/skills/milestone/process-roadmap/scripts/dispatch.py
++++ b/skills/milestone/process-roadmap/scripts/dispatch.py
+@@ -813,13 +813,11 @@ class Worker:
+         return work_paths(self.ticket, revision=tip if tip != self.ticket["tip"] else None)
+ 
+-    def accept(self):
+-        """Replay the just-attested record in the coordinator checkout before crediting it."""
+-        ctx, t = self.ctx, self.ticket
+-        revision = self.current(allow_commit=True)
++    @staticmethod
++    def receipt_writers(ctx, t, ev, revision):
++        """Verify the authorized commit and recover its exact written paths."""
+         need(ctx.db.git("rev-list", "--parents", "-1", revision).decode().split() == [revision, t["tip"]],
+              "commit ancestry", Held)
+         live, changed = work_paths(t, revision=revision)
+         need(not live, "uncommitted effects", Held)
+-        ev = ctx.observe()
+         key = t["slug"], t["unit"]
+         pin = ev.records.get(key)
+@@ -836,4 +834,12 @@ class Worker:
+             need(entry is None or entry[0] in ("100644", "100755"), "unsafe write", Held)
+             writers[path] = dict(revision=revision, entry=list(entry) if entry else None)
++        return pin, writers
++
++    def accept(self):
++        """Replay the just-attested record in the coordinator checkout before crediting it."""
++        ctx, t = self.ctx, self.ticket
++        revision = self.current(allow_commit=True)
++        ev = ctx.observe()
++        pin, writers = self.receipt_writers(ctx, t, ev, revision)
+         self.current(allow_commit=True)
+         observed = verified_refs(ctx, t, ev)
+@@ -987,5 +993,90 @@ def steer_changed(ctx, active, sent):
+ 
+ 
+-def coordinate(ctx):
++def saved_owners(ctx, operations):
++    """Pair the entire private inventory with the selected local reservations."""
++    with ctx.locked() as book:
++        owners = {row["slug"]: row for row in book["owners"].values() if row["slug"] in ctx.selected}
++    need(len(operations) == len(owners) <= ctx.grant["workers"], "operation inventory", Held)
++    slots = set()
++    pairs = []
++    for op in operations:
++        t = op["ticket"]
++        row = owners.pop(t["slug"], None)
++        need(row and op["slot"] is not None and t["root"] == str(ctx.root) and t["name"] == ctx.name
++             and t["head"] == ctx.head and t["harness"] == ctx.harness and t["project"] == ctx.grant["project"]
++             and fingerprint(t["grant"]) == fingerprint(ctx.grant), "operation identity", Held)
++        identity = reservation(t)
++        del identity["state"], identity["slot_id"]
++        slot = fingerprint(op["slot"])
++        need(slot not in slots and row["slot_id"] == slot
++             and fingerprint(identity) == fingerprint({k: row[k] for k in identity}),
++             "reservation identity", Held)
++        slots.add(slot)
++        pairs.append((op, row))
++    return pairs
++
++
++def recover_owner(ctx, op, saved):
++    t = deepcopy(op["ticket"])
++    live = op["state"] == "live"
++    need(live or op["state"] == "stopped" and op["settled"] is True, "unsettled operation", Held)
++    slug, unit = t["slug"], t["unit"]
++    binding = authorize(ctx, t)
++    checkout(t)
++    tree = Path(t["checkout"])
++    need(tree == Path(binding["checkout"]) and ctx.provider(tree) == ctx.grant["provider"],
++         "checkout authority", Held)
++    need(road.delivery(tree, ctx.harness) == (ctx.planning, ctx.plugin), "checkout route", Held)
++    ev = ctx.observe()
++    order = ev.orders[slug]
++    revision = ev.db.tips[t["ref"]]
++    need(revision and t["ref"] == ev.items[slug]["ref"] and order == t["order"]
++         and t["paths"] == ev.items[slug]["writes"][unit] and ev.plans[slug] == t["plan_sha256"]
++         and fingerprint(ev.fact(slug, unit, t["tip"])) == t["gate_id"], "operation evidence", Held)
++    observed = verified_refs(ctx, t, ev)
++    committed = revision != t["tip"]
++    pin, writers = None, {}
++    if committed:
++        pin, writers = Worker.receipt_writers(ctx, t, ev, revision)
++    count = order.index(unit) + int(committed)
++    need([u for u in order if (slug, u) in ev.records] == order[:count]
++         and (saved.get("result") != "completed" or unit == "close" and pin)
++         and (not saved.get("receipt") or saved["receipt"] == pin), "receipt prefix", Held)
++
++    handle = None
++    if live:
++        need(saved["state"] != "reserved" and callable(getattr(ctx.host, "attach", None)),
++             "live attachment", Held)
++        handle = ctx.host.attach(deepcopy(op["ticket"]))
++        need(handle is not None, "live attachment", Held)
++    authorize(ctx, t)
++    checkout(t)
++    with ctx.locked() as book:
++        row = match(book, t)
++        need(row == saved, "reservation changed", Held)
++        source_owners(ctx, book, t)
++        need(check_refs(ctx, t, committed=committed, observed=observed) == revision,
++             "checkout changed", Held)
++        dirty, _ = work_paths(t)
++        need(live or not dirty, "unsettled checkout", Held)
++        if pin:
++            row["receipt"] = pin
++            book["accepted"].update(writers)
++        if live:
++            row["state"] = "yielding" if row.get("result") else "active"
++        else:
++            row["state"] = "held"
++        ctx.publish(book)
++        disposition = dict(row)
++    if live:
++        return SimpleNamespace(ctx=ctx, ticket=t, slot=op["slot"], handle=handle)
++    ctx.host.release(op["slot"])
++    with ctx.locked() as book:
++        need(match(book, t) == disposition, "reservation changed", Held)
++        del book["owners"][owner_key(t)]
++        ctx.publish(book)
++
++
++def coordinate(ctx, *, operations=None):
+     host = ctx.host
+     active, waits, stopped, held = {}, {}, set(), set()
+@@ -999,4 +1090,16 @@ def coordinate(ctx):
+             need(isinstance(binding, dict) and binding.get("enforce_paths") is True,
+                  "missing host scope enforcement", Integration)
++    if operations is not None:
++        for op, row in saved_owners(ctx, operations):
++            try:
++                launch = recover_owner(ctx, op, row)
++            except Exception:
++                if row["state"] != "held":
++                    hold(ctx, op["ticket"])
++                held.add(row["slug"])
++                waits[row["slug"]] = row["unit"] + " held uncertain worker effects"
++            else:
++                if launch is not None:
++                    active[row["attempt"]] = launch
+     while True:
+         busy = {launch.ticket["slug"] for launch in active.values()}
+@@ -1098,4 +1201,12 @@ def coordinate(ctx):
+ 
+ def run(root, name, *, harness, selected=None, workers, supervisor=None):
++    return execute(root, name, harness, selected, workers, supervisor, recovering=False)
++
++
++def resume(root, name, *, harness, supervisor=None):
++    return execute(root, name, harness, None, None, supervisor, recovering=True)
++
++
++def execute(root, name, harness, selected, workers, supervisor, *, recovering):
+     """Return (exit code, public report). Never print host exceptions or private credentials."""
+     if not all(callable(getattr(supervisor, k, None)) for k in (
+@@ -1103,7 +1214,21 @@ def run(root, name, *, harness, selected=None, workers, supervisor=None):
+         return 2, "error supply a trusted roadmap supervisor\n"
+     try:
++        operations = None
++        if recovering:
++            need(callable(getattr(supervisor, "saved_run", None)), "missing supervisor saved run", Integration)
++            saved = supervisor.saved_run(name)
++            need(isinstance(saved, dict) and isinstance(saved.get("grant"), dict),
++                 "missing saved run grant", Integration)
++            need(saved.get("exclusive") is True, "exclusive takeover required", Held)
++            grant = saved["grant"]
++            need(fingerprint(grant) == fingerprint(supervisor.run_grant()), "saved run authority", Held)
++            selected, workers = grant["selected"], grant["workers"]
++            operations = saved.get("operations")
++            need(isinstance(operations, list), "missing operation inventory", Held)
+         ctx = Context(root, name, harness, selected, workers, supervisor)
+         try:
+-            return coordinate(ctx)
++            if recovering:
++                need(fingerprint(ctx.grant) == fingerprint(grant), "saved run authority", Held)
++            return coordinate(ctx, operations=operations)
+         finally:
+             ctx.db.close()
+diff --git a/skills/milestone/process-roadmap/scripts/roadmap.py b/skills/milestone/process-roadmap/scripts/roadmap.py
+index 5ac27b9a..b3e3089e 100644
+--- a/skills/milestone/process-roadmap/scripts/roadmap.py
++++ b/skills/milestone/process-roadmap/scripts/roadmap.py
+@@ -823,6 +823,6 @@ def observe(root, manifest, *, planning, observer, db=None, selected=None, plugi
+ 
+ 
+-def render(rows, *, name, live):
+-    lines = [f"preview {name} live={live['status']} free={live['free']} authority=unchecked"]
++def render(rows, *, name, live, operation="preview"):
++    lines = [f"{operation} {name} live={live['status']} free={live['free']} authority=unchecked"]
+     for r in rows:
+         words = [r["slug"], r["selection"]]
+@@ -869,5 +869,5 @@ def delivery(root, harness):
+ 
+ 
+-def preview(root, name, *, harness, selected=None, observer=None):
++def preview(root, name, *, harness, selected=None, observer=None, operation="preview"):
+     ident(name)
+     require(harness in ("claude", "codex"), "invalid-harness")
+@@ -891,5 +891,5 @@ def preview(root, name, *, harness, selected=None, observer=None):
+         result = observe(root, manifest, planning=planning, observer=observer, db=db, selected=selected, plugin=plugin)
+         if all(db.resolve(ref, fresh=True) == tip for ref, tip in db.tips.items()):
+-            return render(**result, name=name)
++            return render(**result, name=name, operation=operation)
+     # Continuing ref movement precludes a verified prefix for this observation.
+     for r, item in zip(result["rows"], manifest["milestones"]):
+@@ -897,5 +897,5 @@ def preview(root, name, *, harness, selected=None, observer=None):
+         r.update(current=order[0], last="-", phases=["wait"] * len(order),
+                  waits=[order[0].removeprefix("phase-") + ":moving-ref"], verified=[], next="observe")
+-    return render(**result, name=name)
++    return render(**result, name=name, operation=operation)
+ 
+ 
+@@ -908,4 +908,13 @@ def run(root, name, *, harness, selected=None, workers, supervisor=None):
+ 
+ 
++def resume(root, name, *, harness, supervisor=None):
++    """Resume the selection authenticated by the invoking supervisor."""
++    if not callable(getattr(supervisor, "saved_run", None)):
++        return 2, "error supply a trusted roadmap supervisor with saved run authority\n"
++    script = Path(__file__).with_name("dispatch.py")
++    require(script.is_file() and not script.is_symlink(), "missing-supervisor-adapter")
++    return runpy.run_path(str(script))["resume"](root, name, harness=harness, supervisor=supervisor)
++
++
+ def main(argv=None, *, observer=None, supervisor=None):
+     args = list(sys.argv[1:] if argv is None else argv)
+@@ -918,5 +927,5 @@ def main(argv=None, *, observer=None, supervisor=None):
+         if args and not args[0].startswith("-"):
+             operation = args.pop(0)
+-            require(operation in ("preview", "run"), "unsupported-operation " +
++            require(operation in ("preview", "status", "run", "resume"), "unsupported-operation " +
+                     (operation if re.fullmatch(r"[a-z0-9-]+", operation) else "?"))
+         options = {}
+@@ -924,6 +933,12 @@ def main(argv=None, *, observer=None, supervisor=None):
+             flag = args.pop(0)
+             flags = ("--harness", "--select", "--workers") if operation == "run" else ("--harness", "--select")
++            if operation == "resume":
++                flags = ("--harness",)
+             require(flag in flags and flag not in options and args, "invalid-option")
+             options[flag] = args.pop(0)
++        if operation == "resume":
++            code, report = resume(Path.cwd(), name, harness=options.get("--harness"), supervisor=supervisor)
++            print(report.rstrip(), file=sys.stderr if code == 2 else sys.stdout)
++            return code
+         if operation == "run":
+             if "--workers" not in options and supervisor is None:
+@@ -936,5 +951,5 @@ def main(argv=None, *, observer=None, supervisor=None):
+             return code
+         output = preview(Path.cwd(), name, harness=options.get("--harness"),
+-                         selected=options.get("--select"), observer=observer)
++                         selected=options.get("--select"), observer=observer, operation=operation)
+     except Invalid as error:
+         print("error", error, file=sys.stderr)
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 1c583db6..ca3de3d8 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -400,10 +400,10 @@
+   "documents": {
+     "skills/process-roadmap/SKILL.md": {
+-      "dvtp": "07864263eec16d282018d0df630754d28e19b763ae169e28d672a2ec0b4895a4",
+-      "dvtm": "1b757bf95f1f13f49be14f32fdc030a02a888c9e7a631f2f39837a9cafa54382"
++      "dvtp": "fc9830fdd0fe7b6bb900234765382e39aff6014b4fa71a988117212c9f776946",
++      "dvtm": "f7d69a5bc66a36d30342a67a2de50481a2d6552a3f5f69918743056b3fbda96d"
+     },
+     "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+     "skills/process-roadmap/references/preview.md": "2e047a15e9d146b1b19b989544f0f0454dfaea9cff319bd800af60947adb3194",
+-    "skills/process-roadmap/references/dispatch.md": "15057e5476aa4411356e5e65101f44b67cdf35280caf0ca2967aa5812d909924",
++    "skills/process-roadmap/references/dispatch.md": "20f2b8b7b582aabf1fecc1ad19f07d6d7bf23f3d87116cc357659835d7bc7f00",
+     "skills/process-roadmap/examples/derivation-backends.json": "2d617d164b1da0000db9fdb97cd23e45ad7545c92ac9fd54b6910757bceccbe5",
+     ".claude-plugin/plugin.json": {
+diff --git a/tests/test_process_roadmap.py b/tests/test_process_roadmap.py
+index 64d0d192..ff1ba381 100644
+--- a/tests/test_process_roadmap.py
++++ b/tests/test_process_roadmap.py
+@@ -1732,2 +1732,446 @@ def test_refresh_r1_rewrite_after_late_approval(story):
+     assert key not in ev.records and "contract" not in ev.proofs
+     assert ev.records[s.slugs[0], "close"] == s.proofs["query"]["record"]
++
++
++# G4 public entry: roadmap.resume(root, name, *, harness, supervisor) returns
++# (code, public text), also exposed as "NAME resume --harness codex". No caller
++# selection/limit. "status" uses preview's read-only observer and row fields.
++# Host.saved_run(name) authenticates the original run grant and returns
++# {grant, exclusive, operations}. exclusive=True attests sole coordinator
++# ownership for this takeover (including transfer AND original-writer exclusion
++# across machines). operations is the COMPLETE durable set of unreleased
++# operations, never inferred from a PID, heartbeat, local book or checkout.
++# Each entry contains the latest private G2 ticket, raw slot, state ("live",
++# "stopped" or "unknown"), and settled (host attests final charges and all external effects accounted for).
++# Host.attach(ticket) returns the original verified handle for a live operation.
++# All host authority is external to Git. Check the fresh grant, local owner
++# generation/binding, checkout/ref, and committed effects before releasing
++# any slot. Reuse normal wait/settle after attachment. Hold ambiguous effects.
++class ResumeHost(RefreshHostBase):
++    def __init__(self, *args, **kwargs):
++        super().__init__(*args, **kwargs)
++        self.saved = self.credential("original-run", self.run_grant())
++        self.operations = {}
++        self.exclusive = True
++        self.recovering = False
++        self.failure = None
++
++    def reserve(self, ticket):
++        slot = super().reserve(ticket)
++        if slot is not None:
++            attempt = ticket["attempt"]
++            self.operations[attempt] = self.credential("op-" + attempt, dict(
++                ticket=ticket, slot=slot, state="unknown", settled=False))
++        return slot
++
++    def launch(self, ticket):
++        # setup may have advanced the new checkout's ref since reserve().
++        self.describe(ticket["attempt"], ticket=ticket)
++        return super().launch(ticket)
++
++    def describe(self, attempt, **changes):
++        credential = self.operations[attempt]
++        credential.issue(dict(credential.read(), **changes))
++
++    def release(self, slot):
++        attempt = self.account.active[slot]
++        super().release(slot)
++        del self.operations[attempt]
++
++    def saved_run(self, name):
++        assert name == NAME
++        return dict(grant=self.saved.read(), exclusive=self.exclusive,
++                    operations=[op.read() for op in self.operations.values()])
++
++    def attach(self, ticket):
++        attempt = ticket["attempt"]
++        assert self.operations[attempt].read()["ticket"] == ticket
++        handle = self.handles[attempt]
++        assert handle.poll() is None
++        self.log("attach", ticket["slug"], ticket["unit"], attempt)
++        return handle
++
++    def invoke(self):
++        if not self.recovering:
++            return super().invoke()
++        api = runpy.run_path(str(self.entry))
++        secrets = [PRIVATE, str(self.private), *self.account.debits, *self.account.active]
++        code, report = api["resume"](self.coordinator, NAME, harness="codex", supervisor=self)
++        assert all(secret not in report for secret in secrets)
++        return code, report
++
++    def operation(self, ticket, op, *args):
++        if op == "stage" and args[:2] == ("gates", P1) and ticket["slug"] == self.failure:
++            self.barrier("failed-gate", self.failure, P1)
++            return False
++        return super().operation(ticket, op, *args)
++
++
++def test_resume_standalone_status_and_resume(story, capsysbinary):
++    s = refresh_seed(story())
++    status = checked(s, capsysbinary, "status", observer=False)
++    assert "live=unavailable" in status.splitlines()[0]
++    for i in range(6):
++        fields = row(status, s, i)
++        assert fields["worker"] == "?" and fields["next"]
++    reason = checked(s, capsysbinary, "resume", observer=False, code=2)
++    assert "supervisor" in reason.lower()
++
++
++@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
++def test_resume_journey(story, provider, capsysbinary):
++    s = refresh_seed(story(), provider=provider)
++    entry = refresh_install(s, provider)
++    h = ResumeHost(s, (2, 3, 4, 5), 3, entry=entry, provider=provider)
++    duck, pyrel, souffle, rules = s.slugs[2:]
++    h.failure = pyrel
++    h.stop_pending.add(duck)
++    h.paused.update(("before-prepare", slug, P1) for slug in (duck, pyrel, souffle))
++    with h.running() as run:
++        h.until(lambda: all(h.seen("before-prepare", slug, P1) for slug in (duck, pyrel, souffle)))
++        assert h.account.peak == 3 and all(p.poll() is None for p in h.handles.values())
++        h.resume("before-prepare", pyrel, P1)
++        h.until(lambda: h.seen("exited", pyrel))
++        failed = h.seen("launch", pyrel)[0][-1]
++        assert h.answers[failed] == "held" and h.seen("failed-gate", pyrel, P1)
++        assert h.cost[pyrel, "controller"] == 1 and not h.seen("receipt", pyrel)
++        h.resume("before-prepare", duck, P1)
++        h.until(lambda: h.seen("exited", duck))
++        assert len(h.account.active) == 3 and not h.seen("launch", rules)
++        h.confirm(duck)
++        h.until(lambda: h.seen("exited", rules) and h.seen("receipt", rules, P2))
++        assert h.seen("receipt", duck, "close") and failed in h.account.active.values()
++        live = h.handles[h.seen("launch", souffle)[0][-1]]
++        assert live.poll() is None and not h.seen("before-prepare", rules, P3)
++        observer = dict(verify=h.verify, live=dict(status="current", active=[souffle],
++                        paths=s.items[4]["writes"][P1], free=h.workers-len(h.account.active)))
++        main = runpy.run_path(str(entry))["main"]
++        assert main([NAME, "status", "--harness", "codex"], observer=observer) == 0
++        out, err = capsysbinary.readouterr()
++        assert not err and PRIVATE.encode() not in out
++        fields = row(out.decode(), s, 5)
++        assert fields["last"] == P2 and fields["current"] == P3
++        assert "need-pyrel" in fields["waits"] and "need-souffle" in fields["waits"]
++        assert row(out.decode(), s, 4)["worker"] == "active"
++        h.resume("before-prepare", souffle, P1)
++        report = refresh_result(run, h, 1)
++    assert pyrel in report and "held" in report and not h.seen("before-prepare", rules, P3)
++    assert list(h.account.active.values()) == [failed]
++    prefix = deepcopy(h.seen("receipt"))
++    spent = deepcopy(h.usage(pyrel))
++    assert any(r["status"] == "completed" and r["purpose"] == "implementation" for r in spent)
++    charges = deepcopy(h.charges)
++    # The owner preserves unaccepted work privately and settles the failed turn.
++    checkout = refresh_checkout(h, pyrel)
++    for path in [s.folder(3) + "/phase-1-work.txt", s.folder(3) + "/evidence/phase-1/inputs.json"]:
++        (checkout / path).rename(h.private / Path(path).name)
++    assert not git(checkout, "status", "--porcelain")
++    h.failure = None
++    h.recovering = True
++    h.describe(failed, state="stopped", settled=True)
++    h.log("resume", pyrel, P1, git(checkout, "rev-parse", "HEAD"))
++    with h.running() as run:
++        refresh_result(run, h)
++    ev = refresh_evidence(s, entry)
++    assert h.usage(pyrel)[:len(spent)] == spent and charges.items() <= h.charges.items()
++    assert not h.account.active and h.seen("receipt")[:len(prefix)] == prefix
++    for i in range(6):
++        slug = s.slugs[i]
++        assert [unit for unit in s.items[i]["writes"] if (slug, unit) not in ev.records] == []
++        if i < 2:
++            assert not h.seen("launch", slug)
++            continue
++        expected = {duck: [P1], souffle: [P1], pyrel: [P1, P1], rules: [P1, P3]}
++        assert [r[2] for r in h.seen("launch", slug)] == expected[slug]
++        assert [r[2] for r in h.seen("receipt", slug)] == list(s.items[i]["writes"])
++    start, = h.seen("before-prepare", rules, P3)
++    assert all(h.trace.index(h.seen("receipt", slug, "close")[0]) < h.trace.index(start)
++               for slug in (pyrel, souffle))
++    frozen = list(h.account.debits), deepcopy(h.charges), list(h.trace)
++    assert main([NAME, "resume", "--harness", "codex"], supervisor=h) == 0
++    out, err = capsysbinary.readouterr()
++    assert not err and PRIVATE.encode() not in out
++    assert (h.account.debits, h.charges, h.trace) == frozen
++    # Emit only observed public events. A launch carries its pinned starting
++    # revision. Receipts carry the exact revision replayed from the final refs.
++    with capsysbinary.disabled():
++        for slug in s.slugs[:2]:
++            print(provider, "verified", slug, "close", ev.records[slug, "close"]["revision"])
++        for r in h.trace:
++            event, slug, unit = r[:3]
++            if event == "launch":
++                revision = h.tickets[r[3]]["tip"]
++            elif event == "failed-gate":
++                revision = h.tickets[failed]["tip"]
++            elif event == "resume":
++                revision = r[3]
++            elif event == "receipt":
++                revision = ev.records[slug, unit]["revision"]
++                assert revision == r[3]
++            else:
++                continue
++            print(provider, event, slug, unit, revision)
++
++
++def resume_interrupted_reservation(story, monkeypatch):
++    # Simulate loss of the coordinator just before the host starts a child.
++    # Both the local owner and the independent account have reserved a slot.
++    s = refresh_seed(story(), prefixes={3: [P1, P2]})
++    h = ResumeHost(s, (3,), 1)
++    def interrupt(ticket):
++        assert h.operations[ticket["attempt"]].read()["ticket"] == ticket
++        raise OSError("interrupted before starting the process")
++    with monkeypatch.context() as edits:
++        edits.setattr(h, "launch", interrupt)
++        assert h.invoke()[0] == 1
++    attempt, = h.account.debits
++    assert not h.handles and list(h.account.active.values()) == [attempt]
++    h.recovering = True
++    return h, attempt
++
++
++def test_resume_before_launch_only_after_private_settlement(story, monkeypatch):
++    h, attempt = resume_interrupted_reservation(story, monkeypatch)
++    h.describe(attempt, state="stopped", settled=False)
++    code, report = h.invoke()
++    assert code == 1 and "held" in report and h.account.debits == [attempt]
++    assert not h.seen("release") and not h.seen("launch")
++    h.describe(attempt, settled=True)
++    with h.running() as run:
++        refresh_result(run, h)
++    slug = h.s.slugs[3]
++    launched, = h.seen("launch", slug, "close")
++    assert launched[-1] != attempt and len(h.account.debits) == 2
++    assert h.trace.index(h.seen("release")[0]) < h.trace.index(launched)
++    assert len(h.seen("receipt", slug, "close")) == 1 and not h.account.active
++
++
++@pytest.mark.parametrize("fault", [
++    "selection", "limit", "project", "provider", "manifest", "binding", "no-saved-run",
++    "unknown", "absent-operation", "extra-operation", "slot", "generation", "ticket-unit",
++    "topic-tip", "missing-ref", "checkout", "dirty", "no-exclusion",
++])
++def test_resume_ambiguous_reservation_keeps_charge(story, monkeypatch, fault):
++    h, attempt = resume_interrupted_reservation(story, monkeypatch)
++    s, slug = h.s, h.s.slugs[3]
++    h.describe(attempt, state="stopped", settled=True)
++    original = h.operations[attempt].read()
++    ticket = original["ticket"]
++    tree = Path(ticket["checkout"])
++    changes = {"selection": {"selected": s.slugs[2:4]}, "limit": {"workers": 2},
++               "project": {"project": "0"*40}, "provider": {"provider": "dvtp"},
++               "manifest": {"manifest_sha256": "0"*64}}
++    if fault in changes:
++        refresh_grant(h.run, **changes[fault])
++    elif fault == "binding":
++        refresh_grant(h.bindings[slug], auto=True)
++    elif fault == "no-saved-run":
++        monkeypatch.setattr(h, "saved_run", None)
++    elif fault == "no-exclusion":
++        h.exclusive = False
++    elif fault == "unknown":
++        h.describe(attempt, state="unknown")
++    elif fault == "absent-operation":
++        del h.operations[attempt]
++    elif fault == "extra-operation":
++        second = dict(ticket, attempt="2"*32)
++        h.operations[second["attempt"]] = h.credential("second", dict(original, ticket=second, slot="other"))
++    elif fault == "slot":
++        h.describe(attempt, slot="another-private-slot")
++    elif fault in ("generation", "ticket-unit"):
++        field = {"generation": dict(generation=ticket["generation"]+1), "ticket-unit": dict(unit=P2)}
++        h.describe(attempt, ticket=dict(ticket, **field[fault]))
++    elif fault == "dirty":
++        (tree / "unapproved").write_text("unsettled effect\n")
++    elif fault == "topic-tip":
++        (tree / "unapproved").write_text("unproved forward commit\n")
++        commit(tree, "advance without an ordinary receipt")
++    elif fault == "checkout":
++        git(tree, "switch", "-qc", "other-topic")
++    elif fault == "missing-ref":
++        git(tree, "switch", "-q", "--detach")
++        git(tree, "branch", "-D", ticket["ref"][11:])
++    refs = git(s.root, "show-ref")
++    code, report = h.invoke()
++    assert code in (0, 1, 2) and any(word in report.lower() for word in ("wait", "held", "error"))
++    assert h.account.debits == [attempt] and h.account.active == {original["slot"]: attempt}
++    assert not h.seen("release") and not h.seen("launch") and git(s.root, "show-ref") == refs
++    owner, = json.loads(h.book.read_bytes())["owners"].values()
++    assert owner["attempt"] == attempt and owner["paths"] == ticket["paths"]
++
++
++def test_resume_independent_clone_needs_exclusive_transfer(story, monkeypatch):
++    from copy import copy
++    old, attempt = resume_interrupted_reservation(story, monkeypatch)
++    s = copy(old.s)
++    parent = s.root.parent / "second-machine"
++    parent.mkdir()
++    git(parent, "clone", "--quiet", "--no-local", s.root, "observer")
++    s.root = parent / "observer"
++    for ref in ["main", *(m["ref"][11:] for m in s.items[:5])]:
++        git(s.root, "branch", ref, "origin/" + ref)
++    new = ResumeHost(s, (3,), 1)
++    new.recovering = True
++    new.exclusive = False
++    # Even a locally valid authenticated grant, valid checkout, and empty
++    # local account/book cannot prove transfer or fence the original writer.
++    assert new.saved.read() == new.run_grant() and not new.book.exists()
++    code, report = new.invoke()
++    assert code in (1, 2) and ("held" in report or "error" in report)
++    assert not new.account.debits and not new.seen("launch")
++    assert list(old.account.active.values()) == [attempt] and not old.seen("release")
++
++
++def test_resume_lost_launch_ack_reattaches_live_child(story, monkeypatch):
++    s = refresh_seed(story(), prefixes={3: [P1, P2]})
++    h = ResumeHost(s, (3,), 1)
++    slug = s.slugs[3]
++    barrier = "before-worker-entry", slug, "close"
++    h.paused.add(barrier)
++    original = h.operation
++    def before_entry(ticket, op, *args):
++        if op == "started":
++            h.barrier(*barrier)
++        return original(ticket, op, *args)
++    monkeypatch.setattr(h, "operation", before_entry)
++    h.faults[slug, "launch"] = "launched"
++    assert h.invoke()[0] == 1
++    attempt, = h.account.debits
++    h.recovering = True
++    h.describe(attempt, state="live")
++    with h.running() as run:
++        h.until(lambda: h.seen("attach", slug) and h.seen("waiting") and h.seen(*barrier))
++        assert h.account.debits == [attempt] and not h.seen("release")
++        h.resume(*barrier)
++        refresh_result(run, h)
++    assert len(h.seen("attach")) == len(h.seen("launch")) == len(h.seen("receipt")) == 1
++    assert h.seen("receipt", slug, "close") and not h.account.active
++
++
++@pytest.mark.parametrize("unit", [P2, "close"])
++def test_resume_commit_before_checkpoint_matches_uninterrupted_effects(story, monkeypatch, unit):
++    prefixes = {3: [P1] if unit == P2 else [P1, P2]}
++    s = refresh_seed(story(), prefixes=prefixes, scopes=[(3, unit, "registry.json")])
++    h = ResumeHost(s, (3,), 1)
++    slug = s.slugs[3]
++    original = h.operation
++    def lose_ack(ticket, op, *args):
++        result = original(ticket, op, *args)
++        if op == "stage" and args[:2] == (("complete", P2) if unit == P2 else ("close", None)):
++            return False  # committed and independently attested, before Worker.accept()
++        return result
++    with monkeypatch.context() as edits:
++        edits.setattr(h, "operation", lose_ack)
++        with h.running() as run:
++            refresh_result(run, h, 1)
++    attempt, = h.account.debits
++    receipt, = h.seen("receipt", slug, unit)
++    owner, = json.loads(h.book.read_bytes())["owners"].values()
++    assert not owner.get("receipt") and owner["attempt"] == attempt
++    h.describe(attempt, state="stopped", settled=True)
++    h.recovering = True
++    with h.running() as run:
++        refresh_result(run, h)
++    assert h.seen("receipt", slug, unit) == [receipt] and len(h.seen("launch", slug, unit)) == 1
++    pin = json.loads(h.book.read_bytes())["accepted"]["registry.json"]
++    assert pin["revision"] == receipt[-1] and not h.account.active
++
++    # Compare actual stage effects and bounded spend with a separate clean run.
++    other = s.root.parent / "uninterrupted"
++    other.mkdir()
++    baseline = ResumeHost(refresh_seed(Story(other), prefixes=prefixes, scopes=[(3, unit, "registry.json")]),
++                          (3,), 1)
++    with baseline.running() as run:
++        refresh_result(run, baseline)
++    expected = baseline.seen("effect")
++    if unit == P2:
++        # A fresh worker revalidates the plan before starting close.
++        close_start = expected.index(("effect", slug, "close", "exit-gates"))
++        expected.insert(close_start, ("effect", slug, "close", "plan"))
++    assert h.seen("effect") == expected
++    assert h.cost == baseline.cost
++    assert [r[:3] for r in h.seen("receipt")] == [r[:3] for r in baseline.seen("receipt")]
++
++
++@pytest.mark.parametrize("fault", ["no-saved-grant", "changed-limit", "changed-selection", "private-operation-only"])
++def test_resume_empty_book_never_authorizes_dispatch(story, monkeypatch, fault):
++    h, attempt = resume_interrupted_reservation(story, monkeypatch)
++    h.book.unlink()
++    if fault != "private-operation-only":
++        # The host settles the original unlaunched attempt. An empty account
++        # and a valid fresh grant still cannot substitute for saved authority.
++        h.release(next(iter(h.account.active)))
++        if fault == "no-saved-grant":
++            monkeypatch.setattr(h, "saved_run", lambda name: dict(grant=None, exclusive=True, operations=[]))
++        elif fault == "changed-limit":
++            refresh_grant(h.run, workers=2)
++        else:
++            refresh_grant(h.run, selected=h.s.slugs[3:5])
++    before = dict(h.account.active), list(h.account.debits)
++    calls = []
++    def reserve(ticket):
++        calls.append(ticket["slug"])
++        return None
++    monkeypatch.setattr(h, "reserve", reserve)
++    code, report = h.invoke()
++    assert any(word in report.lower() for word in ("error", "held", "wait")) and not calls
++    if fault == "private-operation-only":
++        assert code == 1
++    elif fault == "no-saved-grant":
++        assert code == 2
++    assert (h.account.active, h.account.debits) == before and not h.seen("launch")
++
++
++@pytest.mark.parametrize("fork", [False, True], ids=["verified-successor", "competing-successors"])
++def test_resume_cache_loss_replays_transitive_inputs(story, fork):
++    s, _, _ = refresh_consumers(story(), {2: [P1]})
++    duck, rules = s.slugs[2], s.slugs[5]
++    h = ResumeHost(s, (5,), 1)
++    h.denied.add((rules, "admission"))
++    with h.running() as run:
++        refresh_result(run, h)
++    assert h.seen("launch", rules, P1) and not h.seen("receipt")
++    assert not h.account.active and h.book.is_file()
++    h.book.unlink()
++    h.recovering = True
++    h.denied.clear()
++    original = deepcopy(s.proofs["contract"])
++    qualified = deepcopy(s.proofs["duckdb"])
++    refresh_topic(s, 1)
++    s.blob(original["path"], {"generation": "B"})
++    s.save("unruled contract edit")
++    charges = list(h.account.debits)
++    def blocked():
++        with h.running() as run:
++            report = refresh_result(run, h)
++        line, = [line for line in report.splitlines() if line.startswith(rules + " ")]
++        assert "wait" in line and h.account.debits == charges and not h.seen("receipt")
++    blocked()
++    b = refresh_successor(s, 1, "close", 5, changes={"contract": {"generation": "B"}})
++    assert refresh_evidence(s).proofs["contract"]["record"] == b
++    blocked()
++    refresh_integrate(s, 2, b["revision"])
++    q = refresh_successor(s, 2, P1, 3, base=b["revision"])
++    assert refresh_evidence(s).proofs["duckdb"] == dict(qualified, record=q)
++    git(refresh_checkout(h, rules), "merge", "--ff-only", q["revision"])
++    assert [link["record"] for link in refresh_evidence(s).links[rules, P1]] == [q]
++    if fork:
++        refresh_topic(s, 1)
++        competing = refresh_successor(s, 1, "close", 6, parent=original["record"],
++                                      changes={"contract": {"generation": "C"}})
++        assert refresh_body(s, competing)["supersedes"]["record"] == original["record"]
++        assert "contract" not in refresh_evidence(s).proofs
++        blocked()
++        return
++    with h.running() as run:
++        refresh_result(run, h)
++    result, = h.seen("receipt", rules, P1)
++    ev = refresh_evidence(s)
++    pin = ev.records[rules, P1]
++    assert pin["revision"] == result[-1] and ev.records[duck, P1] == q
++    manifest = refresh_body(s, pin)["inputs"]
++    history = json.loads(refresh_bytes(s.root, result[-1], manifest["path"]))
++    assert [link["record"] for link in history["links"]] == [q]
++    old = refresh_body(s, qualified["record"])["inputs"]
++    history = json.loads(refresh_bytes(s.root, qualified["record"]["revision"], old["path"]))
++    assert original["record"] in [link["record"] for link in history["links"]]

@@ -175,6 +175,21 @@
         "skills/process-milestone-phase/references/verification-selection.md": "Live checks and public replay"
       }
     },
+    "roadmap-preview": {
+      "mode": "milestone",
+      "positive": "Observe a read-only draft preview and replay a verified worker close after confirmed stop in a linked checkout.",
+      "negative": "Refuse an unknown output, a standalone run, changed run authority and denied close reconciliation before unauthorized effects.",
+      "owners": {
+        "skills/process-roadmap/SKILL.md": "Which milestone phase can proceed?",
+        "skills/process-roadmap/agents/openai.yaml": "allow_implicit_invocation: false",
+        "skills/process-roadmap/references/preview.md": "Roadmap preview format v1",
+        "skills/process-roadmap/examples/derivation-backends.json": "prepared-derivations",
+        "skills/process-roadmap/references/dispatch.md": "Dispatch authorized milestones",
+        "skills/process-roadmap/scripts/dispatch.py": "@dispatch",
+        "skills/process-roadmap/scripts/worker.py": "@worker",
+        "skills/process-roadmap/scripts/roadmap.py": "@roadmap"
+      }
+    },
     "acceptance": {
       "mode": "both",
       "positive": "Select only the intended unit and validate the exact red and green calls",
@@ -235,8 +250,8 @@
     },
     "review": {
       "mode": "both",
-      "positive": "Select the other reviewer, check the panel verdict, match both plan findings and settle inherited questions. Measure a scoped Codex review through both workflow paths while preserving the legacy journal",
-      "negative": "Reject absent driver, unsupported verdict, omitted plan finding F2 and unanswered question. Refuse a duplicate scoped review before dispatch",
+      "positive": "Select the other reviewer, check the panel verdict, match explicit IDs and numbered plan findings and settle inherited questions. Measure a scoped Codex review through both workflow paths while preserving the legacy journal",
+      "negative": "Reject absent driver, unsupported verdict, omitted plan finding F2 in either format and unanswered question. Refuse a duplicate scoped review before dispatch",
       "owners": {
         "skills/review-pr/SKILL.md": "read the supplied PR diff after opening this skill",
         "skills/review-panel/SKILL.md": "panel-synthesis --round-id ROUND --clusters CLAIMS.json",
@@ -385,6 +400,14 @@
     }
   },
   "documents": {
+    "skills/process-roadmap/SKILL.md": {
+      "dvtp": "fc9830fdd0fe7b6bb900234765382e39aff6014b4fa71a988117212c9f776946",
+      "dvtm": "f7d69a5bc66a36d30342a67a2de50481a2d6552a3f5f69918743056b3fbda96d"
+    },
+    "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+    "skills/process-roadmap/references/preview.md": "2e047a15e9d146b1b19b989544f0f0454dfaea9cff319bd800af60947adb3194",
+    "skills/process-roadmap/references/dispatch.md": "d770a4cee257003d95953def57cce569c54b4faeaaadd8e2b7f2ce96c674ff74",
+    "skills/process-roadmap/examples/derivation-backends.json": "2d617d164b1da0000db9fdb97cd23e45ad7545c92ac9fd54b6910757bceccbe5",
     ".claude-plugin/plugin.json": {
       "dvtp": "2ae6e6a143a3ccc53882ef1c551e77e647d6e2d6433432ef117b9f61bfd0aa35",
       "dvtm": "dc3a2e34a22ae009ecf19ff6b308b971b7a01c98452e52a61d560be11c04fa10"
@@ -481,8 +504,8 @@
     "skills/process-milestone-phase/references/standing-rules.md": "91dd2fd953ef81e00bdd1775684298ce901254f9e4b9fe9ef0b39a5b2484a007",
     "skills/process-milestone-phase/references/verification-selection.md": "b7c8d51b4613dd0a00f17404b35173631b72d280b7d4e872133725239e131f22",
     "skills/process-milestone/SKILL.md": {
-      "dvtp": "70dd3c1c91f8d68b3d8bcfe9cdc75939ad5a5e367b558f84c5d1f5bc7d6f4ed4",
-      "dvtm": "7b90b0a3a21b99b092dabb67f724091adf61e3cdb357a251df38260e2c827955"
+      "dvtp": "3d58adbda32d5f6e69e55efe94952c36454b69137d4afb78b744a30141bcde8f",
+      "dvtm": "13836596338aea9a01065939a4821b8823d9f81ce6db644ccd3c57adec5b6e90"
     },
     "skills/process-phase/SKILL.md": {
       "dvtp": "2fe93fdfcd6674eac54fee69b5ab8c7126067557c70891df259ff2ac5596e046",
@@ -623,6 +646,12 @@
     "skills/commit-checks/references/feature-inventory.json": "8b27875f16a1c619d85790611e8821631f0819e6f25c3a2f13c7eed2c0679ca7"
   },
   "observations": {
+    "roadmap": [
+      ["draft-wait", "verified-worker-close"],
+      ["unknown-output", "missing-supervisor"]
+    ],
+    "dispatch": ["released-after-stop", "run-authority-wait"],
+    "worker": ["verified-worker-close", "close-reconciliation-wait"],
     "dvt_python": [
       "one argument\n",
       "dvt-python: cannot find 'missing-interpreter'. Set DVT_PYTHON to Python 3.11 or newer.\n"

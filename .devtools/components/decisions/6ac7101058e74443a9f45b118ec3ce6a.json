@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend paired installed checks to cover explicit dispatch and refusal.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "e6c1b1ab4ec34ea7a14cdeec097dceb0",
+    "5f0a30f3ee8e4ad58e4bbe246c04e1d7"
+  ],
+  "version": 1,
+  "id": "6ac7101058e74443a9f45b118ec3ce6a"
+}

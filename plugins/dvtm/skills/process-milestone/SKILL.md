@@ -227,6 +227,12 @@ because phases look independent. Optional phases cannot supply required inputs.
 For a completed requested milestone, report its recorded result unless the owner
 explicitly asks to reopen it.
 
+When process-roadmap selects this milestone, its worker runs the same ordered walk in
+a separate checkout process. Check its own plan, grants and remaining effect limits.
+Reconcile each phase receipt before exchanging paths and check close admission before
+any close effect. Keep ownership until the host verifies the receipt and confirms stop.
+See the [dispatch contract](../process-roadmap/references/dispatch.md).
+
 For an authorized unattended milestone, the ongoing trusted supervisor calls the installed
 coders `advance(route, selection, supervisor)` once for the walk. Its callbacks carry
 out the plan, nested phase and close operations below. On hand-off, reconcile the

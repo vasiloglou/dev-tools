@@ -2945,11 +2945,11 @@ def says_none(text: str) -> bool:
     return any(line.strip() == NO_FINDINGS for line in text.splitlines())
 
 
-def _review_lines(answer):
-    """Yield non-example lines and whether they are inside a list item."""
+def _review_lines(answer, *, headings=False):
+    """Share fence and list boundaries between heading and declaration readers."""
     fence = None
     columns = [0]
-    for raw in answer.splitlines():
+    for index, raw in enumerate(answer.splitlines()):
         line = raw.expandtabs(4)
         indent = len(line) - len(line.lstrip(" "))
         if fence:
@@ -2971,6 +2971,8 @@ def _review_lines(answer):
             columns.pop()
         # A thematic break ends a list and cannot start a new item.
         if re.fullmatch(r"([-*])(?: *\1){2,} *", line[indent:]):
+            if headings:
+                yield index, raw, True
             continue
         nested = columns[-1] > 0
         item = re.match(r"(?:[0-9]{1,9}[.)]|[-*+]) +", line[indent:])
@@ -2982,18 +2984,21 @@ def _review_lines(answer):
             base = columns[-1]
             fence = marker[1], base if indent < base + 4 else indent
             continue
-        yield raw, nested
+        yield index, raw, nested or bool(headings and item)
     if fence:
         raise ValueError("ambiguous numbered findings: unclosed example fence")
+
+
+FINDING_LABEL = re.compile(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)")
 
 
 def declarations(answer):
     """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
     labels, summaries, numbered = [], [], []
     competing_list = False
-    for line, nested in _review_lines(answer):
+    for _, line, nested in _review_lines(answer):
         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
-        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
+        label = FINDING_LABEL.match(item)
         if not label:
             # Plain steps can accompany explicit IDs or an empty approval. They
             # compete only when this seat also uses implicit finding numbers.
@@ -3026,6 +3031,44 @@ def declarations(answer):
     # A class table can stand alone or summarize declarations anywhere in the report.
     declared = set(labels)
     return labels + [fid for fid in summaries if fid not in declared]
+
+
+def numbered_findings(answer, headings=None):
+    """Read direct numbered headings and keep them out of list recognition."""
+    section = previous = None
+    numbers = []
+    for index, line, block in _review_lines(answer, headings=True):
+        heading = re.fullmatch(r" {0,3}(#{1,6})(?:[ \t]+(.*))?", line)
+        underline = re.fullmatch(r" {0,3}(=+|-+)[ \t]*", line)
+        if heading and not block:
+            level = len(heading[1])
+            title = re.sub(r"(?:^|[ \t]+)#+[ \t]*$", "", heading[2] or "").strip()
+            position = index
+        elif underline and previous and previous[1] == index - 1:
+            level = 1 if underline[1][0] == "=" else 2
+            title, position = previous
+        else:
+            # Only adjacent paragraph text can take a Setext underline.
+            previous = None
+            if not block and not underline and not line.expandtabs(4).startswith("    ") and not line.lstrip().startswith(">"):
+                previous = line.strip(), index
+            continue
+        previous = None
+        if section and level <= section:
+            section = None
+        title = re.sub(r"^(\*\*|__)(.+?)\1(?!\w)", r"\2", title)
+        label = re.fullmatch(r"(?:(?:plan|contract|review) )?(?:findings|defects)(?: *\(([^)]+)\))?[:.?!—–-]?", title, re.I)
+        if label:
+            section = None if (label[1] or "").strip().lower() in ("none", "0") else level
+        elif section and level == section + 1:
+            item = re.match(r"([0-9]+)\.[ \t]+(\S.*)", title)
+            if item:
+                if FINDING_LABEL.match(item[2]):
+                    raise ValueError("ambiguous numbered findings: explicit finding ID in heading")
+                numbers.append(item[1])
+                if headings is not None:
+                    headings.add(position)
+    return numbers
 
 
 def plan_convergence(history):
@@ -3564,10 +3607,17 @@ def plan_rows(text, rows, answers, obligations):
     expected, problems = set(), []
     for seat, answer in answers.items():
         try:
-            labels = declarations(answer)
+            headings = set()
+            numbers = numbered_findings(answer, headings)
+            labels = declarations("\n".join("" if i in headings else line
+                                            for i, line in enumerate(answer.splitlines())))
         except ValueError as exc:
             problems.append(f"{seat}: {exc}")
             continue
+        if numbers:
+            if labels or any(number != str(i) for i, number in enumerate(numbers, 1)):
+                problems.append(f"{seat}: use one finding format and consecutive unique numbers starting at 1")
+            labels.extend("F" + number for number in numbers)
         verdict = terminal_verdict(answer)
         if (verdict not in VERDICTS or sum(terminal_verdict(line.lstrip("# ")) in VERDICTS
                                            for line in answer.splitlines()) != 1

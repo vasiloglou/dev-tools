@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Replay replacements with the same Git proof reader and recheck active tickets before accepting a receipt.",
+  "files": [
+    "skills/milestone/process-roadmap/scripts/roadmap.py",
+    "skills/milestone/process-roadmap/scripts/dispatch.py"
+  ],
+  "receipts": [
+    "7bfb50628f7b4ea5b422f2d76be6e3c9",
+    "708b10b8dd9e48f2bd7662273b4ee611"
+  ],
+  "version": 1,
+  "id": "a528524b262346caa66ffc8c082a9fd3"
+}

@@ -92,11 +92,11 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "2e7abc77da2df18b092fa641cc622a7b6512dd331f9746ca97d11a52c8c57f8d"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "c8a56f8779689c6a58b479c1236d00f278eea8cb7067a96c6f8d462e72ef1723"
+CASE_SHA256 = "c23ddd8b61562926c70d4bd8e913dd7cbebd092e82fb5613b0343347f15af025"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
-    "milestone": {"milestone"},
+    "milestone": {"milestone", "roadmap-preview"},
     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
              "components", "existing-applications", "ownership", "audit", "choices", "governance", "commits",
              "reach", "upgrade", "handoff", "cleanup"},
@@ -126,6 +126,10 @@ ADDITIONS.update({"skills/gnd-existing-applications/SKILL.md", "skills/gnd-exist
 ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml",
                   "skills/dependency-exposure/scripts/partition_forecast.py",
                   "skills/dependency-exposure/references/forecast.md"})
+ADDITIONS.update({f"skills/process-roadmap/{name}" for name in (
+    "SKILL.md", "agents/openai.yaml", "scripts/roadmap.py", "references/preview.md",
+    "examples/derivation-backends.json", "references/dispatch.md", "scripts/dispatch.py", "scripts/worker.py",
+)})
 
 
 def require(condition, message):
@@ -267,7 +271,8 @@ def guidance(files, provider, owners, documents):
             name = Path(path).parent.name
             require(f"name: {name}\n" in body and f"Installed from the `{provider}` plugin" in body,
                     f"{path}: missing installed identity")
-            if name in (*ENTRIES.values(), "start-milestone", "process-milestone", "process-phase", "dependency-exposure"):
+            if name in (*ENTRIES.values(), "start-milestone", "process-milestone", "process-roadmap",
+                        "process-phase", "dependency-exposure"):
                 guard = ["${CLAUDE_PLUGIN_ROOT}/bin/dvt-python", "${CLAUDE_PLUGIN_ROOT}/" + ROUTER,
                          "resolve", "--project", ".", "--harness", "HARNESS"]
                 if name != "process-phase":
@@ -808,6 +813,203 @@ class _RoadmapProbe:
         raise AssertionError("unselected review")
 
 
+def close_git(root, *args):
+    return invoke(root, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                  *args)[0].strip()
+
+
+class CloseFixture:
+    """A receipted one-phase topic. The installed adapter owns the entire next transition."""
+
+    folder = ".planning/milestones/catalog"
+    phase_path = folder + "/002-phase-1.md"
+    close_path = folder + "/003-close.md"
+    inputs_path = folder + "/evidence/close/inputs.json"
+
+    @classmethod
+    def seed(cls, project, plugin):
+        checkout = project.parent / "catalog worker"
+        provider = plugin.name
+        config = dict(version=1, workflow="milestone", providers={"codex": provider},
+                      delivery={"codex": "plugin", "claude": "disabled"})
+        (project / CONFIG).write_text(json.dumps(config))
+        ref = "refs/heads/topic/catalog"
+        item = dict(slug="catalog", ref=ref, base={"ref": "refs/heads/main"},
+                    writes={"phase-1": [cls.folder + "/"], "close": [cls.folder + "/"]})
+        manifest = json.dumps(dict(version=1, milestones=[item], outputs=[], inputs=[])).encode()
+
+        def write(root, path, data):
+            target = root / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+            return dict(path=path, sha256=digest(data))
+
+        write(project, ".planning/roadmaps/catalog.json", manifest)
+        notes = cls.folder + "/notes/"
+        plan = write(project, notes + "catalog-plan.md", b"# Catalog\n\n### Phase 1 - Build\n")
+        review = write(project, notes + "review.md", b"Reviewed the catalog plan\n")
+        ruling = write(project, cls.folder + "/001-plan.md", b"Approved the reviewed plan\n")
+        spec = write(project, notes + "phase-1-spec.md", b"# Build catalog\n")
+        gate = write(project, notes + "phase-1-gate.md", b"Approved the build spec\n")
+        close_git(project, "add", ".")
+        close_git(project, "commit", "-qm", "Approve catalog")
+        base = close_git(project, "rev-parse", "HEAD")
+        close_git(project, "worktree", "add", "-qb", "topic/catalog", checkout, base)
+        history = dict(project=base, slug="catalog", unit="phase-1", plan_sha256=plan["sha256"],
+                       base=base, predecessor=None, links=[])
+        inputs = write(checkout, cls.folder + "/evidence/phase-1/inputs.json", json.dumps(history).encode())
+        marker = "dvt-roadmap-record " + json.dumps(dict(inputs=inputs, outputs={}))
+        phase = write(checkout, cls.phase_path, ("# Phase receipt\n" + marker + "\n").encode())
+        close_git(checkout, "add", cls.folder)
+        close_git(checkout, "commit", "-qm", "Complete phase one")
+        phase["revision"] = close_git(checkout, "rev-parse", "HEAD")
+        common = Path(close_git(project, "rev-parse", "--path-format=absolute", "--git-common-dir")).resolve()
+        identity = dict(project=base, common_sha256=digest(os.fsencode(common)))
+        grant = dict(identity, provider=provider, manifest_sha256=digest(manifest), selected=["catalog"], workers=1)
+        private = project.parent
+        for name in ("state", "traces"):
+            (private / name).mkdir(mode=0o700)
+        route = dict(repo=str(checkout), branch="topic/catalog", state=str(private / "state"),
+                     trace_root=str(private / "traces"), model="gpt-5", version="0.177.4",
+                     producer="controller", executable=sys.executable, reviews=1, max_turns=1, timeout=10)
+        selected = dict(scope="milestone", milestone="catalog", phase=None, phases=["phase-1"],
+                        provider=provider, harness="codex",
+                        verification=dict(native=True, capture=True, review=True, refactoring=True))
+        binding = dict(identity, slug="catalog", ref=ref, checkout=str(checkout), create=False, auto=False,
+                       plan_sha256=plan["sha256"], route=route, selection=selected, account="fixture",
+                       enforce_paths=True, limits=dict(capture=0, controller=0, repair=0, review=1, commit=1))
+        return cls(dict(grant=grant, binding=binding, review=review, ruling=ruling,
+                        spec_ruling=dict(gate, spec_sha256=spec["sha256"]), phase=phase))
+
+    def __init__(self, data):
+        self.data = data
+        self.root = Path(data["binding"]["checkout"])
+        self.close_pin = None
+        self.charges = {}
+        self.slot = None
+        self.deny_close = True
+
+    def run_grant(self):
+        return self.data["grant"]
+
+    def binding(self, slug):
+        observed(slug, "catalog")
+        return self.data["binding"]
+
+    def verify(self, slug, unit, tip):
+        phase = self.data["phase"]
+        if slug != "catalog" or unit not in ("phase-1", "close"):
+            return None
+        if tip != phase["revision"] and (not self.close_pin or tip != self.close_pin["revision"]):
+            return None
+        fact = dict(project=self.run_grant()["project"], slug=slug, unit=unit, tip=tip,
+                    plan_sha256=self.binding(slug)["plan_sha256"], review=self.data["review"],
+                    ruling=self.data["ruling"])
+        if unit == "phase-1":
+            return dict(fact, record=phase, spec_ruling=self.data["spec_ruling"])
+        return dict(fact, record=self.close_pin if self.close_pin and self.close_pin["revision"] == tip else None)
+
+    def reserve(self, ticket):
+        observed((ticket["unit"], self.slot), ("close", None))
+        self.slot = ticket["attempt"]
+        return self.slot
+
+    def release(self, slot):
+        require(slot == self.slot and self.stopped(self.handle), "release without confirmed stop")
+        self.slot = None
+
+    def setup(self, ticket):
+        raise AssertionError("existing topic needs no setup")
+
+    def launch(self, ticket):
+        observed(ticket["attempt"], self.slot)
+        script = 'import runpy,sys; runpy.run_path(sys.argv[1])["close_child"]()'
+        self.payload = json.dumps([self.data, self.deny_close, str(self.worker_path), ticket])
+        self.handle = subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", script, __file__],
+                                       cwd=self.root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                       stderr=subprocess.PIPE, text=True)
+        return self.handle
+
+    def wait(self, handles):
+        observed(handles, [self.handle])
+        try:
+            out, err = self.handle.communicate(self.payload, timeout=40)
+        except subprocess.TimeoutExpired:
+            self.handle.kill()
+            self.handle.communicate()
+            raise
+        require(self.handle.returncode == 0 and not err, "close child failed " + err[-180:])
+        status, charges = json.loads(out)
+        observed([status, charges], ["wait", []] if self.deny_close else ["completed", ["review", "commit"]])
+        if not self.deny_close:
+            # Re-read the committed close through the coordinator's Git database.
+            self.close_pin = self.committed_pin(Path.cwd())
+        return dict(attempt=self.slot)
+
+    def stopped(self, handle):
+        return handle is self.handle and handle.poll() is not None
+
+    def committed_pin(self, observer):
+        rev = close_git(observer, "rev-parse", self.binding("catalog")["ref"])
+        raw = subprocess.check_output(["git", "show", rev + ":" + self.close_path], cwd=observer)
+        return dict(revision=rev, path=self.close_path, sha256=digest(raw))
+
+    def authorize(self, route, selection, unit, stage, work):
+        binding = self.binding("catalog")
+        observed((route, selection, unit, work), (binding["route"], binding["selection"], None, None))
+        return stage in {"admission", "inputs", "plan", "exit-gates", "close-review", "review",
+                         "sweep", "close-ruling", "close-record", "commit", "close", "close-reconciliation"} and (
+                             stage != "close-reconciliation" or not self.deny_close)
+
+    def state(self):
+        return dict(completed=["phase-1"], closed=bool(self.close_pin), repair=False, recovery=False)
+
+    def receipt(self, unit):
+        return unit == "phase-1" or unit is None and bool(self.close_pin)
+
+    def reconcile(self, unit):
+        return unit is None and not self.deny_close
+
+    def work(self, unit, stage):
+        raise AssertionError("a verified final phase must never request a coding turn")
+
+    def record_path(self, unit):
+        observed(unit, None)
+        return self.close_path
+
+    def debit(self, attempt, unit, action, key):
+        observed((attempt, unit), (self.slot, "close"))
+        require(action in ("review", "commit") and action not in self.charges.values(), "unexpected debit")
+        self.charges[key] = action
+        return True
+
+    def review(self, stage, unit):
+        return (stage, unit) == ("close-review", None) and "review" in self.charges.values()
+
+    def stage(self, stage, unit, proof):
+        observed((unit, proof), (None, None))
+        if stage == "close-record":
+            (self.root / self.close_path).write_text("# Reviewed catalog close\n")
+        elif stage == "close":
+            require("commit" in self.charges.values(), "commit before debit")
+            close_git(self.root, "add", "--", self.close_path, self.inputs_path)
+            close_git(self.root, "commit", "-qm", "Close catalog")
+            self.close_pin = self.committed_pin(self.root)
+        else:
+            require(stage in {"exit-gates", "plan", "sweep", "close-ruling"}, "unexpected close stage")
+        return True
+
+
+def close_child():
+    data, denied, path, ticket = json.load(sys.stdin)
+    host = CloseFixture(data)
+    host.deny_close, host.slot = denied, ticket["attempt"]
+    binding = host.binding(ticket["slug"])
+    result = runpy.run_path(path)["advance_worker"](ticket, route=binding["route"],
+                                                    selection=binding["selection"], supervisor=host)
+    print(json.dumps([result, list(host.charges.values())]))
+
+
 class _LaunchFixture:
     """A scoped journal and synthetic Codex on a private, Git-only fixture PATH."""
 
@@ -971,6 +1173,106 @@ class Probes:
                "commit", "-qm", "Initial source")
         for name in ("components", "commit-checks", "coders"):
             sys.path.insert(0, str(plugin / "skills" / name / "scripts"))
+
+    def roadmap(self, path):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp).resolve()
+            project = project_at(base)
+            env = environment(base)
+            route = dict(version=1, workflow="milestone", providers={"codex": self.plugin.name},
+                         delivery={"codex": "plugin", "claude": "disabled"})
+            (project / CONFIG).write_text(json.dumps(route))
+            planning = project / ".planning"
+            notes = planning / "milestones/catalog/notes"
+            notes.mkdir(parents=True)
+            (notes / "catalog-plan.md").write_text("# Catalog\n\n### Phase 1 · Build catalog\n")
+            roadmaps = planning / "roadmaps"
+            roadmaps.mkdir()
+            milestone = dict(slug="catalog", ref="refs/heads/topic/catalog", base={"ref": "refs/heads/main"},
+                             writes={"phase-1": ["catalog/"], "close": ["catalog/"]})
+            manifest = dict(version=1, milestones=[milestone], outputs=[], inputs=[])
+            (roadmaps / "draft.json").write_text(json.dumps(manifest))
+            unknown = dict(to="catalog", phase="phase-1", output="ghost", mode="base")
+            (roadmaps / "broken.json").write_text(json.dumps(dict(manifest, inputs=[unknown])))
+            invoke(project, "git", "add", ".", env=env)
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", "Draft catalog", env=env)
+            invoke(project, "git", "branch", "topic/catalog", env=env)
+            cli = [self.plugin / "bin/dvt-python", "-I", "-B", path]
+            before = _snapshot(base)
+            out, err = invoke(project, *cli, "draft", "preview", "--harness", "codex", env=env)
+            observed(out, "preview draft live=unavailable free=? authority=unchecked\n"
+                     "catalog selected current=phase-1 last=- worker=? phases=wait verified=- "
+                     "waits=1:verify,1:live next=verify-decision\n")
+            observed(err, "")
+            require(_snapshot(base) == before, "roadmap preview changed the fixture")
+            out, err = invoke(project, *cli, "broken", "--harness", "codex", env=env, code=2)
+            observed((out, err), ("", "error unknown-output ghost\n"))
+            require(_snapshot(base) == before, "roadmap refusal changed the fixture")
+            out, err = invoke(project, *cli, "draft", "run", "--workers", "1", "--harness", "codex",
+                              env=env, code=2, reason="supervisor")
+            observed((out, err), ("", "error supply a trusted roadmap supervisor\n"))
+            require(_snapshot(base) == before, "standalone run changed the fixture")
+        success, _ = self.close_cases(path.parent)["worker"]
+        return [["draft-wait", success], ["unknown-output", "missing-supervisor"]]
+
+    def dispatch(self, path):
+        return self.close_cases(path.parent)["dispatch"]
+
+    def worker(self, path):
+        return self.close_cases(path.parent)["worker"]
+
+    def close_cases(self, scripts):
+        """Observe the same installed transition once for its coordinator and worker."""
+        if hasattr(self, "_close_results"):
+            return self._close_results
+        with tempfile.TemporaryDirectory() as temp:
+            project = project_at(Path(temp).resolve())
+            host = CloseFixture.seed(project, self.plugin)
+            host.worker_path = scripts / "worker.py"
+            grant = host.run_grant()
+            common = project / ".git"
+            prefix = host.data["phase"]
+            with chdir(project):
+                dispatch = runpy.run_path(str(scripts / "dispatch.py"))["run"]
+                before = _snapshot(project.parent)
+                observed(dispatch(project, "catalog", selected=["catalog"], workers=2, harness="codex",
+                                  supervisor=host), (0, "wait run authority\n"))
+                require(_snapshot(project.parent) == before, "changed run grant had effects")
+                main = runpy.run_path(str(scripts / "roadmap.py"))["main"]
+                args = ["catalog", "run", "--workers", "1", "--select", "catalog", "--harness", "codex"]
+                for denied in (True, False):
+                    host.deny_close = denied
+                    before = _snapshot(host.root)
+                    with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+                        observed(main(args, supervisor=host), 0)
+                    state = "close wait close-reconciliation verified=- next=check-authority" if denied else (
+                        "completed verified=- next=none")
+                    observed((out.getvalue(), err.getvalue()), ("catalog " + state + "\n", ""))
+                    book = json.loads((common / "dvt-roadmap-reservations.json").read_bytes())
+                    observed((host.slot, book["owners"]), (None, {}))
+                    if denied:
+                        observed(book["accepted"], {})
+                        observed(close_git(host.root, "rev-parse", "HEAD"), prefix["revision"])
+                        require(_snapshot(host.root) == before, "denied close changed the worker checkout")
+
+                rev = host.close_pin["revision"]
+                observed(close_git(project, "rev-parse", rev + "^"), prefix["revision"])
+                changed = close_git(project, "diff", "--name-only", prefix["revision"], rev).splitlines()
+                observed(sorted(changed), sorted([host.close_path, host.inputs_path]))
+                observed(set(book["accepted"]), set(changed))
+                raw = subprocess.check_output(["git", "show", rev + ":" + host.inputs_path], cwd=project)
+                observed(json.loads(raw), dict(base=grant["project"], project=grant["project"], slug="catalog",
+                         unit="close", links=[], predecessor=prefix, plan_sha256=host.binding("catalog")["plan_sha256"]))
+                record = close_git(project, "show", rev + ":" + host.close_path)
+                marker = "dvt-roadmap-record "
+                markers = [line.removeprefix(marker) for line in record.splitlines() if line.startswith(marker)]
+                observed(len(markers), 1)
+                observed(json.loads(markers[0]), dict(inputs=dict(path=host.inputs_path, sha256=digest(raw)),
+                                                      outputs={}))
+        self._close_results = dict(dispatch=["released-after-stop", "run-authority-wait"],
+                                   worker=["verified-worker-close", "close-reconciliation-wait"])
+        return self._close_results
 
     def dvt_python(self, path):
         env = dict(os.environ)
@@ -3572,6 +3874,11 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         observed(problems, [])
         ids = observed([r["Id"] for r in rows], ["F1", "F2"])
         missing = check(self.root, header + first, True, plan_answers=replies)[1]
+        numbered = {"codex": "### Review Findings\n#### 1. Missing case\n#### 2. Missing flag\n"
+                             "### Checks\n#### 3. Input\nVERDICT: CHANGES_REQUESTED\n"}
+        observed(check(self.root, complete, True, plan_answers=numbered)[1], [])
+        omitted = check(self.root, header + first, True, plan_answers=numbered)[1]
+        observed(omitted, ["codex: missing F2"])
         numbered = {"agy": "1. **Missing case**\n\t~~~\n   F9. Example\n    ~~~\n3.x fails\n~~~\n    ~~~\n~~~\n- - -\n2. **Missing flag**\nVERDICT: CHANGES_REQUESTED\n"}
         observed(check(self.root, complete.replace("| codex |", "| agy |"), True, plan_answers=numbered)[1], [])
         partial = header + first.replace("| codex |", "| agy |")
@@ -3822,7 +4129,7 @@ def verified_probe_paths(requests, observations, tools):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 57, "coverage: expected 57 executable probes")
+    require(len(requests) == 60, "coverage: expected 60 executable probes")
     batches = probe_batches(requests)
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {(p, mode): pool.submit(installed_probes, p, batch)

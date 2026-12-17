@@ -1,0 +1,16 @@
+{
+  "action": "new",
+  "reason": "Reuse controller advance and milestone authority. A separate supervisor adapter must bind each unit to reserved paths and committed input history before its effects.",
+  "files": [
+    "skills/milestone/process-roadmap/scripts/worker.py"
+  ],
+  "receipts": [
+    "9f68750fb7ff44c1b5dda774c8f463fd",
+    "8213ba4c2a224f09b8710ee04840e245",
+    "03f6b95198eb4e899e76d47f9d70520b",
+    "6ca16267716d48ceae6521809551084e",
+    "79d35000220446bb93de890a80932142"
+  ],
+  "version": 1,
+  "id": "8bbfc4af7483460b8582d54841e73334"
+}
