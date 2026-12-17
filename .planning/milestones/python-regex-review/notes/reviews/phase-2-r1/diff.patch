@@ -1,0 +1,2187 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index b10428d8..8d519125 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -268,6 +268,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - inspect grant: milestone.grants
+ - inspect inherited handlers: routing.setup
+ - inspect passive checkout: coders.controller
++- inspect regex dispatch: commits.install
+ - inspect roadmap phase: routing.setup
+ - inspect sync dependencies: commits.choices
+ - install commit hook: commits.install
+@@ -634,6 +635,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - verify invocation: milestone.grants
+ - verify isolated plugin: plugins.parity
+ - verify locked acceptance evidence: phase.state
++- verify manual hook: commits.install
+ - verify milestone approvals: phase.state
+ - verify milestone dependencies: phase.state
+ - verify offline runner: plugins.release
+@@ -736,7 +738,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +14 more (graph.md)
+ - run_by: plugins.release
+ - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
+-- reread: 2026-12-16. The catalog pins the guidance in both installations and the workflow for the two-pass regex reader. The installed probe checks both script digests against that workflow.
++- reread: 2026-12-16. The catalog pins the guidance in both installations and the workflow for the two-pass regex reader. The installed probe checks both script digests against that workflow and distinguishes managed dispatch from a substituted checker.
+ 
+ ### plugins.release
+ - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax.
+@@ -750,7 +752,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-16. Release and local CI pin the same runner and catalog after the regex binding changes. The required counts and release procedure are unchanged.
++- reread: 2026-12-16. Release and local CI pin the same runner and catalog for managed and stale regex dispatch. The required counts and release procedure are unchanged.
+ 
+ ## Taking the skills into a project
+ 
+@@ -848,7 +850,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ 
+ ### commits.install
+ - does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies. Deliver governed completion checks and the feature inventory. Report passive consumer readiness without activating clients. Deliver the regex reader and bind the selected integration ref and commit to the repository prefix and worktree on explicit request.
+-- verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness, select upgrade provider, previous release bundle, provider reach upgrade, legacy bundle provenance, feature doctor, passive feature report, capture handlers, stale observer reference, quoted home paths, local trials, Python launcher, select interpreter, disable bytecode writes, bind regex target, refresh worktree binding
++- verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness, select upgrade provider, previous release bundle, provider reach upgrade, legacy bundle provenance, feature doctor, passive feature report, capture handlers, stale observer reference, quoted home paths, local trials, Python launcher, select interpreter, disable bytecode writes, bind regex target, refresh worktree binding, inspect regex dispatch, verify manual hook
+ - status: canonical
+ - modules: skills/commit-checks/scripts/install.py, skills/commit-checks/scripts/reach_adopt.py
+ - uses: (none)
+@@ -857,7 +859,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - run_by: commits.audit, commits.check, handoff.notes, plugins.parity, routing.setup
+ - also_runs: components.index
+ - tests: tests/test_commit_install.py, tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_toolchain.py
+-- reread: 2026-12-16. The runtime list supplies the companion for manual and managed installs and feeds reach adoption. Ordinary installation leaves enrollment unchanged.
++- reread: 2026-12-16. The runtime list supplies the companion for manual and managed installs and feeds reach adoption. Ordinary installation leaves enrollment unchanged. External readiness compares the supplied ref and enrollment, managed or manual dispatch and runtime bytes independently of past results.
+ 
+ ### components.index
+ - does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.; --index-only permits a supervisor to judge the search separately on its immutable Git view. Dispatches reachability queries to the isolated Python worker. Dispatches selected-root advisory safety queries through the same isolated Python worker. Explicit ontology lookup resolves exact identifiers against active source-backed reviewed assertions on the current Git view and omits withdrawn mappings. Its reuse receipt binds the consulted snapshot bytes and mapping IDs. Recheck the cited source locators and catalogue in each receipt view, including non-Python evidence.
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index 82b635f0..5d08950f 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -171,54 +171,54 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
+ | `Probes.governed(self, path)` | method | 1114 | Exercise one protected PR and both clients without client hooks or settings. |
+ | `Probes.check(self, path)` | method | 1157 | (no docstring) |
+ | `Probes.regex_review(self, path)` | method | 1183 | Run the installed checker against a candidate that would accept itself. |
+-| `Probes.pre_commit(self, path)` | method | 1276 | (no docstring) |
+-| `Probes.worktree(self)` | method | 1296 | (no docstring) |
+-| `Probes.feature_choices(self, path)` | method | 1301 | Compare actual installed decisions, persisted rows and independently scoped refusals. |
+-| `Probes.choice_authority(self, project, path, run, saved)` | method | 1376 | Check scoped exceptions and drift after reconciling an installed phase client. |
+-| `Probes.audit(self, path)` | method | 1435 | Judge the public projection independently of the private row generator. |
+-| `Probes.install(self, path)` | method | 1516 | (no docstring) |
+-| `Probes.python_contracts(self, path)` | method | 1687 | (no docstring) |
+-| `Probes.reach_adopt(self, path)` | method | 1701 | (no docstring) |
+-| `Probes.reach_upgrade(self, path)` | method | 1712 | (no docstring) |
+-| `Probes.reach_changes(self, path)` | method | 1728 | (no docstring) |
+-| `Probes.reach_evidence(self, path)` | method | 1738 | (no docstring) |
+-| `Probes.reach_gate(self, path)` | method | 1758 | (no docstring) |
+-| `Probes.reach_probe(self, path)` | method | 1768 | (no docstring) |
+-| `Probes.python_reach(self, path)` | method | 1778 | (no docstring) |
+-| `Probes.ontology_snapshot(self, path)` | method | 1787 | (no docstring) |
+-| `Probes.ontology_admission(self, path)` | method | 1809 | (no docstring) |
+-| `Probes.components_index(self, path)` | method | 1818 | (no docstring) |
+-| `Probes.rules_check(self, path)` | method | 1831 | (no docstring) |
+-| `Probes.handoff(self, path)` | method | 1849 | (no docstring) |
+-| `Probes.disk_cleanup(self, path)` | method | 1865 | (no docstring) |
+-| `Probes.phase_tool(self, path)` | method | 1884 | (no docstring) |
+-| `Probes.planning_probe(self, path, project, plan)` | method | 2167 | Keep approval separate from both advisory thresholds and outside scope. |
+-| `Probes.roadmap_approval(self, path, project)` | method | 2204 | Remove only one task claim, then restore it under the same test lock. |
+-| `Probes.partition_forecast(self, path)` | method | 2353 | Score a direction separately from a repair reported with and without a pair. |
+-| `Probes.local_review(self, path)` | method | 2420 | Exercise the strict response contract without any model, client or account. |
+-| `Probes.milestone_grants(self, path)` | method | 2435 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
+-| `Probes.action_limits(self, home, repo, path)` | method | 2496 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
+-| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 2528 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
+-| `Probes.grant_pair(ledger, witness, state)` | method | 2577 | (no docstring) |
+-| `Probes.grant_fixture(self, home, repo, previous)` | method | 2587 | Provision independently of the code under test, in the isolated worker only. |
+-| `Probes.milestone_intake(self, path)` | method | 2645 | Check signed comparisons, private exclusions and independent one-time consent. |
+-| `Probes.milestone_permissions(self, path)` | method | 2753 | Check commit and review refusals while returning the published branch pair. |
+-| `Probes.milestone_state(self, path)` | method | 2793 | (no docstring) |
+-| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2823 | (no docstring) |
+-| `Probes.coder_pool(self, path)` | method | 2865 | (no docstring) |
+-| `Probes.codex_gate(self, path)` | method | 2881 | (no docstring) |
+-| `Probes.milestone_execution(self, path)` | method | 2894 | (no docstring) |
+-| `Probes.milestone_tests(self, path)` | method | 2904 | (no docstring) |
+-| `Probes.phase_selection(self, path)` | method | 2920 | (no docstring) |
+-| `Probes.review_tool(self, path)` | method | 2941 | (no docstring) |
+-| `Probes.phase_verification(self, path)` | method | 2963 | (no docstring) |
+-| `preview_install(provider)` | function | 2974 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
+-| `probe_requests(cases)` | function | 2994 | (no docstring) |
+-| `worker()` | function | 2999 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+-| `installed_probes(provider, requests)` | function | 3033 | (no docstring) |
+-| `route_observations(lane, cell, result)` | function | 3056 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+-| `check()` | function | 3092 | (no docstring) |
+-| `main()` | function | 3130 | (no docstring) |
++| `Probes.pre_commit(self, path)` | method | 1289 | (no docstring) |
++| `Probes.worktree(self)` | method | 1309 | (no docstring) |
++| `Probes.feature_choices(self, path)` | method | 1314 | Compare actual installed decisions, persisted rows and independently scoped refusals. |
++| `Probes.choice_authority(self, project, path, run, saved)` | method | 1389 | Check scoped exceptions and drift after reconciling an installed phase client. |
++| `Probes.audit(self, path)` | method | 1448 | Judge the public projection independently of the private row generator. |
++| `Probes.install(self, path)` | method | 1529 | (no docstring) |
++| `Probes.python_contracts(self, path)` | method | 1700 | (no docstring) |
++| `Probes.reach_adopt(self, path)` | method | 1714 | (no docstring) |
++| `Probes.reach_upgrade(self, path)` | method | 1725 | (no docstring) |
++| `Probes.reach_changes(self, path)` | method | 1741 | (no docstring) |
++| `Probes.reach_evidence(self, path)` | method | 1751 | (no docstring) |
++| `Probes.reach_gate(self, path)` | method | 1771 | (no docstring) |
++| `Probes.reach_probe(self, path)` | method | 1781 | (no docstring) |
++| `Probes.python_reach(self, path)` | method | 1791 | (no docstring) |
++| `Probes.ontology_snapshot(self, path)` | method | 1800 | (no docstring) |
++| `Probes.ontology_admission(self, path)` | method | 1822 | (no docstring) |
++| `Probes.components_index(self, path)` | method | 1831 | (no docstring) |
++| `Probes.rules_check(self, path)` | method | 1844 | (no docstring) |
++| `Probes.handoff(self, path)` | method | 1862 | (no docstring) |
++| `Probes.disk_cleanup(self, path)` | method | 1878 | (no docstring) |
++| `Probes.phase_tool(self, path)` | method | 1897 | (no docstring) |
++| `Probes.planning_probe(self, path, project, plan)` | method | 2180 | Keep approval separate from both advisory thresholds and outside scope. |
++| `Probes.roadmap_approval(self, path, project)` | method | 2217 | Remove only one task claim, then restore it under the same test lock. |
++| `Probes.partition_forecast(self, path)` | method | 2366 | Score a direction separately from a repair reported with and without a pair. |
++| `Probes.local_review(self, path)` | method | 2433 | Exercise the strict response contract without any model, client or account. |
++| `Probes.milestone_grants(self, path)` | method | 2448 | Bind a real challenge to its bytes, principal and namespace at apply and use. |
++| `Probes.action_limits(self, home, repo, path)` | method | 2509 | Spend the last synthetic unit in the signed fixture. Refusal must preserve both stores. |
++| `Probes.capture_upgrade(self, home, repo, previous, cli, sign)` | method | 2541 | Require the actual reviewed edit and an unsigned refusal at each installed entry. |
++| `Probes.grant_pair(ledger, witness, state)` | method | 2590 | (no docstring) |
++| `Probes.grant_fixture(self, home, repo, previous)` | method | 2600 | Provision independently of the code under test, in the isolated worker only. |
++| `Probes.milestone_intake(self, path)` | method | 2658 | Check signed comparisons, private exclusions and independent one-time consent. |
++| `Probes.milestone_permissions(self, path)` | method | 2766 | Check commit and review refusals while returning the published branch pair. |
++| `Probes.milestone_state(self, path)` | method | 2806 | (no docstring) |
++| `Probes.premise_approval(self, tool, project, client, receipt, spec)` | method | 2836 | (no docstring) |
++| `Probes.coder_pool(self, path)` | method | 2878 | (no docstring) |
++| `Probes.codex_gate(self, path)` | method | 2894 | (no docstring) |
++| `Probes.milestone_execution(self, path)` | method | 2907 | (no docstring) |
++| `Probes.milestone_tests(self, path)` | method | 2917 | (no docstring) |
++| `Probes.phase_selection(self, path)` | method | 2933 | (no docstring) |
++| `Probes.review_tool(self, path)` | method | 2954 | (no docstring) |
++| `Probes.phase_verification(self, path)` | method | 2976 | (no docstring) |
++| `preview_install(provider)` | function | 2987 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
++| `probe_requests(cases)` | function | 3007 | (no docstring) |
++| `worker()` | function | 3012 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
++| `installed_probes(provider, requests)` | function | 3046 | (no docstring) |
++| `route_observations(lane, cell, result)` | function | 3069 | Require actual diagnostics, outcomes and effects for the selected workflow. |
++| `check()` | function | 3105 | (no docstring) |
++| `main()` | function | 3143 | (no docstring) |
+ 
+ ## devtools.release_plugins — `devtools/release_plugins.py`
+ Components: plugins.release
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 54f9d2f8..6e8a3ced 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -413,36 +413,39 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
+ | `delivery_sources(origin, adoption)` | function | 83 | (no docstring) |
+ | `deliver(unit, adoption)` | function | 102 | (no docstring) |
+ | `readiness_target(root, target, *, reader, head)` | function | 121 | Resolve the checkout, a commit target and every merge base without fetching. |
+-| `readiness_report(root, target, hook_state, detail, fix)` | function | 136 | Inspect a working clone without running its checks or changing Git configuration. |
+-| `managed_hook_readiness(hook, legacy_works)` | function | 157 | Only acknowledge a known launcher or legacy hook that can dispatch its checker. |
+-| `update_hint(root, target, adoption)` | function | 166 | (no docstring) |
+-| `report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict, legacy_wo…` | function | 177 | Report the observed hook using the doctor or phase-entry result contract. |
+-| `manual_lines(root, top, checker, hooks)` | function | 205 | (no docstring) |
+-| `install(root, *, doctor, passive, after_sync, prepare_manual, target)` | function | 214 | (no docstring) |
+-| `feature_git(root, *args, optional)` | function | 301 | Run plumbing with no ambient repository selection, helpers, fetch or locks. |
+-| `git_text(root, *args, optional)` | function | 316 | (no docstring) |
+-| `unique_fields(pairs)` | function | 321 | (no docstring) |
+-| `tracked_document(root, head, name)` | function | 328 | (no docstring) |
+-| `referenced_pages(catalog)` | function | 342 | Read local Markdown module links, ignoring examples in code spans. |
+-| `module_pages(root, context, catalog)` | function | 356 | Mirror components_index.module_inventory groups using filenames alone. |
+-| `component_pages(root, context)` | function | 403 | (no docstring) |
+-| `ownership_setup(root, head, today)` | function | 427 | (no docstring) |
+-| `hook_setup(root, context)` | function | 474 | (no docstring) |
+-| `reach_setup(root, context)` | function | 521 | (no docstring) |
+-| `capture_words(command, delivery_root)` | function | 535 | Match the quoted home prefix lexically, only for a selected plugin under this home. |
+-| `capture_command(handler, harness, *, effective, delivery_root)` | function | 570 | Parse literal lifecycle arguments. Never resolve or open a command-supplied path. |
+-| `stale_observer(target, context)` | function | 622 | (no docstring) |
+-| `capture_setup(root, context, inspect_local)` | function | 634 | (no docstring) |
+-| `attribution_setup(context)` | function | 706 | (no docstring) |
+-| `local_trials(root, context, inspect_local)` | function | 721 | (no docstring) |
+-| `milestone_trials(root, context)` | function | 766 | Only a unique committed active phase can supply a matched trial. |
+-| `feature_rows(root, *, context, inspect_local) -> list[dict]` | function | 819 | (no docstring) |
+-| `FeatureError` | class(ValueError) | 846 | Only fixed, non-consumer diagnostics may cross the CLI boundary. |
+-| `feature_report(root, *, target, harness, effective_hooks, inspect_local, delivery_root, setup_route…` | function | 850 | (no docstring) |
+-| `feature_exit(report) -> int` | function | 905 | (no docstring) |
+-| `print_features(report, *, as_json) -> None` | function | 910 | (no docstring) |
+-| `feature_cli(args)` | function | 936 | (no docstring) |
+-| `main()` | function | 966 | (no docstring) |
++| `regex_readiness(top, prefix, target, head, revision)` | function | 136 | Judge the supplied target independently of either local record, without writing a tree. |
++| `managed_project(unit, top)` | function | 188 | Mirror the project selection in the byte-checked shell launcher. |
++| `dispatch_identity(root, top, existing, checker, managed, line)` | function | 196 | Recognize only known control flow. A command buried in a script proves no dispatch. |
++| `readiness_report(root, target, hook, *, top, existing, checker, managed, line, adoption)` | function | 289 | Report dispatch evidence separately from selection and actual check results. |
++| `managed_hook_readiness(hook, legacy_works)` | function | 308 | Only acknowledge a known launcher or legacy hook that can dispatch its checker. |
++| `update_hint(root, target, adoption)` | function | 317 | (no docstring) |
++| `report_hook(root, hook, checker, *, top, target, passive, adoption, managed, manual, conflict, lega…` | function | 328 | Report the observed hook using the doctor or phase-entry result contract. |
++| `manual_lines(root, top, checker, hooks)` | function | 359 | (no docstring) |
++| `install(root, *, doctor, passive, after_sync, prepare_manual, target)` | function | 368 | (no docstring) |
++| `feature_git(root, *args, optional)` | function | 457 | Run plumbing with no ambient repository selection, helpers, fetch or locks. |
++| `git_text(root, *args, optional)` | function | 472 | (no docstring) |
++| `unique_fields(pairs)` | function | 477 | (no docstring) |
++| `tracked_document(root, head, name)` | function | 484 | (no docstring) |
++| `referenced_pages(catalog)` | function | 498 | Read local Markdown module links, ignoring examples in code spans. |
++| `module_pages(root, context, catalog)` | function | 512 | Mirror components_index.module_inventory groups using filenames alone. |
++| `component_pages(root, context)` | function | 559 | (no docstring) |
++| `ownership_setup(root, head, today)` | function | 583 | (no docstring) |
++| `hook_setup(root, context)` | function | 630 | (no docstring) |
++| `reach_setup(root, context)` | function | 677 | (no docstring) |
++| `capture_words(command, delivery_root)` | function | 691 | Match the quoted home prefix lexically, only for a selected plugin under this home. |
++| `capture_command(handler, harness, *, effective, delivery_root)` | function | 726 | Parse literal lifecycle arguments. Never resolve or open a command-supplied path. |
++| `stale_observer(target, context)` | function | 778 | (no docstring) |
++| `capture_setup(root, context, inspect_local)` | function | 790 | (no docstring) |
++| `attribution_setup(context)` | function | 862 | (no docstring) |
++| `local_trials(root, context, inspect_local)` | function | 877 | (no docstring) |
++| `milestone_trials(root, context)` | function | 922 | Only a unique committed active phase can supply a matched trial. |
++| `feature_rows(root, *, context, inspect_local) -> list[dict]` | function | 975 | (no docstring) |
++| `FeatureError` | class(ValueError) | 1002 | Only fixed, non-consumer diagnostics may cross the CLI boundary. |
++| `feature_report(root, *, target, harness, effective_hooks, inspect_local, delivery_root, setup_route…` | function | 1006 | (no docstring) |
++| `feature_exit(report) -> int` | function | 1061 | (no docstring) |
++| `print_features(report, *, as_json) -> None` | function | 1066 | (no docstring) |
++| `feature_cli(args)` | function | 1092 | (no docstring) |
++| `main()` | function | 1122 | (no docstring) |
+ 
+ ## skills.commit-checks.scripts.python_contracts — `skills/commit-checks/scripts/python_contracts.py`
+ Components: commits.check
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 75ee014d..de476046 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -9276,23 +9276,6 @@
+         "stdout": ""
+       }
+     },
+-    "14d3333d6a70c8092b21d2fb70175add9225b05f958b6978820198a9e336747b": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base line 3017), the skip count still includes every missing solo or dual matrix cell. The new executable probe expands the verified paths and leaves the zero-skip requirement intact.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "14dab9226829e7dab418ab545006a33ad062c5aa340f82ca9c61cbc2933f27d9": {
+       "base": {
+         "argv": [
+@@ -12325,23 +12308,6 @@
+         "stdout": ""
+       }
+     },
+-    "1b9d68dc450ba823e78466da444153b5efa3e4c4ed565a0700f81c37233e353d": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base lines 3004\u20133014), the solo and dual routing loop remains intact. It still validates each cell and compares both providers after the new regex probe.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "1ba03816b8337656c0961e919bdc1a9a77a6a37e7c24746af968d7d41312ee48": {
+       "base": {
+         "argv": [
+@@ -24648,6 +24614,23 @@
+         "stdout": ""
+       }
+     },
++    "378617f214c8d5181aada9a30672ef5b9c3001a25112db8993f5b83b0bb9de47": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 230). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "3792f48e5fd2563245268397c525eecd13b4b620168152396e3bbb323eac15c4": {
+       "base": {
+         "argv": [
+@@ -25853,6 +25836,23 @@
+         "stdout": ""
+       }
+     },
++    "3a16ecf12ededb3e662a32edffa8840beae1ed03121148e8fecae4fbb2acd0ce": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 2. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base lines 3004\u20133014), the solo and dual routing loop remains intact. It still validates each cell and compares both providers after the new regex probe.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "3a1855bfcff39743a2e6cee16f4ab4a8b4a877253b88649d84dd3f1b5c4929d8": {
+       "base": {
+         "argv": [
+@@ -40321,6 +40321,23 @@
+         "stdout": ""
+       }
+     },
++    "592e8861aceea8cdbea339f6f4f8e64d060c4f3fc1ffd9d8b2412ab011a74009": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 2. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base line 3017), the skip count still includes every missing solo or dual matrix cell. The new executable probe expands the verified paths and leaves the zero-skip requirement intact.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "592ec49144e8848bf55a776ff78a73912bd71b1c2633fc70536556319754c823": {
+       "base": {
+         "argv": [
+@@ -64845,23 +64862,6 @@
+         "stdout": ""
+       }
+     },
+-    "8ea37626cdf567b7b5a2c7e594e6aa087363366db08bd975f6caeb0796e36a3d": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In skills/commit-checks/scripts/check.py snapshot (base line 743), per-parent validation replaces the aggregate merge ID check. Each parent must match the HEAD hash length, contain lowercase hex and resolve to a commit.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "8ea3ed350d21cf683dfa97b4efb69730f6dc60d046da65f0b3dd8a92e67deddf": {
+       "base": {
+         "argv": [
+@@ -68863,6 +68863,23 @@
+         "stdout": ""
+       }
+     },
++    "9737fc061b61772168ccf3dc7247245090a2f76856b063a039b0ae4449a5ea22": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in readiness_report (subject commit-checks.scripts.install:readiness_report, line 142). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "97453a9c9c50630fec3d3bfd8f219cbd1748a4dd5c3ab92018ca0158b4832dc7": {
+       "base": {
+         "argv": [
+@@ -87763,6 +87780,23 @@
+         "stdout": ""
+       }
+     },
++    "c0c08e7af6ac1681520c50ac84bf5c1033ad0d33faf04322da34c77cc896cf2d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 238). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c0cc93080672b2d3ee217e8d730b2cfe34a3fee9019a514fb50c514aa68bcf23": {
+       "base": {
+         "argv": [
+@@ -89356,6 +89390,23 @@
+         "stdout": ""
+       }
+     },
++    "c437cebca0c4046757abc14a90b4688f466e0db8dd734e7139fdc0bf30565304": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 230). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c4435c3ef12dc18ab8ffdf802c5324534f68ff281fca3efd6be29ea06e071782": {
+       "base": {
+         "argv": [
+@@ -97797,6 +97848,23 @@
+         "stdout": ""
+       }
+     },
++    "d6d4f8498c081e85652393148c697cf8cfda27e13e3fb3ce0a83eef22b13919f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in readiness_report (subject commit-checks.scripts.install:readiness_report, line 142). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "d6d57f636ebd057e0b63d06d1a79598ac9b6d53bd71f9dcb13c77dcc1a0edfe5": {
+       "base": {
+         "argv": [
+@@ -99595,6 +99663,23 @@
+         "stdout": ""
+       }
+     },
++    "dafd671aa628ee3bf31f1e919f4d5cf587b97f9c43bb395d402621eab405d014": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 238). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "db077089c0a4451c68a305ad2c3a5d21f2852c539dcf3f411ef84a539fe932b5": {
+       "base": {
+         "argv": [
+@@ -99700,6 +99785,23 @@
+         "stdout": ""
+       }
+     },
++    "db29b8c2e231024fb221d03688c8699bbbaafc68b42572b4a7dbe095ebe77a4c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 2. Replay the build root with the inventory on both revisions. In devtools/release_plugins.py check_behavior (base line 222), the release still stops on failed or incomplete parity output. The regex companion raises the required totals to 197 paths and 57 executable pairs with zero skips.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "db2bdefbfef59b42ee0c88eab32865ec02c3b3109590f470da35b426c20009ac": {
+       "base": {
+         "argv": [
+@@ -103983,23 +104085,6 @@
+         "stdout": ""
+       }
+     },
+-    "e49cc81243cb544bfa6102d475943921e62d6ddba7f12cb4aee200c0e3d4fc10": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In devtools/release_plugins.py check_behavior (base line 222), the release still stops on failed or incomplete parity output. The regex companion raises the required totals to 197 paths and 57 executable pairs with zero skips.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "e4a4177834b6e8e7b8594ad0e5e54dca86aecea92c19f09804f5915743d29bd3": {
+       "base": {
+         "argv": [
+@@ -106241,6 +106326,23 @@
+         "stdout": ""
+       }
+     },
++    "e942e55655a49f0761ef9ec7113f6860d137c75d69c2dc13f7d84676ccaa9422": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 2. Replay the build root with the inventory on both revisions. In skills/commit-checks/scripts/check.py snapshot (base line 743), per-parent validation replaces the aggregate merge ID check. Each parent must match the HEAD hash length, contain lowercase hex and resolve to a commit.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e943fb092942f76a74da86c435ef22421e12207183819dde598b2e2414d39c7b": {
+       "base": {
+         "argv": [
+diff --git a/.planning/milestones/python-regex-review/notes/phase-2-REACH-START.json b/.planning/milestones/python-regex-review/notes/phase-2-REACH-START.json
+new file mode 100644
+index 00000000..2175eae3
+--- /dev/null
++++ b/.planning/milestones/python-regex-review/notes/phase-2-REACH-START.json
+@@ -0,0 +1 @@
++{"base": "31a88c748421527cfab973edaedd1bf3bc7d737a", "start": "cb1128f2f354722e3a609399c6fee490f21a2ecf", "target": "origin/main", "target_sha": "e218f4fb8d8854fc47954e4c18044f1fd2a58fbd", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/python-regex-review/notes/phase-2-progress.json b/.planning/milestones/python-regex-review/notes/phase-2-progress.json
+new file mode 100644
+index 00000000..98b3fb57
+--- /dev/null
++++ b/.planning/milestones/python-regex-review/notes/phase-2-progress.json
+@@ -0,0 +1,10 @@
++{
++  "action": "start",
++  "approval_sha256": "a4e2fa8ea30569a6e0e25ba2c38c9a3e84b43edec57ef441121cf95f1af80f32",
++  "head": "cb1128f2f354722e3a609399c6fee490f21a2ecf",
++  "milestone": "python-regex-review",
++  "phase": "phase-2",
++  "planning_dir": ".planning",
++  "previous": null,
++  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
++}
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 39634747..9b9a74ff 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -40,8 +40,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "770f5ab9ce5792cf7d2f4312dfb345ee3cbe7cfc0ce94ae20ff706378b5692d9",
+-    "tests/fixtures/plugin-parity/cells.json": "79b2bf8bb18031e3c1835bbc22af41bd5618260284e65c7a59d97cf13902b83f",
++    "devtools/plugin_parity.py": "7d04cf968bd32dce9f320055f92bc8722086f03e91d45e7c6401fbf16080df8b",
++    "tests/fixtures/plugin-parity/cells.json": "ab6996c05c9eac0e9b662e998e5373c46b03786a4e0161ea7afd6b2397276e06",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 3c16dcac..cc1b5a28 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "79b2bf8bb18031e3c1835bbc22af41bd5618260284e65c7a59d97cf13902b83f"
++CASE_SHA256 = "ab6996c05c9eac0e9b662e998e5373c46b03786a4e0161ea7afd6b2397276e06"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+@@ -1271,7 +1271,20 @@ print(sys.argv[1])
+             for script in (checker, path):
+                 pin = f'"{script.name}": "{digest(script.read_bytes())}"'
+                 require(workflow.count(pin) == 1, f"stale release pin for {script.name}")
+-            return [*clean, *covered], [staged[0], *refusal, *changed, *duplicate]
++
++            substitute.parents[1].rename(home / "candidate")
++            command(installer, "--root", project, "--prepare-manual")
++            git("config", "core.hooksPath", ".devtools/commit-checks/hooks")
++            args = ["--root", project, "--phase-readiness", "--target", "refs/heads/main"]
++            ready = json.loads(command(installer, *args)[0])
++            require(ready["checker"]["verified"] and ready["checker"]["sha256"] == digest(checker.read_bytes())
++                    and ready["checks"]["regex_review"]["selection"] == "protected"
++                    and ready["checks"]["project_rules"]["result"] == "unknown", "missing dispatch evidence")
++            substitute.write_text("raise SystemExit(0)\n")
++            stale = json.loads(command(installer, *args, code=1)[0])
++            require(not stale["checker"]["verified"] and stale["hook"]["fix"], "missing dispatch remedy")
++            return ([*clean, *covered, ready["hook"]["state"]],
++                    [staged[0], *refusal, *changed, *duplicate, stale["hook"]["state"]])
+ 
+     def pre_commit(self, path):
+         # Call the installed executable directly. No hook is installed or activated.
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 0c6aa59a..9e5db887 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "770f5ab9ce5792cf7d2f4312dfb345ee3cbe7cfc0ce94ae20ff706378b5692d9",
+-        "tests/fixtures/plugin-parity/cells.json": "79b2bf8bb18031e3c1835bbc22af41bd5618260284e65c7a59d97cf13902b83f",
++        runner: "7d04cf968bd32dce9f320055f92bc8722086f03e91d45e7c6401fbf16080df8b",
++        "tests/fixtures/plugin-parity/cells.json": "ab6996c05c9eac0e9b662e998e5373c46b03786a4e0161ea7afd6b2397276e06",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 0d6d1f2f..a990480f 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -306,8 +306,21 @@ exit 1</pre></div>
+     Bind each linked worktree before proposing <code>.devtools/regex-review.json</code>
+     and refresh the binding whenever the target advances.</p>
+   <pre class="code">"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
++"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --phase-readiness --target refs/heads/main
+ "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --staged
+ "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD</pre>
++  <p>Check readiness from outside the checkout. Compare the inspecting release with
++    Git’s hook path, dispatch and checker SHA-256. Read the target selection and
++    binding separately. A current plugin can leave an older local hook in place.
++    Exit 1 gives a repair in <code>hook.fix</code>. Preserve local edits, refresh the
++    delivered unit from a trusted release and repeat. Exit 2 requires fixing the
++    named input or target. A manual hook must use exactly <code>#!/bin/sh</code>
++    and the single line printed by <code>--prepare-manual</code>, including its
++    status handling. An earlier exit can silently bypass that line.</p>
++  <p>In a disposable linked worktree, follow the
++    <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-hook-in-a-linked-worktree">hook recovery example</a>.
++    A known old hook can accept the staged pattern while the inspector refuses
++    the bundle. After refresh the hook should reject the pattern and accept the correction.</p>
+   <p>The hook checks the selected index. The range command compares committed changes
+     cumulatively. A new policy remains pending until it lands on the target.
+     <a href="rules.html#regex-review">How the checker counts calls and applies decisions</a></p>
+diff --git a/docs/rules.html b/docs/rules.html
+index aa7da633..d95f02d1 100644
+--- a/docs/rules.html
++++ b/docs/rules.html
+@@ -341,6 +341,11 @@ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
+     adds the same signature to a test inventory. The test can succeed. With
+     <a href="adopt.html#regex-review">regex review enabled</a>, the checker reports
+     both paths and exits 1. Project rules and their overrides cannot clear that finding.</p>
++  <p><code>project_rules</code> enables component checks. It does not select regex
++    review. Use the <a href="adopt.html#regex-review">external readiness check</a>
++    to identify the actual checker, target policy and binding. Configured and
++    installed rules can still have unknown results. Look for the separate
++    verdicts in the staged or range run.</p>
+   <p>The protected target and its unique merge base with the candidate must agree on
+     <code>.devtools/regex-review.json</code> byte for byte. The policy selects source
+     directories and required inventory files. Inventory edits remain visible even
+@@ -355,7 +360,9 @@ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
+   <p>If a name may refer to several operations or to another value, the checker
+     reports each possible operation once per call. Even mutually exclusive
+     handlers can trigger review. A new uncertain call exits 1 despite a literal
+-    approval. Give the import a dedicated alias and rerun the check.</p>
++    approval. The reader can miss a helper that changes a global import, or
++    a later loop iteration that updates a closure cell captured earlier.
++    Prefer a direct import with an unambiguous alias outside the loop.</p>
+   <p>For a legitimate flat token, the owner lands a separate decision on the
+     protected target. Include the exact literal identity, maximum total count,
+     owner, rationale and review reference. Reconcile and rerun. An approved
+diff --git a/plugins/dvtm/skills/commit-checks/SKILL.md b/plugins/dvtm/skills/commit-checks/SKILL.md
+index 1ff59fd2..01ba4e48 100644
+--- a/plugins/dvtm/skills/commit-checks/SKILL.md
++++ b/plugins/dvtm/skills/commit-checks/SKILL.md
+@@ -44,6 +44,7 @@ Claude Code uses the selected plugin root.
+ 
+ ```sh
+ "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
++"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/install.py" --root . --phase-readiness --target refs/heads/main
+ "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/check.py" --staged
+ "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD
+ ```
+@@ -52,6 +53,7 @@ In Codex replace RELEASE with the absolute path to the selected installation.
+ 
+ ```sh
+ "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
++"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --phase-readiness --target refs/heads/main
+ "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --staged
+ "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD
+ ```
+@@ -75,6 +77,55 @@ Keep the checker's and adjacent `regex_review.py`'s SHA-256 pins together in
+ that trusted job. Verify the pair even when another policy chooses the runner.
+ An old bundle can silently skip review.
+ 
++### Check the hook in a linked worktree
++
++Run the external readiness command above before relying on the hook. A current
++plugin can coexist with an old checker. Read `inspector` for the inspecting
++source or provider and release, `hook` for Git's path, dispatch and launcher,
++and `checker` for the checker and reader paths, SHA-256 digests and runtime
++comparison. Under `checks`, `regex_review` shows the supplied ref, commit, policy path, selection
++and binding. `project_rules` enables component rules, which do not review
++Python patterns. A configured rule or installed script says nothing about
++a previous run. Results stay `unknown` until you inspect actual run output.
++
++For protected or pending review, require an independent inspector and matching
++enrollment and binding. Even another branch at the same commit is a mismatch.
++Set `DVT_PYTHON` to a trusted external Python 3.11+ executable or ensure
++`python3` resolves to one. Inspection checks the path without testing the
++interpreter or running the proposed scripts. The managed hook must select
++this project. For manual wiring, use an executable
++file containing exactly `#!/bin/sh` followed by the line from the trusted
++installer's `--prepare-manual`, each ending in a newline. Keep `|| exit $?`.
++Preserve custom hooks for separate review. A line after an early exit can
++satisfy the legacy unselected check while leaving dispatch unknown.
++
++Readiness exits 0 for usable setup, 1 for a local gap with a repair in
++`hook.fix`, or 2 for inspection errors. Fetch missing history, repair invalid
++target policy or restore unreadable files before retrying. With no enrollment
++or policy, older hook recognition still applies. An ordinary doctor or feature
++inventory cannot establish protected readiness.
++
++Try this control only in a disposable linked worktree with the policy below
++already on main, the listed inventory tracked, and `src/parser.py` initially
++returning its argument. Start with the reviewed 0.2.45 checker and
++a current external inspector. Bind the target. Replace the parser with
++
++```python
++import re
++def parse(s):
++    return re.compile(r"token")
++```
++
++Stage it with `git add src/parser.py`. Observe the old hook separately with
++`git hook run pre-commit`. It can exit 0 while readiness exits 1. Never run
++an unknown hook to identify it. For this disposable plugin example, preserve
++the old `.devtools/commit-checks` directory outside the worktree, then run
++the current external `install.py --root .`. For a synced unit, review and
++apply the sync update instead. Preserve local edits and recheck the ref.
++Require readiness 0, then run the hook again. Expect exit 1 naming
++`src/parser.py:3:12`, `parse` and `compile`. Restore the original function,
++stage it and repeat for exit 0. Keep the independent range check in CI.
++
+ ### Policy and decisions
+ 
+ Start with a tracked UTF-8 `.devtools/regex-review.json` like this.
+@@ -149,7 +200,10 @@ protected decision. Independently, dynamic arguments are unresolved and
+ compare by syntax, with ambiguous arguments compared together. Use literals
+ to make them reviewable. Unchanged syntax can hide changed
+ runtime values. Wildcard imports, wrappers, reflection and monkey patches
+-can escape detection.
++can escape detection. Two other possible misses are a helper that installs
++a global import conditionally or after the caller definition, and a later
++loop iteration that updates a closure cell captured by an earlier iteration.
++Prefer a direct, unambiguous import in the consuming scope outside the loop.
+ 
+ Inventory notices show net mode or content changes and earlier edits outside
+ target ancestry, even after a revert. Merges compare to their shared baseline
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/install.py b/plugins/dvtm/skills/commit-checks/scripts/install.py
+index 36d8586c..965b3a3a 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/install.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/install.py
+@@ -133,25 +133,176 @@ def readiness_target(root, target, *, reader=git, head=None):
+     return head, revision, base
+ 
+ 
+-def readiness_report(root, target, hook_state, detail, fix):
+-    """Inspect a working clone without running its checks or changing Git configuration."""
+-    checker = runpy.run_path(str(Path(__file__).with_name("check.py")))
+-    _, revision, base = readiness_target(root, target)
+-    status = checker["reachability_status"](root, base, working=True)
++def regex_readiness(top, prefix, target, head, revision):
++    """Judge the supplied target independently of either local record, without writing a tree."""
++    name = str(prefix / ".devtools/regex-review.json")
++    policy = revision and git(top, "--literal-pathspecs", "ls-tree", "-z", revision, "--", name)
++    indexed = git(top, "-c", "core.fsmonitor=false", "--literal-pathspecs", "ls-files", "-z", "--", name)
++    local = indexed or (head and git(top, "--literal-pathspecs", "ls-tree", "-z", head, "--", name))
++    selection = "protected" if policy else "pending" if local else "unselected"
++    result = dict(target=target, commit=revision, policy=name, selection=selection, result="unknown",
++                  binding="absent")
++    # A checkout cannot vouch for its own replacement checker or policy reader.
++    script = UNIT / "scripts/regex_review.py"
++    if UNIT.is_relative_to(top) or not script.is_file():
++        key = hashlib.sha256(str(prefix).encode()).hexdigest()
++        for option, record in (("--git-common-dir", "selection.json"), ("--git-dir", "binding.json")):
++            folder = Path(git(top, "rev-parse", "--path-format=absolute", option))
++            path = folder / "devtools/regex-review" / key / record
++            if policy or local or path.exists() or path.is_symlink():
++                if not UNIT.is_relative_to(top):
++                    raise ValueError("restore the trusted inspector's regex_review.py")
++                result["binding"] = "unknown"
++                return result, "use a trusted external release for --phase-readiness"
++        return result, ""
++
++    if script.resolve() != script:
++        raise ValueError("restore the trusted inspector's regex_review.py")
++    reader = runpy.run_path(str(script))
++    if policy:
++        try:
++            oid = reader["regular"](reader["entries"](top, revision, name), name)
++            reader["read_policy"](reader["blob"](top, oid, name))
++        except ValueError as exc:
++            raise ValueError(f"repair {name} on {target}: {exc}") from exc
++    _, enrollment, binding = reader["locations"](top, prefix)
++    if not any(reader["present"](p) for p in (enrollment, binding)):
++        if not policy and not local:
++            return result, ""
++    else:
++        try:
++            selected = reader["read_record"](enrollment)
++            # resolve_target checks both complete records, including the current direct ref.
++            actual = reader["resolve_target"](top, prefix, head=head, tree=None)
++            if actual == revision and selected["ref"] == target:
++                result["binding"] = "matched"
++                return result, ""
++        except ValueError:
++            pass
++        result["binding"] = "mismatched"
++    ref = target if target.startswith(("refs/heads/", "refs/remotes/")) else "REF"
++    return result, ("restore the owner's fully qualified integration ref and enrollment, then run "
++                    "install.py --bind-regex-target " + shlex.quote(ref))
++
++
++def managed_project(unit, top):
++    """Mirror the project selection in the byte-checked shell launcher."""
++    if unit.parent.name == ".devtools":
++        return unit.parent.parent
++    return next((path for path in unit.parents if (path / ".devtools.toml").is_file()
++                 or (path / ".git").exists()), top)
++
++
++def dispatch_identity(root, top, existing, checker, managed, line):
++    """Recognize only known control flow. A command buried in a script proves no dispatch."""
++    unit = checker.parents[1]
++    unknown = dict(path="unknown", sha256="unknown", reader="unknown", reader_sha256="unknown",
++                   verified=False)
++    if existing.resolve() != existing or not existing.is_file() or not os.access(existing, os.X_OK):
++        return unknown, "missing or non-executable hook"
++    expected = (UNIT / "hooks/pre-commit").read_bytes() if managed else os.fsencode("#!/bin/sh\n" + line + "\n")
++    if existing.read_bytes() != expected or (managed and managed_project(unit, top) != root):
++        return unknown, "unverified hook control flow or project root"
++    launcher = unit / "hooks/dvt-python"
++    if (launcher.resolve() != launcher or not launcher.is_file() or not os.access(launcher, os.X_OK)
++            or launcher.read_bytes() != (UNIT / "hooks/dvt-python").read_bytes()):
++        return unknown, "restore the executable dvt-python launcher"
++    info = dict(unknown, path=str(checker), reader=str(checker.with_name("regex_review.py")))
++    hashes = {"scripts/check.py": "sha256", "scripts/regex_review.py": "reader_sha256"}
++    stale = []
++    for name in RUNTIME:
++        if name.startswith("hooks/"):
++            continue
++        installed = unit / name
++        if installed.resolve() != installed or not installed.is_file():
++            stale.append(name)
++            continue
++        data = installed.read_bytes()
++        if name in hashes:
++            info[hashes[name]] = hashlib.sha256(data).hexdigest()
++        if data != (UNIT / name).read_bytes():
++            stale.append(name)
++    if stale:
++        return info, "missing or outdated " + ", ".join(stale)
++    info["verified"] = not UNIT.is_relative_to(top)
++    return info, ""
++
++
++def _inspector_identity(top):
++    manifest = UNIT.parents[1] / ".claude-plugin/plugin.json"
++    inspector = dict(path=str(UNIT / "scripts/install.py"), provider="source", version="unknown",
++                     independent=not UNIT.is_relative_to(top))
++    if UNIT.parent.name == "skills" and manifest.is_file():
++        info = json.loads(manifest.read_bytes())
++        inspector.update(provider=info["name"], version=info["version"])
++    return inspector
++
++
++def _inspect_dispatch(root, target, hook, *, top, existing, checker, managed, line, adoption, strict, repair):
++    """Annotate the hook and return checker identity and any repair independent of hook state."""
++    hook["path"] = str(existing)
++    identity, issue = dispatch_identity(root, top, existing, checker, managed, line)
++    hook["dispatch"] = "unknown" if identity["path"] == "unknown" else "managed" if managed else "manual"
++    hook["launcher"] = ("unknown" if hook["dispatch"] == "unknown"
++                        else str(checker.parents[1] / "hooks/dvt-python"))
++    python = shutil.which(os.environ.get("DVT_PYTHON", "python3"))
++    if not python or not Path(python).is_absolute() or Path(python).resolve().is_relative_to(top):
++        identity["verified"] = False
++        repair = ". ".join(filter(None, [repair, "set DVT_PYTHON to a trusted external Python 3.11+ executable"]))
++    if strict and (issue or repair):
++        fixes = [repair] if repair else []
++        if issue:
++            if managed:
++                fixes.append(update_hint(root, target, adoption))
++                fixes.append("restore the complete managed unit from the trusted release")
++            elif not existing.exists():
++                fixes.append(hook["fix"])
++            else:
++                fixes.append(f"prepare the trusted unit with install.py --prepare-manual and review {existing} "
++                             f"for exact dispatch: #!/bin/sh\n{line}\n")
++        hook.update(state="missing" if hook["state"] == "missing" else "outdated",
++                    detail=issue or repair, fix=". ".join(fixes))
++    return identity, repair
++
++
++def _rule_evidence(root, revision, base):
++    """Read reachability and configured checks from the trusted unit without running checks."""
++    script = UNIT / "scripts/check.py"
++    if script.resolve() != script or not script.is_file():
++        raise ValueError("restore the trusted inspector's check.py")
++    tool = runpy.run_path(str(script))
++    status = tool["reachability_status"](root, base, working=True)
+     if status["state"] == "not_enabled" and revision:
+         upgrade = Path(__file__).with_name("reach_upgrade.py")
+         status["inspect"] = shlex.join([sys.executable, str(upgrade), "inspect", "--project", str(root),
+                                         "--target", revision])
+-    scripts, selected, settings, config, _, _ = checker["requirements"](root)
+-    index = checker["INDEX"]
+-    rules = checker["RULES"]
+-    return {"hook": {"state": hook_state, "detail": detail, "fix": fix},
+-            "checks": {"index": {"configured": (scripts[index].is_file() or index in selected
+-                                                or settings[index].get("require_search", False)),
+-                                 "installed": scripts[index].is_file()},
+-                       "project_rules": {"configured": config.get("project_rules", False),
+-                                         "installed": scripts[rules].is_file()}},
+-            "reachability": status}
++    scripts, selected, settings, config, _, _ = tool["requirements"](root)
++    index, rules = tool["INDEX"], tool["RULES"]
++    index_info = dict(configured=(scripts[index].is_file() or index in selected
++                                  or settings[index].get("require_search", False)),
++                      installed=scripts[index].is_file())
++    rules_info = dict(configured=config.get("project_rules", False),
++                      installed=scripts[rules].is_file(), result="unknown")
++    return dict(index=index_info, project_rules=rules_info), status
++
++
++def readiness_report(root, target, hook, *, top, existing, checker, managed, line, adoption):
++    """Report dispatch evidence separately from selection and actual check results."""
++    head, revision, base = readiness_target(root, target)
++    regex, repair = regex_readiness(top, root.relative_to(top), target, head, revision)
++    inspector = _inspector_identity(top)
++    strict = regex["selection"] != "unselected" or regex["binding"] != "absent"
++    identity, repair = _inspect_dispatch(root, revision or target, hook, top=top, existing=existing,
++                                         checker=checker, managed=managed, line=line, adoption=adoption,
++                                         strict=strict, repair=repair)
++    if strict and not inspector["independent"]:
++        rules = {name: dict(configured="unknown", installed="unknown", result="unknown")
++                 for name in ("project_rules", "index")}
++        status = dict(state="unknown", detail=repair)
++    else:
++        rules, status = _rule_evidence(root, revision, base)
++    return dict(inspector=inspector, hook=hook, checker=identity,
++                checks=dict(regex_review=regex, **rules), reachability=status)
+ 
+ 
+ def managed_hook_readiness(hook, legacy_works):
+@@ -174,7 +325,7 @@ def update_hint(root, target, adoption):
+     return "inspect the delivered-unit upgrade with " + shlex.join(command)
+ 
+ 
+-def report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict,
++def report_hook(root, hook, checker, *, top, target, passive, adoption, managed, manual, conflict,
+                 legacy_works):
+     """Report the observed hook using the doctor or phase-entry result contract."""
+     active, existing, line, outdated = conflict
+@@ -195,8 +346,11 @@ def report_hook(root, hook, checker, *, target, passive, adoption, managed, manu
+         fix = ""
+     if target is not None:
+         state = "managed" if ok else "manual" if manual else "outdated" if installed else "missing"
+-        print(json.dumps(readiness_report(root, target, state, detail, fix)))
+-        return 0 if ok or manual else 1
++        hook_info = dict(state=state, detail=detail, fix=fix)
++        report = readiness_report(root, target, hook_info, top=top, existing=existing, checker=checker,
++                                  managed=managed, line=line, adoption=adoption)
++        print(json.dumps(report))
++        return int(report["hook"]["state"] not in ("managed", "manual"))
+     rows = [{"name": "commit hook", "ok": ok or manual, "detail": detail, "fix": fix}] if adoption else []
+     print(json.dumps(rows + gnd_rows(root, passive)))
+     return 0
+@@ -224,24 +378,26 @@ def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manu
+     checker = unit / "scripts/check.py"
+     launcher = hooks / "dvt-python"
+     line, legacy_line = manual_lines(root, top, checker, hooks)
+-    python = shutil.which("python3")
+-    legacy_works = False
+-    if python:
+-        legacy_works = subprocess.run([python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
+-                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0
+     existing = active / "pre-commit"
+     conflict = not uses_unit and (configured is not None or (active.is_dir() and any(
+         not h.name.endswith(".sample") and h.is_file() and os.access(h, os.X_OK) for h in active.iterdir())))
+-    manual = False
+-    outdated = False
+-    if conflict and checker.is_file() and existing.is_file() and not existing.is_symlink() and os.access(existing, os.X_OK):
+-        lines = existing.read_bytes().splitlines()
+-        has_legacy = os.fsencode(legacy_line) in lines
+-        outdated = has_legacy and not legacy_works
+-        manual = not outdated and ((os.fsencode(line) in lines and os.access(launcher, os.X_OK)) or has_legacy)
++    body = b""
++    if (conflict or target is not None) and existing.is_file() and not existing.is_symlink() and os.access(existing, os.X_OK):
++        body = existing.read_bytes()
++    lines = body.splitlines()
++    has_legacy = conflict and checker.is_file() and os.fsencode(legacy_line) in lines
++    legacy_works = False
++    if has_legacy or (uses_unit and hashlib.sha256(body).hexdigest() == LEGACY_HOOK):
++        python = shutil.which("python3")
++        if python and not Path(python).resolve().is_relative_to(top):
++            legacy_works = subprocess.run([python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
++                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0
++    outdated = has_legacy and not legacy_works
++    manual = conflict and checker.is_file() and not outdated and (
++        (os.fsencode(line) in lines and os.access(launcher, os.X_OK)) or has_legacy)
+     if doctor or target is not None:
+         details = (active if conflict else None, existing, line, outdated)
+-        return report_hook(root, hook, checker, target=target, passive=passive, adoption=adoption,
++        return report_hook(root, hook, checker, top=top, target=target, passive=passive, adoption=adoption,
+                            managed=uses_unit, manual=manual, conflict=details, legacy_works=legacy_works)
+     if prepare_manual:
+         deliver(unit, adoption)
+@@ -1016,6 +1172,8 @@ def main():
+                        prepare_manual=args.prepare_manual, target=args.target)
+     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, subprocess.TimeoutExpired) as exc:
+         print(f"commit checks: {exc}", file=sys.stderr)
++        if args.phase_readiness:
++            print("Restore readable inputs and fetch the integration ref before retrying readiness.", file=sys.stderr)
+         return 2
+ 
+ 
+diff --git a/plugins/dvtp/skills/commit-checks/SKILL.md b/plugins/dvtp/skills/commit-checks/SKILL.md
+index de546808..3ce8d771 100644
+--- a/plugins/dvtp/skills/commit-checks/SKILL.md
++++ b/plugins/dvtp/skills/commit-checks/SKILL.md
+@@ -44,6 +44,7 @@ Claude Code uses the selected plugin root.
+ 
+ ```sh
+ "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
++"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/install.py" --root . --phase-readiness --target refs/heads/main
+ "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/check.py" --staged
+ "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD
+ ```
+@@ -52,6 +53,7 @@ In Codex replace RELEASE with the absolute path to the selected installation.
+ 
+ ```sh
+ "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
++"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --phase-readiness --target refs/heads/main
+ "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --staged
+ "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD
+ ```
+@@ -75,6 +77,55 @@ Keep the checker's and adjacent `regex_review.py`'s SHA-256 pins together in
+ that trusted job. Verify the pair even when another policy chooses the runner.
+ An old bundle can silently skip review.
+ 
++### Check the hook in a linked worktree
++
++Run the external readiness command above before relying on the hook. A current
++plugin can coexist with an old checker. Read `inspector` for the inspecting
++source or provider and release, `hook` for Git's path, dispatch and launcher,
++and `checker` for the checker and reader paths, SHA-256 digests and runtime
++comparison. Under `checks`, `regex_review` shows the supplied ref, commit, policy path, selection
++and binding. `project_rules` enables component rules, which do not review
++Python patterns. A configured rule or installed script says nothing about
++a previous run. Results stay `unknown` until you inspect actual run output.
++
++For protected or pending review, require an independent inspector and matching
++enrollment and binding. Even another branch at the same commit is a mismatch.
++Set `DVT_PYTHON` to a trusted external Python 3.11+ executable or ensure
++`python3` resolves to one. Inspection checks the path without testing the
++interpreter or running the proposed scripts. The managed hook must select
++this project. For manual wiring, use an executable
++file containing exactly `#!/bin/sh` followed by the line from the trusted
++installer's `--prepare-manual`, each ending in a newline. Keep `|| exit $?`.
++Preserve custom hooks for separate review. A line after an early exit can
++satisfy the legacy unselected check while leaving dispatch unknown.
++
++Readiness exits 0 for usable setup, 1 for a local gap with a repair in
++`hook.fix`, or 2 for inspection errors. Fetch missing history, repair invalid
++target policy or restore unreadable files before retrying. With no enrollment
++or policy, older hook recognition still applies. An ordinary doctor or feature
++inventory cannot establish protected readiness.
++
++Try this control only in a disposable linked worktree with the policy below
++already on main, the listed inventory tracked, and `src/parser.py` initially
++returning its argument. Start with the reviewed 0.2.45 checker and
++a current external inspector. Bind the target. Replace the parser with
++
++```python
++import re
++def parse(s):
++    return re.compile(r"token")
++```
++
++Stage it with `git add src/parser.py`. Observe the old hook separately with
++`git hook run pre-commit`. It can exit 0 while readiness exits 1. Never run
++an unknown hook to identify it. For this disposable plugin example, preserve
++the old `.devtools/commit-checks` directory outside the worktree, then run
++the current external `install.py --root .`. For a synced unit, review and
++apply the sync update instead. Preserve local edits and recheck the ref.
++Require readiness 0, then run the hook again. Expect exit 1 naming
++`src/parser.py:3:12`, `parse` and `compile`. Restore the original function,
++stage it and repeat for exit 0. Keep the independent range check in CI.
++
+ ### Policy and decisions
+ 
+ Start with a tracked UTF-8 `.devtools/regex-review.json` like this.
+@@ -149,7 +200,10 @@ protected decision. Independently, dynamic arguments are unresolved and
+ compare by syntax, with ambiguous arguments compared together. Use literals
+ to make them reviewable. Unchanged syntax can hide changed
+ runtime values. Wildcard imports, wrappers, reflection and monkey patches
+-can escape detection.
++can escape detection. Two other possible misses are a helper that installs
++a global import conditionally or after the caller definition, and a later
++loop iteration that updates a closure cell captured by an earlier iteration.
++Prefer a direct, unambiguous import in the consuming scope outside the loop.
+ 
+ Inventory notices show net mode or content changes and earlier edits outside
+ target ancestry, even after a revert. Merges compare to their shared baseline
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/install.py b/plugins/dvtp/skills/commit-checks/scripts/install.py
+index 36d8586c..965b3a3a 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/install.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/install.py
+@@ -133,25 +133,176 @@ def readiness_target(root, target, *, reader=git, head=None):
+     return head, revision, base
+ 
+ 
+-def readiness_report(root, target, hook_state, detail, fix):
+-    """Inspect a working clone without running its checks or changing Git configuration."""
+-    checker = runpy.run_path(str(Path(__file__).with_name("check.py")))
+-    _, revision, base = readiness_target(root, target)
+-    status = checker["reachability_status"](root, base, working=True)
++def regex_readiness(top, prefix, target, head, revision):
++    """Judge the supplied target independently of either local record, without writing a tree."""
++    name = str(prefix / ".devtools/regex-review.json")
++    policy = revision and git(top, "--literal-pathspecs", "ls-tree", "-z", revision, "--", name)
++    indexed = git(top, "-c", "core.fsmonitor=false", "--literal-pathspecs", "ls-files", "-z", "--", name)
++    local = indexed or (head and git(top, "--literal-pathspecs", "ls-tree", "-z", head, "--", name))
++    selection = "protected" if policy else "pending" if local else "unselected"
++    result = dict(target=target, commit=revision, policy=name, selection=selection, result="unknown",
++                  binding="absent")
++    # A checkout cannot vouch for its own replacement checker or policy reader.
++    script = UNIT / "scripts/regex_review.py"
++    if UNIT.is_relative_to(top) or not script.is_file():
++        key = hashlib.sha256(str(prefix).encode()).hexdigest()
++        for option, record in (("--git-common-dir", "selection.json"), ("--git-dir", "binding.json")):
++            folder = Path(git(top, "rev-parse", "--path-format=absolute", option))
++            path = folder / "devtools/regex-review" / key / record
++            if policy or local or path.exists() or path.is_symlink():
++                if not UNIT.is_relative_to(top):
++                    raise ValueError("restore the trusted inspector's regex_review.py")
++                result["binding"] = "unknown"
++                return result, "use a trusted external release for --phase-readiness"
++        return result, ""
++
++    if script.resolve() != script:
++        raise ValueError("restore the trusted inspector's regex_review.py")
++    reader = runpy.run_path(str(script))
++    if policy:
++        try:
++            oid = reader["regular"](reader["entries"](top, revision, name), name)
++            reader["read_policy"](reader["blob"](top, oid, name))
++        except ValueError as exc:
++            raise ValueError(f"repair {name} on {target}: {exc}") from exc
++    _, enrollment, binding = reader["locations"](top, prefix)
++    if not any(reader["present"](p) for p in (enrollment, binding)):
++        if not policy and not local:
++            return result, ""
++    else:
++        try:
++            selected = reader["read_record"](enrollment)
++            # resolve_target checks both complete records, including the current direct ref.
++            actual = reader["resolve_target"](top, prefix, head=head, tree=None)
++            if actual == revision and selected["ref"] == target:
++                result["binding"] = "matched"
++                return result, ""
++        except ValueError:
++            pass
++        result["binding"] = "mismatched"
++    ref = target if target.startswith(("refs/heads/", "refs/remotes/")) else "REF"
++    return result, ("restore the owner's fully qualified integration ref and enrollment, then run "
++                    "install.py --bind-regex-target " + shlex.quote(ref))
++
++
++def managed_project(unit, top):
++    """Mirror the project selection in the byte-checked shell launcher."""
++    if unit.parent.name == ".devtools":
++        return unit.parent.parent
++    return next((path for path in unit.parents if (path / ".devtools.toml").is_file()
++                 or (path / ".git").exists()), top)
++
++
++def dispatch_identity(root, top, existing, checker, managed, line):
++    """Recognize only known control flow. A command buried in a script proves no dispatch."""
++    unit = checker.parents[1]
++    unknown = dict(path="unknown", sha256="unknown", reader="unknown", reader_sha256="unknown",
++                   verified=False)
++    if existing.resolve() != existing or not existing.is_file() or not os.access(existing, os.X_OK):
++        return unknown, "missing or non-executable hook"
++    expected = (UNIT / "hooks/pre-commit").read_bytes() if managed else os.fsencode("#!/bin/sh\n" + line + "\n")
++    if existing.read_bytes() != expected or (managed and managed_project(unit, top) != root):
++        return unknown, "unverified hook control flow or project root"
++    launcher = unit / "hooks/dvt-python"
++    if (launcher.resolve() != launcher or not launcher.is_file() or not os.access(launcher, os.X_OK)
++            or launcher.read_bytes() != (UNIT / "hooks/dvt-python").read_bytes()):
++        return unknown, "restore the executable dvt-python launcher"
++    info = dict(unknown, path=str(checker), reader=str(checker.with_name("regex_review.py")))
++    hashes = {"scripts/check.py": "sha256", "scripts/regex_review.py": "reader_sha256"}
++    stale = []
++    for name in RUNTIME:
++        if name.startswith("hooks/"):
++            continue
++        installed = unit / name
++        if installed.resolve() != installed or not installed.is_file():
++            stale.append(name)
++            continue
++        data = installed.read_bytes()
++        if name in hashes:
++            info[hashes[name]] = hashlib.sha256(data).hexdigest()
++        if data != (UNIT / name).read_bytes():
++            stale.append(name)
++    if stale:
++        return info, "missing or outdated " + ", ".join(stale)
++    info["verified"] = not UNIT.is_relative_to(top)
++    return info, ""
++
++
++def _inspector_identity(top):
++    manifest = UNIT.parents[1] / ".claude-plugin/plugin.json"
++    inspector = dict(path=str(UNIT / "scripts/install.py"), provider="source", version="unknown",
++                     independent=not UNIT.is_relative_to(top))
++    if UNIT.parent.name == "skills" and manifest.is_file():
++        info = json.loads(manifest.read_bytes())
++        inspector.update(provider=info["name"], version=info["version"])
++    return inspector
++
++
++def _inspect_dispatch(root, target, hook, *, top, existing, checker, managed, line, adoption, strict, repair):
++    """Annotate the hook and return checker identity and any repair independent of hook state."""
++    hook["path"] = str(existing)
++    identity, issue = dispatch_identity(root, top, existing, checker, managed, line)
++    hook["dispatch"] = "unknown" if identity["path"] == "unknown" else "managed" if managed else "manual"
++    hook["launcher"] = ("unknown" if hook["dispatch"] == "unknown"
++                        else str(checker.parents[1] / "hooks/dvt-python"))
++    python = shutil.which(os.environ.get("DVT_PYTHON", "python3"))
++    if not python or not Path(python).is_absolute() or Path(python).resolve().is_relative_to(top):
++        identity["verified"] = False
++        repair = ". ".join(filter(None, [repair, "set DVT_PYTHON to a trusted external Python 3.11+ executable"]))
++    if strict and (issue or repair):
++        fixes = [repair] if repair else []
++        if issue:
++            if managed:
++                fixes.append(update_hint(root, target, adoption))
++                fixes.append("restore the complete managed unit from the trusted release")
++            elif not existing.exists():
++                fixes.append(hook["fix"])
++            else:
++                fixes.append(f"prepare the trusted unit with install.py --prepare-manual and review {existing} "
++                             f"for exact dispatch: #!/bin/sh\n{line}\n")
++        hook.update(state="missing" if hook["state"] == "missing" else "outdated",
++                    detail=issue or repair, fix=". ".join(fixes))
++    return identity, repair
++
++
++def _rule_evidence(root, revision, base):
++    """Read reachability and configured checks from the trusted unit without running checks."""
++    script = UNIT / "scripts/check.py"
++    if script.resolve() != script or not script.is_file():
++        raise ValueError("restore the trusted inspector's check.py")
++    tool = runpy.run_path(str(script))
++    status = tool["reachability_status"](root, base, working=True)
+     if status["state"] == "not_enabled" and revision:
+         upgrade = Path(__file__).with_name("reach_upgrade.py")
+         status["inspect"] = shlex.join([sys.executable, str(upgrade), "inspect", "--project", str(root),
+                                         "--target", revision])
+-    scripts, selected, settings, config, _, _ = checker["requirements"](root)
+-    index = checker["INDEX"]
+-    rules = checker["RULES"]
+-    return {"hook": {"state": hook_state, "detail": detail, "fix": fix},
+-            "checks": {"index": {"configured": (scripts[index].is_file() or index in selected
+-                                                or settings[index].get("require_search", False)),
+-                                 "installed": scripts[index].is_file()},
+-                       "project_rules": {"configured": config.get("project_rules", False),
+-                                         "installed": scripts[rules].is_file()}},
+-            "reachability": status}
++    scripts, selected, settings, config, _, _ = tool["requirements"](root)
++    index, rules = tool["INDEX"], tool["RULES"]
++    index_info = dict(configured=(scripts[index].is_file() or index in selected
++                                  or settings[index].get("require_search", False)),
++                      installed=scripts[index].is_file())
++    rules_info = dict(configured=config.get("project_rules", False),
++                      installed=scripts[rules].is_file(), result="unknown")
++    return dict(index=index_info, project_rules=rules_info), status
++
++
++def readiness_report(root, target, hook, *, top, existing, checker, managed, line, adoption):
++    """Report dispatch evidence separately from selection and actual check results."""
++    head, revision, base = readiness_target(root, target)
++    regex, repair = regex_readiness(top, root.relative_to(top), target, head, revision)
++    inspector = _inspector_identity(top)
++    strict = regex["selection"] != "unselected" or regex["binding"] != "absent"
++    identity, repair = _inspect_dispatch(root, revision or target, hook, top=top, existing=existing,
++                                         checker=checker, managed=managed, line=line, adoption=adoption,
++                                         strict=strict, repair=repair)
++    if strict and not inspector["independent"]:
++        rules = {name: dict(configured="unknown", installed="unknown", result="unknown")
++                 for name in ("project_rules", "index")}
++        status = dict(state="unknown", detail=repair)
++    else:
++        rules, status = _rule_evidence(root, revision, base)
++    return dict(inspector=inspector, hook=hook, checker=identity,
++                checks=dict(regex_review=regex, **rules), reachability=status)
+ 
+ 
+ def managed_hook_readiness(hook, legacy_works):
+@@ -174,7 +325,7 @@ def update_hint(root, target, adoption):
+     return "inspect the delivered-unit upgrade with " + shlex.join(command)
+ 
+ 
+-def report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict,
++def report_hook(root, hook, checker, *, top, target, passive, adoption, managed, manual, conflict,
+                 legacy_works):
+     """Report the observed hook using the doctor or phase-entry result contract."""
+     active, existing, line, outdated = conflict
+@@ -195,8 +346,11 @@ def report_hook(root, hook, checker, *, target, passive, adoption, managed, manu
+         fix = ""
+     if target is not None:
+         state = "managed" if ok else "manual" if manual else "outdated" if installed else "missing"
+-        print(json.dumps(readiness_report(root, target, state, detail, fix)))
+-        return 0 if ok or manual else 1
++        hook_info = dict(state=state, detail=detail, fix=fix)
++        report = readiness_report(root, target, hook_info, top=top, existing=existing, checker=checker,
++                                  managed=managed, line=line, adoption=adoption)
++        print(json.dumps(report))
++        return int(report["hook"]["state"] not in ("managed", "manual"))
+     rows = [{"name": "commit hook", "ok": ok or manual, "detail": detail, "fix": fix}] if adoption else []
+     print(json.dumps(rows + gnd_rows(root, passive)))
+     return 0
+@@ -224,24 +378,26 @@ def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manu
+     checker = unit / "scripts/check.py"
+     launcher = hooks / "dvt-python"
+     line, legacy_line = manual_lines(root, top, checker, hooks)
+-    python = shutil.which("python3")
+-    legacy_works = False
+-    if python:
+-        legacy_works = subprocess.run([python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
+-                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0
+     existing = active / "pre-commit"
+     conflict = not uses_unit and (configured is not None or (active.is_dir() and any(
+         not h.name.endswith(".sample") and h.is_file() and os.access(h, os.X_OK) for h in active.iterdir())))
+-    manual = False
+-    outdated = False
+-    if conflict and checker.is_file() and existing.is_file() and not existing.is_symlink() and os.access(existing, os.X_OK):
+-        lines = existing.read_bytes().splitlines()
+-        has_legacy = os.fsencode(legacy_line) in lines
+-        outdated = has_legacy and not legacy_works
+-        manual = not outdated and ((os.fsencode(line) in lines and os.access(launcher, os.X_OK)) or has_legacy)
++    body = b""
++    if (conflict or target is not None) and existing.is_file() and not existing.is_symlink() and os.access(existing, os.X_OK):
++        body = existing.read_bytes()
++    lines = body.splitlines()
++    has_legacy = conflict and checker.is_file() and os.fsencode(legacy_line) in lines
++    legacy_works = False
++    if has_legacy or (uses_unit and hashlib.sha256(body).hexdigest() == LEGACY_HOOK):
++        python = shutil.which("python3")
++        if python and not Path(python).resolve().is_relative_to(top):
++            legacy_works = subprocess.run([python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
++                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0
++    outdated = has_legacy and not legacy_works
++    manual = conflict and checker.is_file() and not outdated and (
++        (os.fsencode(line) in lines and os.access(launcher, os.X_OK)) or has_legacy)
+     if doctor or target is not None:
+         details = (active if conflict else None, existing, line, outdated)
+-        return report_hook(root, hook, checker, target=target, passive=passive, adoption=adoption,
++        return report_hook(root, hook, checker, top=top, target=target, passive=passive, adoption=adoption,
+                            managed=uses_unit, manual=manual, conflict=details, legacy_works=legacy_works)
+     if prepare_manual:
+         deliver(unit, adoption)
+@@ -1016,6 +1172,8 @@ def main():
+                        prepare_manual=args.prepare_manual, target=args.target)
+     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, subprocess.TimeoutExpired) as exc:
+         print(f"commit checks: {exc}", file=sys.stderr)
++        if args.phase_readiness:
++            print("Restore readable inputs and fetch the integration ref before retrying readiness.", file=sys.stderr)
+         return 2
+ 
+ 
+diff --git a/skills/commit-checks/SKILL.md b/skills/commit-checks/SKILL.md
+index 4f9ef407..8884c9cf 100644
+--- a/skills/commit-checks/SKILL.md
++++ b/skills/commit-checks/SKILL.md
+@@ -42,6 +42,7 @@ Claude Code uses the selected plugin root.
+ 
+ ```sh
+ "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
++"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/install.py" --root . --phase-readiness --target refs/heads/main
+ "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/check.py" --staged
+ "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD
+ ```
+@@ -50,6 +51,7 @@ In Codex replace RELEASE with the absolute path to the selected installation.
+ 
+ ```sh
+ "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
++"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --phase-readiness --target refs/heads/main
+ "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --staged
+ "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD
+ ```
+@@ -73,6 +75,55 @@ Keep the checker's and adjacent `regex_review.py`'s SHA-256 pins together in
+ that trusted job. Verify the pair even when another policy chooses the runner.
+ An old bundle can silently skip review.
+ 
++### Check the hook in a linked worktree
++
++Run the external readiness command above before relying on the hook. A current
++plugin can coexist with an old checker. Read `inspector` for the inspecting
++source or provider and release, `hook` for Git's path, dispatch and launcher,
++and `checker` for the checker and reader paths, SHA-256 digests and runtime
++comparison. Under `checks`, `regex_review` shows the supplied ref, commit, policy path, selection
++and binding. `project_rules` enables component rules, which do not review
++Python patterns. A configured rule or installed script says nothing about
++a previous run. Results stay `unknown` until you inspect actual run output.
++
++For protected or pending review, require an independent inspector and matching
++enrollment and binding. Even another branch at the same commit is a mismatch.
++Set `DVT_PYTHON` to a trusted external Python 3.11+ executable or ensure
++`python3` resolves to one. Inspection checks the path without testing the
++interpreter or running the proposed scripts. The managed hook must select
++this project. For manual wiring, use an executable
++file containing exactly `#!/bin/sh` followed by the line from the trusted
++installer's `--prepare-manual`, each ending in a newline. Keep `|| exit $?`.
++Preserve custom hooks for separate review. A line after an early exit can
++satisfy the legacy unselected check while leaving dispatch unknown.
++
++Readiness exits 0 for usable setup, 1 for a local gap with a repair in
++`hook.fix`, or 2 for inspection errors. Fetch missing history, repair invalid
++target policy or restore unreadable files before retrying. With no enrollment
++or policy, older hook recognition still applies. An ordinary doctor or feature
++inventory cannot establish protected readiness.
++
++Try this control only in a disposable linked worktree with the policy below
++already on main, the listed inventory tracked, and `src/parser.py` initially
++returning its argument. Start with the reviewed 0.2.45 checker and
++a current external inspector. Bind the target. Replace the parser with
++
++```python
++import re
++def parse(s):
++    return re.compile(r"token")
++```
++
++Stage it with `git add src/parser.py`. Observe the old hook separately with
++`git hook run pre-commit`. It can exit 0 while readiness exits 1. Never run
++an unknown hook to identify it. For this disposable plugin example, preserve
++the old `.devtools/commit-checks` directory outside the worktree, then run
++the current external `install.py --root .`. For a synced unit, review and
++apply the sync update instead. Preserve local edits and recheck the ref.
++Require readiness 0, then run the hook again. Expect exit 1 naming
++`src/parser.py:3:12`, `parse` and `compile`. Restore the original function,
++stage it and repeat for exit 0. Keep the independent range check in CI.
++
+ ### Policy and decisions
+ 
+ Start with a tracked UTF-8 `.devtools/regex-review.json` like this.
+@@ -147,7 +198,10 @@ protected decision. Independently, dynamic arguments are unresolved and
+ compare by syntax, with ambiguous arguments compared together. Use literals
+ to make them reviewable. Unchanged syntax can hide changed
+ runtime values. Wildcard imports, wrappers, reflection and monkey patches
+-can escape detection.
++can escape detection. Two other possible misses are a helper that installs
++a global import conditionally or after the caller definition, and a later
++loop iteration that updates a closure cell captured by an earlier iteration.
++Prefer a direct, unambiguous import in the consuming scope outside the loop.
+ 
+ Inventory notices show net mode or content changes and earlier edits outside
+ target ancestry, even after a revert. Merges compare to their shared baseline
+diff --git a/skills/commit-checks/scripts/install.py b/skills/commit-checks/scripts/install.py
+index 36d8586c..965b3a3a 100644
+--- a/skills/commit-checks/scripts/install.py
++++ b/skills/commit-checks/scripts/install.py
+@@ -133,25 +133,176 @@ def readiness_target(root, target, *, reader=git, head=None):
+     return head, revision, base
+ 
+ 
+-def readiness_report(root, target, hook_state, detail, fix):
+-    """Inspect a working clone without running its checks or changing Git configuration."""
+-    checker = runpy.run_path(str(Path(__file__).with_name("check.py")))
+-    _, revision, base = readiness_target(root, target)
+-    status = checker["reachability_status"](root, base, working=True)
++def regex_readiness(top, prefix, target, head, revision):
++    """Judge the supplied target independently of either local record, without writing a tree."""
++    name = str(prefix / ".devtools/regex-review.json")
++    policy = revision and git(top, "--literal-pathspecs", "ls-tree", "-z", revision, "--", name)
++    indexed = git(top, "-c", "core.fsmonitor=false", "--literal-pathspecs", "ls-files", "-z", "--", name)
++    local = indexed or (head and git(top, "--literal-pathspecs", "ls-tree", "-z", head, "--", name))
++    selection = "protected" if policy else "pending" if local else "unselected"
++    result = dict(target=target, commit=revision, policy=name, selection=selection, result="unknown",
++                  binding="absent")
++    # A checkout cannot vouch for its own replacement checker or policy reader.
++    script = UNIT / "scripts/regex_review.py"
++    if UNIT.is_relative_to(top) or not script.is_file():
++        key = hashlib.sha256(str(prefix).encode()).hexdigest()
++        for option, record in (("--git-common-dir", "selection.json"), ("--git-dir", "binding.json")):
++            folder = Path(git(top, "rev-parse", "--path-format=absolute", option))
++            path = folder / "devtools/regex-review" / key / record
++            if policy or local or path.exists() or path.is_symlink():
++                if not UNIT.is_relative_to(top):
++                    raise ValueError("restore the trusted inspector's regex_review.py")
++                result["binding"] = "unknown"
++                return result, "use a trusted external release for --phase-readiness"
++        return result, ""
++
++    if script.resolve() != script:
++        raise ValueError("restore the trusted inspector's regex_review.py")
++    reader = runpy.run_path(str(script))
++    if policy:
++        try:
++            oid = reader["regular"](reader["entries"](top, revision, name), name)
++            reader["read_policy"](reader["blob"](top, oid, name))
++        except ValueError as exc:
++            raise ValueError(f"repair {name} on {target}: {exc}") from exc
++    _, enrollment, binding = reader["locations"](top, prefix)
++    if not any(reader["present"](p) for p in (enrollment, binding)):
++        if not policy and not local:
++            return result, ""
++    else:
++        try:
++            selected = reader["read_record"](enrollment)
++            # resolve_target checks both complete records, including the current direct ref.
++            actual = reader["resolve_target"](top, prefix, head=head, tree=None)
++            if actual == revision and selected["ref"] == target:
++                result["binding"] = "matched"
++                return result, ""
++        except ValueError:
++            pass
++        result["binding"] = "mismatched"
++    ref = target if target.startswith(("refs/heads/", "refs/remotes/")) else "REF"
++    return result, ("restore the owner's fully qualified integration ref and enrollment, then run "
++                    "install.py --bind-regex-target " + shlex.quote(ref))
++
++
++def managed_project(unit, top):
++    """Mirror the project selection in the byte-checked shell launcher."""
++    if unit.parent.name == ".devtools":
++        return unit.parent.parent
++    return next((path for path in unit.parents if (path / ".devtools.toml").is_file()
++                 or (path / ".git").exists()), top)
++
++
++def dispatch_identity(root, top, existing, checker, managed, line):
++    """Recognize only known control flow. A command buried in a script proves no dispatch."""
++    unit = checker.parents[1]
++    unknown = dict(path="unknown", sha256="unknown", reader="unknown", reader_sha256="unknown",
++                   verified=False)
++    if existing.resolve() != existing or not existing.is_file() or not os.access(existing, os.X_OK):
++        return unknown, "missing or non-executable hook"
++    expected = (UNIT / "hooks/pre-commit").read_bytes() if managed else os.fsencode("#!/bin/sh\n" + line + "\n")
++    if existing.read_bytes() != expected or (managed and managed_project(unit, top) != root):
++        return unknown, "unverified hook control flow or project root"
++    launcher = unit / "hooks/dvt-python"
++    if (launcher.resolve() != launcher or not launcher.is_file() or not os.access(launcher, os.X_OK)
++            or launcher.read_bytes() != (UNIT / "hooks/dvt-python").read_bytes()):
++        return unknown, "restore the executable dvt-python launcher"
++    info = dict(unknown, path=str(checker), reader=str(checker.with_name("regex_review.py")))
++    hashes = {"scripts/check.py": "sha256", "scripts/regex_review.py": "reader_sha256"}
++    stale = []
++    for name in RUNTIME:
++        if name.startswith("hooks/"):
++            continue
++        installed = unit / name
++        if installed.resolve() != installed or not installed.is_file():
++            stale.append(name)
++            continue
++        data = installed.read_bytes()
++        if name in hashes:
++            info[hashes[name]] = hashlib.sha256(data).hexdigest()
++        if data != (UNIT / name).read_bytes():
++            stale.append(name)
++    if stale:
++        return info, "missing or outdated " + ", ".join(stale)
++    info["verified"] = not UNIT.is_relative_to(top)
++    return info, ""
++
++
++def _inspector_identity(top):
++    manifest = UNIT.parents[1] / ".claude-plugin/plugin.json"
++    inspector = dict(path=str(UNIT / "scripts/install.py"), provider="source", version="unknown",
++                     independent=not UNIT.is_relative_to(top))
++    if UNIT.parent.name == "skills" and manifest.is_file():
++        info = json.loads(manifest.read_bytes())
++        inspector.update(provider=info["name"], version=info["version"])
++    return inspector
++
++
++def _inspect_dispatch(root, target, hook, *, top, existing, checker, managed, line, adoption, strict, repair):
++    """Annotate the hook and return checker identity and any repair independent of hook state."""
++    hook["path"] = str(existing)
++    identity, issue = dispatch_identity(root, top, existing, checker, managed, line)
++    hook["dispatch"] = "unknown" if identity["path"] == "unknown" else "managed" if managed else "manual"
++    hook["launcher"] = ("unknown" if hook["dispatch"] == "unknown"
++                        else str(checker.parents[1] / "hooks/dvt-python"))
++    python = shutil.which(os.environ.get("DVT_PYTHON", "python3"))
++    if not python or not Path(python).is_absolute() or Path(python).resolve().is_relative_to(top):
++        identity["verified"] = False
++        repair = ". ".join(filter(None, [repair, "set DVT_PYTHON to a trusted external Python 3.11+ executable"]))
++    if strict and (issue or repair):
++        fixes = [repair] if repair else []
++        if issue:
++            if managed:
++                fixes.append(update_hint(root, target, adoption))
++                fixes.append("restore the complete managed unit from the trusted release")
++            elif not existing.exists():
++                fixes.append(hook["fix"])
++            else:
++                fixes.append(f"prepare the trusted unit with install.py --prepare-manual and review {existing} "
++                             f"for exact dispatch: #!/bin/sh\n{line}\n")
++        hook.update(state="missing" if hook["state"] == "missing" else "outdated",
++                    detail=issue or repair, fix=". ".join(fixes))
++    return identity, repair
++
++
++def _rule_evidence(root, revision, base):
++    """Read reachability and configured checks from the trusted unit without running checks."""
++    script = UNIT / "scripts/check.py"
++    if script.resolve() != script or not script.is_file():
++        raise ValueError("restore the trusted inspector's check.py")
++    tool = runpy.run_path(str(script))
++    status = tool["reachability_status"](root, base, working=True)
+     if status["state"] == "not_enabled" and revision:
+         upgrade = Path(__file__).with_name("reach_upgrade.py")
+         status["inspect"] = shlex.join([sys.executable, str(upgrade), "inspect", "--project", str(root),
+                                         "--target", revision])
+-    scripts, selected, settings, config, _, _ = checker["requirements"](root)
+-    index = checker["INDEX"]
+-    rules = checker["RULES"]
+-    return {"hook": {"state": hook_state, "detail": detail, "fix": fix},
+-            "checks": {"index": {"configured": (scripts[index].is_file() or index in selected
+-                                                or settings[index].get("require_search", False)),
+-                                 "installed": scripts[index].is_file()},
+-                       "project_rules": {"configured": config.get("project_rules", False),
+-                                         "installed": scripts[rules].is_file()}},
+-            "reachability": status}
++    scripts, selected, settings, config, _, _ = tool["requirements"](root)
++    index, rules = tool["INDEX"], tool["RULES"]
++    index_info = dict(configured=(scripts[index].is_file() or index in selected
++                                  or settings[index].get("require_search", False)),
++                      installed=scripts[index].is_file())
++    rules_info = dict(configured=config.get("project_rules", False),
++                      installed=scripts[rules].is_file(), result="unknown")
++    return dict(index=index_info, project_rules=rules_info), status
++
++
++def readiness_report(root, target, hook, *, top, existing, checker, managed, line, adoption):
++    """Report dispatch evidence separately from selection and actual check results."""
++    head, revision, base = readiness_target(root, target)
++    regex, repair = regex_readiness(top, root.relative_to(top), target, head, revision)
++    inspector = _inspector_identity(top)
++    strict = regex["selection"] != "unselected" or regex["binding"] != "absent"
++    identity, repair = _inspect_dispatch(root, revision or target, hook, top=top, existing=existing,
++                                         checker=checker, managed=managed, line=line, adoption=adoption,
++                                         strict=strict, repair=repair)
++    if strict and not inspector["independent"]:
++        rules = {name: dict(configured="unknown", installed="unknown", result="unknown")
++                 for name in ("project_rules", "index")}
++        status = dict(state="unknown", detail=repair)
++    else:
++        rules, status = _rule_evidence(root, revision, base)
++    return dict(inspector=inspector, hook=hook, checker=identity,
++                checks=dict(regex_review=regex, **rules), reachability=status)
+ 
+ 
+ def managed_hook_readiness(hook, legacy_works):
+@@ -174,7 +325,7 @@ def update_hint(root, target, adoption):
+     return "inspect the delivered-unit upgrade with " + shlex.join(command)
+ 
+ 
+-def report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict,
++def report_hook(root, hook, checker, *, top, target, passive, adoption, managed, manual, conflict,
+                 legacy_works):
+     """Report the observed hook using the doctor or phase-entry result contract."""
+     active, existing, line, outdated = conflict
+@@ -195,8 +346,11 @@ def report_hook(root, hook, checker, *, target, passive, adoption, managed, manu
+         fix = ""
+     if target is not None:
+         state = "managed" if ok else "manual" if manual else "outdated" if installed else "missing"
+-        print(json.dumps(readiness_report(root, target, state, detail, fix)))
+-        return 0 if ok or manual else 1
++        hook_info = dict(state=state, detail=detail, fix=fix)
++        report = readiness_report(root, target, hook_info, top=top, existing=existing, checker=checker,
++                                  managed=managed, line=line, adoption=adoption)
++        print(json.dumps(report))
++        return int(report["hook"]["state"] not in ("managed", "manual"))
+     rows = [{"name": "commit hook", "ok": ok or manual, "detail": detail, "fix": fix}] if adoption else []
+     print(json.dumps(rows + gnd_rows(root, passive)))
+     return 0
+@@ -224,24 +378,26 @@ def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manu
+     checker = unit / "scripts/check.py"
+     launcher = hooks / "dvt-python"
+     line, legacy_line = manual_lines(root, top, checker, hooks)
+-    python = shutil.which("python3")
+-    legacy_works = False
+-    if python:
+-        legacy_works = subprocess.run([python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
+-                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0
+     existing = active / "pre-commit"
+     conflict = not uses_unit and (configured is not None or (active.is_dir() and any(
+         not h.name.endswith(".sample") and h.is_file() and os.access(h, os.X_OK) for h in active.iterdir())))
+-    manual = False
+-    outdated = False
+-    if conflict and checker.is_file() and existing.is_file() and not existing.is_symlink() and os.access(existing, os.X_OK):
+-        lines = existing.read_bytes().splitlines()
+-        has_legacy = os.fsencode(legacy_line) in lines
+-        outdated = has_legacy and not legacy_works
+-        manual = not outdated and ((os.fsencode(line) in lines and os.access(launcher, os.X_OK)) or has_legacy)
++    body = b""
++    if (conflict or target is not None) and existing.is_file() and not existing.is_symlink() and os.access(existing, os.X_OK):
++        body = existing.read_bytes()
++    lines = body.splitlines()
++    has_legacy = conflict and checker.is_file() and os.fsencode(legacy_line) in lines
++    legacy_works = False
++    if has_legacy or (uses_unit and hashlib.sha256(body).hexdigest() == LEGACY_HOOK):
++        python = shutil.which("python3")
++        if python and not Path(python).resolve().is_relative_to(top):
++            legacy_works = subprocess.run([python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
++                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0
++    outdated = has_legacy and not legacy_works
++    manual = conflict and checker.is_file() and not outdated and (
++        (os.fsencode(line) in lines and os.access(launcher, os.X_OK)) or has_legacy)
+     if doctor or target is not None:
+         details = (active if conflict else None, existing, line, outdated)
+-        return report_hook(root, hook, checker, target=target, passive=passive, adoption=adoption,
++        return report_hook(root, hook, checker, top=top, target=target, passive=passive, adoption=adoption,
+                            managed=uses_unit, manual=manual, conflict=details, legacy_works=legacy_works)
+     if prepare_manual:
+         deliver(unit, adoption)
+@@ -1016,6 +1172,8 @@ def main():
+                        prepare_manual=args.prepare_manual, target=args.target)
+     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, subprocess.TimeoutExpired) as exc:
+         print(f"commit checks: {exc}", file=sys.stderr)
++        if args.phase_readiness:
++            print("Restore readable inputs and fetch the integration ref before retrying readiness.", file=sys.stderr)
+         return 2
+ 
+ 
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 5ce501ca..95fbc131 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -295,8 +295,8 @@
+     },
+     "commits": {
+       "mode": "both",
+-      "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison. Check an unselected legacy installation and a protected regex decision after reconciliation.",
+-      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check duplicate Claude declarations, capture gaps, missing milestone trials, sync exclusion of plugin companions and route failure alone. Verify text actions for a missing module page, implicit hook, unresolved provider and withheld consent for capture and trials. Reject missing regex delivery, stale pins, candidate approval or removal, integration drift and duplicate calls above the ceiling.",
++      "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison. Check an unselected legacy installation and a protected regex decision after reconciliation. Verify the managed hook against the inspecting release.",
++      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check duplicate Claude declarations, capture gaps, missing milestone trials, sync exclusion of plugin companions and route failure alone. Verify text actions for a missing module page, implicit hook, unresolved provider and withheld consent for capture and trials. Reject a substituted hook checker, missing regex delivery, stale pins, candidate approval or removal, integration drift and duplicate calls above the ceiling.",
+       "owners": {
+         "skills/commit-checks/SKILL.md": "--staged",
+         "skills/commit-checks/scripts/check.py": "@check",
+@@ -401,8 +401,8 @@
+       "dvtm": "d23d3fa6c93d415bbe8c54d469f84eec8ee25517a42d74a6c044f7119458c5b2"
+     },
+     "skills/commit-checks/SKILL.md": {
+-      "dvtp": "4ebb914ef7ab95c7cb6dcfe5560d34dbc00cc17cb83e789c426faf1252ae07d7",
+-      "dvtm": "d72c0a7370c3d626ac38bc09de36ae6f19a555db2fed7944df662708d2d2f61f"
++      "dvtp": "65acff9f371d24d536f33467c877f82b557e5af1d46514109efa14369e87be73",
++      "dvtm": "cf0b6f2afa3a98c4dc1d3d8d1153fe09273ccec3c626d89ea1a656cecbde8a81"
+     },
+     "skills/commit-checks/references/components-check.yml": "92923df630123e0119b711a2d9fb0af4f1d076b36d5fd23edb5a6bb2b1352aff",
+     "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
+@@ -1305,13 +1305,15 @@
+       [
+         "regex review exited 0",
+         "covered by EX-17",
+-        "tests/test_patterns.py"
++        "tests/test_patterns.py",
++        "managed"
+       ],
+       [
+         "src/parser.py:3:12 parse compile occurrence 1 of 1",
+         "stale or mismatched regex target binding",
+         "reconcile .devtools/regex-review.json",
+-        "occurrence 2 of 2"
++        "occurrence 2 of 2",
++        "outdated"
+       ]
+     ]
+   }
+diff --git a/tests/test_commit_checks.py b/tests/test_commit_checks.py
+index 513ab0e3..3aa05945 100644
+--- a/tests/test_commit_checks.py
++++ b/tests/test_commit_checks.py
+@@ -2484,7 +2484,7 @@ def exercise_regex_delivery(tmp, unit):
+     git(base, "config", "user.email", "example@example.invalid")
+     checker = unit / "scripts/check.py"
+     installer = unit / "scripts/install.py"
+-    for path in (Path(sys.executable), checker, unit / "scripts/regex_review.py"):
++    for path in (Path(sys.executable), checker, installer, unit / "scripts/regex_review.py"):
+         resolved = path.resolve(strict=True)
+         print(resolved, hashlib.sha256(resolved.read_bytes()).hexdigest())
+         if path != Path(sys.executable):
+@@ -2500,6 +2500,8 @@ def exercise_regex_delivery(tmp, unit):
+     bind = [sys.executable, "-I", installer, "--root", root, "--bind-regex-target", REGEX_MAIN]
+     run(root, *bind)
+     git(root, "config", "core.hooksPath", ".devtools/commit-checks/hooks")
++    readiness = [sys.executable, "-I", installer, "--root", root, "--phase-readiness", "--target", REGEX_MAIN]
++    assert json.loads(run(root, *readiness))["checker"]["verified"]
+     before = git(root, "rev-parse", "HEAD")
+     put(root, REGEX_SOURCE, REGEX_A)
+     put(root, REGEX_INVENTORY, INVENTORY_TEST + r'expected = [("compile", r"\bexample\b")]' + "\n")
+@@ -2514,6 +2516,7 @@ def exercise_regex_delivery(tmp, unit):
+     git(root, "restore", "--staged", ".")
+     run(root, sys.executable, checker, "--staged")
+     git(root, "config", "--unset", "core.hooksPath")
++    assert json.loads(run(root, *readiness, code=1))["hook"]["state"] == "missing"
+ 
+     replacement = put(root, ".devtools/commit-checks/scripts/check.py", "raise SystemExit(0)\n")
+     for policy in (None, "invalid", REGEX_SAMPLE):
+diff --git a/tests/test_commit_install.py b/tests/test_commit_install.py
+index 88ddd5ff..c97e9d2c 100644
+--- a/tests/test_commit_install.py
++++ b/tests/test_commit_install.py
+@@ -1528,3 +1528,266 @@ def test_regex_review_delivery(repo):
+     result = subprocess.run(command, cwd=repo, capture_output=True, text=True)
+     assert result.returncode == 2 and reader.name in result.stdout
+     assert install(repo, "--prepare-manual").returncode == 2
++
++
++MAIN = "refs/heads/main"
++REGEX_POLICY = ".devtools/regex-review.json"
++REGEX_CONFIG = dict(version=1, roots=["src"], inventory=["tests/test_patterns.py"], decisions=[])
++
++
++def regex_topic(repo, *, protected=True):
++    git(repo, "config", "user.name", "Fixture")
++    git(repo, "config", "user.email", "fixture@example.invalid")
++    (repo / "src").mkdir()
++    (repo / "src/parser.py").write_text("def parse(s):\n    return s\n")
++    (repo / "tests").mkdir()
++    (repo / "tests/test_patterns.py").write_text("expected = []\n")
++    if protected:
++        put_json(repo / REGEX_POLICY, REGEX_CONFIG)
++    git(repo, "add", ".")
++    git(repo, "commit", "-qm", "base")
++    git(repo, "branch", "sibling")
++    topic = repo.parent / "linked worktree"
++    git(repo, "worktree", "add", "-qb", "topic", str(topic))
++    return topic
++
++
++def preflight(topic, code, *, script=None, target=MAIN):
++    result = install(topic, "--phase-readiness", "--target", target, script=script)
++    assert result.returncode == code, result.stdout + result.stderr
++    if code == 2:
++        assert result.stderr and "Traceback" not in result.stderr
++        return
++    report = json.loads(result.stdout)
++    if code:
++        assert report["hook"]["fix"]
++    return report
++
++
++@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
++def test_regex_review_guide(repo, provider):
++    topic = regex_topic(repo)
++    script = ROOT / "plugins" / provider / FEATURE_COMMAND
++    assert install(topic, script=script).returncode == 0
++    assert install(topic, "--bind-regex-target", MAIN, script=script).returncode == 0
++    unit = topic / DEST
++    checker = unit / "scripts/check.py"
++    reader = checker.with_name("regex_review.py")
++    previous = "31a88c748421527cfab973edaedd1bf3bc7d737a"
++    checker.write_bytes(subprocess.check_output(["git", "show", f"{previous}:skills/commit-checks/scripts/check.py"],
++                                                cwd=ROOT))
++    reader.unlink()
++    source = topic / "src/parser.py"
++    source.write_text('import re\ndef parse(s):\n    return re.compile(r"token")\n')
++    git(topic, "add", "src/parser.py")
++
++    def hook(code):
++        result = subprocess.run(["git", "hook", "run", "pre-commit"], cwd=topic, text=True, capture_output=True)
++        assert result.returncode == code, result.stderr
++        return result.stdout + result.stderr
++
++    assert "regex review" not in hook(0)
++    stale = preflight(topic, 1, script=script)
++    assert stale["inspector"]["provider"] == provider
++    assert stale["inspector"]["version"] == (ROOT / "devtools/PLUGIN_VERSION").read_text().strip()
++    assert stale["hook"]["path"] == str(unit / "hooks/pre-commit")
++    assert stale["checker"]["path"] == str(checker)
++    assert stale["checker"]["sha256"] == file_hash(checker)
++    assert not stale["checker"]["verified"]
++    assert stale["checks"]["regex_review"]["selection"] == "protected"
++    assert stale["checks"]["regex_review"]["result"] == "unknown"
++    unit.rename(topic.parent / "saved unit")
++    assert install(topic, script=script).returncode == 0
++    for inspector in (script, None):
++        ready = preflight(topic, 0, script=inspector)
++        assert ready["inspector"]["provider"] == (provider if inspector else "source")
++        assert ready["checker"]["verified"] and ready["checker"]["sha256"] == file_hash(checker)
++        assert ready["checks"]["project_rules"]["configured"] is False
++        assert ready["checks"]["project_rules"]["result"] == "unknown"
++    assert "src/parser.py:3:12 parse compile" in hook(1)
++    source.write_text("def parse(s):\n    return s\n")
++    git(topic, "add", "src/parser.py")
++    assert "regex review exited 0" in hook(0)
++    (unit / "hooks/pre-commit").unlink()
++    assert preflight(topic, 1, script=script)["checker"]["path"] == "unknown"
++
++
++def staged_regex(topic, code, signal):
++    run = subprocess.run([sys.executable, "-I", UNIT / "scripts/check.py", "--staged"],
++                         cwd=topic, text=True, capture_output=True)
++    assert run.returncode == code and signal in run.stdout, run.stdout + run.stderr
++
++
++@pytest.mark.parametrize("record", ["selection", "binding"])
++@pytest.mark.parametrize("field", ["repository", "prefix", "ref", "commit", "version", "missing", "malformed"])
++def test_regex_review_records(repo, record, field):
++    topic = regex_topic(repo)
++    assert install(topic).returncode == 0
++    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
++    directory = git(topic, "rev-parse", "--path-format=absolute",
++                    "--git-dir" if record == "binding" else "--git-common-dir")
++    path, = (Path(directory) / "devtools/regex-review").glob(f"*/{record}.json")
++    if field == "missing":
++        path.unlink()
++    elif field == "malformed":
++        path.write_text("{")
++    else:
++        value = json.loads(path.read_bytes())
++        value[field] = "refs/heads/sibling" if field == "ref" else "other"
++        put_json(path, value)
++    assert "--bind-regex-target" in preflight(topic, 1)["hook"]["fix"]
++    staged_regex(topic, 2, "--bind-regex-target")
++
++
++@pytest.mark.parametrize("proposed", ["index", "head", "neither"])
++def test_regex_review_unselected(repo, proposed):
++    topic = regex_topic(repo, protected=False)
++    assert install(topic).returncode == 0
++    if proposed != "neither":
++        put_json(topic / REGEX_POLICY, REGEX_CONFIG)
++        git(topic, "add", REGEX_POLICY)
++        if proposed == "head":
++            git(topic, "commit", "--no-verify", "-qm", "proposal")
++        preflight(topic, 1)
++        staged_regex(topic, 2, "trusted target")
++    else:
++        preflight(topic, 0)
++        staged_regex(topic, 0, "unselected")
++    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
++    preflight(topic, 1, target="refs/heads/sibling")
++    preflight(topic, 1, target="main")
++    selection = "unselected" if proposed == "neither" else "pending"
++    assert preflight(topic, 0)["checks"]["regex_review"]["selection"] == selection
++    staged_regex(topic, 0, selection)
++    binding, = Path(git(topic, "rev-parse", "--git-dir")).glob("devtools/regex-review/*/binding.json")
++    put_json(binding, dict(json.loads(binding.read_bytes()), ref="refs/heads/sibling"))
++    preflight(topic, 1)
++    staged_regex(topic, 2, "mismatched")
++
++
++def test_regex_review_remote_only(repo):
++    topic = regex_topic(repo, protected=False)
++    assert install(topic).returncode == 0
++    put_json(repo / REGEX_POLICY, REGEX_CONFIG)
++    git(repo, "add", REGEX_POLICY)
++    git(repo, "commit", "--no-verify", "-qm", "activate")
++    assert preflight(topic, 1)["checks"]["regex_review"]["selection"] == "protected"
++    staged_regex(topic, 0, "unselected locally")
++    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
++    preflight(topic, 1, target="refs/heads/sibling")
++    put_json(repo / REGEX_POLICY, {})
++    git(repo, "commit", "--no-verify", "-qam", "invalid policy")
++    preflight(topic, 2)
++    preflight(topic, 2, target="refs/heads/missing")
++
++
++@pytest.mark.parametrize("protected", [False, True])
++def test_regex_review_manual_hook(repo, protected):
++    topic = regex_topic(repo, protected=protected)
++    hook = repo / ".git/hooks/pre-commit"
++    line = install(topic, "--prepare-manual").stdout.strip()
++    if protected:
++        assert install(topic, "--bind-regex-target", MAIN).returncode == 0
++    preflight(topic, 1)
++    hook.write_text(f"#!/bin/sh\ntouch ran\nexit 0\n{line}\n")
++    hook.chmod(0o755)
++    report = preflight(topic, int(protected))
++    assert report["checker"]["path"] == "unknown" and not (topic / "ran").exists()
++    hook.write_text(f"#!/bin/sh\n{line}\n")
++    assert preflight(topic, 0)["hook"]["state"] == "manual"
++    (topic / DEST / "hooks/dvt-python").write_text("#!/bin/sh\ntouch ran\n")
++    assert not preflight(topic, int(protected))["checker"]["verified"]
++    assert not (topic / "ran").exists()
++
++
++@pytest.mark.parametrize("file", ["hooks/pre-commit", "hooks/dvt-python", "scripts/check.py", "scripts/regex_review.py"])
++def test_regex_review_dispatch(repo, file):
++    topic = regex_topic(repo)
++    assert install(topic).returncode == 0
++    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
++    unit = topic / DEST
++    path = unit / file
++    path.write_text("#!/bin/sh\ntouch ran\n" if file.startswith("hooks/") else "open('ran', 'w').close()\n")
++    assert not preflight(topic, 1)["checker"]["verified"]
++    assert not (topic / "ran").exists()
++    path.unlink()
++    preflight(topic, 1)
++    path.symlink_to(UNIT / file)
++    preflight(topic, 1)
++
++
++def test_regex_review_independent_inspector(repo):
++    topic = regex_topic(repo)
++    local = topic / "skills/commit-checks"
++    shutil.copytree(UNIT, local)
++    assert install(topic).returncode == 0
++    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
++    assert preflight(topic, 0)["checker"]["verified"]
++    (local / "scripts/check.py").write_text("open('ran', 'w').close()\n")
++    preflight(topic, 1, script=local / "scripts/install.py")
++    assert not (topic / "ran").exists()
++
++
++def test_regex_review_sibling_advance(repo):
++    topic = regex_topic(repo)
++    assert install(topic).returncode == 0
++    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
++    binding, = Path(git(topic, "rev-parse", "--git-dir")).glob("devtools/regex-review/*/binding.json")
++    forged = dict(json.loads(binding.read_bytes()), ref="refs/heads/sibling")
++    put_json(binding, forged)
++    preflight(topic, 1)
++    staged_regex(topic, 2, "mismatched")
++    git(repo, "switch", "-q", "sibling")
++    put_json(repo / REGEX_POLICY, dict(REGEX_CONFIG, roots=["elsewhere"]))
++    git(repo, "commit", "--no-verify", "-qam", "remove guarded root")
++    put_json(binding, dict(forged, commit=git(repo, "rev-parse", "HEAD")))
++    (topic / "src/parser.py").write_text("import re\nre.compile('new')\n")
++    git(topic, "add", "src/parser.py")
++    preflight(topic, 1)
++    staged_regex(topic, 2, "mismatched")
++    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
++    preflight(topic, 0)
++    staged_regex(topic, 1, "src/parser.py")
++
++
++def test_regex_review_nested_dispatch(repo):
++    topic = regex_topic(repo, protected=False)
++    root = topic / "app"
++    root.mkdir()
++    config = '[[sync]]\nsource="skills/commit-checks"\ndest="custom/unit"\n'
++    (root / ".devtools.toml").write_text(config)
++    put_json(root / REGEX_POLICY, REGEX_CONFIG)
++    git(topic, "add", "app")
++    assert install(root).returncode == 0
++    assert install(root, "--bind-regex-target", MAIN).returncode == 0
++    assert preflight(root, 0)["checks"]["regex_review"]["policy"] == "app/" + REGEX_POLICY
++    (root / "custom/.devtools.toml").write_text("")
++    assert preflight(root, 1)["hook"]["dispatch"] == "unknown"
++
++
++def test_regex_review_passive(repo, monkeypatch):
++    topic = regex_topic(repo)
++    assert install(topic).returncode == 0
++    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
++    put_json(topic / ".devtools/commit-checks.settings.json", {"project_rules": True})
++    trap = topic / "python3"
++    trap.write_text("#!/bin/sh\ntouch ran\n")
++    trap.chmod(0o755)
++    monkeypatch.setenv("PATH", str(topic) + os.pathsep + os.environ["PATH"])
++    before = (topic / DEST / "hooks/pre-commit").read_bytes()
++    monkeypatch.delenv("DVT_PYTHON", raising=False)
++    assert "DVT_PYTHON" in preflight(topic, 1)["hook"]["fix"]
++    monkeypatch.setenv("DVT_PYTHON", sys.executable)
++    report = preflight(topic, 0)
++    assert report["checks"]["project_rules"] == dict(configured=True, installed=False, result="unknown")
++    assert report["hook"]["launcher"] == str(topic / DEST / "hooks/dvt-python")
++    reader = topic / DEST / "scripts/regex_review.py"
++    assert report["checker"]["reader_sha256"] == file_hash(reader)
++    assert not (topic / "ran").exists()
++    assert before == (topic / DEST / "hooks/pre-commit").read_bytes()
++    reader.chmod(0)
++    try:
++        if not os.access(reader, os.R_OK):
++            preflight(topic, 2)
++    finally:
++        reader.chmod(0o644)
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index 6ba7f8d9..09aeee00 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -1608,9 +1608,9 @@ def test_parity_prove_numeric_and_advisory(repo, provider, anchor, change, diagn
+ 
+ REGEX_PATH = "skills/commit-checks/scripts/regex_review.py"
+ REGEX_RESULTS = [
+-    ["regex review exited 0", "covered by EX-17", "tests/test_patterns.py"],
++    ["regex review exited 0", "covered by EX-17", "tests/test_patterns.py", "managed"],
+     ["src/parser.py:3:12 parse compile occurrence 1 of 1", "stale or mismatched regex target binding",
+-     "reconcile .devtools/regex-review.json", "occurrence 2 of 2"],
++     "reconcile .devtools/regex-review.json", "occurrence 2 of 2", "outdated"],
+ ]
+ 
+ 
+@@ -1633,6 +1633,7 @@ def test_regex_review_install(repo, provider):
+         if client == "claude":
+             env["CLAUDE_PLUGIN_ROOT"] = str(release)
+         for script, args, code in (("install", "--root . --bind-regex-target refs/heads/main", 0),
++                                   ("install", "--root . --phase-readiness --target refs/heads/main", 1),
+                                    ("check", "--staged", 1), ("check", "--range refs/heads/main..HEAD", 0)):
+             line = f'"{prefix}/bin/dvt-python" -I -B "{prefix}/skills/commit-checks/scripts/{script}.py" {args}'
+             assert line in (release / "skills/commit-checks/SKILL.md").read_text()
+@@ -1641,20 +1642,28 @@ def test_regex_review_install(repo, provider):
+             done = subprocess.run(["sh", "-ec", line.replace("RELEASE", str(release))], cwd=project,
+                                   capture_output=True, text=True, env=env)
+             assert done.returncode == code, (done.stdout, done.stderr)
+-            assert ("Bound regex" if script == "install" else f"regex review exited {code}") in done.stdout
++            if "--phase-readiness" in args:
++                assert json.loads(done.stdout)["hook"]["state"] == "missing"
++            else:
++                assert ("Bound regex" if script == "install" else f"regex review exited {code}") in done.stdout
+ 
+ 
+ @pytest.mark.parametrize("provider", SIDES)
+ @pytest.mark.parametrize("fault,reason", [
+     ("missing", "missing regex_review.py"), ("stale-pin", "release pin"),
+     ("stale-checker-pin", "release pin"), ("stale-binding", "expected exit 2"),
+-    ("false-success", "expected exit 1"),
++    ("false-success", "expected exit 1"), ("ignore-dispatch", "expected exit 1"),
+     ("omit-approval", "covered by EX-17"), ("ignore-ceiling", "expected exit 1"),
+ ])
+ def test_regex_review_mutations(repo, provider, fault, reason):
+     reader = repo / "plugins" / provider / REGEX_PATH
+     if fault == "missing":
+         reader.unlink()
++    elif fault == "ignore-dispatch":
++        installer = reader.with_name("install.py")
++        original = "if strict and (issue or repair):"
++        assert installer.read_text().count(original) == 1
++        installer.write_text(installer.read_text().replace(original, "if strict and repair:"))
+     elif fault in {"stale-pin", "stale-checker-pin"}:
+         script = reader if fault == "stale-pin" else reader.with_name("check.py")
+         workflow = reader.parents[1] / "references/components-check.yml"
