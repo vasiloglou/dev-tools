@@ -192,7 +192,7 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
     installed plugin on POSIX, the standard Git marketplace in <code>~/.codex</code>
     and an ordinary Git checkout, use the coders skill’s preview. Keep
     <code>.codex/hooks.json</code> local and untracked. Select a stable Python
-    3.11+ path. Set <code>P</code> to the verified plugin directory and choose
+    3.11+ path and export it as <code>DVT_PYTHON</code>. Set <code>P</code> to the verified plugin directory and choose
     the private journal and authorized trace directory.</p>
   <pre class="code">"$P/bin/dvt-python" -I -S -B "$P/skills/coders/scripts/codex_hooks.py" preview --project "$PWD" --journal "$JOURNAL" --trace-root "$TRACES"</pre>
   <p>Inspect all effective sources first, including inherited and disabled

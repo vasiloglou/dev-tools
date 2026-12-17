@@ -861,10 +861,19 @@ def capture_setup(root, context, inspect_local):
         return "unknown", "unread", "selected"
     if stable:
         provider = context["provider"]
+        home = Path.home()
+        codex = home / ".codex"
         if (context["delivery"] != "plugin" or provider not in ("dvtm", "dvtp")
-                or target != Path.home() / ".local/share/dev-tools/codex-hooks" / provider
-                / "skills/coders/scripts/usage_capture.py"):
+                or not context["delivery_version"] or Path(os.environ.get("CODEX_HOME", codex)) != codex):
             return "unknown", "unsupported", "selected"
+        scripts = Path("skills/coders/scripts/usage_capture.py")
+        cache = codex / "plugins/cache/dvt" / provider / context["delivery_version"]
+        launcher = home / ".local/share/dev-tools/codex-hooks" / provider / scripts
+        if context["delivery_root"] != cache or observer != cache / scripts or target != launcher:
+            return "unknown", "unsupported", "selected"
+        # Only inspect the known installer location, never a path from a command.
+        if any(path.is_symlink() for path in (launcher, *launcher.parents)) or not launcher.is_file():
+            return "broken", "observer_missing", "selected"
     elif target != observer:
         evidence = "stale_reference" if stale_observer(target, context) else "unsupported"
         return "unknown", evidence, "selected"

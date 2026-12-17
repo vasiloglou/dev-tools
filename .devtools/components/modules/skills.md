@@ -74,20 +74,20 @@ Install and dispatch opt-in Codex usage hooks for the dvt Git marketplace.
 | `directory(path, *, create)` | function | 44 | (no docstring) |
 | `protected_tree(home, path)` | function | 53 | Do not let a writable or redirected parent select the launcher or its inputs. |
 | `git(folder, *args)` | function | 65 | (no docstring) |
-| `revision(home)` | function | 74 | (no docstring) |
-| `installation(home, provider, rev, *, initial)` | function | 81 | (no docstring) |
-| `atomic(path, data)` | function | 116 | (no docstring) |
-| `locked(store)` | function | 128 | (no docstring) |
-| `verified(store, state)` | function | 136 | (no docstring) |
-| `activate(home, store, state, files)` | function | 148 | (no docstring) |
-| `select(store, home)` | function | 167 | (no docstring) |
-| `dispatch()` | function | 193 | (no docstring) |
-| `unique(pairs)` | function | 203 | (no docstring) |
-| `merge(raw, command)` | function | 209 | (no docstring) |
-| `settings(project, provider)` | function | 234 | (no docstring) |
-| `proposal(args)` | function | 255 | (no docstring) |
-| `install(args)` | function | 292 | (no docstring) |
-| `main()` | function | 315 | (no docstring) |
+| `revision(home)` | function | 75 | (no docstring) |
+| `installation(home, provider, rev, *, initial)` | function | 82 | (no docstring) |
+| `atomic(path, data)` | function | 126 | (no docstring) |
+| `locked(store)` | function | 139 | (no docstring) |
+| `verified(store, state)` | function | 147 | (no docstring) |
+| `activate(home, store, state, files)` | function | 159 | (no docstring) |
+| `select(store, home)` | function | 178 | (no docstring) |
+| `dispatch()` | function | 204 | (no docstring) |
+| `unique(pairs)` | function | 215 | (no docstring) |
+| `merge(raw, command)` | function | 221 | (no docstring) |
+| `settings(project, provider)` | function | 246 | (no docstring) |
+| `proposal(args)` | function | 268 | (no docstring) |
+| `install(args)` | function | 314 | (no docstring) |
+| `main()` | function | 338 | (no docstring) |
 
 ## skills.coders.scripts.trial_comparison — `skills/coders/scripts/trial_comparison.py`
 Components: coders.attribution
@@ -532,16 +532,16 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 | `capture_command(handler, harness, *, effective, delivery_root)` | function | 726 | Parse literal lifecycle arguments. Never resolve or open a command-supplied path. |
 | `stale_observer(target, context)` | function | 786 | (no docstring) |
 | `capture_setup(root, context, inspect_local)` | function | 798 | (no docstring) |
-| `attribution_setup(context)` | function | 876 | (no docstring) |
-| `local_trials(root, context, inspect_local)` | function | 891 | (no docstring) |
-| `milestone_trials(root, context)` | function | 936 | Only a unique committed active phase can supply a matched trial. |
-| `feature_rows(root, *, context, inspect_local) -> list[dict]` | function | 989 | (no docstring) |
-| `FeatureError` | class(ValueError) | 1016 | Only fixed, non-consumer diagnostics may cross the CLI boundary. |
-| `feature_report(root, *, target, harness, effective_hooks, inspect_local, delivery_root, setup_route…` | function | 1020 | (no docstring) |
-| `feature_exit(report) -> int` | function | 1075 | (no docstring) |
-| `print_features(report, *, as_json) -> None` | function | 1080 | (no docstring) |
-| `feature_cli(args)` | function | 1107 | (no docstring) |
-| `main()` | function | 1137 | (no docstring) |
+| `attribution_setup(context)` | function | 885 | (no docstring) |
+| `local_trials(root, context, inspect_local)` | function | 900 | (no docstring) |
+| `milestone_trials(root, context)` | function | 945 | Only a unique committed active phase can supply a matched trial. |
+| `feature_rows(root, *, context, inspect_local) -> list[dict]` | function | 998 | (no docstring) |
+| `FeatureError` | class(ValueError) | 1025 | Only fixed, non-consumer diagnostics may cross the CLI boundary. |
+| `feature_report(root, *, target, harness, effective_hooks, inspect_local, delivery_root, setup_route…` | function | 1029 | (no docstring) |
+| `feature_exit(report) -> int` | function | 1084 | (no docstring) |
+| `print_features(report, *, as_json) -> None` | function | 1089 | (no docstring) |
+| `feature_cli(args)` | function | 1116 | (no docstring) |
+| `main()` | function | 1146 | (no docstring) |
 
 ## skills.commit-checks.scripts.python_contracts — `skills/commit-checks/scripts/python_contracts.py`
 Components: commits.check

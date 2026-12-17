@@ -65,7 +65,8 @@ def protected_tree(home, path):
 def git(folder, *args):
     # The caller may be in an unrelated repository. Never fetch or inherit its Git overrides.
     return subprocess.check_output(
-        ["/usr/bin/git", "--no-replace-objects", "--no-optional-locks", "-C", folder, *args],
+        ["/usr/bin/git", "--no-replace-objects", "--no-optional-locks", "-c", "core.fsmonitor=false",
+         "-C", folder, *args],
         stdin=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5,
         env={"PATH": "/usr/bin:/bin", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
              "GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0"})
@@ -87,11 +88,19 @@ def installation(home, provider, rev, *, initial=False):
     require(provider in PROVIDERS and config["plugins"][provider + "@dvt"]["enabled"] is True)
     require(source["source_type"] == "git" and source["source"] == SOURCE)
     require((repo / ".git").is_dir())
-    require(git(repo, "config", "--local", "--no-includes", "--get", "remote.origin.url").decode().strip() == SOURCE)
+    urls = git(repo, "config", "--local", "--no-includes", "--get-all", "remote.origin.url")
+    require(urls.decode().splitlines() == [SOURCE])
     require(git(repo, "rev-parse", "--verify", "HEAD").decode().strip() == rev)
     ref = source.get("ref")
     if ref and ref != rev:
-        require(git(repo, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}").decode().strip() == rev)
+        git(repo, "check-ref-format", "refs/heads/" + ref)
+        try:
+            selected = git(repo, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}")
+        except subprocess.CalledProcessError:
+            # A detached Git install may retain only the remote-tracking branch.
+            selected = git(repo, "rev-parse", "--verify", "--end-of-options",
+                           "refs/remotes/origin/" + ref + "^{commit}")
+        require(selected.decode().strip() == rev)
 
     prefix = rev + ":plugins/" + provider + "/"
     raw = git(repo, "cat-file", "blob", prefix + MANIFEST)
@@ -100,6 +109,7 @@ def installation(home, provider, rev, *, initial=False):
     require(data["name"] == provider and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version))
     cache = codex / "plugins/cache/dvt" / provider / version
     protected_tree(home, cache / SCRIPTS)
+    directory((cache / MANIFEST).parent)
     require(read(cache / MANIFEST) == raw)
     if initial:
         require(HERE == cache / SCRIPTS / "codex_hooks.py")
@@ -114,11 +124,12 @@ def installation(home, provider, rev, *, initial=False):
 
 
 def atomic(path, data):
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as draft:
-        draft.write(data)
-        draft.flush()
-        os.fsync(draft.fileno())
+    draft = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
     try:
+        with draft:
+            draft.write(data)
+            draft.flush()
+            os.fsync(draft.fileno())
         os.replace(draft.name, path)
     finally:
         Path(draft.name).unlink(missing_ok=True)
@@ -195,6 +206,7 @@ def dispatch():
     home = store.parents[4]
     require(store.name in PROVIDERS and HERE == home / STORE / store.name / SCRIPTS / PAIR[0])
     protected_tree(home, HERE.parent)
+    require(not HERE.is_symlink() and set(HERE.parent.iterdir()) == {HERE})
     require(sys.argv[1:2] == ["hook"])
     script = select(store, home)
     os.execv(sys.executable, [sys.executable, *FLAGS, script, *sys.argv[1:]])
@@ -234,7 +246,8 @@ def merge(raw, command):
 def settings(project, provider):
     require(project == project.resolve() and (project / ".git").is_dir()
             and not (project / ".git").is_symlink(), "Select an ordinary Git checkout without linked worktrees.")
-    require(git(project, "worktree", "list", "--porcelain", "-z").count(b"worktree ") == 1,
+    fields = git(project, "worktree", "list", "--porcelain", "-z").split(b"\0")
+    require(sum(field.startswith(b"worktree ") for field in fields) == 1,
             "Inspect inherited capture in all linked worktrees before setup.")
     folder = project / ".codex"
     if os.path.lexists(folder):
@@ -269,20 +282,29 @@ def proposal(args):
         require(read(launcher) == read(HERE), "Review the existing private launcher before replacing it.")
     journal, traces = args.journal, args.trace_root
     directory(traces)
-    require(journal.is_absolute() and journal.resolve() == journal and not journal.is_relative_to(project)
-            and not journal.is_relative_to(traces), "Choose a canonical private journal outside Git and traces.")
+    require(journal.name and journal.is_absolute() and journal.resolve() == journal
+            and not journal.is_relative_to(project)
+            and not journal.is_relative_to(traces) and not journal.is_relative_to(home / STORE),
+            "Choose a canonical private journal outside Git, traces and hook storage.")
+    # The observer creates absent private directories on first use. Verify the
+    # existing ancestor now, including every intermediate directory below home.
+    if journal.is_relative_to(home):
+        protected_tree(home, journal.parent)
+    else:
+        directory(next(parent for parent in journal.parents if os.path.lexists(parent)))
     if journal.parent.exists():
-        directory(journal.parent)
         require(not journal.parent.stat().st_mode & 0o077, "Use a private journal directory.")
     if os.path.lexists(journal):
-        require(stat.S_ISREG(journal.lstat().st_mode) and journal.stat().st_uid == os.getuid()
-                and not journal.stat().st_mode & 0o077, "Use an owner-only journal.")
+        info = journal.lstat()
+        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.getuid()
+                and not info.st_mode & 0o077, "Use an owner-only journal.")
     command = shlex.join([sys.executable, *FLAGS, str(launcher), "hook", "--harness", "codex",
                           "--journal", str(journal), "--trace-root", str(traces)])
     after = merge(raw, command)
     result = dict(settings=str(path), source=SOURCE, provider=provider, revision=state["revision"],
                   version=state["version"], events=EVENTS, command=command, changed=after != raw,
-                  automatic_updates=True, requires_client_review=True)
+                  launcher=str(launcher), active=str(store / "active.json"), journal=str(journal),
+                  trace_root=str(traces), automatic_updates=True, requires_client_review=True)
     sources = (raw, config_bytes, read(home / ".codex/config.toml"), read(HERE))
     hashes = [None if data is None else sha256(data).hexdigest() for data in sources]
     result["token"] = sha256(json.dumps([result, hashes], sort_keys=True).encode()).hexdigest()
@@ -298,6 +320,7 @@ def install(args):
             "Review the current preview and confirm a single capture source.")
     directory(store, create=True)
     with locked(store):
+        require(settings(path.parent.parent, store.name) == inputs, "Settings changed. Preview again.")
         launcher = store / SCRIPTS / PAIR[0]
         directory(launcher.parent, create=True)
         if os.path.lexists(launcher):
