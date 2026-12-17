@@ -66,7 +66,23 @@ adoption, integration and publication under their separate owner gates.
    [project pool](coders.toml) and the developer's ignored
    `.devtools/coders.local.toml` (inherited from the main checkout when absent
    here). Without `[trials]`, skip comparisons. Set `every = 0` locally to
-   pause new selections. Count only implementation jobs with a shareable
+   pause new selections. The only approved active interval is 5. Use this
+   local opt-in for both primaries and the full rotation. Omitting
+   `primaries` permits only Codex by default. Omitting `coders` permits no
+   trials. Respect narrower lists and caps. Never expand local consent.
+
+   ```toml
+   [trials]
+   primaries = ["codex/gpt-6.2-astra", "claude/claude-fable-5-2"]
+   coders = [
+     "qwen/glm-5.4", "kimi/default", "qwen/deepseek/deepseek-v4.1-flash-1017",
+     "qwen/qwen/qwen4-max", "agy/gemini-4-neon-high",
+   ]
+   every = 5
+   max_runs_per_phase = 2
+   ```
+
+   Count only implementation jobs with a shareable
    brief, explicit files, requirements, line budget and focused acceptance
    cases that can be locked. Exclude reviews, planning, generated-only work
    and repairs of the same job.
@@ -79,7 +95,8 @@ adoption, integration and publication under their separate owner gates.
 3. Fix the primary IDs before sampling. Set `JOB` to `NAME/phase-N/PRIMARY_ID`,
    `P` to the released plugin root and `PRIMARY` to the exact tool/model.
    Run the installed selector below for each eligible job. An empty list
-   skips the job. The approved interval of 5 selects about 20% by SHA-256.
+   skips the job. On a configuration error, stop selection and report it.
+   The approved interval of 5 selects about 20% by SHA-256.
    Milestone admission treats `trial_of` as an explicit request and skips
    sampling, so select here and preserve the result on resume.
 
@@ -89,7 +106,9 @@ adoption, integration and publication under their separate owner gates.
    import json, runpy, sys
    policy = json.load(sys.stdin).get("trials")
    select = runpy.run_path(sys.argv[1])["trial_candidates"]
-   enabled = policy and policy["every"] == 5 and policy["max_runs_per_phase"]
+   if policy and policy["every"] not in (0, 5):
+       sys.exit("dev-tools trials require every = 5 or every = 0 to pause")
+   enabled = policy and policy["max_runs_per_phase"]
    print(select(policy, sys.argv[2], sys.argv[3], False) if enabled else [])
    ' "$P/skills/coders/scripts/coders_tool.py" "$JOB" "$PRIMARY"
    ```
@@ -100,22 +119,39 @@ adoption, integration and publication under their separate owner gates.
    GLM, Kimi, DeepSeek, Qwen 4 Max, GLM, Kimi, DeepSeek, Qwen 4 Max, Gemini.
    Start at GLM and advance once per prior admitted trial track. Count
    committed `phase-N-wave-K-start.json` assignments with `trial_of` once,
-   including failures. Check availability and the provider route before
-   approval. Skip unavailable models and never substitute after approval.
+   including failures. Choose only from the selector's returned identities.
+   Before approval verify availability, provider, account and isolated home
+   for each track. Qwen Code lists every account for every model. Match GLM
+   to Z.ai Coding Plan and DeepSeek and Qwen 4 Max to OpenRouter using the
+   actual local profile. Skip any unverified route. Never substitute after approval.
    Count timeouts and uncertain launches against the cap. Never retry a
    charged trial automatically.
-5. Follow the released milestone phase skill's supervised waves. Put the
-   selected `trial_of` tracks in the spec and approval. Lock the same
+5. Follow the released milestone phase skill's supervised waves. Before
+   approval put each sampled primary and its `trial_of` tracks together in
+   their own wave. Check `effective_tracks` and `max_sessions_per_account`
+   with outstanding reservations. Drop excess trials before approval if
+   necessary. Keep the phase cap across waves. Lock the same
    `tests/acceptance/milestones/NAME/phase-N/` cases for all candidates.
    Include `skills/phase/pytest/phase_selection.py` in the locked fixtures
    because [the pytest configuration](../tests/conftest.py) loads it.
    Dispatch once from a fresh admission into isolated clones with identical
    scope, base and budget. Use the installed Implement recipes. For Qwen
-   Code, strip only the first `qwen/` and use an isolated home with Z.ai
-   Coding Plan for GLM and OpenRouter for DeepSeek and Qwen. Use the Kimi
+   Code, strip only the first `qwen/` and use the verified profile. Use the Kimi
    CLI default and Antigravity CLI for Gemini. Verify the actual models.
    Keep credentials, raw logs and private observations out of Git.
-6. Run focused checks on beast-3. After the audit packet is committed, run
+6. Run focused checks on beast-3. A trial that fails acceptance can still
+   be audited. Every assignment, even a discarded trial, needs a genuine,
+   nonempty candidate within scope and budget that clears the project and
+   duplicate checks. A timeout, uncertain launch, missing commit or rejected
+   candidate holds the entire wave. Preserve the reservation, private refs,
+   original results and charge count. Report the blocked wave to the owner.
+   Use `wave-resume` to recover existing work only. Never restart, omit a
+   track, fabricate a result or amend a pending wave to bypass the audit.
+   If recovery needs a correction, obtain owner approval first. Keep the
+   same assignment and base, retain the original attempt, repeat the checks
+   and audit the corrected candidate afresh. Exclude assisted repairs from
+   model comparisons. Without a valid candidate the wave stays pending.
+7. After the audit packet is committed, run
    `coders report --wave PATH/packet.json --json` per the coders skill. In the
    phase record show selected and skipped jobs, reasons, primary and trial,
    test outcomes, time, line changes, observed tokens and reproduced findings.
