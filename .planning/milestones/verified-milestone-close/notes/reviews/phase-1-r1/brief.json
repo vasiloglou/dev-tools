@@ -1,0 +1,238 @@
+{
+  "base": "d0d8f97a498db5a8c9d3bd604309949ae0acb6d5",
+  "base_commit": "d0d8f97a498db5a8c9d3bd604309949ae0acb6d5",
+  "claims": [
+    "O1. Both clients retain the original revision, residual source and correction count through unrelated history.",
+    "O2. Only an eligible record-format ruling or complete native proof can yield completion. The native count matches the question sweep. No fallback follows ambiguity.",
+    "O3. Routing and guards retain their prior authority. Reads are bounded, local, race-aware and leave no private text.",
+    "O4. Both plugin installations, sync and upgrade exercise the shipped reader. Parity fails when the reader loses completion."
+  ],
+  "created": "2026-12-17T02:33:05.324080+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "da794990200d25c2ce514a66a7b46bb6588d8402211c5946980f30d42aff09e9"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "f782b24fcda2d15e9f7de88a066d88aeadcaf48a1bcab53b65c739bb585f0fd4"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "a0eb2abb2f2d0f7cc20af8576b2e41d49e1cfacfc30b0d019ddd43fe5e913795"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "98a5d2c5da350de9ab38b6a3aaeeb320cd07bbf92283df73772ecb02fd95454d"
+    },
+    {
+      "path": ".devtools/components/receipts/077bdcb42fb740ac9f50a4821e40eee8.json",
+      "sha256": "a70429b4fc49d8bf9341f4ce1efd5b3387e7a1d222ed52b8b9e64629c21239db"
+    },
+    {
+      "path": ".devtools/components/receipts/0e972e71bd4f45e9b8eeca224b5e9529.json",
+      "sha256": "9f222b6fb5cb2febe937b2a5b3a18f3d985ff5501ae2d8824034699e8c87e701"
+    },
+    {
+      "path": ".devtools/components/receipts/13a6fef1e6cd41e6ba69202dab34fcad.json",
+      "sha256": "e013830f95314c369b0ceb8821a22182e1622c907bec67bc2bab11703d31b517"
+    },
+    {
+      "path": ".devtools/components/receipts/35c3bd2916b64bbe92867bea379c4cec.json",
+      "sha256": "6f001724be2657be9929f1a9d3f472ad0352936af8d189ca7dd97c54f9ab2690"
+    },
+    {
+      "path": ".devtools/components/receipts/82a682f4e1d94e489cb5841493d172d5.json",
+      "sha256": "8562538c2fe2b69cda6ebb12e09f8f7359c85d5ebcabd1cc94c21fd3860574dd"
+    },
+    {
+      "path": ".devtools/components/receipts/ceeb59b61499474e805f413667c32bf4.json",
+      "sha256": "e966c0bac566f674e6a019ce80a6ada39ba9c4b21c32da034a67881ce9a74a82"
+    },
+    {
+      "path": ".devtools/components/receipts/df6c335d2ba740159826333670e6b7e0.json",
+      "sha256": "5eb7717ad54e58fa349f442953a608422c1517b7bc9dc1824fff89f90b7cefbb"
+    },
+    {
+      "path": ".devtools/components/receipts/ee87e24c4671455eb99ac433a973df92.json",
+      "sha256": "8948a414a915959e43fdc581e92d7ecf0a807e0dc60285087e19500ff28cecd3"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "63ac4a757aa13ca1808f3036fd949f3061d5429ce61458576768ada4f2b6e837"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/T1-close-observations.json",
+      "sha256": "c534982da2ecb64d28822d9f07ff21fd1031f40034acdcf045481eadc312711c"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/T1-failure.txt",
+      "sha256": "caa1fe779a18822fe2016b2c4e171e59b8eca39611e25fea3595a5f7453e5dc0"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/T1-green-observations.json",
+      "sha256": "fb72b22eb282a37e5780a57b6abfeb2ce7012e3b8da1741aeb4b5bb4789d2fa2"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/T1-reader.md",
+      "sha256": "a85c78ec9379192f46fd1785de9a9b78acc7be7b95f95ab98b8adca51e4209db"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/T1.md",
+      "sha256": "34ae3cf72a0b58c18e0c5fe6d60036d90f02e7f9d6795d308d2ab47e3a851e71"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/reach-report.json",
+      "sha256": "5b8a7b09b69cd6a19b627e09bf8def14ee80dfaab1aa41af2d7c395f66926aec"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/reader.txt",
+      "sha256": "5fb644d5b065d4c3a49e8df8dd0d99fee464f3f55cb23f5010f2461eddf90b0f"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/readiness.json",
+      "sha256": "5c39efa695eba21fc4ea67698df8619aa648ca414657afd960fa0e0c3f4adbec"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/timing-first.json",
+      "sha256": "cef70b88398d8d9eb300865d2b928d79c4449a0cc6c90c0736bf1fd30fef9388"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/timing-focused.json",
+      "sha256": "f8c842e9f661ce18357a647f6c933633681cf5b30eb16a1c3a41e6cb54f0722c"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/timing-routing-full.json",
+      "sha256": "df604e23e1c959fb3b31db2d5aec9a5357b4b5d6368217d6bcc586e14d210133"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/timing-routing-second.json",
+      "sha256": "b99722e60d916a68e5d39b405049f04a9840179e3c74fdaf69818af7ad7ecab5"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/evidence/phase-1/verification-notes.md",
+      "sha256": "692e11808598c4a613309e13c8dba053bc9941c61b89af5f7163b7bf3a686c0f"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/auto-intake.md",
+      "sha256": "917364a190734d09166a92955f5e88639e7d08a7754ab16c11261efe2ccc7239"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/phase-1-corpus/README.md",
+      "sha256": "ae821ddf7a5fe5d7ed2064379ecfafded4fa7bb3c0482bca0a7c94278ae2f514"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/phase-1-corpus/answers.md",
+      "sha256": "6bc536ec47ee24d0f77c509f5b4f231333512ad6b13a4c09ef08217e19cd47b0"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/phase-1-gate.md",
+      "sha256": "ce7e6e4af807cf5842e467736a3dd05e5a3567e9a792bae78329827726afe129"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/phase-1-spec.md",
+      "sha256": "a559745802a387cb587aa30cd637c46fba91e8403e620ba4c213835ca958f44c"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/phase-1/reach-start.json",
+      "sha256": "1a7a5e1f1c07c9e8db8073d1499efbddd441c193d145f2a1ed9c52286a4f053d"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "ecf912855fcf6c6566a9163b535e690f3540403e86fdaf4fd1a9cf216b7ab40f"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "43b30a5bbcdc944d29ce59c59dbe3deed766791905a062092d83b4e65f76e147"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "398f84e4fd5306209c01bce70d3319651186c0d69cd5287928240ad988096b01"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "aa63a7aa79202b1f926560883e06cc00a629a5a19c5a2a426451567ddc73d7c3"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "426df298a46946c9861370dbfa0f8b90f9e1be3e8fca98ea40b7d2f93b07463f"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "aab41e89d854b73aa237aecad0cc81fd617017bb914685dc421a72aca94c442d"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "a1bcd50b8c66726dfe977279f7628429917a40427d2089c37472c5349f5fe93a"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/SKILL.md",
+      "sha256": "b21e5ae98bc4d5dd5fad252c1286ef74943df806d18f5f991ad1c8ac4f41764f"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/prompt.py",
+      "sha256": "c145442880a64fd264a86b6b0dbb8c793abaf3e866fb91fa9a98daf7e267c0cf"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "bc4788869cad3808c8ae6b609fe3d63ce93429ba05ea4e8875448711ce418a0a"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/SKILL.md",
+      "sha256": "5b93edee9e74be460f192f34dee95794aef6c321bbf2c43f1a240815390721d4"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/prompt.py",
+      "sha256": "c145442880a64fd264a86b6b0dbb8c793abaf3e866fb91fa9a98daf7e267c0cf"
+    },
+    {
+      "path": "skills/workflow-routing/SKILL.md",
+      "sha256": "db4fd39ef8d608c472d3a239c8ac1b7c5fdd31dc8a869c1a7575cb8ca065384e"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/prompt.py",
+      "sha256": "c145442880a64fd264a86b6b0dbb8c793abaf3e866fb91fa9a98daf7e267c0cf"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "83191923bf512d7e55f9c65a2274ef94ce3f98a66ceb9fc6dea8df12323cbc91"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "a4b300aadd9f51bc96b6818d7790312b972ff07fe55f8cb3d0b80a5101cb0f39"
+    },
+    {
+      "path": "tests/test_sync.py",
+      "sha256": "4e0b8232667b35290d939a210727dac4b717cce25b9e7daebe1f8b990d1f6acd"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "c74d01e19d1c15e77fb9ab12affc4f679ecacbba6c9f63060b62f97dd1a7d65f"
+    },
+    {
+      "path": "tests/test_workflow_routing_guard.py",
+      "sha256": "ff5b2188f405bcfaa37774864a09ac8ab6921f811bfe2bbe7efb39e18950c55d"
+    },
+    {
+      "path": "tests/test_workflow_routing_hooks.py",
+      "sha256": "3759260052a81e4fe8e4ea6250b5a82e568f1fbcc2fd1fb75009a9fa530a40ff"
+    },
+    {
+      "path": "tests/test_workflow_routing_setup.py",
+      "sha256": "e4b00149331f6981e20120f69daecc3d9811f485fd24afe1cb38b4b62465c099"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/verified-milestone-close-plan.md",
+      "sha256": "6cc118902d975ffb80ec8a36450382b5c8f47266ff7597c7b0a63fb01816413f"
+    }
+  ],
+  "head": "f22f0f594c9b52a3951a39420b6b712b9db50a9d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can either installed submit handler report an unproved or stale close, suppress a supported close, or affect phase or write authority under plan section 2? Check parity and refusal coverage. Use unique F1, F2, etc. on findings and one terminal verdict. Review read-only. For any behavior reproduction use only focused disposable probes on beast-3 by SSH with its prepared venv under /private/tmp/dev-tools-176.FkhI60U0/review (source ../.venv/bin/activate from that checkout). Do not edit the checkout or run full CI. If you cannot run a probe, state the limitation. No posting.",
+  "subject": "phase",
+  "version": 1
+}
