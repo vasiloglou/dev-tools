@@ -1518,23 +1518,6 @@
         "stdout": ""
       }
     },
-    "02f7fde183f59a866fd928e99680f4ba0aadfedac554093bfec68e3e61a53947": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2879 covers rejecting empty titles (re.search). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "0306ae19b9413fafb21a24dfe867ef0a4617b7a5fd62ce66831e718d424ef259": {
       "base": {
         "argv": [
@@ -5632,23 +5615,6 @@
         "stdout": ""
       }
     },
-    "0b61d7c874f7ed394d63012139eea5c976d584a0c665889fac34f790c29edb20": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2881 covers assigning implicit IDs (numbered.append). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "0b66fe5392b0c413b64aaf46c4e19b54b24eec8bbf2a8e5628dbf7d1b6214c02": {
       "base": {
         "argv": [
@@ -7015,23 +6981,6 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 996. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "0e9ca10b75afd2d82918de2b12ca4c3e45c205a862ea302142e4bad78de87ca9": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2863 covers recognizing matching fence closers (].strip). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -9783,23 +9732,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "14c7dc9bb50c39f55f81ff7ef9054c97236853df208404ca82a0319564923d24": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2863 covers recognizing matching fence closers (marker[2].startswith). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -14090,6 +14022,23 @@
         "stdout": ""
       }
     },
+    "1df6d4284bcefd2e2f70d9e17d2eff191b4daff0cf1ab87e08c8b91c504c32c6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 0ca95c18, line 2808. Explicit IDs are retained independently per seat. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_fence_columns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1e017f49b9895d0a613fe4fef94da9dc62aea0f07c107182085fb3916a4402e2": {
       "base": {
         "argv": [
@@ -17464,23 +17413,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "25fe543d76307480fc50d460466af066d4413f1beae860f8f7f1b098cf6bde8f": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2877 covers deriving the next ordinal (str). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -27535,23 +27467,6 @@
         "stdout": ""
       }
     },
-    "3ac695caf0060ae015220e3c5b04dce973b44fab7f8bdafd71256cb4ddaef75d": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2876 covers distinguishing numbered bold titles from prose (line.startswith). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "3ad6860841eb25ab20ff324201c9212885314134412419f6db08f395beb5b4c8": {
       "base": {
         "argv": [
@@ -28022,23 +27937,6 @@
     },
     "3bbd515538028a8543b8a14a31c8e6a446858b5a9d29aeb3cc682abecda91bf1": {
       "disposition": "Probes.install at 1101-1102, hook.write_text. Write the exact manual pre-commit dispatch line into the disposable default hook without executing it. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "3bc0020f71c63d5d3ab7ba7f4b0495710f51582951de9d3905bc02908c40078f": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Issue #178 against 0ca95c18. cmd_brief hashes the patch bytes in memory and delays writing diff.patch until the brief validates. The build root packages the review helper without invoking it. Compare generated exports on both revisions with --check. test_native_kimi_compact_phase_packet exercises the patch and inventory checks. PR 179 also corrects numbered prose in declarations, leaving the cmd_brief change intact.",
       "head": {
         "argv": [
           "--check"
@@ -33836,23 +33734,6 @@
         "stdout": ""
       }
     },
-    "4760c5dff7de0b90e8e41f2f4f73fb1e1fec1901d9d772087f93a69e0e57fe55": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. cmd_brief still hashes the patch before writing it. test_native_kimi_compact_phase_packet exercises packet delivery. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "4762ca2035bcdbd34d30eddfcb06d77ab4b592f979acb2d8599fcfccf5fd0e05": {
       "base": {
         "argv": [
@@ -35483,23 +35364,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The Phase 2 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "4a775ff9bc82b9374735958f1e2c528631728efa4bd7a41861ab7ea458185589": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2876 covers distinguishing numbered bold titles from prose (ordinal.end). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -47148,23 +47012,6 @@
         "stdout": ""
       }
     },
-    "6245f144407818c0751178f1044718d315cdc43d77e2b0632f136141493842f3": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2860 covers ending indented examples on dedent (line.startswith). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "624a0979aa7ec6e087cc9bc88a22fb0b731580fd9b0e5f8dd0d6c0a1c9ae9f13": {
       "base": {
         "argv": [
@@ -57364,23 +57211,6 @@
         "stdout": ""
       }
     },
-    "77bab975a32a1d82a276d8740cf3af7323dd2f8f3caacaf3e4704f6dadec181f": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2863 covers recognizing matching fence closers (marker.end). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "77be7be0775979daa6fe764fadbe9577c7ba570c5f3303290eb7374dd2ad9367": {
       "base": {
         "argv": [
@@ -59697,23 +59527,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "7c65d321f77738f331f1cd2553f8d5195b6c1e82ae8555f6dbb5498d39632529": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2883 covers distinguishing thematic breaks from list items (re.fullmatch). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -67712,23 +67525,6 @@
         "stdout": ""
       }
     },
-    "8ca68dd4abe0162293dc06d84b19b1e1b42a812ff47be916596e86d427b5af66": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2898 covers rejecting mixed declarations (ValueError). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "8cab14382d80018786e3c501a9d6af54818796757670bc5714b75808d338692a": {
       "base": {
         "argv": [
@@ -72765,6 +72561,23 @@
         "stdout": ""
       },
       "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py check_plans at base line 1852. The checks for plan and task claims, requirements and ordering remain. Validate the prototype first on current input. The unclaimed, historical and guard controls exercise both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "972a790bbe338bcbdf9f654e20824568eaa05816679be10e659430542cd3f857": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 0ca95c18, line 2803. The code-span mention exclusion is retained after filtering examples. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_fence_columns.",
       "head": {
         "argv": [
           "--check"
@@ -79345,6 +79158,23 @@
         "stdout": ""
       }
     },
+    "a443621684cef963adc1e512eea138f7351e5406e9151fd13b6dfad35ea2786e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 0ca95c18, line 2806. Class summaries still supply finding IDs and reject mixed implicit numbering. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_fence_columns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a446a460892be63ce3e506021c32b19878b3c6dd787a51945fad44f4db36d808": {
       "disposition": "locations at 345, locate. Locate the chosen index script before inspecting its ancestors for plugin equipment. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
       "head": {
@@ -80381,23 +80211,6 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "a6298be59f5f7ebd62fd7dfd4735eda54acbcc2bc8d02cf2dab1b09523dd610a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2860 covers ending indented examples on dedent (line.strip). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -88920,39 +88733,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "b880148ae1375213ac4482b0a39831c5d6c2440701f8b4e47ea2befe17175ce1": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2850 covers per-seat numbering and ambiguity checks (declarations). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "focus": {
-        "entry": {
-          "name": "declarations",
-          "path": "skills/milestone/process-phase/scripts/review_tool.py"
-        },
-        "head": {
-          "args": [
-            "1. **First**\n3.x fails\n    ~~~md\n    F9. Example\n    ~~~\n- - -\n2. **Second**\nVERDICT: CHANGES_REQUESTED"
-          ],
-          "expect": [
-            "F1",
-            "F2"
-          ],
-          "stdout": ""
-        }
-      },
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -100407,23 +100187,6 @@
         "stdout": ""
       }
     },
-    "d045a3e9b4dd5b933ee7bbdb8668f28b3ac7c7897ea14b03e1785ffe90ab5932": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2866 covers recognizing fence openers (marker.end). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "d0472ee4541b731aaf084eeae48e32c68d565673118293094444b6d8bdc95b41": {
       "base": {
         "argv": [
@@ -111004,6 +110767,23 @@
         "stdout": ""
       }
     },
+    "e6629fd1209ae362b670c624ca198f2762fe8679a968f320b2bb61a30f2bccd2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 0ca95c18, line 555. cmd_brief hashes the patch in memory before creating the output directory. The build packages the helper. Replay export checks on both revisions. Test behavior with native_kimi_compact_phase_packet.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e667059e1e7128b03128ba7d67ea207337f624b379f47457d0cbcb94f28f744d": {
       "base": {
         "argv": [
@@ -113214,6 +112994,23 @@
         "stdout": ""
       }
     },
+    "eb2859d03fd4b6d775bb7216046a53c0d57a14195e3fc1407604a28d96945fae": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 0ca95c18, line 2798. A line without an explicit ID can now introduce a numbered finding. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_fence_columns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "eb2a42bf43aad0c3cccd0a5372fb3796a5752d943da9f2973ea8887a70c06fef": {
       "disposition": "locations at 281, locate. Validate the sync configuration path using the ordinary or passive locator before reading any mappings. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -114326,23 +114123,6 @@
         "stdout": ""
       },
       "disposition": "Rebind the configured build root after the second PR 99 review repair. The root validates packages at both revisions. Focused tests cover malformed receipts and upgrades of multiple known workflow copies. Rebind the same subject and scenarios after merging main. Rebind the same subject and scenarios after regenerating the plugin with pytest replay fixes.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "ed3be40b3497c037e31d8bcc1381508bc6fe8458c1a033f97c76d2fd81a759f3": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2880 covers rejecting malformed numbering (ValueError). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -117244,23 +117024,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "f37abf9b9a1768004762172e751447b329c01f17edcd30d62f64ee4d38feaf38": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "PR 179. Line 2867 covers measuring nested fence indentation (marker[1].expandtabs). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -123689,6 +123452,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ffef05c48b01c3302453e05be5a476c7beeee6121fac9f1c187ee9fba29c7ff0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 0ca95c18, line 2795. declarations now iterates the lines outside fenced examples while retaining the original ID extraction. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_fence_columns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

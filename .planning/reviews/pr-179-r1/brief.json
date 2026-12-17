@@ -1,0 +1,35 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Live status and retained plan evidence now assign F1 through Fn per reviewer for sequential, top-level numbered bold titles.",
+    "Missing rows, gaps, restarts and mixed declarations remain errors.",
+    "Explicit finding IDs still work.",
+    "The native verifier also accepts configured Kimi phase and close reviews.",
+    "Compact phase packets carry the full patch, spec and file digests, and the helper checks the complete inventory before delivery.",
+    "The PR updates the docs and rebuilds both plugins at 0.2.57.",
+    "The retained close replay returned  on the updated branch."
+  ],
+  "created": "2026-12-17T00:44:49.996010+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-179-r1/diff.patch",
+      "sha256": "58bc82254b6bf6eb5f0e73f50a923f648d2c99d3b1b9751e48e3b1e5d7665194"
+    }
+  ],
+  "head": "334e6c3c0269f657f13fb5e0652d7151ebe343ac",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "0ca95c183329b2dd78c159eab6f0e44e54c13c51",
+    "head": "334e6c3c0269f657f13fb5e0652d7151ebe343ac",
+    "number": 179,
+    "title": "Match numbered plan findings to ledger IDs and verify Kimi reviews",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/179"
+  },
+  "question": "Does PR #179 satisfy its claims, and what concrete regressions or uncovered inputs does it introduce? Assess the actual changes at the PR head, distinguishing retained historical patches from shipped code. Provide reproductions for findings and a terminal verdict.",
+  "subject": "pr",
+  "version": 1
+}
