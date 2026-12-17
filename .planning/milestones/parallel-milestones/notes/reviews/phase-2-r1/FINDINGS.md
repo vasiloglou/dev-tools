@@ -1,13 +1,13 @@
 # Phase 2 diff review · Gemini · 2026-12-16
 
-**Changes requested.** The [independent answer](review.md) covers eb16d4b4 against 9d718198. The [run](run.json) observed gemini-4-neon-high at requested high effort and exited 0. One reviewer is one reviewer. The driver reproduced three behaviors and rejected the proposed budget bypass. No fixes are included.
+**Changes requested.** The [independent answer](review.md) covers eb16d4b4 against 9d718198. The [run](run.json) observed gemini-4-neon-high at requested high effort and exited 0. One reviewer is one reviewer. The driver reproduced three behaviors and rejected the proposed budget bypass. The [repair checks](../../../evidence/phase-2/r1-verification.md) cover e7d19add. Gemini has no opinion on the repaired bytes.
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
 | F1 | Repeated paid reviews and repairs bypass budgets within one unit | no | hardening | rejected | — | The controller calls each stage once. Repeated authorization checks for the same effect must share a debit. Revisit if the controller gains an inner review loop. |
-| F2 | A producer advancing without changing a consumed output holds the consumer | yes | blocking | open | — | Non-final outputs are legal. Require fresh proof and ancestry checks before continuing on an unchanged input. Preserve holds for changed or ambiguous proofs. |
-| F3 | A line beginning with an inline code span can hide a real phase heading | yes | hardening | open | — | Distinguish backticks within an opening fence info string from valid fences. Keep the existing genuine ambiguity control. |
-| F4 | Text in output names and paths selects the wrong next action | yes | blocking | open | — | The approved story requires actionable waits. Derive the action from the reason type before rendering identifiers. |
+| F2 | A producer advancing without changing a consumed output holds the consumer | yes | blocking | fixed | e7d19add | test_dispatch_r1_nonfinal_progress_through_accept and test_dispatch_r1_changed_sources_hold. |
+| F3 | A line beginning with an inline code span can hide a real phase heading | yes | hardening | fixed | e7d19add | test_dispatch_r1_fence_info. |
+| F4 | Text in output names and paths selects the wrong next action | yes | blocking | fixed | e7d19add | test_dispatch_r1_report_action. |
 
 ## Reproduction on beast-3
 

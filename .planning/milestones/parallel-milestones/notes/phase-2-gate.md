@@ -16,6 +16,14 @@ The owner answered in Codex after the third refusal for a configuration mismatch
 
 Retain all charges in the original ten-attempt ledger. A separate ledger allows at most five additional attempts, including up to two no-edit qualifications, for packaging and verification repairs. Keep the private pin, account, model, worktree, 900-second limit, review restrictions and stop condition. No change to the fixtures, estimates or spec.
 
+## Review repair authority · 2026-12-16
+
+The owner requested F2–F4 repairs, regression tests on beast-3 and local commits. The owner explicitly reassigned the unused extension to this work.
+
+> Yes, use the unused five attempts for F2–F4
+
+The existing terms and earlier charges stand. One qualification and one measured implementation used two attempts. No further launches were needed.
+
 Owner approved the spec and estimates on these bytes.
 
 ## Bound inputs (SHA-256)
