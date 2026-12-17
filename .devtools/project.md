@@ -126,7 +126,7 @@ adoption, integration and publication under their separate owner gates.
    if not pool["table"](config, "roles").get("coders") or coders["fallback"]:
        sys.exit("An explicit coder pool is required")
    ident = runpy.run_path(skills + "/process-phase/scripts/milestone_execution.py")["IDENT"]
-   keys = [(r["tool"], r["model"], r["account"]) for r in coders["pool"]]
+   keys = [(r["tool"], r["model"] or "default", r["account"]) for r in coders["pool"]]
    if len(set(keys)) != len(keys) or any(not re.fullmatch(ident, k[2]) for k in keys):
        sys.exit("Check account names and duplicates in the local coder pool")
    team = pool["load_toml"](Path(pool["TEAM_CONFIG"]))["roles"]["coders"]

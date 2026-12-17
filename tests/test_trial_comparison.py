@@ -310,6 +310,15 @@ def test_dev_tools_trial_selection(tmp_path):
     assert choose(codex, next(job for job in jobs if job not in selected)) == []
     local.write_text(consent.replace("every = 5", "every = 0"))
     assert choose(codex) == []
+    local.write_text(consent.replace("every = 5", "every = 1"))
+    choose(codex, refused=True)
+    local.write_text(consent.replace("max_runs_per_phase = 2", "max_runs_per_phase = 0"))
+    assert choose(codex) == []
+    local.write_text(consent + '\n[coders.codex]\nrisk = "medium"\n')
+    assert choose(codex) == [] and choose(claude) == available
+    local.write_text(f'[roles]\ncoders = ["{codex}", "qwen/unapproved-model"]\n'
+                     '[trials]\ncoders = ["qwen/unapproved-model"]\nevery = 5\nmax_runs_per_phase = 2\n')
+    assert choose(codex) == []
     narrow = f'[trials]\ncoders = ["{codex}", "{claude}", "qwen", "qwen/glm-5.4", "kimi/default"]\nevery = 5\n'
     local.write_text(narrow)
     choose(codex, refused=True)
@@ -320,11 +329,41 @@ def test_dev_tools_trial_selection(tmp_path):
     assert choose(claude) == [] and choose(codex) == ["kimi/default"]
     local.write_text(narrow + f'max_runs_per_phase = 2\nprimaries = ["{claude}"]\n')
     assert choose(codex) == [] and choose(claude) == ["qwen/glm-5.4", "kimi/default"]
-    for invalid in ("[parallel]\nmax_tracks = 0", "[roles]\ncoders = []",
+    for invalid in ("[parallel]\nmax_tracks = 0", "[parallel]\nmax_sessions_per_account = 0",
+                    "[roles]\ncoders = []", '[roles]\ncoders = ["agy/gemini-4-neon-high"]',
                     '[coders.qwen]\naccounts = [{name="z.ai"}]',
                     '[coders.qwen]\naccounts = [{name="zai"}, {name="zai"}]'):
         local.write_text(consent + "\n" + invalid)
         choose(codex, refused=True)
+
+    # Admission maps a missing model to "default" before matching accounts.
+    for alias in ("kimi", "kimi/default"):
+        local.write_text(consent + f'\n[roles]\ncoders = ["{codex}", "{alias}"]\n')
+        assert choose(codex) == ["kimi/default"]
+    local.write_text(consent + f'\n[roles]\ncoders = ["{codex}", "kimi", "kimi/default"]\n')
+    choose(codex, refused=True)
+
+
+def test_dev_tools_trial_selector_lock(tmp_path):
+    """Exercise the same loader and locked selector used in this checkout."""
+    p = ProgressProject(tmp_path, "dvtm", "milestone")
+    unit = LockedUnit(p, indexed=True)
+    selector = "skills/phase/pytest/phase_selection.py"
+    source = p.root / selector
+    source.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / selector, source)
+    shutil.copyfile(ROOT / "tests/conftest.py", p.root / "tests/conftest.py")
+    unit.contract["fixtures"].append(selector)
+    unit.revise_spec()
+    unit.initial()
+    selected = subprocess.run([sys.executable, "-B", "-m", "pytest", "-p", "no:cacheprovider",
+                               "--collect-only", "-q", "--milestone", "reader/phase-1"],
+                              cwd=p.root, env=p.env, capture_output=True, text=True, timeout=30)
+    assert selected.returncode == 0, selected.stdout + selected.stderr
+    assert {unit.node, unit.guard} <= set(selected.stdout.splitlines())
+    source.write_text(source.read_text() + "\n# drift\n")
+    commit(p.root)
+    unit.act("check-lock", error="LOCK_DRIFT")
 
 
 @pytest.mark.parametrize("side", ["dvtm", "dvtp", "source-mode"])
