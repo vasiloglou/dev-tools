@@ -306,8 +306,21 @@ exit 1</pre></div>
     Bind each linked worktree before proposing <code>.devtools/regex-review.json</code>
     and refresh the binding whenever the target advances.</p>
   <pre class="code">"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
+"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --phase-readiness --target refs/heads/main
 "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --staged
 "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD</pre>
+  <p>Check readiness from outside the checkout. Compare the inspecting release with
+    Git’s hook path, dispatch and checker SHA-256. Read the target selection and
+    binding separately. A current plugin can leave an older local hook in place.
+    Exit 1 gives a repair in <code>hook.fix</code>. Preserve local edits, refresh the
+    delivered unit from a trusted release and repeat. Exit 2 requires fixing the
+    named input or target. A manual hook must use exactly <code>#!/bin/sh</code>
+    and the single line printed by <code>--prepare-manual</code>, including its
+    status handling. An earlier exit can silently bypass that line.</p>
+  <p>In a disposable linked worktree, follow the
+    <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-hook-in-a-linked-worktree">hook recovery example</a>.
+    A known old hook can accept the staged pattern while the inspector refuses
+    the bundle. After refresh the hook should reject the pattern and accept the correction.</p>
   <p>The hook checks the selected index. The range command compares committed changes
     cumulatively. A new policy remains pending until it lands on the target.
     <a href="rules.html#regex-review">How the checker counts calls and applies decisions</a></p>

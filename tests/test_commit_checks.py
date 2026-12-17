@@ -2484,7 +2484,7 @@ def exercise_regex_delivery(tmp, unit):
     git(base, "config", "user.email", "example@example.invalid")
     checker = unit / "scripts/check.py"
     installer = unit / "scripts/install.py"
-    for path in (Path(sys.executable), checker, unit / "scripts/regex_review.py"):
+    for path in (Path(sys.executable), checker, installer, unit / "scripts/regex_review.py"):
         resolved = path.resolve(strict=True)
         print(resolved, hashlib.sha256(resolved.read_bytes()).hexdigest())
         if path != Path(sys.executable):
@@ -2500,6 +2500,8 @@ def exercise_regex_delivery(tmp, unit):
     bind = [sys.executable, "-I", installer, "--root", root, "--bind-regex-target", REGEX_MAIN]
     run(root, *bind)
     git(root, "config", "core.hooksPath", ".devtools/commit-checks/hooks")
+    readiness = [sys.executable, "-I", installer, "--root", root, "--phase-readiness", "--target", REGEX_MAIN]
+    assert json.loads(run(root, *readiness))["checker"]["verified"]
     before = git(root, "rev-parse", "HEAD")
     put(root, REGEX_SOURCE, REGEX_A)
     put(root, REGEX_INVENTORY, INVENTORY_TEST + r'expected = [("compile", r"\bexample\b")]' + "\n")
@@ -2514,6 +2516,7 @@ def exercise_regex_delivery(tmp, unit):
     git(root, "restore", "--staged", ".")
     run(root, sys.executable, checker, "--staged")
     git(root, "config", "--unset", "core.hooksPath")
+    assert json.loads(run(root, *readiness, code=1))["hook"]["state"] == "missing"
 
     replacement = put(root, ".devtools/commit-checks/scripts/check.py", "raise SystemExit(0)\n")
     for policy in (None, "invalid", REGEX_SAMPLE):

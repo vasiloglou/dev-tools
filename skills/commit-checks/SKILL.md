@@ -42,6 +42,7 @@ Claude Code uses the selected plugin root.
 
 ```sh
 "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
+"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/install.py" --root . --phase-readiness --target refs/heads/main
 "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/check.py" --staged
 "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" -I -B "${CLAUDE_PLUGIN_ROOT}/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD
 ```
@@ -50,6 +51,7 @@ In Codex replace RELEASE with the absolute path to the selected installation.
 
 ```sh
 "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
+"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --phase-readiness --target refs/heads/main
 "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --staged
 "RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD
 ```
@@ -72,6 +74,55 @@ independently of the proposal with full history and trusted base and tip IDs.
 Keep the checker's and adjacent `regex_review.py`'s SHA-256 pins together in
 that trusted job. Verify the pair even when another policy chooses the runner.
 An old bundle can silently skip review.
+
+### Check the hook in a linked worktree
+
+Run the external readiness command above before relying on the hook. A current
+plugin can coexist with an old checker. Read `inspector` for the inspecting
+source or provider and release, `hook` for Git's path, dispatch and launcher,
+and `checker` for the checker and reader paths, SHA-256 digests and runtime
+comparison. Under `checks`, `regex_review` shows the supplied ref, commit, policy path, selection
+and binding. `project_rules` enables component rules, which do not review
+Python patterns. A configured rule or installed script says nothing about
+a previous run. Results stay `unknown` until you inspect actual run output.
+
+For protected or pending review, require an independent inspector and matching
+enrollment and binding. Even another branch at the same commit is a mismatch.
+Set `DVT_PYTHON` to a trusted external Python 3.11+ executable or ensure
+`python3` resolves to one. Inspection checks the path without testing the
+interpreter or running the proposed scripts. The managed hook must select
+this project. For manual wiring, use an executable
+file containing exactly `#!/bin/sh` followed by the line from the trusted
+installer's `--prepare-manual`, each ending in a newline. Keep `|| exit $?`.
+Preserve custom hooks for separate review. A line after an early exit can
+satisfy the legacy unselected check while leaving dispatch unknown.
+
+Readiness exits 0 for usable setup, 1 for a local gap with a repair in
+`hook.fix`, or 2 for inspection errors. Fetch missing history, repair invalid
+target policy or restore unreadable files before retrying. With no enrollment
+or policy, older hook recognition still applies. An ordinary doctor or feature
+inventory cannot establish protected readiness.
+
+Try this control only in a disposable linked worktree with the policy below
+already on main, the listed inventory tracked, and `src/parser.py` initially
+returning its argument. Start with the reviewed 0.2.45 checker and
+a current external inspector. Bind the target. Replace the parser with
+
+```python
+import re
+def parse(s):
+    return re.compile(r"token")
+```
+
+Stage it with `git add src/parser.py`. Observe the old hook separately with
+`git hook run pre-commit`. It can exit 0 while readiness exits 1. Never run
+an unknown hook to identify it. For this disposable plugin example, preserve
+the old `.devtools/commit-checks` directory outside the worktree, then run
+the current external `install.py --root .`. For a synced unit, review and
+apply the sync update instead. Preserve local edits and recheck the ref.
+Require readiness 0, then run the hook again. Expect exit 1 naming
+`src/parser.py:3:12`, `parse` and `compile`. Restore the original function,
+stage it and repeat for exit 0. Keep the independent range check in CI.
 
 ### Policy and decisions
 
@@ -147,7 +198,10 @@ protected decision. Independently, dynamic arguments are unresolved and
 compare by syntax, with ambiguous arguments compared together. Use literals
 to make them reviewable. Unchanged syntax can hide changed
 runtime values. Wildcard imports, wrappers, reflection and monkey patches
-can escape detection.
+can escape detection. Two other possible misses are a helper that installs
+a global import conditionally or after the caller definition, and a later
+loop iteration that updates a closure cell captured by an earlier iteration.
+Prefer a direct, unambiguous import in the consuming scope outside the loop.
 
 Inventory notices show net mode or content changes and earlier edits outside
 target ancestry, even after a revert. Merges compare to their shared baseline

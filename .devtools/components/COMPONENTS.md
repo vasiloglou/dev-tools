@@ -268,6 +268,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - inspect grant: milestone.grants
 - inspect inherited handlers: routing.setup
 - inspect passive checkout: coders.controller
+- inspect regex dispatch: commits.install
 - inspect roadmap phase: routing.setup
 - inspect sync dependencies: commits.choices
 - install commit hook: commits.install
@@ -634,6 +635,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - verify invocation: milestone.grants
 - verify isolated plugin: plugins.parity
 - verify locked acceptance evidence: phase.state
+- verify manual hook: commits.install
 - verify milestone approvals: phase.state
 - verify milestone dependencies: phase.state
 - verify offline runner: plugins.release
@@ -736,7 +738,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +14 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
-- reread: 2026-12-16. The catalog pins the guidance in both installations and the workflow for the two-pass regex reader. The installed probe checks both script digests against that workflow.
+- reread: 2026-12-16. The catalog pins the guidance in both installations and the workflow for the two-pass regex reader. The installed probe checks both script digests against that workflow and distinguishes managed dispatch from a substituted checker.
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax.
@@ -750,7 +752,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-16. Release and local CI pin the same runner and catalog after the regex binding changes. The required counts and release procedure are unchanged.
+- reread: 2026-12-16. Release and local CI pin the same runner and catalog for managed and stale regex dispatch. The required counts and release procedure are unchanged.
 
 ## Taking the skills into a project
 
@@ -848,7 +850,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 
 ### commits.install
 - does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies. Deliver governed completion checks and the feature inventory. Report passive consumer readiness without activating clients. Deliver the regex reader and bind the selected integration ref and commit to the repository prefix and worktree on explicit request.
-- verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness, select upgrade provider, previous release bundle, provider reach upgrade, legacy bundle provenance, feature doctor, passive feature report, capture handlers, stale observer reference, quoted home paths, local trials, Python launcher, select interpreter, disable bytecode writes, bind regex target, refresh worktree binding
+- verbs: install commit hook, hooks path, existing hooks, fresh clone, doctor, hook readiness, select upgrade provider, previous release bundle, provider reach upgrade, legacy bundle provenance, feature doctor, passive feature report, capture handlers, stale observer reference, quoted home paths, local trials, Python launcher, select interpreter, disable bytecode writes, bind regex target, refresh worktree binding, inspect regex dispatch, verify manual hook
 - status: canonical
 - modules: skills/commit-checks/scripts/install.py, skills/commit-checks/scripts/reach_adopt.py
 - uses: (none)
@@ -857,7 +859,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: commits.audit, commits.check, handoff.notes, plugins.parity, routing.setup
 - also_runs: components.index
 - tests: tests/test_commit_install.py, tests/test_commit_checks.py, tests/test_reach_upgrade.py, tests/test_toolchain.py
-- reread: 2026-12-16. The runtime list supplies the companion for manual and managed installs and feeds reach adoption. Ordinary installation leaves enrollment unchanged.
+- reread: 2026-12-16. The runtime list supplies the companion for manual and managed installs and feeds reach adoption. Ordinary installation leaves enrollment unchanged. External readiness compares the supplied ref and enrollment, managed or manual dispatch and runtime bytes independently of past results.
 
 ### components.index
 - does: Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.; --index-only permits a supervisor to judge the search separately on its immutable Git view. Dispatches reachability queries to the isolated Python worker. Dispatches selected-root advisory safety queries through the same isolated Python worker. Explicit ontology lookup resolves exact identifiers against active source-backed reviewed assertions on the current Git view and omits withdrawn mappings. Its reuse receipt binds the consulted snapshot bytes and mapping IDs. Recheck the cited source locators and catalogue in each receipt view, including non-Python evidence.

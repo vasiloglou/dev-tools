@@ -1608,9 +1608,9 @@ def test_parity_prove_numeric_and_advisory(repo, provider, anchor, change, diagn
 
 REGEX_PATH = "skills/commit-checks/scripts/regex_review.py"
 REGEX_RESULTS = [
-    ["regex review exited 0", "covered by EX-17", "tests/test_patterns.py"],
+    ["regex review exited 0", "covered by EX-17", "tests/test_patterns.py", "managed"],
     ["src/parser.py:3:12 parse compile occurrence 1 of 1", "stale or mismatched regex target binding",
-     "reconcile .devtools/regex-review.json", "occurrence 2 of 2"],
+     "reconcile .devtools/regex-review.json", "occurrence 2 of 2", "outdated"],
 ]
 
 
@@ -1633,6 +1633,7 @@ def test_regex_review_install(repo, provider):
         if client == "claude":
             env["CLAUDE_PLUGIN_ROOT"] = str(release)
         for script, args, code in (("install", "--root . --bind-regex-target refs/heads/main", 0),
+                                   ("install", "--root . --phase-readiness --target refs/heads/main", 1),
                                    ("check", "--staged", 1), ("check", "--range refs/heads/main..HEAD", 0)):
             line = f'"{prefix}/bin/dvt-python" -I -B "{prefix}/skills/commit-checks/scripts/{script}.py" {args}'
             assert line in (release / "skills/commit-checks/SKILL.md").read_text()
@@ -1641,20 +1642,28 @@ def test_regex_review_install(repo, provider):
             done = subprocess.run(["sh", "-ec", line.replace("RELEASE", str(release))], cwd=project,
                                   capture_output=True, text=True, env=env)
             assert done.returncode == code, (done.stdout, done.stderr)
-            assert ("Bound regex" if script == "install" else f"regex review exited {code}") in done.stdout
+            if "--phase-readiness" in args:
+                assert json.loads(done.stdout)["hook"]["state"] == "missing"
+            else:
+                assert ("Bound regex" if script == "install" else f"regex review exited {code}") in done.stdout
 
 
 @pytest.mark.parametrize("provider", SIDES)
 @pytest.mark.parametrize("fault,reason", [
     ("missing", "missing regex_review.py"), ("stale-pin", "release pin"),
     ("stale-checker-pin", "release pin"), ("stale-binding", "expected exit 2"),
-    ("false-success", "expected exit 1"),
+    ("false-success", "expected exit 1"), ("ignore-dispatch", "expected exit 1"),
     ("omit-approval", "covered by EX-17"), ("ignore-ceiling", "expected exit 1"),
 ])
 def test_regex_review_mutations(repo, provider, fault, reason):
     reader = repo / "plugins" / provider / REGEX_PATH
     if fault == "missing":
         reader.unlink()
+    elif fault == "ignore-dispatch":
+        installer = reader.with_name("install.py")
+        original = "if strict and (issue or repair):"
+        assert installer.read_text().count(original) == 1
+        installer.write_text(installer.read_text().replace(original, "if strict and repair:"))
     elif fault in {"stale-pin", "stale-checker-pin"}:
         script = reader if fault == "stale-pin" else reader.with_name("check.py")
         workflow = reader.parents[1] / "references/components-check.yml"

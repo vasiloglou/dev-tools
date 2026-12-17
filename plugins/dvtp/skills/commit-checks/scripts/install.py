@@ -133,25 +133,176 @@ def readiness_target(root, target, *, reader=git, head=None):
     return head, revision, base
 
 
-def readiness_report(root, target, hook_state, detail, fix):
-    """Inspect a working clone without running its checks or changing Git configuration."""
-    checker = runpy.run_path(str(Path(__file__).with_name("check.py")))
-    _, revision, base = readiness_target(root, target)
-    status = checker["reachability_status"](root, base, working=True)
+def regex_readiness(top, prefix, target, head, revision):
+    """Judge the supplied target independently of either local record, without writing a tree."""
+    name = str(prefix / ".devtools/regex-review.json")
+    policy = revision and git(top, "--literal-pathspecs", "ls-tree", "-z", revision, "--", name)
+    indexed = git(top, "-c", "core.fsmonitor=false", "--literal-pathspecs", "ls-files", "-z", "--", name)
+    local = indexed or (head and git(top, "--literal-pathspecs", "ls-tree", "-z", head, "--", name))
+    selection = "protected" if policy else "pending" if local else "unselected"
+    result = dict(target=target, commit=revision, policy=name, selection=selection, result="unknown",
+                  binding="absent")
+    # A checkout cannot vouch for its own replacement checker or policy reader.
+    script = UNIT / "scripts/regex_review.py"
+    if UNIT.is_relative_to(top) or not script.is_file():
+        key = hashlib.sha256(str(prefix).encode()).hexdigest()
+        for option, record in (("--git-common-dir", "selection.json"), ("--git-dir", "binding.json")):
+            folder = Path(git(top, "rev-parse", "--path-format=absolute", option))
+            path = folder / "devtools/regex-review" / key / record
+            if policy or local or path.exists() or path.is_symlink():
+                if not UNIT.is_relative_to(top):
+                    raise ValueError("restore the trusted inspector's regex_review.py")
+                result["binding"] = "unknown"
+                return result, "use a trusted external release for --phase-readiness"
+        return result, ""
+
+    if script.resolve() != script:
+        raise ValueError("restore the trusted inspector's regex_review.py")
+    reader = runpy.run_path(str(script))
+    if policy:
+        try:
+            oid = reader["regular"](reader["entries"](top, revision, name), name)
+            reader["read_policy"](reader["blob"](top, oid, name))
+        except ValueError as exc:
+            raise ValueError(f"repair {name} on {target}: {exc}") from exc
+    _, enrollment, binding = reader["locations"](top, prefix)
+    if not any(reader["present"](p) for p in (enrollment, binding)):
+        if not policy and not local:
+            return result, ""
+    else:
+        try:
+            selected = reader["read_record"](enrollment)
+            # resolve_target checks both complete records, including the current direct ref.
+            actual = reader["resolve_target"](top, prefix, head=head, tree=None)
+            if actual == revision and selected["ref"] == target:
+                result["binding"] = "matched"
+                return result, ""
+        except ValueError:
+            pass
+        result["binding"] = "mismatched"
+    ref = target if target.startswith(("refs/heads/", "refs/remotes/")) else "REF"
+    return result, ("restore the owner's fully qualified integration ref and enrollment, then run "
+                    "install.py --bind-regex-target " + shlex.quote(ref))
+
+
+def managed_project(unit, top):
+    """Mirror the project selection in the byte-checked shell launcher."""
+    if unit.parent.name == ".devtools":
+        return unit.parent.parent
+    return next((path for path in unit.parents if (path / ".devtools.toml").is_file()
+                 or (path / ".git").exists()), top)
+
+
+def dispatch_identity(root, top, existing, checker, managed, line):
+    """Recognize only known control flow. A command buried in a script proves no dispatch."""
+    unit = checker.parents[1]
+    unknown = dict(path="unknown", sha256="unknown", reader="unknown", reader_sha256="unknown",
+                   verified=False)
+    if existing.resolve() != existing or not existing.is_file() or not os.access(existing, os.X_OK):
+        return unknown, "missing or non-executable hook"
+    expected = (UNIT / "hooks/pre-commit").read_bytes() if managed else os.fsencode("#!/bin/sh\n" + line + "\n")
+    if existing.read_bytes() != expected or (managed and managed_project(unit, top) != root):
+        return unknown, "unverified hook control flow or project root"
+    launcher = unit / "hooks/dvt-python"
+    if (launcher.resolve() != launcher or not launcher.is_file() or not os.access(launcher, os.X_OK)
+            or launcher.read_bytes() != (UNIT / "hooks/dvt-python").read_bytes()):
+        return unknown, "restore the executable dvt-python launcher"
+    info = dict(unknown, path=str(checker), reader=str(checker.with_name("regex_review.py")))
+    hashes = {"scripts/check.py": "sha256", "scripts/regex_review.py": "reader_sha256"}
+    stale = []
+    for name in RUNTIME:
+        if name.startswith("hooks/"):
+            continue
+        installed = unit / name
+        if installed.resolve() != installed or not installed.is_file():
+            stale.append(name)
+            continue
+        data = installed.read_bytes()
+        if name in hashes:
+            info[hashes[name]] = hashlib.sha256(data).hexdigest()
+        if data != (UNIT / name).read_bytes():
+            stale.append(name)
+    if stale:
+        return info, "missing or outdated " + ", ".join(stale)
+    info["verified"] = not UNIT.is_relative_to(top)
+    return info, ""
+
+
+def _inspector_identity(top):
+    manifest = UNIT.parents[1] / ".claude-plugin/plugin.json"
+    inspector = dict(path=str(UNIT / "scripts/install.py"), provider="source", version="unknown",
+                     independent=not UNIT.is_relative_to(top))
+    if UNIT.parent.name == "skills" and manifest.is_file():
+        info = json.loads(manifest.read_bytes())
+        inspector.update(provider=info["name"], version=info["version"])
+    return inspector
+
+
+def _inspect_dispatch(root, target, hook, *, top, existing, checker, managed, line, adoption, strict, repair):
+    """Annotate the hook and return checker identity and any repair independent of hook state."""
+    hook["path"] = str(existing)
+    identity, issue = dispatch_identity(root, top, existing, checker, managed, line)
+    hook["dispatch"] = "unknown" if identity["path"] == "unknown" else "managed" if managed else "manual"
+    hook["launcher"] = ("unknown" if hook["dispatch"] == "unknown"
+                        else str(checker.parents[1] / "hooks/dvt-python"))
+    python = shutil.which(os.environ.get("DVT_PYTHON", "python3"))
+    if not python or not Path(python).is_absolute() or Path(python).resolve().is_relative_to(top):
+        identity["verified"] = False
+        repair = ". ".join(filter(None, [repair, "set DVT_PYTHON to a trusted external Python 3.11+ executable"]))
+    if strict and (issue or repair):
+        fixes = [repair] if repair else []
+        if issue:
+            if managed:
+                fixes.append(update_hint(root, target, adoption))
+                fixes.append("restore the complete managed unit from the trusted release")
+            elif not existing.exists():
+                fixes.append(hook["fix"])
+            else:
+                fixes.append(f"prepare the trusted unit with install.py --prepare-manual and review {existing} "
+                             f"for exact dispatch: #!/bin/sh\n{line}\n")
+        hook.update(state="missing" if hook["state"] == "missing" else "outdated",
+                    detail=issue or repair, fix=". ".join(fixes))
+    return identity, repair
+
+
+def _rule_evidence(root, revision, base):
+    """Read reachability and configured checks from the trusted unit without running checks."""
+    script = UNIT / "scripts/check.py"
+    if script.resolve() != script or not script.is_file():
+        raise ValueError("restore the trusted inspector's check.py")
+    tool = runpy.run_path(str(script))
+    status = tool["reachability_status"](root, base, working=True)
     if status["state"] == "not_enabled" and revision:
         upgrade = Path(__file__).with_name("reach_upgrade.py")
         status["inspect"] = shlex.join([sys.executable, str(upgrade), "inspect", "--project", str(root),
                                         "--target", revision])
-    scripts, selected, settings, config, _, _ = checker["requirements"](root)
-    index = checker["INDEX"]
-    rules = checker["RULES"]
-    return {"hook": {"state": hook_state, "detail": detail, "fix": fix},
-            "checks": {"index": {"configured": (scripts[index].is_file() or index in selected
-                                                or settings[index].get("require_search", False)),
-                                 "installed": scripts[index].is_file()},
-                       "project_rules": {"configured": config.get("project_rules", False),
-                                         "installed": scripts[rules].is_file()}},
-            "reachability": status}
+    scripts, selected, settings, config, _, _ = tool["requirements"](root)
+    index, rules = tool["INDEX"], tool["RULES"]
+    index_info = dict(configured=(scripts[index].is_file() or index in selected
+                                  or settings[index].get("require_search", False)),
+                      installed=scripts[index].is_file())
+    rules_info = dict(configured=config.get("project_rules", False),
+                      installed=scripts[rules].is_file(), result="unknown")
+    return dict(index=index_info, project_rules=rules_info), status
+
+
+def readiness_report(root, target, hook, *, top, existing, checker, managed, line, adoption):
+    """Report dispatch evidence separately from selection and actual check results."""
+    head, revision, base = readiness_target(root, target)
+    regex, repair = regex_readiness(top, root.relative_to(top), target, head, revision)
+    inspector = _inspector_identity(top)
+    strict = regex["selection"] != "unselected" or regex["binding"] != "absent"
+    identity, repair = _inspect_dispatch(root, revision or target, hook, top=top, existing=existing,
+                                         checker=checker, managed=managed, line=line, adoption=adoption,
+                                         strict=strict, repair=repair)
+    if strict and not inspector["independent"]:
+        rules = {name: dict(configured="unknown", installed="unknown", result="unknown")
+                 for name in ("project_rules", "index")}
+        status = dict(state="unknown", detail=repair)
+    else:
+        rules, status = _rule_evidence(root, revision, base)
+    return dict(inspector=inspector, hook=hook, checker=identity,
+                checks=dict(regex_review=regex, **rules), reachability=status)
 
 
 def managed_hook_readiness(hook, legacy_works):
@@ -174,7 +325,7 @@ def update_hint(root, target, adoption):
     return "inspect the delivered-unit upgrade with " + shlex.join(command)
 
 
-def report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict,
+def report_hook(root, hook, checker, *, top, target, passive, adoption, managed, manual, conflict,
                 legacy_works):
     """Report the observed hook using the doctor or phase-entry result contract."""
     active, existing, line, outdated = conflict
@@ -195,8 +346,11 @@ def report_hook(root, hook, checker, *, target, passive, adoption, managed, manu
         fix = ""
     if target is not None:
         state = "managed" if ok else "manual" if manual else "outdated" if installed else "missing"
-        print(json.dumps(readiness_report(root, target, state, detail, fix)))
-        return 0 if ok or manual else 1
+        hook_info = dict(state=state, detail=detail, fix=fix)
+        report = readiness_report(root, target, hook_info, top=top, existing=existing, checker=checker,
+                                  managed=managed, line=line, adoption=adoption)
+        print(json.dumps(report))
+        return int(report["hook"]["state"] not in ("managed", "manual"))
     rows = [{"name": "commit hook", "ok": ok or manual, "detail": detail, "fix": fix}] if adoption else []
     print(json.dumps(rows + gnd_rows(root, passive)))
     return 0
@@ -224,24 +378,26 @@ def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manu
     checker = unit / "scripts/check.py"
     launcher = hooks / "dvt-python"
     line, legacy_line = manual_lines(root, top, checker, hooks)
-    python = shutil.which("python3")
-    legacy_works = False
-    if python:
-        legacy_works = subprocess.run([python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
-                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0
     existing = active / "pre-commit"
     conflict = not uses_unit and (configured is not None or (active.is_dir() and any(
         not h.name.endswith(".sample") and h.is_file() and os.access(h, os.X_OK) for h in active.iterdir())))
-    manual = False
-    outdated = False
-    if conflict and checker.is_file() and existing.is_file() and not existing.is_symlink() and os.access(existing, os.X_OK):
-        lines = existing.read_bytes().splitlines()
-        has_legacy = os.fsencode(legacy_line) in lines
-        outdated = has_legacy and not legacy_works
-        manual = not outdated and ((os.fsencode(line) in lines and os.access(launcher, os.X_OK)) or has_legacy)
+    body = b""
+    if (conflict or target is not None) and existing.is_file() and not existing.is_symlink() and os.access(existing, os.X_OK):
+        body = existing.read_bytes()
+    lines = body.splitlines()
+    has_legacy = conflict and checker.is_file() and os.fsencode(legacy_line) in lines
+    legacy_works = False
+    if has_legacy or (uses_unit and hashlib.sha256(body).hexdigest() == LEGACY_HOOK):
+        python = shutil.which("python3")
+        if python and not Path(python).resolve().is_relative_to(top):
+            legacy_works = subprocess.run([python, "-I", "-c", "import sys; sys.exit(sys.version_info < (3, 11))"],
+                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10).returncode == 0
+    outdated = has_legacy and not legacy_works
+    manual = conflict and checker.is_file() and not outdated and (
+        (os.fsencode(line) in lines and os.access(launcher, os.X_OK)) or has_legacy)
     if doctor or target is not None:
         details = (active if conflict else None, existing, line, outdated)
-        return report_hook(root, hook, checker, target=target, passive=passive, adoption=adoption,
+        return report_hook(root, hook, checker, top=top, target=target, passive=passive, adoption=adoption,
                            managed=uses_unit, manual=manual, conflict=details, legacy_works=legacy_works)
     if prepare_manual:
         deliver(unit, adoption)
@@ -1016,6 +1172,8 @@ def main():
                        prepare_manual=args.prepare_manual, target=args.target)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError, subprocess.TimeoutExpired) as exc:
         print(f"commit checks: {exc}", file=sys.stderr)
+        if args.phase_readiness:
+            print("Restore readable inputs and fetch the integration ref before retrying readiness.", file=sys.stderr)
         return 2
 
 

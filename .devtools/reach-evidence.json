@@ -9276,23 +9276,6 @@
         "stdout": ""
       }
     },
-    "14d3333d6a70c8092b21d2fb70175add9225b05f958b6978820198a9e336747b": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base line 3017), the skip count still includes every missing solo or dual matrix cell. The new executable probe expands the verified paths and leaves the zero-skip requirement intact.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "14dab9226829e7dab418ab545006a33ad062c5aa340f82ca9c61cbc2933f27d9": {
       "base": {
         "argv": [
@@ -12317,23 +12300,6 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged runner in both snapshots. The staged and range checking fixtures exercise runner behavior separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "1b9d68dc450ba823e78466da444153b5efa3e4c4ed565a0700f81c37233e353d": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base lines 3004\u20133014), the solo and dual routing loop remains intact. It still validates each cell and compares both providers after the new regex probe.",
       "head": {
         "argv": [
           "--check"
@@ -24648,6 +24614,23 @@
         "stdout": ""
       }
     },
+    "378617f214c8d5181aada9a30672ef5b9c3001a25112db8993f5b83b0bb9de47": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 230). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3792f48e5fd2563245268397c525eecd13b4b620168152396e3bbb323eac15c4": {
       "base": {
         "argv": [
@@ -25845,6 +25828,23 @@
         "stdout": ""
       },
       "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py reachability_status lines 298\u2013302. Adapted. A tracked policy still wins over preference. Passive inspection validates its mode and reads its blob from the isolated tree listing before checking version 1. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3a16ecf12ededb3e662a32edffa8840beae1ed03121148e8fecae4fbb2acd0ce": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 2. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base lines 3004\u20133014), the solo and dual routing loop remains intact. It still validates each cell and compares both providers after the new regex probe.",
       "head": {
         "argv": [
           "--check"
@@ -40313,6 +40313,23 @@
         "stdout": ""
       },
       "disposition": "locations at base 142-143. The phase fallback still records both the project-relative tool path and its selection. Milestone mode leaves the phase tool inactive. Both build replays check packaging without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "592e8861aceea8cdbea339f6f4f8e64d060c4f3fc1ffd9d8b2412ab011a74009": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 2. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base line 3017), the skip count still includes every missing solo or dual matrix cell. The new executable probe expands the verified paths and leaves the zero-skip requirement intact.",
       "head": {
         "argv": [
           "--check"
@@ -64845,23 +64862,6 @@
         "stdout": ""
       }
     },
-    "8ea37626cdf567b7b5a2c7e594e6aa087363366db08bd975f6caeb0796e36a3d": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In skills/commit-checks/scripts/check.py snapshot (base line 743), per-parent validation replaces the aggregate merge ID check. Each parent must match the HEAD hash length, contain lowercase hex and resolve to a commit.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "8ea3ed350d21cf683dfa97b4efb69730f6dc60d046da65f0b3dd8a92e67deddf": {
       "base": {
         "argv": [
@@ -68855,6 +68855,23 @@
         "stdout": ""
       },
       "disposition": "Phase 2. skills/phase/process-phase/scripts/phase_tool.py check_plans at base line 1852. The checks for plan and task claims, requirements and ordering remain. Validate the prototype first on current input. The unclaimed, historical and guard controls exercise both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9737fc061b61772168ccf3dc7247245090a2f76856b063a039b0ae4449a5ea22": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in readiness_report (subject commit-checks.scripts.install:readiness_report, line 142). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
       "head": {
         "argv": [
           "--check"
@@ -87763,6 +87780,23 @@
         "stdout": ""
       }
     },
+    "c0c08e7af6ac1681520c50ac84bf5c1033ad0d33faf04322da34c77cc896cf2d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 238). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c0cc93080672b2d3ee217e8d730b2cfe34a3fee9019a514fb50c514aa68bcf23": {
       "base": {
         "argv": [
@@ -89348,6 +89382,23 @@
     },
     "c41ae504b48752bbd104913b9c8467d33c5b3f743d76d7d5b9f6c55cb4e5c3f1": {
       "disposition": "Probes.install line 772, _snapshot. Snapshot the project and delivery before each feature invocation. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c437cebca0c4046757abc14a90b4688f466e0db8dd734e7139fdc0bf30565304": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 230). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
       "head": {
         "argv": [
           "--check"
@@ -97797,6 +97848,23 @@
         "stdout": ""
       }
     },
+    "d6d4f8498c081e85652393148c697cf8cfda27e13e3fb3ce0a83eef22b13919f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in readiness_report (subject commit-checks.scripts.install:readiness_report, line 142). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d6d57f636ebd057e0b63d06d1a79598ac9b6d53bd71f9dcb13c77dcc1a0edfe5": {
       "base": {
         "argv": [
@@ -99595,6 +99663,23 @@
         "stdout": ""
       }
     },
+    "dafd671aa628ee3bf31f1e919f4d5cf587b97f9c43bb395d402621eab405d014": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 238). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "db077089c0a4451c68a305ad2c3a5d21f2852c539dcf3f411ef84a539fe932b5": {
       "base": {
         "argv": [
@@ -99692,6 +99777,23 @@
         "stdout": ""
       },
       "disposition": "Phase wave admission changed for #132 and #134 and the PR #133 reviews (cross-phase re-lock, searched: receipts, owner waiver of planning-only movement, plan amendments, planning-note appends). This line sits in or beside code whose numbering moved. Replay both versions of the configured builder root; the focused wave, relock and gap-wave regressions in tests/test_tools.py exercise the behaviour.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "db29b8c2e231024fb221d03688c8699bbbaafc68b42572b4a7dbe095ebe77a4c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 2. Replay the build root with the inventory on both revisions. In devtools/release_plugins.py check_behavior (base line 222), the release still stops on failed or incomplete parity output. The regex companion raises the required totals to 197 paths and 57 executable pairs with zero skips.",
       "head": {
         "argv": [
           "--check"
@@ -103983,23 +104085,6 @@
         "stdout": ""
       }
     },
-    "e49cc81243cb544bfa6102d475943921e62d6ddba7f12cb4aee200c0e3d4fc10": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Python regex review phase 1. Replay the build root with the inventory on both revisions. In devtools/release_plugins.py check_behavior (base line 222), the release still stops on failed or incomplete parity output. The regex companion raises the required totals to 197 paths and 57 executable pairs with zero skips.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "e4a4177834b6e8e7b8594ad0e5e54dca86aecea92c19f09804f5915743d29bd3": {
       "base": {
         "argv": [
@@ -106233,6 +106318,23 @@
     },
     "e93e6c4dd5d952d42726d216812c5277e662f2a9007f0385d834110dfa529576": {
       "disposition": "locations at 304, other_client. Filter receipt destinations by client before applying the unit and script origins. This follows the same selection rule as the sync map. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e942e55655a49f0761ef9ec7113f6860d137c75d69c2dc13f7d84676ccaa9422": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Python regex review phase 2. Replay the build root with the inventory on both revisions. In skills/commit-checks/scripts/check.py snapshot (base line 743), per-parent validation replaces the aggregate merge ID check. Each parent must match the HEAD hash length, contain lowercase hex and resolve to a commit.",
       "head": {
         "argv": [
           "--check"

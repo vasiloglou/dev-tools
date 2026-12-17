@@ -341,6 +341,11 @@ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
     adds the same signature to a test inventory. The test can succeed. With
     <a href="adopt.html#regex-review">regex review enabled</a>, the checker reports
     both paths and exits 1. Project rules and their overrides cannot clear that finding.</p>
+  <p><code>project_rules</code> enables component checks. It does not select regex
+    review. Use the <a href="adopt.html#regex-review">external readiness check</a>
+    to identify the actual checker, target policy and binding. Configured and
+    installed rules can still have unknown results. Look for the separate
+    verdicts in the staged or range run.</p>
   <p>The protected target and its unique merge base with the candidate must agree on
     <code>.devtools/regex-review.json</code> byte for byte. The policy selects source
     directories and required inventory files. Inventory edits remain visible even
@@ -355,7 +360,9 @@ python3 .claude/skills/components/scripts/rules_check.py check --base main</pre>
   <p>If a name may refer to several operations or to another value, the checker
     reports each possible operation once per call. Even mutually exclusive
     handlers can trigger review. A new uncertain call exits 1 despite a literal
-    approval. Give the import a dedicated alias and rerun the check.</p>
+    approval. The reader can miss a helper that changes a global import, or
+    a later loop iteration that updates a closure cell captured earlier.
+    Prefer a direct import with an unambiguous alias outside the loop.</p>
   <p>For a legitimate flat token, the owner lands a separate decision on the
     protected target. Include the exact literal identity, maximum total count,
     owner, rationale and review reference. Reconcile and rerun. An approved

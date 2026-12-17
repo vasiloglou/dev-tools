@@ -295,8 +295,8 @@
     },
     "commits": {
       "mode": "both",
-      "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison. Check an unselected legacy installation and a protected regex decision after reconciliation.",
-      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check duplicate Claude declarations, capture gaps, missing milestone trials, sync exclusion of plugin companions and route failure alone. Verify text actions for a missing module page, implicit hook, unresolved provider and withheld consent for capture and trials. Reject missing regex delivery, stale pins, candidate approval or removal, integration drift and duplicate calls above the ceiling.",
+      "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison. Check an unselected legacy installation and a protected regex decision after reconciliation. Verify the managed hook against the inspecting release.",
+      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check duplicate Claude declarations, capture gaps, missing milestone trials, sync exclusion of plugin companions and route failure alone. Verify text actions for a missing module page, implicit hook, unresolved provider and withheld consent for capture and trials. Reject a substituted hook checker, missing regex delivery, stale pins, candidate approval or removal, integration drift and duplicate calls above the ceiling.",
       "owners": {
         "skills/commit-checks/SKILL.md": "--staged",
         "skills/commit-checks/scripts/check.py": "@check",
@@ -401,8 +401,8 @@
       "dvtm": "d23d3fa6c93d415bbe8c54d469f84eec8ee25517a42d74a6c044f7119458c5b2"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "4ebb914ef7ab95c7cb6dcfe5560d34dbc00cc17cb83e789c426faf1252ae07d7",
-      "dvtm": "d72c0a7370c3d626ac38bc09de36ae6f19a555db2fed7944df662708d2d2f61f"
+      "dvtp": "65acff9f371d24d536f33467c877f82b557e5af1d46514109efa14369e87be73",
+      "dvtm": "cf0b6f2afa3a98c4dc1d3d8d1153fe09273ccec3c626d89ea1a656cecbde8a81"
     },
     "skills/commit-checks/references/components-check.yml": "92923df630123e0119b711a2d9fb0af4f1d076b36d5fd23edb5a6bb2b1352aff",
     "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
@@ -1305,13 +1305,15 @@
       [
         "regex review exited 0",
         "covered by EX-17",
-        "tests/test_patterns.py"
+        "tests/test_patterns.py",
+        "managed"
       ],
       [
         "src/parser.py:3:12 parse compile occurrence 1 of 1",
         "stale or mismatched regex target binding",
         "reconcile .devtools/regex-review.json",
-        "occurrence 2 of 2"
+        "occurrence 2 of 2",
+        "outdated"
       ]
     ]
   }

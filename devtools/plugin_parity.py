@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "79b2bf8bb18031e3c1835bbc22af41bd5618260284e65c7a59d97cf13902b83f"
+CASE_SHA256 = "ab6996c05c9eac0e9b662e998e5373c46b03786a4e0161ea7afd6b2397276e06"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1271,7 +1271,20 @@ print(sys.argv[1])
             for script in (checker, path):
                 pin = f'"{script.name}": "{digest(script.read_bytes())}"'
                 require(workflow.count(pin) == 1, f"stale release pin for {script.name}")
-            return [*clean, *covered], [staged[0], *refusal, *changed, *duplicate]
+
+            substitute.parents[1].rename(home / "candidate")
+            command(installer, "--root", project, "--prepare-manual")
+            git("config", "core.hooksPath", ".devtools/commit-checks/hooks")
+            args = ["--root", project, "--phase-readiness", "--target", "refs/heads/main"]
+            ready = json.loads(command(installer, *args)[0])
+            require(ready["checker"]["verified"] and ready["checker"]["sha256"] == digest(checker.read_bytes())
+                    and ready["checks"]["regex_review"]["selection"] == "protected"
+                    and ready["checks"]["project_rules"]["result"] == "unknown", "missing dispatch evidence")
+            substitute.write_text("raise SystemExit(0)\n")
+            stale = json.loads(command(installer, *args, code=1)[0])
+            require(not stale["checker"]["verified"] and stale["hook"]["fix"], "missing dispatch remedy")
+            return ([*clean, *covered, ready["hook"]["state"]],
+                    [staged[0], *refusal, *changed, *duplicate, stale["hook"]["state"]])
 
     def pre_commit(self, path):
         # Call the installed executable directly. No hook is installed or activated.
