@@ -4431,3 +4431,22 @@ def test_pr190_fresh_numbered_boundaries(tmp_path, side, body, count):
         ledger = plan_ledger(*(plan_row(fid=f"F{i+1}") for i in range(n)))
         problems = api["check_ledger"](tmp_path, ledger, True, plan_answers={"codex": answer})[1]
         assert bool(problems) == (n != count), problems
+
+
+@pytest.mark.parametrize("side", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("section,body,count", [
+    ("Findings", "- Repro:\n  ## Checks\n### 2. Real", 2),
+    ("Findings", "- Example:\n  ### 2. Nested", 1),
+    ("Findings", "1. Example:\n   ### 2. Nested", 1),
+    ("**Findings**:", "", 1),
+    ("__Review defects__.", "", 1),
+    ("**Findings**(Blocking)", "", 1),
+])
+def test_pr190_round11_headings(tmp_path, side, section, body, count):
+    import runpy
+    api = runpy.run_path(str(ROOT / f"plugins/{side}/skills/process-phase/scripts/review_tool.py"))
+    answer = f"## {section}\n### 1. First\n{body}\nVERDICT: CHANGES_REQUESTED\n"
+    for n in (1, 2):
+        ledger = plan_ledger(*(plan_row(fid=f"F{i+1}") for i in range(n)))
+        problems = api["check_ledger"](tmp_path, ledger, True, plan_answers={"codex": answer})[1]
+        assert bool(problems) == (n != count), problems

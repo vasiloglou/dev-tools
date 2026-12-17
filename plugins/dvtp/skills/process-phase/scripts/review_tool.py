@@ -3037,7 +3037,7 @@ def numbered_findings(answer, headings=None):
     for index, line, block in _review_lines(answer, headings=True):
         heading = re.fullmatch(r" {0,3}(#{1,6})(?:[ \t]+(.*))?", line)
         underline = re.fullmatch(r" {0,3}(=+|-+)[ \t]*", line)
-        if heading:
+        if heading and not block:
             level = len(heading[1])
             title = re.sub(r"(?:^|[ \t]+)#+[ \t]*$", "", heading[2] or "").strip()
             position = index
@@ -3054,7 +3054,7 @@ def numbered_findings(answer, headings=None):
         if section and level <= section:
             section = None
         title = re.sub(r"^(\*\*|__)(.+?)\1(?!\w)", r"\2", title)
-        label = re.fullmatch(r"(?:(?:plan|contract|review) )?(?:findings|defects)(?: \(([^)]+)\))?", title, re.I)
+        label = re.fullmatch(r"(?:(?:plan|contract|review) )?(?:findings|defects)(?: *\(([^)]+)\))?[:.?!—–-]?", title, re.I)
         if label:
             section = None if (label[1] or "").strip().lower() in ("none", "0") else level
         elif section and level == section + 1:

@@ -338,7 +338,11 @@ def _native_snapshot(root, planning, slug, unit, tip, topic):
 
     sys.addaudithook(read_only)
     api = runpy.run_path(str(reader))
-    checkout = api["Checkout"](root, SimpleNamespace(PLUGIN=plugin), revision=tip)
+    # Use the installed phase tool for the reader's adoption and prerequisite
+    # policy, under the same isolated, read-only interpreter as the reader.
+    tool = scripts / "phase_tool.py"
+    require(tool.resolve() == tool and tool.is_file(), "missing-native-reader")
+    checkout = api["Checkout"](root, SimpleNamespace(**runpy.run_path(str(tool))), revision=tip)
     milestone = api["Milestone"](checkout, planning, slug, unit)
     binding = milestone.binding(tip)
     fact = dict(project=checkout.project, slug=slug, unit=unit, tip=tip, plan_sha256=binding["plan_sha256"])

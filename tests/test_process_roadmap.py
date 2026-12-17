@@ -1480,15 +1480,16 @@ def test_refresh_amended_plan_requires_ruling_and_grant_keeps_charges(story, mon
     side = "dvtp"
     s = refresh_seed(story(), prefixes={4: [P1, P2]}, provider=side)
     entry = refresh_install(s, side)
-    h = RefreshHostBase(s, (3, 4), 2, entry=entry, provider=side)
+    h = ResumeHost(s, (3, 4), 2, entry=entry, provider=side)
     pyrel, independent = s.slugs[3:5]
     root = refresh_checkout(h, pyrel)
     # Spend a real measured turn; yield at the first unapproved review.
     independent_grant = h.bindings.pop(independent)
     h.denied.add((pyrel, "diff"))
     with h.running() as run:
-        assert "diff" in refresh_result(run, h)
-    assert not h.account.active and h.cost[pyrel, "controller"] == 1
+        assert "held" in refresh_result(run, h, 1)
+    assert h.account.active and h.cost[pyrel, "controller"] == 1
+    assert any(r[-1] == "diff" for r in h.seen("check", pyrel))
     assert not h.seen("receipt", pyrel) and not h.seen("launch", independent)
     prior_charges = deepcopy(h.charges)
     prior_debits = list(h.account.debits)
@@ -1503,6 +1504,14 @@ def test_refresh_amended_plan_requires_ruling_and_grant_keeps_charges(story, mon
         target.parent.mkdir(parents=True, exist_ok=True)
         (root / path).rename(target)
     assert not git(root, "status", "--porcelain")
+    attempt, = h.account.debits
+    h.describe(attempt, state="stopped", settled=True)
+    h.recovering = True
+    with monkeypatch.context() as edits:
+        edits.setattr(h, "reserve", lambda ticket: None)
+        assert h.invoke()[0] == 0
+    assert not h.account.active and not h.operations
+    h.recovering = False
     h.bindings[independent] = independent_grant
     h.denied.remove((pyrel, "diff"))
     credential = h.bindings[pyrel]
@@ -2293,6 +2302,11 @@ def test_pr190_successor_writer(story, dispatch_api):
     ctx = SimpleNamespace(db=dispatch_api.Database(s.root))
     ticket = dict(tip=s.head(), checkout=str(s.writer), new=False)
     pin = dict(revision=prior, entry=list(ctx.db.entry(prior, path)))
+    stale = s.root.parent / "stale"
+    git(s.root, "worktree", "add", "-q", "--detach", stale, prior)
+    with pytest.raises(dispatch_api.Wait):
+        dispatch_api.refresh(ctx, dict(ticket, tip=prior, checkout=str(stale)), path, pin, evidence=ev)
+    assert pin["revision"] == prior
     dispatch_api.refresh(ctx, ticket, path, pin, evidence=ev)
     assert pin == dict(revision=successor["revision"], entry=list(ctx.db.entry(s.head(), path)))
     s.blob(path, {"generation": "unauthorized"})
@@ -2472,3 +2486,38 @@ def test_pr190_fresh_preinstalled_artifact(story, dispatch_api, dirty):
             assert os.path.samestat(before, dest.stat()) and before.st_mtime_ns == dest.stat().st_mtime_ns
     finally:
         ctx.db.close()
+
+
+@pytest.mark.parametrize("stage", ["diff", "complete"])
+def test_pr190_round13_unaccepted_effects(story, stage):
+    s = refresh_seed(story())
+    h = ResumeHost(s, (3,), 1)
+    slug = s.slugs[3]
+    root = refresh_checkout(h, slug)
+    tip = git(root, "rev-parse", "HEAD")
+    h.denied.add((slug, stage))
+    code, report = h.invoke()
+    assert bool(git(root, "status", "--porcelain")) == (stage == "diff")
+    assert (git(root, "rev-parse", "HEAD") != tip) == (stage == "complete")
+    assert code == 1 and "held" in report and not h.seen("receipt")
+    owner, = json.loads(h.book.read_bytes())["owners"].values()
+    assert owner["state"] == "held" and owner["attempt"] in h.account.active.values()
+    assert not h.seen("release")
+
+
+def test_pr190_round13_manifest_change(story, monkeypatch):
+    h, attempt = resume_interrupted_reservation(story, monkeypatch)
+    with (h.s.root / h.s.manifest).open("ab") as stream:
+        stream.write(b"\n")
+    commit(h.s.root, "change committed manifest after interruption")
+    assert h.invoke() == (1, "held saved run authority\n")
+    assert list(h.account.active.values()) == [attempt] and not h.seen("launch")
+
+
+def test_pr190_round13_fenced_close(story):
+    example = '\n```json\ndvt-close {"phases":["phase-1"]}\n```\ndvt-close {"phases":["phase-1","phase-2"]}\n'
+    s = refresh_seed(story(), plan=(3, example))
+    h = ResumeHost(s, (2, 3), 2)
+    code, report = h.invoke()
+    assert code == 0 and h.seen("receipt", s.slugs[2], "close"), report
+    assert not h.seen("launch", s.slugs[3]) and "order" in report

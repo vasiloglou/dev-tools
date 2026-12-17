@@ -229,7 +229,9 @@ class Supervisor:
             dispatch.need(self.usage_files() == self.usage_before, "uncertain capture", dispatch.Held)
         if self.revision is not None:
             self.verify_commit()
-        self.current(audit=True)
+        dispatch.need(self.owner.accepted or (self.revision is None and self.usage_proof is None),
+                      "unaccepted effects", dispatch.Held)
+        self.current(audit=True, settling=True)
 
     def wait(self, reason):
         # advance redacts host exceptions. Preserve only deliberate, known refusals.
@@ -263,10 +265,10 @@ class Supervisor:
             dispatch.need(sha256(read_file(self.root, path)).hexdigest() == digest,
                           "input or record changed", dispatch.Held)
 
-    def current(self, *, audit=False):
+    def current(self, *, audit=False, settling=False):
         if audit:
             live, _ = self.owner.audit(allow_commit=self.revision is not None)
-            if self.revision:
+            if self.revision or settling:
                 dispatch.need(not live, "uncommitted effects", dispatch.Held)
         else:
             self.owner.current(allow_commit=self.revision is not None)

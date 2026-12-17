@@ -180,7 +180,10 @@ def fenced_order(plan):
                     fence = token
             elif token.startswith(fence) and not tail.strip(b" \t"):
                 fence = None
-        elif fence and (re.match(rb"^### Phase [1-9][0-9]*\b", line) or line.startswith(b"dvt-close ")):
+        elif fence and line.startswith(b"dvt-close "):
+            # plan_order counts every close declaration, including examples.
+            return True
+        elif fence and re.match(rb"^### Phase [1-9][0-9]*\b", line):
             ambiguous = True
         elif fence is None and line.startswith(b"dvt-close "):
             explicit = True
@@ -208,7 +211,7 @@ def gitpath(db, option):
 
 
 class Context:
-    def __init__(self, root, name, harness, selected, workers, host):
+    def __init__(self, root, name, harness, selected, workers, host, *, saved_grant=None):
         road.ident(name)
         need(harness in ("claude", "codex") and type(workers) is int and workers > 0,
              "invalid invocation", Integration)
@@ -219,16 +222,18 @@ class Context:
         provider = self.provider(self.root)
         self.db = Database(self.root)
         try:
-            self.load(name, workers, selected, provider)
+            self.load(name, workers, selected, provider, saved_grant)
         except BaseException:
             self.db.close()
             raise
 
-    def load(self, name, workers, selected, provider):
+    def load(self, name, workers, selected, provider, saved_grant):
         need(gitpath(self.db, "--show-toplevel") == self.root, "invalid root", Integration)
         self.common = gitpath(self.db, "--git-common-dir").resolve()
         head = self.db.resolve("HEAD")
         raw = self.db.blob(head, f"{self.planning}/roadmaps/{name}.json")
+        if saved_grant is not None:
+            need(raw is not None and checksum(raw) == saved_grant["manifest_sha256"], "saved run authority", Held)
         need(raw is not None, "missing manifest", Integration)
         self.manifest = road.decode(raw, selected=selected)
         order = [m["slug"] for m in self.manifest["milestones"]]
@@ -244,6 +249,8 @@ class Context:
                      *(m["base"]["ref"] for m in self.manifest["milestones"] if "ref" in m["base"])}
         self.path = self.common / "dvt-roadmap-reservations.json"
         self.routing_files = route_files(self.root, self.harness)
+        if saved_grant is not None:
+            need(fingerprint(self.grant) == fingerprint(saved_grant), "saved run authority", Held)
         self.run_authority()
 
     def provider(self, root):
@@ -560,23 +567,24 @@ def refresh(ctx, t, path, pin, *, evidence=None):
     reason = "refresh " + path
     actual = list(entry) if entry else None
     need(ctx.db.ancestor(pin["revision"], tip), reason)
-    if actual != pin["entry"] and evidence is not None:
+    if evidence is not None:
         # Only a replayed replacement of this exact writer may advance its
         # pin. An arbitrary descendant (even a clean checkout) is insufficient.
         for (slug, unit), current in evidence.records.items():
             revision = current["revision"]
             if (revision == pin["revision"] or (slug, unit, pin["revision"]) not in evidence.record_history
-                    or not road.inside(evidence.items[slug]["writes"][unit], path)
-                    or not ctx.db.ancestor(revision, tip)):
+                    or not road.inside(evidence.items[slug]["writes"][unit], path)):
                 continue
+            # Even an exact match for the old blob is stale after replacement.
+            need(ctx.db.ancestor(revision, tip), reason)
             prior = writer_entry(ctx.db, pin["revision"], path)
-            if ((list(prior) if prior else None) == pin["entry"]
-                    and writer_entry(ctx.db, revision, path) == entry):
-                need(not entry or entry[0] in ("100644", "100755"), reason)
-                ref = evidence.items[slug]["ref"]
-                need(ctx.db.refs([ref])[ref] == evidence.db.tips[ref], reason)
-                pin.update(revision=revision, entry=actual)
-                break
+            need((list(prior) if prior else None) == pin["entry"]
+                 and writer_entry(ctx.db, revision, path) == entry, reason)
+            need(not entry or entry[0] in ("100644", "100755"), reason)
+            ref = evidence.items[slug]["ref"]
+            need(ctx.db.refs([ref])[ref] == evidence.db.tips[ref], reason)
+            pin.update(revision=revision, entry=actual)
+            break
     need(actual == pin["entry"], reason)
     if t["new"] and not Path(t["checkout"]).exists():
         return
@@ -1334,10 +1342,9 @@ def execute(root, name, harness, selected, workers, supervisor, *, recovering):
             selected, workers = grant["selected"], grant["workers"]
             operations = saved.get("operations")
             need(isinstance(operations, list), "missing operation inventory", Held)
-        ctx = Context(root, name, harness, selected, workers, supervisor)
+        ctx = Context(root, name, harness, selected, workers, supervisor,
+                      saved_grant=grant if recovering else None)
         try:
-            if recovering:
-                need(fingerprint(ctx.grant) == fingerprint(grant), "saved run authority", Held)
             return coordinate(ctx, operations=operations)
         finally:
             ctx.db.close()

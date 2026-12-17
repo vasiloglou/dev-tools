@@ -577,7 +577,7 @@ def early_duckdb(story, limit, variant):
             if not evidence_only:
                 assert not h.seen("before-prepare", rules, P3)
                 h.resume("before-prepare", second, P1)
-        checked_result(run, h, 1 if variant == "unverified" else 0)
+        checked_result(run, h, 1 if variant in ("unverified", "silence") else 0)
     assert h.account.peak == limit
     first_launches = list(dict.fromkeys(r[1] for r in h.seen("launch")))
     assert first_launches == [s.slugs[i] for i in indices]
@@ -1097,7 +1097,9 @@ def authority(story, capsysbinary, case):
                 h.resume("before-gates", souffle, P1)
             h.resume("before-gates", pyrel, P1)
         holds = ("entry", "completion", "cross-credit", "undeclared-diff", "extra-write", "generation")
-        status = 1 if case in holds else 2 if case == "scope-enforcement" else 0
+        # Denials after inputs.json was written leave an unsettled checkout.
+        pending = (case.startswith(("deny-", "exhaust-")) or case == "revoke") and case != "deny-inputs"
+        status = 1 if case in holds or pending else 2 if case == "scope-enforcement" else 0
         report = checked_result(run, h, status)
     public = report.encode() + b"".join(capsysbinary.readouterr())
     if h.book.exists():
@@ -1112,7 +1114,11 @@ def authority(story, capsysbinary, case):
     if case.startswith("deny-") or case.startswith("exhaust-") or case == "revoke":
         stage = case.partition("-")[2] if case != "revoke" else "diff"
         effect = {"controller": "implementation", "capture": "implementation", "review": "diff"}.get(stage, stage)
-        assert stage in report.lower() or effect in report.lower(), report
+        if pending:
+            assert "held" in report and h.account.active and h.answers[h.seen("launch", pyrel)[0][-1]] == "held"
+            assert git(root, "status", "--porcelain") or git(root, "rev-parse", "HEAD") != tip
+        else:
+            assert stage in report.lower() or effect in report.lower(), report
         assert not [r for r in h.seen("effect", pyrel) if r[-1] == effect]
         if effect == "implementation":
             assert not any(r["purpose"] == "implementation" for r in h.usage(pyrel))
