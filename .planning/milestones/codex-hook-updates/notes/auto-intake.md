@@ -30,3 +30,16 @@ independent answer on the committed bytes before any implementation.
 The owner chose Gemini instead for the same review packets on 2026-12-17.
 Use the configured Antigravity CLI route, Gemini 4 Neon High, up to four
 replacement calls in total. The original Claude attempt supplied no findings.
+
+## 2026-12-17 · Measured entry hold
+
+The approved four reservations produced two qualified no-edit turns with
+one observation each and two refusals before implementation turn start.
+The released controller reported “Qualify the effective configuration.”
+The account and route matched. Both qualification fingerprints agreed
+with one another, and both implementation fingerprints agreed with one
+another but differed from qualification. The cause is unresolved.
+Neither refusal reached turn entry or issued an edit. The first ledger
+remains private and all four reservations remain charged. Qualification
+cannot supply phase implementation evidence. The phase needs a recovery
+ruling or additional measured capacity before product edits.
