@@ -2864,14 +2864,18 @@ def declarations(answer):
         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
         if not label:
-            if re.match(r"[+-]?\d+(?:[.)](?!\d)|[ \t:-]*(?:\*\*|__))", line):
+            # Plain steps can accompany explicit IDs or an empty approval. They
+            # compete only when this seat also uses implicit finding numbers.
+            ordinal = re.match(r"[+-]?\d+[.)](?!\d)[ \t]*", line)
+            if ordinal and line.startswith(("**", "__"), ordinal.end()):
                 expected = str(len(numbered) + 1)
                 title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)
                 if not title or title[1] != expected or not re.search(r"[^\s*_]", title[3]):
                     raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
                 numbered.append(f"F{expected}")
-            elif re.match(r"[-*+]\s+", line):
-                competing_list = True
+            elif ordinal or re.match(r"[-*+]\s+", line):
+                if not re.fullmatch(r"([-*])(?:[ \t]*\1){2,}[ \t]*", line):
+                    competing_list = True
             continue
         fid = label[1]
         # A code span in prose needs a label delimiter to introduce a finding.

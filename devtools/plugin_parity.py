@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "03e5817f046ab068ccf9e1b5c17ce38eace937a4f8d47c33c56a979e0dd90a8a"
+CASE_SHA256 = "e7a6d29b960ce7274bc39230a1a6ae4f5e36e9e84349b1b94e245a29bbb45264"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -3174,10 +3174,16 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         observed(problems, [])
         ids = observed([r["Id"] for r in rows], ["F1", "F2"])
         missing = check(self.root, header + first, True, plan_answers=replies)[1]
-        numbered = {"agy": "1. **Missing case**\n2. **Missing flag**\nVERDICT: CHANGES_REQUESTED\n"}
+        numbered = {"agy": "1. **Missing case**\n- - -\n2. **Missing flag**\nVERDICT: CHANGES_REQUESTED\n"}
         observed(check(self.root, complete.replace("| codex |", "| agy |"), True, plan_answers=numbered)[1], [])
         partial = header + first.replace("| codex |", "| agy |")
         observed(check(self.root, partial, True, plan_answers=numbered)[1], ["agy: missing F2"])
+        steps = {"codex": "F1. Overflow\n1. Run the check\n2**31 wraps\nVERDICT: CHANGES_REQUESTED\n"}
+        observed(check(self.root, header + first, True, plan_answers=steps)[1], [])
+        mixed = {"agy": "1. **Missing case**\n2. Run the check\nVERDICT: APPROVE\n"}
+        require(any("ambiguous numbered findings" in problem
+                    for problem in check(self.root, partial, True, plan_answers=mixed)[1]),
+                "competing top-level steps accepted as findings")
         diff, non_diff = repair_brief_probe(tool, self.root)
         return [observed(choices, ["claude", "codex"]), ids, diff], [err, observed(missing, ["codex: missing F2"]), non_diff]
 

@@ -253,8 +253,11 @@ Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasilogl
 illustrates two of the twelve numbered findings AGY returned. Record
 `1. **Title**` as `F1` and `2. **Title**` as `F2` for that seat. Retain the original answer.
 Numbered findings start at 1 in column zero, with a dot, a space and a
-nonempty bold title. Continue the sequence across severity headings.
-Continuation prose, indented fixes and fenced examples consume no numbers.
+nonempty bold title on one line. Continue across severity headings and
+thematic breaks. Continuation prose, indented fixes and fenced examples
+consume no numbers. Plain numbered steps can accompany explicit IDs or an
+empty approval. Use unnumbered headings for report sections because a
+numbered bold heading declares a finding even under APPROVE.
 A numbered explicit label such as `1. F7a. Missing check` keeps its ID.
 Mixed explicit and implicit findings, gaps, repeats, malformed items and
 competing lists make the answer ambiguous even under `APPROVE`.

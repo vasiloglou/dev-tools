@@ -3728,6 +3728,10 @@ def test_plan_triage_numbered_findings_mixed_answer_status_and_replay(project, p
     ("1. **First**\n2. **Second**\n2. **Duplicate**", ["F1", "F2"]),
     ("1. **First**\n3. **Skipped**", ["F1", "F3"]),
     ("1. **First**\n2. Plain list item", ["F1"]),
+    ("1. Plain list item\n1. **First**", ["F1"]),
+    ("1. **First**\n* * list item", ["F1"]),
+    ("1. **Wrapped\ntitle**", []),
+    ("1) **Wrong delimiter**", []),
     ("1. ****", []),
     ("1. *****", []),
     ("1. ** * **", ["F1"]),
@@ -3744,6 +3748,24 @@ def test_plan_triage_numbered_findings_ambiguity(tmp_path, panel, items, ids):
     assert any("ambiguous numbered findings" in problem for problem in problems), problems
     with pytest.raises(panel[0]["Stop"], match="ambiguous numbered findings"):
         panel[0]["plan_ledger"](tmp_path, ledger.encode(), answers, set(), True)
+
+
+@pytest.mark.parametrize(("body", "ids"), [
+    ("- F1: Invalid input\n1. Run the command\n2. Observe exit 0", ["F1"]),
+    ("F7a. Check\n1) First step\n2) Second step", ["F7a"]),
+    ("1. Findings: none.\n2. Checked tests.\n3. Could not run live calls.", []),
+    ("F1. Overflow\n2**31 wraps to negative.", ["F1"]),
+    ("0 **errors**\n2026: **Note**", []),
+    ("1. **First**\n- - -\n2. **Second**\n* * *", ["F1", "F2"]),
+    ("1. **First**\n2**31 wraps\n0 **errors**\n2. __Second__", ["F1", "F2"]),
+])
+def test_plan_triage_numbered_findings_prose(tmp_path, panel, body, ids):
+    answer = body + "\nVERDICT: " + ("CHANGES_REQUESTED" if ids else "APPROVE") + "\n"
+    answers = {"agy": answer}
+    ledger = plan_ledger(*(plan_row("agy", fid) for fid in ids)) if ids else "No findings.\n"
+    assert not panel[0]["check_ledger"](tmp_path, ledger, True, plan_answers=answers)[1]
+    replay = panel[0]["plan_ledger"](tmp_path, ledger.encode(), answers, set(), True)
+    assert set(replay) == {("agy", fid) for fid in ids}
 
 
 def test_plan_triage_numbered_findings_compatibility_and_seats(tmp_path, panel):
