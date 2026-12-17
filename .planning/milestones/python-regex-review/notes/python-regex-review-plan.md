@@ -10,7 +10,7 @@
 
 dvt-mvp {"version":1,"outcome":"Expose self-approval in a linked worktree","core":["phase-1"],"requirement":"MVP","command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py::test_regex_review_staged_inventory -q","expected":"Inventory test exits 0, staged check exits 1 naming src/parser.py, parse, line, compile and tests/test_patterns.py, restored index exits 0","checkpoint":"First focused run or 60 minutes of phase 1 implementation"}
 dvt-plan-review {"driver":"codex","decision":"owner selected","rounds":[1,2],"budget":2,"stop":"Stop after native round 2, the final owner-authorized extension. No further dispatch."}
-dvt-close {"phases":["phase-1","phase-2","phase-3"],"questions":["Which pattern changes can static analysis miss?","Which evidence distinguishes a working checkout from an installed release?"],"requirements":{"exit":"uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py tests/test_commit_install.py -k regex_review -q","parity":"bash devtools/ci_local.sh parity"},"slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"milestone close on beast-3","reason":"Run the full local suite once at close with pinned GND"}}
+dvt-close {"phases":["phase-1","phase-2","phase-3","phase-4"],"questions":["Which pattern changes can static analysis miss?","Which evidence distinguishes a working checkout from an installed release?"],"requirements":{"exit":"uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py tests/test_commit_install.py -k regex_review -q","parity":"bash devtools/ci_local.sh parity"},"slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"milestone close on beast-3","reason":"Run the full local suite once at close with pinned GND"}}
 
 ## 0. Binding design rules
 
@@ -178,3 +178,11 @@ The owner delegated a third phase for main at 993c0a21, the tested correction in
 dvt-obligation {"id":"O7","producer":"phase-3","consumer":"phase-3"}
 
 Phase 3 integrates the current plugin release line and preserves batched parity probes, upgrade history, delivery checks and the targeted feature mutation. Verify generation, exports, parity, index, reach and range on beast-3. Recheck both integrated requirements and the full suite on the integrated candidate, accounting for all skips. Include the first close findings and remaining detection limits in the sweep. Retain the delegated close ruling only after verification. The owner authorizes draft PR 182 and its updates. Merge into main and publication of a release remain owner actions.
+
+## Integration repair after the full run
+
+The integration authorization continues through close. Main advanced to 020fde87 during phase 3. Its new review helper and pins are synchronized at cdf8e6ac. The earlier records and approvals remain intact. Phase 3 remains verified for its selections. The full run refuted the assumption that the upgrade catalog and paired counts still matched. Preserve that exit 1. Supersede phase 3 as the terminal candidate.
+
+dvt-obligation {"id":"O8","producer":"phase-4","consumer":"phase-4"}
+
+Phase 4 covers the two existing provider checks and upgrade compatibility for the exact 0.2.45 governed script. Retain refusal of edited content. Change no detector logic. Replay both upgrade paths and inventory checks, release and build gates, and all failed cases on beast-3. Keep agy scratch outside project or home configuration. The two full runs already exercised the suite. For this repair, retain the raw results and require exit 0 for all failed nodes and affected selections on the repaired candidate. No clean full-suite claim. Recheck the integrated exit and parity commands, accounting for skipped cases and retained residuals in the final sweep. Keep the same review and capture scope, with no release or merge to main.
