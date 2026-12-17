@@ -14,3 +14,9 @@ separate release gates in §8. Initial planning counts were 1,096 plan words,
 fixture checkpoint remains 30 minutes. The controller qualified. Three Codex
 turns and three Gemini calls remain at this approval. The existing intake,
 measured driver requirement, project gate limits and publication exclusions apply.
+
+Correction before the first edit · 2026-12-17. Shell interpolation omitted
+the digest above. Delegated approval (auto=true) approved the exact spec
+`notes/phase-1-spec.md` at SHA-256
+`4b71bcb422f6430fca07fd082ccc25809fd3f163b117d77fe98117e01ce3f426`
+with the same decisions, limits, selection and scope.
