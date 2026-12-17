@@ -88932,6 +88932,22 @@
         "stdout": ""
       },
       "disposition": "PR 179. Line 2850 covers per-seat numbering and ambiguity checks (declarations). The numbered_findings tests exercise status and replay. The build root packages the helper without running the parser. Check export consistency on both revisions.",
+      "focus": {
+        "entry": {
+          "name": "declarations",
+          "path": "skills/milestone/process-phase/scripts/review_tool.py"
+        },
+        "head": {
+          "args": [
+            "1. **First**\n3.x fails\n    ~~~md\n    F9. Example\n    ~~~\n- - -\n2. **Second**\nVERDICT: CHANGES_REQUESTED"
+          ],
+          "expect": [
+            "F1",
+            "F2"
+          ],
+          "stdout": ""
+        }
+      },
       "head": {
         "argv": [
           "--check"
