@@ -1,0 +1,29 @@
+{
+  "approval_sha256": "ab901e6d5e62703784a76171b972f6c28b42d11f138595ad4a6d78d1f507b52a",
+  "base": "63ffcc192662cb6dc29f3c4c658524d4cc4f7e90",
+  "checks": {
+    "reach": 0
+  },
+  "driver": "codex",
+  "evidence": {
+    ".planning/milestones/python-regex-review/evidence/phase-3/verification.json": "112516b57030d45c0b055b295489da813d4d493c2c048c701d82ee32138f39f4",
+    ".planning/milestones/python-regex-review/notes/reviews/phase-3-r1/BRIEF.md": "8f87fda3ebf4967c97181b2961f8b57d4069d244a28bbb5a171d488fb08383cb",
+    ".planning/milestones/python-regex-review/notes/reviews/phase-3-r1/FINDINGS.md": "cbda01078636d9fdbe07ea02bcdd7d2aa2c6d46e9b4b36d9bfa90e4b5293a47c",
+    ".planning/milestones/python-regex-review/notes/reviews/phase-3-r1/brief.json": "af2875d0c54f0ecfb4cf2de5de12b0bc6ddb4a295ea8dc72f915bb5eb25f8c7d",
+    ".planning/milestones/python-regex-review/notes/reviews/phase-3-r1/diff.patch": "bcb256aa4bdf62c65191df21caac6c868c714ab27f1bbdef6ba72aaef941cc68",
+    ".planning/milestones/python-regex-review/notes/reviews/phase-3-r1/review.md": "e46b65740d127df29e80da352b185ac0c9dd944f4ad848e55b7eef02715dc4ec",
+    ".planning/milestones/python-regex-review/notes/reviews/phase-3-r1/run.json": "0df479f26f213634bc72a14c85ffed6f23c744afb9ad68c266277984e3f0f746"
+  },
+  "format": "phase-verification/1",
+  "milestone": "python-regex-review",
+  "panel": false,
+  "phase": "phase-3",
+  "planning_dir": ".planning",
+  "policy_base": "993c0a212b0c892756b33d65f3cc0c53cc4bc9c4",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "reviewer": "agy",
+  "revision": "82661fc45fd8799ba4278f8fcdcdb5dd69d07828",
+  "scope": "phase-3",
+  "tested": "b846f33cd42d64773daf0a6b054f2f1171fcda7e",
+  "usage": "observed"
+}
