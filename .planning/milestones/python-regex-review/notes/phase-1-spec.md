@@ -244,3 +244,7 @@ uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_reac
 ```
 
 These controls can run against the checkout's mirrored workflow and historical Git objects. An edited workflow or invented digest must be detected. The extra checks make no change to the required results of any approved story.
+
+## 12. Owner amendment on 2026-12-16
+
+Adopt [explicit uncertainty](phase-1-uncertainty.md) at SHA-256 `6a6733acd3c848073b06c14863474538ef4e93992f7c107620cbea167bc380ea` for the reader and acceptance outcomes. Where precision conflicts with §6 or §8, the two-pass lexical classification and the revised controls in that design govern. Preserve each supported positive and definite shadow, review ambiguous bindings, and report a reason and remedy outside identity. Keep the original verification selection and all other obligations.

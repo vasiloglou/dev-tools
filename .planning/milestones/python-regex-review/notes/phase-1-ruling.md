@@ -35,3 +35,9 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 Delegated approval (auto=true) continues for the identical spec and decisions. Rebind the review authority to Gemini via agy without changing the verification requirements.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"python-regex-review","phase":"phase-1","plan_sha256":"dd60fba2d8e5b424ed2225534138624d6eba8397091037b303bf04c6ec35b7c4","spec_sha256":"adb90d062fa0de6799cf868ba3edb5a25476676f6ed8a59dbc95254d66200d38","scope":"spec","decision":"delegated (auto=true) approved","delegation_sha256":"128c5f89d4016041e7199d90cd435fcabc0726e104031e9f0b1fd72728e09fa5","hook_exception":null}
+
+## Explicit uncertainty · 2026-12-16
+
+The owner approved the [redesign](phase-1-uncertainty.md) committed at 3480e740 and requested implementation with auto=true. This amends reader precision and the affected fixture expectations in §12. Resume independent Gemini review after verification. Keep local commits, tests on beast-3, the existing two usage observers and the same review restrictions. No external review was dispatched during the pause.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"python-regex-review","phase":"phase-1","plan_sha256":"dd60fba2d8e5b424ed2225534138624d6eba8397091037b303bf04c6ec35b7c4","spec_sha256":"a675b6ff4d3c36c7d7ba96fd4c1eede0b03d51ed911b05167905a72762969014","scope":"spec","decision":"owner approved","delegation_sha256":null,"hook_exception":null}
