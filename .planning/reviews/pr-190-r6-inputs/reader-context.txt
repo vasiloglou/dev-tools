@@ -1,0 +1,173 @@
+    """Yield non-example lines and whether they are inside a list item."""
+    fence = None
+    columns = [0]
+    for raw in answer.splitlines():
+        line = raw.expandtabs(4)
+        indent = len(line) - len(line.lstrip(" "))
+        if fence:
+            delimiter, base = fence
+            closing = line.startswith(delimiter, indent) and not line[indent:].rstrip().strip(delimiter[0])
+            if closing and indent < base:
+                raise ValueError("ambiguous numbered findings: closing fence outside its list item")
+            if not line.strip() or indent >= base:
+                if closing and indent < base + 4:
+                    fence = None
+                continue
+            # Dedenting out of a list ends an unclosed example inside it.
+            fence = None
+        if not line.strip():
+            continue
+        # Keep the enclosing list columns so a sibling restores its parent's
+        # context. Markers inside a fence never change the list stack.
+        while columns[-1] > indent:
+            columns.pop()
+        # A thematic break ends a list and cannot start a new item.
+        if re.fullmatch(r"([-*])(?: *\1){2,} *", line[indent:]):
+            continue
+        nested = columns[-1] > 0
+        item = re.match(r"(?:[0-9]{1,9}[.)]|[-*+]) +", line[indent:])
+        if item and indent < columns[-1] + 4:
+            indent += item.end()
+            columns.append(indent)
+        marker = re.match(r"(`{3,}|~{3,})(.*)", line[indent:])
+        if marker and not (marker[1][0] == "`" and "`" in marker[2]):
+            base = columns[-1]
+            fence = marker[1], base if indent < base + 4 else indent
+            continue
+        yield raw, nested
+    if fence:
+        raise ValueError("ambiguous numbered findings: unclosed example fence")
+
+
+def declarations(answer):
+    """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
+    labels, summaries, numbered = [], [], []
+    competing_list = False
+    for line, nested in _review_lines(answer):
+        item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+        label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
+        if not label:
+            # Plain steps can accompany explicit IDs or an empty approval. They
+            # compete only when this seat also uses implicit finding numbers.
+            # Recognize indented candidates, but only assign IDs at column zero.
+            candidate = line if nested else re.sub(r"^#{1,6}\s+", "", line.lstrip())
+            ordinal = re.match(r"[+-]?\d+(?:[.)](?:[ \t]+|$)|\.(?=\*\*|__))", candidate)
+            if ordinal and candidate.startswith(("**", "__"), ordinal.end()):
+                expected = str(len(numbered) + 1)
+                title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)
+                if not title or title[1] != expected or not re.search(r"[^\s*_]", title[3]):
+                    raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
+                numbered.append(f"F{expected}")
+            elif (ordinal and candidate == line) or re.match(r"[-*+]\s+", line):
+                competing_list = True
+            continue
+        fid = label[1]
+        # A code span in prose needs a label delimiter to introduce a finding.
+        code = f"`{fid}`"
+        if line.lstrip().startswith(code) and not re.match(r"[.):|–—-]|$", item[len(code):].lstrip()):
+            continue
+        cells = split_row(line) if "|" in line else []
+        if len(cells) == 2 and cells[0].strip("*_`") == fid and cells[1].lower() in CLASSES:
+            summaries.append(fid)
+        else:
+            labels.append(fid)
+    if numbered:
+        if labels or summaries or competing_list:
+            raise ValueError("ambiguous numbered findings: competing list or explicit finding IDs")
+        return numbered
+    # A class table can stand alone or summarize declarations anywhere in the report.
+    declared = set(labels)
+    return labels + [fid for fid in summaries if fid not in declared]
+
+
+def numbered_findings(answer, headings=None):
+    """Read direct numbered headings and keep them out of list recognition."""
+    section = fence = previous = None
+    numbers = []
+    for index, line in enumerate(answer.splitlines()):
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
+                fence = None
+            continue
+        if marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
+            fence = marker[1]
+            previous = None
+            continue
+        heading = re.fullmatch(r" {0,3}(#{1,6})(?:[ \t]+(.*))?", line)
+        underline = re.fullmatch(r" {0,3}(=+|-+)[ \t]*", line)
+        if heading:
+            level = len(heading[1])
+            title = re.sub(r"(?:^|[ \t]+)#+[ \t]*$", "", heading[2] or "").strip()
+            position = index
+        elif underline and previous:
+            level = 1 if underline[1][0] == "=" else 2
+            title, position = previous, index - 1
+        else:
+            previous = line.strip() if not line.startswith(("    ", "\t")) and not underline else None
+            continue
+        previous = None
+        if section and level <= section:
+            section = None
+        title = re.sub(r"^(\*\*|__)(.+?)\1(?=\s|$)", r"\2", title)
+        label = re.fullmatch(r"(?:(?:plan|contract|review) )?(?:findings|defects)(?: \(([^)]+)\))?", title, re.I)
+        if label:
+            section = None if (label[1] or "").strip().lower() in ("none", "0") else level
+        elif section and level == section + 1:
+            item = re.match(r"([0-9]+)\.[ \t]+\S", title)
+            if item:
+                numbers.append(item[1])
+                if headings is not None:
+                    headings.add(position)
+    return numbers
+
+
+def plan_convergence(history):
+    """Measure each seat independently. Missing evidence can establish no stop or permission."""
+    reports = sum(len(rows) for seats in history for rows in seats.values())
+    repairs, series, reason = set(), [], ""
+
+def plan_rows(text, rows, answers, obligations):
+    """Compare each seat separately, even when a synthesis groups duplicate reports."""
+    expected, problems = set(), []
+    for seat, answer in answers.items():
+        try:
+            headings = set()
+            numbers = numbered_findings(answer, headings)
+            labels = declarations("\n".join("" if i in headings else line
+                                            for i, line in enumerate(answer.splitlines())))
+        except ValueError as exc:
+            problems.append(f"{seat}: {exc}")
+            continue
+        if numbers:
+            if labels or any(number != str(i) for i, number in enumerate(numbers, 1)):
+                problems.append(f"{seat}: use one finding format and consecutive unique numbers starting at 1")
+            labels.extend("F" + number for number in numbers)
+        verdict = terminal_verdict(answer)
+        if (verdict not in VERDICTS or sum(terminal_verdict(line.lstrip("# ")) in VERDICTS
+                                           for line in answer.splitlines()) != 1
+                or not labels and verdict != "VERDICT: APPROVE" or len(set(labels)) != len(labels)):
+            problems.append(f"{seat}: require unique finding IDs and one terminal verdict")
+        expected.update((seat, label) for label in labels)
+    if not answers or bool(rows) == says_none(text):
+        problems.append("retain the plan answers and one row per finding or No findings.")
+    for row in rows:
+        key = row.get("Seat"), row.get("Id")
+        name = f"{key[0]}/{key[1]}"
+        if key not in expected:
+            problems.append(f"{name}: unexpected or repeated finding")
+        expected.discard(key)
+        if not set(PLAN_COLUMNS) <= row.keys() or not re.fullmatch(
+                r"none|plan-r[1-9]\d*/[a-z]+/F\d+[a-z]?", row.get("Prior repair", "")):
+            problems.append(f"{name}: complete the plan columns including Prior repair")
+            continue
+        action = row["Action"]
+        disposition = row["Disposition"].lower()
+        if action in ("add", "simplify", "cut"):
+            if disposition not in ("open", "fixed"):
+                problems.append(f"{name}: classify the repair before fixing it")
+            if action == "add" and row["Obligation"] not in obligations:
+                problems.append(f"{name}: cite an authorized obligation")
+            if row["Class"].lower() == "completeness" and not row["Why now"]:
+                problems.append(f"{name}: explain why the change cannot wait")
+        elif action == "defer":
