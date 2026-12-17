@@ -87,9 +87,9 @@ Verify a dev-tools wave privately and refresh the anonymous Pages snapshot.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `update(db, public, visible, blob, job, pairs)` | function | 155 | Keep the private ledger durable before replacing the small, public projection. |
-| `report(plugin, wave, assisted)` | function | 190 | Read only the installed verifier's result and the Git objects it validated. |
-| `main()` | function | 225 | (no docstring) |
+| `update(db, public, visible, blob, job, pairs, *, kimi_model)` | function | 208 | Keep the private ledger durable before replacing the small, public projection. |
+| `report(plugin, wave, assisted, kimi_model)` | function | 246 | Read only the installed verifier's result and the Git objects it validated. |
+| `main()` | function | 281 | (no docstring) |
 
 ## devtools.from_gsd — `devtools/from_gsd.py`
 Components: migrate.from_gsd

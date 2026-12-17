@@ -758,7 +758,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - notes: Uses the sibling usage_capture and usage_accounting scripts for phase entry, completion and private native observations.
 
 ### coders.dashboard
-- does: Run the installed wave report, deduplicate private scores and show test results, average token usage and execution time in disjoint batches of ten jobs per model pair. Withhold incomplete averages.
+- does: Run the installed wave report, deduplicate private scores and show test results, average token usage, execution time and estimated API cost per job in disjoint batches of ten jobs per model pair. Withhold incomplete averages.
 - verbs: publish anonymous coder comparisons, update comparison dashboard, batch matched test results
 - status: canonical
 - modules: devtools/comparison_dashboard.py
