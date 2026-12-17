@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Extend the private dashboard ledger. Reuse verified usage buckets. The direct billing helper needs a tier and provider attestation absent from comparison reports and supports only two providers. Use a separate fixed reference scenario for model comparisons.",
+  "files": [
+    "devtools/comparison_dashboard.py",
+    "tests/test_comparison_dashboard.py"
+  ],
+  "receipts": [
+    "0ae56577713441929fabddf6d3e7e65c",
+    "3817c003dcc54da6bc41dee59be9bdfb"
+  ],
+  "version": 1,
+  "id": "4ee4c4b8df5c442693c09449add29146"
+}

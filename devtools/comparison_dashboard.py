@@ -17,6 +17,21 @@ BATCH = 10
 TOKEN_STEP = 100
 TIME_STEP = 5
 MAX_SAFE_INTEGER = 2**53 - 1  # The dashboard reads JSON numbers in JavaScript.
+NANOS_PER_CENT = 10_000_000
+TOKEN_BUCKETS = ("fresh_input", "cache_read", "cache_write", "output")
+# Fixed reference scenario, 2026-12-17. Sources and assumptions in .devtools/project.md.
+# Integer billionths of a dollar per token, in TOKEN_BUCKETS order. None means unpriced.
+RATES = {
+    "codex/gpt-6.2-astra": (8000, 400, 10000, 40000),
+    "claude/claude-fable-5-2": (8000, 200, 10000, 40000),
+    "qwen/glm-5.4": (1400, 260, None, 4400),
+    "qwen/deepseek/deepseek-v4.1-flash-1017": (36, 10, None, 500),
+    "qwen/qwen/qwen4-max": (1500, 75, 1875, 4500),
+    "agy/gemini-4-neon-high": (3000, 150, None, 15000),
+    "kimi-code/k3": (3000, 300, None, 15000),
+    "kimi-code/k3.1-pro": (2000, 200, None, 10000),
+}
+KIMI_MODELS = tuple(name for name in RATES if name.startswith("kimi-code/"))
 PRIMARIES = {"codex/gpt-6.2-astra": "Codex · GPT-6.2 Astra",
              "claude/claude-fable-5-2": "Claude Fable 5.2"}
 TRIALS = {"qwen/glm-5.4": "GLM 5.4", "kimi/default": "Kimi",
@@ -45,7 +60,7 @@ def _tokens(score):
     buckets = score.get("tokens", {})
     _require(isinstance(buckets, dict))
     total = 0
-    for name in ("fresh_input", "cache_read", "cache_write", "output"):
+    for name in TOKEN_BUCKETS:
         part = buckets.get(name)
         if part is None:
             return None
@@ -58,6 +73,30 @@ def _tokens(score):
         _require(_count(reasoning["known"]) and reasoning["known"] <= buckets["output"]["known"])
     _require(_count(total))
     return total
+
+
+def _cost(score, model):
+    """Price a job privately before either averaging or rounding its token counts."""
+    if model not in RATES or _tokens(score) is None:
+        return None
+    total = 0
+    for name, rate in zip(TOKEN_BUCKETS, RATES[model], strict=True):
+        count = score["tokens"][name]["known"]
+        if count:
+            if rate is None:
+                return None
+            total += count * rate
+    return total if _count(total) else None
+
+
+def _prices(primary, trial, kimi_model):
+    models = (primary["coder"], kimi_model if trial["coder"] == "kimi/default" else trial["coder"])
+    costs = (_cost(primary, models[0]), _cost(trial, models[1]))
+    if None in costs:
+        return None, None, None
+    # Prevent mixing different resolved models or price schedules within a batch.
+    basis = [(name, RATES[name]) for name in models]
+    return (*costs, sha256(json.dumps(basis).encode()).hexdigest())
 
 
 def _means(rows, start, step):
@@ -83,19 +122,21 @@ def _snapshot(public):
     _require(isinstance(rows, list))
     result = {}
     for row in rows:
-        _require(isinstance(row, list) and len(row) in (4, 6))
+        _require(isinstance(row, list) and len(row) in (4, 6, 7))
         primary, trial, a, b, *metrics = row
         _require(primary in PRIMARIES.values() and trial in TRIALS.values())
         _require(all(type(n) is int and 0 <= n <= 4 for n in (a, b)))
         _require((primary, trial) not in result)
-        for values, step in zip(metrics, (TOKEN_STEP, TIME_STEP)):
+        for values, step in zip(metrics, (TOKEN_STEP, TIME_STEP, 1)):
             _require(values is None or (isinstance(values, list) and len(values) == 2 and
                                         all(_count(n) and n % step == 0 for n in values)))
+        if len(metrics) == 3:
+            _require(metrics[0] is not None and metrics[2] is not None)
         result[primary, trial] = [a, b, *metrics]
     return result
 
 
-def _save(db, job, blob, pair):
+def _save(db, job, blob, pair, kimi_model):
     _require(type(pair["eligible"]) is bool)
     if not pair["eligible"]:
         return
@@ -106,18 +147,25 @@ def _save(db, job, blob, pair):
     row = (blob, a, _passed(primary), _passed(trial))
     metrics = (_tokens(primary), _tokens(trial), primary["seconds"], trial["seconds"])
     _require(all(n is None or _count(n) for n in metrics))
-    previous = db.execute("""SELECT blob, model, p, t, p_tokens, t_tokens, p_seconds, t_seconds, batch
+    prices = _prices(primary, trial, kimi_model)
+    previous = db.execute("""SELECT blob, model, p, t, p_tokens, t_tokens, p_seconds, t_seconds,
+                                    p_cost, t_cost, rate_key, batch
                              FROM scores WHERE job=? AND trial=?""", (job, b)).fetchone()
     if previous:
         _require(previous[:4] == row)
         _require(all(old is None or old == new for old, new in zip(previous[4:8], metrics)))
         # Only fill gaps before the batch is sealed. A replay must never revise a release.
-        if previous[8] is None and previous[4:8] != metrics:
-            db.execute("""UPDATE scores SET p_tokens=?, t_tokens=?, p_seconds=?, t_seconds=?
-                          WHERE job=? AND trial=?""", (*metrics, job, b))
+        if previous[-1] is not None:
+            return
+        if previous[10] is not None:
+            _require(prices[2] is None or previous[8:11] == prices)
+            prices = previous[8:11]
+        db.execute("""UPDATE scores SET p_tokens=?, t_tokens=?, p_seconds=?, t_seconds=?,
+                      p_cost=?, t_cost=?, rate_key=? WHERE job=? AND trial=?""", (*metrics, *prices, job, b))
     else:
-        db.execute("""INSERT INTO scores (job, trial, blob, model, p, t, p_tokens, t_tokens, p_seconds, t_seconds)
-                      VALUES (?,?,?,?,?,?,?,?,?,?)""", (job, b, *row, *metrics))
+        db.execute("""INSERT INTO scores (job, trial, blob, model, p, t, p_tokens, t_tokens, p_seconds,
+                      t_seconds, p_cost, t_cost, rate_key) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                   (job, b, *row, *metrics, *prices))
 
 
 def _batches(db, visible):
@@ -141,7 +189,7 @@ def _batches(db, visible):
                 latest[key] = batch_id
                 group.clear()
     for key, batch in latest.items():
-        rows = db.execute("""SELECT blob, p, t, p_tokens, t_tokens, p_seconds, t_seconds
+        rows = db.execute("""SELECT blob, p, t, p_tokens, t_tokens, p_seconds, t_seconds, p_cost, t_cost, rate_key
                              FROM scores WHERE batch=? AND model=? AND trial=?""",
                           (batch, *key)).fetchall()
         _require(len(rows) == BATCH and len({r[0] for r in rows}) == BATCH)
@@ -149,10 +197,15 @@ def _batches(db, visible):
             # The five bands include both 0 and 100 without singling either out.
             bands = [min(4, sum(r[i] for r in rows) * 5 // BATCH) for i in (1, 2)]
             tokens, seconds = _means(rows, 3, TOKEN_STEP), _means(rows, 5, TIME_STEP)
-            yield key, bands if tokens is None and seconds is None else [*bands, tokens, seconds]
+            result = bands if tokens is None and seconds is None else [*bands, tokens, seconds]
+            if tokens is not None and rows[0][-1] is not None and len({r[-1] for r in rows}) == 1:
+                costs = _means(rows, 7, NANOS_PER_CENT)
+                if costs is not None:
+                    result.append([n // NANOS_PER_CENT for n in costs])
+            yield key, result
 
 
-def update(db, public, visible, blob, job, pairs):
+def update(db, public, visible, blob, job, pairs, *, kimi_model=None):
     """Keep the private ledger durable before replacing the small, public projection."""
     with db:
         db.execute("BEGIN IMMEDIATE")
@@ -162,14 +215,17 @@ def update(db, public, visible, blob, job, pairs):
             UNIQUE(job, trial), UNIQUE(blob, trial))""")
         # Upgrade old ledgers in place without rebuilding or renumbering any batches.
         columns = {r[1] for r in db.execute("PRAGMA table_info(scores)")}
-        for name in ("p_tokens", "t_tokens", "p_seconds", "t_seconds"):
+        for name in ("p_tokens", "t_tokens", "p_seconds", "t_seconds", "p_cost", "t_cost"):
             if name not in columns:
                 db.execute(f"ALTER TABLE scores ADD COLUMN {name} INTEGER")
+        if "rate_key" not in columns:
+            db.execute("ALTER TABLE scores ADD COLUMN rate_key TEXT")
+        _require(kimi_model is None or kimi_model in KIMI_MODELS)
         # A fresh or partially restored ledger cannot establish disjointness.
         sealed = set(db.execute("SELECT DISTINCT model, trial FROM scores WHERE batch IS NOT NULL"))
         _require(before.keys() <= sealed)
         for pair in pairs:
-            _save(db, job, blob, pair)
+            _save(db, job, blob, pair, kimi_model)
         after = {**before, **dict(_batches(db, visible))}
     if before == after:
         return
@@ -187,7 +243,7 @@ def _git(*args):
     return subprocess.run(["git", *args], capture_output=True, check=True).stdout
 
 
-def report(plugin, wave, assisted):
+def report(plugin, wave, assisted, kimi_model=None):
     """Read only the installed verifier's result and the Git objects it validated."""
     head = _git("rev-parse", "HEAD").decode().strip()
     tool = plugin / "skills/coders/scripts/coders_tool.py"
@@ -219,19 +275,21 @@ def report(plugin, wave, assisted):
     os.close(os.open(private, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600))
     _require(private.stat().st_nlink == 1 and not private.stat().st_mode & 0o077)
     with closing(sqlite3.connect(private)) as db:
-        update(db, PUBLIC, visible, blob, job, comparison["pairs"])
+        update(db, PUBLIC, visible, blob, job, comparison["pairs"], kimi_model=kimi_model)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--plugin", type=Path, required=True, help="installed dvtm root")
     parser.add_argument("--wave", type=Path, required=True, help="committed wave packet")
+    parser.add_argument("--kimi-model", choices=KIMI_MODELS,
+                        help="exact model verified for this wave's Kimi run, for estimation only")
     choice = parser.add_mutually_exclusive_group(required=True)
     choice.add_argument("--assisted", action="store_true", help="exclude the entire repaired wave")
     choice.add_argument("--unassisted", action="store_true", help="original independent attempts")
     args = parser.parse_args()
     try:
-        report(args.plugin, args.wave, args.assisted)
+        report(args.plugin, args.wave, args.assisted, args.kimi_model)
     except (ValueError, OSError, KeyError, TypeError, sqlite3.Error, subprocess.CalledProcessError):
         parser.exit(2, "Comparison refused. Check the private wave report and local dashboard state.\n")
     print("Wave verified. Keep individual results private.")
