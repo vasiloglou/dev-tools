@@ -39843,6 +39843,23 @@
         "stdout": ""
       }
     },
+    "53e5ca3a2b12b5b157265279c6d2eac1fd08a8db4e19ff254a59704677f9d917": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue #178 against 0ca95c18. cmd_brief hashes the patch bytes in memory and delays writing diff.patch until the brief validates. The build root packages the review helper without invoking it. Compare generated exports on both revisions with --check. test_native_kimi_compact_phase_packet exercises the patch and inventory checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "53f09c9c939956a82aeb652ebc9a7c3456089f3450ff9b7e62a97712a9e864eb": {
       "base": {
         "argv": [
