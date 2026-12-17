@@ -1007,3 +1007,684 @@ from test_process_roadmap_dispatch import (
     inputs as test_dispatch_inputs,
     authority as test_dispatch_authority,
 )
+
+
+# G3 ordinary workflow API. Keep the original marker exactly {inputs, outputs}.
+# A new numbered record may add exactly one member:
+#   supersedes = {"record": old_record_pin, "check": blob_pin, "ruling": blob_pin}
+# record_pin = {revision, path, sha256}; blob_pin = {path, sha256}.
+# The fresh check binds the old pin, current plan, inputs and outputs; the fresh
+# ruling cites that check. Both belong to the same unit. The ordinary host's
+# verify(slug, unit, tip) must also return fact["supersedes"] equal to this
+# object alongside the exact new record pin, at the record revision and live
+# tip. For an already closed milestone require fact["followup"] is True, the
+# owner's explicit follow-up authority. These fields never grant native authority.
+from test_process_roadmap_dispatch import Host as RefreshHostBase, seed as refresh_seed
+from test_process_roadmap_dispatch import checked_result as refresh_result, committed as refresh_bytes
+from test_process_roadmap_dispatch import checkout as refresh_checkout, patch_grant as refresh_grant
+
+
+def refresh_topic(s, i):
+    git(s.writer, "switch", "-q", s.items[i]["ref"].removeprefix("refs/heads/"))
+
+
+def refresh_body(s, pin):
+    raw = refresh_bytes(s.root, pin["revision"], pin["path"])
+    assert digest(raw) == pin["sha256"]
+    line, = [line for line in raw.splitlines() if line.startswith(b"dvt-roadmap-record ")]
+    return json.loads(line.removeprefix(b"dvt-roadmap-record "))
+
+
+def refresh_integrate(s, i, revision):
+    refresh_topic(s, i)
+    before = s.head()
+    git(s.writer, "-c", "user.name=Owner", "-c", "user.email=o@example.invalid",
+        "merge", "--no-ff", "-qm", "owner integrates verified revision", revision)
+    s.by_tip[s.head()] = deepcopy(s.by_tip[before])
+
+
+def refresh_successor(s, i, unit, number, *, changes=None, base=None, parent=None, alter=None):
+    # The caller selects the topic. Never rewrite a committed record or its
+    # inputs manifest when constructing a valid successor.
+    slug = s.slugs[i]
+    fact = deepcopy(s.by_tip[s.head()][slug, unit])
+    old = parent or fact["record"]
+    body = refresh_body(s, old)
+    history = json.loads(refresh_bytes(s.root, old["revision"], body["inputs"]["path"]))
+    history["base"] = base or history["base"]
+    for link in history["links"]:
+        link.update(s.proofs[link["output"]])
+    if history["predecessor"]:
+        order = list(s.items[i]["writes"])
+        history["predecessor"] = s.by_tip[s.head()][slug, order[order.index(unit)-1]]["record"]
+    directory = f"{s.folder(i)}/evidence/{unit}/refresh-{number}"
+    body["inputs"] = s.blob(directory + "/inputs.json", history)
+    for name, content in (changes or {}).items():
+        body["outputs"][name] = s.blob(s.outputs[name]["path"], content)
+    evidence = dict(project=s.project, slug=slug, unit=unit, prior=old,
+                    plan_sha256=fact["plan_sha256"], inputs=body["inputs"], outputs=body["outputs"])
+    check = s.blob(directory + "/check.json", evidence)
+    ruling = s.blob(directory + "/ruling.json", dict(check=check, decision="approved"))
+    body["supersedes"] = dict(record=deepcopy(old), check=check, ruling=ruling)
+    fact["supersedes"] = deepcopy(body["supersedes"])
+    if s.by_tip[s.head()].get((slug, "close"), {}).get("record"):
+        fact["followup"] = True
+    if alter:
+        alter(body, fact)
+    path = f"{s.folder(i)}/{number:03}-{unit}.md"
+    pin = s.blob(path, b"dvt-roadmap-record " + encoded(body))
+    tip = s.save(f"ordinary follow-up {number} for {slug} {unit}")
+    pin["revision"] = tip
+    fact["record"] = pin
+    s.by_tip[tip][slug, unit] = fact
+    for key, blob in body["outputs"].items():
+        s.proofs[key] = dict(ref=s.items[i]["ref"], record=pin, **blob)
+    return pin
+
+
+def refresh_install(s, provider):
+    install = runpy.run_path(str(ROOT / "devtools/plugin_parity.py"))["install"]
+    plugin = install(s.root.parent, provider)
+    return plugin / "skills/process-roadmap/scripts/roadmap.py"
+
+
+def refresh_evidence(s, entry=ENTRY):
+    # Reopen the same evidence reader as admission, with an empty object cache.
+    api = SimpleNamespace(**runpy.run_path(str(entry.with_name("dispatch.py"))))
+    planning, plugin = api.road.delivery(s.root, "codex")
+    db = api.Database(s.root)
+    try:
+        db.resolve("HEAD")
+        manifest = api.road.decode(db.blob(db.tips["HEAD"], s.manifest), selected=None)
+        ev = api.RunEvidence(db, manifest, planning, s.observer, plugin)
+        ev.evaluate(manifest)
+        return ev
+    finally:
+        db.close()
+
+
+@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+def test_refresh_unique_successor_replays_history(story, provider):
+    s = refresh_seed(story(), provider=provider)
+    entry = refresh_install(s, provider)
+    refresh_topic(s, 1)
+    key = s.slugs[1], "close"
+    a = deepcopy(s.proofs["contract"])
+    assert refresh_evidence(s, entry).proofs["contract"] == a
+    s.blob(a["path"], {"generation": "B"})
+    s.save("publish bytes without a ruling or successor record")
+    assert "contract" not in refresh_evidence(s, entry).proofs
+    b = refresh_successor(s, 1, "close", 5, changes={"contract": {"generation": "B"}})
+    s.blob("notes-unrelated.txt", b"ordinary forward progress\n")
+    forward = s.save("unrelated producer commit")
+    ev = refresh_evidence(s, entry)
+    assert ev.records[key] == b and ev.proofs["contract"] == s.proofs["contract"]
+    assert b["revision"] != forward
+    assert refresh_body(s, b)["supersedes"]["record"] == a["record"]
+    assert digest(refresh_bytes(s.root, a["record"]["revision"], a["path"])) == a["sha256"]
+    c = refresh_successor(s, 1, "close", 6, changes={"contract": {"generation": "C"}})
+    assert refresh_evidence(s, entry).records[key] == c
+    assert refresh_body(s, c)["supersedes"]["record"] == b
+    s.blob("notes-unrelated.txt", b"host rechecks the follow-up\n")
+    tip = s.save("resample the ordinary decision")
+    live = s.by_tip[tip][key]
+    permitted = live.pop("supersedes")
+    assert key not in refresh_evidence(s, entry).records
+    live["supersedes"] = permitted
+    assert refresh_evidence(s, entry).records[key] == c
+
+
+@pytest.mark.parametrize("fault", [
+    "no-parent", "wrong-parent", "off-topic-parent", "unverified-parent", "changed-old-record",
+    "changed-old-inputs", "changed-plan", "wrong-authority", "missing-authority",
+    "missing-check", "missing-ruling", "wrong-check-digest", "wrong-ruling-digest",
+    "no-followup", "stale-check", "stale-ruling", "fork", "gap",
+])
+def test_refresh_rejects_unsupported_successor(story, fault):
+    s = refresh_seed(story())
+    refresh_topic(s, 1)
+    slug, unit = s.slugs[1], "close"
+    a = deepcopy(s.proofs["contract"]["record"])
+    first = refresh_body(s, a)
+    # Every case starts from an ordinary, actually accepted proof.
+    assert refresh_evidence(s).records[slug, unit] == a
+    prior = a
+    if fault in ("fork", "stale-check", "stale-ruling"):
+        prior = refresh_successor(s, 1, unit, 5, changes={"contract": b"B\n"})
+        assert refresh_evidence(s).records[slug, unit] == prior
+    if fault == "off-topic-parent":
+        sibling = s.sibling(a["revision"])
+        refresh_topic(s, 1)
+    if fault == "unverified-parent":
+        s.blob("forward-note.txt", b"unchanged current ruling\n")
+        s.save("retain current ruling while withdrawing historical decision")
+        s.by_tip[a["revision"]][slug, unit]["ruling"] = None
+    if fault in ("changed-old-record", "changed-old-inputs", "changed-plan"):
+        path = {"changed-old-record": a["path"], "changed-old-inputs": first["inputs"]["path"],
+                "changed-plan": s.plan(1)}[fault]
+        with (s.writer / path).open("ab") as stream:
+            stream.write(b"\nchanged since original ruling\n")
+
+    def alter(body, fact):
+        authority = body["supersedes"]
+        if fault == "no-parent":
+            del body["supersedes"]
+            del fact["supersedes"]
+            return
+        if fault == "gap":
+            authority["record"]["path"] = f"{s.folder(1)}/999-close.md"
+        if fault == "wrong-parent":
+            authority["record"] = deepcopy(first_predecessor)
+        if fault == "off-topic-parent":
+            authority["record"]["revision"] = sibling
+        if fault.startswith("missing-") and fault != "missing-authority":
+            del authority[fault.removeprefix("missing-")]
+        if fault in ("wrong-check-digest", "wrong-ruling-digest"):
+            authority[fault.split("-")[1]]["sha256"] = "0" * 64
+        if fault in ("stale-check", "stale-ruling"):
+            member = fault.removeprefix("stale-")
+            authority[member] = refresh_body(s, prior)["supersedes"][member]
+        fact["supersedes"] = deepcopy(authority)
+        if fault == "wrong-authority":
+            fact["supersedes"]["check"] = deepcopy(fact["review"])
+        if fault == "missing-authority":
+            del fact["supersedes"]
+        if fault == "no-followup":
+            fact["followup"] = False
+
+    first_predecessor = s.by_tip[a["revision"]][slug, P2]["record"]
+    # A proof fork can exist even on linear Git history. Keep both independent
+    # historical decisions intact while the two children name exactly A.
+    candidate = refresh_successor(s, 1, unit, 6 if prior != a else 5, changes={"contract": b"C\n"},
+                                  parent=a if fault == "fork" else None, alter=alter)
+    if fault == "fork":
+        for child in (prior, candidate):
+            assert refresh_body(s, child)["supersedes"]["record"] == a
+            assert s.verify(slug, unit, child["revision"])["record"] == child
+    ev = refresh_evidence(s)
+    assert (slug, unit) not in ev.records and "contract" not in ev.proofs, (fault, candidate)
+    assert ev.records[s.slugs[0], "close"] == s.proofs["query"]["record"]
+    assert ev.reasons[slug, unit]
+
+
+def refresh_consumers(s, prefixes):
+    # Make 28's qualified P1 observable while its P2 is in flight. 31 has
+    # only the transitive path to the contract. 30 is genuinely independent.
+    s.outputs["duckdb"]["unit"] = P1
+    s.items[2]["writes"][P1].append(s.outputs["duckdb"]["path"])
+    s.items[4]["base"] = dict(ref="refs/heads/main")
+    s.data["inputs"] = [e for e in s.data["inputs"]
+                        if e["to"] != s.slugs[4] and (e["to"], e["output"]) != (s.slugs[5], "contract")]
+    pyrel = s.slugs[3]
+    dest = s.folder(3) + "/evidence/phase-1/inputs/contract.json"
+    s.items[3]["base"] = {"ref": "refs/heads/main"}
+    s.data["inputs"] = [e for e in s.data["inputs"] if (e["to"], e["output"]) != (pyrel, "corpus")]
+    edge, = [e for e in s.data["inputs"] if e["to"] == pyrel]
+    edge.update(mode="artifact", dest=dest)
+    refresh_seed(s, prefixes=prefixes)
+    refresh_topic(s, 3)
+    a = s.proofs["contract"]
+    s.blob(dest, refresh_bytes(s.root, a["record"]["revision"], a["path"]))
+    receipt = s.accept(3, P1)
+    git(s.writer, "switch", "-q", "--detach")
+    return s, dest, receipt
+
+
+class RefreshHost(RefreshHostBase):
+    # Optional ordinary coordinator callback: host.steer(attempt, text) -> bool.
+    # Text names the relative artifact, the consumed and current full record
+    # revisions, the consuming phase whose comparison changed and the remedy:
+    # refresh the base or the named copy destination and rerun. True only
+    # acknowledges delivery. False or OSError means missed delivery.
+    def steer(self, attempt, message):
+        slug = self.tickets[attempt]["slug"]
+        assert isinstance(message, str)
+        self.log("steer", slug, self.tickets[attempt]["unit"], message)
+        if slug == self.s.slugs[2]:
+            raise OSError("ordinary message missed")
+        self.mail.append((attempt, message))
+        return True
+
+    def wait(self, handles):
+        if getattr(self, "handled_hint", None) is not None:
+            self.log("after-hint", "", None, self.handled_hint)
+            self.handled_hint = None
+        event = super().wait(handles)
+        if event is self.hint:
+            self.handled_hint = event["attempt"]
+        return event
+
+    def observe_hint(self, slug):
+        attempt = self.seen("launch", slug)[0][-1]
+        prior = len(self.seen("after-hint"))
+        self.hint = dict(kind="receipt", attempt=attempt)
+        self.events.put(self.hint)
+        self.until(lambda: len(self.seen("after-hint")) > prior)
+
+    def operation(self, ticket, op, *args):
+        result = super().operation(ticket, op, *args)
+        if op == "stage" and args[0] == "complete":
+            # The normal host has committed and attested the record. The child
+            # is still inside host.stage and has not yet accepted its receipt.
+            self.barrier("after-attestation", ticket["slug"], args[1])
+        return result
+
+
+def test_refresh_installed_workers_steering_and_receipt_race(story):
+    s, dest, _ = refresh_consumers(story(), {2: [P1], 4: [P1, P2]})
+    entry = refresh_install(s, "dvtm")
+    duck, pyrel, independent, descendant = s.slugs[2:]
+    h = RefreshHost(s, (2, 3, 4, 5), 3, entry=entry)
+    h.hint, h.mail = None, []
+    barriers = [("before-gates", duck, P2), ("after-attestation", pyrel, P2),
+                ("before-close-review", independent, "close")]
+    h.paused.update(barriers)
+    a = deepcopy(s.proofs["contract"])
+    with h.running() as run:
+        h.until(lambda: all(h.seen(*barrier) for barrier in barriers))
+        attempts = {slug: h.seen("launch", slug)[0][-1] for slug in (duck, pyrel)}
+        for attempt in attempts.values():
+            assert h.handles[attempt].poll() is None
+            contract, = [p for p in h.tickets[attempt]["sources"] if p["output"] == "contract"]
+            assert contract["record"] == a["record"]
+        assert h.seen("receipt", pyrel, P2) and not h.seen("launch", descendant)
+        # Prepare off-ref and expose a commit only when its verifier decision
+        # is available. The first advance changes no proof.
+        git(s.writer, "switch", "-q", "--detach", a["record"]["revision"])
+        s.blob("ordinary-progress.txt", b"irrelevant producer progress\n")
+        last_tip = s.save("advance the topic without changing any proof")
+        git(s.root, "update-ref", a["ref"], last_tip, a["record"]["revision"])
+        h.observe_hint(pyrel)
+        assert not h.seen("steer") and not h.seen("finished")
+        revisions = []
+        for number, value in ((5, "B"), (6, "C")):
+            pin = refresh_successor(s, 1, "close", number, changes={"contract": {"generation": value}})
+            git(s.root, "update-ref", a["ref"], pin["revision"], last_tip)
+            last_tip = pin["revision"]
+            revisions.append(last_tip)
+            h.observe_hint(pyrel)
+        for slug in attempts:
+            for revision in revisions:
+                messages = [e[-1].lower() for e in h.seen("steer", slug)
+                            if a["path"] in e[-1] and revision in e[-1] and a["record"]["revision"] in e[-1]]
+                target = "base" if slug == duck else dest
+                assert any(P1 in m and "compar" in m and target in m and "rerun" in m for m in messages), (
+                    slug, revision, h.seen("steer", slug))
+        assert not h.seen("steer", independent) and not h.seen("steer", descendant)
+        # The receiving host delivers its newest message first, then an old
+        # one twice. Wake the actual coordinator on each advisory receipt.
+        oldest, newest = [next(item for item in h.mail if rev in item[1] and a["path"] in item[1])
+                          for rev in revisions]
+        for attempt, message in (newest, oldest, oldest):
+            assert attempt == attempts[pyrel]
+            h.log("delivered", pyrel, P2, message)
+            h.observe_hint(pyrel)
+            owners = json.loads(h.book.read_bytes())["owners"].values()
+            assert {o["attempt"] for o in owners if o["slug"] in attempts and not o.get("receipt")} == set(
+                attempts.values())
+            assert not h.seen("launch", descendant)
+        ev = refresh_evidence(s, entry)
+        assert ev.proofs["contract"]["record"]["revision"] == revisions[-1]
+        assert "duckdb" not in ev.proofs and not ev.links[descendant, P1]
+        assert all((slug, P1) not in ev.records for slug in attempts)
+        h.resume(*barriers[2])
+        h.until(lambda: h.seen("exited", independent))
+        assert not h.seen("launch", descendant)
+        for barrier in barriers[:2]:
+            h.resume(*barrier)
+        report = refresh_result(run, h, 1)
+    ev = refresh_evidence(s, entry)
+    assert ev.records[independent, "close"]["revision"] == h.seen("receipt", independent, "close")[0][-1]
+    assert all((slug, P2) not in ev.records for slug in attempts)
+    book = json.loads(h.book.read_bytes())
+    for slug in attempts:
+        owner, = [o for o in book["owners"].values() if o["slug"] == slug]
+        assert owner["state"] == "held" and not owner.get("receipt")
+        assert not any(p.startswith(s.folder(s.slugs.index(slug)) + "/") for p in book["accepted"])
+        line, = [line for line in report.splitlines() if line.startswith(slug + " ")]
+        assert ("held" in line or "wait" in line) and "next=" in line
+    assert not h.seen("receipt", duck, P2)
+    assert not h.seen("launch", descendant)
+    wait_line, = [line for line in report.splitlines() if line.startswith(descendant + " ")]
+    assert "duckdb" in wait_line and "wait" in wait_line
+    assert set(h.account.active.values()) == set(attempts.values())
+
+
+def test_refresh_base_copy_and_equal_output_descendant(story):
+    s, dest, old_copy = refresh_consumers(story(), {2: [P1], 5: [P1]})
+    duck, pyrel, _, descendant = s.slugs[2:]
+    a = deepcopy(s.proofs["contract"])
+    qualified = deepcopy(s.proofs["duckdb"])
+    initial = refresh_evidence(s)
+    assert initial.proofs["duckdb"] == qualified
+    assert initial.records[pyrel, P1]["revision"] == old_copy
+    old_leaf = initial.records[descendant, P1]
+    refresh_topic(s, 1)
+    b = refresh_successor(s, 1, "close", 5, changes={"contract": {"generation": "B"}})
+    blocked = refresh_evidence(s)
+    assert blocked.proofs["contract"]["record"] == b
+    for slug in (duck, pyrel, descendant):
+        assert (slug, P1) not in blocked.records
+    assert "duckdb" not in blocked.proofs
+
+    # No stale reservation/launch, even though each old completion is still
+    # independently attested at its own immutable revision.
+    # Serialize the positive receipts below; 31 reads 28's advancing topic.
+    h = RefreshHostBase(s, (2, 3, 5), 1)
+    before = {slug: git(refresh_checkout(h, slug), "rev-parse", "HEAD") for slug in h.routes}
+    with h.running() as run:
+        report = refresh_result(run, h)
+    assert not h.seen("launch") and not h.account.debits
+    for slug, tip in before.items():
+        assert git(refresh_checkout(h, slug), "rev-parse", "HEAD") == tip
+        assert any(line.startswith(slug + " ") and "wait" in line for line in report.splitlines())
+
+    # Perform the owner's integrations in the existing linked checkouts.
+    from unittest.mock import patch
+    new_bytes = refresh_bytes(s.root, b["revision"], a["path"])
+    with patch.object(s, "writer", refresh_checkout(h, duck)):
+        s.blob(a["path"], new_bytes)
+        s.save("copy B without its ancestry")
+        assert not refresh_evidence(s).links[duck, P1]
+        refresh_integrate(s, 2, b["revision"])
+        ev = refresh_evidence(s)
+        assert {link["output"] for link in ev.links[duck, P1]} == {"contract", "corpus"}
+        assert (duck, P1) not in ev.records and "duckdb" not in ev.proofs
+        q = refresh_successor(s, 2, P1, 3, base=b["revision"])
+    ev = refresh_evidence(s)
+    assert ev.proofs["duckdb"] == dict(qualified, record=q)
+    assert q != qualified["record"] and (descendant, P1) not in ev.records
+    assert (pyrel, P1) not in ev.records and not ev.links[pyrel, P1]
+    with patch.object(s, "writer", refresh_checkout(h, pyrel)):
+        assert (s.writer / dest).read_bytes() != new_bytes
+        s.blob(dest, new_bytes)
+        s.save("owner refreshes only the declared artifact copy")
+        ev = refresh_evidence(s)
+        link, = ev.links[pyrel, P1]
+        assert link == dict(output="contract", mode="artifact", dest=dest, **s.proofs["contract"])
+        assert (pyrel, P1) not in ev.records
+        copied = refresh_successor(s, 3, P1, 3)
+        assert not git(s.writer, "branch", "--contains", b["revision"], "--list", s.items[3]["ref"][11:])
+    assert refresh_evidence(s).records[pyrel, P1] == copied
+    with patch.object(s, "writer", refresh_checkout(h, descendant)):
+        refresh_integrate(s, 5, q["revision"])
+        ev = refresh_evidence(s)
+        assert (descendant, P1) not in ev.records
+        link, = ev.links[descendant, P1]
+        assert link["record"] == q and link["sha256"] == qualified["sha256"]
+        leaf = refresh_successor(s, 5, P1, 3, base=q["revision"])
+    final = refresh_evidence(s)
+    assert final.records[descendant, P1] == leaf and refresh_body(s, leaf)["supersedes"]["record"] == old_leaf
+    for slug, pin, source in ((duck, q, b), (pyrel, copied, b), (descendant, leaf, q)):
+        body = refresh_body(s, pin)
+        history = json.loads(refresh_bytes(s.root, pin["revision"], body["inputs"]["path"]))
+        assert all(link["record"] == source for link in history["links"]) and history["links"]
+        assert final.records[slug, P1] == pin and final.reasons[slug, P2] is None
+
+    # All three units now get exactly one measured P2 receipt. Bound the
+    # fixture at that result so later independent roadmap work adds no cost.
+    h.grant_check = lambda slug, stage: P2 not in h.completed[slug] or stage == "complete"
+    with patch.object(h, "record_path", lambda i, unit: f"{s.folder(i)}/004-{unit}.md"):
+        with h.running() as run:
+            refresh_result(run, h)
+    advanced = refresh_evidence(s)
+    for slug, predecessor in ((duck, q), (pyrel, copied), (descendant, leaf)):
+        launched, = h.seen("launch", slug, P2)
+        receipt, = h.seen("receipt", slug, P2)
+        assert h.tickets[launched[-1]]["predecessor"] == predecessor
+        pin = advanced.records[slug, P2]
+        assert pin["revision"] == receipt[-1]
+        body = refresh_body(s, pin)
+        history = json.loads(refresh_bytes(s.root, pin["revision"], body["inputs"]["path"]))
+        assert history["predecessor"] == predecessor
+    assert not h.account.active
+
+
+def test_refresh_final_receipt_lock_rechecks_observed_successor(nonfinal_dispatch, dispatch_api, monkeypatch):
+    case = nonfinal_dispatch
+    s = case.s
+    ticket = case.admit(case.ctx.observe())
+    worker = case.enter(ticket)
+    with monkeypatch.context() as edits:
+        edits.setattr(s, "writer", Path(ticket["checkout"]))
+        local = s.accept(2, P1)
+    a = deepcopy(s.proofs["contract"])
+    git(s.writer, "switch", "-q", "--detach", a["record"]["revision"])
+    b = refresh_successor(s, 1, P1, 3, changes={"contract": b"replacement B\n"})
+    # B is a real verified commit waiting to advance the exact producer ref.
+    # Publish after acceptance's evidence replay, immediately before its final
+    # lock check. The independently attested local commit is still on A.
+    assert s.verify(case.slug, P1, local)["record"]["revision"] == local
+    moved = []
+    original = dispatch_api.verified_refs
+
+    def publish_after_replay(ctx, ticket, ev=None):
+        observed = original(ctx, ticket, ev)
+        if ev is not None and not moved:
+            assert ev.records[case.slug, P1]["revision"] == local
+            git(s.root, "update-ref", a["ref"], b["revision"], a["record"]["revision"])
+            moved.append(b)
+        return observed
+
+    monkeypatch.setitem(worker.accept.__globals__, "verified_refs", publish_after_replay)
+    with pytest.raises(dispatch_api.Held):
+        worker.accept()
+    assert moved == [b] and case.ctx.observe().proofs["contract"]["record"] == b
+    book = json.loads(case.host.book.read_bytes())
+    owner, = book["owners"].values()
+    assert not owner.get("receipt") and not book["accepted"]
+    assert len(case.host.account.debits) == len(case.host.account.active) == 1
+
+
+def test_refresh_amended_plan_requires_ruling_and_grant_keeps_charges(story, monkeypatch):
+    side = "dvtp"
+    s = refresh_seed(story(), prefixes={4: [P1, P2]}, provider=side)
+    entry = refresh_install(s, side)
+    h = RefreshHostBase(s, (3, 4), 2, entry=entry, provider=side)
+    pyrel, independent = s.slugs[3:5]
+    root = refresh_checkout(h, pyrel)
+    # Spend a real measured turn; yield at the first unapproved review.
+    independent_grant = h.bindings.pop(independent)
+    h.denied.add((pyrel, "diff"))
+    with h.running() as run:
+        assert "diff" in refresh_result(run, h)
+    assert not h.account.active and h.cost[pyrel, "controller"] == 1
+    assert not h.seen("receipt", pyrel) and not h.seen("launch", independent)
+    prior_charges = deepcopy(h.charges)
+    prior_debits = list(h.account.debits)
+    prior_usage = deepcopy(h.usage(pyrel))
+    assert any(r["purpose"] == "implementation" and r["status"] == "completed" for r in prior_usage)
+    assert h.cost[pyrel, "capture"] == 1 and not h.cost[pyrel, "review"]
+    # Owner preserves the partial work, returning the checkout to its clean
+    # pre-phase state. The stopped attempt and its private charges survive.
+    archive = h.private / "unaccepted-work"
+    for path in (s.folder(3) + "/phase-1-work.txt", s.folder(3) + "/evidence/phase-1/inputs.json"):
+        target = archive / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        (root / path).rename(target)
+    assert not git(root, "status", "--porcelain")
+    h.bindings[independent] = independent_grant
+    h.denied.remove((pyrel, "diff"))
+    credential = h.bindings[pyrel]
+    old_grant = credential.read()
+    with monkeypatch.context() as edits:
+        edits.setattr(s, "writer", root)
+        with (root / s.plan(3)).open("ab") as stream:
+            stream.write(b"\nOwner amends the comparison criteria for 29 alone.\n")
+        amended = s.save("amend only the PyRel plan")
+    new_digest = digest((root / s.plan(3)).read_bytes())
+    assert old_grant["plan_sha256"] != new_digest
+    # Grant alone cannot rule a plan. The independent selection completes
+    # while the amended scope remains blocked.
+    refresh_grant(credential, plan_sha256=new_digest)
+    with h.running() as run:
+        report = refresh_result(run, h)
+    assert any(line.startswith(pyrel + " ") and "plan" in line for line in report.splitlines())
+    assert len(h.seen("launch", pyrel)) == 1
+    assert refresh_evidence(s, entry).records[independent, "close"]["revision"] == h.seen(
+        "receipt", independent, "close")[0][-1]
+    assert h.usage(pyrel) == prior_usage and git(root, "rev-parse", "HEAD") == amended
+
+    credential.issue(old_grant)
+    with monkeypatch.context() as edits:
+        edits.setattr(s, "writer", root)
+        review = s.blob(s.folder(3) + "/notes/amendment-review.md", encoded({"plan": new_digest}))
+        ruling = s.blob(s.folder(3) + "/002-plan.md", encoded({"approve": review, "plan": new_digest}))
+        ruled = s.save("owner rules on amended plan")
+    for unit in s.items[3]["writes"]:
+        s.by_tip[ruled][pyrel, unit].update(plan_sha256=new_digest, review=review, ruling=ruling)
+    with h.running() as run:
+        report = refresh_result(run, h)
+    assert any(line.startswith(pyrel + " ") and "plan authority" in line for line in report.splitlines())
+    assert h.usage(pyrel) == prior_usage and len(h.seen("launch", pyrel)) == 1
+    assert git(root, "rev-parse", "HEAD") == ruled
+    for key, value in prior_charges.items():
+        assert h.charges[key] == value
+    refresh_grant(credential, plan_sha256=new_digest)
+
+    def after_amendment(i, unit):
+        number = list(s.items[i]["writes"]).index(unit) + 3
+        return f"{s.folder(i)}/{number:03}-{unit}.md"
+
+    monkeypatch.setattr(h, "record_path", after_amendment)
+    with h.running() as run:
+        refresh_result(run, h)
+    ev = refresh_evidence(s, entry)
+    for unit in s.items[3]["writes"]:
+        pin = ev.records[pyrel, unit]
+        assert pin["revision"] == h.seen("receipt", pyrel, unit)[0][-1]
+        body = refresh_body(s, pin)
+        assert set(body) == {"inputs", "outputs"}
+        history = json.loads(refresh_bytes(s.root, pin["revision"], body["inputs"]["path"]))
+        assert history["plan_sha256"] == new_digest
+    assert h.account.debits[:len(prior_debits)] == prior_debits
+    assert h.usage(pyrel)[:len(prior_usage)] == prior_usage
+    assert prior_charges.items() <= h.charges.items()
+    assert h.cost[pyrel, "controller"] == h.cost[pyrel, "capture"] == 3
+    assert len(h.seen("launch", independent)) == 1 and len(h.seen("launch", pyrel)) == 2
+    assert not h.account.active
+
+
+def test_refresh_first_marker_stays_strict(story, monkeypatch):
+    s = story()
+    target = s.folder(1) + "/004-close.md"
+    original = s.blob
+
+    def extra_member(path, content):
+        if path == target:
+            body = json.loads(content.removeprefix(b"dvt-roadmap-record "))
+            content = b"dvt-roadmap-record " + encoded(dict(body, approved=True))
+        return original(path, content)
+
+    with monkeypatch.context() as edits:
+        edits.setattr(s, "blob", extra_member)
+        refresh_seed(s)
+    offered = s.proofs["contract"]["record"]
+    assert s.verify(s.slugs[1], "close", offered["revision"])["record"] == offered
+    assert refresh_body(s, offered)["approved"] is True
+    ev = refresh_evidence(s)
+    assert (s.slugs[1], "close") not in ev.records and "contract" not in ev.proofs
+    assert ev.records[s.slugs[0], "close"] == s.proofs["query"]["record"]
+
+
+def test_refresh_native_approval_history_refuses_ordinary_followup(tmp_path, monkeypatch, capsysbinary):
+    # Reuse the installed native completion control, including its independent
+    # positive preview, ordinary callback guard and read-only observer checkout.
+    side = "dvtm"
+    test_installed_native_completion(tmp_path, monkeypatch, capsysbinary, side, None)
+    observer = Path.cwd()
+    root = tmp_path / "new project"
+    api = runpy.run_path(str(tmp_path / "offline cache" / side / "skills/process-roadmap/scripts/roadmap.py"))
+    folder = "my plans/milestones/reader"
+    notes = folder + "/notes"
+    a = git(root, "rev-parse", "HEAD")
+    record = folder + "/002-phase-1.md"
+    old = dict(path=record, revision=a, sha256=digest((root / record).read_bytes()))
+    body = refresh_body(SimpleNamespace(root=root), old)
+
+    def blob(path, content):
+        return Story.blob(SimpleNamespace(writer=root), path, content)
+
+    project = git(root, "rev-list", "--max-parents=0", a)
+    plan = digest((root / notes / "reader-plan.md").read_bytes())
+    evidence = folder + "/evidence/phase-1/followup"
+    body["outputs"]["result"] = blob(body["outputs"]["result"]["path"], b"changed native evidence\n")
+    body["inputs"] = blob(evidence + "/inputs.json", (root / body["inputs"]["path"]).read_bytes())
+    check = blob(evidence + "/check.json", dict(project=project, slug="reader", unit=P1, prior=old,
+                 plan_sha256=plan, inputs=body["inputs"], outputs=body["outputs"]))
+    ruling = blob(evidence + "/ruling.json", dict(check=check, decision="approved"))
+    body["supersedes"] = dict(record=old, check=check, ruling=ruling)
+    pin = blob(folder + "/003-phase-1.md", b"dvt-roadmap-record " + encoded(body))
+    (root / notes / "phase-1-approval.json").unlink()
+    commit(root, "ordinary follow-up after withdrawn native approval")
+    tip = pin["revision"] = git(root, "rev-parse", "HEAD")
+    offered = []
+
+    def verify(slug, unit, revision):
+        if (slug, unit) == ("reader", P1):
+            offered.append(revision)
+            return dict(project=project, slug=slug, unit=unit, tip=revision, plan_sha256=plan,
+                        review=check, ruling=ruling, record=pin, followup=True, supersedes=body["supersedes"],
+                        spec_ruling=dict(ruling, spec_sha256=digest((root / notes / "phase-1-spec.md").read_bytes())))
+
+    out = api["preview"](observer, "example", harness="codex", observer=dict(verify=verify))
+    _, producer, consumer = out.splitlines()
+    assert "current=phase-1 last=-" in producer and "1:need-result" in consumer
+    assert "verified=-" in consumer and tip not in offered and a not in offered
+
+
+def test_refresh_stale_admission_snapshot_never_launches(nonfinal_dispatch, dispatch_api, monkeypatch):
+    case = nonfinal_dispatch
+    s, h = case.s, case.host
+    old = case.ctx.observe()
+    a = deepcopy(old.proofs["contract"])
+    assert old.links[case.slug, P1][0]["record"] == a["record"]
+    calls = []
+
+    def launch(ticket):
+        calls.append(deepcopy(ticket))
+        return ticket
+
+    monkeypatch.setattr(h, "launch", launch)
+    case.switch(1)
+    b = refresh_successor(s, 1, P1, 3, changes={"contract": b"admission B\n"})
+    root = refresh_checkout(h, case.slug)
+    before = git(root, "rev-parse", "HEAD")
+    with pytest.raises((dispatch_api.Wait, dispatch_api.Held)):
+        case.admit(old)
+    assert not calls and not h.account.debits and git(root, "rev-parse", "HEAD") == before
+    assert not git(root, "status", "--porcelain")
+    fresh = case.ctx.observe()
+    assert fresh.proofs["contract"]["record"] == b
+    with pytest.raises((dispatch_api.Wait, dispatch_api.Held)):
+        case.admit(fresh)
+    assert not calls and not h.account.debits
+
+    # Owner advances this as-yet-unstarted topic to B. The same host grant is
+    # still bound to the same checkout, branch and approved plan.
+    git(root, "merge", "--ff-only", b["revision"])
+    admitted = case.admit(case.ctx.observe())
+    assert calls == [admitted] and admitted["tip"] == admitted["base"] == b["revision"]
+    assert [link["record"] for link in admitted["inputs"]] == [b, b]
+    assert list(h.account.active.values()) == [admitted["attempt"]]
+
+
+def test_refresh_other_topic_child_cannot_replace_declared_proof(story):
+    s = refresh_seed(story())
+    refresh_topic(s, 1)
+    key = s.slugs[1], "close"
+    a = s.proofs["contract"]["record"]
+    b = refresh_successor(s, 1, "close", 5, changes={"contract": b"declared B\n"})
+    git(s.writer, "switch", "-qc", "alternative/contract", a["revision"])
+    other = refresh_successor(s, 1, "close", 5, changes={"contract": b"other B\n"})
+    assert other != b and refresh_body(s, other)["supersedes"]["record"] == a
+    assert refresh_evidence(s).records[key] == b
+    # The other branch carries its own complete record, bytes and ruling. A
+    # verifier offering that genuine pin on the declared topic still loses.
+    live = s.by_tip[b["revision"]]
+    original = live[key]
+    live[key] = deepcopy(s.by_tip[other["revision"]][key])
+    ev = refresh_evidence(s)
+    assert key not in ev.records and "contract" not in ev.proofs
+    live[key] = original
+    assert refresh_evidence(s).records[key] == b
