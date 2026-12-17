@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Extend review.rounds to reserve alternate seats under the same packet grant and check the project minimum in both copies of the shared coordinator.",
+  "files": [
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/milestone/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "c441a31479ea4ca0981cdcafcc7ba4e1",
+    "c9643780fb294901aa02bfc0ee574d67"
+  ],
+  "version": 1,
+  "id": "5be3bc745c5546eca168ce48a7ab0cab"
+}

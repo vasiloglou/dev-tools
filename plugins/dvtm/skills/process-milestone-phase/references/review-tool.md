@@ -24,6 +24,26 @@ Required mode checks coordinator evidence and refuses legacy launch, status
 and posting. Activation requires live qualification and verification in both
 profiles.
 
+Set `panel_minimum` to require 3 to 7 distinct valid reviewers (default 3).
+For a higher minimum or reserve seats, the trusted runner supplies the budget
+when the owner authorizes the exact project grant. This example holds one of
+the seven qualified recipients in reserve for a four-review minimum.
+
+```python
+budget = PanelBudget(minimum=4, alternates=("deepseek",), max_attempts=7,
+                     costs=approved_seat_costs, max_cost=approved_total,
+                     seat_seconds=90, total_seconds=240)
+coordinator.authorize(grant, owner_ruling=ruling, budget=budget)
+```
+
+Supply an enforceable integer cost bound per seat in the same units as the
+total. Each start reserves that amount even when it fails. Without a budget
+the runner uses the original roster once. With a budget, `run_panel_round`
+tries alternates in order only for failed seats while below quorum, before
+sealing. Check the retained `replaces` link and the synthesis actions.
+Authentication failures, missing gate answers and exhausted limits stop
+replacement. A valid critical answer counts toward quorum and keeps its verdict.
+
 Write the ordinary brief first. Then run these local commands with the same
 profile, refs and verdict options before and after the separately authorized
 panel round. Include the moving refs that pin a diff. For a PR both head and

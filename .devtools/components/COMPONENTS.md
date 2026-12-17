@@ -1076,7 +1076,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: coders.attribution, milestone.grants, milestone.intake, phase.state, plugins.parity
 - tests: tests/test_review_tool.py, tests/test_milestone_actions.py
 - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
-- reread: 2026-12-17. Ask packet reviewers for explicit finding IDs. Use prior_patch to reference earlier patches of the same phase or PR while retaining findings and product changes.
+- reread: 2026-12-17. Retain explicit finding IDs and prior patch references. Charge each reserve seat in the same pinned round while preserving valid reviews, the project minimum and the independent reviewer.
 
 ## The phase workflow
 
