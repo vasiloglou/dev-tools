@@ -5,7 +5,7 @@ Stdlib only; requires Python 3.11 or newer.
 
     review_tool.py brief DIR --subject plan|spec|phase|close|pr|verification --question TEXT
                        [--file PATH ...] [--claim TEXT ...] [--base REF] [--pr N]
-    review_tool.py run DIR [--reviewer codex|claude|kimi|glm|qwen|agy|deepseek] [--wait] [--dry-run] [--reuse-session]
+    review_tool.py run DIR [--reviewer codex|claude|kimi|glm|qwen|agy|deepseek] [--wait] [--dry-run] [--reuse-session | --no-reuse-session]
     review_tool.py status PATH [PATH ...] [--format json]
     review_tool.py post DIR [--pr N] [--yes] [--again]
     review_tool.py sanitize DIR
@@ -986,13 +986,17 @@ def cmd_run(args, settings) -> int:
         print("unsupported scoped reviewer")
         return 1
     session = None
-    if args.reuse_session:
-        if name != "codex" or scope is not None or args.usage_journal or brief["subject"] == "dedup":
-            raise Stop("--reuse-session needs a Codex review without a separate capture route")
-        match = re.fullmatch(r"(.+-r)([1-9][0-9]*)", out.name)
-        if not match:
-            raise Stop("--reuse-session needs numbered rounds such as phase-1-r1")
-        session = "start" if match[2] == "1" else "resume"
+    match = re.fullmatch(r"(.+-r)([1-9][0-9]*)", out.name)
+    eligible = name == "codex" and scope is None and not args.usage_journal and brief["subject"] != "dedup"
+    if args.reuse_session and not (eligible and match):
+        raise Stop("--reuse-session needs a numbered Codex review without a separate capture route")
+    if eligible and match and args.reuse_session is not False:
+        session = "start"
+        if match[2] != "1":
+            prior = out.with_name(f"{match[1]}{int(match[2]) - 1}")
+            receipt = read_json(prior / "run.json")
+            if args.reuse_session or (receipt.get("state") == "done" and receipt.get("codex_session")):
+                session = "resume"
     if not args.dry_run and (problems := plan_dispatch(root, out, brief, name)):
         print("\n".join(problems))
         return 1
@@ -4150,8 +4154,8 @@ def main(argv=None, *, pending=b"", launch=None) -> int:
     run.add_argument("--reviewer", type=reviewer_choice, choices=REVIEWERS)
     run.add_argument("--wait", action="store_true", help="run in the foreground")
     run.add_argument("--dry-run", action="store_true", help="print the command and start nothing")
-    run.add_argument("--reuse-session", action="store_true",
-                     help="save a fresh Codex session at NAME-r1 and resume it for consecutive follow-ups")
+    run.add_argument("--reuse-session", action=argparse.BooleanOptionalAction,
+                     help="reuse numbered Codex rounds by default, disable for an independent replacement")
     run.add_argument("--usage-journal", type=Path, help="retain normalized usage in an armed private journal")
     run.add_argument("--launch-scope", type=Path, help="private scope authorizing reviewer usage capture")
     run.add_argument("--attempt", help="unique reviewer attempt within the launch scope")

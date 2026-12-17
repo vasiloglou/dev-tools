@@ -1,0 +1,114 @@
+{
+  "query": "independent review round",
+  "time": "2026-12-17T20:44:45.959625+00:00",
+  "head": "6f030d54248c9e477353d3599d6d0d3f6eca7d06",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/ci_matrix.py",
+    "devtools/comparison_dashboard.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/codex_hooks.py",
+    "skills/coders/scripts/trial_comparison.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/coders/scripts/usage_controller.py",
+    "skills/commit-checks/scripts/audit.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/feature_choices.py",
+    "skills/commit-checks/scripts/governed.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/commit-checks/scripts/regex_review.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dependency-exposure/scripts/partition_forecast.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/local_review.py",
+    "skills/milestone/process-phase/scripts/milestone_grants.py",
+    "skills/milestone/process-phase/scripts/milestone_intake.py",
+    "skills/milestone/process-phase/scripts/milestone_permissions.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/milestone/process-roadmap/scripts/dispatch.py",
+    "skills/milestone/process-roadmap/scripts/roadmap.py",
+    "skills/milestone/process-roadmap/scripts/worker.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "component",
+      "id": "review.rounds"
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.review_tool.freeze_panel_packet",
+        "skills.milestone.process-phase.scripts.review_tool.require_legacy_review",
+        "skills.milestone.process-phase.scripts.review_tool.prior_patch",
+        "skills.milestone.process-phase.scripts.review_tool.review_diff",
+        "skills.milestone.process-phase.scripts.review_tool.without_secrets"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.check_plan_reuse",
+        "skills.phase.process-phase.scripts.phase_tool.check_prototype",
+        "skills.phase.process-phase.scripts.phase_tool.audit_round",
+        "skills.phase.process-phase.scripts.phase_tool.audit_review_settings",
+        "skills.phase.process-phase.scripts.phase_tool.audit_review_receipt"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_verification.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_verification.single_review",
+        "skills.phase.process-phase.scripts.phase_verification.Verification.review_round",
+        "skills.phase.process-phase.scripts.phase_verification.Verification.close_findings",
+        "skills.phase.process-phase.scripts.phase_verification.Verification.__init__",
+        "skills.phase.process-phase.scripts.phase_verification.Verification.review"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/review_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.review_tool.freeze_panel_packet",
+        "skills.phase.process-phase.scripts.review_tool.require_legacy_review",
+        "skills.phase.process-phase.scripts.review_tool.prior_patch",
+        "skills.phase.process-phase.scripts.review_tool.review_diff",
+        "skills.phase.process-phase.scripts.review_tool.without_secrets"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "e55240b087c540f49bf2ac2afaa161fc"
+}
