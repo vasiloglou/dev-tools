@@ -1,0 +1,82 @@
+{
+  "base": "0ca95c183329b2dd78c159eab6f0e44e54c13c51",
+  "head": "11ef6434fc2192e3296018d143de42434905ec5b",
+  "paths": [
+    "devtools/PLUGIN_VERSION",
+    "devtools/ci_local.sh",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "docs/milestone.html",
+    "plugins/dvtm/.claude-plugin/plugin.json",
+    "plugins/dvtm/skills/process-phase/references/review-tool.md",
+    "plugins/dvtp/.claude-plugin/plugin.json",
+    "skills/milestone/process-phase/references/review-tool.md",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "tests/fixtures/plugin-parity/cells.json",
+    "tests/test_review_tool.py"
+  ],
+  "exports": {
+    "plugins/dvtm/skills/process-milestone-phase/references/review-tool.md": {
+      "source": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "a604038443a60094070d6197ec9eedf901a81e5fed49b5439c0d2a93b1f48112",
+      "identical": false
+    },
+    "plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py": {
+      "source": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "3bc996fa379cd71bbb7c6cdb1abcbafbdc6463d7168a64c18aaca4110e5c2cf1",
+      "identical": true
+    },
+    "plugins/dvtm/skills/process-phase/references/review-tool.md": {
+      "source": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "a604038443a60094070d6197ec9eedf901a81e5fed49b5439c0d2a93b1f48112",
+      "identical": false
+    },
+    "plugins/dvtm/skills/process-phase/scripts/phase_verification.py": {
+      "source": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "f0cd45b753d3b7dbf9ca6219fa5217ea6bd2619fb061a7a671bdbbe2496e7452",
+      "identical": true
+    },
+    "plugins/dvtm/skills/process-phase/scripts/review_tool.py": {
+      "source": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "3bc996fa379cd71bbb7c6cdb1abcbafbdc6463d7168a64c18aaca4110e5c2cf1",
+      "identical": true
+    },
+    "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_verification.py": {
+      "source": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "f0cd45b753d3b7dbf9ca6219fa5217ea6bd2619fb061a7a671bdbbe2496e7452",
+      "identical": true
+    },
+    "plugins/dvtp/skills/process-milestone-phase/references/review-tool.md": {
+      "source": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "a604038443a60094070d6197ec9eedf901a81e5fed49b5439c0d2a93b1f48112",
+      "identical": false
+    },
+    "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py": {
+      "source": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "3bc996fa379cd71bbb7c6cdb1abcbafbdc6463d7168a64c18aaca4110e5c2cf1",
+      "identical": true
+    },
+    "plugins/dvtp/skills/process-phase/references/review-tool.md": {
+      "source": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "a604038443a60094070d6197ec9eedf901a81e5fed49b5439c0d2a93b1f48112",
+      "identical": false
+    },
+    "plugins/dvtp/skills/process-phase/scripts/phase_verification.py": {
+      "source": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "f0cd45b753d3b7dbf9ca6219fa5217ea6bd2619fb061a7a671bdbbe2496e7452",
+      "identical": true
+    },
+    "plugins/dvtp/skills/process-phase/scripts/review_tool.py": {
+      "source": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "3bc996fa379cd71bbb7c6cdb1abcbafbdc6463d7168a64c18aaca4110e5c2cf1",
+      "identical": true
+    },
+    "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_verification.py": {
+      "source": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "f0cd45b753d3b7dbf9ca6219fa5217ea6bd2619fb061a7a671bdbbe2496e7452",
+      "identical": true
+    }
+  },
+  "patch_sha256": "d9925591dd664ca5facb5561d43fecaf3a765a85974bcf4a8a5d2c874579a778"
+}

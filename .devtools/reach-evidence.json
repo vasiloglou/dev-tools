@@ -16720,6 +16720,23 @@
         "stdout": ""
       }
     },
+    "240b254ccd1207a02e4b87fdbc042170d1bacc0149437a7d20893c8b6fe1132f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2806. Class summaries still supply finding IDs and reject mixed implicit numbering. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "240faa8f73c1273784a26f9c18ac8bbbcaa5481b70255adb06b51ada8c5815a7": {
       "disposition": "locations at 370, locate. Resolve the current index candidate with the mode-specific locator before checking if a fallback is needed. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -32970,6 +32987,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4612457a53e432fc91d9a614b9af4439d2cb5c8956aaa8cfafa2602702cd05f2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2808. Explicit IDs including nested siblings are retained independently per seat. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
       "head": {
         "argv": [
           "--check"
@@ -55928,6 +55962,23 @@
         "stdout": ""
       }
     },
+    "74ed6b11a70a3c9a5e3c79024c756f3479ba18a43be5ca2d91f86962e4324efa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2803. The code-span exclusion is retained after filtering examples. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "74ee045d78ac9b390017a6c037b6e8033f8d0cd38b7add1bf2ce7d3676157ea7": {
       "disposition": "locations at 377, locate. Convert all retained logical scripts into project paths with the selected locator before choosing their settings. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -64181,6 +64232,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8560e64a7b84e9b676a23e6fb2a13ee0e6cf1daa921086eda63c582cec411c18": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2798. A line without an explicit ID can introduce a numbered finding. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -94052,6 +94120,23 @@
         "stdout": ""
       }
     },
+    "c3c2aa2f54528cb0f5490aeaa7d137e834cd42d4009f0e29ea59b865c63a1e6c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 555. cmd_brief hashes the patch in memory before creating the output directory. The build packages the helper. Replay export checks on both revisions. Test behavior with native_kimi_compact_phase_packet.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c3def71f26c6f2acdf89f8fbc99b0463b4e5956c33765576190acd254845848f": {
       "base": {
         "argv": [
@@ -97208,6 +97293,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ca43c5f494021cc9fc86c6909d23bea7629d36bff89f8c9501f91a87bcb966d2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2795. declarations iterates outside fenced examples and tracks nested list columns while retaining ID extraction. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
