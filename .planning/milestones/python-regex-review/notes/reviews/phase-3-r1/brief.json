@@ -1,0 +1,62 @@
+{
+  "base": "63ffcc192662cb6dc29f3c4c658524d4cc4f7e90",
+  "base_commit": "63ffcc192662cb6dc29f3c4c658524d4cc4f7e90",
+  "claims": [
+    "The merged catalog and both release and CI require 198 paths and 57 executable pairs with zero skipped. The phase baseline includes the targeted feature mutation and the upstream batched runner."
+  ],
+  "created": "2026-12-17T04:33:44.010885+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "bcb256aa4bdf62c65191df21caac6c868c714ab27f1bbdef6ba72aaef941cc68"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "99b3f852ca1b9979763ee7f035e3dbee25246cd65990ba8b400f18d7aad277f5"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "68c0deba2e1981f24ecd4eae67dbd99c6d225917745140901b61fbf298a59a3b"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-3-REACH-START.json",
+      "sha256": "bbe8b6f168d1cc8eedf554e70adc92760f86b0516b1758d47cd18be4e5070859"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-3-progress.json",
+      "sha256": "7c0ca505a97f7117a8a2a07501717db531f21c46067411731a46dbd4eb35f9de"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "89945ec51cf379830e9a3f6dfafacfb8b2ac8679e1c0ba90c3a183df39c8844a"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "47bf6fb4ca6ee33faf093a73362a18f67fb4cd50791d40e0099366b263595e76"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "1c28e406fce4e6625dbf4f8411187a5d063581b72e721ed84262f015a007e586"
+    },
+    {
+      "path": "tests/test_release_plugins.py",
+      "sha256": "4226e4f00c4b8c6b5d9024b7f9e3a5906f2b1bbd2743291b1c18ade129641a13"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-3-spec.md",
+      "sha256": "2ebbefcbce78a98407f8745c3d8dfc5d93f959c5130392a68ef295ba219cc6c2"
+    }
+  ],
+  "head": "b846f33cd42d64773daf0a6b054f2f1171fcda7e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review this integration change for correctness against O7. The 198 exported paths include 140 documents, 57 executable pairs and one special static hash. The synthetic pool injects 196 paths. Use F1, F2 etc only for actionable findings. No detector expansion.",
+  "separate": [
+    ".planning/milestones/python-regex-review/notes/phase-3-spec.md"
+  ],
+  "subject": "phase",
+  "version": 1
+}
