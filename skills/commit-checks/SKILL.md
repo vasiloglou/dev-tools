@@ -117,9 +117,11 @@ a candidate policy is pending and otherwise the check is unselected.
 
 The reader parses source bytes without running the code or compiling patterns.
 It follows `import re` and absolute `from re import …`, including aliases and
-lexical shadowing. It compares counts by path, dotted class or function
+lexical shadowing. Use a Python version that can parse the project and build
+its symbol tables. Failure at either stage names the file and exits 2.
+The reader compares counts by path, dotted class or function
 scope (`<module>`, `<lambda>` and `<comp>` for unnamed scopes), operation,
-pattern and flags. Repeated names aggregate. The pattern is argument one or
+pattern, flags and binding certainty. Repeated names aggregate. The pattern is argument one or
 `pattern=`. Use `flags=` or positional slot 2 for compile, 3 for match,
 fullmatch, search, findall and finditer, 4 for split, 5 for sub and subn.
 Omitted flags mean zero. Standard flag constants and known bitwise unions
@@ -130,9 +132,20 @@ A line move is neutral. Each occurrence above the larger of the baseline
 count and the approved total needs review. The checker lists excess calls
 from the end in source order with one-based line and character column.
 Covered increases cite the review. A ceiling of one cannot clear a second copy.
-Ambiguous bindings are uncertain. Dynamic expressions compare by syntax,
-with ambiguous arguments compared together. Clarify new unresolved or
-uncertain calls into reviewable literals. Unchanged syntax can hide changed
+
+The reader indexes imports and writes by lexical scope, then visits each call.
+In a straight line, an import establishes a binding and a replacement hides it
+after the right-hand side. A branch, loop, handler or context manager can
+leave a name uncertain until a fresh definite write. Delayed bodies can see
+later writes. The reader checks even unreachable calls, so mutually exclusive
+handlers can produce a finding. Each possible operation appears once per site.
+
+A new uncertain occurrence exits 1 even with an approved literal. Follow the
+reported reason and use a dedicated import alias. Changing certainty in either
+direction changes the identity. A definite call can then use a matching
+protected decision. Independently, dynamic arguments are unresolved and
+compare by syntax, with ambiguous arguments compared together. Use literals
+to make them reviewable. Unchanged syntax can hide changed
 runtime values. Wildcard imports, wrappers, reflection and monkey patches
 can escape detection.
 

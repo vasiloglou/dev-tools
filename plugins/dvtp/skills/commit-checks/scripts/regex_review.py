@@ -1,7 +1,7 @@
 """Review staged or cumulative Python regex calls against a protected target."""
 
 import ast
-from collections import Counter
+from collections import Counter, defaultdict
 from functools import cache
 import hashlib
 import io
@@ -9,6 +9,8 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import symtable
+import sys
 import tempfile
 import tokenize
 from typing import NamedTuple
@@ -208,32 +210,11 @@ FLAGS = {"NOFLAG": 0, "T": 1, "TEMPLATE": 1, "I": 2, "IGNORECASE": 2, "L": 4, "L
 UNKNOWN = frozenset({None})
 
 
-class _FinallyInput:
-    """Stand for a preserved binding while walking one finally suite."""
-
-    def __init__(self, incoming):
-        self.incoming = incoming
-
-    def resume(self, state, source):
-        """Substitute just the values from the path being resumed."""
-        return {name: (values - {self}) | source.get(name, UNKNOWN) if self in values else values
-                for name, values in state.items()}
-
-
-def _values(bindings, name):
-    """Calls in cleanup can see all incoming paths, including exceptions."""
-    values = bindings.get(name, UNKNOWN)
-    for value in values:
-        if isinstance(value, _FinallyInput):
-            values = (values - {value}) | _values(value.incoming, name)
-    return values
-
-
 def resolved(node, bindings):
     if isinstance(node, ast.Name):
-        return _values(bindings, node.id)
+        return bindings.get(node.id, UNKNOWN)
     if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
-        return {node.attr if name == "re" else None for name in _values(bindings, node.value.id)}
+        return {node.attr if name == "re" else None for name in bindings.get(node.value.id, UNKNOWN)}
     return UNKNOWN
 
 
@@ -271,147 +252,312 @@ def arguments(node, operation):
     return argument_key(pattern, kind="pattern", bindings={}), flags
 
 
-class Locals(ast.NodeVisitor):
-    """Collect this block's declarations without entering nested scopes."""
+_COMPS = {ast.ListComp: "listcomp", ast.SetComp: "setcomp",
+          ast.DictComp: "dictcomp", ast.GeneratorExp: "genexpr"}
 
-    def __init__(self):
-        self.names = set()
-        self.globals = set()
-        self.nonlocals = set()
 
-    def visit_Global(self, node):
-        self.globals.update(node.names)
+def _target_names(target):
+    if isinstance(target, ast.Name):
+        yield target.id
+    elif isinstance(target, ast.Starred):
+        yield from _target_names(target.value)
+    elif isinstance(target, (ast.List, ast.Tuple)):
+        for item in target.elts:
+            yield from _target_names(item)
 
-    def visit_Nonlocal(self, node):
-        self.nonlocals.update(node.names)
+
+def _children(table):
+    # Generic declarations and deferred annotations introduce compiler scopes
+    # between a definition and its lexical parent.
+    for child in table.get_children():
+        if child.get_type() in ("function", "class"):
+            yield child
+        else:
+            yield from _children(child)
+
+
+class _Scope:
+    """A lexical owner, distinct even for two definitions with the same name."""
+
+    def __init__(self, node, tables, parent=None):
+        self.node = node
+        self.tables = tables
+        self.module = parent.module if parent else self
+        self.outer = parent
+        while self.outer and isinstance(self.outer.node, ast.ClassDef):
+            self.outer = self.outer.outer
+        self.private = parent.private if parent else ""
+        if isinstance(node, ast.ClassDef):
+            self.private = node.name.lstrip("_")
+        self.targets = None
+        self.parameters = {self.spelling(param.name) for param in getattr(node, "type_params", ())}
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            args = node.args
+            self.parameters.update(self.spelling(arg.arg) for arg in (
+                *args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg) if arg)
+        self.ambiguous = len(tables) != 1
+        self.writes = defaultdict(list)
+        self.imports = set()
+        self.children = defaultdict(list)
+        for table in tables:
+            for child in _children(table):
+                key = child.get_type(), child.get_lineno(), child.get_name()
+                self.children[key].append(child)
+        self.names = ()
+        if parent:
+            name = "<comp>" if type(node) in _COMPS else getattr(node, "name", "<lambda>")
+            self.names = (*parent.names, name)
+
+    def spelling(self, name):
+        # symtable uses the class-mangled spelling even in method bodies.
+        if self.private and name.startswith("__") and not name.endswith("__"):
+            return "_" + self.private + name
+        return name
+
+    def child(self, node, line):
+        kind = "class" if isinstance(node, ast.ClassDef) else "function"
+        name = _COMPS.get(type(node), getattr(node, "name", "lambda"))
+        tables = self.children.get((kind, line, name), ())
+        # PEP 709 leaves the target lexical even when there is no child
+        # table. Nested lambdas then appear directly under our table.
+        inline = type(node) in (ast.ListComp, ast.SetComp, ast.DictComp) and sys.version_info >= (3, 12)
+        child = _Scope(node, self.tables if inline else tables, self)
+        if type(node) in _COMPS:
+            child.targets = {child.spelling(name) for g in node.generators for name in _target_names(g.target)}
+        return child
+
+    def owners(self, name):
+        if self is self.module:
+            return {self}
+        if self.targets is not None:
+            # A walrus in a comprehension binds in the containing scope.
+            return {self} if name in self.targets else self.outer.owners(name)
+        # Even when two lambdas share a line, each AST identifies its own
+        # parameters. Never lend a sibling an outer binding through one.
+        if name in self.parameters:
+            return {self}
+        owners = set()
+        for table in self.tables:
+            try:
+                symbol = table.lookup(name)
+            except KeyError:
+                # An inlined child or a deferred annotation can be the only
+                # reference to this spelling.
+                owners.update(self.outer.owners(name))
+                continue
+            if symbol.is_global():
+                owners.add(self.module)
+            elif symbol.is_free() or symbol.is_nonlocal():
+                owners.update(self.outer.owners(name))
+            else:
+                owners.add(self)
+        return owners or {self, *self.outer.owners(name)}
+
+
+class _Syntax(ast.NodeVisitor):
+    """Both passes use the same lexical boundaries and store sites."""
+
+    def block(self, nodes):
+        for node in nodes:
+            if node is not None:
+                self.visit(node)
+
+    def visit_Import(self, node):
+        for item in node.names:
+            module = item.name if item.asname else item.name.partition(".")[0]
+            self.bind(item, item.asname or module, "re" if module == "re" else None)
+
+    def visit_ImportFrom(self, node):
+        for item in node.names:
+            if item.name != "*":
+                supported = not node.level and node.module == "re" and (item.name in FLAGS_SLOT or item.name in FLAGS)
+                self.bind(item, item.asname or item.name, item.name if supported else None)
 
     def visit_Name(self, node):
         if isinstance(node.ctx, (ast.Store, ast.Del)):
-            self.names.add(node.id)
+            self.bind(node, node.id)
 
-    def visit_AnnAssign(self, node):
-        # Unlike x: T, (x): T does not declare x local despite its Store context.
-        if isinstance(node.target, ast.Name) and not node.simple and node.value is None:
-            self.visit(node.annotation)
-        else:
-            self.generic_visit(node)
-
-    def visit_alias(self, node):
-        self.names.add(node.asname or node.name.split(".")[0])
-
-    def visit_ExceptHandler(self, node):
-        if node.name:
-            self.names.add(node.name)
+    def visit_MatchAs(self, node):
         self.generic_visit(node)
+        if node.name:
+            self.bind(node, node.name)
 
-    visit_MatchAs = visit_MatchStar = visit_ExceptHandler
+    visit_MatchStar = visit_MatchAs
 
     def visit_MatchMapping(self, node):
-        if node.rest:
-            self.names.add(node.rest)
         self.generic_visit(node)
+        if node.rest:
+            self.bind(node, node.rest)
+
+    def visit_ExceptHandler(self, node):
+        if node.type:
+            self.visit(node.type)
+        if node.name:
+            self.bind(node, node.name)
+        self.block(node.body)
+
+    def visit_AnnAssign(self, node):
+        if node.value:
+            self.visit(node.value)
+        if node.value or not isinstance(node.target, ast.Name):
+            self.visit(node.target)
+        self.annotation(node.annotation)
+
+    def annotation(self, node):
+        self.visit(node)
+
+    def visit_arguments(self, node):
+        self.block([*node.defaults, *node.kw_defaults])
+        for arg in (*node.args, *node.posonlyargs, node.vararg, *node.kwonlyargs, node.kwarg):
+            if arg and arg.annotation:
+                self.visit(arg.annotation)
 
     def visit_FunctionDef(self, node):
-        self.names.add(node.name)
-        for expr in node.decorator_list:
-            self.visit(expr)
+        self.block(node.decorator_list)
+        self.block(getattr(node, "type_params", ()))
         self.visit(node.args)
         if node.returns:
             self.visit(node.returns)
+        self.bind(node, node.name)
+        self.nested(node, node.body)
 
     visit_AsyncFunctionDef = visit_FunctionDef
 
     def visit_ClassDef(self, node):
-        self.names.add(node.name)
-        for expr in [*node.decorator_list, *node.bases, *node.keywords]:
-            self.visit(expr)
+        self.block(node.decorator_list)
+        self.block(getattr(node, "type_params", ()))
+        self.block([*node.bases, *node.keywords])
+        self.nested(node, node.body)
+        self.bind(node, node.name)
 
     def visit_Lambda(self, node):
         self.visit(node.args)
+        self.nested(node, [node.body])
 
-    def visit_comprehension(self, node):
-        # The loop target is local to the comprehension. Walrus targets in
-        # its filters and result still declare locals in the enclosing scope.
-        self.visit(node.iter)
-        for condition in node.ifs:
-            self.visit(condition)
+    def visit_ListComp(self, node):
+        first, *rest = node.generators
+        self.visit(first.iter)
+        body = [first.target, *first.ifs]
+        for generator in rest:
+            body.extend([generator.iter, generator.target, *generator.ifs])
+        body.extend([node.key, node.value] if isinstance(node, ast.DictComp) else [node.elt])
+        self.nested(node, body)
 
-
-def joined(*states):
-    """Collect possible imports, including absence on any incoming path."""
-    states = [state for state in states if state is not None]
-    if not states:
-        return None
-    return {key: set().union(*(state.get(key, UNKNOWN) for state in states))
-            for key in set().union(*states)}
+    visit_DictComp = visit_SetComp = visit_GeneratorExp = visit_ListComp
 
 
-def _irrefutable(pattern):
-    if isinstance(pattern, ast.MatchAs):
-        return pattern.pattern is None or _irrefutable(pattern.pattern)
-    return isinstance(pattern, ast.MatchOr) and any(map(_irrefutable, pattern.patterns))
+class _Index(_Syntax):
+    """Index imports and the set of bindings each subtree can write."""
+
+    def __init__(self, tree, table, lines):
+        self.scope = _Scope(tree, [table])
+        self.scopes = {tree: self.scope}
+        self.lines = lines
+        self.effects = {}
+        self.external = {}
+        self.changed = set()
+        self.visit(tree)
+
+    def visit(self, node):
+        parent, self.changed = self.changed, set()
+        super().visit(node)
+        if self.changed:
+            self.effects[node] = self.changed
+            parent.update(self.changed)
+        self.changed = parent
+
+    def bind(self, node, name, value=None):
+        name = self.scope.spelling(name)
+        for owner in self.scope.owners(name):
+            owner.writes[name].append((node, self.scope, value))
+            if value is not None:
+                owner.imports.add(name)
+            self.changed.add((owner, name, value))
+
+    def nested(self, node, body):
+        parent = self.scope
+        self.scope = self.scopes[node] = parent.child(node, self.lines.get(node, node.lineno))
+        enclosing, self.changed = self.changed, set()
+        self.block(body)
+        self.external[node] = {key for key in self.changed if key[0] is not self.scope}
+        enclosing.update(self.external[node])
+        self.changed = enclosing
+        self.scope = parent
 
 
-def _may_interrupt(statement):
-    """Nested try suites report exceptions after cleanup, imports per alias."""
-    if isinstance(statement, (ast.Break, ast.Continue, ast.Pass, ast.Global, ast.Nonlocal,
-                              ast.Try, ast.TryStar, ast.Import, ast.ImportFrom)):
-        return False
-    if isinstance(statement, ast.Assign) and isinstance(statement.value, ast.Constant):
-        return any(not isinstance(target, ast.Name) for target in statement.targets)
-    return isinstance(statement, ast.stmt)
+class _Reader(_Syntax):
+    """Classify calls once, retaining definite writes only within their suite."""
 
-
-class Reader(ast.NodeVisitor):
-    """Follow imports within the current execution scope and join alternative bindings."""
-
-    def __init__(self, path):
+    def __init__(self, index, path):
+        self.index = index
         self.path = path
-        self.bindings = {}
-        self.scope = []
+        self.scope = index.scope
+        self.known = {}
         self.rows = []
-        self.module = self.bindings
-        self.class_outer = None
-        self.interrupted = []
-        self.breaks = []
-        self.continues = []
-        self.falls_through = True
+        self.deferred = set()
 
-    def block(self, statements):
-        for statement in statements:
-            if not self.falls_through:
-                break
-            if self.interrupted and _may_interrupt(statement):
-                self._interrupt(self.bindings)
-            self.visit(statement)
+    def get(self, name, default):
+        # Mapping interface for resolved() and argument_key().
+        values = set()
+        name = self.scope.spelling(name)
+        owners = self.scope.owners(name)
+        for owner in owners:
+            key = owner, name
+            if isinstance(owner.node, ast.ClassDef) and key not in self.known:
+                # LOAD_NAME falls back to globals before a class-local store.
+                key = owner.module, name
+            values.update(self.known.get(key, default))
+        if self.scope.ambiguous or len(owners) > 1:
+            values.add(None)
+        return values
 
-    def _interrupt(self, state):
-        # Only the nearest suite sees a raw exception. Its cleanup may replace
-        # bindings or redirect control before an enclosing handler sees it.
-        if self.interrupted and state is not None:
-            self.interrupted[-1] = joined(self.interrupted[-1], state)
+    def bind(self, node, name, value=None):
+        name = self.scope.spelling(name)
+        for owner in self.scope.owners(name):
+            key = owner, name
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Del) and isinstance(owner.node, ast.ClassDef):
+                self.known.pop(key, None)
+            else:
+                self.known[key] = {value}
 
-    def visit_Module(self, node):
-        self.block(node.body)
+    def invalidate(self, writes):
+        # Only the incoming binding and imports in this region can reach
+        # its suites. An unrelated later import cannot supply an earlier call.
+        for owner, name, value in writes:
+            key = owner, name
+            values = self.known.get(key, UNKNOWN) | {None, value}
+            if isinstance(owner.node, ast.ClassDef):
+                values = values | self.known.get((owner.module, name), UNKNOWN)
+            self.known[key] = values
 
-    def bind(self, name, value=None):
-        self.bindings[name] = {value}
+    def delayed(self, node):
+        owner = self.scope.outer
+        while owner:
+            for name in owner.imports:
+                for site, origin, value in owner.writes[name]:
+                    if origin is owner and (site.lineno, site.col_offset) <= (node.lineno, node.col_offset):
+                        continue
+                    if self.known.get((owner, name)) != {value}:
+                        self.invalidate([(owner, name, value)])
+            owner = owner.outer
 
-    def visit_Import(self, node):
-        for item in node.names:
-            self._interrupt(self.bindings)
-            module = item.name if item.asname else item.name.partition(".")[0]
-            self.bind(item.asname or module, "re" if module == "re" else None)
-
-    def visit_ImportFrom(self, node):
-        for item in node.names:
-            self._interrupt(self.bindings)
-            supported = not node.level and node.module == "re" and (item.name in FLAGS_SLOT or item.name in FLAGS)
-            self.bind(item.asname or item.name, item.name if supported else None)
-
-    def visit_Name(self, node):
-        if isinstance(node.ctx, (ast.Store, ast.Del)):
-            self.bind(node.id)
+    def nested(self, node, body):
+        parent, outer = self.scope, self.known
+        self.scope = self.index.scopes[node]
+        self.known = outer.copy()
+        external = self.index.external[node]
+        if self.scope.targets is not None:
+            # The iterable may be empty, or the body may run repeatedly.
+            self.invalidate(external)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.GeneratorExp)):
+            # A delayed read can see a later store or a write from another
+            # scope. Keep a stable import definite, even across many closures.
+            self.delayed(node)
+            self.deferred.update(external)
+        self.block(body)
+        self.deferred = {write for write in self.deferred if write[0] is not self.scope}
+        self.scope, self.known = parent, outer
+        self.invalidate(external)
 
     def visit_Assign(self, node):
         self.visit(node.value)
@@ -422,325 +568,101 @@ class Reader(ast.NodeVisitor):
         self.visit(node.target)
 
     def visit_AugAssign(self, node):
-        # A name's Store takes effect after the RHS. A receiver and index
-        # are evaluated once, when loading the previous value.
         if isinstance(node.target, ast.Name):
             self.visit_NamedExpr(node)
         else:
             self.visit(node.target)
             self.visit(node.value)
 
-    def visit_AnnAssign(self, node):
-        if node.value:
-            self.visit_NamedExpr(node)
-        elif not isinstance(node.target, ast.Name):
-            self.visit(node.target)
-        # Keep calls in annotation syntax visible, but function-local
-        # variable annotations do not execute their assignment expressions.
-        before = self.outcome() if self.scope and self.class_outer is None else None
-        self.visit(node.annotation)
-        if before is not None:
-            self.restore(before)
+    def annotation(self, node):
+        # Function-local variable annotations never assign a value.
+        if isinstance(self.scope.node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            self.suite([node])
+        else:
+            self.visit(node)
 
     def visit_Dict(self, node):
         for key, value in zip(node.keys, node.values):
-            if key is not None:  # **mapping has only a value
-                self.visit(key)
-            self.visit(value)
+            self.block([key, value])
 
-    def visit_ExceptHandler(self, node):
-        if node.type:
-            self.visit(node.type)
-        if node.name:
-            self.bind(node.name)
-        self.block(node.body)
+    def suite(self, nodes):
+        saved = self.known
+        self.known = saved.copy()
+        self.block(nodes)
+        self.known = saved
 
-    def visit_MatchAs(self, node):
-        self.generic_visit(node)
-        if node.name:
-            self.bind(node.name)
-
-    visit_MatchStar = visit_MatchAs
-
-    def visit_MatchMapping(self, node):
-        self.generic_visit(node)
-        if node.rest:
-            self.bind(node.rest)
-
-    def nested(self, name, body, *, args=None, targets=(), is_class=False):
-        outer, enclosing = self.bindings, self.class_outer
-        interrupted, self.interrupted = self.interrupted, []
-        inherited = enclosing if enclosing is not None else outer
-        local = Locals()
-        for statement in body:
-            local.visit(statement)
-        writes = ()
-        if targets:
-            # Only iteration variables shadow inherited names at entry.
-            # Keep the expression writes separate until we leave this scope.
-            names = local.names
-            local = Locals()
-            for target in targets:
-                local.visit(target)
-            writes = names - local.names
-        self.bindings = inherited.copy()
-        self.class_outer = inherited if is_class else None
-        if not is_class:
-            for key in local.names - local.globals - local.nonlocals:
-                self.bind(key)
-        for key in local.globals:
-            self.bindings[key] = self.module.get(key, UNKNOWN)
-        if args:
-            for arg in (*args.posonlyargs, *args.args, *args.kwonlyargs, args.vararg, args.kwarg):
-                if arg:
-                    self.bind(arg.arg)
-        self.scope.append(name)
-        self.block(body)
-        self.scope.pop()
-        # The iterable may be empty or a generator left unconsumed.
-        # Merge through each enclosing comprehension, never past a lambda.
-        for key in writes:
-            outer[key] = outer.get(key, UNKNOWN) | self.bindings.get(key, UNKNOWN)
-        self.bindings, self.class_outer = outer, enclosing
-        self.interrupted = interrupted
-        self.falls_through = True
-
-    def visit_arguments(self, node):
-        self.block(node.defaults)
-        self.block(value for value in node.kw_defaults if value is not None)
-        # CPython evaluates annotations after defaults, with regular
-        # positional parameters before positional-only parameters.
-        for arg in (*node.args, *node.posonlyargs, node.vararg, *node.kwonlyargs, node.kwarg):
-            if arg and arg.annotation:
-                self.visit(arg.annotation)
-
-    def visit_FunctionDef(self, node):
-        self.block(node.decorator_list)
-        self.visit(node.args)
-        if node.returns:
-            self.visit(node.returns)
-        self.bind(node.name)
-        self.nested(node.name, node.body, args=node.args)
-
-    visit_AsyncFunctionDef = visit_FunctionDef
-
-    def visit_ClassDef(self, node):
-        self.block([*node.decorator_list, *node.bases, *node.keywords])
-        self.nested(node.name, node.body, is_class=True)
-        self.bind(node.name)
-
-    def visit_Lambda(self, node):
-        self.visit(node.args)
-        self.nested("<lambda>", [node.body], args=node.args)
-
-    def visit_ListComp(self, node):
-        first, *rest = node.generators
-        self.visit(first.iter)
-        body = [first.target, *first.ifs]
-        for generator in rest:
-            body.extend([generator.iter, generator.target, *generator.ifs])
-        body.extend([node.key, node.value] if isinstance(node, ast.DictComp) else [node.elt])
-        self.nested("<comp>", body, targets=[g.target for g in node.generators])
-
-    visit_DictComp = visit_SetComp = visit_GeneratorExp = visit_ListComp
-
-    def outcome(self):
-        return self.bindings.copy() if self.falls_through else None
-
-    def restore(self, state):
-        self.falls_through = state is not None
-        if not self.falls_through:
-            return
-        # Keep the module dictionary shared with nested global declarations.
-        self.bindings.clear()
-        self.bindings.update(state)
-
-    def alternatives(self, *branches):
-        start = self.bindings.copy()
-        outcomes = []
-        for branch in branches:
-            self.restore(start)
-            self.block(branch)
-            outcomes.append(self.outcome())
-        self.restore(joined(*outcomes))
-
-    def visit_If(self, node):
-        self.visit(node.test)
-        self.alternatives(node.body, node.orelse)
-
-    def visit_IfExp(self, node):
-        self.visit(node.test)
-        self.alternatives([node.body], [node.orelse])
-
-    def _short_circuit(self, operands):
-        # Only the continuing path reaches each next operand. Join the
-        # skipped suffixes once, after reading the entire chain.
-        skipped = None
-        for operand in operands:
-            skipped = joined(skipped, self.bindings)
-            self.visit(operand)
-        if skipped is not None:
-            self.restore(joined(skipped, self.bindings))
+    def optional(self, nodes):
+        self.suite(nodes)
+        for node in nodes:
+            self.invalidate(self.index.effects.get(node, ()))
 
     def visit_BoolOp(self, node):
         self.visit(node.values[0])
-        self._short_circuit(node.values[1:])
+        self.optional(node.values[1:])
 
     def visit_Compare(self, node):
         self.visit(node.left)
         self.visit(node.comparators[0])
-        self._short_circuit(node.comparators[1:])
+        self.optional(node.comparators[1:])
 
     def visit_Assert(self, node):
         self.visit(node.test)
         if node.msg:
-            success = self.outcome()
-            self.visit(node.msg)
-            self._interrupt(self.bindings)
-            self.restore(success)
+            self.optional([node.msg])
 
-    def visit_With(self, node):
-        first_break, first_continue = len(self.breaks), len(self.continues)
-        for index, item in enumerate(node.items):
-            # Entry can fail before the manager can suppress anything. An
-            # earlier manager can suppress failure of any later entry.
-            if index:
-                self._interrupt(self.bindings)
-            self.visit(item.context_expr)
-            self._interrupt(self.bindings)
-            if not index:
-                self.interrupted.append(None)
-            if item.optional_vars:
-                if not isinstance(item.optional_vars, ast.Name):
-                    self._interrupt(self.bindings)
-                self.visit(item.optional_vars)
-        self.block(node.body)
-        suppressed = self.interrupted.pop()
-        # An exit method can itself raise, even during a loop transfer.
-        normal = joined(self.outcome(), suppressed)
-        exiting = joined(normal, *self.breaks[first_break:], *self.continues[first_continue:])
-        self._interrupt(exiting)
-        self.restore(exiting if len(node.items) > 1 else normal)
+    def visit_IfExp(self, node):
+        self.visit(node.test)
+        self.invalidate(self.index.effects.get(node, ()))
+        self.suite([node.body])
+        self.suite([node.orelse])
 
-    visit_AsyncWith = visit_With
+    def visit_If(self, node):
+        self.invalidate(self.index.effects.get(node, ()))
+        self.suite([node.test])
+        self.suite(node.body)
+        self.suite(node.orelse)
+
+    visit_While = visit_If
 
     def visit_For(self, node):
-        self.visit(node.iter)
-        self.loop(node, [node.target, *node.body])
+        self.invalidate(self.index.effects.get(node, ()))
+        self.suite([node.iter])
+        self.suite([node.target, *node.body])
+        self.suite(node.orelse)
 
     visit_AsyncFor = visit_For
 
-    def visit_While(self, node):
-        self.loop(node, node.body, test=node.test)
+    def visit_With(self, node):
+        self.invalidate(self.index.effects.get(node, ()))
+        self.suite([*node.items, *node.body])
 
-    def visit_Break(self, node):
-        self.breaks.append(self.bindings.copy())
-        self.falls_through = False
-
-    def visit_Continue(self, node):
-        self.continues.append(self.bindings.copy())
-        self.falls_through = False
-
-    def loop(self, node, body, test=None):
-        outer_breaks, outer_continues = self.breaks, self.continues
-        entry = self.bindings.copy()
-        first_row = len(self.rows)
-        # Each name is either preserved or bound to a fixed value. One
-        # back-edge therefore supplies every possibility for later iterations.
-        for iteration in range(2):
-            self.breaks, self.continues = [], []
-            self._interrupt(self.bindings)
-            if test is not None:
-                self.visit(test)
-            exhausted = self.bindings.copy()
-            self.block(body)
-            if iteration:
-                break
-            header = joined(entry, self.outcome(), *self.continues)
-            if header == entry:
-                break
-            del self.rows[first_row:]
-            self.restore(header)
-        breaks = self.breaks
-        self.breaks, self.continues = outer_breaks, outer_continues
-        self.restore(exhausted)
-        self.block(node.orelse)
-        if breaks:
-            self.restore(joined(self.outcome(), *breaks))
+    visit_AsyncWith = visit_With
 
     def visit_Try(self, node):
-        first_break, first_continue = len(self.breaks), len(self.continues)
-        self.interrupted.append(None)
-        self.block(node.body)
-        handler_entry = self.interrupted[-1]
-        self.block(node.orelse)
-        outcomes = [self.outcome()]
-        # A subgroup can run after earlier except* handlers, even if one
-        # raised partway through. Ordinary handlers share only the try input.
+        self.invalidate(self.index.effects.get(node, ()))
+        self.suite(node.body)
         for handler in node.handlers:
-            if handler_entry is None:
-                break
-            self.restore(handler_entry)
-            self.interrupted.append(None)
-            self.visit(handler)
-            outcomes.append(self.outcome())
-            raised = self.interrupted.pop()
-            self._interrupt(raised)
-            if isinstance(node, ast.TryStar):
-                handler_entry = joined(handler_entry, raised, outcomes[-1])
-                # An unmatched subgroup can still escape a completed handler.
-                self._interrupt(outcomes[-1])
-        interrupted = self.interrupted.pop()
-        normal = joined(*outcomes)
-        if node.finalbody:
-            self._cleanup(node.finalbody, normal, interrupted, first_break, first_continue)
-        else:
-            self._interrupt(interrupted)
-            self.restore(normal)
+            self.suite([handler])
+        self.suite(node.orelse)
+        self.suite(node.finalbody)
 
     visit_TryStar = visit_Try
 
-    def _cleanup(self, body, normal, interrupted, first_break, first_continue):
-        # Only transfers from this try cross its cleanup. Read calls once
-        # against all inputs, but keep each outgoing path's bindings separate.
-        breaks, continues = self.breaks[first_break:], self.continues[first_continue:]
-        del self.breaks[first_break:]
-        del self.continues[first_continue:]
-        incoming = joined(normal, interrupted, *breaks, *continues)
-        marker = _FinallyInput(incoming)
-        self.restore({name: {marker} for name in incoming})
-        self.interrupted.append(None)
-        self.block(body)
-        raised = self.interrupted.pop()
-        if raised is not None:
-            self._interrupt(marker.resume(raised, incoming))
-
-        # Transfers originating in finally replace the pending destination.
-        for exits, start in ((self.breaks, first_break), (self.continues, first_continue)):
-            exits[start:] = [marker.resume(state, incoming) for state in exits[start:]]
-        if self.falls_through:
-            if interrupted is not None:
-                self._interrupt(marker.resume(self.bindings, interrupted))
-            self.breaks.extend(marker.resume(self.bindings, state) for state in breaks)
-            self.continues.extend(marker.resume(self.bindings, state) for state in continues)
-            self.restore(marker.resume(self.bindings, normal) if normal is not None else None)
-
     def visit_Match(self, node):
-        self.visit(node.subject)
-        branches = [[case] for case in node.cases]
-        last = node.cases[-1]
-        if last.guard or not _irrefutable(last.pattern):
-            branches.append([])
-        self.alternatives(*branches)
-
-    def visit_match_case(self, node):
-        self.visit(node.pattern)
-        if node.guard:
-            self.visit(node.guard)
-        self.block(node.body)
+        self.invalidate(self.index.effects.get(node, ()))
+        self.suite([node.subject])
+        for case in node.cases:
+            self.suite([case])
 
     def visit_Call(self, node):
-        names = resolved(node.func, self.bindings)
+        self.classify(node)
+        # A call can run a delayed writer after a fresh replacement. No
+        # inference about which function was called or whether it returned.
+        self.invalidate((owner, name, value) for owner, name, value in self.deferred
+                        if self.known.get((owner, name)) != {value})
+
+    def classify(self, node):
+        names = resolved(node.func, self)
         selected = {op: arguments(node, op) for op in sorted(names & FLAGS_SLOT.keys())}
         if not selected:
             return self.generic_visit(node)
@@ -751,25 +673,57 @@ class Reader(ast.NodeVisitor):
         flag_keys = {None: ("int", 0)}
         for expr in [*node.args, *(item.value for item in node.keywords)]:
             if expr in flag_nodes:
-                flag_keys[expr] = argument_key(expr, kind="flags", bindings=self.bindings)
+                flag_keys[expr] = argument_key(expr, kind="flags", bindings=self)
             self.visit(expr)
         for operation, (pattern, flags) in selected.items():
-            self.rows.append(dict(path=self.path, symbol=".".join(self.scope) or "<module>", operation=operation,
+            self.rows.append(dict(path=self.path, symbol=".".join(self.scope.names) or "<module>", operation=operation,
                                   pattern=pattern, flags=flag_keys[flags], uncertain=len(names) > 1,
                                   line=node.lineno, column=node.col_offset))
+            if len(names) > 1:
+                alias = node.func.id if isinstance(node.func, ast.Name) else node.func.value.id
+                self.rows[-1]["reason"] = f"{alias} may be unbound or rebound. Use a dedicated import alias."
 
 
-def resolve_calls(tree, *, path):
-    reader = Reader(path)
+def _resolve(tree, path, source, lines):
+    table = symtable.symtable(source, path, "exec")
+    reader = _Reader(_Index(tree, table, lines), path)
     reader.visit(tree)
     return reader.rows
 
 
+def resolve_calls(tree, *, path):
+    """Resolve a supplied AST, preserving its original byte coordinates."""
+    # The AST-only interface has no source for symtable. Match each original
+    # scope to its structural counterpart in the rendered source. Never pair
+    # symbol table siblings by their enumeration order.
+    source = ast.unparse(tree)
+    rendered = ast.parse(source, filename=path)
+    lines = {}
+
+    def align(original, copy):
+        if type(original) is not type(copy):
+            return
+        if hasattr(copy, "lineno"):
+            lines[original] = copy.lineno
+        for field, value in ast.iter_fields(original):
+            other = getattr(copy, field, None)
+            if isinstance(value, ast.AST):
+                align(value, other)
+            elif isinstance(value, list) and isinstance(other, list):
+                for item, peer in zip(value, other):
+                    if isinstance(item, ast.AST):
+                        align(item, peer)
+
+    align(tree, rendered)
+    return _resolve(tree, path, source, lines)
+
+
 def calls(path: str, data: bytes) -> list[dict]:
-    tree = ast.parse(data, filename=path)
     encoding, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
-    lines = data.decode(encoding).replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    rows = resolve_calls(tree, path=path)
+    source = data.decode(encoding).replace("\r\n", "\n").replace("\r", "\n")
+    tree = ast.parse(source, filename=path)
+    rows = _resolve(tree, path, source, {})
+    lines = source.split("\n")
     for row in rows:
         line = lines[row["line"] - 1].encode()
         row["column"] = 1 + len(line[:row["column"]].decode())
@@ -955,7 +909,7 @@ def compare(repo, prefix, *, target, tip, tree) -> int:
         if "unresolved" in (row["pattern"][0], row["flags"][0]):
             labels.append("unresolved")
         if row["uncertain"]:
-            labels.append("uncertain")
+            labels.append("uncertain — " + row["reason"])
         print(f"{row['path']}:{row['line']}:{row['column']} {row['symbol']} {row['operation']} "
               f"occurrence {row['ordinal']} of {row['total']}", *labels)
     return status

@@ -291,6 +291,10 @@ exit 1</pre></div>
     The optional <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#python-regex-review">Python regex review guide</a>
     gives the policy format and the commands for both clients. Installing a plugin
     or syncing its files leaves this check unselected.</p>
+  <p>Use an interpreter that accepts the project's syntax and can build its Python
+    symbol tables. A failure in either stage exits 2 and identifies the source file.
+    A new uncertain binding exits 1. Use a dedicated import alias before seeking
+    a literal approval.</p>
   <p>First deliver the hook, checker and <code>regex_review.py</code>. Require an independent
     check of the target and actual hook before protected use. Run the range job from
     a trusted workflow with full history, independently supplied base and tip commits,

@@ -816,6 +816,15 @@ def regex_views(root, code, *, env=None, stage=True, checker=CHECK, parents=()):
     return staged, replay
 
 
+def uncertain_sites(output, *expected):
+    rows = [line for line in output.splitlines() if " occurrence " in line]
+    assert [line.split(" occurrence ")[0] for line in rows] == [
+        f"{REGEX_SOURCE}:{site}" for site in expected]
+    for line in rows:
+        assert " occurrence 1 of 1 uncertain" in line
+        assert "may " in line and "dedicated import alias" in line
+
+
 def test_regex_review_hook_refusal(regex_project):
     root = regex_project()
     run(root, sys.executable, INSTALL, "--root", root)
@@ -912,7 +921,7 @@ def test_regex_review_comprehension_walrus(regex_project, source, site):
     put(root, REGEX_SOURCE, source)
     for out in regex_views(root, 1):
         assert out.count("occurrence") == 1
-        assert f"{REGEX_SOURCE}:{site} compile occurrence 1 of 1" in out
+        assert f"{REGEX_SOURCE}:{site} compile occurrence 1 of 1 uncertain" in out
 
 
 def test_regex_review_walrus_enclosing_bindings(regex_project):
@@ -940,7 +949,7 @@ gen = (cut('sep', x) for x in xs if cut('filter', x) or (cut := other))
 cut('later', '')
 """)
     for out in regex_views(root, 1):
-        assert out.count("occurrence") == 12
+        assert out.count("occurrence") == out.count("uncertain") == 12
         for site in ("parse.<comp> search", "outer.inner.<comp>.<comp> compile",
                      "<comp> split"):
             assert site in out
@@ -968,7 +977,8 @@ def replaced(xs):
     import re
     [((re := a) if x else (re := b), re.compile('both')) for x in xs]
 """)
-    regex_views(root, 0)
+    for out in regex_views(root, 1):
+        uncertain_sites(out, "15:38 replaced.<comp> compile")
     put(root, REGEX_SOURCE, """import re
 [(lambda: (re.compile('local'), (re := None)), re.compile('outer')) for x in xs]
 re.compile('still imported')
@@ -1010,7 +1020,9 @@ def test_regex_review_expression_order(regex_project, source, site, label):
     put(root, REGEX_SOURCE, source)
     for out in regex_views(root, 1):
         assert out.count("occurrence") == 1
-        assert f"{REGEX_SOURCE}:{site} compile occurrence 1 of 1{label}" in out.splitlines()
+        row, = [line for line in out.splitlines() if " occurrence " in line]
+        assert row.startswith(f"{REGEX_SOURCE}:{site} compile occurrence 1 of 1{label}")
+        assert ("uncertain" in row) == bool(label)
 
 
 def test_regex_review_parenthesized_annotation(regex_project):
@@ -1084,7 +1096,7 @@ rx.compile('outside')
     ("out[(re := None)]: int\nre.compile('hidden')", []),
     ("out[0]: (re := None) = 1\nre.compile('hidden')", []),
     ("class C:\n    (x): (re := None)\n    re.compile('hidden')", []),
-    ("assert ok, (re := None)\nre.compile('success')", [(3, False)]),
+    ("assert ok, (re := None)\nre.compile('success')", [(3, True)]),
     ("assert ok, re.compile('message')", [(2, False)]),
     ("def f(x: (re := None) = re.compile('default')): pass", [(2, False)]),
     ("def f(x=re.compile('first'), *, y=(re := None)): pass", [(2, False)]),
@@ -1099,7 +1111,13 @@ def test_regex_review_expression_bindings(source, expected):
     import runpy
 
     calls = runpy.run_path(str(CHECK.with_name("regex_review.py")))["calls"]
-    rows = calls(REGEX_SOURCE, ("import re\n" + source).encode())
+    data = ("import re\n" + source).encode()
+    if sys.version_info >= (3, 14) and (": (re := None)" in source or "-> (re := None)" in source):
+        # Deferred annotations reject named expressions during symbol analysis.
+        with pytest.raises(SyntaxError, match="annotation"):
+            calls(REGEX_SOURCE, data)
+        return
+    rows = calls(REGEX_SOURCE, data)
     assert [(row["line"], row["uncertain"]) for row in rows] == expected
 
 
@@ -1175,6 +1193,140 @@ re.compile('a')
         assert out.count(" unresolved") == 8
         assert out.count(" uncertain") == 2
         assert out.count("occurrence") == 10
+
+
+def test_regex_review_possible_operations(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """if first:
+    from re import search as find
+elif second:
+    from re import match as find
+else:
+    from re import search as find
+find('x', s)
+find = other
+find('shadow', s)
+from re import fullmatch as find
+find('certain', s)
+find = other
+""")
+    for out in regex_views(root, 1):
+        rows = [line for line in out.splitlines() if " occurrence " in line]
+        uncertain_sites("\n".join(rows[:2]), "7:1 <module> match", "7:1 <module> search")
+        assert rows[2:] == [f"{REGEX_SOURCE}:11:1 <module> fullmatch occurrence 1 of 1"]
+
+
+@pytest.mark.parametrize("baseline", ["uncertain", "definite", "approved"])
+def test_regex_review_confidence(regex_project, baseline):
+    uncertain = REGEX_A.replace("import re", "if enabled: import re")
+    root = regex_project(source=uncertain if baseline == "uncertain" else REGEX_A,
+                         policy=REGEX_SAMPLE if baseline == "approved" else REGEX_EMPTY)
+    if baseline == "uncertain":
+        moved = "\n" + uncertain.replace("if enabled: import re", "try: import re\nexcept: pass")
+        put(root, REGEX_SOURCE, moved)
+        regex_views(root, 0)
+        put(root, REGEX_SOURCE, moved + uncertain)
+        for out in regex_views(root, 1):
+            assert out.count("occurrence") == 1
+            assert "8:12 parse compile occurrence 2 of 2 uncertain" in out
+        put(root, REGEX_SOURCE, REGEX_A)
+        for out in regex_views(root, 1):
+            assert f"{REGEX_SOURCE}:3:12 parse compile occurrence 1 of 1" in out.splitlines()
+    else:
+        put(root, REGEX_SOURCE, uncertain)
+        put(root, REGEX_INVENTORY, "expected = ['example']")
+        for out in regex_views(root, 1):
+            uncertain_sites(out, "3:12 parse compile")
+            assert "EX-17" not in out and REGEX_INVENTORY in out
+
+
+def test_regex_review_lexical_owners(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """def sibling():
+    import re as rx
+def unrelated():
+    rx.compile('unrelated')
+def before():
+    late.compile('late')
+import re as late
+def outer():
+    f = other
+    def writer():
+        nonlocal f
+        from re import search as f
+    def read():
+        f('maybe', text)
+    writer()
+    f('after', text)
+def global_writer():
+    global build
+    from re import compile as build
+def read():
+    build('global')
+def parameter(build):
+    build('shadow')
+def local():
+    build('shadow')
+    build = other
+build = other
+build('hidden')
+global_writer()
+build('after')
+""")
+    for out in regex_views(root, 1):
+        uncertain_sites(out, "6:5 before compile", "14:9 outer.read search",
+                        "16:5 outer search", "21:5 read compile", "30:1 <module> compile")
+
+
+def test_regex_review_ambiguous_scopes(regex_project):
+    root = regex_project()
+    put(root, REGEX_SOURCE, """import re as rx
+pair = lambda: rx.compile('maybe'), lambda: (rx := other)
+def other_scope():
+    return lambda rx: rx.compile('shadow')
+pair = lambda rx: rx.compile('parameter'), lambda: rx.compile('other')
+""")
+    for out in regex_views(root, 1):
+        uncertain_sites(out, "2:16 <lambda> compile", "5:52 <lambda> compile")
+
+
+def test_regex_review_compiler_scopes():
+    import ast
+    import runpy
+
+    reader = runpy.run_path(str(CHECK.with_name("regex_review.py")))
+    source = """import re as rx
+class C:
+    rx = other
+    [rx.compile('module') for x in rx.findall('shadow', xs)]
+    def method(self):
+        return [rx.compile('shadow') for rx in rx.findall('iterable', xs)]
+def outer():
+    from re import compile as build
+    return [(lambda: build('shadow')) for build in xs], build('outer')
+class Private:
+    def local(self):
+        import re as __rx
+        __rx.compile('private')
+    def sibling(self):
+        __rx.compile('unrelated')
+def stable():
+    global tool
+    import re as tool
+    tool.compile('first')
+    tool.compile('second')
+"""
+    expected = [("C.<comp>", "module"), ("C.method", "iterable"), ("outer", "outer"),
+                ("Private.local", "private"), ("stable", "first"), ("stable", "second")]
+    if sys.version_info >= (3, 12):
+        source += "def generic[T](rx: T): return rx.compile('shadow')\n"
+        source += "def use[T](): return rx.compile('generic')\n"
+        source += "def typed[rx](): return rx.compile('type parameter')\n"
+        expected.append(("use", "generic"))
+    for rows in (reader["calls"](REGEX_SOURCE, source.encode()),
+                 reader["resolve_calls"](ast.parse(source), path=REGEX_SOURCE)):
+        assert [(row["symbol"], row["pattern"][1]) for row in rows] == expected
+        assert not any(row["uncertain"] for row in rows)
 
 
 def test_regex_review_counts(regex_project):
@@ -1541,7 +1693,7 @@ def test_regex_review_bytes(regex_project, tmp_path_factory):
         assert REGEX_INVENTORY + ":3:1 <module> compile occurrence 1 of 1" in out
 
 
-@pytest.mark.parametrize("failure", ["syntax", "encoding", "inventory", "baseline", "link", "gitlink",
+@pytest.mark.parametrize("failure", ["syntax", "symbols", "encoding", "inventory", "baseline", "link", "gitlink",
                                      "ancestor", "missing", "broken", "json", "duplicate", "version",
                                      "source-link", "policy-link", "blob"])
 def test_regex_review_unavailable(repo, regex_project, failure, tmp_path_factory):
@@ -1569,11 +1721,13 @@ def test_regex_review_unavailable(repo, regex_project, failure, tmp_path_factory
             (root / expected).unlink()
             if failure == "link":
                 (root / expected).symlink_to("../" + REGEX_SOURCE)
-    elif failure in {"syntax", "encoding", "source-link", "blob"}:
+    elif failure in {"syntax", "symbols", "encoding", "source-link", "blob"}:
         expected = REGEX_SOURCE
         if failure == "source-link":
             (root / expected).unlink()
             (root / expected).symlink_to("../" + REGEX_INVENTORY)
+        elif failure == "symbols":
+            put(root, expected, "def parse():\n    nonlocal missing\n")
         elif failure == "encoding":
             (root / expected).write_bytes(b"# coding: bad-encoding\n\xff")
         elif failure == "blob":
@@ -1818,7 +1972,9 @@ def assign():
 """)
     for out in regex_views(root, 1):
         assert out.count("occurrence") == 8
-        assert out.count("uncertain") == 2
+        assert out.count("uncertain") == 3
+        for site in ("10:5 loops compile", "16:5 branch match", "22:5 join finditer"):
+            assert f"{REGEX_SOURCE}:{site} occurrence 1 of 1 uncertain" in out
         for site in ("C compile", "loops compile", "branch match", "join finditer",
                      "<module> compile", "outer.Inner.<comp> compile", "outer.Inner.method compile",
                      "assign compile"):
@@ -1887,10 +2043,8 @@ async def exhausted(s):
     return re.compile('x')
 """)
     for out in regex_views(root, 1):
-        assert out.count("occurrence") == 3
-        for name in ("skipped", "later"):
-            assert name + " compile occurrence 1 of 1 uncertain" in out
-        assert "exhausted search occurrence 1 of 1" in out
+        uncertain_sites(out, "7:12 skipped compile", "12:20 later compile",
+                        "18:9 exhausted search", "21:12 exhausted compile")
 
 
 def test_regex_review_loop_condition(regex_project):
@@ -1932,9 +2086,7 @@ def test_regex_review_transfers(regex_project):
     re.compile('shadow')
 """)
     for out in regex_views(root, 1):
-        assert out.count("occurrence") == 2
-        for name in ("search", "match"):
-            assert f"parse {name} occurrence 1 of 1 uncertain" in out
+        uncertain_sites(out, "9:5 parse search", "14:9 parse match", "22:5 parse compile")
 
 
 @pytest.mark.parametrize("body, site", [
@@ -2022,8 +2174,9 @@ def separate(s):
         search = None
     search('shadow', s)
 """)
-    for out in regex_views(root, 0):
-        assert "occurrence" not in out
+    for out in regex_views(root, 1):
+        uncertain_sites(out, "8:12 stopped compile", "12:20 repeated compile",
+                        "24:16 exclusive compile", "34:12 overridden compile", "47:5 separate search")
 
 
 def test_regex_review_nested_transfers(regex_project):
@@ -2060,10 +2213,8 @@ def groups(s):
         m('x', s)
 """)
     for out in regex_views(root, 1):
-        assert out.count("occurrence") == 4
-        assert out.count("parse search occurrence 1 of 1") == 2
-        assert "parse match occurrence 1 of 1 uncertain" in out
-        assert "groups fullmatch occurrence 1 of 1 uncertain" in out
+        uncertain_sites(out, "4:13 parse search", "16:13 parse search",
+                        "21:5 parse match", "30:9 groups fullmatch")
 
 
 @pytest.mark.parametrize("body", [
@@ -2142,9 +2293,7 @@ def test_regex_review_suppression_transfers(regex_project):
     re.compile('done')
 """)
     for out in regex_views(root, 1):
-        assert out.count("occurrence") == 3
-        for operation in ("search", "match", "compile"):
-            assert f"parse {operation} occurrence 1 of 1 uncertain" in out
+        uncertain_sites(out, "10:5 parse search", "16:5 parse match", "28:5 parse compile")
 
 
 def test_regex_review_suppression_shadowing(regex_project):
@@ -2176,8 +2325,12 @@ def test_regex_review_suppression_shadowing(regex_project):
             re = None
     except ValueError:
         re.compile('outer handler')
+    re = other
+    re.compile('fresh replacement')
 """)
-    regex_views(root, 0)
+    for out in regex_views(root, 1):
+        uncertain_sites(out, "5:5 parse compile", "10:5 parse compile",
+                        "19:5 parse compile", "27:9 parse compile")
 
 
 @pytest.mark.parametrize("suite", ["with manager():", "async with manager():", "match i:\n            case _:"])
@@ -2199,30 +2352,37 @@ if i:
         {suite}
 {body}        re.compile('after')
 """)
-    regex_views(root, 0)
+    for out in regex_views(root, 1):
+        # No jump simulation. Neither suite writes re.
+        column = 21 if suite.startswith("match") else 17
+        line = 11 if suite.startswith("match") else 10
+        assert out.count("occurrence") == 2 and "uncertain" not in out
+        for site in (f"{line}:{column}", f"{line + 1}:9"):
+            assert f"{REGEX_SOURCE}:{site} parse compile occurrence 1 of 1" in out
 
 
-def test_regex_review_finally_visits():
+def test_regex_review_finally_visits(monkeypatch):
     import ast
     import runpy
     import textwrap
 
-    reader = runpy.run_path(str(CHECK.with_name("regex_review.py")))["Reader"](REGEX_SOURCE)
+    module = runpy.run_path(str(CHECK.with_name("regex_review.py")))
     visits = []
-    visit = reader.visit_Call
+    arguments = module["arguments"]
 
-    def count(node):
+    def count(node, operation):
         visits.append(node.lineno)
-        visit(node)
+        return arguments(node, operation)
 
-    reader.visit_Call = count
+    monkeypatch.setitem(module["resolve_calls"].__globals__, "arguments", count)
     source = "compile('once', flag)\n"
     for i in range(8):
         source = f"try:\n    import re as r{i}\nfinally:\n" + textwrap.indent(source, "    ")
-    reader.visit(ast.parse("from re import compile, I as flag\n" + source))
-    assert len(reader.rows) == len(visits) == 1
-    assert reader.rows[0]["flags"] == ("int", 2)
-    assert not reader.rows[0]["uncertain"]
+    tree = ast.parse("from re import compile, I as flag\n" + source)
+    rows = module["resolve_calls"](tree, path=REGEX_SOURCE)
+    assert len(rows) == len(visits) == 1
+    assert rows[0]["flags"] == ("int", 2)
+    assert not rows[0]["uncertain"]
 
 
 @pytest.mark.parametrize("prior", ["", "import re"])
@@ -2236,9 +2396,8 @@ import re._constants as re
 re.compile('shadow')
 """)
     for out in regex_views(root, 1):
-        assert out.count("occurrence") == 1
-        assert "src/parser.py:4:12 parse compile occurrence 1 of 1" in out
-        assert "uncertain" not in out
+        # The delayed body can see the later module replacement.
+        uncertain_sites(out, "4:12 parse compile")
 
 
 def test_regex_review_structural_arguments(regex_project):
