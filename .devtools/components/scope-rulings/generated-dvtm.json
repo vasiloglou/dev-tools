@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": "plugins/dvtm",
+  "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+  "inventory_sha256": "e5eb7c181651c6f4846d8101b96e7c3ae33d4d2d0902a4e6056474843e2a67d7"
+}

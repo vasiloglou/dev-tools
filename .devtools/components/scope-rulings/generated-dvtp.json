@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": "plugins/dvtp",
+  "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+  "inventory_sha256": "6c26fcca116779214d6517cd6bc063c2ac59ee6b9406383dced134546d31e16a"
+}

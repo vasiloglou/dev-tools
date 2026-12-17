@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": ".planning/milestones/dependency-update-routing/notes",
+  "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+  "inventory_sha256": "81cbcae4f0d614f4e5f32a325e8961e8daf8838846cd99bd32ed44a64d708ca7"
+}

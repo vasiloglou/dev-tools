@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": ".planning/milestones/python-reachability/notes",
+  "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+  "inventory_sha256": "9ab420899c48c05d8ddbd976c07875f4afb6865fda049af85cdc09153e2d194d"
+}

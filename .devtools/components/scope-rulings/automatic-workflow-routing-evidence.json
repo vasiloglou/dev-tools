@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": ".planning/milestones/automatic-workflow-routing/evidence",
+  "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+  "inventory_sha256": "4c06c3f59aab4fbd998d692374897dd42a97757b2da67b87172aeac8daa960e8"
+}

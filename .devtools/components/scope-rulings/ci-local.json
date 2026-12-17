@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": "devtools/ci_local.sh",
+  "reason": "The local CI shell runner is outside the Python reader’s language coverage.",
+  "inventory_sha256": "e86ec00eacef0babec9fd56989785684160e8bc0674cbac4ecffda89d9251509"
+}
