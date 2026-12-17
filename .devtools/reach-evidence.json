@@ -10750,6 +10750,23 @@
         "stdout": ""
       }
     },
+    "17446557af3b292174eaeeb6bac513d43f96d6017773dcefb9becbf7a2390886": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2798. Only column-zero bold ordinals declare implicit findings. A thematic break cannot create a parent item. Reject ambiguous indentation and heading prefixes. Replay build --check on both trees and test plan_triage_numbered_findings_ambiguity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1746a25548e2b3136cf263a4684767efe30345d245c7172ddd06a35c42cb4603": {
       "base": {
         "argv": [
@@ -47236,6 +47253,23 @@
         "stdout": ""
       }
     },
+    "628625725cc02fb95d6ea2d3a4abcd1bd095e0cbd369dc1967364532adc99455": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 555. cmd_brief hashes the patch in memory before creating the output directory. The build packages the helper. Replay export checks on both revisions. Test behavior with native_kimi_compact_phase_packet.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "628d11b2b4ee13602f5539b03060af73f16eb59896c615e861ae2f2605f94838": {
       "base": {
         "argv": [
@@ -52152,6 +52186,23 @@
     },
     "6cac00fa66e0e42915e58cd0853076368946dd76d3107c6ec1d474c84412ad66": {
       "disposition": "locations at 334, locate. Use the validated project path for the default catalog in feature mode. Ordinary checks retain their direct lookup. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6cb1902bd70117cf63ddf3b14d39fb8c2b3cec9784e7cdcf1abce789c0467e5a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2808. Explicit IDs including nested siblings are retained independently per seat. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
       "head": {
         "argv": [
           "--check"
@@ -82281,6 +82332,23 @@
         "stdout": ""
       }
     },
+    "a9d4d9fb0b96b257ae96d8634009bb0f9524130ac56d8e5b65a36bf9412908ec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2806. Class summaries still supply finding IDs and reject mixed implicit numbering. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a9d56b2f789ce5148168d9105431c55d22ce4417dde26664ca58a39c33c8d082": {
       "base": {
         "argv": [
@@ -98893,6 +98961,23 @@
         "stdout": ""
       }
     },
+    "cd700142ca4f4561c3dc55eb9b4806a35811a55273691eb8f96c293b9855ff53": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2795. The shared review iterator rejects a closing fence outside its list or an unterminated example at EOF. Replay build --check on both trees for packaging and exercise live and retained ledger behavior with numbered_findings_ambiguity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cd713f496fed468643b3451595b408d26091d5ae54a93f64665aacfe397e0d87": {
       "disposition": "locations at 370, column 37, locate. Resolve the current index candidate with the mode-specific locator before checking if a fallback is needed. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -100293,6 +100378,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "d02dc4959e54feb4727a15efc063ed13413a0209180e3524d7a05ef02d397910": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2803. The code-span exclusion is retained after filtering examples. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
