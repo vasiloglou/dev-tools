@@ -2848,7 +2848,7 @@ def says_none(text: str) -> bool:
 
 
 def _review_lines(answer):
-    """Ignore fenced examples, measuring nested fences from the list content column."""
+    """Yield non-example lines and whether they are inside a list item."""
     fence = None
     columns = [0]
     for raw in answer.splitlines():
@@ -2856,9 +2856,11 @@ def _review_lines(answer):
         indent = len(line) - len(line.lstrip(" "))
         if fence:
             delimiter, base = fence
+            closing = line.startswith(delimiter, indent) and not line[indent:].rstrip().strip(delimiter[0])
+            if closing and indent < base:
+                raise ValueError("ambiguous numbered findings: closing fence outside its list item")
             if not line.strip() or indent >= base:
-                if (indent < base + 4 and line.startswith(delimiter, indent)
-                        and not line[indent:].rstrip().strip(delimiter[0])):
+                if closing and indent < base + 4:
                     fence = None
                 continue
             # Dedenting out of a list ends an unclosed example inside it.
@@ -2869,6 +2871,7 @@ def _review_lines(answer):
         # context. Markers inside a fence never change the list stack.
         while columns[-1] > indent:
             columns.pop()
+        nested = columns[-1] > 0
         item = re.match(r"(?:[0-9]{1,9}[.)]|[-*+]) +", line[indent:])
         if item and indent < columns[-1] + 4:
             indent += item.end()
@@ -2878,27 +2881,31 @@ def _review_lines(answer):
             base = columns[-1]
             fence = marker[1], base if indent < base + 4 else indent
             continue
-        yield raw
+        yield raw, nested
+    if fence:
+        raise ValueError("ambiguous numbered findings: unclosed example fence")
 
 
 def declarations(answer):
     """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
     labels, summaries, numbered = [], [], []
     competing_list = False
-    for line in _review_lines(answer):
+    for line, nested in _review_lines(answer):
         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
         if not label:
             # Plain steps can accompany explicit IDs or an empty approval. They
             # compete only when this seat also uses implicit finding numbers.
-            ordinal = re.match(r"[+-]?\d+(?:[.)](?:[ \t]+|$)|\.(?=\*\*|__))", line)
-            if ordinal and line.startswith(("**", "__"), ordinal.end()):
+            # Recognize indented candidates, but only assign IDs at column zero.
+            candidate = line if nested else line.lstrip()
+            ordinal = re.match(r"[+-]?\d+(?:[.)](?:[ \t]+|$)|\.(?=\*\*|__))", candidate)
+            if ordinal and candidate.startswith(("**", "__"), ordinal.end()):
                 expected = str(len(numbered) + 1)
                 title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)
                 if not title or title[1] != expected or not re.search(r"[^\s*_]", title[3]):
                     raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
                 numbered.append(f"F{expected}")
-            elif ordinal or re.match(r"[-*+]\s+", line):
+            elif (ordinal and candidate == line) or re.match(r"[-*+]\s+", line):
                 if not re.fullmatch(r"([-*])(?:[ \t]*\1){2,}[ \t]*", line):
                     competing_list = True
             continue

@@ -254,7 +254,12 @@ illustrates two of the twelve numbered findings AGY returned. Record
 `1. **Title**` as `F1` and `2. **Title**` as `F2` for that seat. Retain the original answer.
 Numbered findings start at 1 in column zero, with a dot, a space and a
 nonempty bold title on one line. Continue across severity headings and
-thematic breaks. Continuation prose, indented fixes and fenced examples
+thematic breaks. Indented numbered bold titles outside a parent list item
+are ambiguous. Close each fenced example inside the list item that opened
+it. An unclosed fence at the end of the answer or a closing fence outside
+its item makes the review ambiguous. Keep the original review and request
+a fresh round with explicit IDs if needed.
+Continuation prose, indented fixes and fenced examples
 consume no numbers. Plain numbered steps can accompany explicit IDs or an
 empty approval. Use unnumbered headings for report sections because a
 numbered bold heading declares a finding even under APPROVE.
