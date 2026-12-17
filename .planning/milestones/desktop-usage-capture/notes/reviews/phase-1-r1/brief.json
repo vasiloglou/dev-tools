@@ -1,0 +1,161 @@
+{
+  "base": "811c6d48",
+  "base_commit": "811c6d48cf930336d410d2c8148c80be66398ac5",
+  "claims": [],
+  "created": "2026-12-16T04:04:21.563947+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "ff8492b3e11547a4f1a73522b4890946a2f77a5eee7b6d21f06355a4a0686c06"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "cfe610128c147ada6eecae7dc89c666bf0d82e79198429e63f3c3faf71db0c43"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "0462cbc971cd7927a73d45e4271671a32a826b4deab8c1c884baa59db4484911"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "4d10f78def1356585ecaae965e823e499cb0fc11ffe03aa5cb54c9ac41c8a0a5"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "de47a633c5f30f26ba12ab024cf505d05913d802380f3848dfb659d1246392cd"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "dc28b9b4a28523d89f072d4564240d8713a95c986f8604dae773e30c8ac93a3d"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "399c27018fc8556cd3c495bec1d62951b38a678da902d493b6d60e881303adf5"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "ccb8dbbd040c4103587ff4c16dde1edefc43131606e3eb0859ca24c35ce8bece"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "9498065970c42d3283073e783bcc93a2fb67dba4afa5c716dc3019a68e8e86d8"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "0271921af3b8d20260103e3b5ca7b9dea6d7dedb5c3e617ca021dc07ec2e4985"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/governed.py",
+      "sha256": "7ac9337c00d22768b882e144f875008fbc2a599616a8e9f6bb237c25b53bbe03"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/verify.md",
+      "sha256": "c6a65c241707f471ba63d6017727614ea13af78ee91fc5a393737aa522378d13"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "fa5a559009ff7071f72601b99cc1f84deb5ca4842da1b401d46cfcd707aa7eae"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_verification.py",
+      "sha256": "d952cebf25b969105c3cac8ad48906254a03bdb02c9ff2ed1986d8a60d04b417"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "e111f23bded87ef425bdcf2a774f7a6d848a16fd5e37ef50034cd80787665204"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/references/verify.md",
+      "sha256": "c6a65c241707f471ba63d6017727614ea13af78ee91fc5a393737aa522378d13"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "fa5a559009ff7071f72601b99cc1f84deb5ca4842da1b401d46cfcd707aa7eae"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_verification.py",
+      "sha256": "d952cebf25b969105c3cac8ad48906254a03bdb02c9ff2ed1986d8a60d04b417"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "3344dd54e73fe380ddfc9fc0cdaa0cea3ecf4ae85b989fe697db6f2e13bd3173"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "0271921af3b8d20260103e3b5ca7b9dea6d7dedb5c3e617ca021dc07ec2e4985"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/governed.py",
+      "sha256": "7ac9337c00d22768b882e144f875008fbc2a599616a8e9f6bb237c25b53bbe03"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/verify.md",
+      "sha256": "ffd36f0d691bbe9774a18417c4fba75ada333eaab38dd833e633f21faa487d46"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "fa5a559009ff7071f72601b99cc1f84deb5ca4842da1b401d46cfcd707aa7eae"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_verification.py",
+      "sha256": "d952cebf25b969105c3cac8ad48906254a03bdb02c9ff2ed1986d8a60d04b417"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "996b1b81d0a82dd446d23b6cd550dee8ef853a00c352e7d029cc0db2b84ddeee"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/references/verify.md",
+      "sha256": "ffd36f0d691bbe9774a18417c4fba75ada333eaab38dd833e633f21faa487d46"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "fa5a559009ff7071f72601b99cc1f84deb5ca4842da1b401d46cfcd707aa7eae"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_verification.py",
+      "sha256": "d952cebf25b969105c3cac8ad48906254a03bdb02c9ff2ed1986d8a60d04b417"
+    },
+    {
+      "path": "skills/commit-checks/scripts/governed.py",
+      "sha256": "7ac9337c00d22768b882e144f875008fbc2a599616a8e9f6bb237c25b53bbe03"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "3dd47303a0bc428c06f14439f1aef2f057e2ec244cbc6cbd461202e91266c1e1"
+    },
+    {
+      "path": "skills/phase/process-phase/references/verify.md",
+      "sha256": "24aa7513fcc25e021cef3640afff217d456fe1f639fd01ab79f917543f4d86d0"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "fa5a559009ff7071f72601b99cc1f84deb5ca4842da1b401d46cfcd707aa7eae"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "d952cebf25b969105c3cac8ad48906254a03bdb02c9ff2ed1986d8a60d04b417"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "66db506579268fa5451ac1cd40e66d02936294d8c77d8697d22111202dcd2bec"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "7df89a5179cafd2ebf8a118e8e863d13c9b731f613878daccc22a0c5873eeffd"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "df407b58eb9474629481f03add276d8f1c1cb88dd66e8ff4e70715d2bd3c9be8"
+    }
+  ],
+  "head": "23f5ca36d9d72f5be0da91101ac1bc4aba35c088",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the actual phase 1 diff for issue #172, starting with diff.patch. Check passive state, privacy, policy validation, two solo installs, preserved completion and compatibility. Entry requires committed scope. No native capture claim. Ignore generated repetition. Judge the installed probes, tests and the actual instructions. State observable defects only, with line and realistic case. Each finding MUST start a new line with F1: then F2: etc exactly once per ID. No numbered list. Keep it under 420 words and finish with exactly one VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "phase",
+  "version": 1
+}

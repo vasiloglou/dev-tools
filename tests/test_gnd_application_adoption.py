@@ -217,7 +217,7 @@ def recovery(original, evidence):
 
 
 def recover_library(original, evidence):
-    root = host(original.parent / "recovery")
+    root = shutil.copytree(original, original.parent / "recovery")
     pin = subprocess.check_output([python_for_gnd(), "-I", "-c", """
 from importlib.metadata import distribution
 print(distribution('get-nick-done').read_text('direct_url.json'))
@@ -1123,9 +1123,13 @@ def first_adoption(target, policy, before, reviewed, checks, plan, write):
     return "adopted"
 
 
-def adoption_trial(directory, plugin, run):
-    _, skills = extension.installed_skills(directory, plugin)
-    original = host(directory / "original")
+def adoption_trial(directory, plugin, run, *, delivered=None, target=None):
+    if delivered is None:
+        _, skills = extension.installed_skills(directory, plugin)
+        target = host(directory / "target")
+    else:
+        skills = renewal_instructions(delivered)
+    original = shutil.copytree(target, directory / "original")
     frozen = snapshot(original)
     history = dict(original_files=frozen, commands=[], baseline_sha256=extension.digest(BASELINE))
     history["baseline"] = baseline(original, history)
@@ -1147,7 +1151,6 @@ def adoption_trial(directory, plugin, run):
     assert [name for name, case in tested["cases"].items()
             if case["result"] != comparisons[name]["after"]] == ["current-reserved"]
     cases = {}
-    target = host(directory / "target")
 
     def request(name, root, expected, *, candidate=policy, checks=tested, plan=POLICY_PLAN):
         inputs = snapshot(root)
@@ -1214,3 +1217,276 @@ def test_installed_adoption(tmp_path, run):
         path.write_bytes(extension.trial_bytes(trial | change))
         with pytest.raises(AssertionError, match="trial differs"):
             extension.verify_evidence(path, trial)
+
+
+ROLLBACK_INSTRUCTION = "An applied application needs its own rollback."
+RENEWAL_SCOPE = dict(mode="incremental", decisions=["renewal"], consumer="library CLI", application="first")
+HARNESS_SKILLS = {"claude": ".claude/skills", "codex": ".agents/skills"}
+
+
+def renewal_instructions(skill):
+    document = skill / "SKILL.md"
+    policy = skill / "agents/openai.yaml"
+    header, body = document.read_text().split("\n---\n", 1)
+    assert "disable-model-invocation: true" in header.splitlines()
+    assert policy.read_text().splitlines() == ["policy:", "  allow_implicit_invocation: false"]
+    words = " ".join(body.split())
+    for instruction in ("Obtain explicit permission to change the application.",
+                        "match every original result and effect before changing any rule.",
+                        "Reversing the planning selection changes the default for future work.",
+                        ROLLBACK_INSTRUCTION, "first compare the entire applied tree with the checked candidate.",
+                        "remove only the paths introduced by adoption.", "Replay the original tests and public commands."):
+        assert instruction in words, instruction
+    return {path.relative_to(skill.parent).as_posix(): extension.digest(path) for path in (document, policy)}
+
+
+def renewal_command(root, *argv, code=0):
+    proc = subprocess.run(argv, cwd=root, capture_output=True, text=True, timeout=120)
+    assert proc.returncode == code, (argv, proc.stdout, proc.stderr)
+    return proc.stdout
+
+
+def renewal_sync(root, source):
+    # The external resolver uses the offline release. All phase and application
+    # skills are consumed from the project's actual sync receipt and destinations.
+    for folder in ("devtools", "skills"):
+        shutil.copytree(REPO / folder, source / folder, ignore=shutil.ignore_patterns("__pycache__"))
+    mappings = []
+    for prefix in HARNESS_SKILLS.values():
+        for unit in ("phase/process-phase", "workflow-routing", "route-roadmap-phase", "components",
+                     "gnd-existing-applications", "gnd-application"):
+            name = Path(unit).name
+            mappings.append(f'[[sync]]\nsource = "skills/{unit}"\ndest = "{prefix}/{name}"\n')
+    (root / ".devtools.toml").write_text("\n".join(mappings))
+    renewal_command(root, sys.executable, "-I", "-B", source / "devtools/sync.py", "apply",
+                    "--project", root, "--source", source, "--as-is")
+
+
+def renewal_plan(root, target, revision, omitted):
+    """Bind the first public result and its omitted prerequisite to the same Git input."""
+    files = snapshot(target)
+    assert pristine(files)
+    pairs = sorted((name, digest) for name, (_, digest) in FROZEN["files"].items() if digest is not None)
+    asset = dict(path=target.relative_to(root).as_posix(), revision=revision,
+                 sha256=sha256(json.dumps(pairs, separators=(",", ":")).encode()).hexdigest())
+    scope = dict(outcome="renew current reserved loan L7", input=asset,
+                 command="python -S -B -E src/library.py renew loan.json")
+    evidence = root / "evidence"
+    evidence.mkdir()
+
+    def save(name, content):
+        path = evidence / name
+        path.write_bytes(content)
+        return dict(path=path.relative_to(root).as_posix(), sha256=extension.digest(path))
+
+    retained = json.loads(BASELINE.read_bytes())["cases"]["current-reserved"]
+    assert retained == ["L1", "renew", LOAN, 0, "renewed L7\n", ""]
+    observed = run_library(target, command="renew", loan=LOAN)
+    assert observed == retained[3:]
+    shutil.copytree(target, omitted)
+    (omitted / ADAPTER).unlink()
+    refused = run_library(omitted, command="renew", loan=LOAN)
+    assert refused[:2] == [1, ""] and "No module named 'renewal'" in refused[2]
+    assert snapshot(target) == files
+    edge = dict(requires="renewal adapter")
+    proof = dict(scope, **edge, kind="omission", expected=save("expected", retained[4].encode()),
+                 baseline=dict(exit=observed[0], stdout=save("baseline", observed[1].encode())),
+                 omitted=dict(exit=refused[0], stdout=save("omitted", refused[1].encode())))
+    edge["proof"] = save("renewal.json", json.dumps(proof).encode())
+    return dict(scope, version=1, edges=[edge], adoption=RENEWAL_SCOPE)
+
+
+def renewal_reader(root, reader, *args, code=0):
+    before = extension.snapshot(root)
+    out = renewal_command(root, sys.executable, "-I", "-B", reader, "--format", "json", *args, code=code)
+    assert extension.snapshot(root) == before, args
+    reply = json.loads(out)
+    assert reply["ok"] is (code == 0), reply
+    return reply["error" if code else "data"]
+
+
+def renewal_route(root, release, delivery, workflow, harness, plan):
+    if delivery == "sync":
+        skills = root / HARNESS_SKILLS[harness]
+    else:
+        skills = release / "skills"
+        clients = dict.fromkeys(HARNESS_SKILLS, "disabled")
+        clients[harness] = "plugin"
+        binding = dict(version=1, workflow=workflow, delivery=clients, providers={harness: delivery})
+        (root / ".devtools/workflow-routing.json").write_text(json.dumps(binding))
+    before = extension.snapshot(root)
+    resolver = release / "skills/workflow-routing/scripts/setup.py"
+    selected = renewal_command(root, sys.executable, "-I", "-B", resolver, "resolve", "--project", ".",
+                               "--harness", harness, "--requested", workflow).strip()
+    assert selected == workflow and extension.snapshot(root) == before
+    if selected == "phase":
+        selector = ["--phase", "01"]
+        subject = root / ".planning/phases/01-library/01-CONTEXT.md"
+        entry = "process-phase" if delivery == "sync" else "process-roadmap-phase"
+        guidance = skills / entry / "references/plan.md"
+    else:
+        selector = ["--milestone", "library"]
+        subject = root / ".planning/milestones/library/notes/library-plan.md"
+        guidance = skills / "start-milestone/SKILL.md"
+    instructions = guidance.read_text()
+    assert "adoption --preview incremental" in instructions
+    assert f"check --prerequisites {selector[0]}" in instructions
+    subject.parent.mkdir(parents=True, exist_ok=True)
+    subject.write_text("# Library renewal\n\ndvt-prerequisites " + json.dumps(plan) + "\n")
+    reader = skills / "process-phase/scripts/phase_tool.py"
+    check = renewal_reader(root, reader, "check", "--prerequisites", *selector)
+    expected_id = sha256((json.dumps(plan, sort_keys=True, indent=2) + "\n").encode()).hexdigest()
+    assert check["prerequisites_sha256"] == expected_id
+    status = renewal_reader(root, reader, "adoption")
+    assert status["mode"] == "incremental" and "route" not in status
+    usage = renewal_reader(root, reader, "adoption", *selector, code=2)
+    assert usage["code"] == "USAGE" and "--permit" in usage["message"]
+    wrong = renewal_reader(root, reader, "adoption", *selector, "--permit", "extend", code=1)
+    assert wrong["code"] == "BAD_ADOPTION" and "permission must match" in wrong["message"]
+
+    permit = ("adoption", *selector, "--permit", "first")
+    proof = root / plan["edges"][0]["proof"]["path"]
+    retained = proof.read_bytes()
+    proof.write_bytes(retained + b"\n")
+    broken = renewal_reader(root, reader, *permit, code=1)
+    assert broken["code"] == "BAD_ADOPTION" and "changed premise asset" in broken["message"]
+    proof.write_bytes(retained)
+    accepted = renewal_reader(root, reader, *permit)
+    route = accepted["route"]
+    assert accepted["prerequisites_sha256"] == expected_id
+    assert route == dict(RENEWAL_SCOPE, skill="gnd-existing-applications", input=plan["input"])
+    skill = skills / route["skill"]
+    if delivery == "sync":
+        receipt = json.loads((root / ".devtools-receipt.json").read_bytes())["files"]
+        for path in (reader, skill / "SKILL.md", skill / "agents/openai.yaml"):
+            origin = ("skills/phase/" if path == reader else "skills/") + path.relative_to(skills).as_posix()
+            record = receipt[path.relative_to(root).as_posix()]
+            assert fields(record, origin=origin, sha256=extension.digest(path))
+    else:
+        assert f"Installed from the `{delivery}` plugin" in (skill / "SKILL.md").read_text()
+    renewal_instructions(skill)
+    document = skill / "SKILL.md"
+    contents = document.read_bytes()
+    try:
+        document.write_bytes(contents.replace(ROLLBACK_INSTRUCTION.encode(), b""))
+        with pytest.raises(AssertionError, match=ROLLBACK_INSTRUCTION):
+            renewal_instructions(skill)
+    finally:
+        document.write_bytes(contents)
+    return reader, skill, root / route["input"]["path"]
+
+
+def restore_renewal(target, original, applied_inventory, original_inventory):
+    # This inverse is specific to the two approved fixture paths.
+    assert extension.snapshot(target) == applied_inventory, "applied tree drift"
+    assert extension.snapshot(original) == original_inventory
+    assert allowed_changes(snapshot(original), snapshot(target))
+    shutil.copy2(original / ADAPTER, target / ADAPTER)
+    shutil.rmtree(target / "renewal_gnd")
+    assert extension.snapshot(target) == original_inventory, "incomplete restoration"
+
+
+@pytest.mark.parametrize("delivery", [*extension.PLUGINS, "sync"])
+def test_gnd_first_adoption(tmp_path, monkeypatch, run, delivery):
+    root = tmp_path.resolve() / "consumer"
+    root.mkdir()
+    for key in list(os.environ):
+        if key.startswith("GIT_"):
+            monkeypatch.delenv(key)
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_OPTIONAL_LOCKS", "0")
+    monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
+    monkeypatch.delenv("PYTHONPATH", raising=False)
+    # recovery also verifies the distribution URL and revision of this interpreter.
+    monkeypatch.setenv("PATH", str(python_for_gnd().parent) + os.pathsep + os.environ["PATH"])
+    renewal_command(root, "git", "init", "-q", "--template=")
+    release = tmp_path / delivery
+    if delivery == "sync":
+        renewal_sync(root, release)
+        initial_skills = root / HARNESS_SKILLS["claude"]
+        workflows = ("phase",)
+    else:
+        shutil.copytree(REPO / "plugins" / delivery, release)
+        initial_skills = release / "skills"
+        workflows = ("phase", "milestone")
+
+    delivered_inventory = extension.snapshot(release)
+
+    # Stage only the example inputs and retained recovery evidence for consumption.
+    inputs = tmp_path / "inputs"
+    library = shutil.copytree(LIBRARY, inputs / "library", ignore=shutil.ignore_patterns("__pycache__"))
+    notes = inputs / "evidence"
+    shutil.copytree(NOTES / "recovery", notes / "recovery")
+    shutil.copy2(BASELINE, notes / "baseline.json")
+    module = sys.modules[__name__]
+    monkeypatch.setattr(module, "LIBRARY", library)
+    monkeypatch.setattr(module, "NOTES", notes)
+    monkeypatch.setattr(module, "BASELINE", notes / "baseline.json")
+    target = host(root / "library")
+    original_inventory = extension.snapshot(target)
+    git_commit = ("git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                  "-c", "commit.gpgsign=false", "commit", "-qm")
+    renewal_command(root, "git", "add", "--", "library")
+    renewal_command(root, *git_commit, "Freeze the unmodeled library")
+    revision = renewal_command(root, "git", "rev-parse", "HEAD").strip()
+    plan = renewal_plan(root, target, revision, tmp_path / "omitted")
+
+    reader = initial_skills / "process-phase/scripts/phase_tool.py"
+    preview = renewal_reader(root, reader, "adoption", "--preview", "incremental")
+    assert fields(preview, mode="legacy", source="default", file=".devtools/gnd-adoption.json",
+                  rollback=dict(action="remove", contents=None)) and "route" not in preview
+    proposed = preview["preview"]
+    assert proposed["action"] == "create" and json.loads(proposed["contents"]) == dict(version=1, mode="incremental")
+    setting = root / preview["file"]
+    setting.parent.mkdir(exist_ok=True)
+    setting.write_text(proposed["contents"])
+    renewal_command(root, "git", "add", "--", preview["file"], "evidence")
+    renewal_command(root, *git_commit, "Select Incremental and retain renewal evidence")
+
+    routes = [renewal_route(root, release, delivery, workflow, harness, plan)
+              for workflow in workflows for harness in HARNESS_SKILLS]
+    assert all(routed_target == target for _, _, routed_target in routes)
+    assert len({extension.digest(skill / "SKILL.md") for _, skill, _ in routes}) == 1
+    reader, skill, routed_target = routes[-1]
+    assert extension.snapshot(routed_target) == original_inventory
+    renewal_command(root, "git", "add", "--", ".planning")
+    renewal_command(root, *git_commit, "Retain the checked renewal declaration")
+    work = tmp_path / "application"
+    work.mkdir()
+    trial = adoption_trial(work, delivery, run, delivered=skill, target=routed_target)
+    assert trial["recovery"]["baseline_sha256"] == extension.digest(notes / "baseline.json")
+    assert trial["skills"] == renewal_instructions(skill)
+    assert trial["cases"]["adopt"]["writes"] == 1
+    assert trial["cases"]["repeat"]["outcome"] == "extension applies"
+    assert trial["cases"]["collision"]["writes"] == trial["cases"]["regression"]["writes"] == 0
+    assert snapshot(target) == trial["change"]["files"]
+    applied_inventory = extension.snapshot(work / "policy")
+    assert extension.snapshot(target) == applied_inventory
+
+    # Undo the prospective selection while the reviewed application is still installed.
+    assert preview["rollback"]["action"] == "remove"
+    setting.unlink()
+    renewal_command(root, "git", "add", "-u", "--", preview["file"])
+    renewal_command(root, *git_commit, "Restore the original planning default")
+    legacy = renewal_reader(root, reader, "adoption")
+    assert fields(legacy, mode="legacy", source="default") and "route" not in legacy
+    assert extension.snapshot(target) == applied_inventory
+
+    # Detect even an empty hidden directory before removing the model subtree.
+    residual = target / "renewal_gnd/.local"
+    residual.mkdir()
+    damaged = extension.snapshot(target)
+    with pytest.raises(AssertionError, match="applied tree drift"):
+        restore_renewal(target, work / "original", applied_inventory, original_inventory)
+    assert extension.snapshot(target) == damaged
+    residual.rmdir()
+    # A partial inverse that restores the adapter but leaves generated paths
+    # must also fail the comparison after rollback.
+    incomplete = shutil.copytree(target, work / "incomplete-rollback")
+    with patch.object(shutil, "rmtree"), pytest.raises(AssertionError, match="incomplete restoration"):
+        restore_renewal(incomplete, work / "original", applied_inventory, original_inventory)
+    restore_renewal(target, work / "original", applied_inventory, original_inventory)
+    assert baseline(target) == trial["recovery"]["baseline"]
+    assert extension.snapshot(target) == original_inventory
+    assert extension.snapshot(release) == delivered_inventory

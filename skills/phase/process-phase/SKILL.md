@@ -33,6 +33,17 @@ roadmap commands, trial registrations and approvals with their own history.
 
 ## Optional installed completion checks
 
+At entry and resume, read `phase_tool.py status --phase NN --format json`.
+If `usage.action` is `continue_unmeasured`, offer capture setup before edits.
+If measurement is requested, obtain the scoped owner decision and check fresh
+entry. For `resolve_policy`, rerun status from the target checkout with the
+installed or synced tool. For governed sync or source use, first set
+`DVT_GOVERNANCE_RELEASE` to the canonical absolute path of the matching
+trusted full release outside the checkout. Check the planning directory,
+committed settings and state. Follow the recovery guidance below.
+For `arrange_capture` or `check_entry`, wait for a matching live check before
+edits. Follow the [entry and stop checks](references/verify.md#capture-at-entry-and-resume).
+
 Both plugins include review and capture tools. Their presence grants no
 permission. Ordinary roadmaps keep their existing verification policy.
 To require additional checks, use the owner's scoped decision and commit
@@ -44,6 +55,8 @@ on a clean branch. Only for explicitly selected capture add
 `--usage-stdin` with the private completed check. Commit the returned
 attestation with the ordinary state changes. Later `evidence-check --phase NN`
 checks that public record without accessing the driver journal.
+
+From a Desktop chat, use the installed hand-off before measured edits. In a synced or source layout, open the selected provider's coders skill and find **From Codex Desktop**. It covers the no-edit qualification and one supervised advance for the saved phase. Declining optional capture starts no controller. Required work waits for fresh driver entry, including governed entry where applicable. [From Codex Desktop](https://github.com/vasiloglou/dev-tools/blob/main/skills/coders/SKILL.md#from-codex-desktop)
 
 For one explicitly requested unattended roadmap, the ongoing trusted supervisor calls the installed coders `advance(route, selection, supervisor)` with roadmap scope. Restore the saved verification choices and the full padded phase ID. Without capture run ordinary implementation. Complete the final regression and local close, then return to the supervisor.
 
@@ -262,6 +275,11 @@ Check the whole set. Hold outside scope for the owner. Treat growth as advice.
 Details: `references/plan.md`; template: `templates/PLAN.md`.
 
 ## Step 4 — Implement
+
+For a phase whose CONTEXT selects `dvt-prerequisites`, use
+`phase_tool.py check --prerequisites --phase NN` to inspect a refusal before
+accepting or adopting a wave. Restore the approved evidence or return a
+changed plan for approval. Check the prototype proof and execution permission.
 
 For version 1, accept wave 1 with `wave-accept NN 1 --candidate FULL_SHA --run-pytest`
 only with permission to execute project tests. Show the result at the first

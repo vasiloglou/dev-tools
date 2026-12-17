@@ -175,7 +175,8 @@ def test_the_index_shows_which_script_runs_which():
     assert "- runs: milestone.grants, milestone.permissions, review.rounds\n" in entry("milestone.intake")
     assert reverse_edges("commits.audit") == ["commits.choices", "plugins.parity"]
     assert reverse_edges("commits.choices") == ["commits.check", "plugins.parity", "routing.setup"]
-    assert reverse_edges("commits.check") == ["commits.choices", "commits.install", "plugins.parity", "sync.copies"]
+    assert reverse_edges("commits.check") == [
+        "commits.choices", "commits.install", "phase.state", "plugins.parity", "sync.copies"]
     assert reverse_edges("commits.install") == [
         "commits.audit", "commits.check", "handoff.notes", "plugins.parity", "routing.setup"]
     assert reverse_edges("handoff.notes") == ["cleanup.scan", "plugins.parity"]
@@ -188,7 +189,7 @@ def test_the_index_shows_which_script_runs_which():
     state = entry("phase.state")
     state_modules = [execution_script, milestone_script, f"{scripts}/milestone_tests.py", phase_script, verification_script]
     assert f"- modules: {', '.join(state_modules)}\n" in state
-    state_targets = ["coders.attribution", "coders.capture", "coders.usage",
+    state_targets = ["coders.attribution", "coders.capture", "coders.usage", "commits.check",
                      "components.index", "components.rules", "phase.coder_pool",
                      "phase.codex_gate", "review.rounds", "routing.setup"]
     for field in ("runs", "also_runs"):
@@ -248,7 +249,7 @@ def test_the_index_shows_which_script_runs_which():
         "subsystem.measured_turn: no earlier step of the flow imports coders.capture",
     ]
     # phase_tool.py also calls the pool and review scripts through paths the index can resolve.
-    assert "## Run-time loads an entry states and the code does not show (53)\n" in review
+    assert "## Run-time loads an entry states and the code does not show (54)\n" in review
     assert [row for row in review.splitlines() if row.startswith("milestone.grants: also_runs ")] == [
         f"milestone.grants: also_runs {target}" for target in sorted(grant_targets) if target != "review.rounds"]
     assert [row for row in review.splitlines() if row.startswith("phase.state: also_runs ")] == [
@@ -260,8 +261,22 @@ def test_the_index_shows_which_script_runs_which():
     assert [row for row in review.splitlines() if row.startswith("plugins.release: also_runs ")] == [
         "plugins.release: also_runs plugins.parity"]
     # Milestone and roadmap plan approval each load review_tool.py from a computed path.
-    assert "## Run-time loads the script cannot read (a setting, a computed path) (43)\n" in review
+    assert "## Run-time loads the script cannot read (a setting, a computed path) (44)\n" in review
     unread = review[review.index("## Run-time loads the script cannot read"):].split("\n\n")[0].splitlines()[1:]
+    phase_source = (ROOT / phase_script).read_text()
+    policy = next(node for node in ast.parse(phase_source).body
+                  if isinstance(node, ast.FunctionDef) and node.name == "_usage_policy")
+    policy_lines = [line.strip() for line in phase_source.splitlines()[policy.lineno - 1:policy.end_lineno]]
+    load = policy_lines.index("governed = runpy.run_path(str(helper))")
+    assert policy_lines[load - 2:load] == [
+        'helper = native["safe"](release, "skills/commit-checks/scripts/governed.py")',
+        'if PLUGIN:',
+    ]
+    # Both paths use the same catalog edge. Only the installed path uses runpy.
+    read = policy_lines.index("source = helper.read_bytes()", load)
+    verify = policy_lines.index("if hashlib.sha256(source).hexdigest() != GOVERNED_SHA256:", read)
+    assert any(line.startswith("exec(compile(source, str(helper),") for line in policy_lines[verify + 1:])
+    assert f"{phase_script}:{policy.lineno + load} (phase.state): runs" in unread
     rules_script = "skills/components/scripts/rules_check.py"
     parity_script = "devtools/plugin_parity.py"
     release_script = "devtools/release_plugins.py"
@@ -308,7 +323,7 @@ def test_the_index_shows_which_script_runs_which():
                                    + [(rules_script, "(components.rules)", "runs", False, True)] * 2
                                    + [(execution_script, "(phase.state)", "runs", False, True)] * 2
                                    + [(milestone_script, "(phase.state)", "runs", False, True)] * 3
-                                   + [(phase_script, "(phase.state)", "runs", False, True)] * 7
+                                   + [(phase_script, "(phase.state)", "runs", False, True)] * 8
                                    + [("skills/coders/scripts/trial_comparison.py", "(coders.attribution)", "runs", False, True)] * 3
                                    + [("skills/commit-checks/scripts/audit.py", "(commits.audit)", "runs", False, True)] * 3
                                    + [("skills/workflow-routing/scripts/hook_setup.py", "(routing.setup)", "runs", False, True)] * 2

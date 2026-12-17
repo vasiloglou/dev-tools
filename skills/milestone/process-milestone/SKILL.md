@@ -177,6 +177,11 @@ Observe `complete` after the record commit before dispatching dependents.
 Keep all independent admission, capture, review and close gates. Installation
 alone changes no existing project or synced workflow.
 
+When the approved plan selects `dvt-prerequisites`, recheck the selected
+milestone with `phase_tool.py check --prerequisites --milestone NAME` before
+an addition. Hold entry if the approved selection, input or evidence changed.
+Verify the terminal core proof and execution authority separately.
+
 Start or resume with the approved `dvt-mvp` core. Finish plan review and
 the plan ruling before detailing the first spec. Preserve prior drafts.
 Before selecting an addition, verify the terminal core record and its

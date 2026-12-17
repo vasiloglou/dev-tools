@@ -1,0 +1,25 @@
+tests/test_gnd_application_adoption.py::test_gnd_first_adoption[dvtp]
+tests/test_gnd_application_adoption.py::test_gnd_first_adoption[dvtm]
+tests/test_gnd_application_adoption.py::test_gnd_first_adoption[sync]
+
+3/112 tests collected (109 deselected) in 0.02s
+tests/test_gnd_application_adoption.py::test_installed_adoption_policy[dvtp]
+tests/test_gnd_application_adoption.py::test_installed_adoption_policy[dvtm]
+tests/test_gnd_application_adoption.py::test_policy_model_owns_decision[contrary]
+tests/test_gnd_application_adoption.py::test_policy_model_owns_decision[missing]
+tests/test_gnd_application_adoption.py::test_policy_model_owns_decision[checker]
+tests/test_gnd_application_adoption.py::test_installed_adoption
+
+6/112 tests collected (106 deselected) in 0.02s
+tests/test_tools.py::test_gnd_first_selection_T4_milestone[dvtp-claude]
+tests/test_tools.py::test_gnd_first_selection_T4_milestone[dvtp-codex]
+tests/test_tools.py::test_gnd_first_selection_T4_milestone[dvtm-claude]
+tests/test_tools.py::test_gnd_first_selection_T4_milestone[dvtm-codex]
+tests/test_tools.py::test_gnd_first_selection_T4_roadmap[dvtp-claude]
+tests/test_tools.py::test_gnd_first_selection_T4_roadmap[dvtp-codex]
+tests/test_tools.py::test_gnd_first_selection_T4_roadmap[dvtm-claude]
+tests/test_tools.py::test_gnd_first_selection_T4_roadmap[dvtm-codex]
+tests/test_plugin_parity.py::test_gnd_first_selection_independent_adoption[dvtp]
+tests/test_plugin_parity.py::test_gnd_first_selection_independent_adoption[dvtm]
+
+10/1404 tests collected (1394 deselected) in 1.10s

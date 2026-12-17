@@ -187,6 +187,29 @@ def test_a2_preserves_existing_instructions_hooks_and_planning(
     assert (project / ".git/hooks/pre-commit").read_text() == "#!/bin/sh\nexit 0\n"
 
 
+@pytest.mark.parametrize("workflow", PLUGINS)
+@pytest.mark.parametrize("client,delivery", [("claude", "sync"), ("codex", "plugin"),
+                                             ("codex", "sync"), ("claude", "plugin")])
+def test_gnd_first_selection_setup_preview(project, install, workflow, client, delivery):
+    args, _ = install(workflow, *(delivery if harness == client else "disabled" for harness in DESTINATIONS))
+    selection = project / ".devtools/gnd-adoption.json"
+    write(project, ".planning/approved.md", "Original plan ruling\n").chmod(0o640)
+    for saved in (None, '{ "version": 1, "mode": "incremental" }\n'):
+        if saved:
+            selection.write_text(saved)
+            selection.chmod(0o600)
+        before = snapshot(project)
+        preview = setup(project, "preview", *args)
+        check_exit(preview, 0)
+        assert "phase_tool.py adoption --preview" in preview.stdout
+        assert snapshot(project) == before
+        check_exit(setup(project, "apply", *args), 0)
+        assert (selection.read_text() if selection.exists() else None) == saved
+        if saved:
+            assert selection.stat().st_mode == before[selection.relative_to(project)][0]
+        assert snapshot(project)[Path(".planning/approved.md")] == before[Path(".planning/approved.md")]
+
+
 @pytest.mark.parametrize("conflict", ["workflow", "duplicate_section", "ambiguous_import"])
 def test_a3_conflicts_leave_bytes_unchanged(project, install, conflict):
     args, locators = install("phase", "plugin", "disabled")

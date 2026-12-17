@@ -1,0 +1,1 @@
+{"facts": {"selected_outcome": [{"outcome": "scan"}, {"outcome": "index"}], "edge_scan": [{"outcome": "scan"}, {"outcome": "index"}], "proposed_edge": [{"outcome": "scan", "requires": "reader"}, {"outcome": "index", "requires": "reader"}], "failed_omission": [{"outcome": "scan", "requires": "reader"}], "approved_constraint": []}}

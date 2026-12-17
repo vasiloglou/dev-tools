@@ -13,6 +13,7 @@ import re
 import runpy
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -88,10 +89,10 @@ def preview(provider, workflow, harness, *, both=False) -> int:
 
 CASES = "tests/fixtures/plugin-parity/cells.json"
 WORKFLOW = ".github/workflows/gates.yml"
-WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
+WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "ab6996c05c9eac0e9b662e998e5373c46b03786a4e0161ea7afd6b2397276e06"
+CASE_SHA256 = "f4e0014c2a7276dd71acc0c1d42d0bf293ca27125814b30378a58de2e5eee083"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -119,6 +120,7 @@ ADDITIONS.update({"skills/coders/scripts/trial_comparison.py",
 ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
               for entry in ("process-phase", "process-milestone-phase")
               for name in ("milestone_permissions", "milestone_grants", "milestone_intake", "local_review")}
+ADDITIONS.add("skills/components/references/phase-prerequisite-rules.json")
 ADDITIONS.add("skills/coders/scripts/usage_controller.py")
 ADDITIONS.update({"skills/gnd-existing-applications/SKILL.md", "skills/gnd-existing-applications/agents/openai.yaml"})
 ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml",
@@ -148,7 +150,7 @@ def required_pr_step(workflow):
     """Diagnose PR wiring errors before checking the entire reviewed workflow."""
     require("on:\n  pull_request:\n  workflow_dispatch:" in workflow, "missing pull request trigger")
     _, phase = workflow.split("\n  phase:\n")
-    phase, _ = phase.split("\n  gates:\n")
+    phase, _ = phase.split("\n  commits:\n")
     job, steps = phase.split("    steps:\n")
     condition = "    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'"
     require([s for s in job.splitlines() if s.startswith("    if:")] == [condition]
@@ -339,8 +341,48 @@ def install(root, provider):
                            symlinks=True, ignore=shutil.ignore_patterns("__pycache__", ".DS_Store"))
 
 
+_IN_WORKER = False
+
+
+def run_process(argv, *, timeout, input="", **options):
+    """Bound each command; the provider worker and its children share one session."""
+    leader = not _IN_WORKER
+    proc = subprocess.Popen(argv, start_new_session=leader, stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **options)
+    completed = False
+    try:
+        stdout, stderr = proc.communicate(input=input, timeout=timeout)
+        completed = True
+        return subprocess.CompletedProcess(argv, proc.returncode, stdout, stderr)
+    except subprocess.TimeoutExpired:
+        # Only a disposable worker started in its own session may kill its group.
+        # Its live PID owns that group even if the direct child was already reaped.
+        if _IN_WORKER and os.getpid() == os.getpgrp() == os.getsid(0):
+            try:
+                print(f"plugin parity: worker command timed out after {timeout}s",
+                      file=sys.stderr, flush=True)
+            finally:
+                os.killpg(os.getpid(), signal.SIGKILL)
+        raise
+    finally:
+        if not completed:
+            # An unreaped leader still owns its PID and process group.
+            if leader and proc.returncode is None:
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+            proc.kill()
+            for pipe in (proc.stdin, proc.stdout, proc.stderr):
+                pipe.close()
+            try:
+                proc.wait(timeout=0.25)
+            except subprocess.TimeoutExpired:
+                pass
+
+
 def invoke(cwd, *argv, code=0, env=None, stdin="", reason="", private_stage=""):
-    result = subprocess.run(argv, cwd=cwd, env=env, input=stdin, capture_output=True, text=True, timeout=30)
+    result = run_process(argv, cwd=cwd, env=env, input=stdin, timeout=30)
     if private_stage:
         # Owner commands can return a private proposal. Report only the stage and status.
         message = f"{private_stage} expected exit {code}, got {result.returncode}"
@@ -766,8 +808,94 @@ class _RoadmapProbe:
         raise AssertionError("unselected review")
 
 
+def parity_asset(root, name, value):
+    data = json.dumps(value).encode("utf-8")
+    (root / name).write_bytes(data)
+    return dict(path=name, sha256=digest(data))
+
+
+def repair_cases(path, root, pack):
+    """Observe the prerequisite CLI under two populations and two editions of its rule."""
+    original = pack.read_bytes()
+    (root / pack.name).write_bytes(original)
+    source = json.loads(original)
+    edge = next(rule for rule in source["rules"] if rule["id"] == "prerequisite_supported")
+    models = [dict(path=pack.name, sha256=digest(original))]
+    edge["consequent"] = {"absence": edge["antecedent"][0]}
+    models.append(parity_asset(root, "changed-pack.json", source))
+    # Keep the installed tree immutable while substituting the rule read by the same command.
+    copy = root / "components/scripts" / path.name
+    copy.parent.mkdir(parents=True)
+    shutil.copyfile(path, copy)
+    alternate = copy.parents[1] / "references" / pack.name
+    alternate.parent.mkdir()
+    shutil.copyfile(root / models[1]["path"], alternate)
+    inputs = [parity_asset(root, kind + ".json", dict(facts=edge["examples"][kind])) for kind in ("passes", "fails")]
+    cases = {}
+    for label, i, m, code in (("original", 0, 0, 0), ("changed_input", 1, 0, 1), ("changed_model", 0, 1, 1)):
+        inp, model = inputs[i], models[m]
+        stdout, _ = command(copy if m else path, "--root", root, "check", "--prerequisites",
+                            root / inp["path"], "--format", "json", code=code)
+        report = json.loads(stdout)
+        observed([r["rule"] for r in report["results"]], ["prerequisite_supported"] if code else [])
+        record = dict(decision="edge", challenge=label, input=inp["sha256"], model=model["sha256"],
+                      result=dict(exit=code, output=report["ok"]))
+        cases[label] = dict(input=inp, model=model, expected=dict(exit=code, output=(code == 0)),
+                            replay=parity_asset(root, label + ".json", record))
+    return cases
+
+
+def repair_probe(path, root, pack):
+    cases = repair_cases(path, root, pack)
+    selection = dict(id="edge", invariant="A prerequisite needs model support.", owner="edge rule",
+                     reuse=dict(choice="reuse", component="prerequisite_supported", evidence=cases["original"]["model"]))
+    denied = {}
+    for bypass in (None, "changed_input", "changed_model"):
+        trial = dict(cases)
+        if bypass:
+            row = json.loads((root / cases[bypass]["replay"]["path"]).read_bytes())
+            row["result"] = json.loads((root / cases["original"]["replay"]["path"]).read_bytes())["result"]
+            trial[bypass] = dict(cases[bypass], replay=parity_asset(root, "bypass.json", row))
+        selection["observations"] = parity_asset(root, "cases.json", dict(decision="edge", cases=trial))
+        parity_asset(root, "repair.json", dict(version=1, decisions=[selection]))
+        stdout, _ = command(path, "--root", root, "check", "--repair-evidence", "repair.json", "--format", "json",
+                            code=int(bool(bypass)))
+        report = json.loads(stdout)
+        observed(report["ok"], bypass is None)
+        if bypass:
+            for finding in report["results"]:
+                observed([finding["decision"], finding["binding"]["$decision"]], ["edge", "edge"])
+            denied[bypass] = sorted(r["rule"] for r in report["results"])
+            observed(denied[bypass], ["repair_agrees_" + bypass, "repair_varies_" + bypass])
+        else:
+            observed(report["results"], [])
+            accepted = report["bindings"]
+    return accepted, denied
+
+
+def repair_brief_probe(tool, root):
+    """Read both deliverable brief forms without running a reviewer or fetching a PR."""
+    duties = ("GND-first. Name the decision owner", "MVP-first. Identify the first real input",
+              "Structured inputs. Follow the existing reader", "General repairs. State the failed invariant",
+              "Reuse first. Name the existing component", "Executable evidence. Record independent expected",
+              "try a changed model with the original input fixed", "affected change in the existing ledger")
+    with_check, without_check = [], []
+    for subject in ("phase", "pr", "spec", "plan", "close"):
+        brief = dict(subject=subject, question="Does the repair hold?", claims=[], pr=None, base=None, head="HEAD",
+                     dirty=False, notes=[], deleted=[], left_out=[], files=[])
+        rendered = tool["brief_text"](root, root / "round", brief)
+        packet = json.loads(tool["review_packet"](root, brief))
+        expected = subject in ("phase", "pr")
+        for content in (rendered, packet["standing_check"]):
+            words = " ".join(content.split())
+            observed([duty in words for duty in duties], [expected] * len(duties))
+        observed(packet["question"], brief["question"])
+        (with_check if packet["standing_check"] else without_check).append(subject)
+    return with_check, without_check
+
+
 class Probes:
-    """One isolated interpreter and Git fixture per installed provider.
+    """One isolated interpreter and Git fixture per installed probe batch.
 
     Each method returns two observed signals. A zero exit, import or help
     message alone never satisfies a probe.
@@ -813,7 +941,59 @@ print(sys.argv[1])
             positive, refusal = self.startup(path)
         except Exception as exc:
             raise ValueError(f"startup {self.plugin.name}/phase/codex: {exc}") from exc
-        return [sorted([default, observed(explicit, other)]), positive], [err.strip(), refusal]
+        selected, denied = self.adoption_deliveries()
+        return [sorted([default, observed(explicit, other)]), positive, selected], [err.strip(), refusal, denied]
+
+    def adoption_deliveries(self):
+        selected, denied = {}, {}
+        scripts = self.plugin / "skills/process-phase/scripts"
+        with tempfile.TemporaryDirectory() as tmp:
+            project = project_at(Path(tmp))
+            invoke(project, "git", "add", ".devtools/project.md")
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", "Before selection")
+            with chdir(project):
+                for delivery in ("plugin", "sync"):
+                    folder = scripts
+                    if delivery == "sync":
+                        folder = project / ".agents/skills/process-phase/scripts"
+                        folder.mkdir(parents=True)
+                        for name in ("phase_tool.py", "milestone_state.py"):
+                            shutil.copy2(scripts / name, folder / name)
+                    for workflow in ENTRIES:
+                        route = dict(version=1, workflow=workflow, delivery=dict(codex=delivery, claude="disabled"))
+                        if delivery == "plugin":
+                            route["providers"] = {"codex": self.plugin.name}
+                        (project / CONFIG).write_text(json.dumps(route))
+                        cell = f"{workflow}/{delivery}"
+                        selected[cell], denied[cell] = self.adoption_case(project, folder / "phase_tool.py", workflow)
+        return selected, denied
+
+    @staticmethod
+    def adoption_case(project, reader, workflow):
+        mode = "incremental" if workflow == "milestone" else "native"
+        contents = json.dumps(dict(version=1, mode=mode)) + "\n"
+        setting = ".devtools/gnd-adoption.json"
+        (project / setting).write_text(contents)
+        if workflow == "milestone":
+            selector = ["--milestone", "sample"]
+            plan = project / ".planning/milestones/sample/notes/sample-plan.md"
+        else:
+            selector = ["--phase", "01"]
+            plan = project / ".planning/phases/01-list/01-CONTEXT.md"
+        plan.parent.mkdir(parents=True, exist_ok=True)
+        plan.write_text('dvt-prerequisites {"version":1,"outcome":"list","edges":[]}\n')
+        before = _snapshot(project)
+        args = ("adoption", "--format", "json")
+        preview = json.loads(command(reader, *args, "--preview", "legacy")[0])["data"]
+        observed(preview["source"], setting)
+        observed(preview["rollback"], dict(action="restore", contents=contents))
+        observed(json.loads(preview["preview"]["contents"]), dict(version=1, mode="legacy"))
+        require("route" not in preview, "preview offered an unrequested application")
+        denial = json.loads(command(reader, *args, *selector, "--permit", "first", code=1)[0])["error"]
+        require(f"expected dvt-prerequisites with {mode} adoption" in denial["message"], "wrong adoption refusal")
+        require(_snapshot(project) == before, "adoption inspection changed the project")
+        return observed(preview["mode"], mode), observed(denial["code"], "BAD_ADOPTION")
 
     def startup(self, path):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1021,7 +1201,8 @@ print(sys.argv[1])
         return observed(out, [True, 2, 2, "test-failed", 1, 1]) + [inputs], failures + denials
 
     def usage_accounting(self, path):
-        parse = load(path)["codex_observation"]
+        accounting = load(path)
+        parse = accounting["codex_observation"]
         usage = dict(input_tokens=11, cached_input_tokens=3, output_tokens=7, reasoning_output_tokens=2)
         args = [dict(response_id="example", usage=usage), dict(cli_version="1.0.0", model_provider="openai"), {}]
         values = parse(*args)[-1]
@@ -1031,7 +1212,24 @@ print(sys.argv[1])
             snapshot = Path(folder) / "snapshot.json"
             out, _ = command(path, "import", "--start", "2026-01-01", "--end", "2026-01-02",
                              "--snapshot", snapshot, "--codex-root", folder)
-            observed(json.loads(snapshot.read_bytes())["observations"], [])
+            fixture = json.loads(snapshot.read_bytes())
+            observed(fixture["observations"], [])
+            replay = ["report", "--rollups", "--snapshot", snapshot]
+            empty = json.loads(command(path, *replay, "--sha256", json.loads(out)["snapshot_sha256"])[0])["rollups"]
+            fields = ("coverage", "driver", "phase_total", "driver_observations", "observed_helpers", "observed_input")
+            observed([empty["project"][key] for key in fields], ["unavailable", "unverified", None, 0, 0, 0])
+            observed(empty["phases"], [])
+
+            for label, amounts in (("first", (8, 2, None, 0, None)), ("second", (16, 3, 1, 0, None))):
+                row = accounting["normalized"]("claude", (label, label, None, "unknown", None, amounts),
+                                               "2026-01-01T12:00:00Z", "explicit_binding")
+                fixture["observations"].append(dict(row, role="review", run=row["id"], scope="phase",
+                                                    milestone="fixture", phase="phase-3"))
+            raw = accounting["serialize"](fixture)
+            snapshot.write_bytes(raw)
+            phase, = json.loads(command(path, *replay, "--sha256", digest(raw))[0])["rollups"]["phases"]
+            observed([phase[key] for key in fields], ["partial", "unverified", None, 0, 2, 30])
+            observed(phase["tokens"]["cache_write"], {"known": 1, "unknown_rows": 1})
             before = _snapshot(Path(folder))
             _, err = command(path, "report", "--snapshot", snapshot, "--sha256", "0" * 64,
                              code=1, reason="invalid private snapshot or digest")
@@ -1841,6 +2039,78 @@ print(sys.argv[1])
             settings.unlink()
             return [s.strip() for s in out.splitlines() if s.strip().startswith(("component ", "symbol "))], err.strip()
 
+    def prerequisite_probe(self, path):
+        """Exercise the installed report consumer offline. The focused lane uses real GND."""
+        pack = path.parents[1] / "references/phase-prerequisite-rules.json"
+        rules = json.loads(pack.read_bytes())["rules"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            settings = root / ".devtools/rules_check.settings.json"
+            settings.parent.mkdir()
+            population = root / "population.json"
+            args = ("--root", root, "check", "--prerequisites", population, "--format", "json")
+
+            # Offline protocol double for the single-antecedent guards exercised here.
+            # Match constants and bind variables in the model actually sent by the CLI.
+            judge = root / "fixture_judge.py"
+            judge.write_text("""import json, sys
+from pathlib import Path
+
+cmd, model, population, *flags = sys.argv[1:]
+if cmd != "check" or flags != ["--rule-ids", "--allow-vacuous", "--guarded-diagnostics", "--format", "json"]:
+    sys.exit("unexpected judge invocation")
+facts = json.loads(Path(population).read_bytes())["facts"]
+verdicts = []
+for rule in json.loads(Path(model).read_bytes())["constraints"]:
+    antecedent, = rule["antecedent"]
+    terms = antecedent["bind"]
+    rows = [row for row in facts[antecedent["fact_type"]]
+            if all(term.startswith("$") or row[key] == term for key, term in terms.items())]
+    condition = rule["consequent"]
+    missing = []
+    for row in rows:
+        bound = {var: row[key] for key, var in terms.items() if var.startswith("$")}
+        matches = []
+        for clause in condition.get("any_of", [condition]):
+            op, atom = next(iter(clause.items()))
+            if op not in ("atom", "absence"):
+                sys.exit("unsupported fixture guard")
+            target = {key: bound.get(term, term) for key, term in atom["bind"].items()}
+            present = target in facts[atom["fact_type"]]
+            matches.append(present if op == "atom" else not present)
+        if not any(matches):
+            missing.append(bound)
+    verdict = "pass" if rows else "vacuous"
+    if missing:
+        verdict = "fail"
+    verdicts.append(dict(address="constraint:" + rule["id"], offending_facts=missing,
+                         verdict=verdict, guarded_antecedent=dict(binding_count=len(rows))))
+states = {row["verdict"] for row in verdicts}
+code = 2 if "vacuous" in states else 0
+if "fail" in states:
+    code = 1
+print(json.dumps(dict(schema_version=16, exit_code=code, verdicts=verdicts,
+                      outcome={0: "accepted", 1: "violated", 2: "vacuous"}[code])))
+sys.exit(code)
+""")
+            settings.write_text(json.dumps({"gnd_command": shlex.join([sys.executable, "-I", "-S", str(judge)])}))
+            accepted, refused = {}, {}
+            for rule in rules:
+                for kind, expected_exit, answers in (("passes", 0, accepted), ("fails", 1, refused)):
+                    population.write_text(json.dumps({"facts": rule["examples"][kind]}))
+                    output, _ = command(path, *args, code=expected_exit)
+                    answers[rule["id"]] = json.loads(output)
+
+            repair_ok, repair_denied = repair_probe(path, root, pack)
+
+            # Replay a supported, nonempty population with an absent runtime.
+            edge = next(rule for rule in rules if rule["id"] == "prerequisite_supported")
+            population.write_text(json.dumps({"facts": edge["examples"]["passes"]}))
+            settings.write_text(json.dumps({"gnd_command": shlex.quote(str(root / "missing-gnd"))}))
+            output, _ = command(path, *args, code=1)
+            refused["runtime_unavailable"] = json.loads(output)
+            return accepted, refused, repair_ok, repair_denied
+
     def rules_check(self, path):
         tool = load(path)
         starter, _ = command(path, "init", "--print")
@@ -1853,11 +2123,12 @@ print(sys.argv[1])
             kinds = {kind for rule in rules for kind, _, _ in examples(rule)}
             observed(kinds, {"passes", "fails"})
             seen[file.name] = len(rules)
-        require(len(seen) == 4 and all(seen.values()), "missing rule examples")
+        require(len(seen) == 5 and all(seen.values()), "missing rule examples")
         malformed = examples({"examples": {"fails": {"fact": "invalid"}}})
         observed(malformed is None, True)
         _, err = command(path, "check", "--phase", "01", "--base", "HEAD", code=2, reason="leave out --base")
-        return [seen, active], err.strip().split(": ")[-1]
+        accepted, denied, repair_ok, repair_denied = self.prerequisite_probe(path)
+        return [seen, active, accepted, repair_ok], [err.strip().split(": ")[-1], denied, repair_denied]
 
     def handoff(self, path):
         listing = ["list", "--json"]
@@ -1912,6 +2183,17 @@ print(sys.argv[1])
             planning.rename(project / ".planning")
             with chdir(project):
                 approved, refusal = self.roadmap_approval(path, project)
+                selection = project / ".planning/01-DVT-VERIFICATION.json"
+                env = environment(project.parent)
+                for policy, binding, action in (("optional", "missing", "continue_unmeasured"),
+                                                ("pending", "present", "resolve_policy")):
+                    if policy == "pending":
+                        selection.write_text("{}")
+                        env["DVT_CURRENT_TURN"] = "fixture-turn-canary"
+                    out, err = command(path, "status", "--phase", "01", "--format", "json", env=env)
+                    expected = dict(policy=policy, binding=binding, verification="unverified", action=action)
+                    require(json.loads(out)["data"].get("usage") == expected
+                            and "fixture-turn-canary" not in out + err, "capture status: " + policy)
         with tempfile.TemporaryDirectory() as temp:
             found, refused = self._exposure(path, project_at(Path(temp)))
         with tempfile.TemporaryDirectory() as temp:
@@ -2823,6 +3105,15 @@ runpy.run_path(sys.argv[0], run_name="__main__")
             missing = observed(exc.args[0], "DEPENDENCY")
         else:
             raise ValueError("missing refusal: DEPENDENCY")
+        body = ("## Boundary of this run\none report\n# Claim\nindexed\n"
+                "## Gate output (verbatim)\nsample output\n~~~stdout\n# Claim\n~~~~\n## Open questions\n")
+        sections = observed(state["check_sections"](body, "plan"), {
+            "# Claim": "indexed", "## Gate output (verbatim)": "sample output\n    # Claim",
+            "## Boundary": "one report", "## Open questions": "",
+        })
+        exposed = body.replace("~~~stdout\n", "").replace("~~~~\n", "")
+        ambiguous = refused("missing or ambiguous record section: # Claim", state["check_sections"],
+                            exposed, "plan", error=state["Refusal"])
         with tempfile.TemporaryDirectory(dir=self.root.parent) as scratch:
             project = project_at(Path(scratch))
             client = "codex" if path.parents[1].name == "process-phase" else "claude"
@@ -2830,8 +3121,39 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                          delivery=dict.fromkeys(CLIENTS, "disabled") | {client: "plugin"})
             (project / CONFIG).write_text(json.dumps(route))
             with chdir(project):
-                ready, refusal = self.premise_approval(path.with_name("phase_tool.py"), project, client, receipt, spec)
-        return [good, first.contracts[db.head]["requirement"], ready], [duplicate, missing, refusal]
+                tool = path.with_name("phase_tool.py")
+                ready, refusal = self.premise_approval(tool, project, client, receipt, spec)
+                route["workflow"] = "phase" if path.parents[1].name == "process-roadmap-phase" else "milestone"
+                (project / CONFIG).write_text(json.dumps(route))
+                inspected, regex = self.reader_audit(tool, project)
+        return ([good, first.contracts[db.head]["requirement"], ready, sections, inspected],
+                [duplicate, missing, refusal, ambiguous, regex])
+
+    def reader_audit(self, tool, project):
+        source = project / "outline.py"
+        parse = "return [line[2:] for line in text.splitlines() if line.startswith('# ')]"
+        clean = ("from re import findall as collect\n"
+                 f"def headings(text):\n    {parse}\n"
+                 "def index_report(payload):\n    return headings(payload)\n")
+        substituted = clean.replace(parse, "return collect(r'(?m)^# (.+)$', text)")
+        args = ("reader-audit", "--source", source.name, "--reader", "headings", "--consumer", "index_report",
+                "--format", "json")
+
+        def audit(raw, code):
+            source.write_bytes(raw.encode())
+            reply = json.loads(command(tool, *args, code=code)[0])
+            observed(reply["ok"], code == 0)
+            data = reply["data"]
+            observed([data["source"], data["sha256"], data["reader"], data["consumer"]],
+                     [source.name, digest(raw.encode()), "headings", "index_report"])
+            return reply
+
+        accepted = audit(clean, 0)["data"]
+        inspected = observed(accepted["inspected"], {"headings": 2, "index_report": 4})
+        denied = audit(substituted, 1)
+        observed(denied["error"]["code"], "READER_AUDIT")
+        observed([denied["data"]["function"], denied["data"]["line"]], ["headings", 3])
+        return inspected, observed(denied["error"]["message"], "outline.py:3 (headings): regex call in structured reader")
 
     def premise_approval(self, tool, project, client, receipt, spec):
         # Background packing after a fixture commit can change .git/objects
@@ -2971,7 +3293,8 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         observed(problems, [])
         ids = observed([r["Id"] for r in rows], ["F1", "F2"])
         missing = check(self.root, header + first, True, plan_answers=replies)[1]
-        return [observed(choices, ["claude", "codex"]), ids], [err, observed(missing, ["codex: missing F2"])]
+        diff, non_diff = repair_brief_probe(tool, self.root)
+        return [observed(choices, ["claude", "codex"]), ids, diff], [err, observed(missing, ["codex: missing F2"]), non_diff]
 
     def phase_verification(self, path):
         state = load(path.with_name("milestone_state.py"))
@@ -3011,6 +3334,8 @@ def probe_requests(cases):
 
 def worker():
     """Run only from the disposable copy, with no sibling plugin or checkout on sys.path."""
+    global _IN_WORKER
+    _IN_WORKER = True
     plugin = Path(sys.argv[1])
     require(Path(sys.executable).resolve(strict=True) == Path(os.environ["DVT_PYTHON"]),
             "fixture Python identity changed at startup")
@@ -3052,10 +3377,10 @@ def installed_probes(provider, requests):
         python = fixture_python(root)
         before = _snapshot(plugin)
         # Keep new Git files and directories private even on group-sharing hosts.
-        proc = subprocess.run([python, "-I", "-S", "-B", "-c",
-                               'import runpy,sys; runpy.run_path(sys.argv.pop(1))["worker"]()', runner, plugin],
-                              cwd=project, env=dict(environment(root), DVT_PYTHON=str(python)),
-                              umask=0o077, text=True, input=json.dumps(requests), capture_output=True, timeout=240)
+        proc = run_process([python, "-I", "-S", "-B", "-c",
+                            'import runpy,sys; runpy.run_path(sys.argv.pop(1))["worker"]()', runner, plugin],
+                           cwd=project, env=dict(environment(root), DVT_PYTHON=str(python)),
+                           umask=0o077, input=json.dumps(requests), timeout=240)
         require(not proc.returncode, f"{provider}: {proc.stderr.strip().splitlines()[-1:]}")
         require(_snapshot(plugin) == before, f"{provider}: changed the installed tools")
         report = json.loads(proc.stdout)
@@ -3102,35 +3427,75 @@ def route_observations(lane, cell, result):
     require(actual == expected and len(effects) == 7, f"incomplete route observations: {lane} {cell}")
 
 
+def probe_batches(requests):
+    """Keep each workflow and the shared checks in separate private installations."""
+    batches = {}
+    for path, request in requests.items():
+        _, mode = request
+        batches.setdefault(mode, {})[path] = request
+    return batches
+
+
+def collect_probes(batches, workers):
+    """Reject a misplaced result before a later batch can overwrite it."""
+    tools = {}
+    for provider in PROVIDERS:
+        results = {}
+        for mode, batch in batches.items():
+            completed = workers[provider, mode].result()
+            require(completed.keys() == batch.keys(), f"{provider}: incomplete probe results for {mode}")
+            results.update(completed)
+        tools[provider] = results
+    return tools
+
+
+def verified_probe_paths(requests, observations, tools):
+    """Validate both installations against independent observations in request order."""
+    for provider in PROVIDERS:
+        require(tools[provider].keys() == requests.keys(), f"{provider}: incomplete probe results")
+    verified = []
+    for path, (probe, mode) in requests.items():
+        require(tools["dvtp"][path] == tools["dvtm"][path], f"divergent probe: {path}")
+        expected = observations[probe]
+        for provider in PROVIDERS:
+            actual = tools[provider][path]
+            require(json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True),
+                    f"{provider}/{path}: unexpected {mode} observation {actual!r}")
+        verified.append(path)
+    return verified
+
+
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
     require(len(requests) == 57, "coverage: expected 57 executable probes")
+    batches = probe_batches(requests)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        workers = {p: pool.submit(installed_probes, p, requests) for p in PROVIDERS}
-        tools = {p: worker.result() for p, worker in workers.items()}
-        verified = set()
-        for path, (probe, mode) in requests.items():
-            require(tools["dvtp"][path] == tools["dvtm"][path], f"divergent probe: {path}")
-            expected = cases["observations"][probe]
-            for provider in PROVIDERS:
-                actual = tools[provider][path]
-                require(json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True),
-                        f"{provider}/{path}: unexpected {mode} observation {actual!r}")
-            verified.add(path)
-        evidence = {"inputs": inputs, "tools": tools}
-        for lane in ("solo", "dual"):
-            pending = {cell: pool.submit(route_cell, cell, lane == "dual") for cell in cases[lane]}
-            rows = {}
-            for cell, future in pending.items():
-                result = future.result()
-                route_observations(lane, cell, result)
-                rows[cell] = result
-            for client in CLIENTS:
-                for mode in ENTRIES:
-                    left, right = (rows[f"{provider}/{mode}/{client}"] for provider in PROVIDERS)
-                    require(left == right, f"divergent {lane} results for {mode}/{client}")
-            evidence[lane] = rows
+        workers = {(p, mode): pool.submit(installed_probes, p, batch)
+                   for mode, batch in batches.items() for p in PROVIDERS}
+        routes = {lane: {cell: pool.submit(route_cell, cell, lane == "dual") for cell in cases[lane]}
+                  for lane in ("solo", "dual")}
+        futures = [*workers.values(), *(future for pending in routes.values() for future in pending.values())]
+        try:
+            # Consume in canonical order, independent of completion order.
+            tools = collect_probes(batches, workers)
+            verified = verified_probe_paths(requests, cases["observations"], tools)
+            evidence = {"inputs": inputs, "tools": tools}
+            for lane in ("solo", "dual"):
+                rows = {}
+                for cell, future in routes[lane].items():
+                    result = future.result()
+                    route_observations(lane, cell, result)
+                    rows[cell] = result
+                for client in CLIENTS:
+                    for mode in ENTRIES:
+                        left, right = (rows[f"{provider}/{mode}/{client}"] for provider in PROVIDERS)
+                        require(left == right, f"divergent {lane} results for {mode}/{client}")
+                evidence[lane] = rows
+        finally:
+            for future in futures:
+                future.cancel()
+            # The executor joins running work before its private directories disappear.
     skipped = len(requests.keys() - verified)
     for lane in ("solo", "dual"):
         skipped += len(set(matrix(lane == "dual")) - evidence[lane].keys())

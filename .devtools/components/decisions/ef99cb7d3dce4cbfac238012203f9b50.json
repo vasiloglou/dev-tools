@@ -1,0 +1,12 @@
+{
+  "action": "new",
+  "reason": "Existing parity matrix enumerates installation routes. Phase selection chooses a focused subset. Neither records full pytest outcomes or replays group assignments per platform.",
+  "files": [
+    "devtools/ci_matrix.py"
+  ],
+  "receipts": [
+    "0237fac1ed144fa886d45ac463cee06a"
+  ],
+  "version": 1,
+  "id": "ef99cb7d3dce4cbfac238012203f9b50"
+}

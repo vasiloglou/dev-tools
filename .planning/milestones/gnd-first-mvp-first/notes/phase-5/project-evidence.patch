@@ -1,0 +1,575 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index a9d285cb..ea9dd0a7 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -729 +729 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+-- reread: 2026-12-15. Exercise both installed repair judgments and the scope of the six duties in diff briefs and packets.
++- reread: 2026-12-15. Reviewed the two installed rollback instructions and their inventory digests. The existing installed probes remain unchanged.
+@@ -743 +743 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+-- reread: 2026-12-15. Both caller pins bind the new public result checks and current reference pages.
++- reread: 2026-12-15. Verified the runner and inventory pins for the application rollback guidance. Publication authority is unchanged.
+@@ -1088 +1088 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+-- reread: 2026-12-15. Retain the export inventory. Update the two pins for reviewed observations and guidance.
++- reread: 2026-12-15. Checked the paired rollback document digests against both release callers and the offline CI entry.
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index c21fbbdf..3a0694b1 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -700,0 +701,17 @@
++    "0149344d71c2a2445403ce7b9ecc0ca980c3dd1b27f3bedeb8fc9813e837a737": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "_plan_approval_problems at 7099. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -4307,0 +4325,17 @@
++    "08c0d17c58b0d1f4964ea01f974cdc60f3a220ef8d567618f0ed47655f163504": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "cmd_check at 6923. Separate the explicit prerequisite subject from all other selectors. See T1 and the ordinary unselected command in T3. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -5118,0 +5153,17 @@
++    "0abf0e293a1336959889e7031b7d11c77e0a9973eb34217671b8b92f1ed5d425": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "advance_locked at 7246. Retain the approved declaration digest with selected plans. Preserve unselected identities. See T4 and wave adoption. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -5792,0 +5844,17 @@
++    "0c22cd101ebddba6e80320386d062e7b400930c32036030c57914619baf0b812": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_plans at 2634. Check the proposed declaration or compare the approved one alongside ordinary plan checks. See T1, T3 and T4. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -6212,0 +6281,17 @@
++    "0d0fe738c183e617b9ad98909f2593362c28ae5fc3c5960fcc299ef0ff6a4e53": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_sections at 542. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -6787,0 +6873,17 @@
++    "0e80bd9c3df5ba86205d56a7546f7b29fa4cf97adfb9458d1efa939350eab306": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_behavior at 222. Keep the release refusal on incomplete parity and include the new shared export. See release preflight and parity caller cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -7844,0 +7947,17 @@
++    "10e27bdc390b25f1303966da067d8189664216996d9cbc5f1cbb38174318b0b8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "configure at 1315. Show adoption alongside setup advice and preserve the existing delivery choice. See the setup preview and apply inventories. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -19766,0 +19886,17 @@
++    "2afa93138693e4a1711f3d97da98f08464e3227ffd1ffd068b494327cf568351": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "_plan_approval_problems at 7094. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -27732,0 +27869,17 @@
++    "3c569f6c36074a4f3f6645943e471c23fb299dd93161073530c69b95a6a3a754": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_sections at 546. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -28163,0 +28317,17 @@
++    "3d75d435a24d65ec2bdab7a89c7238a584da67fa87012b21388651b97bf86800": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "roadmap_estimate at 951. Keep old plan-set identities and verify an optional prerequisite digest in selected manifests. See T3, T4 and the estimate readers. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -29186,0 +29357,17 @@
++    "3f48bc76ecbeb7d341b5a520be317c8dc388318c45a00dee27f24e42c62e4e48": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_sections at 543. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -34440,0 +34628,17 @@
++    "4977179f44f77157baa72efbc133bae9ac39cf89dba0292fe8b5073cfb1510fd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "gate_problems at 7155. Check the selection on entry even if a phase directory is missing. Recover only earlier committed approvals. See the no-approval and pre-catalog cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -34623,0 +34828,17 @@
++    "49f86e523535c8061fac5b0743c3632b063e4b30ab4fe4475e6147380499b048": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_sections at 548. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -35711,0 +35933,17 @@
++    "4c8d82248ee13152fa2794c01720fd00c51c7f21f7217f47fc051da74eb2aa07": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "_plan_approval_problems at 7096. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -36499,0 +36738,17 @@
++    "4e3a98b8a4d4d58bcc2692e64171b4cc0c565d15f900636364edab5779f12f26": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "wave_approved_plan_additions at 6395. Use the same plan-set identity for historical approval and wave additions. See the gap and adoption controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -41349,0 +41605,17 @@
++    "581f7a57485188d49e1112e53233e13b4903cc02dea0d5f07ab5604ef946f3a2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_sections at 541. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -41734,0 +42007,17 @@
++    "58f1f7756f885f190b45b3943a930c3eda57c99cae2edbc66d65c1043082a764": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "main at 1334. Route a selected repair population through the existing GND settings and independent binding counts. Preserve other rule selectors and refuse mixed subjects. See the repair, prerequisite and rule examples. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -42990,0 +43280,17 @@
++    "5c1072ee8b8ee067cc0d8ebee65052f95e768ce381e661b118ed57a57efc716c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_plans at 2645. Check the proposed declaration or compare the approved one alongside ordinary plan checks. See T1, T3 and T4. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -43574,0 +43881,17 @@
++    "5d53f773bc331df88a3396c6d8378639dd8079549532c39affa4d5769f0344a8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_sections at 545. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -49447,0 +49771,17 @@
++    "68e87b5f769a70641dc418293a202288cda59c61f767dc7365d5b910a88b7519": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "configure at 1320. Show adoption alongside setup advice and preserve the existing delivery choice. See the setup preview and apply inventories. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -55083,0 +55424,17 @@
++    "7511e7619c1487c1f7bc698cbc50a8905d152483c510f575c50dfbf4fc3510b2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "cmd_check at 6911. Separate the explicit prerequisite subject from all other selectors. See T1 and the ordinary unselected command in T3. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -64531,0 +64889,17 @@
++    "88a705b2eff78482b48509fdf0c797ab9f4e6ad09ccfdeb541e67ef3af7c7d22": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "advance_locked at 7225. Retain the approved declaration digest with selected plans. Preserve unselected identities. See T4 and wave adoption. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -88950,0 +89325,17 @@
++    "bbe9e993c5ceab53caf72153891552a1200e32da1de9f8de07ea6a5ba5a9a60e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "_plan_approval_problems at 7090. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -97964,0 +98356,17 @@
++    "cf0020693dd92832fa402b61f5cfd5a9aea37d9c7bf0557bd12bfe5415a23446": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "gate_problems at 7194. Check the selection on entry even if a phase directory is missing. Recover only earlier committed approvals. See the no-approval and pre-catalog cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -102180,0 +102589,17 @@
++    "d7d4b61105e249d8ad5184fa0f73aa165de29e51859d0c900a7b688b4f4e3b83": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "cmd_apply at 706. Show adoption advice for a delivered workflow on apply. Preserve the project choice and approved plan. See the sync upgrade cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -102763,0 +103189,17 @@
++    "d933f2a1b4152be41ef8a694b14627dc0f765205d6a74a7c46c73cad1b43ad1c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_sections at 553. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -103349,0 +103792,17 @@
++    "daa6de794e4a74faaefe614690477c2765a2b63cf9b2a556dc5c3f8ca59ef6bb": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_sections at 544. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -104050,0 +104510,17 @@
++    "dc3b8f2c3cc1cd10a3eaee342cc9a4d7730891a6241e53e2184435d2e1b6d98a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "cmd_apply at 725. Show adoption advice for a delivered workflow on apply. Preserve the project choice and approved plan. See the sync upgrade cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -105297,0 +105774,17 @@
++    "def0ed3c7668f73af8ecdcfc9de94d8cc4d9833eb9785e89e323978bfe02fefe": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "gate_problems at 7165. Check the selection on entry even if a phase directory is missing. Recover only earlier committed approvals. See the no-approval and pre-catalog cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -105385,0 +105879,17 @@
++    "df1e03ac9c9233428c37ab77aea9973a9b714d4ee605ef3fc86c8507a76a50a6": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "check_sections at 540. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+@@ -114813,0 +115324,17 @@
++    "f2cd5078c2611047023ce076c3e5fb4e5d593c651b9e32333f4f2183081f047b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "gate_problems at 7132. Check the selection on entry even if a phase directory is missing. Recover only earlier committed approvals. See the no-approval and pre-catalog cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },

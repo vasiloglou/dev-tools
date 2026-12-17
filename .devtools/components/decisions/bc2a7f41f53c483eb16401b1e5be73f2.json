@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Recheck the selected evidence alongside existing core proof",
+  "files": [
+    "skills/phase/process-phase/scripts/milestone_state.py"
+  ],
+  "receipts": [
+    "fe3b96e671d74323a94949b415d00c90"
+  ],
+  "version": 1,
+  "id": "bc2a7f41f53c483eb16401b1e5be73f2"
+}

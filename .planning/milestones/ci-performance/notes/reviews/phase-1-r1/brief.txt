@@ -1,0 +1,88 @@
+# Review brief: a phase's diff
+
+You are an independent reviewer, working in a different tool from the one that produced
+this work. Nothing here asks you to agree with it. Answer from the files themselves, not
+from any summary of them, including this brief's.
+
+## The question
+
+Independently try to refute the phase diff against r2 and the spec. Concentrate on concrete wrong answers, missing coverage or safety, suggest only lean general fixes. Check new string splits, regexes, slices and special cases using a legal uncovered input. Distinguish testable implementation issues from hosted verification still pending. No test changes that reduce coverage. Check cleanup and timeouts, reuse of results, paired faults and selector representativeness. Advise on retaining normal same-workload traces for the platform comparison.
+
+## Claims to test
+
+The author claims what follows. For each, try to show where it is false: a claim is
+met only if you looked for the case that breaks it and did not find one.
+
+- C1. D1-D3. All four original selectors retained. Offline capture and replay. Same four workers for both providers plus route coverage. No hosted speed claim.
+
+## The change under review
+
+The work from `HEAD` to the working tree at `ecb2ea3f2bb5` with uncommitted changes. Its diff is `.planning/milestones/ci-performance/notes/reviews/phase-1-r1/diff.patch`.
+
+## What to read
+
+Paths are relative to the repository root, the directory you start in. Before you rely
+on a file, check its SHA-256 (`shasum -a 256 <path>`); if one differs, say so first in
+your answer: you are not reading the bytes this brief names.
+
+| File | SHA-256 |
+|---|---|
+| `.planning/milestones/ci-performance/notes/reviews/phase-1-r1/diff.patch` | `e52d8b0c2922fc4cfe033331fa6307c3324a3b240ac9043bd70a9a296c98b049` |
+| `.devtools/components/COMPONENTS.md` | `e4ed2ea3211bc9c1c2a5839bdcab5f4f62a466427ce3e314a95abe6f421ab015` |
+| `.devtools/components/decisions/ef99cb7d3dce4cbfac238012203f9b50.json` | `b0b16e0adf0929658aed6c551b9e79965db33e0693da512de87cb783c8563511` |
+| `.devtools/components/graph.md` | `f58662fe8b530413372432d9e7ff1f31f1de505c5bc8a68c4722cbea73258f20` |
+| `.devtools/components/modules/_root.md` | `49f69d62d4f13fb8e14dcfcf628b4d97dd2b7f541e343a14c0fab3a00e2f223a` |
+| `.devtools/components/receipts/0237fac1ed144fa886d45ac463cee06a.json` | `021ab5f52fbe5213377aad05df5e08b4e19358ddcec8ed1eebdcd94cf1ef38ae` |
+| `.devtools/components/receipts/1ad25dbf6a1741a9a442963f61b8f7ed.json` | `4c647538b07d108b3202804a5f86f4100ef7378fb148a4e25515f4bcf3a41911` |
+| `.planning/milestones/ci-performance/notes/phase-1-gate.md` | `7a6d0d7af78c51778e0ce7e45a245aad05f71562455235fe46058bbdaca002f9` |
+| `.planning/milestones/ci-performance/notes/phase-1-spec.md` | `37d418821afb9bfc084cf7df10debc883c33c0e7f0545dfd5655958c97f8d5e1` |
+| `CONTRIBUTING.md` | `4f5ecaac46a5561fbfedfb662459bab38393ba5cfbd182ace170341406c00175` |
+| `devtools/ci_local.sh` | `b890c45268d1897cb4c99b74b874158fc55238ef89f20a93f7ec0b8967c37748` |
+| `devtools/ci_matrix.py` | `1bd544888c3d4b62a57e9181588154e9f608dc091039277a07e95e93da9ebd07` |
+| `devtools/plugin_parity.py` | `58ba72f92f1edeb32546b846dda708b578358b5124fe5339d3a9231ebd7a94e3` |
+| `devtools/release_plugins.py` | `1510f3e871eef601b7118b5e872b64be8e1e3447ff870b4701686078b88618c3` |
+| `tests/test_ci_local.py` | `f0fdc9bae1aff597d8728f3c53186d016863f92ec9b1b8eab8dde991e5edc67e` |
+| `tests/test_plugin_parity.py` | `de7616dab5d6764a629359c373a252b36be38f84dc5ece5a55efc8ca16f625c6` |
+| `.planning/milestones/ci-performance/notes/ci-performance-plan.md` | `6e7c60a255f2f24b241564691223a2fd803dc5d55d60c925674b4896f2c84581` |
+
+You may read anything else in the repository that helps you answer.
+
+## A standing check: code fitted to its examples
+
+Whatever the question above, also look in the code this change adds or changes for a
+solution that handles the examples in its tests and fixtures, and not the whole class of
+input it is given:
+
+- a regular expression, string split, slice or index over structured text (JSON, YAML,
+  TOML, source code, paths, command lines) that a parser or an existing reader in this
+  repository already reads;
+- a pattern over output this project renders itself (a report, a table, a log line), where
+  the code could have been handed the data instead;
+- a pattern fitted to the fixtures: it matches every committed example and fails on a
+  legal input with other whitespace, quoting, casing, nesting, Unicode or a line break;
+- a branch on one literal name, file or message, added to make one case pass;
+- a second matcher for something an existing helper already does.
+
+A regular expression is not a finding in itself: one that states the whole grammar of a
+flat token (an identifier, a version number, a hex digest) is the right tool. For each
+suspect, build a legal input that the tests and fixtures lack and run the code on it.
+Report a finding only with that input: what the code returned and what it should have
+returned. A suspicion with no breaking input is style: label it so. In your list of what
+you checked, name each matcher you tried and the input you tried it with.
+
+## Rules
+
+- Read only. Do not edit, create, stage, commit, push or post anything.
+- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do
+  not print environment variables. If you need one, name it and go on without it.
+- A finding names its file and line and the consequence someone would observe. Run what
+  you can to show it; where you only read, say so.
+
+## What to return
+
+1. Findings, each with an id (F1, F2, ...), file and line, what is wrong, the observable
+   consequence, and how to reproduce it. A finding with no observable consequence is
+   style: label it so.
+2. What you checked and found true.
+3. What you could not check, and why.
+4. A last line: `VERDICT: APPROVE` or `VERDICT: CHANGES_REQUESTED`.

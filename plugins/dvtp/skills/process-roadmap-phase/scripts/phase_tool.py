@@ -28,6 +28,7 @@ envelope with ``--format json`` or a short human summary with ``--format md`` (d
     phase_tool.py wave-exposure NN W --base FULL_SHA [--source-root src] [--harness codex|claude]
                     [--missing-first | --candidate FULL_SHA --stage first|repair --manifest FILE --manifest-sha256 HEX]
     phase_tool.py facts --phase NN
+    phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME [--body-parameter NAME]
 
 Common options: --format json|md, --root DIR.
 Exit codes: 0 ok, 1 domain failure, 2 usage error or a settings file it cannot use.
@@ -71,6 +72,8 @@ from types import MappingProxyType
 from typing import NamedTuple
 
 VERSION = "1.0.0"
+# Refresh after reviewing changes to skills/commit-checks/scripts/governed.py.
+GOVERNED_SHA256 = "7ac9337c00d22768b882e144f875008fbc2a599616a8e9f6bb237c25b53bbe03"
 SCRIPT_DIR = Path(__file__).resolve().parent
 TEMPLATES_DIR = SCRIPT_DIR.parent / "templates"
 GATES_FILE = SCRIPT_DIR / "gates.json"
@@ -940,14 +943,22 @@ def roadmap_estimate(files, phase, revision):
     folder, = folders
     digest, hashes = roadmap_identity(plans)
     state = parse_frontmatter(files.get(f"{PLANNING}/STATE.md", b"").decode())
-    manifest = folder / f"{phase}-EVIDENCE/dedup/plan-sets/{digest}.json"
     try:
         pointers = json.loads(state.get("dedup_plan_sets", "{}"), object_pairs_hook=planning_fields)
+        ident = pointers.get(phase) if isinstance(pointers, dict) else None
+        if not isinstance(ident, str) or not re.fullmatch(r"[0-9a-f]{64}", ident):
+            return None
+        manifest = folder / f"{phase}-EVIDENCE/dedup/plan-sets/{ident}.json"
         record = json.loads(files.get(manifest.as_posix(), b"null"), object_pairs_hook=planning_fields)
     except ValueError:
         return None
-    if (not isinstance(pointers, dict) or pointers.get(phase) != digest
-            or record != dict(version=1, phase=phase, files=hashes) or type(record["version"]) is not int):
+    expected = dict(version=1, phase=phase, files=hashes)
+    selection = record.get("prerequisites_sha256") if isinstance(record, dict) else None
+    if selection is not None:
+        if not isinstance(selection, str) or not re.fullmatch(r"[a-f0-9]{64}", selection):
+            return None
+        expected["prerequisites_sha256"] = selection
+    if record != expected or type(record["version"]) is not int or plan_set_id(hashes, selection) != ident:
         return None
     return frozen_estimate(revision, digest, plans.values())
 
@@ -1139,6 +1150,81 @@ def planning_status(pl, args):
         raise ToolError("PLANNING", str(exc)) from exc
 
 
+def _usage_policy(pl, nn):
+    native = native_adapter()
+    db = native["Checkout"](pl.root, sys.modules[__name__])
+
+    def retained(name):
+        raw = db.read(name, optional=True)
+        if raw is None and db.history(db.head, name):
+            raise ValueError("removed policy input")
+        return raw
+
+    def planning_dir(raw):
+        settings = native["document"](raw, "SETTINGS") if raw is not None else {}
+        return settings.get("planning_dir", DEFAULT_SETTINGS["planning_dir"])
+
+    # Sync-only projects need no plugin settings. If both files exist,
+    # they must identify the same roadmap before we infer capture policy.
+    settings = retained(".devtools/phase_tool.settings.json")
+    if not PLUGIN:
+        if SETTINGS_FILE.is_relative_to(pl.root):
+            if settings is not None and planning_dir(settings) != PLANNING:
+                raise ValueError("conflicting planning directories")
+            settings = retained(SETTINGS_FILE.relative_to(pl.root).as_posix())
+        elif os.path.lexists(SETTINGS_FILE):
+            raise ValueError("use the installed or synced phase tool for project settings")
+    folder = planning_dir(settings)
+    if folder != PLANNING:
+        raise ValueError("planning directory changed")
+    db.read(f"{folder}/STATE.md")  # The default phase comes from this file.
+    roadmap = db.read(f"{folder}/ROADMAP.md").decode()
+    if sum(phase["id"] == nn for phase in parse_roadmap(roadmap)) != 1:
+        raise ValueError("unresolved phase")
+    path = f"{folder}/{nn}-DVT-VERIFICATION.json"
+    selection = {}
+    if retained(path) is not None:
+        check = native["verification"]()["roadmap_selection"](db, pl, nn, path, db.head, entry=True)
+        selection = check.selection
+    required = selection.get("capture", False)
+    if retained(".devtools/governed-completion.json") is not None:
+        release = PLUGIN or Path(os.environ.get("DVT_GOVERNANCE_RELEASE", ""))
+        if not release.is_absolute() or (not PLUGIN and release.resolve().is_relative_to(pl.root)):
+            raise ValueError("select a trusted governance release")
+        helper = native["safe"](release, "skills/commit-checks/scripts/governed.py")
+        if PLUGIN:
+            governed = runpy.run_path(str(helper))
+        else:
+            # Synced scripts have no release manifest. Match the two policy
+            # participants by content, including the standalone Git reader.
+            installed = native["safe"](release, ".claude-plugin/plugin.json").is_file()
+            peer = "process-phase" if installed else "phase/process-phase"
+            tool = native["safe"](release, f"skills/{peer}/scripts/phase_tool.py")
+            if tool.read_bytes() != Path(__file__).read_bytes():
+                raise ValueError("different phase tool")
+            source = helper.read_bytes()
+            if hashlib.sha256(source).hexdigest() != GOVERNED_SHA256:
+                raise ValueError("different governance reader")
+            # Execute exactly the verified bytes, without reopening the file.
+            governed = {"__file__": str(helper), "__name__": "<run_path>"}
+            exec(compile(source, str(helper), "exec", dont_inherit=True), governed)
+        required = governed["roadmap_capture"](db, nn, selection.get("driver"), retained) or required
+    return "required" if required else "optional"
+
+
+def _usage_status(pl, nn):
+    try:
+        policy = _usage_policy(pl, nn)
+    except (ToolError, ValueError, TypeError, KeyError, IndexError, AttributeError, OSError,
+            RuntimeError, OverflowError, subprocess.SubprocessError):
+        policy = "pending"
+    present = bool(os.environ.get("DVT_CURRENT_TURN"))
+    actions = {"pending": "resolve_policy", "optional": "continue_unmeasured",
+               "required": "check_entry" if present else "arrange_capture"}
+    return dict(policy=policy, binding="present" if present else "missing",
+                verification="unverified", action=actions[policy])
+
+
 def cmd_status(pl: Planning, args) -> dict:
     if getattr(args, "planning", False):
         return planning_status(pl, args)
@@ -1184,6 +1270,7 @@ def cmd_status(pl: Planning, args) -> dict:
     trials = trial_status(pl, nn)
     data.update(trials)
     data["readiness"] = phase_readiness(pl, state)[1]
+    data["usage"] = _usage_status(pl, nn)
     if SETTINGS["phase_branch_check"]:
         try:
             facts, findings = check_phase_branches(pl, nn, state, trials)
@@ -1687,6 +1774,408 @@ def _declaration_lines(data, label):
     marker = re.compile(r"(?<![\w-])_*" + re.escape(label) + r"""[*_~`"']*(?:[\s:=]+|(?=[{\[])|$)""")
     return [line for line in re.split(r"\r\n?|\n", data.decode())
             if any(_declaration_attempt(line[:m.start()], line[m.end():]) for m in marker.finditer(line))]
+
+
+ADOPTION_FILE = ".devtools/gnd-adoption.json"
+ADOPTION_MODES = {
+    "legacy": "Keep existing planning gates and optional prerequisite checks.",
+    "incremental": "Assess new and materially changed decisions in the new work.",
+    "native": "Assess all applicable decisions in the new work.",
+}
+APPLICATION_ROUTES = {"first": "gnd-existing-applications", "extend": "gnd-existing-applications",
+                      "new": "gnd-application"}
+
+
+def adoption_setting(root, revision=None):
+    if revision is None:
+        path = root / ADOPTION_FILE
+        dedup_require(not path.parent.is_symlink() and not path.is_symlink()
+                      and path.resolve() == path and (not path.exists() or path.is_file()),
+                      f"expected a regular file: {ADOPTION_FILE}")
+        raw = path.read_bytes() if path.exists() else None
+    else:
+        parent = dedup_entry(root, revision, ".devtools")
+        dedup_require(not parent or parent[1] == "tree", f"unsafe parent of {ADOPTION_FILE}")
+        source = dedup_source(root, revision, ADOPTION_FILE)
+        raw = source[1] if source else None
+    if raw is None:
+        return "legacy", None
+    contents = raw.decode("utf-8")
+    value = json.loads(contents, object_pairs_hook=planning_fields)
+    dedup_require(isinstance(value, dict) and value.keys() == {"version", "mode"}
+                  and type(value["version"]) is int and value["version"] == 1
+                  and isinstance(value["mode"], str) and value["mode"] in ADOPTION_MODES,
+                  f"expected version 1 and one adoption mode in {ADOPTION_FILE}")
+    return value["mode"], contents
+
+
+def adoption_policy(selected, expected):
+    """Compare a declaration with a prospective mode or a previously approved scope."""
+    mode = expected["mode"] if isinstance(expected, dict) else expected
+    if selected is None or "adoption" not in selected:
+        dedup_require(mode == "legacy", f"expected dvt-prerequisites with {mode} adoption")
+        return "legacy"
+    scope = selected["adoption"]
+    dedup_require(isinstance(scope, dict) and scope.keys() == {"mode", "consumer", "decisions", "application"}
+                  and mode != "legacy" and scope["mode"] == mode, f"adoption conflicts with {mode} selection")
+    decisions = scope["decisions"]
+    dedup_require(isinstance(decisions, list) and decisions
+                  and all(isinstance(v, str) and v.strip() for v in decisions)
+                  and len({v.strip() for v in decisions}) == len(decisions), "adoption needs unique nonblank decision IDs")
+    dedup_require(isinstance(scope["consumer"], str) and scope["consumer"].strip()
+                  and scope["application"] in (*APPLICATION_ROUTES, "none"), "invalid adoption consumer or action")
+    bound = dict(scope, input=selected.get("input"))
+    if isinstance(expected, dict):
+        prior = dict(expected, decisions=sorted(expected["decisions"]))
+        dedup_require(prior == dict(bound, decisions=sorted(decisions)), "restore the approved adoption scope and input")
+    return bound
+
+
+def prerequisite_selection(data, required=False):
+    rows = prerequisite_declarations(data, "dvt-prerequisites")
+    if not rows and not required:
+        return None
+    dedup_require(len(rows) == 1, "expected one unfenced dvt-prerequisites declaration")
+    return rows[0]
+
+
+class PrerequisiteCheck(NamedTuple):
+    identity: str | None
+    policy: str | dict
+
+
+def prerequisite_declarations(data, marker):
+    lines = (s for s in unfenced_lines(data.decode()) if s is not None)
+    selected = []
+    for line in lines:
+        match = re.match(re.escape(marker) + r"(?=$|[\s:={\[])[\s:=]*", line)
+        if match and _declaration_attempt("", line[match.end():]):
+            dedup_require(line.startswith(marker + " "), f"expected {marker} followed by a JSON object")
+            selected.extend(planning_rows(line, marker))
+    return selected
+
+
+def prerequisite_blob(root, revision, name):
+    source = dedup_source(root, revision, name)
+    dedup_require(source, f"missing committed prerequisite input {name} at {revision}")
+    return source[1]
+
+
+def prerequisite_tree(root, revision, name, helper):
+    entry = dedup_entry(root, revision, name)
+    dedup_require(entry and entry[1] == "tree", f"expected a tracked input directory: {name}")
+    listing = helper["git"](root, "ls-tree", "-rz", revision, "--", ":(literal)" + name)
+    pairs = []
+    for record in listing.split(b"\0"):
+        if record:
+            meta, path = record.split(b"\t", 1)
+            mode, kind, oid = meta.decode().split()
+            member = helper["literal_path"](root, path.decode()).relative_to(root / name)
+            dedup_require(kind == "blob" and mode in ("100644", "100755"), f"unsafe input member {member}")
+            pairs.append((member.as_posix(), dedup_digest(helper["git"](root, "cat-file", "blob", oid))))
+    return sorted(pairs)
+
+
+def prerequisite_input(root, asset, revision, helper):
+    dedup_require(isinstance(asset, dict) and asset.keys() == {"path", "revision", "sha256"},
+                  "bind the input directory, revision and tree digest")
+    helper["premise_revision"]({"revision": asset["revision"]}, root, revision or "HEAD")
+    name = asset["path"]
+    helper["literal_path"](root, name)
+    pairs = prerequisite_tree(root, asset["revision"], name, helper)
+    dedup_require(dedup_digest(json.dumps(pairs, separators=(",", ":")).encode()) == asset["sha256"],
+                  f"changed input digest: {name}")
+    if revision:
+        current = prerequisite_tree(root, revision, name, helper)
+    else:
+        folder = helper["safe"](root, name)
+        dedup_require(folder.is_dir(), f"missing input directory: {name}")
+        current = []
+        def unreadable(error):
+            raise error
+        for parent, dirs, files in os.walk(folder, onerror=unreadable):
+            for child in dirs + files:
+                path = Path(parent) / child
+                dedup_require(not path.is_symlink(), f"redirected prerequisite input: {path}")
+            for child in files:
+                path = Path(parent) / child
+                dedup_require(path.is_file(), f"expected a regular input file: {path}")
+                current.append((path.relative_to(folder).as_posix(), dedup_digest(path.read_bytes())))
+    dedup_require(sorted(current) == pairs, f"changed input directory: {name}")
+
+
+def omission_fact(proof, asset):
+    expected = asset(proof["expected"])
+    captures = []
+    for key, allowed in (("baseline", (0,)), ("omitted", (0, 1))):
+        row = proof[key]
+        dedup_require(isinstance(row, dict) and row.keys() == {"exit", "stdout"}
+                      and type(row["exit"]) is int and row["exit"] in allowed, f"incomplete {key} trial")
+        captures.append(asset(row["stdout"]))
+    baseline, omitted = captures
+    dedup_require(baseline == expected, "baseline missed the required output")
+    dedup_require(proof["omitted"]["exit"] == 0 or omitted != expected, "exit 1 without a recorded mismatch")
+    return "failed_omission" if omitted != expected else None
+
+
+def prerequisite_observation(root, edge, scope, revision, helper, approval):
+    seen = set()
+    def asset(ref):
+        read = (lambda name: prerequisite_blob(root, revision, name)) if revision else None
+        data = helper["premise_asset"](root, ref, read)
+        name = ref["path"]
+        dedup_require(not Path(name).is_relative_to(scope["input"]["path"]) and name not in seen,
+                      f"expected a separate prerequisite evidence path: {name}")
+        seen.add(name)
+        return data
+
+    proof = helper["document"](asset(edge["proof"]), "BAD_PREREQUISITE")
+    kind = proof.get("kind")
+    fields = {"expected", "baseline", "omitted"} if kind == "omission" else {"ruling"}
+    dedup_require(kind in ("omission", "constraint") and proof.keys() == scope.keys() | fields | {"kind"}
+                  and all(proof[k] == v for k, v in scope.items()), "evidence does not bind this edge and input")
+    if kind == "omission":
+        return omission_fact(proof, asset)
+    ruling = asset(proof["ruling"])
+    name = proof["ruling"]["path"]
+    if approval or revision is None:
+        parents = (helper["git"](root, "rev-list", "--parents", "-1", revision).decode().split()[1:]
+                   if approval else ["HEAD"])
+        oid = helper["git"](root, "hash-object", "--stdin", data=ruling).decode().strip()
+        ordinary = {("100644", "blob", oid), ("100755", "blob", oid)}
+        dedup_require(any(dedup_entry(root, parent, name) in ordinary for parent in parents),
+                      f"commit the scoped owner ruling before approval: {name}")
+    decisions = prerequisite_declarations(ruling, "dvt-constraint")
+    dedup_require(len(decisions) == 1, "expected one unfenced scoped owner ruling")
+    reason = decisions[0].get("reason")
+    dedup_require(isinstance(reason, str) and reason.strip()
+                  and decisions[0] == dict(scope, decision="owner approved", reason=reason), "invalid owner ruling")
+    return "approved_constraint"
+
+
+def prerequisite_facts(root, data, *, revision, approval=False):
+    helper = native_adapter()
+    fields = {"version", "outcome", "input", "command", "edges"}
+    dedup_require(data.keys() in (fields, fields | {"adoption"})
+                  and type(data["version"]) is int and data["version"] == 1 and isinstance(data["edges"], list)
+                  and all(isinstance(data[k], str) and data[k].strip() for k in ("outcome", "command")),
+                  "expected prerequisite version 1, outcome, command, input and complete edges list")
+    prerequisite_input(root, data["input"], revision, helper)
+    outcome = dict(outcome=data["outcome"])
+    facts = dict(selected_outcome=[outcome], edge_scan=[outcome], proposed_edge=[], failed_omission=[],
+                 approved_constraint=[])
+    seen = set()
+    for edge in data["edges"]:
+        dedup_require(isinstance(edge, dict) and edge.keys() == {"requires", "proof"}
+                      and isinstance(edge["requires"], str) and edge["requires"].strip()
+                      and edge["requires"] not in seen, "expected one proof reference per unique prerequisite")
+        binding = dict(outcome, requires=edge["requires"])
+        facts["proposed_edge"].append(binding)
+        seen.add(edge["requires"])
+        if edge["proof"] is not None:
+            try:
+                scope = dict(binding, input=data["input"], command=data["command"])
+                observed = prerequisite_observation(root, edge, scope, revision, helper, approval)
+            except (ValueError, OSError) as exc:
+                raise ValueError(f"{binding}: {exc}") from exc
+            if observed:
+                facts[observed].append(binding)
+    return facts
+
+
+def check_prerequisites(root, data, *, revision, required=False, verified=None, approval=False, policy=None):
+    selected = prerequisite_selection(data, required)
+    if policy is None:
+        policy, _ = adoption_setting(root, revision)
+    policy = adoption_policy(selected, policy)
+    if selected is None:
+        return PrerequisiteCheck(None, policy)
+    facts = prerequisite_facts(root, selected, revision=revision, approval=approval)
+    identity = dedup_digest(dedup_bytes(selected))
+    if verified is None or identity not in verified:
+        try:
+            findings = judge_phase_facts(Planning(root), facts, "prerequisites")
+        except ToolError as exc:
+            raise ValueError(exc.message) from exc
+        dedup_require(not findings, " ".join(f"{row['rule']}: {row['message']}" for row in findings))
+        if verified is not None:
+            verified.add(identity)
+    return PrerequisiteCheck(identity, policy)
+
+
+def roadmap_prerequisites(pl, nn, *, required=False, revision=None, verified=None, approval=False, policy=None):
+    folder = pl.phase_dir(nn)
+    path = (folder or pl.dir / "phases" / nn) / f"{nn}-CONTEXT.md"
+    try:
+        dedup_require(path.resolve() == path and path.is_relative_to(pl.root), f"unsafe context path {path}")
+        if revision is None:
+            data = path.read_bytes() if path.is_file() else b""
+        else:
+            source = dedup_source(pl.root, revision, path.relative_to(pl.root).as_posix())
+            data = source[1] if source else b""
+        return check_prerequisites(pl.root, data, revision=revision, required=required,
+                                   verified=verified, approval=approval, policy=policy)
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        raise ValueError(f"{path.relative_to(pl.root)}: {exc}") from exc
+
+
+def plan_set_id(files, selection):
+    bound = dict(files=files, prerequisites_sha256=selection) if selection is not None else files
+    return dedup_digest(json.dumps(bound, sort_keys=True).encode())
+
+
+def pre_catalog_mode(pl, nn, mode, revision):
+    """A future selection cannot change a phase already approved without a plan set."""
+    folder = pl.phase_dir(nn)
+    if mode == "legacy" or folder is None:
+        return mode
+    state_name = f"{PLANNING}/STATE.md"
+    phase_path = folder.relative_to(pl.root).as_posix()
+    plans = f":(glob){glob.escape(phase_path)}/{nn}-[0-9]*-PLAN.md"
+    history = git(pl.root, "log", "--full-history", "--simplify-merges", "--no-renames", "--reverse",
+                  "--format=%H", revision, "--", ":(literal)" + state_name, plans)
+    if history is None:
+        dedup_require(not git(pl.root, "rev-parse", "--verify", revision), "cannot identify prior phase approval")
+    for approval in (history or "").split():
+        raw = git(pl.root, "show", f"{approval}:{state_name}")
+        state = parse_frontmatter(raw or "")
+        if nn in json.loads(state.get("dedup_plan_sets", "{}")):
+            break
+        active = (state.get("phase_status") in ("plan_approved", "implemented", "verified", "gaps_found", "complete")
+                  and norm_phase(state.get("current_phase", "00")) == nn)
+        if not active and nn not in phase_list(state.get("completed_phases", "")):
+            continue
+        tree = git(pl.root, "ls-tree", "-z", f"{approval}:{phase_path}")
+        numbered = rf"100(?:644|755) blob [0-9a-f]+\t{re.escape(nn)}-\d+-PLAN\.md"
+        if any(re.fullmatch(numbered, entry) for entry in (tree or "").split("\0")):
+            if adoption_setting(pl.root, approval)[0] == "legacy":
+                return "legacy"
+            break
+    return mode
+
+
+def roadmap_approval(pl, nn, catalog, verified):
+    """Read the original mode at approval and the last declaration before an amendment."""
+    pattern = f":(glob){glob.escape(PLANNING)}/phases/{nn}-*/{nn}-EVIDENCE/dedup/plan-sets/*.json"
+    history = git(pl.root, "log", "--full-history", "--simplify-merges", "--no-renames", "--reverse",
+                  "--format=%H", "HEAD", "--", pattern)
+    if not history:
+        dedup_require(history == "" or (not catalog and not git(pl.root, "rev-parse", "--verify", "HEAD")),
+                      "cannot identify the plan-set approval")
+        return None
+    dedup_require(catalog, "restore the approved plan-set binding")
+    _, evidence = dedup_locations(pl, nn)
+    sets = evidence / "plan-sets"
+    first = history.split()[0]
+    state = prerequisite_blob(pl.root, first, rel(pl.root, pl.dir / "STATE.md"))
+    pointers = json.loads(parse_frontmatter(state.decode()).get("dedup_plan_sets", "{}"))
+    ident = pointers.get(nn)
+    dedup_require(isinstance(ident, str) and re.fullmatch("[a-f0-9]{64}", ident), "missing original plan-set approval")
+    manifest = sets / (ident + ".json")
+    record = json.loads(prerequisite_blob(pl.root, first, rel(pl.root, manifest)))
+    mode, _ = adoption_setting(pl.root, first)
+    original = roadmap_prerequisites(pl, nn, revision=first, approval=True, verified=verified,
+                                     policy=pre_catalog_mode(pl, nn, mode, first))
+    dedup_require(record.get("prerequisites_sha256") == original.identity
+                  and plan_set_id(record["files"], original.identity) == ident,
+                  "approved prerequisite selection changed at the original plan-set approval")
+    expected = catalog.get("prerequisites_sha256")
+    dedup_require(not original.identity or expected, "restore the approved prerequisite selection")
+    if not expected:
+        return original.policy
+    manifest = sets / (plan_set_id(catalog["files"], expected) + ".json")
+    history = git(pl.root, "log", "--full-history", "--simplify-merges", "--no-renames",
+                  "--format=%H", "HEAD", "--", ":(literal)" + rel(pl.root, manifest))
+    dedup_require(history is not None and len(history.split()) <= 1, "cannot identify the plan-set approval")
+    if history.strip() == first:
+        dedup_require(original.identity == expected, "approved prerequisite selection changed")
+        return original.policy
+    if history.strip():
+        approved = roadmap_prerequisites(pl, nn, revision=history.strip(), approval=True, verified=verified,
+                                         policy=original.policy)
+        dedup_require(approved.identity == expected, "approved prerequisite selection changed at the plan-set approval")
+        return approved.policy
+    return original.policy
+
+
+def retained_prerequisites(pl, nn, catalog, candidate=None, *, proposal=False, required=False, approving=False):
+    expected = catalog.get("prerequisites_sha256")
+    verified = set()
+    policy = roadmap_approval(pl, nn, catalog, verified)
+    awaiting_commit = catalog and policy is None
+    if policy is None:
+        mode, contents = adoption_setting(pl.root, None if proposal else "HEAD")
+        if approving:
+            dedup_require(contents == adoption_setting(pl.root, "HEAD")[1],
+                          f"commit or restore {ADOPTION_FILE} before approval")
+        policy = pre_catalog_mode(pl, nn, mode, "HEAD")
+    current = roadmap_prerequisites(pl, nn, required=required or (proposal and expected is not None),
+                                    verified=verified, policy=policy)
+    if not proposal or awaiting_commit:
+        dedup_require(current.identity == expected, "approved prerequisite selection changed")
+    if current.identity and candidate:
+        dedup_require(isinstance(candidate, str) and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", candidate),
+                      "expected a full candidate commit ID")
+        observed = roadmap_prerequisites(pl, nn, revision=candidate, verified=verified, policy=current.policy)
+        dedup_require(observed.identity == expected, "candidate changed the approved prerequisites")
+    return current
+
+
+def prerequisite_catalog(pl, nn):
+    pointer = json.loads(pl.state().get("dedup_plan_sets", "{}")).get(nn)
+    if pointer is None:
+        return {}
+    dedup_require(isinstance(pointer, str) and re.fullmatch("[a-f0-9]{64}", pointer), "invalid plan-set identity")
+    _, evidence = dedup_locations(pl, nn)
+    catalog = dedup_read(pl.root, evidence / "plan-sets" / (pointer + ".json"))
+    dedup_require(catalog and plan_set_id(catalog["files"], catalog.get("prerequisites_sha256")) == pointer,
+                  "missing or changed approved plan set")
+    return catalog
+
+
+def prerequisite_proposal(pl, args):
+    if args.phase is not None:
+        nn = norm_phase(args.phase)
+        catalog = prerequisite_catalog(pl, nn) if (pl.dir / "STATE.md").is_file() else {}
+        return retained_prerequisites(pl, nn, catalog, proposal=True, required=True)
+    name = args.milestone
+    dedup_require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", name), "expected a milestone name")
+    path = pl.dir / "milestones" / name / "notes" / f"{name}-plan.md"
+    try:
+        dedup_require(path.resolve() == path and path.is_relative_to(pl.root), "unsafe milestone plan path")
+        adapter = native_adapter()
+        db = adapter["Checkout"](pl.root, sys.modules[__name__], revision=dedup_revision(pl.root))
+        unit = adapter["Milestone"](db, PLANNING, name, "phase-1")
+        policy, _ = unit.prerequisite_policy(db.head)
+        return check_prerequisites(pl.root, path.read_bytes(), revision=None, required=True, policy=policy)
+    except (ValueError, OSError, subprocess.SubprocessError) as exc:
+        raise ValueError(f"{path.relative_to(pl.root)}: {exc}") from exc
+
+
+def cmd_adoption(pl, args):
+    unit = args.phase is not None or args.milestone is not None
+    if unit != (args.permit is not None):
+        raise ToolError("USAGE", "use --permit with one --phase or --milestone", exit_code=2)
+    try:
+        if args.permit:
+            checked = prerequisite_proposal(pl, args)
+            scope = checked.policy
+            dedup_require(isinstance(scope, dict) and scope["application"] == args.permit,
+                          "permission must match the checked adoption action")
+            return dict(route=dict(scope, skill=APPLICATION_ROUTES[args.permit]),
+                        prerequisites_sha256=checked.identity)
+        mode, contents = adoption_setting(pl.root)
+        result = dict(mode=mode, source=ADOPTION_FILE if contents is not None else "default", file=ADOPTION_FILE,
+                      modes=ADOPTION_MODES, scope=ADOPTION_MODES[mode])
+        if args.preview:
+            proposed = json.dumps(dict(version=1, mode=args.preview), separators=(",", ":")) + "\n"
+            result.update(preview=dict(mode=args.preview, scope=ADOPTION_MODES[args.preview], contents=proposed,
+                                       action="create" if contents is None else "replace"),
+                          rollback=dict(action="remove" if contents is None else "restore", contents=contents),
+                          instruction="Save and commit the preview contents to select the default for new work.")
+        return result
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
+        raise ToolError("BAD_ADOPTION", str(exc)) from exc
 
 
 def _premise_notes(pl, folder, nn):
@@ -2587,7 +3076,7 @@ def check_prototype(pl, nn, plans, folder, rows):
                           "only independent leaf plans without product claims may join the prototype in wave 1")
 
 
-def check_plans(pl: Planning, nn: str) -> tuple:
+def check_plans(pl: Planning, nn: str, *, prerequisites=True) -> tuple:
     """The plans of a phase together; returns (issues, warnings). Every contract test id in the
     Traceability table of NN-TESTS.md is turned green by a task, the requirements the plans
     name are the phase's, every plan names a requirement and gives each task a verify command,
@@ -2608,6 +3097,14 @@ def check_plans(pl: Planning, nn: str) -> tuple:
                   for name, plan in plans.items() for task in plan["tasks"] if not task["verify"])
     tests = pdir / (nn + "-TESTS.md")
     try:
+        if prerequisites:
+            catalog = prerequisite_catalog(pl, nn) if (pl.dir / "STATE.md").is_file() else {}
+            if catalog:
+                state = pl.state()
+                amendment = state.get("phase_status") == "gaps_found" and norm_phase(state["current_phase"]) == nn
+                retained_prerequisites(pl, nn, catalog, proposal=amendment)
+            else:
+                retained_prerequisites(pl, nn, catalog, proposal=True)
         current = roadmap_mvp(pl, nn)
         folder, rows = traceability(tests.read_text(encoding="utf-8") if tests.is_file() else "", strict=current)
         if current:
@@ -5763,7 +6260,7 @@ def cmd_wave_exposure(pl, args):
                         "Check the full commit ID, phase, wave, source root and numbered plans.") from exc
 
 
-def wave_layout(pl, nn):
+def wave_layout(pl, nn, candidate=None):
     marker, evidence = dedup_locations(pl, nn)
     contract = dedup_read(pl.root, marker)
     dedup_require(contract, f"initialize prior approvals with dedup-init {nn} --approved-rev COMMIT")
@@ -5789,9 +6286,11 @@ def wave_layout(pl, nn):
         catalog = dedup_read(pl.root,manifest)
         current = {Path(name).name:dedup_digest((pl.root/name).read_bytes()) for name in inventory}
         dedup_require(catalog and current == catalog["files"] and
-                      dedup_digest(json.dumps(current,sort_keys=True).encode()) == pointer,
+                      plan_set_id(current, catalog.get("prerequisites_sha256")) == pointer,
                       "approved plan inventory changed; run advance --to gaps_found to re-enter planning")
+        retained_prerequisites(pl, nn, catalog, candidate)
     else:
+        retained_prerequisites(pl, nn, {})
         known = {p.name for p in (evidence/"accepted").glob("*") if p.is_dir()}
         known.update(Path(p).name.removesuffix("-PLAN.md") for p in contract.get("legacy",{}))
         dedup_require(known <= {v["id"] for v in inventory.values()}, "approved plan missing from inventory")
@@ -6391,7 +6890,7 @@ def wave_approved_plan_additions(pl, nn, old, current, changed):
         catalog = json.loads(source[1])
         files = catalog["files"]
         if catalog.get("version") != 1 or catalog.get("phase") != nn or (
-                dedup_digest(json.dumps(files, sort_keys=True).encode()) != ident):
+                plan_set_id(files, catalog.get("prerequisites_sha256")) != ident):
             return set()
         inventories.append(files)
     previous, updated = inventories
@@ -6677,7 +7176,7 @@ def cmd_wave_adopt(pl, args):
         with dedup_lock(pl):
             nn = norm_phase(args.phase)
             ref, tip = wave_context(pl, nn)
-            _, _, _, home = wave_layout(pl, nn)
+            _, _, _, home = wave_layout(pl, nn, args.head)
             if args.propose:
                 dedup_require(args.head is None, "--head is only used with --dec")
                 return wave_adoption(pl, nn, ref, tip, tip)
@@ -6761,7 +7260,7 @@ def cmd_wave(pl, args):
         with dedup_lock(pl):
             nn, w = norm_phase(args.phase), args.wave
             ref, head = wave_context(pl, nn)
-            plans, waves, legacy, home = wave_layout(pl,nn)
+            plans, waves, legacy, home = wave_layout(pl, nn, getattr(args, "candidate", None))
             legacy_here = any(p["id"] in legacy and p["wave"] == w for p in phase_plans(pl,nn).values())
             if w not in waves and legacy_here and args.cmd == "wave-start":
                 dedup_require(not args.restart, "legacy waves have no audited admission to restart")
@@ -6897,7 +7396,17 @@ def cmd_wave(pl, args):
 
 
 def cmd_check(pl: Planning, args) -> dict:
+    if args.prerequisites != (args.phase is not None or args.milestone is not None):
+        raise ToolError("USAGE", "use --prerequisites with exactly one of --milestone or --phase", exit_code=2)
     pl.require()
+    if args.prerequisites:
+        other = set(vars(args)) - {"cmd", "root", "format", "prerequisites", "phase", "milestone"}
+        if any(getattr(args, key) for key in other):
+            raise ToolError("USAGE", "run the prerequisite check on its own", exit_code=2)
+        try:
+            return dict(prerequisites_sha256=prerequisite_proposal(pl, args).identity)
+        except (ValueError, OSError) as exc:
+            raise ToolError("BAD_PREREQUISITE", str(exc)) from exc
     run_all = args.all or not any([args.context, args.plan, args.skill, args.ignored, args.testlock,
                                    args.docs, args.roadmap, args.requirements, args.state, args.prove,
                                    args.plans, args.scope, args.dedup, getattr(args, "probe", None)])
@@ -7079,13 +7588,13 @@ def _plan_approval_problems(pl: Planning, nn: str, current: bool, accepted) -> l
     problems = []
     try:
         if current:
-            issues, _ = check_plans(pl, nn)
+            issues, _ = check_plans(pl, nn, prerequisites=False)
             problems.extend("plans: " + i["message"] for i in issues)
         marker, evidence = dedup_locations(pl, nn)
         contract = dedup_read(pl.root, marker)
         if current and not problems and pl.state()["phase_status"] == "gaps_found":
             gap_prototype(pl, nn, phase_plans(pl, nn), evidence)
-        if (contract or pl.state()["phase_status"] == "tests_approved"
+        if (contract or pl.prerequisite_selection or pl.state()["phase_status"] == "tests_approved"
                 or (pl.state()["phase_status"] == "gaps_found" and phase_plans(pl, nn))):
             dedup_require(contract, f"run dedup-init {nn} before plan approval")
             paths = sorted(marker.parent.glob(nn + "-*-PLAN.md"))
@@ -7119,7 +7628,18 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
     except (OSError, ValueError) as exc:
         return [f"MVP initialization: {exc}"]
     if target == "plan_approved":
+        try:
+            catalog = prerequisite_catalog(pl, nn)
+            checked = retained_prerequisites(pl, nn, catalog, proposal=True, approving=True)
+            pl.prerequisite_selection = checked.identity
+        except (ValueError, OSError) as exc:
+            return [f"prerequisites: {exc}"]
         problems.extend(_plan_approval_problems(pl, nn, current, accepted))
+    elif target in ("implemented", "verified"):
+        try:
+            retained_prerequisites(pl, nn, prerequisite_catalog(pl, nn))
+        except (ValueError, OSError) as exc:
+            return [f"prerequisites: {exc}"]
     if (STATUSES.index(target) >= STATUSES.index("tests_approved")
             and context and context.is_file()
             and parse_frontmatter(context.read_text(encoding="utf-8")).get("evidence_gate") == "required"
@@ -7274,8 +7794,11 @@ def advance_locked(pl: Planning, args) -> dict:
                     dedup_publish(pl.root, evidence / "accepted" / result["plan"] /
                                   (result["plan_sha256"] + ".json"), result)
                 files = {Path(name).name:dedup_digest((pl.root/name).read_bytes()) for name in phase_plans(pl,nn)}
-                set_id = dedup_digest(json.dumps(files,sort_keys=True).encode())
-                dedup_publish(pl.root,evidence/"plan-sets"/(set_id+".json"),dict(version=1,phase=nn,files=files))
+                catalog = dict(version=1, phase=nn, files=files)
+                if pl.prerequisite_selection:
+                    catalog["prerequisites_sha256"] = pl.prerequisite_selection
+                set_id = plan_set_id(files, pl.prerequisite_selection)
+                dedup_publish(pl.root, evidence / "plan-sets" / (set_id + ".json"), catalog)
                 pointers = json.loads(state.get("dedup_plan_sets","{}"))
                 pointers[nn] = set_id
                 approved_state["dedup_plan_sets"] = json.dumps(pointers,sort_keys=True)
@@ -8113,7 +8636,8 @@ def trial_checker(pl: Planning) -> Path:
 
 
 def judge_phase_facts(pl: Planning, facts: dict, family="trials") -> list:
-    scope, code = ("branch", "BRANCH_JUDGE") if family == "branches" else ("trial", "TRIAL_JUDGE")
+    scope, code = {"branches": ("branch", "BRANCH_JUDGE"), "trials": ("trial", "TRIAL_JUDGE"),
+                   "prerequisites": ("prerequisite", "BAD_PREREQUISITE")}[family]
     checker = trial_checker(pl)
     if not checker.is_file():
         raise ToolError(code, "the installed components rule checker is missing",
@@ -8257,6 +8781,329 @@ def governed_replay(root, rev, branch):
     return False
 
 
+def _reader_module_nodes(tree):
+    """Only bindings in module code can supply globals to the selected functions."""
+    pending = list(tree.body)
+    while pending:
+        node = pending.pop()
+        yield node
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            pending.extend(ast.iter_child_nodes(node))
+
+
+def _reader_regex(expr, engines, imports):
+    """Recognize known regex bindings and distinctive pattern methods on unknown imports."""
+    if isinstance(expr, ast.Name):
+        return expr.id in engines
+    if isinstance(expr, ast.Attribute):
+        if (expr.attr in {"findall", "finditer", "fullmatch", "subn", "scanner"}
+                and isinstance(expr.value, ast.Name) and expr.value.id in imports):
+            return True
+        return _reader_regex(expr.value, engines, imports)
+    if isinstance(expr, ast.Call):
+        return _reader_regex(expr.func, engines, imports)
+    if isinstance(expr, ast.Subscript):
+        return _reader_regex(expr.value, engines, imports)
+    if isinstance(expr, (ast.List, ast.Tuple, ast.Set, ast.Dict)):
+        values = expr.values if isinstance(expr, ast.Dict) else expr.elts
+        return any(_reader_regex(item, engines, imports) for item in values)
+    if isinstance(expr, ast.NamedExpr):
+        return _reader_regex(expr.value, engines, imports)
+    return False
+
+
+def _reader_pairs(target, value):
+    """Pair literal unpacking elementwise. An unknown unpacking shares the RHS."""
+    if isinstance(target, ast.Name):
+        yield target, value
+    elif isinstance(target, ast.Starred):
+        yield from _reader_pairs(target.value, value)
+    elif isinstance(target, (ast.Tuple, ast.List)):
+        aligned = (isinstance(value, (ast.Tuple, ast.List)) and len(target.elts) == len(value.elts)
+                   and not any(isinstance(item, ast.Starred) for item in (*target.elts, *value.elts)))
+        for index, item in enumerate(target.elts):
+            yield from _reader_pairs(item, value.elts[index] if aligned else value)
+
+
+def _reader_assignments(node):
+    if isinstance(node, ast.Assign):
+        for target in node.targets:
+            yield from _reader_pairs(target, node.value)
+    elif isinstance(node, (ast.AnnAssign, ast.NamedExpr)) and node.value is not None:
+        yield from _reader_pairs(node.target, node.value)
+
+
+def _reader_imports(nodes, inherited=((), ())):
+    engines, imports = map(set, inherited)
+    assignments = []
+    for node in nodes:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                name = alias.asname or alias.name.split(".")[0]
+                module = node.module if isinstance(node, ast.ImportFrom) else alias.name
+                root = (module or "").split(".")[0]
+                if root in {"re", "regex"}:
+                    engines.add(name)
+                if name == "*" or root not in sys.stdlib_module_names or getattr(node, "level", 0):
+                    imports.add(name)
+        else:
+            assignments.extend(_reader_assignments(node))
+    # An imported matcher, a bound method and a compiled pattern can all be renamed.
+    while True:
+        sizes = len(engines), len(imports)
+        for target, value in assignments:
+            if _reader_regex(value, engines, imports):
+                engines.add(target.id)
+            elif isinstance(value, ast.Name) and value.id in imports:
+                imports.add(target.id)
+        if sizes == (len(engines), len(imports)):
+            return engines, imports
+
+
+def _reader_nodes(node):
+    """Walk statement code, skipping annotations on local variables."""
+    yield node
+    for child in ast.iter_child_nodes(node):
+        if isinstance(node, ast.AnnAssign) and child is node.annotation:
+            continue
+        yield from _reader_nodes(child)
+
+
+def _reader_value_names(expr):
+    """Names carried as text through simple transformations, as opposed to predicate results."""
+    if isinstance(expr, ast.Name):
+        yield expr
+    elif isinstance(expr, ast.Subscript):
+        yield from _reader_value_names(expr.value)
+    elif isinstance(expr, ast.Call) and isinstance(expr.func, ast.Attribute):
+        if expr.func.attr in {"strip", "lstrip", "rstrip", "replace", "removeprefix", "removesuffix",
+                              "decode", "encode", "lower", "upper", "casefold", "translate", "expandtabs",
+                              "join", "format", "format_map", "capitalize", "swapcase", "title", "zfill",
+                              "center", "ljust", "rjust"}:
+            yield from _reader_value_names(expr.func.value)
+            for arg in (*expr.args, *(kw.value for kw in expr.keywords)):
+                yield from _reader_value_names(arg)
+    elif isinstance(expr, (ast.BinOp, ast.JoinedStr, ast.FormattedValue, ast.Tuple, ast.List, ast.Set, ast.Dict)):
+        for child in ast.iter_child_nodes(expr):
+            yield from _reader_value_names(child)
+    elif isinstance(expr, ast.IfExp):
+        yield from _reader_value_names(expr.body)
+        yield from _reader_value_names(expr.orelse)
+
+
+_READER_DIVISIONS = {"split", "rsplit", "splitlines", "partition", "rpartition"}
+
+
+def _reader_body_uses(fn, body):
+    """Track straight-line rebindings. Merge possible assignments inside compound statements."""
+    versions, loads, dependencies = {}, {}, {}
+    for stmt in fn.body:
+        nodes = list(_reader_nodes(stmt))
+        for node in nodes:
+            if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+                loads[node] = versions.get(node.id, node.id)
+        for node in nodes:
+            for target, value in _reader_assignments(node):
+                if node is stmt:
+                    versions[target.id] = target
+                version = versions.get(target.id, target.id)
+                if (isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute)
+                        and value.func.attr in _READER_DIVISIONS):
+                    # Unpacked delimiter splits introduce separate header and body values.
+                    if (value.func.attr != "splitlines" and isinstance(node, ast.Assign)
+                            and value is node.value and target not in node.targets):
+                        continue
+                    value = value.func.value
+                dependencies.setdefault(version, set()).update(loads[n] for n in _reader_value_names(value))
+    # A call on an alias can share its input with an earlier name or with
+    # another derived value. Follow sources first, then users of those sources.
+    related = {loads[body]}
+    pending = list(related)
+    while pending:
+        for source in dependencies.get(pending.pop(), ()):
+            if source not in related:
+                related.add(source)
+                pending.append(source)
+    while more := {version for version, sources in dependencies.items() if sources & related} - related:
+        related.update(more)
+    return {node for node, version in loads.items() if version in related}
+
+
+def _reader_candidates(reader, parameters):
+    """Discard unused inputs and metadata used only in equality checks against literals."""
+    nodes = [node for stmt in reader.body for node in _reader_nodes(stmt)]
+    metadata = set()
+    for node in nodes:
+        if isinstance(node, ast.Compare) and len(node.ops) == 1 and isinstance(node.ops[0], (ast.Eq, ast.NotEq)):
+            left, right = node.left, node.comparators[0]
+            if isinstance(left, ast.Constant):
+                metadata.add(right)
+            if isinstance(right, ast.Constant):
+                metadata.add(left)
+    return {node.id for node in nodes if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
+            and node not in metadata and node.id in parameters}
+
+
+def _reader_eager(parent, child):
+    """Which subexpressions of this statement must be evaluated on entry?"""
+    if isinstance(parent, (ast.If, ast.IfExp, ast.While)):
+        return child is parent.test
+    if isinstance(parent, ast.For):
+        return child is parent.iter
+    if isinstance(parent, ast.BoolOp):
+        return child is parent.values[0]
+    if isinstance(parent, ast.Compare):
+        return child in (parent.left, parent.comparators[0])
+    if isinstance(parent, ast.stmt):
+        return isinstance(parent, (ast.Expr, ast.Return, ast.Assign, ast.AnnAssign)) and child is parent.value
+    return not isinstance(parent, (ast.ListComp, ast.DictComp, ast.SetComp, ast.GeneratorExp))
+
+
+class ReaderAudit:
+    """Syntactic evidence for the named pair and direct local reader dependencies."""
+
+    def __init__(self, tree, data):
+        self.data = data
+        nodes = list(_reader_module_nodes(tree))
+        self.functions = {n.name: n for n in nodes if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))}
+        _, self.ambiguous = _exposure_bindings(tree)
+        self.imports = _reader_imports(nodes)
+
+    def refuse(self, name, node, reason):
+        line = getattr(node, "lineno", 1)
+        message = f"{self.data['source']}:{line} ({name}): {reason}"
+        raise ToolError("READER_AUDIT", message, data=dict(self.data, line=line, function=name))
+
+    def function(self, name):
+        fn = self.functions.get(name)
+        if fn is None or name in self.ambiguous:
+            self.refuse(name, fn, "missing or ambiguous module function")
+        if not isinstance(fn, ast.FunctionDef) or fn.decorator_list:
+            self.refuse(name, fn, "expected an undecorated module function")
+        if all(isinstance(stmt, ast.Pass) or isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant)
+               for stmt in fn.body):
+            self.refuse(name, fn, "empty function")
+        self.data["inspected"][name] = fn.lineno
+        return fn
+
+    def calls(self, fn):
+        nodes = [node for stmt in fn.body for node in _reader_nodes(stmt)]
+        comprehension_targets = {n for node in nodes if isinstance(node, ast.comprehension)
+                                 for n in ast.walk(node.target)}
+        local = {n.id for n in nodes if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del))
+                 and n not in comprehension_targets}
+        parameters = fn.args
+        local.update(n.arg for n in (*parameters.posonlyargs, *parameters.args, *parameters.kwonlyargs,
+                                     parameters.vararg, parameters.kwarg) if n is not None)
+        local.update(n.asname or n.name.split(".")[0] for n in nodes if isinstance(n, ast.alias))
+        local.update(n.name for n in nodes if isinstance(n, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and n.name)
+        local.difference_update(name for node in nodes if isinstance(node, ast.Global) for name in node.names)
+        bindings = _reader_imports(nodes, (names - local for names in self.imports))
+        if "*" in bindings[1]:
+            self.refuse(fn.name, fn, "unsupported wildcard import")
+        for node in nodes:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                self.refuse(fn.name, node, "unsupported nested scope")
+            if isinstance(node, ast.Call):
+                name = node.func.id if isinstance(node.func, ast.Name) else None
+                if name in self.functions and name in local:
+                    self.refuse(fn.name, node, f"ambiguous local binding for {name}")
+                if name not in self.functions and (name in local or name in self.ambiguous):
+                    name = None
+                yield node, name, _reader_regex(node.func, *bindings)
+
+    def inspect_reader(self, name):
+        pending = [name]
+        while pending:
+            name = pending.pop()
+            if name in self.data["inspected"]:
+                continue
+            fn = self.function(name)
+            for call, target, regex in self.calls(fn):
+                if regex:
+                    self.refuse(name, call, "regex call in structured reader")
+                if target in self.functions:
+                    pending.append(target)
+
+    def owner_call(self, fn, calls, reader, parameter):
+        owners = sorted((call for call, target, _ in calls if target == reader.name),
+                        key=lambda n: (n.lineno, n.col_offset))
+        if len(owners) != 1:
+            self.refuse(fn.name, owners[1] if owners else fn, f"expected one direct call to {reader.name}")
+        owner, = owners
+        for stmt in fn.body:
+            if owner in ast.walk(stmt):
+                break
+            for node in ast.walk(stmt):
+                if isinstance(node, ast.Return):
+                    self.refuse(fn.name, node, "return can bypass reader")
+        else:
+            self.refuse(fn.name, fn, f"expected one direct call to {reader.name}")
+        parents = {child: node for node in ast.walk(stmt) for child in ast.iter_child_nodes(node)}
+        child = owner
+        while parent := parents.get(child):
+            if not _reader_eager(parent, child):
+                self.refuse(fn.name, owner, "unsupported call context can bypass reader")
+            child = parent
+        positional = [p.arg for p in reader.args.posonlyargs + reader.args.args]
+        parameters = positional + [p.arg for p in reader.args.kwonlyargs]
+        if not parameters:
+            self.refuse(reader.name, reader, "expected an explicit body parameter")
+        if parameter is None:
+            candidates = set(parameters) if len(parameters) == 1 else _reader_candidates(reader, parameters)
+            if len(candidates) != 1:
+                self.refuse(reader.name, reader, "select the body parameter with --body-parameter")
+            parameter, = candidates
+        if parameter not in parameters:
+            self.refuse(reader.name, reader, "unknown body parameter")
+        if any(isinstance(arg, ast.Starred) for arg in owner.args) or any(kw.arg is None for kw in owner.keywords):
+            self.refuse(fn.name, owner, "unsupported argument unpacking in reader call")
+        values = [arg for param, arg in zip(positional, owner.args) if param == parameter]
+        values.extend(kw.value for kw in owner.keywords if kw.arg == parameter)
+        if len(values) != 1 or not isinstance(values[0], ast.Name):
+            self.refuse(fn.name, owner, "expected a named body argument")
+        return owner, _reader_body_uses(fn, values[0])
+
+    def inspect_consumer(self, name, reader, parameter):
+        fn = self.function(name)
+        calls = list(self.calls(fn))
+        owner, uses = self.owner_call(fn, calls, self.functions[reader], parameter)
+        for call, target, regex in calls:
+            if call is owner:
+                continue
+            arguments = [*call.args, *(kw.value for kw in call.keywords)]
+            forwards_body = any(n in uses for arg in arguments for n in _reader_value_names(arg))
+            method = call.func
+            divides_body = (isinstance(method, ast.Attribute)
+                            and method.attr in _READER_DIVISIONS
+                            and any(n in uses for n in ast.walk(method.value)))
+            predicate = target in {"len", "bool", "isinstance"} and target not in self.functions
+            if divides_body or regex and any(n in uses for n in ast.walk(call)) or forwards_body and not predicate:
+                self.refuse(name, call, "possible second parse of the reader body")
+
+
+def cmd_reader_audit(pl, args):
+    data = dict(source=args.source, reader=args.reader, consumer=args.consumer, inspected={})
+    try:
+        path = pl.root / dedup_path(args.source)
+        if (path.suffix != ".py" or Path(args.source).anchor or not path.is_relative_to(pl.root)
+                or path.resolve() != path or not path.is_file()):
+            raise ValueError("expected a project-relative regular Python file")
+        raw = path.read_bytes()
+        data["sha256"] = dedup_digest(raw)
+        tree = ast.parse(raw, filename=args.source)
+        compile(tree, args.source, "exec")  # Check scope errors that ast.parse alone accepts.
+        if args.reader == args.consumer or not all(n.isidentifier() for n in (args.reader, args.consumer)):
+            raise ValueError("select two distinct module function names")
+        audit = ReaderAudit(tree, data)
+        audit.inspect_reader(args.reader)
+        audit.inspect_consumer(args.consumer, args.reader, args.body_parameter)
+    except (ValueError, OSError, RuntimeError, SyntaxError) as exc:
+        line = getattr(exc, "lineno", None) or 0
+        raise ToolError("READER_AUDIT", f"{args.source}:{line}: {exc}", data=dict(data, line=line)) from exc
+    return data
+
+
 def cmd_milestone(pl, args):
     return native_adapter()["run"](pl, args, sys.modules[__name__])
 
@@ -8271,6 +9118,8 @@ class SingleValue(argparse.Action):
 
 
 COMMANDS = {
+    "reader-audit": cmd_reader_audit,
+    "adoption": cmd_adoption,
     "milestone": cmd_milestone,
     "wave-exposure": cmd_wave_exposure,
     "wave-start": cmd_wave, "wave-accept": cmd_wave, "wave-adopt": cmd_wave_adopt, "dedup-audit": cmd_dedup_audit, "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
@@ -8296,6 +9145,17 @@ def build_parser() -> Parser:
     common.add_argument("--format", choices=["json", "md"], default=argparse.SUPPRESS)
     common.add_argument("--root", default=argparse.SUPPRESS)
     sub = parser.add_subparsers(dest="cmd", required=True, parser_class=Parser)
+    p = sub.add_parser("reader-audit", parents=[common], allow_abbrev=False, help="inspect one reader and its consumer")
+    for option in ("--source", "--reader", "--consumer"):
+        p.add_argument(option, required=True, action=SingleValue)
+    p.add_argument("--body-parameter", action=SingleValue, help="reader parameter that receives the structured text")
+    p = sub.add_parser("adoption", parents=[common], allow_abbrev=False, help="preview adoption or show a requested route")
+    action = p.add_mutually_exclusive_group()
+    action.add_argument("--preview", choices=ADOPTION_MODES, action=SingleValue)
+    action.add_argument("--permit", choices=APPLICATION_ROUTES, action=SingleValue)
+    subject = p.add_mutually_exclusive_group()
+    subject.add_argument("--phase", action=SingleValue)
+    subject.add_argument("--milestone", action=SingleValue)
     p = sub.add_parser("milestone", parents=[common], allow_abbrev=False,
                        help="check native milestone evidence or checkpoint a phase")
     p.add_argument("action", choices=("setup", "status", "check", "branch", "start", "pause", "resume", "amend",
@@ -8335,6 +9195,10 @@ def build_parser() -> Parser:
     p.add_argument("action", choices=["list", "get"])
     p.add_argument("phase", nargs="?")
     p = sub.add_parser("check", parents=[common])
+    p.add_argument("--prerequisites", action="store_true")
+    subject = p.add_mutually_exclusive_group()
+    subject.add_argument("--phase", action=SingleValue)
+    subject.add_argument("--milestone", action=SingleValue)
     for flag in ("--all", "--ignored", "--docs", "--roadmap", "--requirements", "--state"):
         p.add_argument(flag, action="store_true")
     for flag in ("--context", "--plan", "--skill", "--testlock", "--prove", "--plans", "--scope", "--base", "--candidate", "--dedup"):

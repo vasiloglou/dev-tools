@@ -1,0 +1,1222 @@
+{
+ ".planning/milestones/agent-context-selection/001-plan.md": [
+  "4e19b53adfc4c6cc787ff384f72ae0e71323b916a957c35fe2f48efb790376f2",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/agent-context-selection/002-phase-1.md": [
+  "de9557e6b4e2ee21d74472c6a06e9bcc9c37789d3e43d5cdc6e7e68c8cb4dcbb",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/agent-context-selection/003-phase-2.md": [
+  "15011618a9106bae8e479c6ea855e6d0f8bce05d93237683d173311fd5a6131e",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/agent-context-selection/004-plan.md": [
+  "280893388a2603157a23c67a2e2f20a8c2291983cd60fb6919417024b0a00c15",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/agent-context-selection/005-phase-3.md": [
+  "5871169ee019111ca5a3a837b30a01db9b9d349a9c02424bbad8ed6e529b2c07",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/agent-context-selection/006-close.md": [
+  "f9c46587f232a2fead4e95a3040141549ea3a33e10775623420964305ba0bed2",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/agent-quality/001-plan.md": [
+  "ee87ab310aa83619c1336aaef46da7b3e684943fddce876372317dd99a51c77e",
+  "25f986089c47df8bad708c728a4a2f3ccc71554502e965ca285edac1de50705c",
+  "accepted"
+ ],
+ ".planning/milestones/agent-quality/002-phase-1.md": [
+  "fc672318c39e77878212fe282c78bd98ca990ce31ce5e18043996d696a169b6e",
+  "aa8cafdda5cbbd1ce89e43d7b2e6c846cce65b01a414ac1c00d444cf3790e899",
+  "missing or ambiguous record section: ## Open questions"
+ ],
+ ".planning/milestones/agent-quality/003-phase-2.md": [
+  "210cb38f003e05fbfa238b4e889fc6955b385081ad257acbc31a0d92fb3bd8b1",
+  "aa8cafdda5cbbd1ce89e43d7b2e6c846cce65b01a414ac1c00d444cf3790e899",
+  "missing or ambiguous record section: ## Open questions"
+ ],
+ ".planning/milestones/agent-quality/004-phase-3.md": [
+  "277a64a8c9ceadc52e839c0ffb31646f10510783d15b8e2f7427c3feef94e263",
+  "aa8cafdda5cbbd1ce89e43d7b2e6c846cce65b01a414ac1c00d444cf3790e899",
+  "missing or ambiguous record section: ## Open questions"
+ ],
+ ".planning/milestones/agent-quality/005-phase-4.md": [
+  "19b87878c1463ecf6d490ebc3ec72a5cb806d65b21ca61eb04d9d5c75e6d8fa0",
+  "962007cf048917b2fde2dc693dd90b4463746d6a25cd28637b54a57f441822af",
+  "missing or ambiguous record section: ## Boundary"
+ ],
+ ".planning/milestones/agent-quality/006-phase-5.md": [
+  "92fff4914c05a3f14ed09a735918724184d31fb698c8b5413f02346be5fc0204",
+  "962007cf048917b2fde2dc693dd90b4463746d6a25cd28637b54a57f441822af",
+  "missing or ambiguous record section: ## Boundary"
+ ],
+ ".planning/milestones/agent-quality/007-phase-6.md": [
+  "c983ff5d9e60e5a572b4114107a570db7621a6daab9da20186194cae7cc51a77",
+  "962007cf048917b2fde2dc693dd90b4463746d6a25cd28637b54a57f441822af",
+  "missing or ambiguous record section: ## Boundary"
+ ],
+ ".planning/milestones/agent-quality/008-close.md": [
+  "bf485aa7480fbadbf10cc98cfaf7f217611f9a971b58b713761242b2b5b55fc3",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/agy-review/001-plan.md": [
+  "a49c2a4cefc8e3629f6e84d4d79fad7dce79e51d1a089771595d2f4966f0904c",
+  "845741312e9c8f1fe6f7eb2723bb8aa14c20ef87e343c30d3e47bb07c199a721",
+  "accepted"
+ ],
+ ".planning/milestones/agy-review/002-phase-1.md": [
+  "81e8089eab214b4329337bc41187b0a226ffa0748fff9dc3f011f9b093f3e071",
+  "13fd262f4eed9e0a7cbe2fc2633b3374e78c95121f9602f0705bbbdf16ef4102",
+  "accepted"
+ ],
+ ".planning/milestones/agy-review/003-close.md": [
+  "31a8e2c9972e524367ca7651722c3efd771c76fdfa79bc798d8a7edac5393b08",
+  "d45be7db4b9dc8f9e06ec7323e35e578439f5462c5d4e0bb6544e2b183dc9c81",
+  "missing or ambiguous record section: ## Refactoring review"
+ ],
+ ".planning/milestones/architecture-ontology/001-plan.md": [
+  "1d3cf99c0d1af310f93448a9757f9db492d82f006c82e172d85d4bab8c181c72",
+  "a98a4a47a63cbf65b89dd8b300fb3b9fe31bc1e32bd73fc7c03464df50b0a8e4",
+  "accepted"
+ ],
+ ".planning/milestones/architecture-ontology/002-amendment.md": [
+  "4804f5147a95a4902de467fa3becbf755f9acf3e1cd54b068fa6b1b46ff28287",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/architecture-ontology/003-phase-1.md": [
+  "efc2c0a66f3bb460a3e6a730590a61d268a9cd55de48dd8270216b7c47ae7bf2",
+  "ac60e83ec3afa5f6679508972dcf1ad35bf292b9504d41eb139fa47683d7ed5b",
+  "accepted"
+ ],
+ ".planning/milestones/architecture-ontology/004-phase-2.md": [
+  "cb33eb81df68076687ef7fdc59bbf1a3a5b7c9a2caa94a44b59b1e00f9700870",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/architecture-ontology/005-phase-3.md": [
+  "6d094f7100b528f8c158179b5d954fc458b75df987a88df71c1e40377b01da3d",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/architecture-ontology/006-phase-4.md": [
+  "00d8d10c3182b047bcc21c4dec756a1f916cb4a49e081e9e1f1650f14b793ab4",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/architecture-ontology/007-phase-5.md": [
+  "b751da68613d7f2500404ef033a94fc8cfb719061802899661c4e5b7ff9095d1",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/architecture-ontology/008-phase-6.md": [
+  "d79a7694edd734a848cf40f3d6f0a22934b6ef8c8377137a7fabcb191ca383d3",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/architecture-ontology/009-close-review.md": [
+  "b362296d251b0aac884c9d52c947d1412891f81f60234089185d70e96c169c19",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/architecture-ontology/010-merged-code-review.md": [
+  "0a580c9985ce1e5e1325509c109bd9439224f7d5f0ae47b1267f93528aaa9a3e",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/architecture-ontology/011-repair-review.md": [
+  "4f1ffed9dd4ee33cd3297f5d3ac5d5bd6fd5d54be5ef6094d6b097c71b0e6a42",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/architecture-ontology/012-close.md": [
+  "736a687fcf68326f294a53c543c1fc735a6a9c398b6ce9c9c68577ecb0a94ef8",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/architecture-ontology/013-close.md": [
+  "623ec2d9fd67220b4517bef743f545f49fe53f1429587910da000016d296d3d6",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/ask-phase-capture-hooks/001-plan.md": [
+  "6012e364c49b4c4f71f03af83c6f4e34401047f21ddb22e41cb134589c4e07c3",
+  "913dc34903e56775ac6555b385ae1bec97694762d56b7a823795f612cf3b675a",
+  "accepted"
+ ],
+ ".planning/milestones/ask-phase-capture-hooks/002-phase-1.md": [
+  "fb801f4abd4a72548d6f0c9e5f36bb7f927b6f6cf5958ca3a590709b45be2030",
+  "899a1792d3d3e95b1690d2db937fc61943458ff64546628ae09fe0774c71e816",
+  "accepted"
+ ],
+ ".planning/milestones/ask-phase-capture-hooks/003-close.md": [
+  "1e0c83e2fb23eae63bb5e4d088b45e404925322ad17d9cdb82cb6e3d5fbb555e",
+  "d45be7db4b9dc8f9e06ec7323e35e578439f5462c5d4e0bb6544e2b183dc9c81",
+  "missing or ambiguous record section: ## Refactoring review"
+ ],
+ ".planning/milestones/auto-workflow-gates/001-plan.md": [
+  "61b0dd71e53d93772094e7a00824dff9aafd270f2782115056533fd992196940",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/auto-workflow-gates/002-phase-1.md": [
+  "75d715c42a2f44c4b0833bcbabc88cd33f5e53e6568c10ea6470dbd0d86ec407",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/auto-workflow-gates/003-close.md": [
+  "a54d1e872ab9ab9500438067001a8a20d318ce0d4f285952551fee614a838145",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/automatic-workflow-routing/001-plan.md": [
+  "08e1c6f3bd52c0525eadc607658796afcb8d7d5125ea82c05b436f9ed42d4b4a",
+  "1c31855589c9b6ac4411682f5f0478496ca383e8c66f396f1a75363b73702f1b",
+  "accepted"
+ ],
+ ".planning/milestones/automatic-workflow-routing/002-phase-1.md": [
+  "2430f2108faf2ed4c8c583b5c8c8580670fc2f65bfd7de26dfc2d7a40ad4a124",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/automatic-workflow-routing/003-phase-2.md": [
+  "e6f4488c10208dbd10f6d8dc4e75e49ebaae6219a53dfa20e51de57ee4efd077",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/automatic-workflow-routing/004-phase-3.md": [
+  "807aa35f7d135b50f589d8530560f902c92ba3fbad4540bdd9cad52ecd8069a5",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/automatic-workflow-routing/005-phase-4.md": [
+  "84714921cf9af94eb2ab79bb342c971bb53fb88906e49765f743f59a81079bfe",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/automatic-workflow-routing/006-close.md": [
+  "5c5ad41aed8f81bd34dd167588cbce074981cf6c2a1bb9d8825c591ccd82b442",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/component-index/001-plan.md": [
+  "5efa7b890a4036186851c8a7e32a51dd3a4e17f816eddc06567dedf20b7c0b74",
+  "069be258080aa2c10d6f4a817e8633bf3a017e1514576220676a0cca30ddad1c",
+  "accepted"
+ ],
+ ".planning/milestones/component-index/002-phase-1.md": [
+  "c522ddb42eccb62b94f19480211ea46a821e1fd3190e76858b5b112f47bfcf03",
+  "12e588046a142a63d152b70ce2620276f13254259b5f2fca2756ef3db9075ef0",
+  "accepted"
+ ],
+ ".planning/milestones/component-index/003-phase-2.md": [
+  "b8aa7fba44e8a384390ebd06329fec6b99409d5cd48c28dba030bce83acedf19",
+  "e9c979a33566688ff8388fe2f67b9e8db01514e70d8e07704cfca942cd5924ea",
+  "accepted"
+ ],
+ ".planning/milestones/component-index/004-phase-3.md": [
+  "fc7445dd41398c3d6e21e139669fd7d7a156aa87b6f30b652bb487fb5d11f9c0",
+  "96bba1b015f129eedca0fe078268cba54562668f95849f525c6a1727c5a0aacc",
+  "accepted"
+ ],
+ ".planning/milestones/component-index/005-phase-3-reread.md": [
+  "f2e6b7c0c7f39760a5969ce5f5044c4715b938e010d1f8514bc3a3639bf4c9ad",
+  "d127329d8402fb56ba392dee2e3ba3f4c88a12ca1fb3e31960fa994155bcf42f",
+  "accepted"
+ ],
+ ".planning/milestones/component-index/006-phase-4.md": [
+  "66f696e67adb095ff06b9bbccf0055ce6ce946de238404fd59b60331a617aa75",
+  "fdc7203146aad0f3c3aedd9bdbb37c51dc22dc0c1ba478ddb525bc9d996dd4dd",
+  "accepted"
+ ],
+ ".planning/milestones/component-index/007-close.md": [
+  "219ea60d29886c5952bd0b7f1e8dde92a3d6390436e2d10fe35d8e5a27cd68bd",
+  "aa8cafdda5cbbd1ce89e43d7b2e6c846cce65b01a414ac1c00d444cf3790e899",
+  "missing or ambiguous record section: ## Open questions"
+ ],
+ ".planning/milestones/component-index/008-close-correction.md": [
+  "534f3cf94118c94a78cee2d9ff0d1a559e2cadf809f9abd1cfee8e137b292ac8",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/consumer-readiness/001-plan.md": [
+  "29e0a812bf8434a71b9639b8e292c98525d689e4eae7f8523b7564e423e14670",
+  "1c66b896c3693df6534f1b21d6e381a14255b2f4bc293f4eea0e34c8cbbf9aca",
+  "accepted"
+ ],
+ ".planning/milestones/consumer-readiness/002-phase-1.md": [
+  "c4a287e2f8cf42e272741131ed4d985bc9ed1b9a67ef714b53facdbdc7ea24bc",
+  "ef63f9e8cb9884a2d332f830dee46d3a95fe8255f9bc85953a78a29e3d1720eb",
+  "accepted"
+ ],
+ ".planning/milestones/consumer-readiness/003-phase-2.md": [
+  "706121deb5f1454cc3755d3d757b000d9a7691153715fa7f36e0eab09603cf74",
+  "1e3c83e3f2d47ae88ee2e397e1b437610dc580de96ae2f4ea4a6d44c4b0453be",
+  "accepted"
+ ],
+ ".planning/milestones/consumer-readiness/004-phase-3.md": [
+  "0c3d4da54df3ea978226096f2c8f4688d582df648cbadee7a7b00198620be1fd",
+  "e0d60d0e67821d90580136fefe28c0d064e895481d02ca97c699f953038fd312",
+  "accepted"
+ ],
+ ".planning/milestones/consumer-readiness/005-phase-4.md": [
+  "412a31f04a8bac06f0a1209e112391baa3a0d0610ffdcca8b79e359d86f7c537",
+  "39f1f39c610300ab29e66edf29eacecaad632dc7928fcd13504f3f56c132d19f",
+  "accepted"
+ ],
+ ".planning/milestones/consumer-readiness/006-phase-5.md": [
+  "23ba448980d457e04869d854b401fac0482f91c6f49391a410b8210e738eabf2",
+  "718aa55bce8e3b9ed13df1bb998d16406293ecdd4fa91794962dc87680cb700b",
+  "accepted"
+ ],
+ ".planning/milestones/consumer-readiness/007-phase-6.md": [
+  "c4f332c8f0ca25d95c214f2e8fd7b31549b54236ebf53acca6b6f530e0d993bc",
+  "49164b89562c120bccddee50ca8092237565745669c0fbd248b8d59bc661be1a",
+  "accepted"
+ ],
+ ".planning/milestones/consumer-readiness/008-close.md": [
+  "1a567ed91c8f79d5d7e3f0cf0314d1f14ebd028f4ce1f5e941acb8c64fbd1f2a",
+  "7bf064625edbe6b806562e5f9ac445a6a8b15cc96ac4704ec78db79449714b35",
+  "accepted"
+ ],
+ ".planning/milestones/dependency-exposure/001-plan.md": [
+  "dbdede83f2c87dbee9b49b18a160199725b69eb0cde7b915b50dedf93542778f",
+  "9955e0e18a54a6821fc3ee97cfac6b0883261caad5a603d2934f7caf9325afde",
+  "accepted"
+ ],
+ ".planning/milestones/dependency-exposure/002-phase-1.md": [
+  "91de5c6bf7a3d0627a5512d39e3d4221f57506fc7a66bdf5bf9caad4595bc57c",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/dependency-exposure/003-phase-2.md": [
+  "17fa8c9f39b08b6b5ba7ec993d4e6162e8de4c8b874f486afc3d2a95f6a26bca",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/dependency-exposure/004-phase-3.md": [
+  "d3c67d98f4ba66522a8dbb40131ba4c4f7c4fc7b065412283c172b2a9e608978",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/dependency-exposure/005-phase-4.md": [
+  "c7c73060a84b2a827c60f4d47e52ad37851c462440e82fc789c04e668170395e",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/dependency-exposure/006-close.md": [
+  "369d77bc4fef31049ff156893bcf2c54fbaf35cafadd62d00c42c0959d71481c",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/dependency-update-routing/001-plan.md": [
+  "54634dbf296a7a7e7f6d67a227dbb2018971347c9913aa468098b58a914f6530",
+  "51083615eabfa4c88f2adf2c74762b4924f0c50fea1b28eb12235ced19962667",
+  "accepted"
+ ],
+ ".planning/milestones/dependency-update-routing/002-phase-1.md": [
+  "debacee6323cfbfbe3b81e143cdbfb89477e374312a851a06422b9ac14a1d590",
+  "d6fe2905c8289e7cc077a9a49687cef523a9eb395d898aa6217dd4765f95e56d",
+  "accepted"
+ ],
+ ".planning/milestones/dependency-update-routing/003-phase-2.md": [
+  "968617a7401c20ff3091af1040274aa555427193486ff358a7514b6a38ccf684",
+  "87fc97d87561851b3d2b1a9d18ff2704d2b8ee6f8b0cc88148e848965025eb0c",
+  "accepted"
+ ],
+ ".planning/milestones/dependency-update-routing/004-phase-3.md": [
+  "4c0351cbf6b1f4400445e94a85a2766c03d68d67da4ca088b1ae80cefa60be11",
+  "962007cf048917b2fde2dc693dd90b4463746d6a25cd28637b54a57f441822af",
+  "missing or ambiguous record section: ## Boundary"
+ ],
+ ".planning/milestones/dependency-update-routing/005-phase-4.md": [
+  "65b502c5d89d61050c7ed26969bbecba79bc56d24115dea00285ee5222a6fdc9",
+  "962007cf048917b2fde2dc693dd90b4463746d6a25cd28637b54a57f441822af",
+  "missing or ambiguous record section: ## Boundary"
+ ],
+ ".planning/milestones/dependency-update-routing/006-close.md": [
+  "756472b5c1b11b3b6f68246563f64ee20e011b368178c771de2903e9a98ffe60",
+  "962007cf048917b2fde2dc693dd90b4463746d6a25cd28637b54a57f441822af",
+  "missing or ambiguous record section: ## Boundary"
+ ],
+ ".planning/milestones/development-token-accounting/001-plan.md": [
+  "4caf37cd91c636e18d74595f2c71bbadfb5524ba8acd7d57cea2388b6a37e23c",
+  "fc4cfce8703faeeeb85c81a6fb3575d349fec7e923f90a97b513cfb6e79840b0",
+  "accepted"
+ ],
+ ".planning/milestones/development-token-accounting/002-phase-1.md": [
+  "c87665d37c9d5a363030c6d138dda69dedee82c67e004f1bd29f86931741e2ea",
+  "ae6478ee8f006921e6970dc7bad33e96da729dea52005aacc1d3d4522a2e663d",
+  "accepted"
+ ],
+ ".planning/milestones/development-token-accounting/003-phase-2.md": [
+  "7803043f29a417fa9681a655798745b8019effe639390018f5460a762ffb565f",
+  "083db8479a79195e848aecdef569051c2b2797866681c3f432bc1c3f12a7ac4f",
+  "accepted"
+ ],
+ ".planning/milestones/development-token-accounting/004-phase-3.md": [
+  "325e4c9078fbd16ad51fabead8f1fb25d8b646c11389637241d47e41620db74c",
+  "8f491cf698afe65968d496e268979ab880e7ec156d41b62c294fa26c5de26423",
+  "accepted"
+ ],
+ ".planning/milestones/development-token-accounting/005-phase-4.md": [
+  "d3f739c012581e3a2a8a5690a5fad7f19fb0f358b3ca918ef4757d7c0537cb42",
+  "ba2f2721b390fb6a46653d0e6bb96eeddc3df2df11ca35a4f036fadf2f43a852",
+  "accepted"
+ ],
+ ".planning/milestones/development-token-accounting/006-close-upgrade-repair.md": [
+  "4f97e0800b596ffa2e1eed41e871b821be2e57e0781ea500415b297a739c903b",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/development-token-accounting/007-close.md": [
+  "8e08c3f9f36e7966d993af42614fbaf9b5bc2cd9730c3d17d04b0de9d4ff65a5",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/development-token-accounting/008-close.md": [
+  "a6a11ff90e30abe9188fc2c640127f40233cf2ddea555f2bb03b954a77f1e1fd",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/disk-cleanup/001-plan.md": [
+  "9ca515a5b53aad427170c91dfd92e49f2c64e4458c836456fc4b363bb095eb3f",
+  "e02b64fd9826df7934417421eec5737c28efe877070bf4e0e32a49ad2edf7cfd",
+  "accepted"
+ ],
+ ".planning/milestones/disk-cleanup/002-phase-1.md": [
+  "a0aea823372d5ea1fd77690f51b319ab6f6d71fe64bdb781381acc35afa2ed06",
+  "014868e7b9efa890a7706512b34650ae85a06162e77f84d0b47b6faf6ebe8b5f",
+  "accepted"
+ ],
+ ".planning/milestones/disk-cleanup/003-phase-2.md": [
+  "1b1a74d070c90a9fcc314e71be2ee27b38c4166a5277faa6fa27c7d98c9194c8",
+  "cfe2baede3d91dd480b5d2c620cfdb50e8f8382aa99652d405afbc685985d1a5",
+  "accepted"
+ ],
+ ".planning/milestones/disk-cleanup/004-close.md": [
+  "945f3ca11b3d428480ac0dcd5b73f0fe51cbae48888bb288d9ecba38c7d58586",
+  "aa8cafdda5cbbd1ce89e43d7b2e6c846cce65b01a414ac1c00d444cf3790e899",
+  "missing or ambiguous record section: ## Open questions"
+ ],
+ ".planning/milestones/duplication-audit/001-plan.md": [
+  "4f9e6666c67355f7f0ed451a17b9dab6e1ac96b658755a6c30b3cdbe8b1c2163",
+  "a95fca64ec118e962c8fb188c039120f9ebca25428879d54b389e08f61a08393",
+  "accepted"
+ ],
+ ".planning/milestones/duplication-audit/002-phase-1.md": [
+  "fdd8caa5956ee9eabf7def225cf385afbdf39d07b5ba98268fa1290bbd07fb2d",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/duplication-audit/003-phase-2.md": [
+  "dfe93524691eab5f30b2e8d40b40f5ad00c2785201872058309d66290a494655",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/duplication-audit/004-phase-3.md": [
+  "9e1956b95df03550901da4960f7cbde8eef6a9c01e6d3ffb38c3fbae52e4ca7e",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/duplication-audit/005-verification.md": [
+  "f04f4d7a590eedc281b2941d3fef2006bad46508263968261ff23d86c83d81cc",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/duplication-audit/006-verification.md": [
+  "01a9913609dbd4174a3039f75626178793984934dd2732b43ca845ed850aef8f",
+  "d45be7db4b9dc8f9e06ec7323e35e578439f5462c5d4e0bb6544e2b183dc9c81",
+  "missing or ambiguous record section: ## Refactoring review"
+ ],
+ ".planning/milestones/duplication-audit/007-close.md": [
+  "612eab5839d2962c8e563d7805e35b7982f8a4b7a30e39f1d586a6e15e007aad",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/duplication-audit/008-pr-75.md": [
+  "9e637a6cb0958d5e1341f1e428f6d478d8244fd89e17566b6c8c02e81c882420",
+  "962007cf048917b2fde2dc693dd90b4463746d6a25cd28637b54a57f441822af",
+  "missing or ambiguous record section: ## Boundary"
+ ],
+ ".planning/milestones/duplication-audit/009-pr-75.md": [
+  "3cec03e0717fbee394e524a6eb7cfa9186decc5170b4ae0df430ec8a00c91a74",
+  "aa8cafdda5cbbd1ce89e43d7b2e6c846cce65b01a414ac1c00d444cf3790e899",
+  "missing or ambiguous record section: ## Open questions"
+ ],
+ ".planning/milestones/duplication-audit/010-pr-75.md": [
+  "8c020dfbc10f62bffca16410bb71d5a371ee5c826743b8a7cc44d988f090e06c",
+  "962007cf048917b2fde2dc693dd90b4463746d6a25cd28637b54a57f441822af",
+  "missing or ambiguous record section: ## Boundary"
+ ],
+ ".planning/milestones/duplication-audit/011-pr-75.md": [
+  "93c53bb4105b066662fcb66540abfd852f2297ee2b48c75b01b84d762aa2eed9",
+  "962007cf048917b2fde2dc693dd90b4463746d6a25cd28637b54a57f441822af",
+  "missing or ambiguous record section: ## Boundary"
+ ],
+ ".planning/milestones/enforce-phase-token-tracking/001-plan.md": [
+  "12904c052c75976f0a2a16a5bd03dc88e0d397d427ca32b1f23a29c5e70dbd76",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/enforce-phase-token-tracking/002-phase-1.md": [
+  "e3ea51261eb186be77cd48bad23be29ef4b6452dd195a03b5c1ddd560f8e6184",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/enforce-phase-token-tracking/003-phase-1-review-repair.md": [
+  "80908944110c28f73f1f384e1578b970817f12662d59ef16ce5933b3408a63de",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/gap-wave-admission/001-plan.md": [
+  "410668669caf2370e46affd3f10dda24028bf704bb4e65ab7a617643219fa4e1",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/gap-wave-admission/002-phase-1.md": [
+  "49dcc3c78d0a0d304edc62b491ebefbca7cab2b2521c321df69db4953a15573c",
+  "64fdb27d77bbdb5fdc270f28ecba26734212f1e5e8c795ce19fcb69182704b45",
+  "accepted"
+ ],
+ ".planning/milestones/gap-wave-admission/003-issue-132.md": [
+  "48b7cffc94f95a1433bf660f4684ce8989b16a2273b623e9e4ce6a20f2498fb9",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/gap-wave-admission/004-issue-134.md": [
+  "e963b3ae9702de184843df7322aeec4df3f86011bf9b3990910e4ea2cd42857f",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/gnd-application-adoption/001-plan.md": [
+  "6e7d33155e03aba681d786c5474f4d0f5044dfb355ab48bdb3a1e0a3a16a13ed",
+  "a130130d8872e0a7c266b1e89e09997638f6fabcaed2fff4a7157d4eefd0eb17",
+  "accepted"
+ ],
+ ".planning/milestones/gnd-application-adoption/002-phase-1.md": [
+  "e0decdf874b42b4c97e2170cfe0b5efb6575e7712650334f0d9498fef921ea98",
+  "1764527af51521d780581c38aac6ef2a806ee1a30450918c8b0199105ec61bde",
+  "accepted"
+ ],
+ ".planning/milestones/gnd-application-adoption/003-phase-2.md": [
+  "f10e2d5d08ab89ea8197ac3c325f80218b34d9cc1a008aa8ac9475524735b8b0",
+  "afcec2a4f81b9e9a52dd12ed9519430bf9a28aca43ab37b8cf6352255731493c",
+  "accepted"
+ ],
+ ".planning/milestones/gnd-application-adoption/004-close.md": [
+  "bb7f541c6ff1c740c05147d6bfe792225017ceb8d61e5e820ae7d009c15e41d1",
+  "cb55b433e9ccde40e734df37a89d1fe8b7bb7a29fafd24a892a3d573f7142162",
+  "accepted"
+ ],
+ ".planning/milestones/gnd-application-extension/001-plan.md": [
+  "a40d9f6999fd04be887f21394b6c59c225e973e61c9e730bb5dc3449bd4622ef",
+  "32a78f17f031acebf23e787a1e37f38aa5414cadaa93cefab95fdbda89e9c6fe",
+  "accepted"
+ ],
+ ".planning/milestones/gnd-application-extension/002-phase-1.md": [
+  "d670d78f4f621cf66af0172f890e858d5a9fc5c228681a25cbb408236dae67e9",
+  "e11a9242c6e11f8bad247c8b0b77278305734273ac7713adce25a0e099595fc9",
+  "accepted"
+ ],
+ ".planning/milestones/gnd-application-extension/003-phase-2.md": [
+  "25f25656df9b458fec10f2ceb8c0c18e077e17e19062be2f677c6a059a4fcbec",
+  "7e59ef9e2970e92b1720efdb75d1cef6e80c72ee18d406245a72280212cabab0",
+  "accepted"
+ ],
+ ".planning/milestones/gnd-application-extension/004-close.md": [
+  "b1e8747e518209d70ff79e39af14bf5c017e73a7c7d144c5d65993c263fc5587",
+  "4b1a45b4a416151598fd8a5c79836b2f105e3d4ed864c710e761eea5dc4456dc",
+  "accepted"
+ ],
+ ".planning/milestones/gnd-application-skill/001-plan.md": [
+  "ca110926d39efb14a78c4d680d2a06557aca96382f2507b812b4052b6eb06535",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/gnd-application-skill/002-phase-1.md": [
+  "1e5f53214f918d76a7b7b415d2aa13f1ea8d663471a9ec31394e684bc298c6a0",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/gnd-application-skill/003-phase-2.md": [
+  "3c53df8de52cb6627bd27633287c433dbc1eb2394355113490de93d59c9b03ad",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/gnd-application-skill/004-phase-2-evidence.md": [
+  "5d42cd41a14f9454bb90fdbbe7ee2fcdce094cf73dac1f76791636db6618c1fa",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/gnd-application-skill/005-close.md": [
+  "6e5aaeb9dc6cc0eec15f1c88f593669317618003d973441f6fcc2e241f1dc440",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/gnd-first-mvp-first/001-plan.md": [
+  "a7527e64ccae225edc496e9cc16658bb584702d68fc6ea59791d8add994bd9ed",
+  "aeaf46079573f49fe2b99f698ef59d76a519d762e3537bebf9c72b3b68098764",
+  "accepted"
+ ],
+ ".planning/milestones/gnd-first-mvp-first/002-plan.md": [
+  "6d7c98b1d0c3721b0e745aa760c52e4e1b6115c5b5303d62457110f6e5684c68",
+  "aeaf46079573f49fe2b99f698ef59d76a519d762e3537bebf9c72b3b68098764",
+  "accepted"
+ ],
+ ".planning/milestones/gnd-first-mvp-first/003-phase-1.md": [
+  "d4e70091938f830b3267f3b1bf2bf8964b03fda2bd561070e1fbaa4bd70bb91a",
+  "08d26a71c2add757a483fd552f209924975c7a0c96adc15562763f9e50d292d1",
+  "accepted"
+ ],
+ ".planning/milestones/gnd-first-mvp-first/004-phase-2.md": [
+  "5c65387e0f09a6e0a0f222ef1ecc7848505fc049d87ac7b9232dcf48d3b9f852",
+  "193522cb4592087a4287d625ec2d45071d284c786a55facfd5c052ae5c0a2ec4",
+  "accepted"
+ ],
+ ".planning/milestones/held-by-checks/001-plan.md": [
+  "1c150d69c2cf32e69cb5a53309512c30237b01cb9b6a90a34459703c0117a468",
+  "bf76fee30b6273818ebd113908614bac1790d224370e91f50280f89d7ca4a87c",
+  "accepted"
+ ],
+ ".planning/milestones/held-by-checks/002-phase-1.md": [
+  "e3d9216ae27366eeafa1fc041a4ac7abba806cdd2591d68ad5143bb79724b4d5",
+  "1cfc2718203b5a2e1c5aa6cbbfeea346c3aca4fdb7388d069780d3706a6109a3",
+  "accepted"
+ ],
+ ".planning/milestones/held-by-checks/003-phase-2.md": [
+  "53162810647fc55cb611fe83878a50927e14a773d1336a241828a8d17998b81c",
+  "591db1f91a5fad7ede54c1061672f41ce36bacf11ff06e5859c3c79aa6a42eb0",
+  "accepted"
+ ],
+ ".planning/milestones/held-by-checks/004-phase-3.md": [
+  "091e2dbba2b8bb959a687e1265f15109045cc84b015c5eb861513d342fba1275",
+  "9704b7c166a73765d0372237e564a7a36bc50a1bfcb3ca6e5f233fefb981a932",
+  "accepted"
+ ],
+ ".planning/milestones/held-by-checks/005-phase-4.md": [
+  "dacb88cea0b13ed7d62c783b94ab36b9174428f3a90857ae68860341a15f5f02",
+  "442dff5bbed651bb5add3f320e0a2da9d5bcca5c3e541ef15b1b8a31c9a83ed6",
+  "accepted"
+ ],
+ ".planning/milestones/held-by-checks/006-phase-5.md": [
+  "a53ee1e7a7d29020acc054be8aba7911c1c4dc26c775db11b8b5765a99e24508",
+  "985815af419fc7ed0a93a3834696f6a991e5dfd05539bf9aaa4f65450cfe0da5",
+  "accepted"
+ ],
+ ".planning/milestones/held-by-checks/007-phase-5-ci.md": [
+  "99858635df9e180a04e2f5202a5708589dfdcded210347dbe6e2e8adf08ed2c2",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/held-by-checks/008-phase-5-integration.md": [
+  "043dbe7b8e5e161044be3ab4e547d2a8ee5b9e8497eda36f746ebd670195d2aa",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/held-by-checks/009-phase-6.md": [
+  "becf78a3c97388abc2c431bd3c31e5d31ad698cdd6fc5ad47ce653db0c0d05ee",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/held-by-checks/010-close.md": [
+  "5b3e871021fe2961ad5c3c7d91cfdb35e9c3ee53f08a88dbbab606f08eed8f59",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/issue-sweep/001-plan.md": [
+  "750f4b85636d7150f9d06d1faa8b735bf62db2981a9976d4fbebf7fb712a4823",
+  "5783c51c0618709d27a7af35c2cb3acfeb65d77772b0d28629fffad7ea3431e6",
+  "accepted"
+ ],
+ ".planning/milestones/issue-sweep/002-phase-1.md": [
+  "af16b3a345b415abd9f28339f9a59c2e95b70fea226b96ebfb4d3b9922b3195b",
+  "6756713a818fc0cfb60baf721bd096ebcdc3a84d5743aea29b79c52d853bc813",
+  "accepted"
+ ],
+ ".planning/milestones/issue-sweep/003-phase-2.md": [
+  "8c443917ddf13cbba4d3d7cc555646e2e1ed197082b46279292a9d30748771fe",
+  "0172e69f95afc11f74cbc60148d7428105417cde70e1e9a686175a9a504cb0d1",
+  "accepted"
+ ],
+ ".planning/milestones/issue-sweep/004-phase-3.md": [
+  "4bf9c79564a64825ac23622fec0321b0b48934473b93f5c196a8c06e7ca29068",
+  "a6aa271c5e2ad399bd75205db0803975df1aa3f29656e97a984ceed9d464b6ac",
+  "accepted"
+ ],
+ ".planning/milestones/issue-sweep/005-phase-3-correction.md": [
+  "37e99d6c635e285d06fc5b2619d2b1dbf5f39d86d618d235bfda152ebd9f94c1",
+  "d45be7db4b9dc8f9e06ec7323e35e578439f5462c5d4e0bb6544e2b183dc9c81",
+  "missing or ambiguous record section: ## Refactoring review"
+ ],
+ ".planning/milestones/issue-sweep/006-close.md": [
+  "f56b78052d40e5a2ea5db5a50024497faa9ca1c3d08c67a638b8f13ad4897a51",
+  "aa8cafdda5cbbd1ce89e43d7b2e6c846cce65b01a414ac1c00d444cf3790e899",
+  "missing or ambiguous record section: ## Open questions"
+ ],
+ ".planning/milestones/milestone-permissions/001-plan.md": [
+  "f6ec5408b486914f6d5cbd5de32fb6bdd84b0eb6aac705c95a64f81c99afaf83",
+  "59b9c763f3a7bdc44821e8ea58a0eaa47c42718167163fb9753cd9d1be20d666",
+  "accepted"
+ ],
+ ".planning/milestones/milestone-permissions/002-phase-1.md": [
+  "bf11e11aec00a868793dcdde022abd5d7d00a13b4d05a0271ca0d8f0a8b87bb8",
+  "73086c6ad95853844da35c0f50f1e09acf1724cd7c4913c1ff8825ae40c8eba2",
+  "accepted"
+ ],
+ ".planning/milestones/milestone-permissions/003-phase-2.md": [
+  "519522495fa8566944c51c903f7dda29abae106bcf3ec46a523754c49b636558",
+  "ed82e7b2d408d4d5c2907363cb696b2ecba6c5bba3c3bc3fd359d8a4e1aa5311",
+  "accepted"
+ ],
+ ".planning/milestones/milestone-permissions/004-phase-3.md": [
+  "8f53bc6e76f7424fe290c71cba50cfd6023f09fa3c93e02f5acf10d62f63929e",
+  "e48f4431ec20e1af496b455395a8fdc577518b33431899c042f82b069a95732e",
+  "accepted"
+ ],
+ ".planning/milestones/milestone-permissions/005-phase-4.md": [
+  "63be19f98a7ed7ba6c2599e4fb00171c80ceb4c00429893190ebd9de68ec7d56",
+  "ed33a553c3fb0e78e61b6ad0e462e4a6cb8a11562ca17b19ffdc7ea34e7d5e3c",
+  "accepted"
+ ],
+ ".planning/milestones/milestone-permissions/006-phase-5.md": [
+  "71cafc617c77cb7f9e6badd89941e73bf1ce2586a7749b9795cd438046edc319",
+  "99c5d32081234f763710a3332a09bfb011a6b4c4b2b5dbf7f2a1268e052d826f",
+  "accepted"
+ ],
+ ".planning/milestones/milestone-permissions/007-close.md": [
+  "19e6b8adda67066bd6cfea23b82c461417c18298e3db694fcb457d0fd97b2cf9",
+  "aa8cafdda5cbbd1ce89e43d7b2e6c846cce65b01a414ac1c00d444cf3790e899",
+  "missing or ambiguous record section: ## Open questions"
+ ],
+ ".planning/milestones/mvp-first-planning/001-plan.md": [
+  "78a83f688cbd421c22d5f8ef4fec00049ccb2e074d6aa791128657a840bae046",
+  "3e6294f3c8fdc0c94a057a31369b4601d0ca72b48d99545eaf47192d37497c97",
+  "accepted"
+ ],
+ ".planning/milestones/mvp-first-planning/002-phase-1.md": [
+  "0a718b5277c5c8cfb97ad9655f64aa504bd93ea8df511dd048c83e348585170f",
+  "2ee8a5b1eaceb8ca9e1fa0c49c03eea594e577f9d99341f72688bb1934dc35d9",
+  "accepted"
+ ],
+ ".planning/milestones/mvp-first-planning/003-phase-2.md": [
+  "0fd5b872c12f617e95059806753f31d326925f53587414f740f1e63a056e656d",
+  "8c61361992d799284d28739ea02de5b2340b715e392da34661e19a6006004d44",
+  "accepted"
+ ],
+ ".planning/milestones/mvp-first-planning/004-phase-3.md": [
+  "34d8e87e914db0164501eb0df3333009f949ad56159a9bf3b9a1797ca9e3e1ec",
+  "2d361bb5032131edfe21a1ea2716e94e57ad46642270c7c3ec10df586d3eaba5",
+  "accepted"
+ ],
+ ".planning/milestones/mvp-first-planning/005-phase-4.md": [
+  "df8d6a81319c9e577830263eebb1624e26f7367d08b10ad2a50780b9d8ae0b5a",
+  "834b90f2fad6940b0aa99ea1a4cacbe4c6848376e5b5bd731fd2c2d562358951",
+  "accepted"
+ ],
+ ".planning/milestones/mvp-first-planning/006-phase-5.md": [
+  "d9a93cf9d4afe46e275aceb7c71f55e39aba7bb10bd25a187921125786574b84",
+  "a43904c4b677bf177c99e22bdd55700134a4a0cdd01f5fd24c32ebd399c5a7e3",
+  "accepted"
+ ],
+ ".planning/milestones/mvp-first-planning/007-close.md": [
+  "3ec675378b9884e620d5d2cb60cfc2b8787fbc79ef06025882370c92e2853ab9",
+  "0a7c0a66762de0bdb5f2980ea1ebff0fee48ecaee160b74e3320c93c27ff124b",
+  "accepted"
+ ],
+ ".planning/milestones/ownership-modes/001-plan.md": [
+  "22894015e864a238e22d835b6f8527fa455423fb150b13edb59e64ae1bc2c5f5",
+  "ff8d626b13fbc8e272ca396dd419c9de35ec11b0406bcf153f27b4cf5e712649",
+  "accepted"
+ ],
+ ".planning/milestones/ownership-modes/002-phase-1.md": [
+  "e0947681ab2c6b9682c274923794a1bc59a15df4943f44686d8055eb594953b9",
+  "79ef2dd1fb9ea5f1453b3d37b616caddc4ba3334cda34cc2d9f180246c773a0f",
+  "accepted"
+ ],
+ ".planning/milestones/ownership-modes/003-close.md": [
+  "0ac886de32c523df587898eba7e920061bdd04a1df90bb4730237e345a3227bb",
+  "aa8cafdda5cbbd1ce89e43d7b2e6c846cce65b01a414ac1c00d444cf3790e899",
+  "missing or ambiguous record section: ## Open questions"
+ ],
+ ".planning/milestones/plugin-feature-parity/001-plan.md": [
+  "235a2ff380b5b4bfdce002a8a8c05b1305dd8c2b91f0fe6958f7e897a96f8d66",
+  "35e99acf4993614d06bf1693e9f83bb53b61b898ed88712d7e874fecdba1b585",
+  "accepted"
+ ],
+ ".planning/milestones/plugin-feature-parity/002-phase-1.md": [
+  "d78d44b53b7e1f91e902691155edbb0cfd9538325d97209e5f333454ad47dda8",
+  "431eec0e1397ea1820fed49578c603147a96e1a3136aee3a7cc31eb8c39674ce",
+  "accepted"
+ ],
+ ".planning/milestones/plugin-feature-parity/003-phase-2.md": [
+  "209d63e1fc8212ed5c46eeb519116008d34f183a101fc7b1c0e639efe48a9216",
+  "29c6642b20a1f67b8a0a43dc9a01a2ba44f00ba81e7fdd8f15c893b4a56df419",
+  "accepted"
+ ],
+ ".planning/milestones/plugin-feature-parity/004-phase-3.md": [
+  "f2e18edee88ddade8e13afcff094ddb68340b927b969cf3f6acadc0d83c70b96",
+  "1a57bd2076d82166f3e8ca1519e053a725885f8c371acc5714c2e8f6559b87de",
+  "accepted"
+ ],
+ ".planning/milestones/plugin-feature-parity/005-phase-4.md": [
+  "b2405779eabf57a906df124bc0a260a987aa6f3d18a3e3ccd49ced7e783e5b1b",
+  "faf7122336a7ae7c72d831865c25c6859df799d1448bd37dffc49889464e343f",
+  "accepted"
+ ],
+ ".planning/milestones/plugin-feature-parity/006-phase-5.md": [
+  "2ab8b0706a10159d8753ec7141ac2e5e67dd358005ab3c7614d135fd2864d174",
+  "5c5fa35addaef53cbd7d72cc49be7dd31cdea65d8b1da3c205fc73e8265932da",
+  "accepted"
+ ],
+ ".planning/milestones/plugin-feature-parity/007-phase-6.md": [
+  "1280b5746994255b14410cba70b42d635a8213c8b671a61f4077122a35baf024",
+  "895e6a0b5121b7c75a9709ce2be39f340878ff3e92d9f9e7f4a7e73e0d4a4809",
+  "accepted"
+ ],
+ ".planning/milestones/plugin-feature-parity/008-phase-7.md": [
+  "a29d4840be7af047859c4d2d230f26050850a700ea16037e005e6c74aadcab6b",
+  "7ba85879a28c8588dbff050d602a4c66f08810b9fc6a1172157432300f954e68",
+  "accepted"
+ ],
+ ".planning/milestones/plugin-feature-parity/009-phase-8.md": [
+  "4afc029826b291252ffbb17547feee4451a86554a2c4fbbe742b1e8a0b5295b5",
+  "8661476c7911d8175e3046e8e25197cf06efcdfddda2b281d9974da0ac5bb3b3",
+  "accepted"
+ ],
+ ".planning/milestones/plugin-feature-parity/010-phase-9.md": [
+  "1fb9a6dee3fe42bd032f7b9fd24f669d111bd853fd4982ce1804cd694e87b8e3",
+  "498730efb778b9f463c5eedac6e35a7ec1896191cf3c586f62e085c67b478bbc",
+  "accepted"
+ ],
+ ".planning/milestones/plugin-feature-parity/011-close.md": [
+  "2f3faabf851386c049754f3faabfbef3e17bf6e75e08ac125be2a274f54ba8b8",
+  "e7592fd21d7174e5154bc8625567da7056f2234c574caf412f29319f4525aecd",
+  "accepted"
+ ],
+ ".planning/milestones/prove-experiments/001-plan.md": [
+  "480f08f90cac9868831968cf5d870eb3e2b740d2c709b12237d08caa113fdc97",
+  "4b299f286785bba08727095e9f55bda722452f354bc9fa4d812329cb08c9fe01",
+  "accepted"
+ ],
+ ".planning/milestones/prove-experiments/002-phase-1-override.md": [
+  "f0412a77a11d237563a19c13f0d0e5ae224dee0ffe7b264d65706f6c617f5c7e",
+  "b947b504ed6cc593e2259bd878593451e2ba7692cd4aa360220dbf0c64327108",
+  "accepted"
+ ],
+ ".planning/milestones/prove-experiments/003-phase-2.md": [
+  "08599a616e1ad4702dfa3022212b070386b0b0e61bfc3a528dede9b261821ead",
+  "f81cd5e793d705ce4c8d81e0149fdb64e36c7834214e434137ece2c02c57dcdc",
+  "accepted"
+ ],
+ ".planning/milestones/prove-experiments/004-phase-3.md": [
+  "dd4327fe6a3dae26d977c7cd32ef7f70b7b72d18f22070f221d201e8931fff0c",
+  "8784f6705e5b5666659ede10e6caee3e348ccaef4b943b082839cef35752b304",
+  "accepted"
+ ],
+ ".planning/milestones/prove-experiments/005-phase-4.md": [
+  "4675b4e887000890e6dd7562b73749799b306bb3b722058bdf1e052e855b7070",
+  "ae2541ea1b88f648f0f5d39bc1369f8f728850bbd02de2466816ef6a124f587e",
+  "accepted"
+ ],
+ ".planning/milestones/prove-experiments/006-phase-5.md": [
+  "7cd5499c9c3f2fedb1d7b76895a08187022ff875166383f3737e7c015a00eac5",
+  "9e8bee367a541f538de366f01f6224b9107b7b3a4d11f457a87937cf80588268",
+  "accepted"
+ ],
+ ".planning/milestones/prove-experiments/007-phase-6.md": [
+  "88a7772bc5635a718413912aa3c9e42345203fa8fae612a9f6f5fa0481979f71",
+  "0807e99f1aa7866eff529e87cd48f511fd2fe41ec2cf18ccc55375b3516404f8",
+  "accepted"
+ ],
+ ".planning/milestones/prove-experiments/008-phase-6-ci.md": [
+  "741bb80a4b027e88934dfc7939632349830d5cb3bc6b2722909a0b299297bc8a",
+  "f91fa2d33a8f96e69e09510e253c4796a37e5a3aab3d0169e2bfef0ec6566d0d",
+  "accepted"
+ ],
+ ".planning/milestones/prove-experiments/009-close.md": [
+  "13f150bcf4460e3fd291b1819ab6fb5297766511a4a55b319678e4b0186f86ad",
+  "7821eb7527588ff976906fb3dc78a70fe6981a606401da16500622700efbd6f1",
+  "accepted"
+ ],
+ ".planning/milestones/python-command-reachability/001-plan.md": [
+  "c0a619e8aa02c7108d58b490b0357c65bd75a74b2c5ad7f115ef8ba61dc9543c",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-command-reachability/002-phase-1.md": [
+  "c1629cf77f6314707bcc78daefcb44fd9c052cba9733d813a38099df63c5d19c",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/python-command-reachability/003-phase-2.md": [
+  "606fdf3c7535add0d38dbfb6166f8b62caf365bc15eaf990956df9fa75c215c1",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/python-command-reachability/004-phase-3.md": [
+  "5d19dafbb815e048466605ae75a542d3b426f3ae2e6362e7dae5ac66e56b5256",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/python-command-reachability/005-phase-4.md": [
+  "8dcb94926713010425011413e1322e152f3640353f0c676395249ebba86cecb0",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/python-command-reachability/006-close.md": [
+  "6d8232b9eafeda66767e538f0bb1c9246e511aaf371d5de2978624d2ec616f43",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/python-reachability/006-close.md": [
+  "a503137bee6d67a44f2396daadd9e71f5aa50b5b02722e3ceffe06ea98491abe",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/001-plan.md": [
+  "e07068ab50e8f4181d0f6a95fc7bb3e7262237302a4eec0c7d2961137c9abeca",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/002-plan.md": [
+  "45fdf3f08faf42bd5cc61e0e8460a8fb4f4c6d01cf972dac916e63103fd742cc",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/003-phase-1-spec.md": [
+  "ba4375ba4eea9f9b58831d8d6abe321525f00568618dac6d284302450d93c43e",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/004-plan.md": [
+  "0f6f204b2f81245df6f0f754092c5b928c1f5d9bacea0be82b0be1f7d04b82ad",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/005-phase-1.md": [
+  "4b2d727faa023c7586f0228b21c8a3fe6e5e3d9d19031eaed5b757e050186dfd",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/006-phase-2-spec.md": [
+  "a9bb5c5547e037fd41d527bf67109683c9f110ea2f929194fecadcb7de841420",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/007-phase-2.md": [
+  "8f2342e0b01cb5d0c5cb0e6477ab6fa5acae5ce9ef6f5aac9c2f4937e1e43ec6",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/008-phase-3-spec.md": [
+  "33d204ebfc9b16b014276938111a9de20b523c03082d52fd6499e5ca259689e4",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/009-phase-3.md": [
+  "1fad86390402ab1d77e2bf0a28fee78c656481bc7f468722369808cae684512f",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/010-phase-4-spec.md": [
+  "0abd3398e4018aed083c640fc9a4941e4d725924f64e5eb8dd016b7bfadc299f",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/011-phase-4.md": [
+  "c5d507f89e9e1af108ae5bb39407315543c33870818021ec7da25dff325f890e",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/012-phase-5-spec.md": [
+  "d68b2f6aa76f9f4573d071f1886ed14bdb4aab19b93c87c54641252a6aac757b",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/013-phase-5.md": [
+  "021d1405e0dbb42e3db4d4080d33a18b210551b0429501fbf03cef93fbd1206a",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/014-phase-6-spec.md": [
+  "fc76c07b077377c7bd81b6bf2855bdf8f215e14b3f7a080e5c316305b912a4d5",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/015-phase-6.md": [
+  "d4d12c31aeb6260907477ea0655af6627f675e59ca2051adb700fa611cff85f4",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/python-safety-contracts/016-close.md": [
+  "39530ba6e5c860ca6f65fdb7d499f45e167e13e82d33a1a37a2e8604210fd94c",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/reachability-evidence/001-plan.md": [
+  "15a85a1803712925ae2b774fcc946b8173f15537e9a957758ead1226d39159ec",
+  "cb37b5100f1b477f6c0ed6e6cb7eff3410f89a88f038f6c327fa837cccda39de",
+  "accepted"
+ ],
+ ".planning/milestones/reachability-evidence/002-phase-1.md": [
+  "2c67bbbf9063f542f131aeb2cb058783e6cd32f5e8fec4ad1311f4925bda70d4",
+  "ff0726fe656b8002a2e2812a138f96bad0eff6f72b7678718fbc763fae9cdb87",
+  "accepted"
+ ],
+ ".planning/milestones/reachability-evidence/003-phase-2.md": [
+  "af8308c3a9f210e1fb2fbd66fe99f44213ee5a62bac161aa2981366e096578ff",
+  "5ac56d450f28c4dc08335d127dd5199aac80e9ef73b5693f5eeef78e9e495ea7",
+  "accepted"
+ ],
+ ".planning/milestones/reachability-evidence/004-phase-3.md": [
+  "22b10cb091a14f1eeefe2797839f4ba05dade260a73ab0175aae899d5c510584",
+  "962007cf048917b2fde2dc693dd90b4463746d6a25cd28637b54a57f441822af",
+  "missing or ambiguous record section: ## Boundary"
+ ],
+ ".planning/milestones/reachability-evidence/005-close.md": [
+  "a4b10a0c32a296899c7eb384000e2d1fb518fd204b348dc95924d84a0aa8a7a9",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/reachability-upgrade/001-plan.md": [
+  "4084b8a294897281cc4602ee17808498361eb6315c6b8d4cccd3a58af432e861",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/reachability-upgrade/002-phase-1.md": [
+  "1746be210dee961a5838197159bbe7eee0e49f8022f4ea68379e3d9b81c7c1b6",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/reachability-upgrade/003-phase-2.md": [
+  "e26889506a2d4ff2a488f358ae5a2568edcfb73374b32fd8df7182f68a00f7d0",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/reachability-upgrade/004-phase-3.md": [
+  "9c9603b473f74cd45d9dcd18d897cc9a71d8288141171a8ecb616e5fdee79cc4",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/reachability-upgrade/005-phase-gates.md": [
+  "0c9a4c1fecf4ac867d0912e963483eb039536e699fb843438564cf41da859f6a",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/reachability-upgrade/006-close.md": [
+  "98edd36efdea72290f3c51d935568a218657f1fe0d3397d89e86de1f9ccaabb0",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/reliable-phase-checks/001-plan.md": [
+  "00d12218c437b1eb7fdb3502cab9e9d9782694c64741cce9a24c67a4a60056d9",
+  "4a6fd8b9b955b9322f992dbbcc8125951610f977f65192007e7aae99e121f330",
+  "accepted"
+ ],
+ ".planning/milestones/reliable-phase-checks/002-phase-1.md": [
+  "a856341f1201b189e2ea0c52b31c706591abd9028ae31244dfc6c615e675a7c4",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/reliable-phase-checks/003-phase-2.md": [
+  "f7e764a02935600fb459273a0d42f326c3f0e32884e4889b023848e57843e73a",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/reliable-phase-checks/004-phase-3.md": [
+  "593b4b03faae4dd3b554c37c0674f1b33a8b490a601f4dc7b1e55eef8d50d17e",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/reliable-phase-checks/005-phase-4.md": [
+  "e5a9a0429cb2ae897b00aef1492188854d72f018cd39cb7800c0e34245644e71",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/reliable-phase-checks/006-phase-5.md": [
+  "78916113b0a90eb353b2efbf87e0789d2e16ab64970b40813c503eb9db4e537d",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/reliable-phase-checks/007-close-repair.md": [
+  "510e2d4f9ad12c21d1361a88658530c1228bb06957b9bebfbd98311183dfa390",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/reliable-phase-checks/008-close.md": [
+  "f7649f1fb3ec243955af41bb63442e0602b757856a63a4f12983ede5e6632818",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/reread-answers/001-issue-50.md": [
+  "7b4b36272a1b399125d71ef96f4af82e1decc678745d81b507b883fc25c90d2a",
+  "ee8901db5f9daa48d145fb0da276193bbada0eaec9822e6e197a4a5b38a89c6d",
+  "accepted"
+ ],
+ ".planning/milestones/reread-answers/002-pr-51-r1.md": [
+  "39948ff1e752e3e14b45a1077d78f30f1cf1db5130ca138f1b7c2b990e6e4703",
+  "77a7d8b3c18ab28de4d72fa4de41d8ed380aadf242ab40bef847bbe38fd7e8cc",
+  "accepted"
+ ],
+ ".planning/milestones/reread-answers/003-rulings.md": [
+  "2e1947e0dde94f4075802cf17737a3e7c1da9a6ca2d4066a0b4f7a5e056c19c8",
+  "f13508bcb77f23e4a091a97c0ba9cd8c77cab3b587b89522bddf5d8664e706eb",
+  "accepted"
+ ],
+ ".planning/milestones/reread-answers/004-pr-51-r2.md": [
+  "c255e30ae1edf1dec1651a5b39a8cc4e09de57256ac96b0308c995c0ef52cf95",
+  "c6fec4ba23557412592e5011787a1826f87dad4fe56166774e22f42c2a3c120b",
+  "accepted"
+ ],
+ ".planning/milestones/reread-answers/005-close.md": [
+  "9910088e712e5dd0b339f54e638d12938d685aa054a858bbb79e6fd1ab146673",
+  "aa8cafdda5cbbd1ce89e43d7b2e6c846cce65b01a414ac1c00d444cf3790e899",
+  "missing or ambiguous record section: ## Open questions"
+ ],
+ ".planning/milestones/review-panel/001-plan.md": [
+  "dae6b7db7c114115f7f37e0e5fb8f0698fe9d4d6032036bf35bd84a5d85be8a4",
+  "98c4faf6659c9e45ddcaaabfbe68a3cd7291dae4dc332a98dbaaac88c912be61",
+  "accepted"
+ ],
+ ".planning/milestones/review-panel/002-phase-1.md": [
+  "224d9612f8437b5a1c2c270b3640d03ab98fa39b094fe4763920f0efbef3c100",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/review-panel/003-phase-2.md": [
+  "380c331eeb9530e9c52a5f1a3cb9b771a544c80d907f7a227ee427ce32933965",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/review-panel/004-native-verification.md": [
+  "b405c778ba560becb526cb4417e43aadf565c55bc59082878dfaa163e6e4f10f",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/review-panel/005-native-verification-retry.md": [
+  "a2af2ecc383e5cec03314eec5d97826f795e621d5cd3b12f24f8ac67414ef379",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/review-panel/006-phase-3.md": [
+  "cc6bb3c9fae119016a492c9a4ccdfaf671d43e38962ced50051d8598a8d40c65",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/review-panel/007-close.md": [
+  "210433b91eaa6e82fec22546336dcf14e1c7bd848840f45cb5523881d05e5ea2",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/review-panel/008-close.md": [
+  "c397ae39267a7904f271b7f4293858d86b997c743b3e05f1cbd7713da87b44dd",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/structured-prove-parsing/001-plan.md": [
+  "237c276ea65397e5d31042efb5b948904a85371367020ed9bd9db636a894ac0e",
+  "0f4271a0d030327c2a8ba59e29bf81b43dc94c19c367e896d2c3baaffd99ee26",
+  "accepted"
+ ],
+ ".planning/milestones/structured-prove-parsing/002-review-ruling.md": [
+  "79f6bf7479052bb1e86f3cb3f5618d828ffaa7ad9f866b298cb150fefeaf278e",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/structured-prove-parsing/003-phase-1.md": [
+  "91a92d9fe3e0005f62197dc794e48e44883a0040f94b8e9a67da61d89a69d9df",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/structured-prove-parsing/004-phase-2.md": [
+  "b6a2b7bf9f927bd265ece33a72cb491bd65ff993a2ce3ceed1de4ea72931a713",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/structured-prove-parsing/005-phase-3.md": [
+  "594ce87715d6cda7b2265b4192b35f1202abccf53768234e285179b4612a777b",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/structured-prove-parsing/006-close.md": [
+  "0280a1d19433e8b00465cd436b1efc8504d817577d38fd1e1edb2ee1dcc49cbb",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/sync-reports/001-plan.md": [
+  "e6fc8c03f5e86b35af37fb6fe587afb90bcb2e44ec727399e8a5592eafdb5375",
+  "a57f347eeebe8f6aed385ef8392e19a773cd43a1220f491155e26cd9ed1b05a9",
+  "accepted"
+ ],
+ ".planning/milestones/sync-reports/002-phase-1.md": [
+  "481261f9099b2fb27bc838f3bbaabf654e57059421fe3ed04edb34b5438cc42f",
+  "6a48c7d5dd70b34c608ac5afb4073812530a3c3e29e0f623872f9c328c7efc39",
+  "accepted"
+ ],
+ ".planning/milestones/sync-reports/003-phase-2.md": [
+  "b8cd5012a85b25d8c155a70fa8aefabc58702e21b88e54e2b65da30533a08f1a",
+  "dc5d8fc1461474bbedeeb5b985550a68318d505033f06e550313e0f1ee400f8e",
+  "accepted"
+ ],
+ ".planning/milestones/sync-reports/004-close.md": [
+  "baf7b4f263ac6332e3739e2c33e92cb2e7221ca7ed0ba59ed9837ada28fec5d8",
+  "d45be7db4b9dc8f9e06ec7323e35e578439f5462c5d4e0bb6544e2b183dc9c81",
+  "missing or ambiguous record section: ## Refactoring review"
+ ],
+ ".planning/milestones/sync-reports/005-pr-47-r1.md": [
+  "8186ddb43f81b9560e655d874588325755b68a83d60760dabe56a2f9b1523dac",
+  "f29be3f443c43d85ab1a341cb07c480c300f5e88a4059187229c1771bdd0266f",
+  "missing or ambiguous record section: ## Gate output (verbatim)"
+ ],
+ ".planning/milestones/unattended-phase-progress/001-plan.md": [
+  "a251633a53ea360c4c08bd88794344f3feb4bacabc6917453714b10bdd0a0d43",
+  "86ddc8d72959deaab624f7598385d797de1fe3d6ee0db7fdd03bd4c5872db824",
+  "accepted"
+ ],
+ ".planning/milestones/unattended-phase-progress/002-phase-1.md": [
+  "fd3b97a2996cfd79bcf1d45141a45f1ba5f8183357b1f79b63dd944424b03ef1",
+  "069c11a33872ac804d6f8ccbf936311b9da6fcebd88cf3e30d0aeb0a1b19e96d",
+  "accepted"
+ ],
+ ".planning/milestones/unattended-phase-progress/003-phase-2.md": [
+  "0fd150858ee5898d9ee1899d30183aed493398097b85c0cef4bcff2f5dfbc876",
+  "0724d479be8c3714f8cffa7f35c53e861583214aa80a20d2fc4c93ffb2ddf7a1",
+  "accepted"
+ ],
+ ".planning/milestones/unattended-phase-progress/004-phase-3.md": [
+  "f24fd484fa1d504aab80a71cc460e4596bf8c7a5cfe6e0321e42d70f6ee74b68",
+  "278687b45b2366caae62d08e1ad3b86c3a8ae0d03fb16c048ec1a8a11b0cf170",
+  "accepted"
+ ],
+ ".planning/milestones/unattended-phase-progress/005-phase-4.md": [
+  "1ef16c78ae8080e3e85f3e592fabe9e2794998825769d7e05d0eae46419fd2fd",
+  "ea280f319049c04ff6e37a3781c0ece92be43ee25e7d74265c634b683e435974",
+  "accepted"
+ ],
+ ".planning/milestones/unattended-phase-progress/006-close.md": [
+  "15e5ccbfe40ae6d9c884bcf9e92157d9472dc72aa303825d97624422edf8f07d",
+  "aa8cafdda5cbbd1ce89e43d7b2e6c846cce65b01a414ac1c00d444cf3790e899",
+  "missing or ambiguous record section: ## Open questions"
+ ],
+ ".planning/milestones/wave-adoption/001-plan.md": [
+  "fa45e1ad13e90d162002069a122d1fcfe24ce73540d8730ef274fab19d17a909",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ],
+ ".planning/milestones/wave-adoption/002-verification.md": [
+  "cf75eb4eab6af117ddd961ca19aef6c32a3a342223b198581d040a0e155ab861",
+  "a720b4e4896f38df8f0acb219cc6ed55bcf7fc5b705c04c614aba35f26d0bce0",
+  "missing or ambiguous record section: # Claim"
+ ]
+}

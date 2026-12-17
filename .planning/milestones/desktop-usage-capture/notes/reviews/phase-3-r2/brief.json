@@ -1,0 +1,75 @@
+{
+  "base": "4b0130bf",
+  "base_commit": "4b0130bf0aea02064899a9617cf546e3186cecae",
+  "claims": [],
+  "created": "2026-12-16T04:43:47.781657+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/reviews/phase-3-r2/diff.patch",
+      "sha256": "368133d74447ff3e33c55944340ad28a4ca8a3a0e133580e8f6e38677c5f0d11"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "40be02e3c4dd363773e36089c22afce9161ff5cb6223c57b973e86e794b1ab33"
+    },
+    {
+      "path": ".planning/milestones/desktop-usage-capture/evidence/phase-3/capture.json",
+      "sha256": "0434fff484f6229f10edce7566b6b6c64f10c463bdeaa6f7cfff6619070a2898"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "f99f8c964d3be9a4a5723340e0ede682478428f776a297a1b241c480fa6d528b"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "eaa3476cc5f8fd54bd2a5e856788efeb2ec65ca980b0450589c8a19ec7310c0c"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "af57e473dbca788ba1860e1772a6e3de348afce240860bc3940885a999132e55"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "9e39ed064c154880047c74e87741a627735ae895d3ae9032228a9ee21a778582"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "11d93b2dec6a09da80f65acf70629912879633533beae688e49911f68a943d30"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "2616f93fcefa3b52e443ba530aa254a696bf698109a7ac2b9d6734a1b9e09755"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "d54c5c603a9aa176d4235e12bb8031fe198344f47f3d7730b3365063728c15bb"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "9518ecbb060234441a86a7c324afd937c5a326843d551228e260d5e80925221b"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "ebbf592cd9a4a7c386817ae30d3b949db20abab18702285559864d88f07d775b"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "c56c660fbc262885a994e8c1a0f33ab1dc7418805260cbc13f94200ccfb15777"
+    },
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/phase-3-resume.md",
+      "sha256": "0e43b04f2c4354c613675049dd1e7df97e97053b95abeb911e583adc896e88e1"
+    }
+  ],
+  "head": "1f39ec8c676dce8f64fee44166b765663bb19078",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/desktop-usage-capture/notes/phase-3-resume.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Review the actual phase 3 diff for issue #172, starting with diff.patch. Review only the new guidance, tests and packaging since the approved runtime diff. Check that one selected private journal replays with the intended privacy and evidence boundaries in both plugins and that documented commands match. Check empty input, authorization and launch limitations. No response needed on unchanged runtime internals. Ignore generated repetition. Judge the installed probes, tests and the actual instructions. State observable defects only, with line and realistic case. Each finding MUST start a new line with F1: then F2: etc exactly once per ID. No numbered list. Keep it under 420 words and finish with exactly one VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "phase",
+  "version": 1
+}

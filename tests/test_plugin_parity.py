@@ -14,6 +14,7 @@ import venv
 
 import pytest
 
+from fixture_git import git_path
 from test_release_plugins import (
     CELLS, COPIED, MIGRATION, ROOT, RUNNER, SIDES, break_route, drop_export, git, output_state,
     paired_addition, rebuild, review_append,
@@ -26,8 +27,10 @@ def gate(root):
                CODEX_HOME=str(ROOT), PYTEST_ADDOPTS="--collect-only")
     # The installed probes run before both routing matrices. The complete gate
     # took 146 seconds locally with 44 executable pairs. Keep each worker's own limit.
-    return subprocess.run([sys.executable, "-I", "-S", "-B", "-O", RUNNER], cwd=root,
-                          capture_output=True, text=True, env=env, timeout=360)
+    with TemporaryDirectory() as tmp:
+        env["PATH"] = git_path(Path(tmp))
+        return subprocess.run([sys.executable, "-I", "-S", "-B", "-O", RUNNER], cwd=root,
+                              capture_output=True, text=True, env=env, timeout=360)
 
 
 def check_summary(done):
@@ -75,7 +78,7 @@ def test_independent_cases_cover_the_verified_union():
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
     assert len(paths) == len(set(paths)) == 197
     assert len(cases["features"]) == 23
-    assert len(cases["documents"]) == 139 and len(cases["observations"]) == 44
+    assert len(cases["documents"]) == 140 and len(cases["observations"]) == 44
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -614,6 +617,125 @@ print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
 """
     return subprocess.run([python, "-I", "-S", "-B", "-c", script, RUNNER, name, provider, mutation],
                           cwd=repo, umask=umask, capture_output=True, text=True)
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_gnd_first_selection_independent_adoption(repo, provider):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = json.loads((repo / CELLS).read_bytes())
+    name = "skills/workflow-routing/scripts/setup.py"
+    requests = {name: runner["probe_requests"](cases)[name]}
+    actual = runner["installed_probes"](provider, requests)[name]
+    selections, denials = actual[0][-1], actual[1][-1]
+    cells = {f"{workflow}/{delivery}" for workflow in ("phase", "milestone") for delivery in ("plugin", "sync")}
+    assert isinstance(selections, dict) and isinstance(denials, dict)
+    assert set(selections) == set(denials) == cells
+    assert actual == cases["observations"]["setup"]
+    reader = repo / "plugins" / provider / "skills/process-phase/scripts/phase_tool.py"
+    original = reader.read_text()
+    changed = original.replace('raise ToolError("BAD_ADOPTION",', 'raise ToolError("INTERNAL",')
+    assert changed != original
+    reader.write_text(changed)
+    with pytest.raises(ValueError, match="BAD_ADOPTION"):
+        runner["installed_probes"](provider, requests)
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_gnd_first_repair_installed_observations(repo, provider):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = json.loads((repo / CELLS).read_bytes())
+    selected = {p: req for p, req in runner["probe_requests"](cases).items()
+                if req[0] in ("rules_check", "review_tool")}
+    actual = runner["installed_probes"](provider, selected)
+    assert len(actual) == 3
+    for path, (positive, negative) in actual.items():
+        probe = selected[path][0]
+        assert [positive, negative] == cases["observations"][probe]
+        if probe == "rules_check":
+            assert positive[-1]["edge"]["repair_agrees_changed_model"] == 1
+            assert set(negative[-1]) == {"changed_input", "changed_model"}
+        else:
+            assert set(positive[-1]) == {"phase", "pr"}
+            assert set(negative[-1]) == {"spec", "plan", "close"}
+
+
+@pytest.mark.parametrize(("name", "old", "new"), [
+    ("rules_check", "return check_repairs(project, repair, args.format == 'json')",
+     "check_repairs(project, repair, args.format == 'json')\n            return 0"),
+    ("review_tool", "try a changed model", "keep the same model"),
+    ("review_tool", 'DIFF_SUBJECTS = ("phase", "pr")', 'DIFF_SUBJECTS = ("phase", "pr", "spec")'),
+])
+def test_gnd_first_repair_installed_mutation(repo, name, old, new):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = json.loads((repo / CELLS).read_bytes())
+    requests = runner["probe_requests"](cases)
+    path = next(p for p, request in requests.items() if request[0] == name)
+    script = repo / "plugins/dvtp" / path
+    source = script.read_text()
+    assert source.count(old) == 1
+    script.write_text(source.replace(old, new))
+    with pytest.raises(ValueError, match=name + r"\.py:"):
+        runner["installed_probes"]("dvtp", {path: requests[path]})
+
+
+def test_parity_prerequisite_refusal_in_one_installation(repo):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = runner["catalog"]()[0]
+    name = "skills/components/scripts/rules_check.py"
+    requests = {name: runner["probe_requests"](cases)[name]}
+    expected = {name: cases["observations"]["rules_check"]}
+    path = repo / "plugins/dvtp" / name
+    original = path.read_bytes()
+    dispatch = b"return prerequisite_rules(args.prerequisites, as_json=args.format == 'json')"
+    assert original.count(dispatch) == 1
+    try:
+        # Keep the report intact while allowing a rejected edge to exit 0.
+        permissive = dispatch.removeprefix(b"return ") + b"\n            return 0"
+        path.write_bytes(original.replace(dispatch, permissive))
+        with pytest.raises(ValueError, match=r"rules_check\.py: .*expected exit 1 .*got 0"):
+            runner["installed_probes"]("dvtp", requests)
+    finally:
+        path.write_bytes(original)
+    for side in SIDES:
+        assert runner["installed_probes"](side, requests) == expected
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_gnd_first_reader_parity(repo, provider):
+    runner = runpy.run_path(str(repo / RUNNER))
+    cases = json.loads((repo / CELLS).read_bytes())
+    requests = {path: request for path, request in runner["probe_requests"](cases).items()
+                if request[0] == "milestone_state"}
+    entries = ("process-phase", "process-roadmap-phase")
+    assert set(requests) == {f"skills/{entry}/scripts/milestone_state.py" for entry in entries}
+    expected = cases["observations"]["milestone_state"]
+    for positive, negative in runner["installed_probes"](provider, requests).values():
+        assert [positive, negative] == expected
+        assert len(positive) == len(negative) == 5
+        assert positive[-2]["## Gate output (verbatim)"] == "sample output\n    # Claim"
+        assert set(positive[-1]) == {"headings", "index_report"}
+        assert "missing or ambiguous record section: # Claim" in negative[-2]
+        assert negative[-1] == "outline.py:3 (headings): regex call in structured reader"
+
+    # Change the delivered implementation after selecting its independently owned probe.
+    if provider == "dvtp":
+        entry, module = entries[0], "milestone_state.py"
+        anchor = 'len(matches) == 1 and (value or title == "## Open questions")'
+        replacement = "len(matches) >= 1"
+        diagnostic = "missing refusal: missing or ambiguous record section: # Claim"
+    else:
+        entry, module = entries[1], "phase_tool.py"
+        anchor = 'self.refuse(name, call, "regex call in structured reader")'
+        replacement = "pass"
+        diagnostic = "expected exit 1"
+    path = f"skills/{entry}/scripts/milestone_state.py"
+    target = (repo / "plugins" / provider / path).with_name(module)
+    source = target.read_text()
+    assert source.count(anchor) == 1
+    target.write_text(source.replace(anchor, replacement))
+    with pytest.raises(ValueError) as failure:
+        runner["installed_probes"](provider, {path: requests[path]})
+    assert path in str(failure.value) and diagnostic in str(failure.value)
 
 
 def test_parity_mvp_first_missing_proof(repo):
@@ -1682,3 +1804,232 @@ def test_regex_review_mutations(repo, provider, fault, reason):
         reader.write_text(reader.read_text().replace(original, replacement))
     done = run_installed_probe(repo, provider, REGEX_PATH, "regex_review", REGEX_RESULTS)
     assert done.returncode == 1 and reason in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_capture_status(repo, provider):
+    script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
+    text = script.read_text()
+    anchor = 'policy = "pending"\n    present ='
+    assert text.count(anchor) == 1
+    script.write_text(text.replace(anchor, anchor.replace('"pending"', '"optional"')))
+    rebuild(repo)
+    done = run_probe(repo, "phase_tool", provider)
+    assert done.returncode == 1 and "capture status: pending" in done.stderr, done.stderr
+
+
+def test_parity_result_replay_without_installation(tmp_path):
+    # The reachability snapshot contains Python sources but no workflow or case catalog.
+    runner = tmp_path / "plugin_parity.py"
+    shutil.copyfile(ROOT / RUNNER, runner)
+    validate = runpy.run_path(str(runner))["verified_probe_paths"]
+    requests = {"z.py": ["last", "both"], "a.py": ["first", "phase"]}
+    observations = {"first": [1, "refused"], "last": ["found", "missing"]}
+    results = {"a.py": observations["first"], "z.py": observations["last"]}
+    tools = {side: dict(results) for side in SIDES}
+    assert validate(requests, observations, tools) == list(requests)
+    tools["dvtm"]["a.py"] = [True, "refused"]
+    with pytest.raises(ValueError, match="dvtm/a.py: unexpected"):
+        validate(requests, observations, tools)
+    tools["dvtp"]["a.py"] = tools["dvtm"]["a.py"]
+    with pytest.raises(ValueError, match="dvtp/a.py: unexpected"):
+        validate(requests, observations, tools)
+
+
+@pytest.mark.parametrize("fault", [None, "dvtp", "dvtm", "both", "missing", "substitute", "paired-substitute", "cross-batch", "route"])
+def test_parity_pool_overlaps_and_validates_in_canonical_order(tmp_path, monkeypatch, fault):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier, Event, Lock
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    scope = runner["check"].__globals__
+    cases = json.loads((ROOT / CELLS).read_bytes())
+    requests = runner["probe_requests"](cases)
+    expected = {path: cases["observations"][probe] for path, (probe, _) in requests.items()}
+    barrier, second_done, lock = Barrier(4), Event(), Lock()
+    finished, validated, folders, pools = [], [], [], []
+    first_routes = set(cases["solo"][:2])
+
+    def pool(**kwargs):
+        assert kwargs == {"max_workers": 4}
+        executor = ThreadPoolExecutor(**kwargs)
+        pools.append(executor)
+        return executor
+
+    submitted = []
+
+    def provider(side, selected):
+        mode, = {kind for _, kind in selected.values()}
+        assert selected == {path: item for path, item in requests.items() if item[1] == mode}
+        with TemporaryDirectory(dir=tmp_path) as folder:
+            with lock:
+                folders.append(folder)
+                submitted.append((side, mode))
+            if mode == "both":
+                # Keep both shared workers live while the other two process
+                # workflow-specific batches and start the first route cells.
+                barrier.wait(timeout=5)
+                if side == "dvtp":
+                    assert second_done.wait(5)
+                with lock:
+                    finished.append(side)
+                if side == "dvtm":
+                    second_done.set()
+                if fault in (side, "both"):
+                    raise ValueError(f"{side}: controlled failure")
+            result = {path: expected[path] for path in selected}
+            if fault == "cross-batch":
+                # An extra result in one batch can disappear in a plain dict merge.
+                extra = next(path for path in requests if path not in selected)
+                result[extra] = expected[extra]
+            if (side == "dvtm" and fault in ("missing", "substitute")) or fault == "paired-substitute":
+                result.pop(next(iter(result)))
+                if fault in ("substitute", "paired-substitute"):
+                    result["substituted/path.py"] = ["ok", "refused"]
+            return result
+
+    def route(cell, dual):
+        with TemporaryDirectory(dir=tmp_path) as folder:
+            with lock:
+                folders.append(folder)
+            if not dual and cell in first_routes:
+                barrier.wait(timeout=5)
+            if fault == "route":
+                raise ValueError(f"{'dual' if dual else 'solo'} {cell}: controlled failure")
+            return cell.split("/")[1:]
+
+    def observe(lane, cell, result):
+        assert result == cell.split("/")[1:]
+        validated.append((lane, cell))
+
+    monkeypatch.setitem(scope, "catalog", lambda: (cases, dict.fromkeys(range(196)), {"sample": "inputs"}))
+    monkeypatch.setitem(scope, "ThreadPoolExecutor", pool)
+    monkeypatch.setitem(scope, "installed_probes", provider)
+    monkeypatch.setitem(scope, "route_cell", route)
+    monkeypatch.setitem(scope, "route_observations", observe)
+    if fault:
+        diagnostic = ("dvtp: controlled failure" if fault in ("dvtp", "both")
+                      else "dvtm: controlled failure" if fault == "dvtm"
+                      else f"solo {cases['solo'][0]}: controlled failure" if fault == "route"
+                      else "incomplete probe results")
+        with pytest.raises(ValueError, match=re.escape(diagnostic)):
+            runner["check"]()
+    else:
+        summary = runner["check"]()
+        evidence = dict(inputs={"sample": "inputs"}, tools=dict.fromkeys(SIDES, expected))
+        for lane in ("solo", "dual"):
+            evidence[lane] = {cell: cell.split("/")[1:] for cell in cases[lane]}
+        checksum = hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()
+        assert summary == ("8 solo, 12 dual, 196 paths, 56 executable pairs, "
+                           f"0 skipped, sha256={checksum}")
+        assert validated == [(lane, cell) for lane in ("solo", "dual") for cell in cases[lane]]
+    assert sorted(submitted) == sorted((side, mode) for side in SIDES for mode in runner["MODES"])
+    assert finished == ["dvtm", "dvtp"]
+    assert folders and all(not Path(folder).exists() for folder in folders)
+    assert all(not thread.is_alive() for executor in pools for thread in executor._threads)
+
+
+@pytest.mark.parametrize("in_worker", [False, True])
+@pytest.mark.parametrize("failure", ["timeout", "interrupt", "exit"])
+def test_parity_process_cleanup_reaps_before_return(monkeypatch, in_worker, failure):
+    import signal
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    scope = runner["run_process"].__globals__
+    events = []
+
+    class Process:
+        pid = 12345
+        returncode = None
+
+        def __init__(self):
+            from types import SimpleNamespace
+            self.stdin, self.stdout, self.stderr = [
+                SimpleNamespace(close=lambda name=name: events.append(("close", name)))
+                for name in ("stdin", "stdout", "stderr")
+            ]
+
+        def wait(self, timeout):
+            events.append(("wait", timeout))
+            self.returncode = -9
+
+        def communicate(self, input=None, timeout=None):
+            events.append(("communicate", input, timeout))
+            if len([e for e in events if e[0] == "communicate"]) == 1:
+                if failure == "timeout":
+                    raise subprocess.TimeoutExpired(["probe"], timeout)
+                if failure == "interrupt":
+                    raise KeyboardInterrupt()
+            self.returncode = 7
+            return "output", "error"
+
+        def kill(self):
+            events.append(("kill",))
+
+    def popen(argv, **kwargs):
+        assert argv == ["probe"]
+        assert kwargs == dict(cwd="project", start_new_session=not in_worker,
+                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, text=True)
+        return Process()
+
+    monkeypatch.setitem(scope, "_IN_WORKER", in_worker)
+    # A normal caller must never signal its own process group.
+    monkeypatch.setattr(scope["os"], "getpgrp", lambda: os.getpid() + 1)
+    monkeypatch.setattr(scope["subprocess"], "Popen", popen)
+    monkeypatch.setattr(scope["os"], "killpg", lambda pid, sig: events.append(("killpg", pid, sig)))
+    if failure == "exit":
+        result = runner["run_process"](["probe"], cwd="project", input="request", timeout=240)
+        assert (result.returncode, result.stdout, result.stderr) == (7, "output", "error")
+    else:
+        with pytest.raises(subprocess.TimeoutExpired if failure == "timeout" else KeyboardInterrupt):
+            runner["run_process"](["probe"], cwd="project", input="request", timeout=240)
+    assert events[0] == ("communicate", "request", 240)
+    if failure == "exit":
+        assert events == [("communicate", "request", 240)]
+    else:
+        assert (("killpg", 12345, signal.SIGKILL) in events) == (not in_worker)
+        assert events[-1] == ("wait", 0.25)
+        assert ("kill",) in events
+        assert [event for event in events if event[0] == "close"] == [
+            ("close", "stdin"), ("close", "stdout"), ("close", "stderr"),
+        ]
+        assert sum(event[0] == "communicate" for event in events) == 1
+
+
+@pytest.mark.skipif(os.name != "posix", reason="process groups require POSIX")
+@pytest.mark.parametrize("in_worker", [False, True])
+def test_parity_real_timeout_with_pipe_holding_descendant(tmp_path, in_worker):
+    import time
+    runner = runpy.run_path(str(ROOT / RUNNER))
+    pidfile = tmp_path / "descendant"
+    marker = tmp_path / "survived"
+    child = (
+        "import os,time; from pathlib import Path; "
+        f"Path({str(pidfile)!r}).write_text(str(os.getpid())); "
+        f"time.sleep(1); Path({str(marker)!r}).touch(); time.sleep(10)"
+    )
+    parent = (
+        "import subprocess,sys,time; "
+        f"subprocess.Popen([sys.executable, '-c', {child!r}]); time.sleep(10)"
+    )
+    # A worker gets a private group just as installed_probes creates one.
+    worker = (
+        "import runpy,sys,time; "
+        f"run = runpy.run_path({str(ROOT / RUNNER)!r})['run_process']; "
+        f"run.__globals__['_IN_WORKER'] = {in_worker!r}; "
+        f"run([sys.executable, '-c', {parent!r}], timeout=0.2)\n"
+    )
+    started = time.monotonic()
+    result = runner["run_process"]([sys.executable, "-c", worker], timeout=2)
+    assert time.monotonic() - started < 1.5
+    assert result.returncode != 0
+    assert ("worker command timed out" if in_worker else "TimeoutExpired") in result.stderr
+    assert pidfile.exists()
+    deadline = time.monotonic() + 2
+    while True:
+        state = subprocess.run(["ps", "-o", "stat=", "-p", pidfile.read_text()],
+                               capture_output=True, text=True, timeout=1).stdout.strip()
+        if not state or state.startswith("Z"):
+            break
+        assert time.monotonic() < deadline, f"descendant still running: {state}"
+        time.sleep(0.02)
+    assert not marker.exists()

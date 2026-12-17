@@ -15,7 +15,9 @@ PLUGIN = ROOT/"plugins/dvtm"
 UNIT = ".devtools/commit-checks"
 POLICY = ".devtools/reachability.json"
 PRIOR = "skills/commit-checks/references/upgrade-prior.json"
+COMPONENT_INDEX = "skills/components/scripts/components_index.py"
 SELECTION = "skills/process-phase/references/verification-selection.md"
+STANDING_RULES = "skills/process-phase/references/standing-rules.md"
 PROVE = "skills/process-phase/templates/PROVE.md"
 REGEX_PREVIOUS = "31a88c748421527cfab973edaedd1bf3bc7d737a"  # plugins-v0.2.45^{}
 SUPPORTED_RELEASES = {
@@ -403,6 +405,9 @@ def test_upgrade_prior_catalog():
     for tag, revision in SUPPORTED_RELEASES.items():
         provider = "dvt-milestone" if tag == "plugins-v0.1.53" else "dvtm"
         phase = "dvt-phase" if tag == "plugins-v0.1.53" else "dvtp"
+        for name in (provider, phase):
+            rules = released(revision, name, STANDING_RULES)
+            expected.setdefault(STANDING_RULES, set()).add(hashlib.sha256(rules).hexdigest())
         expected.setdefault(PROVE, set()).add(hashlib.sha256(released(revision, phase, PROVE)).hexdigest())
         for path in (PRIOR, SELECTION):
             expected.setdefault(path, set()).add(hashlib.sha256(released(revision, provider, path)).hexdigest())
@@ -413,7 +418,7 @@ def test_upgrade_prior_catalog():
             paths = [
                 ".claude-plugin/plugin.json", "skills/commit-checks/scripts/check.py",
                 "skills/commit-checks/scripts/install.py", "skills/process-phase/references/review-tool.md",
-                "skills/process-phase/scripts/review_tool.py",
+                "skills/process-phase/scripts/review_tool.py", COMPONENT_INDEX,
             ]
             if provider == "dvtp":
                 paths.extend(["skills/process-phase/references/implement.md", "skills/process-phase/scripts/phase_tool.py"])
@@ -454,7 +459,13 @@ def install_supported_release(repo, tmp_path, tag, old_name):
 
 @pytest.mark.parametrize("tag,provider,relative", [
     ("plugins-v0.1.53", "dvt-milestone", f"plugin/{SELECTION}"),
+    ("plugins-v0.1.53", "dvt-milestone", f"plugin/{STANDING_RULES}"),
     ("plugins-v0.1.53", "dvt-phase", f"plugin/{PROVE}"),
+    ("plugins-v0.1.96", "dvtm", f"plugin/{COMPONENT_INDEX}"),
+    ("plugins-v0.1.96", "dvtp", f"plugin/{COMPONENT_INDEX}"),
+    ("plugins-v0.2.0", "dvtm", f"plugin/{COMPONENT_INDEX}"),
+    ("plugins-v0.2.0", "dvtp", f"plugin/{COMPONENT_INDEX}"),
+    ("plugins-v0.2.0", "dvtp", f"plugin/{STANDING_RULES}"),
     ("plugins-v0.2.0", "dvtm", "plugin/skills/process-phase/references/spec-note-contract.md"),
     ("plugins-v0.2.0", "dvtp", "plugin/skills/process-phase/templates/PLAN.md"),
     ("plugins-v0.2.0", "dvtm", "hooks/dvt-python"),

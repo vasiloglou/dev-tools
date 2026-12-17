@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Replace the body scan in the existing shared record reader and retain its callers and refusal surface.",
+  "files": [
+    "skills/phase/process-phase/scripts/milestone_state.py"
+  ],
+  "receipts": [
+    "6e130cc5f1974605bcc83602f936f504",
+    "7268653f8e084e2ab34701b39f3d1ddf"
+  ],
+  "version": 1,
+  "id": "87f50da7945340328932eee4f8f9f961"
+}

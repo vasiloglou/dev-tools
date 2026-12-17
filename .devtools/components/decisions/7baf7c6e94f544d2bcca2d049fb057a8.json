@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Keep existing isolated project and approval helpers",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "d7f53f47f208485fb449362c1b488b8b"
+  ],
+  "version": 1,
+  "id": "7baf7c6e94f544d2bcca2d049fb057a8"
+}

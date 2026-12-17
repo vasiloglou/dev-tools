@@ -39,6 +39,7 @@
     "skills/components/references/build.md",
     "skills/components/references/handoff-rules.json",
     "skills/components/references/phase-branch-rules.json",
+    "skills/components/references/phase-prerequisite-rules.json",
     "skills/components/references/phase-trial-rules.json",
     "skills/components/references/reach.md",
     "skills/components/references/reader-brief.md",

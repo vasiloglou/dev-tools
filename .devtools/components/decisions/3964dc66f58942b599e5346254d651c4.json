@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Refresh the reviewed prior catalog pin only. The offline upgrade trials keep their existing rules.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "a1c3397e95b24e0ab2dab1f786d62f71",
+    "8661595821e943e2a6f8751fed6dc72d"
+  ],
+  "version": 1,
+  "id": "3964dc66f58942b599e5346254d651c4"
+}

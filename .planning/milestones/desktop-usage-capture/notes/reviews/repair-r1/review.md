@@ -1,0 +1,14 @@
+Findings
+None. No observable defects were found in the supplied repair diff.
+
+Verified
+- Coders guide (`skills/coders/SKILL.md:245`, `plugins/dvtm/skills/coders/SKILL.md:247`, `plugins/dvtp/skills/coders/SKILL.md:247`): The backticked `references/verify.md` that triggered relative path resolution under `coders` is removed. All three copies match and retain the decline path, the opt-in `NN-DVT-VERIFICATION.json` plus matching owner decision requirement, and the exact canonical link `[Installed selection](https://github.com/vasiloglou/dev-tools/blob/main/skills/phase/process-phase/references/verify.md#installed-selection)`.
+- Pinned packaging and metadata: `devtools/PLUGIN_VERSION:1`, `plugins/dvtm/.claude-plugin/plugin.json:3`, and `plugins/dvtp/.claude-plugin/plugin.json:3` all bump from `0.2.48` to `0.2.49`. The `devtools/plugin_parity.py` SHA-256 (`5fe1574a64a47a589cb51422a67a9e54acb970dcf3c0ed67566a22dccb47b3fe`) matches packet metadata, `devtools/ci_local.sh:43`, and `devtools/release_plugins.py:196`. The `tests/fixtures/plugin-parity/cells.json` SHA-256 (`2601d6cb74d00415456b92a57013826b796f377ef7a9ad868afbf3b1c69ec306`) matches `devtools/ci_local.sh:44`, `devtools/plugin_parity.py:94`, and `devtools/release_plugins.py:197`. `tests/fixtures/plugin-parity/cells.json:399-400` updates both `dvtp` and `dvtm` `skills/coders/SKILL.md` digests. `.devtools/components/COMPONENTS.md:729`, `:743`, and `:1088` update reread notes for `plugins.parity`, `plugins.release`, and `subsystem.release`.
+- Backwards compatibility assertion (`tests/test_tools.py:4049-4055`): In `test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch`, `data.pop("usage")` runs only for `args == ("status",)`, requires the key to exist, and asserts exact four-field equality (`policy`, `verification`, `action`, `binding`). All other commands, remaining status envelope fields, exit code, stderr, `STATE.md`, and `ROADMAP.md` remain under `assert outcomes[0] == outcomes[1]`, with no runtime code modified.
+- Standing check: No regexes, string splits, parsers, or matchers were added or changed in `diff.patch`; none were available to probe.
+
+Could not check
+- The packet truncated after `devtools/plugin_parity.py` (`1035997` bytes omitted), omitting full copies of `tests/fixtures/plugin-parity/cells.json`, `plugins/{dvtm,dvtp}/skills/coders/SKILL.md`, `tests/test_tools.py`, `devtools/release_plugins.py`, `.claude-plugin/marketplace.json`, and `phase_tool.py`.
+- Could not recompute SHA-256 digests for `cells.json` or the two rendered `coders/SKILL.md` files, inspect `cells.json`'s static signal substring for `skills/coders/SKILL.md`, execute tests/parity/build/sync gates, or verify whether `phase_tool.py` handles whitespace-only `DVT_CURRENT_TURN` identically to `os.environ.get("DVT_CURRENT_TURN")` at `tests/test_tools.py:4054`.
+
+VERDICT: APPROVE

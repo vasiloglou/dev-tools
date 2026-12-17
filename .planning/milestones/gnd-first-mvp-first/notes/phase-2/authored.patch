@@ -1,0 +1,1244 @@
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 61461050..b14085d1 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.46
++0.2.47
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 9251b992..2f22f7bd 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -40,8 +40,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "84ea3fa559a1306697411792b422fbaa653550c42bac9a65dd89644505497ffe",
+-    "tests/fixtures/plugin-parity/cells.json": "83f90a2167e9e1099e0a7414669f0c67c6bb1e11ffa721c2b1ba9be69cad971e",
++    "devtools/plugin_parity.py": "67215fbdb73eb9329bee9b2ca63f8590b133be0ffc7344e1880f859fb86b776a",
++    "tests/fixtures/plugin-parity/cells.json": "d6fa467ef2935254fe205eef783623b99382ce979aa3a2a8d3c4322da7f3949d",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 1d926a7a..97c19e29 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "83f90a2167e9e1099e0a7414669f0c67c6bb1e11ffa721c2b1ba9be69cad971e"
++CASE_SHA256 = "d6fa467ef2935254fe205eef783623b99382ce979aa3a2a8d3c4322da7f3949d"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+@@ -814,7 +814,59 @@ print(sys.argv[1])
+             positive, refusal = self.startup(path)
+         except Exception as exc:
+             raise ValueError(f"startup {self.plugin.name}/phase/codex: {exc}") from exc
+-        return [sorted([default, observed(explicit, other)]), positive], [err.strip(), refusal]
++        selected, denied = self.adoption_deliveries()
++        return [sorted([default, observed(explicit, other)]), positive, selected], [err.strip(), refusal, denied]
++
++    def adoption_deliveries(self):
++        selected, denied = {}, {}
++        scripts = self.plugin / "skills/process-phase/scripts"
++        with tempfile.TemporaryDirectory() as tmp:
++            project = project_at(Path(tmp))
++            invoke(project, "git", "add", ".devtools/project.md")
++            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
++                   "commit", "-qm", "Before selection")
++            with chdir(project):
++                for delivery in ("plugin", "sync"):
++                    folder = scripts
++                    if delivery == "sync":
++                        folder = project / ".agents/skills/process-phase/scripts"
++                        folder.mkdir(parents=True)
++                        for name in ("phase_tool.py", "milestone_state.py"):
++                            shutil.copy2(scripts / name, folder / name)
++                    for workflow in ENTRIES:
++                        route = dict(version=1, workflow=workflow, delivery=dict(codex=delivery, claude="disabled"))
++                        if delivery == "plugin":
++                            route["providers"] = {"codex": self.plugin.name}
++                        (project / CONFIG).write_text(json.dumps(route))
++                        cell = f"{workflow}/{delivery}"
++                        selected[cell], denied[cell] = self.adoption_case(project, folder / "phase_tool.py", workflow)
++        return selected, denied
++
++    @staticmethod
++    def adoption_case(project, reader, workflow):
++        mode = "incremental" if workflow == "milestone" else "native"
++        contents = json.dumps(dict(version=1, mode=mode)) + "\n"
++        setting = ".devtools/gnd-adoption.json"
++        (project / setting).write_text(contents)
++        if workflow == "milestone":
++            selector = ["--milestone", "sample"]
++            plan = project / ".planning/milestones/sample/notes/sample-plan.md"
++        else:
++            selector = ["--phase", "01"]
++            plan = project / ".planning/phases/01-list/01-CONTEXT.md"
++        plan.parent.mkdir(parents=True, exist_ok=True)
++        plan.write_text('dvt-prerequisites {"version":1,"outcome":"list","edges":[]}\n')
++        before = _snapshot(project)
++        args = ("adoption", "--format", "json")
++        preview = json.loads(command(reader, *args, "--preview", "legacy")[0])["data"]
++        observed(preview["source"], setting)
++        observed(preview["rollback"], dict(action="restore", contents=contents))
++        observed(json.loads(preview["preview"]["contents"]), dict(version=1, mode="legacy"))
++        require("route" not in preview, "preview offered an unrequested application")
++        denial = json.loads(command(reader, *args, *selector, "--permit", "first", code=1)[0])["error"]
++        require(f"expected dvt-prerequisites with {mode} adoption" in denial["message"], "wrong adoption refusal")
++        require(_snapshot(project) == before, "adoption inspection changed the project")
++        return observed(preview["mode"], mode), observed(denial["code"], "BAD_ADOPTION")
+ 
+     def startup(self, path):
+         with tempfile.TemporaryDirectory() as tmp:
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index a331ee7b..c9c16239 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "84ea3fa559a1306697411792b422fbaa653550c42bac9a65dd89644505497ffe",
+-        "tests/fixtures/plugin-parity/cells.json": "83f90a2167e9e1099e0a7414669f0c67c6bb1e11ffa721c2b1ba9be69cad971e",
++        runner: "67215fbdb73eb9329bee9b2ca63f8590b133be0ffc7344e1880f859fb86b776a",
++        "tests/fixtures/plugin-parity/cells.json": "d6fa467ef2935254fe205eef783623b99382ce979aa3a2a8d3c4322da7f3949d",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/devtools/sync.py b/devtools/sync.py
+index 89960f91..10dfa8f5 100644
+--- a/devtools/sync.py
++++ b/devtools/sync.py
+@@ -647,7 +647,7 @@ def sync_scopes(project: Path, clients: dict) -> set[tuple[str, str]]:
+             if f"skills/{workflow}/process-phase/SKILL.md" in clients.get(client, set())}
+ 
+ 
+-def advise_choices(project: Path, source_root: Path, wanted: dict) -> bool:
++def advise_choices(project: Path, source_root: Path, wanted: dict, *, adoption=False) -> bool:
+     """Report omitted requirements separately from optional unit reminders and file drift."""
+     clients = {}
+     for dest, item in wanted.items():
+@@ -661,6 +661,9 @@ def advise_choices(project: Path, source_root: Path, wanted: dict) -> bool:
+         if inventory is None:
+             return False  # Older sources have no release inventory.
+         scopes = sync_scopes(project, clients)
++        if adoption and scopes:
++            print("For future planning, review phase_tool.py adoption --preview incremental or --preview native. "
++                  "For a milestone sync without the reader, see https://vasiloglou.github.io/dev-tools/adopt.html#gnd-adoption.")
+         for client, workflow in sorted(scopes):
+             delivered = clients.get(client, set()) | clients.get(None, set())
+             units = {unit for spec in inventory["features"].values()
+@@ -715,7 +718,7 @@ def cmd_apply(args) -> int:
+                 print(f"{action['do']}: {action['dest']}")
+         print("dry run:", json.dumps(counts, sort_keys=True))
+         print_report(report)
+-        advise_choices(project, source_root, wanted)
++        advise_choices(project, source_root, wanted, adoption=True)
+         warn_if_ignored(project, config, wanted)
+         return 0
+     # The journal names what this run intends, so an interrupted run can be finished by running apply again.
+@@ -737,7 +740,7 @@ def cmd_apply(args) -> int:
+     (project / JOURNAL).unlink()
+     print("applied:", json.dumps(counts, sort_keys=True))
+     print_report(report)
+-    advise_choices(project, source_root, wanted)
++    advise_choices(project, source_root, wanted, adoption=True)
+     warn_if_ignored(project, config, wanted)
+     if set(counts) - {"keep"}:
+         for command in config.get("after_apply", []):
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 7f316008..50a7c04b 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -836,6 +836,33 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
+     To disable a route or move between plugin and sync, use that client's current setup script
+     while it is still installed. Supply the other client's plugin root if it
+     has one. Retire different installations one at a time.</p>
++  <h3 id="gnd-adoption">Preview GND adoption for future plans</h3>
++  <p>Run the delivered phase tool from the project root. The <code>adoption</code>
++    command shows the effective mode, its source and the decisions it covers.
++    With no selection, Legacy keeps existing gates and optional prerequisite checks.
++    Preview Incremental for an existing project to assess new and materially changed
++    decisions. Preview Native for a new project to assess all applicable decisions
++    in the new work.</p>
++  <pre class="code">"$P/bin/dvt-python" "$P/skills/process-phase/scripts/phase_tool.py" adoption --preview incremental --format json</pre>
++  <p>Set <code>P</code> to the installed plugin directory. For sync, use
++    <code>.devtools/bin/dvt-python</code> and the synced reader. If a milestone sync
++    omits it, add these entries to <code>.devtools.toml</code> for the selected
++    skill directory and apply sync. Match any custom planning directory in the
++    reader's settings. Selected plans also require the components rule checker
++    and its pinned GND runtime.</p>
++  <pre class="code">[[sync]]
++source = "skills/phase/process-phase/scripts/phase_tool.py"
++dest = ".claude/skills/process-phase/scripts/phase_tool.py"
++
++[[sync]]
++source = "skills/phase/process-phase/scripts/milestone_state.py"
++dest = ".claude/skills/process-phase/scripts/milestone_state.py"</pre>
++  <p>The preview shows the exact proposed contents and rollback. To accept, save
++    those contents in <code>.devtools/gnd-adoption.json</code> and commit. To
++    decline, leave the file as found. To reverse the selection, commit the former
++    contents or remove the file if it was originally absent. Setup and sync
++    leave this choice to the owner. Paused and amended work retains its approved
++    scope and evidence.</p>
+   <h3 id="readiness-setup">Review setup and diagnose silent upgrades</h3>
+   <p>An unchanged sync can ship a new release. Disabled hooks miss the signal.
+     Use the selected external plugin as P, or run the trusted sync source's
+diff --git a/docs/milestone.html b/docs/milestone.html
+index f0165337..e0866fe0 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -808,6 +808,12 @@ PY</pre>
+   <pre class="code">"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" \
+   "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" \
+   milestone status --name reader --phase phase-1 --harness claude --format json</pre>
++  <p>Before the first plan ruling, run <code>phase_tool.py adoption</code> and
++    review the mode and source with the owner. For Incremental or Native, declare
++    the scoped decision IDs, first consumer and requested application action with
++    the prerequisite evidence. The original ruling retains the selection when
++    the milestone resumes or the owner amends its plan.
++    <a href="adopt.html#gnd-adoption">Preview or change the future default</a></p>
+   <p>To check what the first result requires, add one unfenced <code>dvt-prerequisites</code>
+     line to the milestone plan. Before approval run <code>phase_tool.py check --prerequisites --milestone NAME</code>.
+     Defer an edge that lacks a bound omission result or scoped owner ruling. Before an addition,
+diff --git a/docs/phase.html b/docs/phase.html
+index 78323d1a..72325ed6 100644
+--- a/docs/phase.html
++++ b/docs/phase.html
+@@ -105,6 +105,11 @@
+     </li>
+     <li>
+       <h3>Plan <span class="gate">you approve</span></h3>
++      <p>Before approving new plans, run <code>phase_tool.py adoption</code> to see
++        the project mode and its source. For Incremental or Native, include the
++        affected decision IDs, first consumer and requested application action in
++        the declaration below. The approved plan set binds that scope on resume
++        and reapproval. <a href="adopt.html#gnd-adoption">Preview or change the future default</a></p>
+       <p>To check prerequisites, put one unfenced <code>dvt-prerequisites</code> line in
+         <code>NN-CONTEXT.md</code> and run <code>phase_tool.py check --prerequisites --phase NN</code>
+         before approval. Defer unsupported work or supply scoped evidence. Wave acceptance
+diff --git a/skills/components/references/rules.md b/skills/components/references/rules.md
+index 64987868..ff88cefd 100644
+--- a/skills/components/references/rules.md
++++ b/skills/components/references/rules.md
+@@ -326,6 +326,22 @@ DIGEST with lowercase SHA-256 values.
+ dvt-prerequisites {"version":1,"outcome":"list","input":{"revision":"REV","path":"sample","sha256":"TREE"},"command":"python scan.py sample","edges":[{"requires":"reader","proof":{"path":"evidence/reader.json","sha256":"DIGEST"}}]}
+ ```
+ 
++At a new plan gate, read the project default with `phase_tool.py adoption`.
++For Incremental or Native add an `adoption` member to that JSON object.
++For example,
++
++```json
++{"mode":"incremental","decisions":["renew"],"consumer":"library.renew","application":"first"}
++```
++
++List unique, nonblank decision IDs and name their first consumer. Incremental
++covers new and materially changed decisions. Native covers every applicable
++decision in the new work. The existing `input` binds the baseline. Choose
++`first`, `extend`, `new` or `none` for the application action. Only on request,
++show a route with `phase_tool.py adoption --permit ACTION` and the plan's
++`--milestone NAME` or `--phase NN`. The action must match the declaration.
++Starting the returned skill requires separate permission.
++
+ List every proposed prerequisite once in `edges`. Each nonblank `requires`
+ names a prerequisite of this outcome. Use `"proof":null` for an unsupported
+ edge and `"edges":[]` for a completed scan that found none. Use strict JSON
+@@ -368,7 +384,7 @@ the complete inventory even for zero edges. An unsupported edge, stale input or
+ unavailable judge exits 1. Defer the edge or correct its evidence and recheck.
+ CLI usage errors exit 2. Exit 0 completes the planning check. Entry still requires the approved inputs,
+ current core proof and separate authority. Treat the command in evidence as
+-data. Only the unfenced declaration selects this check for ordinary workflow gates.
++data. Under Legacy the unfenced declaration opts the unit into this check.
+ 
+ ## Rules about plans
+ 
+diff --git a/skills/gnd-application/SKILL.md b/skills/gnd-application/SKILL.md
+index 61a45920..6c010a0a 100644
+--- a/skills/gnd-application/SKILL.md
++++ b/skills/gnd-application/SKILL.md
+@@ -11,6 +11,11 @@ destination, and the immutable GND revision. Inspect the destination including h
+ files before writing. Stop if it contains anything. Keep input plans and independent
+ control results outside that directory. Existing application changes require a different workflow.
+ 
++During selected planning, an explicit request to inspect a new-application
++route permits `phase_tool.py adoption --permit new` with `--milestone NAME`
++or `--phase NN`. Check the returned decision IDs, baseline and first consumer
++against the approved plan. Building the application requires its own request.
++
+ ## Bind the plan to a model
+ 
+ 1. Preserve the approved text and list every requirement ID. For each, write a concrete
+diff --git a/skills/gnd-existing-applications/SKILL.md b/skills/gnd-existing-applications/SKILL.md
+index c4fe7938..0e54ae4f 100644
+--- a/skills/gnd-existing-applications/SKILL.md
++++ b/skills/gnd-existing-applications/SKILL.md
+@@ -10,6 +10,11 @@ Start only when the user selects this skill. Obtain the approved plan, target,
+ GND revision, selected behavior and permitted changes. Keep the empty-directory
+ rule for new applications.
+ 
++During selected planning, use `phase_tool.py adoption --permit first` for a
++requested first adoption or `--permit extend` for a requested extension. Add
++`--milestone NAME` or `--phase NN`. Review the returned baseline, decision IDs
++and first consumer. Obtain explicit permission to change the application.
++
+ ## Freeze the baseline
+ 
+ 1. Confirm the Python library and CLI share an environment. Check the
+diff --git a/skills/milestone/start-milestone/SKILL.md b/skills/milestone/start-milestone/SKILL.md
+index 379436fb..fe9da27b 100644
+--- a/skills/milestone/start-milestone/SKILL.md
++++ b/skills/milestone/start-milestone/SKILL.md
+@@ -120,6 +120,16 @@ required addition or an authorized deferral with a destination. Keep each
+ input with its first mandatory consumer. Outline later outcomes, dependencies
+ and acceptance criteria until the preceding proof is available.
+ 
++Before a new plan gate, use the delivered `phase_tool.py adoption` from the
++project root. Show the mode and source. Offer `adoption --preview incremental`
++for an existing project or `--preview native` for a new one. If a milestone sync omits
++the reader, offer the workflow-routing skill's sync instructions. With no
++project selection or prior declaration, the owner can decline and continue
++under Legacy. A selected plan requires the reader and its evidence.
++For Incremental or Native, have the owner review the affected decision IDs,
++first consumer, input baseline and application action. On resume or amendment
++use the selection bound by the first plan ruling.
++
+ For a selected milestone, put the complete `dvt-prerequisites` declaration in
+ the plan using `{{devtools:skill_root}}/components/references/rules.md`. Before the
+ plan gate, run this check from the project root.
+diff --git a/skills/phase/process-phase/references/plan.md b/skills/phase/process-phase/references/plan.md
+index ef5cc187..c65ec914 100644
+--- a/skills/phase/process-phase/references/plan.md
++++ b/skills/phase/process-phase/references/plan.md
+@@ -98,7 +98,13 @@ Plan for parallelism explicitly. A strictly sequential chain is the most expensi
+ - Show the example at the first checkpoint. On a miss, report the blocker and smallest recovery. Once the case succeeds, choose the smallest ready approved addition and preserve the original example. Keep deferred work and its destination in the plan. Changing a required outcome needs an owner ruling.
+ - A task should normally land within one to two hours.
+ 
+-To select prerequisite checks for this phase, put the complete
++Before approving a new plan set, run the delivered `phase_tool.py adoption`
++and show the mode and source. Offer `adoption --preview incremental` for an
++existing project or `--preview native` for a new one. Review the named
++decisions, first consumer, input baseline and application action with the
++owner. On resume or gap-plan reapproval, retain the original selection.
++
++For Incremental, Native or a Legacy phase selecting prerequisite checks, put the complete
+ `dvt-prerequisites` declaration in `NN-CONTEXT.md` using
+ `{{devtools:skill_root}}/components/references/rules.md`. Before approving the plans,
+ run this check from the project root.
+diff --git a/skills/phase/process-phase/scripts/milestone_state.py b/skills/phase/process-phase/scripts/milestone_state.py
+index 0b3a711b..b35087a3 100644
+--- a/skills/phase/process-phase/scripts/milestone_state.py
++++ b/skills/phase/process-phase/scripts/milestone_state.py
+@@ -767,22 +767,33 @@ class Milestone:
+             raise Refusal("LEGACY", message) from exc
+         require(common == before, "LEGACY", message)
+ 
++    def prerequisite_policy(self, rev):
++        """Follow plan rulings in order. Only the first ruling reads a project default."""
++        db = self.git
++        policy = None
++        required = False
++        for name in self.inventory(rev):
++            if name[4:] != "plan.md":
++                continue
++            gate = self.introduction(rev, f"{self.home}/{name}")
++            plan = db.historical(gate, self.plan, "NO_PLAN")
++            selected = db.tool.prerequisite_selection(plan)
++            if required and selected is None:
++                raise ValueError("restore the approved prerequisite selection")
++            if policy is None:
++                policy, _ = db.tool.adoption_setting(db.root, gate)
++            policy = db.tool.adoption_policy(selected, policy)
++            required = selected is not None
++        return policy, required
++
+     def plan_prerequisites(self, plan, gate, rev):
+         """The plan ruling retains the declaration, input tree and transitive evidence digests."""
+         db = self.git
+-        def selected(raw):
+-            try:
+-                return b"dvt-prerequisites" in raw and db.tool.prerequisite_declarations(raw, "dvt-prerequisites")
+-            except ValueError as exc:
+-                raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
+-
+-        if not selected(plan):
+-            previous = [name for name in self.inventory(gate) if name[4:] == "plan.md"][:-1]
+-            for name in reversed(previous):
+-                earlier = self.introduction(gate, f"{self.home}/{name}")
+-                raw = db.historical(earlier, self.plan, "NO_PLAN")
+-                if selected(raw):
+-                    raise Refusal("BAD_PREREQUISITE", f"{self.plan}: restore the approved prerequisite selection")
++        try:
++            policy, selected = self.prerequisite_policy(gate)
++        except (OSError, ValueError, subprocess.SubprocessError) as exc:
++            raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
++        if not selected:
+             return
+         snapshots = [gate, rev]
+         if db.live and rev == db.head:
+@@ -795,7 +806,7 @@ class Milestone:
+                 continue
+             try:
+                 db.tool.check_prerequisites(db.root, plan, revision=snapshot, verified=db.judged_prerequisites,
+-                                            approval=approval)
++                                            approval=approval, policy=policy)
+             except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                 raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
+             db.prerequisite_snapshots.add(key)
+diff --git a/skills/phase/process-phase/scripts/phase_tool.py b/skills/phase/process-phase/scripts/phase_tool.py
+index 9fc78021..03c0d41b 100644
+--- a/skills/phase/process-phase/scripts/phase_tool.py
++++ b/skills/phase/process-phase/scripts/phase_tool.py
+@@ -1697,6 +1697,73 @@ def _declaration_lines(data, label):
+             if any(_declaration_attempt(line[:m.start()], line[m.end():]) for m in marker.finditer(line))]
+ 
+ 
++ADOPTION_FILE = ".devtools/gnd-adoption.json"
++ADOPTION_MODES = {
++    "legacy": "Keep existing planning gates and optional prerequisite checks.",
++    "incremental": "Assess new and materially changed decisions in the new work.",
++    "native": "Assess all applicable decisions in the new work.",
++}
++APPLICATION_ROUTES = {"first": "gnd-existing-applications", "extend": "gnd-existing-applications",
++                      "new": "gnd-application"}
++
++
++def adoption_setting(root, revision=None):
++    if revision is None:
++        path = root / ADOPTION_FILE
++        dedup_require(path.resolve() == path and (not path.exists() or path.is_file()),
++                      f"expected a regular file: {ADOPTION_FILE}")
++        raw = path.read_bytes() if path.exists() else None
++    else:
++        parent = dedup_entry(root, revision, ".devtools")
++        dedup_require(not parent or parent[1] == "tree", f"unsafe parent of {ADOPTION_FILE}")
++        source = dedup_source(root, revision, ADOPTION_FILE)
++        raw = source[1] if source else None
++    if raw is None:
++        return "legacy", None
++    contents = raw.decode("utf-8")
++    value = json.loads(contents, object_pairs_hook=planning_fields)
++    dedup_require(isinstance(value, dict) and value.keys() == {"version", "mode"}
++                  and type(value["version"]) is int and value["version"] == 1
++                  and isinstance(value["mode"], str) and value["mode"] in ADOPTION_MODES,
++                  f"expected version 1 and one adoption mode in {ADOPTION_FILE}")
++    return value["mode"], contents
++
++
++def adoption_policy(selected, expected):
++    """Compare a declaration with a prospective mode or a previously approved scope."""
++    mode = expected["mode"] if isinstance(expected, dict) else expected
++    if selected is None or "adoption" not in selected:
++        dedup_require(mode == "legacy", f"expected dvt-prerequisites with {mode} adoption")
++        return "legacy"
++    scope = selected["adoption"]
++    dedup_require(isinstance(scope, dict) and scope.keys() == {"mode", "consumer", "decisions", "application"}
++                  and mode != "legacy" and scope["mode"] == mode, f"adoption conflicts with {mode} selection")
++    decisions = scope["decisions"]
++    dedup_require(isinstance(decisions, list) and decisions
++                  and all(isinstance(v, str) and v.strip() for v in decisions)
++                  and len({v.strip() for v in decisions}) == len(decisions), "adoption needs unique nonblank decision IDs")
++    dedup_require(isinstance(scope["consumer"], str) and scope["consumer"].strip()
++                  and scope["application"] in (*APPLICATION_ROUTES, "none"), "invalid adoption consumer or action")
++    bound = dict(scope, input=selected.get("input"))
++    if isinstance(expected, dict):
++        prior = dict(expected, decisions=sorted(expected["decisions"]))
++        dedup_require(prior == dict(bound, decisions=sorted(decisions)), "restore the approved adoption scope and input")
++    return bound
++
++
++def prerequisite_selection(data, required=False):
++    rows = prerequisite_declarations(data, "dvt-prerequisites")
++    if not rows and not required:
++        return None
++    dedup_require(len(rows) == 1, "expected one unfenced dvt-prerequisites declaration")
++    return rows[0]
++
++
++class PrerequisiteCheck(NamedTuple):
++    identity: str | None
++    policy: str | dict
++
++
+ def prerequisite_declarations(data, marker):
+     lines = (s for s in unfenced_lines(data.decode()) if s is not None)
+     selected = []
+@@ -1808,7 +1875,8 @@ def prerequisite_observation(root, edge, scope, revision, helper, approval):
+ 
+ def prerequisite_facts(root, data, *, revision, approval=False):
+     helper = native_adapter()
+-    dedup_require(data.keys() == {"version", "outcome", "input", "command", "edges"}
++    fields = {"version", "outcome", "input", "command", "edges"}
++    dedup_require(data.keys() in (fields, fields | {"adoption"})
+                   and type(data["version"]) is int and data["version"] == 1 and isinstance(data["edges"], list)
+                   and all(isinstance(data[k], str) and data[k].strip() for k in ("outcome", "command")),
+                   "expected prerequisite version 1, outcome, command, input and complete edges list")
+@@ -1835,12 +1903,13 @@ def prerequisite_facts(root, data, *, revision, approval=False):
+     return facts
+ 
+ 
+-def check_prerequisites(root, data, *, revision, required=False, verified=None, approval=False):
+-    declarations = prerequisite_declarations(data, "dvt-prerequisites")
+-    if not declarations and not required:
+-        return None
+-    dedup_require(len(declarations) == 1, "expected one unfenced dvt-prerequisites declaration")
+-    selected, = declarations
++def check_prerequisites(root, data, *, revision, required=False, verified=None, approval=False, policy=None):
++    selected = prerequisite_selection(data, required)
++    if policy is None:
++        policy, _ = adoption_setting(root, revision)
++    policy = adoption_policy(selected, policy)
++    if selected is None:
++        return PrerequisiteCheck(None, policy)
+     facts = prerequisite_facts(root, selected, revision=revision, approval=approval)
+     identity = dedup_digest(dedup_bytes(selected))
+     if verified is None or identity not in verified:
+@@ -1851,10 +1920,10 @@ def check_prerequisites(root, data, *, revision, required=False, verified=None,
+         dedup_require(not findings, " ".join(f"{row['rule']}: {row['message']}" for row in findings))
+         if verified is not None:
+             verified.add(identity)
+-    return identity
++    return PrerequisiteCheck(identity, policy)
+ 
+ 
+-def roadmap_prerequisites(pl, nn, *, required=False, revision=None, verified=None, approval=False):
++def roadmap_prerequisites(pl, nn, *, required=False, revision=None, verified=None, approval=False, policy=None):
+     folder = pl.phase_dir(nn)
+     path = (folder or pl.dir / "phases" / nn) / f"{nn}-CONTEXT.md"
+     try:
+@@ -1865,7 +1934,7 @@ def roadmap_prerequisites(pl, nn, *, required=False, revision=None, verified=Non
+             source = dedup_source(pl.root, revision, path.relative_to(pl.root).as_posix())
+             data = source[1] if source else b""
+         return check_prerequisites(pl.root, data, revision=revision, required=required,
+-                                   verified=verified, approval=approval)
++                                   verified=verified, approval=approval, policy=policy)
+     except (ValueError, OSError, subprocess.SubprocessError) as exc:
+         raise ValueError(f"{path.relative_to(pl.root)}: {exc}") from exc
+ 
+@@ -1875,26 +1944,67 @@ def plan_set_id(files, selection):
+     return dedup_digest(json.dumps(bound, sort_keys=True).encode())
+ 
+ 
+-def retained_prerequisites(pl, nn, catalog, candidate=None, *, proposal=False):
++def roadmap_approval(pl, nn, catalog, verified):
++    """Read the original mode at approval and the last declaration before an amendment."""
++    pattern = f":(glob){glob.escape(PLANNING)}/phases/{nn}-*/{nn}-EVIDENCE/dedup/plan-sets/*.json"
++    history = git(pl.root, "log", "--full-history", "--simplify-merges", "--no-renames", "--reverse",
++                  "--format=%H", "HEAD", "--", pattern)
++    if not history:
++        dedup_require(history == "" or (not catalog and not git(pl.root, "rev-parse", "--verify", "HEAD")),
++                      "cannot identify the plan-set approval")
++        return None
++    dedup_require(catalog, "restore the approved plan-set binding")
++    _, evidence = dedup_locations(pl, nn)
++    sets = evidence / "plan-sets"
++    first = history.split()[0]
++    state = prerequisite_blob(pl.root, first, rel(pl.root, pl.dir / "STATE.md"))
++    pointers = json.loads(parse_frontmatter(state.decode()).get("dedup_plan_sets", "{}"))
++    ident = pointers.get(nn)
++    dedup_require(isinstance(ident, str) and re.fullmatch("[a-f0-9]{64}", ident), "missing original plan-set approval")
++    manifest = sets / (ident + ".json")
++    record = json.loads(prerequisite_blob(pl.root, first, rel(pl.root, manifest)))
++    original = roadmap_prerequisites(pl, nn, revision=first, approval=True, verified=verified)
++    dedup_require(record.get("prerequisites_sha256") == original.identity
++                  and plan_set_id(record["files"], original.identity) == ident,
++                  "approved prerequisite selection changed at the original plan-set approval")
++    expected = catalog.get("prerequisites_sha256")
++    dedup_require(not original.identity or expected, "restore the approved prerequisite selection")
++    if not expected:
++        return original.policy
++    manifest = sets / (plan_set_id(catalog["files"], expected) + ".json")
++    history = git(pl.root, "log", "--full-history", "--simplify-merges", "--no-renames",
++                  "--format=%H", "HEAD", "--", ":(literal)" + rel(pl.root, manifest))
++    dedup_require(history is not None and len(history.split()) <= 1, "cannot identify the plan-set approval")
++    if history.strip() == first:
++        dedup_require(original.identity == expected, "approved prerequisite selection changed")
++        return original.policy
++    if history.strip():
++        approved = roadmap_prerequisites(pl, nn, revision=history.strip(), approval=True, verified=verified,
++                                         policy=original.policy)
++        dedup_require(approved.identity == expected, "approved prerequisite selection changed at the plan-set approval")
++        return approved.policy
++    return original.policy
++
++
++def retained_prerequisites(pl, nn, catalog, candidate=None, *, proposal=False, required=False, approving=False):
+     expected = catalog.get("prerequisites_sha256")
+     verified = set()
+-    if expected:
+-        _, evidence = dedup_locations(pl, nn)
+-        manifest = evidence / "plan-sets" / (plan_set_id(catalog["files"], expected) + ".json")
+-        history = git(pl.root, "log", "--full-history", "--simplify-merges", "--no-renames",
+-                      "--format=%H", "HEAD", "--", ":(literal)" + rel(pl.root, manifest))
+-        dedup_require(history is not None and len(history.split()) <= 1, "cannot identify the plan-set approval")
+-        if history.strip():  # A newly published plan set may still await its first commit.
+-            approved = roadmap_prerequisites(pl, nn, revision=history.strip(), approval=True, verified=verified)
+-            dedup_require(approved == expected, "approved prerequisite selection changed at the plan-set approval")
+-    current = roadmap_prerequisites(pl, nn, required=proposal and expected is not None, verified=verified)
+-    if not proposal:
+-        dedup_require(current == expected, "approved prerequisite selection changed")
+-    if current and candidate:
++    policy = roadmap_approval(pl, nn, catalog, verified)
++    awaiting_commit = catalog and policy is None
++    if approving and policy is None:
++        policy, committed = adoption_setting(pl.root, "HEAD")
++        dedup_require(adoption_setting(pl.root)[1] == committed, f"commit or restore {ADOPTION_FILE} before approval")
++    if not catalog and not proposal:
++        policy = "legacy"  # A pre-plan-set phase can already be in progress.
++    current = roadmap_prerequisites(pl, nn, required=required or (proposal and expected is not None),
++                                    verified=verified, policy=policy)
++    if not proposal or awaiting_commit:
++        dedup_require(current.identity == expected, "approved prerequisite selection changed")
++    if current.identity and candidate:
+         dedup_require(isinstance(candidate, str) and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", candidate),
+                       "expected a full candidate commit ID")
+-        observed = roadmap_prerequisites(pl, nn, revision=candidate, verified=verified)
+-        dedup_require(observed == expected, "candidate changed the approved prerequisites")
++        observed = roadmap_prerequisites(pl, nn, revision=candidate, verified=verified, policy=current.policy)
++        dedup_require(observed.identity == expected, "candidate changed the approved prerequisites")
+     return current
+ 
+ 
+@@ -1912,17 +2022,49 @@ def prerequisite_catalog(pl, nn):
+ 
+ def prerequisite_proposal(pl, args):
+     if args.phase is not None:
+-        return roadmap_prerequisites(pl, norm_phase(args.phase), required=True)
++        nn = norm_phase(args.phase)
++        catalog = prerequisite_catalog(pl, nn) if (pl.dir / "STATE.md").is_file() else {}
++        return retained_prerequisites(pl, nn, catalog, proposal=True, required=True)
+     name = args.milestone
+     dedup_require(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", name), "expected a milestone name")
+     path = pl.dir / "milestones" / name / "notes" / f"{name}-plan.md"
+     try:
+         dedup_require(path.resolve() == path and path.is_relative_to(pl.root), "unsafe milestone plan path")
+-        return check_prerequisites(pl.root, path.read_bytes(), revision=None, required=True)
++        adapter = native_adapter()
++        db = adapter["Checkout"](pl.root, sys.modules[__name__], revision=dedup_revision(pl.root))
++        unit = adapter["Milestone"](db, PLANNING, name, "phase-1")
++        policy, _ = unit.prerequisite_policy(db.head)
++        return check_prerequisites(pl.root, path.read_bytes(), revision=None, required=True, policy=policy)
+     except (ValueError, OSError, subprocess.SubprocessError) as exc:
+         raise ValueError(f"{path.relative_to(pl.root)}: {exc}") from exc
+ 
+ 
++def cmd_adoption(pl, args):
++    unit = args.phase is not None or args.milestone is not None
++    if unit != (args.permit is not None):
++        raise ToolError("USAGE", "use --permit with one --phase or --milestone", exit_code=2)
++    try:
++        if args.permit:
++            checked = prerequisite_proposal(pl, args)
++            scope = checked.policy
++            dedup_require(isinstance(scope, dict) and scope["application"] == args.permit,
++                          "permission must match the checked adoption action")
++            return dict(route=dict(scope, skill=APPLICATION_ROUTES[args.permit]),
++                        prerequisites_sha256=checked.identity)
++        mode, contents = adoption_setting(pl.root)
++        result = dict(mode=mode, source=ADOPTION_FILE if contents is not None else "default", file=ADOPTION_FILE,
++                      modes=ADOPTION_MODES, scope=ADOPTION_MODES[mode])
++        if args.preview:
++            proposed = json.dumps(dict(version=1, mode=args.preview), separators=(",", ":")) + "\n"
++            result.update(preview=dict(mode=args.preview, scope=ADOPTION_MODES[args.preview], contents=proposed,
++                                       action="create" if contents is None else "replace"),
++                          rollback=dict(action="remove" if contents is None else "restore", contents=contents),
++                          instruction="Save and commit the preview contents to select the default for new work.")
++        return result
++    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
++        raise ToolError("BAD_ADOPTION", str(exc)) from exc
++
++
+ def _premise_notes(pl, folder, nn):
+     """Allow aliases above the project, never a redirect inside it."""
+     root = pl.root.resolve()
+@@ -2849,7 +2991,7 @@ def check_plans(pl: Planning, nn: str, *, prerequisites=True) -> tuple:
+                 amendment = state.get("phase_status") == "gaps_found" and norm_phase(state["current_phase"]) == nn
+                 retained_prerequisites(pl, nn, catalog, proposal=amendment)
+             else:
+-                roadmap_prerequisites(pl, nn)
++                retained_prerequisites(pl, nn, catalog, proposal=True)
+         current = roadmap_mvp(pl, nn)
+         folder, rows = traceability(tests.read_text(encoding="utf-8") if tests.is_file() else "", strict=current)
+         if current:
+@@ -7149,7 +7291,7 @@ def cmd_check(pl: Planning, args) -> dict:
+         if any(getattr(args, key) for key in other):
+             raise ToolError("USAGE", "run the prerequisite check on its own", exit_code=2)
+         try:
+-            return dict(prerequisites_sha256=prerequisite_proposal(pl, args))
++            return dict(prerequisites_sha256=prerequisite_proposal(pl, args).identity)
+         except (ValueError, OSError) as exc:
+             raise ToolError("BAD_PREREQUISITE", str(exc)) from exc
+     run_all = args.all or not any([args.context, args.plan, args.skill, args.ignored, args.testlock,
+@@ -7375,7 +7517,8 @@ def gate_problems(pl: Planning, nn: str, target: str, accepted=None, waivable=No
+     if target == "plan_approved":
+         try:
+             catalog = prerequisite_catalog(pl, nn)
+-            pl.prerequisite_selection = retained_prerequisites(pl, nn, catalog, proposal=True)
++            checked = retained_prerequisites(pl, nn, catalog, proposal=True, approving=True)
++            pl.prerequisite_selection = checked.identity
+         except (ValueError, OSError) as exc:
+             return [f"prerequisites: {exc}"]
+         problems.extend(_plan_approval_problems(pl, nn, current, accepted))
+@@ -8539,6 +8682,7 @@ class SingleValue(argparse.Action):
+ 
+ 
+ COMMANDS = {
++    "adoption": cmd_adoption,
+     "milestone": cmd_milestone,
+     "wave-exposure": cmd_wave_exposure,
+     "wave-start": cmd_wave, "wave-accept": cmd_wave, "wave-adopt": cmd_wave_adopt, "dedup-audit": cmd_dedup_audit, "dedup-init": cmd_dedup_init, "setup": cmd_setup, "status": cmd_status, "init": cmd_init, "activate": cmd_activate, "roadmap": cmd_roadmap, "check": cmd_check,
+@@ -8564,6 +8708,13 @@ def build_parser() -> Parser:
+     common.add_argument("--format", choices=["json", "md"], default=argparse.SUPPRESS)
+     common.add_argument("--root", default=argparse.SUPPRESS)
+     sub = parser.add_subparsers(dest="cmd", required=True, parser_class=Parser)
++    p = sub.add_parser("adoption", parents=[common], allow_abbrev=False, help="preview adoption or show a requested route")
++    action = p.add_mutually_exclusive_group()
++    action.add_argument("--preview", choices=ADOPTION_MODES, action=SingleValue)
++    action.add_argument("--permit", choices=APPLICATION_ROUTES, action=SingleValue)
++    subject = p.add_mutually_exclusive_group()
++    subject.add_argument("--phase", action=SingleValue)
++    subject.add_argument("--milestone", action=SingleValue)
+     p = sub.add_parser("milestone", parents=[common], allow_abbrev=False,
+                        help="check native milestone evidence or checkpoint a phase")
+     p.add_argument("action", choices=("setup", "status", "check", "branch", "start", "pause", "resume", "amend",
+diff --git a/skills/workflow-routing/SKILL.md b/skills/workflow-routing/SKILL.md
+index 00a12d37..3380ba9e 100644
+--- a/skills/workflow-routing/SKILL.md
++++ b/skills/workflow-routing/SKILL.md
+@@ -44,6 +44,24 @@ hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
+ After updating the delivered skills, preview and apply again. Resolve reported
+ ownership conflicts before changing the installed copies.
+ 
++## Preview GND adoption for new work
++
++Run the delivered phase tool from the project root to see the current mode and
++its source. Preview Incremental for an existing project or Native for a new
++project. Legacy keeps prerequisite checks optional. For example,
++
++```sh
++".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" adoption --preview incremental --format json
++```
++
++For a milestone sync missing the reader, sync `phase_tool.py` and
++`milestone_state.py` from `skills/phase/process-phase/scripts/` into the
++delivered process-phase scripts directory. Use the project's planning root.
++Only on acceptance, save the proposed contents in `.devtools/gnd-adoption.json`
++and commit. To decline, leave the file as found. To reverse a selection, commit
++the previous contents or restore the file's absence. The original plan ruling
++or approved roadmap plan set continues to govern work in progress.
++
+ ## Readiness setup and upgrade troubleshooting
+ 
+ A keep-only sync can hide a new release. Disabled hooks can hide every startup
+diff --git a/skills/workflow-routing/scripts/setup.py b/skills/workflow-routing/scripts/setup.py
+index d8b560e8..96b6d22a 100644
+--- a/skills/workflow-routing/scripts/setup.py
++++ b/skills/workflow-routing/scripts/setup.py
+@@ -1326,6 +1326,8 @@ def configure(root, args):
+     agents, claude = render_guidance(root, config, routes, before["AGENTS.md"][0], before["CLAUDE.md"][0])
+     if args.action == "preview":
+         print(OFFER)
++        print("Preview GND adoption separately for new work with phase_tool.py adoption --preview incremental "
++              "(existing projects) or --preview native (new projects).")
+     try:
+         startup, revisions = readiness_plan(root, args, config, routes, inputs, hooks)
+         locations, observed, changes, transition, final = hooks["plan"](
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index e130e6a4..5b420cf2 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -36,8 +36,8 @@
+     },
+     "routing": {
+       "mode": "both",
+-      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider. Apply approved SessionStart once and honor local refusal. Bind public setup facts and preserve duplicate effective handlers",
+-      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes. Refuse stale setup and missing permission. Reject changed graph status, forged startup ownership, dropped producers and extra startup handlers",
++      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider. Apply approved SessionStart once and honor local refusal. Bind public setup facts and preserve duplicate effective handlers. Preview a prospective Legacy default through the installed and copied adoption readers for both workflows",
++      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes. Refuse stale setup and missing permission. Reject changed graph status, forged startup ownership, dropped producers and extra startup handlers. Refuse an application route for a plan missing its selected adoption scope",
+       "owners": {
+         "skills/workflow-routing/SKILL.md": "--replace-provider",
+         "skills/workflow-routing/scripts/setup.py": "@setup",
+@@ -420,7 +420,7 @@
+     "skills/components/references/reach.md": "75e063a29a552bce80a4f27b3e787a57634fcbd98d85b137a66497f362a9af4a",
+     "skills/components/references/reader-brief.md": "178981bfbcb93d394e17f5efb8e628f38180113bc9c947ff68cb06a3cf90adea",
+     "skills/components/references/review.md": "f08cc78ca94b6f41b0a9db592423e6e614aba48e7363ecad93b2f714485ecf4d",
+-    "skills/components/references/rules.md": "00e59e693f4fa047cdf5c357ba60031d25fdb03c22789500d7b10b4f533a4ea0",
++    "skills/components/references/rules.md": "83352d3e154508f9cff5cc2d035181884eb32f59706bed8db326519f9c691527",
+     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
+     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
+     "skills/dev-handoff/SKILL.md": {
+@@ -444,12 +444,12 @@
+       "dvtm": "499bab469a3c610623333c8859c011cbf8c01deef75fe68c4a290504dff6c119"
+     },
+     "skills/gnd-application/SKILL.md": {
+-      "dvtp": "b544072210f6df46890e65e41667913d728cf512ee24c5efcd8a3a615a2b9a28",
+-      "dvtm": "1c99182376a02c56a043aafdc60345f4898aace722d6ed2554a6b35bd7d3d2de"
++      "dvtp": "2c3d14d4b52687761c66cf16de25c1ba6286c8a20b4de176ea402d6f96ef6896",
++      "dvtm": "2331dae142d75ac1eea4f4c562031696707774eff48b3c24b93cb1df01bd0ba9"
+     },
+     "skills/gnd-existing-applications/SKILL.md": {
+-      "dvtp": "71764c6dc07788ffcc4dfc286bd610c39a84f9ea61faa84ff820b72af67672c8",
+-      "dvtm": "de05ad3f53f855397c9f85bef7447f048ca1154973b4671ca4f63a70888e1d8e"
++      "dvtp": "e699c195792a68fabc6fea5a78d2f5a95a831b9909a418dfe4adb09e7244b696",
++      "dvtm": "e1374289b47a6db137f94ff965c35f7570960aa7069ee827191640cc5e6c2126"
+     },
+     "skills/gnd-existing-applications/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
+     "skills/handle-issue/SKILL.md": {
+@@ -504,8 +504,8 @@
+     "skills/process-phase/references/milestone-record-format.md": "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
+     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
+     "skills/process-phase/references/plan.md": {
+-      "dvtp": "4b7fbe29e689e543a1a1e7216424d0d7a6fd3120dea87cd24580b5fb959346e7",
+-      "dvtm": "104caff63408f9c2458dfcb3e687f2e3222dc365102aaaa6c9faad743b7141c8"
++      "dvtp": "0afeb4cf6464f7b0959f7f0d47b99d4e8b74e9c5411855e42d3c6a473ac0a4d4",
++      "dvtm": "ab660569b59ae8b01f3a75460be662c749c41b0c5b6769f65916b94c8dfb47ab"
+     },
+     "skills/process-phase/references/review-and-record.md": "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720",
+     "skills/process-phase/references/review-convergence.md": "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb",
+@@ -562,8 +562,8 @@
+     },
+     "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
+     "skills/process-roadmap-phase/references/plan.md": {
+-      "dvtp": "4b7fbe29e689e543a1a1e7216424d0d7a6fd3120dea87cd24580b5fb959346e7",
+-      "dvtm": "104caff63408f9c2458dfcb3e687f2e3222dc365102aaaa6c9faad743b7141c8"
++      "dvtp": "0afeb4cf6464f7b0959f7f0d47b99d4e8b74e9c5411855e42d3c6a473ac0a4d4",
++      "dvtm": "ab660569b59ae8b01f3a75460be662c749c41b0c5b6769f65916b94c8dfb47ab"
+     },
+     "skills/process-roadmap-phase/references/specify.md": {
+       "dvtp": "dd227a7ba85d62d53846ff44bf4b60cc6fbda421d502248ba6aa9030ea744df7",
+@@ -612,12 +612,12 @@
+     },
+     "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
+     "skills/start-milestone/SKILL.md": {
+-      "dvtp": "7d2de70f77adfda08306b906867fafc22547e014e81e958400794ddb960310fa",
+-      "dvtm": "f2bc981325d4e8b02293c8d750a039e9b88d8dfb14e052c550734ca8e4ae6349"
++      "dvtp": "9438abb176675a298238d600a7faf6d00c1a25e1cac881f7ebca1b3de59a4603",
++      "dvtm": "402dcbf3ed8be56b4b57899ce78ab2d309e02b6081ea34b5d0feaa2a58ff5c7a"
+     },
+     "skills/workflow-routing/SKILL.md": {
+-      "dvtp": "01eb1cba77020d1f5071206a5911e98b3c48af4e72cab744be881ebf0bb775ff",
+-      "dvtm": "49a15e055cc0edf4c8c397c0c6815eaf6ab2d017b41a5c311a9ec8434d699ab5"
++      "dvtp": "9f92c3de55b85581761e8e35dd07d858aafa1bbbb30b2835d09ecd0e4dd6a003",
++      "dvtm": "80074aaa8b0c1d18c9efde1048cd200c944c8602692b5064f0737e0a40d60cf9"
+     },
+     "skills/commit-checks/references/feature-inventory.json": "8b27875f16a1c619d85790611e8821631f0819e6f25c3a2f13c7eed2c0679ca7"
+   },
+@@ -639,7 +639,13 @@
+           ],
+           "Review release choices and installed units with feature choices preview.",
+           2
+-        ]
++        ],
++        {
++          "phase/plugin": "native",
++          "phase/sync": "native",
++          "milestone/plugin": "incremental",
++          "milestone/sync": "incremental"
++        }
+       ],
+       [
+         "roadmap routing is not enabled for this harness",
+@@ -650,7 +656,13 @@
+           "invalid managed startup definition",
+           "Inspect effective session handlers before adding any capture producer.",
+           "Inspect effective session handlers before adding any capture producer."
+-        ]
++        ],
++        {
++          "phase/plugin": "BAD_ADOPTION",
++          "phase/sync": "BAD_ADOPTION",
++          "milestone/plugin": "BAD_ADOPTION",
++          "milestone/sync": "BAD_ADOPTION"
++        }
+       ]
+     ],
+     "hook_setup": [
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index ee2575a4..b4ba5c71 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -616,6 +616,27 @@ print(json.dumps(gate['installed_probes'](sys.argv[3], requests)))
+                           cwd=repo, umask=umask, capture_output=True, text=True)
+ 
+ 
++@pytest.mark.parametrize("provider", SIDES)
++def test_gnd_first_selection_independent_adoption(repo, provider):
++    runner = runpy.run_path(str(repo / RUNNER))
++    cases = json.loads((repo / CELLS).read_bytes())
++    name = "skills/workflow-routing/scripts/setup.py"
++    requests = {name: runner["probe_requests"](cases)[name]}
++    actual = runner["installed_probes"](provider, requests)[name]
++    selections, denials = actual[0][-1], actual[1][-1]
++    cells = {f"{workflow}/{delivery}" for workflow in ("phase", "milestone") for delivery in ("plugin", "sync")}
++    assert isinstance(selections, dict) and isinstance(denials, dict)
++    assert set(selections) == set(denials) == cells
++    assert actual == cases["observations"]["setup"]
++    reader = repo / "plugins" / provider / "skills/process-phase/scripts/phase_tool.py"
++    original = reader.read_text()
++    changed = original.replace('raise ToolError("BAD_ADOPTION",', 'raise ToolError("INTERNAL",')
++    assert changed != original
++    reader.write_text(changed)
++    with pytest.raises(ValueError, match="BAD_ADOPTION"):
++        runner["installed_probes"](provider, requests)
++
++
+ def test_parity_prerequisite_refusal_in_one_installation(repo):
+     runner = runpy.run_path(str(repo / RUNNER))
+     cases = runner["catalog"]()[0]
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index b66a3088..ff5f8edf 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -181,6 +181,30 @@ def test_feature_instructions(installed, plugin):
+             assert re.search(r"^capture\s+undecided\s+unknown\s+unverified\s+unread", result.stdout, re.M)
+ 
+ 
++@pytest.mark.parametrize("plugin", PLUGINS)
++def test_gnd_first_selection_installed_planning(installed, plugin):
++    from test_workflow_routing_setup import snapshot
++
++    release, project = installed(plugin)
++    units = release / "skills"
++    tool = units / "process-phase/scripts/phase_tool.py"
++    for guide in ("start-milestone/SKILL.md", "process-roadmap-phase/references/plan.md"):
++        assert "phase_tool.py adoption" in (units / guide).read_text()
++    for action, skill in (("first", "gnd-existing-applications"), ("extend", "gnd-existing-applications"),
++                          ("new", "gnd-application")):
++        body = (units / skill / "SKILL.md").read_text()
++        assert "disable-model-invocation: true" in body.split("---")[1].splitlines()
++        assert f"--permit {action}" in body
++    selection = project / ".devtools/gnd-adoption.json"
++    before = snapshot(release)
++    done = run(project, tool, "adoption", "--preview", "native", "--format", "json")
++    assert done.returncode == 0, done.stdout + done.stderr
++    data = json.loads(done.stdout)["data"]
++    assert data["mode"] == "legacy" and data["source"] == "default" and "route" not in data
++    assert json.loads(data["preview"]["contents"]) == {"version": 1, "mode": "native"}
++    assert not selection.exists() and snapshot(release) == before
++
++
+ def test_the_plugins_are_what_a_build_writes():
+     assert build_plugins.main(["--check"]) == 0, "plugins/ is stale: run python3 devtools/build_plugins.py"
+ 
+diff --git a/tests/test_sync.py b/tests/test_sync.py
+index 38be7509..40d3e4d7 100644
+--- a/tests/test_sync.py
++++ b/tests/test_sync.py
+@@ -1833,6 +1833,62 @@ def test_example_sync_preserves_existing_hooks_and_accepts_manual_wiring(tmp_pat
+ 
+ 
+ 
++@pytest.mark.parametrize("workflow", ["phase", "milestone"])
++@pytest.mark.parametrize("saved", [None, '{ "mode": "native", "version": 1 }\n'])
++def test_gnd_first_selection_sync_upgrade(project, tmp_path, capsys, workflow, saved):
++    from test_workflow_routing_setup import snapshot
++
++    previous = tmp_path / "previous"
++    protocol = f"skills/{workflow}/process-phase/SKILL.md"
++    scripts = "skills/phase/process-phase/scripts"
++    dest = ".claude/skills/process-phase"
++    value = 'values = { planning_dir = ".planning" }\n' if workflow == "milestone" else ""
++    config = f'[[sync]]\nsource = "{protocol}"\ndest = "{dest}/SKILL.md"\n{value}'
++    write(previous / protocol, "Previous workflow " + ("{{devtools:planning_dir}}" if value else ""))
++    for name in ("phase_tool.py", "milestone_state.py"):
++        config += f'\n[[sync]]\nsource = "{scripts}/{name}"\ndest = "{dest}/scripts/{name}"\n'
++        write(previous / scripts / name, "# Previous delivery\n")
++    write(project / ".devtools.toml", config)
++    git(project, "init", "-qb", "main")
++    assert apply(previous, project, "--as-is") == 0
++    record = (".planning/milestones/reader/001-plan.md" if workflow == "milestone" else
++              ".planning/phases/01-reader/01-EVIDENCE/dedup/plan-sets/approved.json")
++    write(project / record, "# Approved plan\n" if workflow == "milestone" else '{"files":{}}\n')
++    (project / record).chmod(0o640)
++    selection = ".devtools/gnd-adoption.json"
++    if saved:
++        write(project / selection, saved)
++        (project / selection).chmod(0o600)
++    settings = f"{dest}/scripts/phase_tool.settings.json"
++    write(project / settings, '{ "planning_dir": ".planning" }\n')
++    head = commit(project, "Approved before upgrade")
++
++    def protected():
++        return {name: (sync.digest((project / name).read_bytes()), (project / name).stat().st_mode)
++                for name in (record, selection, settings, ".devtools.toml") if (project / name).exists()}
++
++    before = protected()
++    tree = snapshot(project)
++    assert apply(sync.SOURCE_ROOT, project, "--as-is", "--dry-run") == 0
++    assert snapshot(project) == tree
++    capsys.readouterr()
++    assert apply(sync.SOURCE_ROOT, project, "--as-is") == 0
++    assert "phase_tool.py adoption --preview" in capsys.readouterr().out
++    assert protected() == before and git(project, "rev-parse", "HEAD") == head
++    after = snapshot(project)
++    changed = {str(p) for p in tree.keys() | after.keys() if tree.get(p) != after.get(p)}
++    assert changed <= {f"{dest}/SKILL.md", f"{dest}/scripts/phase_tool.py", f"{dest}/scripts/milestone_state.py",
++                       sync.RECEIPT, sync.LAUNCHER_DEST}
++    tool = project / dest / "scripts/phase_tool.py"
++    result = subprocess.run([sys.executable, "-I", "-B", tool, "adoption", "--preview", "incremental",
++                             "--format", "json"], cwd=project, capture_output=True, text=True)
++    assert result.returncode == 0, result.stdout + result.stderr
++    proposal = json.loads(result.stdout)["data"]
++    assert proposal["mode"] == ("native" if saved else "legacy")
++    assert proposal["rollback"]["contents"] == saved
++    assert snapshot(project) == after and git(project, "rev-parse", "HEAD") == head
++
++
+ @pytest.mark.parametrize("custom", [False, True])
+ def test_upgrade_preserves_custom_copied_gnd_pin_workflow(tmp_path, custom):
+     source = tmp_path / "release"
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index a499bbc1..9194540f 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -9658,6 +9658,212 @@ def prerequisite_planning(p, harness, case):
+     propose(dict(plan, edges=[]), 0)
+ 
+ 
++def selection_setting(p, mode):
++    path = p.root / ".devtools/gnd-adoption.json"
++    path.write_text(json.dumps(dict(version=1, mode=mode)))
++    commit(p.root)
++    return path
++
++
++def selection_scan(p, harness, mode):
++    validators = p.root / "validators.json"
++    inventory = {f"validator-{i:02d}": "v1" for i in range(50)}
++    validators.write_text(json.dumps(inventory))
++    commit(p.root)
++    plan = prerequisite_scan(p, harness)
++    validators.write_text(json.dumps(dict(inventory, **{"validator-04": "v2", "validator-39": "v2"})))
++    selection_setting(p, mode)
++    decisions = ["validator-04", "validator-39"]
++    return dict(plan, edges=plan["edges"][:1], adoption=dict(
++        mode=mode, decisions=decisions, consumer="scanner.list", application="first"))
++
++
++def test_gnd_first_selection_T1_preview(mvp):
++    p = mvp
++    path = p.root / ".devtools/gnd-adoption.json"
++    for prior in (None, '{ "version": 1, "mode": "native" }\n'):
++        if prior:
++            path.write_text(prior)
++        before = progress_files(p.root)
++        head = git_in(p.root, "rev-parse", "HEAD")
++        for mode in ("legacy", "incremental", "native"):
++            result = p.run("adoption", "--preview", mode)
++            assert set(result["modes"]) == {"legacy", "incremental", "native"}
++            assert result["mode"] == ("native" if prior else "legacy")
++            assert result["source"] == (".devtools/gnd-adoption.json" if prior else "default")
++            assert result["file"] == ".devtools/gnd-adoption.json"
++            assert json.loads(result["preview"]["contents"]) == dict(version=1, mode=mode)
++            assert result["rollback"]["contents"] == prior
++            assert result["rollback"]["action"] == ("restore" if prior else "remove")
++            assert "route" not in result
++        assert progress_files(p.root) == before and git_in(p.root, "rev-parse", "HEAD") == head
++
++    for invalid in ('{"version":true,"mode":"native"}', '{"version":1,"mode":"unknown"}',
++                    '{"version":1,"mode":"legacy","mode":"native"}', '{"version":1,"mode":"legacy","extra":1}'):
++        path.write_text(invalid)
++        p.run("adoption", error="BAD_ADOPTION")
++    path.unlink()
++    path.symlink_to(p.settings)
++    p.run("adoption", error="BAD_ADOPTION")
++
++
++def selection_routes(p, harness):
++    plan = selection_scan(p, harness, "incremental")
++    p.subject.parent.mkdir(parents=True, exist_ok=True)
++    original = p.subject.read_text() if p.subject.exists() else "# Scanner\n"
++    scope = plan["adoption"]
++    def declare(**changes):
++        p.subject.write_text(original + prerequisite_line(dict(plan, adoption=dict(scope, **changes))))
++
++    for invalid in (dict(decisions=[]), dict(decisions=[" ", "second"]), dict(decisions=["one", "one"]),
++                    dict(consumer=" "), dict(application="auto"), dict(mode="native")):
++        declare(**invalid)
++        prerequisite_check(p, 1)
++    routes = {"first": "gnd-existing-applications", "extend": "gnd-existing-applications", "new": "gnd-application"}
++    for action, skill in routes.items():
++        declare(application=action)
++        before = progress_files(p.root)
++        assert "route" not in p.run("adoption")
++        p.run("adoption", *p.selector, error="USAGE", code=2)
++        other = next(item for item in routes if item != action)
++        p.run("adoption", "--permit", other, *p.selector, error="BAD_ADOPTION")
++        route = p.run("adoption", "--permit", action, *p.selector)["route"]
++        assert route == dict(skill=skill, **dict(scope, application=action), input=plan["input"])
++        assert progress_files(p.root) == before
++    declare(application="none")
++    prerequisite_check(p, 0)
++    p.run("adoption", "--permit", "first", *p.selector, error="BAD_ADOPTION")
++    declare()
++    proof = p.root / plan["edges"][0]["proof"]["path"]
++    proof.unlink()
++    p.run("adoption", "--permit", "first", *p.selector, error="BAD_ADOPTION")
++
++
++def test_gnd_first_selection_T4_milestone(mvp):
++    selection_routes(mvp, mvp.harness)
++
++
++@pytest.mark.parametrize("harness", ["claude", "codex"])
++def test_gnd_first_selection_T4_roadmap(roadmap_scan, harness):
++    selection_routes(roadmap_scan, harness)
++
++
++def test_gnd_first_selection_T2_initial_milestone(mvp):
++    p = mvp
++    plan = selection_scan(p, p.harness, "native")
++    del plan["adoption"]
++    p.declare(extra=prerequisite_line(plan))
++    p.approve()
++    selection_setting(p, "legacy")
++    p.unit("check", error="BAD_PREREQUISITE", message="native")
++
++
++@pytest.mark.parametrize("harness", ["claude", "codex"])
++def test_gnd_first_selection_T2_initial_roadmap(roadmap_scan, harness):
++    p = roadmap_scan
++    plan = selection_scan(p, harness, "native")
++    original = p.context.read_text()
++    p.blocked("native", *APPROVE_SCAN)
++    p.context.write_text(original + prerequisite_line(dict(plan, adoption=dict(plan["adoption"], mode="incremental"))))
++    p.blocked("native", *APPROVE_SCAN)
++    p.context.write_text(original + prerequisite_line(plan))
++    runtime = p.gnd_settings.read_bytes()
++    p.gnd_settings.write_text('{"gnd_command":"no-such-gnd"}')
++    p.blocked("gnd|judgment unavailable", *APPROVE_SCAN)
++    p.gnd_settings.write_bytes(runtime)
++    p.approve_scan()
++
++
++def selection_amendment(p, plan):
++    reader, = plan["edges"]
++    proof = reader["proof"]
++    original = p.root / proof["path"]
++    renewed = original.with_name("reviewed-reader.json")
++    renewed.write_bytes(original.read_bytes() + b"\n")
++    ref = dict(path=renewed.relative_to(p.root).as_posix(), sha256=progress_digest(renewed))
++    return dict(plan, edges=[dict(reader, proof=ref)])
++
++
++def test_gnd_first_selection_T3_paused_milestone(mvp):
++    p = mvp
++    plan = selection_scan(p, p.harness, "incremental")
++    selected = prerequisite_line(plan)
++    p.declare(extra=selected)
++    p.approve()
++    runtime = p.gnd_settings.read_bytes()
++    p.gnd_settings.write_text('{"gnd_command":"no-such-gnd"}')
++    p.unit("check", error="BAD_PREREQUISITE")
++    p.gnd_settings.write_bytes(runtime)
++    p.transition("start")
++    p.transition("pause")
++    selection_setting(p, "legacy")
++    token = p.unit("status")["token"]
++    proof = p.root / plan["edges"][0]["proof"]["path"]
++    saved = proof.read_bytes()
++    proof.unlink()
++    p.unit("resume", expect=token, error="BAD_PREREQUISITE")
++    proof.write_bytes(saved)
++    p.transition("resume", token=token)
++    baseline = git_in(p.root, "rev-parse", "HEAD")
++    original = p.plan.read_text()
++    narrowed = dict(plan, adoption=dict(plan["adoption"], decisions=["validator-04"]))
++    legacy = {k: v for k, v in plan.items() if k != "adoption"}
++    for amendment in (narrowed, legacy):
++        p.plan.write_text(original.replace(selected, prerequisite_line(amendment)))
++        p.amend()
++        p.unit("setup", error="BAD_PREREQUISITE", message="adoption")
++        git_in(p.root, "reset", "--hard", baseline)
++    p.plan.write_text(original.replace(selected, prerequisite_line(selection_amendment(p, plan))))
++    p.amend()
++    p.unit("setup")
++    assert p.run("adoption", "--permit", "first", *p.selector)["route"]["mode"] == "incremental"
++
++    future = p.notes.parent.parent / "future/notes/future-plan.md"
++    future.parent.mkdir(parents=True)
++    p.selector = ("--milestone", "future")
++    future.write_text(selected)
++    prerequisite_check(p, 1, "legacy")
++    future.write_text(prerequisite_line(legacy))
++    prerequisite_check(p, 0)
++
++
++@pytest.mark.parametrize("harness", ["claude", "codex"])
++def test_gnd_first_selection_T3_amended_roadmap(roadmap_scan, harness):
++    p = roadmap_scan
++    plan = selection_scan(p, harness, "incremental")
++    original = p.context.read_text()
++    p.context.write_text(original + prerequisite_line(plan))
++    p.approve_scan()
++    selection_setting(p, "legacy")
++    p.run("check", "--plans", "01")
++    proof = p.root / plan["edges"][0]["proof"]["path"]
++    saved = proof.read_bytes()
++    proof.unlink()
++    p.blocked("evidence|asset", "wave-start", "01", "1")
++    proof.write_bytes(saved)
++    p.run("advance", "--to", "gaps_found")
++    amended = selection_amendment(p, plan)
++    for changes in (dict(adoption=dict(plan["adoption"], decisions=["validator-39"])),
++                    dict(input=dict(plan["input"], revision=git_in(p.root, "rev-parse", "HEAD")))):
++        p.context.write_text(original + prerequisite_line(dict(amended, **changes)))
++        p.blocked("adoption", *APPROVE_SCAN)
++    p.context.write_text(original + prerequisite_line(amended))
++    p.approve_scan()
++    future = p.folder.parent / "02-filter/02-CONTEXT.md"
++    future.parent.mkdir()
++    p.selector = ("--phase", "02")
++    future.write_text(prerequisite_line(plan))
++    prerequisite_check(p, 1, "legacy")
++    future.write_text(prerequisite_line({k: v for k, v in plan.items() if k != "adoption"}))
++    prerequisite_check(p, 0)
++    future.unlink()
++    future.parent.rmdir()
++    p.blocked(r"\Adedup: missing wave admitted evidence\Z", *START_FILTER)
++    p.run(*p.candidate(), "--run-pytest")
++    p.run(*p.candidate("2"))
++    prerequisite_filter_outputs(p, "python -m pytest -q --phase 01 " + ROADMAP_NODE)
++
++
+ PREREQUISITE_CASES = ["T1-edges", "T1-renamed", "T2-evidence", "T2-selection", "T3-dependency"]
+ 
+ 
+diff --git a/tests/test_workflow_routing_setup.py b/tests/test_workflow_routing_setup.py
+index 94e57655..fb1a099e 100644
+--- a/tests/test_workflow_routing_setup.py
++++ b/tests/test_workflow_routing_setup.py
+@@ -187,6 +187,29 @@ def test_a2_preserves_existing_instructions_hooks_and_planning(
+     assert (project / ".git/hooks/pre-commit").read_text() == "#!/bin/sh\nexit 0\n"
+ 
+ 
++@pytest.mark.parametrize("workflow", PLUGINS)
++@pytest.mark.parametrize("client,delivery", [("claude", "sync"), ("codex", "plugin"),
++                                             ("codex", "sync"), ("claude", "plugin")])
++def test_gnd_first_selection_setup_preview(project, install, workflow, client, delivery):
++    args, _ = install(workflow, *(delivery if harness == client else "disabled" for harness in DESTINATIONS))
++    selection = project / ".devtools/gnd-adoption.json"
++    write(project, ".planning/approved.md", "Original plan ruling\n").chmod(0o640)
++    for saved in (None, '{ "version": 1, "mode": "incremental" }\n'):
++        if saved:
++            selection.write_text(saved)
++            selection.chmod(0o600)
++        before = snapshot(project)
++        preview = setup(project, "preview", *args)
++        check_exit(preview, 0)
++        assert "phase_tool.py adoption --preview" in preview.stdout
++        assert snapshot(project) == before
++        check_exit(setup(project, "apply", *args), 0)
++        assert (selection.read_text() if selection.exists() else None) == saved
++        if saved:
++            assert selection.stat().st_mode == before[selection.relative_to(project)][0]
++        assert snapshot(project)[Path(".planning/approved.md")] == before[Path(".planning/approved.md")]
++
++
+ @pytest.mark.parametrize("conflict", ["workflow", "duplicate_section", "ambiguous_import"])
+ def test_a3_conflicts_leave_bytes_unchanged(project, install, conflict):
+     args, locators = install("phase", "plugin", "disabled")
