@@ -43,3 +43,7 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 The owner requested “Finish #173 with auto=true and open a PR. No more regex edge cases.” The owner also authorized integrating main into the branch and extending the existing measured setup and read-only agy scope through integration and close. No additional credits, merge to main or release.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"python-regex-review","scope":"plan","plan_sha256":"573e9cfb993bb75f5043b6400d4f749fe09602b07bc68f3afdfe4757853bc96b","decision":"owner delegated (auto=true)"}
+
+Delegated integration and close with the same verified implementation handlers and read-only agy scope.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"python-regex-review","phase":"phase-4","plan_sha256":"573e9cfb993bb75f5043b6400d4f749fe09602b07bc68f3afdfe4757853bc96b","spec_sha256":"c5634ec9323f8a5962a852432248957f7737ba1975a1706ffd16abad1d5dbfbb","scope":"spec","decision":"owner delegated (auto=true)"}
