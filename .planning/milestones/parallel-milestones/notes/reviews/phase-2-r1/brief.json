@@ -1,0 +1,31 @@
+{
+  "base": "9d71819898edf940b1be4a3bf2a321b7fb7f5d44",
+  "base_commit": "9d71819898edf940b1be4a3bf2a321b7fb7f5d44",
+  "claims": [
+    "Only independently verified inputs and current grants permit effects. Each successor and close rechecks authority, proof and scope.",
+    "Milestones can overlap without violating worker and account limits, wave reservations or shared file freshness. Uncertain launches retain ownership until reconciled.",
+    "The evidence chain, stop handling and tests distinguish a verified result from a message or stale revision. Both installations and sync preserve existing behavior."
+  ],
+  "created": "2026-12-17T00:08:12.377381+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "2109d251ddcbb30482b930adb265a64dd2e7d0e676eea59bc7e3ac1fd4eda4eb"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/phase-2-answers/README.md",
+      "sha256": "e4d3310c4d36d602a481399e92e0f1d7936702f56d71722affd3dcd5580e24dd"
+    }
+  ],
+  "head": "eb16d4b42d6020f93fe087f8f5237fc54481a2b8",
+  "left_out": [],
+  "notes": [
+    "The delivery limit requires a zero-context Git patch. It includes all changed source, tests, documentation, examples and delivery controls. The driver compared 14 duplicate installed files with their sources. Generated copies, plugin manifests, rendered skill entries, project records, component metadata, unchanged helpers and evidence are outside this packet. The approved expected outcomes follow the patch."
+  ],
+  "pr": null,
+  "question": "Independently review #171 Phase 2 at eb16d4b4. Find the top four or fewer concrete correctness defects. Prioritize actual scheduler, worker and reservation behavior. For each give F number, file and line, reproducer, expected versus actual and impact. Keep the answer under 650 words, state what you verified and could not check, and quote the last six words of the supplied answers to check delivery. The delivery limit requires a zero-context Git patch. It includes all changed source, tests, documentation, examples and delivery controls. The driver compared 14 duplicate installed files with their sources. Generated copies, plugin manifests, rendered skill entries, project records, component metadata, unchanged helpers and evidence are outside this packet. The approved expected outcomes follow the patch. Each leading tab after a plus sign represents four spaces in the original patch. Read these as spaces.",
+  "subject": "phase",
+  "version": 1
+}
