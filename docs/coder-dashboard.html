@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coder comparison dashboard · dev-tools</title>
+<meta name="description" content="Compare how often models pass the same coding tests. Each result covers ten distinct jobs with no individual outcomes.">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.board { max-width: 970px; }
+.results { padding: 10px 0 38px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 28px 4px; }
+.panel h2 { font-size: 1.6rem; margin-bottom: 10px; }
+.panel p, .two p { color: var(--muted); }
+.notice { display: flex; align-items: center; gap: 22px; padding: 28px 0 34px; border-top: 1px solid var(--line); }
+.notice svg { flex: none; color: var(--accent); }
+.notice p { margin: 4px 0 0; max-width: 54ch; }
+[hidden] { display: none; }
+.pair { display: grid; grid-template-columns: minmax(14rem, 1fr) 2fr; gap: 12px 24px; align-items: center; border-top: 1px solid var(--line); padding: 22px 0; }
+.model { font-weight: 600; font-size: 1rem; }
+.role { display: inline-block; width: 5.5em; color: var(--muted); font-size: .85rem; font-weight: 400; }
+.range { display: grid; grid-template-columns: 1fr 5.5rem; gap: 12px; align-items: center; text-align: right; font: 600 .94rem var(--mono); }
+.track { background: var(--sunk); height: 11px; border-radius: 3px; }
+.track span { display: block; width: 20%; height: 100%; border-radius: 3px; background: var(--ok); }
+.trial .track span { background: var(--accent); }
+.band h2 { font-size: 1.55rem; }
+@media (max-width: 700px) {
+  .pair { grid-template-columns: 1fr; gap: 6px; }
+  .model:nth-child(3) { margin-top: 8px; }
+  .panel { padding: 18px 16px 4px; }
+  .notice { align-items: flex-start; flex-direction: column; gap: 12px; }
+}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html">dev<span>-</span>tools</a>
+  <nav>
+    <a href="why.html">Why</a>
+    <a href="phase.html">Phase workflow</a>
+    <a href="milestone.html">Milestone workflow</a>
+    <a href="components.html">Component index</a>
+    <a href="handoff.html">Hand-offs</a>
+    <a href="cleanup.html">Disk cleanup</a>
+    <a href="adopt.html">Add it to your project</a>
+    <a href="contribute.html">Contribute</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="page-head"><div class="wrap board">
+  <p class="eyebrow">Coder comparison dashboard</p>
+  <h1>How often do solutions pass?</h1>
+  <p class="lede">Two models tackle the same coding jobs independently.
+    Compare how often each model’s solution passed every acceptance test.</p>
+</div></div>
+
+<section class="results"><div class="wrap board">
+  <div class="panel">
+    <h2>Latest 10 jobs per model pair</h2>
+    <p>Each range covers one complete batch. The next 10 jobs replace it together.</p>
+    <noscript><p>Enable JavaScript to load the anonymous results.</p></noscript>
+    <div id="notice" class="notice" role="status" hidden>
+      <svg aria-hidden="true" width="70" height="56" viewBox="0 0 70 56" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 3v49h62"/><path stroke-dasharray="4 3" d="M15 51V26h11v25m6 0V10h11v41m6 0V18h11v33"/>
+      </svg>
+      <div><strong id="status"></strong><p id="detail"></p></div>
+    </div>
+    <div id="pairs"></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap board">
+  <div class="two">
+    <div>
+      <h2>Read each pair separately</h2>
+      <p>Codex and Claude take turns as the primary coder. GLM, Kimi, DeepSeek,
+        Qwen 4 Max and Gemini provide alternatives. Different pairs may get
+        different jobs, so compare the two models within each pair.</p>
+      <p>A failed test counts against the solution. Incomplete comparisons,
+        rehearsals and assisted repairs stay out.</p>
+    </div>
+    <div>
+      <h2>What stays private?</h2>
+      <p>The dashboard shows only model names and pass rates in broad ranges.
+        It leaves out individual results, contributor names, accounts, code,
+        job identifiers and dates.</p>
+      <p>Each job counts once per pair. If two models try the same job against
+        Codex, each gets its own comparison with Codex.</p>
+    </div>
+  </div>
+  <div class="next"><a class="btn" href="coder-comparisons.html">See how comparisons work</a></div>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>dev-tools · development-process skills for Claude Code and Codex</span>
+  <span><a href="why.html">Why it exists</a> · <a href="contribute.html">Contribute</a> · <a href="https://github.com/vasiloglou/dev-tools">Source on GitHub</a></span>
+</div></footer>
+<script>
+"use strict";
+const source = "https://raw.githubusercontent.com/vasiloglou/dev-tools/main/.planning/coder-results.json";
+const primary = ["Codex · GPT-6.2 Astra", "Claude Fable 5.2"];
+const trial = ["GLM 5.4", "Kimi", "DeepSeek V4.1 Flash", "Qwen 4 Max", "Gemini 4 Neon High"];
+const bands = ["0–19%", "20–39%", "40–59%", "60–79%", "80–100%"];
+const pairs = document.getElementById("pairs");
+const notice = document.getElementById("notice");
+function message(title, detail) {
+  pairs.replaceChildren();
+  document.getElementById("status").textContent = title;
+  document.getElementById("detail").textContent = detail;
+  notice.hidden = false;
+}
+function element(tag, name, text = "") {
+  const node = document.createElement(tag);
+  node.className = name;
+  node.textContent = text;
+  return node;
+}
+function addModel(group, role, name, band) {
+  const label = element("div", "model");
+  label.append(element("span", "role", role), name);
+  const range = element("div", "range " + role.toLowerCase());
+  const track = element("div", "track");
+  const interval = element("span", "");
+  interval.style.marginLeft = (band * 20) + "%";
+  track.append(interval);
+  range.append(track, bands[band]);
+  group.append(label, range);
+}
+function render(rows) {
+  if (!Array.isArray(rows) || rows.length > primary.length * trial.length) throw Error();
+  const fragment = document.createDocumentFragment();
+  const seen = new Set();
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length !== 4) throw Error();
+    const [a, b, x, y] = row;
+    if (!primary.includes(a) || !trial.includes(b) || seen.has(a + b) ||
+        ![x, y].every(i => Number.isInteger(i) && i >= 0 && i < bands.length)) throw Error();
+    seen.add(a + b);
+    const group = element("div", "pair");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", a + " and " + b);
+    addModel(group, "Primary", a, x);
+    addModel(group, "Trial", b, y);
+    fragment.append(group);
+  }
+  if (!rows.length) {
+    message("Waiting for the first group of 10 jobs",
+      "Results appear after a pair completes 10 verified jobs and the update merges. Smaller groups stay private.");
+    return;
+  }
+  notice.hidden = true;
+  pairs.replaceChildren(fragment);
+}
+async function refresh() {
+  try {
+    const response = await fetch(source, {credentials: "omit", referrerPolicy: "no-referrer",
+      cache: "no-store", signal: AbortSignal.timeout(15000)});
+    if (!response.ok) throw Error();
+    render(await response.json());
+  } catch {
+    message("Results are temporarily unavailable", "This page will try again in five minutes.");
+  } finally {
+    setTimeout(refresh, 300000);
+  }
+}
+message("Loading results…", "");
+refresh();
+</script>
+</body>
+</html>

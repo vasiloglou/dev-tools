@@ -59,6 +59,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - balance test modules: ci.matrix
 - bare repository shape: cleanup.scan
 - base behind its upstream: components.index
+- batch matched test results: coders.dashboard
 - bind background watcher: review.rounds
 - bind measured observations: phase.state
 - bind regex target: commits.install
@@ -446,6 +447,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - public module inventory: commits.audit
 - public projection: commits.audit
 - public report: commits.audit
+- publish anonymous coder comparisons: coders.dashboard
 - publish scope marker: milestone.grants
 - pull ignored files: handoff.notes
 - pull request range: commits.check
@@ -647,6 +649,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - unregistered phase work: phase.state
 - untracked files: phase.codex_gate
 - untracked files are own work: sync.copies
+- update comparison dashboard: coders.dashboard
 - upstream commit: sync.copies
 - uv cache clean: cleanup.scan
 - validate catalog: components.index
@@ -705,7 +708,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - uses: (none)
 - used_by: (none)
 - runs: coders.usage, components.index, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
-- run_by: commits.audit, milestone.grants, phase.state, plugins.parity
+- run_by: coders.dashboard, commits.audit, milestone.grants, phase.state, plugins.parity
 - also_runs: coders.usage, components.index, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
 - reread: 2026-12-14. Check both Git quoting modes and compare renames as deletion and addition on both sides.
 - tests: tests/test_coders.py, tests/test_plugins.py, tests/test_trial_comparison.py
@@ -744,6 +747,17 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.measured_turn
 - tests: tests/test_usage_controller.py, tests/test_usage_progress.py
 - notes: Uses the sibling usage_capture and usage_accounting scripts for phase entry, completion and private native observations.
+
+### coders.dashboard
+- does: Run the installed wave report for dev-tools, deduplicate private scores and show how often each model passed every test in disjoint batches of ten jobs per pair.
+- verbs: publish anonymous coder comparisons, update comparison dashboard, batch matched test results
+- status: canonical
+- modules: devtools/comparison_dashboard.py
+- uses: (none)
+- used_by: (none)
+- runs: coders.attribution
+- also_runs: coders.attribution
+- tests: tests/test_comparison_dashboard.py
 
 ### ci.matrix
 - does: Capture pytest membership, phase outcomes and costs for one platform and interpreter. Compare phase results and overall session failure across four groups. Replay a frozen assignment on an independent trace.
