@@ -185,11 +185,41 @@ adoption, integration and publication under their separate owner gates.
    same assignment and base, retain the original attempt, repeat the checks
    and audit the corrected candidate afresh. Exclude assisted repairs from
    model comparisons. Without a valid candidate the wave stays pending.
-7. After the audit packet is committed, run
-   `coders report --wave PATH/packet.json --json` per the coders skill. In the
-   phase record show selected and skipped jobs, reasons, primary and trial,
-   test outcomes, time, line changes, observed tokens and reproduced findings.
-   Keep missing data unknown and show excluded pairs. Never auto-adopt a trial.
+7. Keep the observations in the Git common directory as described in the
+   installed coders skill. After committing each sampled audit packet, the
+   supervisor must run the following command from the root of the checkout
+   that owns the reservation. Set `PACKET` to the committed project-relative
+   packet path. Use `--assisted` instead of `--unassisted` if any candidate
+   needed a correction. That excludes the whole wave from the dashboard.
+
+   ```sh
+   "$P/bin/dvt-python" -I -B devtools/comparison_dashboard.py \
+     --plugin "$P" --wave "$PACKET" --unassisted
+   ```
+
+   This runs the installed `coders report --wave PATH/packet.json --json`
+   privately. Resolve a refusal before recording the comparison. Inspect
+   that report locally for outcomes, time, line changes, tokens, reproduced
+   findings and exclusions. Leave missing data unknown. Never auto-adopt a trial.
+   In the public phase record say only whether the comparison ran. Keep job
+   details, individual results, accounts and the private report out of the
+   record, PR text and CI logs. Keep the required wave audit evidence intact.
+8. The owner enabled automatic dashboard batches for the reporting clone
+   on 2026-12-17. The local switch is `git config --local devtools.comparisonDashboard true`.
+   Only enable it with the owner's permission in the single reporting clone.
+   Linked worktrees share the private ledger in the Git common directory.
+   Setting the switch to `false` pauses collection and snapshot updates.
+
+   The same command refreshes [the public snapshot](../.planning/coder-results.json)
+   after each ten distinct, eligible jobs for a model pair. It stores only
+   model labels and two pass-rate bands in that file. If it changes, include
+   that exact path with the next phase record on the branch. Keep the ledger
+   local and preserve it across sessions. If a published pair is missing from
+   the ledger, restore the original ledger before continuing. Never combine
+   snapshots by hand.
+   The [dashboard](../docs/coder-dashboard.html) reads the snapshot from
+   `main` after the normal owner-approved PR merge. No separate upload or
+   deployment is needed.
 
 ## Gates
 

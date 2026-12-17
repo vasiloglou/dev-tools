@@ -1,0 +1,14 @@
+{
+  "action": "new",
+  "reason": "Reuse the installed coders report for verification. No existing component groups distinct jobs into anonymous dashboard batches or maintains the Pages snapshot.",
+  "files": [
+    "devtools/comparison_dashboard.py",
+    "tests/test_comparison_dashboard.py"
+  ],
+  "receipts": [
+    "05d7548f12fa4d75b766fd0dd78cee45",
+    "ab3588b45337449aa0b2a2df5ce25de8"
+  ],
+  "version": 1,
+  "id": "804da498717e4cd296437efa6c28f1ee"
+}
