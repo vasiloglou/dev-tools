@@ -153,6 +153,20 @@ are prose.
   Codex driving gets Claude Code in print mode, in plan mode (`claude -p
   --permission-mode plan`). A fresh session of the same tool is not independent
   (`agent-delegation.md`). `--reviewer` overrides it for one run.
+- **Related Codex rounds.** When a repair or verification follow-up is
+  expected, use `run reviews/phase-1-r1 --reviewer codex --reuse-session`
+  and repeat with a new brief in `phase-1-r2`. Name the finding IDs and
+  changed files in the new question. Recheck the current evidence. For
+  read-only verification alone, use `brief reviews/check-r1 --subject verification`
+  with `--file` and `--question`, then the same run option on each round.
+  Round one always starts fresh. Later rounds need the preceding successful
+  round in the same checkout, branch, subject, series and reviewer settings.
+  A resumed answer is a follow-up by the same reviewer. Keep independent
+  reviews, replacements, panels and separately scoped usage launches fresh
+  by omitting the flag. A missing session stops the run without a paid retry.
+  Codex retains the transcript and private session ID under its home. Archive
+  the session after the final round. Read `turn_usage` in each run for that
+  turn alone. Cached input is included in input.
 - **Preconditions first.** The helper checks the brief's file digests before
   launch. The background watcher checks again before dispatch. Codex requires
   its existing CLI login.

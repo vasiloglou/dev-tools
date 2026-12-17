@@ -13916,6 +13916,23 @@
         "stdout": ""
       }
     },
+    "1b6f7711c7e0a239fb300fa9bd97feb914b41d893a3d34db3455571875557bfb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:584. The verification subject adds no implicit diff. Keep filtering and digesting requested patches. Replay generated plugin consistency and exercise the review routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1b77e5232151f63914fbe42651aa158bb90a1fc478471bcc72f6bea62d80b759": {
       "base": {
         "argv": [
@@ -25347,6 +25364,23 @@
         "stdout": ""
       }
     },
+    "32b5ac1ce5efbec0819978194c426ee47bd88aa01e70df2a41ca8113176afc50": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1542. Preserve the packet route's journal fallback. The session option rejects separate capture. Replay generated plugin consistency and exercise the review routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "32b7c941a26414a22fe02dc808ac0e2ba91d9f8930dce25b330926d00c90b6cc": {
       "base": {
         "argv": [
@@ -27849,6 +27883,23 @@
         "stdout": ""
       }
     },
+    "37873a62d4b2903c9813872eb486d69dbe2b7ee740bc2d42754a58c5db79b10c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:584. The verification subject adds no implicit diff. Keep filtering and digesting requested patches. Replay generated plugin consistency and exercise the review routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3792f48e5fd2563245268397c525eecd13b4b620168152396e3bbb323eac15c4": {
       "base": {
         "argv": [
@@ -28999,6 +29050,23 @@
     },
     "39c4e9d7cbd919b4eb084eabc7b75d78939e3cbeb350a125f18be15b6b995836": {
       "disposition": "Probes.install line 867, str.replace. Change each fixture handler's harness to Claude while retaining its observer and private scope. The build verifies packaging. The dvtp preview runs this probe separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "39cd4499b2f45ed6c3faf83bd2b07d0d3f1ba69aa28a7e2a2f807c08863cf148": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1546. The existing one-shot path still uses reviewer_command. Only explicit Codex follow-ups use saved state. Replay generated plugin consistency and exercise the review routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -52735,6 +52803,23 @@
         "stdout": ""
       }
     },
+    "66dd6e3d8f512e9b0deaf0408063f63ba9f783203b07259379c9dfec2e8a2066": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1546. The existing one-shot path still uses reviewer_command. Only explicit Codex follow-ups use saved state. Replay generated plugin consistency and exercise the review routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "66dfe20d305f620316486367a2cfd74ffc841380422287a8612924b64743d8b7": {
       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 239). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -53090,6 +53175,23 @@
         "stdout": ""
       },
       "disposition": "PR 147 integration with main after PR 148. Cumulative base removed_arm at skills/phase/process-phase/scripts/phase_tool.py:cmd_testlock line 4690. Relocking uses the same reader as validation. A malformed prior lock cannot be treated as empty and new locks must reference the decision. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "679ae2fcff79e98e06c6a39fd416bc26aeda5fdaba1e9a0f8185e88b236fea2b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:611. Continue to write the filtered patch only for a diff brief. Replay generated plugin consistency and exercise the review routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -55637,6 +55739,23 @@
     },
     "6c79d9a09bc6139e8c31e515f91bc611af983a86e8de644b63d5d2708b2d18d7": {
       "disposition": "Phase 6. locations line 380, column 20, locate. Resolve every final tool destination through the selected path reader. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6c7d1378c84c984d07b1543f7f6c4adacc1fe90a86f9089489412a687956c46e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1542. Preserve the packet route's journal fallback. The session option rejects separate capture. Replay generated plugin consistency and exercise the review routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -89160,6 +89279,23 @@
         "stdout": ""
       }
     },
+    "ac7ae1724c02ea7bf562968199d2f297b07b93e270a31e7766f7557310dfc4e7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:611. Continue to write the filtered patch only for a diff brief. Replay generated plugin consistency and exercise the review routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ac8546fe13ac49168475eaa3cfd1e5b24a0ed743c0bafde59148403b22b9d50a": {
       "disposition": "Phase 6. Probes.install line 1306, column 20, gaps.append. Retain the duplicate diagnosis for comparison across installations. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -100249,6 +100385,23 @@
         "stdout": ""
       }
     },
+    "c2e87923eacf90b659fd1b75fa0047f25dcee6363ee4d961f0fd1552337bac71": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1541. Keep the packet-only path separate from the opt-in Codex session. Replay generated plugin consistency and exercise the review routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c2ea540423f21954d09a61967d6be97389dc98d3f30e5d24879b0e25ef354407": {
       "disposition": "Probes.install at 868-869, dict. Bind the current workflow and provider to Codex with Claude disabled for each plugin scenario. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -110349,6 +110502,23 @@
         "stdout": ""
       },
       "disposition": "cmd_apply at 706. Show adoption advice for a delivered workflow on apply. Preserve the project choice and approved plan. See the sync upgrade cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d5de9707b11cc18243904338f6bb3944a2be4e9aa5587b947357e14413b57c8b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:498. Require named files for verification alongside plan, spec and close briefs. Replay generated plugin consistency and exercise the review routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -124021,6 +124191,23 @@
         "stdout": ""
       }
     },
+    "f0edfe471907b3d6cfbea4fd55676c145b6f75a409fdfe9d8debd862be9e6ca5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1541. Keep the packet-only path separate from the opt-in Codex session. Replay generated plugin consistency and exercise the review routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f0feced7e9270839085daa1dfbbae113df0a5767e46bdab2cd95e53e4b219522": {
       "base": {
         "argv": [
@@ -125283,6 +125470,23 @@
         "stdout": ""
       },
       "disposition": "check_prove at 3336. Select visible evidence before checking trials. Format 2 judgments moved to _check_trial_evidence. See test_visible_methods.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f3b0f2fac0aadbcb7907b260046a162d6499515a77cfc625146418badc13ccd9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:498. Require named files for verification alongside plan, spec and close briefs. Replay generated plugin consistency and exercise the review routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"

@@ -30,7 +30,13 @@ with open(os.environ["FAKE_LOG"], "a") as log:
         sys.exit(int(os.environ.get("FAKE_LOGIN", "0")))
     log.write(json.dumps({"tool": "codex", "argv": args, "stdin": sys.stdin.read(), "cwd": os.getcwd()}) + "\n")
 time.sleep(float(os.environ.get("FAKE_SLEEP", "0")))
-print("codex log line")
+if "--json" in args and os.environ.get("FAKE_THREAD"):
+    resumed = "resume" in args
+    print(json.dumps(dict(type="thread.started", thread_id=os.environ["FAKE_THREAD"])))
+    print(json.dumps(dict(type="turn.completed", usage=dict(input_tokens=2010 if resumed else 1000,
+          cached_input_tokens=1400 if resumed else 400, output_tokens=12 if resumed else 5))))
+else:
+    print("codex log line")
 if os.environ.get("FAKE_REVIEW", "x"):
     with open(args[args.index("-o") + 1], "w") as out:
         out.write(os.environ.get("FAKE_REVIEW", "F1. src/app.py:1 returns the wrong total.\nVERDICT: CHANGES_REQUESTED\n"))
@@ -585,6 +591,53 @@ def test_gnd_first_repair_scoped_external_predicate(project):
     wrong = repair_asset(project, "regression.json", dict(decision="edge", predicate=predicate, case=regression))
     held = check_repair(project, checker, [propose(dict(ruling, regression=wrong), wrong)], 1)
     assert "repair_agrees_unavailable" in [r["rule"] for r in held["results"]]
+
+
+@pytest.mark.parametrize("subject", ["verification", "spec"])
+def test_codex_follow_up_uses_private_thread_and_turn_delta(project, subject):
+    thread = "12345678-1234-1234-abcd-123456789012"
+    env = dict(FAKE_THREAD=thread, CODEX_HOME=str(project.parent / "private"))
+    for n in (1, 2):
+        folder = f"reviews/check-r{n}"
+        (project / "notes/plan.md").write_text(f"Revision {n}\n")
+        assert review(project, "brief", folder, "--subject", subject, "--file", "notes/plan.md",
+                      "--question", "Check F1")[0] == 0
+        code, output = review(project, "run", folder, "--reuse-session", "--wait", **env)
+        assert code == 0, output
+        argv = calls(project)[-1]["argv"]
+        assert "--ephemeral" not in argv and "--json" in argv and "read-only" in argv
+        assert ("resume" in argv) == (n == 2)
+        assert all(thread not in path.read_text() for path in (project / folder).iterdir())
+    assert argv[-3:-1] == ["resume", thread] and "check-r2/BRIEF.md" in argv[-1]
+    result = json.loads((project / folder / "run.json").read_text())
+    assert result["turn_usage"] == dict(input_tokens=1010, cached_input_tokens=1000, output_tokens=7)
+    assert result["codex_session"] == "resume"
+
+
+@pytest.mark.parametrize("change", ["answer", "thread", "subject"])
+def test_codex_reuse_requires_same_review_and_thread(project, change):
+    env = dict(FAKE_THREAD="12345678-1234-1234-abcd-123456789012", CODEX_HOME=str(project.parent / "private"))
+    for n in (1, 2):
+        folder = f"reviews/check-r{n}"
+        subject = "spec" if n == 2 and change == "subject" else "verification"
+        assert review(project, "brief", folder, "--subject", subject, "--file", "notes/plan.md",
+                      "--question", "Check F1")[0] == 0
+        if n == 2 and change == "answer":
+            (project / "reviews/check-r1/review.md").write_text("replaced")
+        if n == 2 and change == "thread":
+            env["FAKE_THREAD"] = "22222222-1234-1234-abcd-123456789012"
+        code, _ = review(project, "run", folder, "--reuse-session", "--wait", **env)
+        assert code == n - 1
+    assert len([c for c in calls(project) if c["argv"][0] == "exec"]) == (2 if change == "thread" else 1)
+
+
+def test_follow_up_refuses_missing_session_and_separate_usage_route(project):
+    assert plan_brief(project, "reviews/plan-r2")[0] == 0
+    args = ["run", "reviews/plan-r2", "--reuse-session", "--wait"]
+    assert review(project, *args, "--usage-journal", "separate")[0] == 2
+    assert review(project, *args, "--reviewer", "claude")[0] == 2
+    assert review(project, *args, CODEX_HOME=str(project.parent / "private"))[0] == 1
+    assert not any(c["argv"][0] == "exec" for c in calls(project))
 
 
 def test_run_starts_codex_read_only_with_stdin_closed_and_keeps_the_review(project):

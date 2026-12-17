@@ -3,9 +3,9 @@
 
 Stdlib only; requires Python 3.11 or newer.
 
-    review_tool.py brief DIR --subject plan|spec|phase|close|pr --question TEXT
+    review_tool.py brief DIR --subject plan|spec|phase|close|pr|verification --question TEXT
                        [--file PATH ...] [--claim TEXT ...] [--base REF] [--pr N]
-    review_tool.py run DIR [--reviewer codex|claude|kimi|glm|qwen|agy|deepseek] [--wait] [--dry-run]
+    review_tool.py run DIR [--reviewer codex|claude|kimi|glm|qwen|agy|deepseek] [--wait] [--dry-run] [--reuse-session]
     review_tool.py status PATH [PATH ...] [--format json]
     review_tool.py post DIR [--pr N] [--yes] [--again]
     review_tool.py sanitize DIR
@@ -169,6 +169,7 @@ SUBJECTS = {
     "phase": "a phase's diff",
     "close": "the milestone close",
     "pr": "a pull request",
+    "verification": "a read-only verification",
 }
 # The subjects whose brief is a diff of code. Their brief carries FITTED_CHECK, whatever the
 # question; the rule it serves is in references/standing-rules.md, "Code fitted to its examples".
@@ -494,7 +495,7 @@ def cmd_brief(args, settings) -> int:
         raise Stop("--subject pr needs --pr N")
     if args.subject == "phase" and not args.base:
         raise Stop("--subject phase needs --base REF, the commit the phase began from")
-    if args.subject in ("plan", "spec", "close") and not args.file:
+    if args.subject in ("plan", "spec", "close", "verification") and not args.file:
         raise Stop(f"--subject {args.subject} needs --file for each file the reviewer must read")
 
     files, notes, deleted, left_out = [], [], [], []
@@ -801,15 +802,21 @@ def cmd_reviewer(args, settings) -> int:
     return 0
 
 
-def command(name: str, settings: dict) -> tuple[list[str], str]:
+def command(name: str, settings: dict, session=None) -> tuple[list[str], str]:
     """The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to."""
+    if session is not None and (name != "codex" or session not in ("start", "resume")):
+        raise Stop("invalid Codex session mode")
     if name == "codex":
-        argv = ["codex", "exec", "--ephemeral"]
+        argv = ["codex", "exec", "--json" if session else "--ephemeral"]
         if settings["codex_model"]:
             argv += ["-m", settings["codex_model"]]
         argv += ["-c", 'model_reasoning_effort="{}"'.format(settings["codex_effort"]), "--sandbox", "read-only",
                  "--color", "never", "--skip-git-repo-check", "--add-dir", "{dir}",
-                 "-o", "{dir}/review.md", PROMPT]
+                 "-o", "{dir}/review.md"]
+        if session == "resume":
+            argv += ["resume", "{session}", "Recheck the current files and prior findings. " + PROMPT]
+        else:
+            argv.append(PROMPT)
         return argv, "review.log"
     if name == "kimi":
         return ["kimi", "--agent-file", "{scratch}/reviewer.md", "--skills-dir", "{scratch}/skills",
@@ -978,10 +985,18 @@ def cmd_run(args, settings) -> int:
     if scope is not None and name not in ("codex", "claude", "agy"):
         print("unsupported scoped reviewer")
         return 1
+    session = None
+    if args.reuse_session:
+        if name != "codex" or scope is not None or args.usage_journal or brief["subject"] == "dedup":
+            raise Stop("--reuse-session needs a Codex review without a separate capture route")
+        match = re.fullmatch(r"(.+-r)([1-9][0-9]*)", out.name)
+        if not match:
+            raise Stop("--reuse-session needs numbered rounds such as phase-1-r1")
+        session = "start" if match[2] == "1" else "resume"
     if not args.dry_run and (problems := plan_dispatch(root, out, brief, name)):
         print("\n".join(problems))
         return 1
-    argv, stdout = ([], "review.md") if name in API_ROUTES else command(name, settings)
+    argv, stdout = ([], "review.md") if name in API_ROUTES else command(name, settings, session)
     if args.dry_run:
         if name in API_ROUTES:
             print(f"POST {API_ROUTES[name][0]} model={settings[name + '_model']} effort=high")
@@ -1016,6 +1031,8 @@ def cmd_run(args, settings) -> int:
            "effort": settings["codex_effort"] if name == "codex" else "",
            "timeout_minutes": settings["timeout_minutes"],
            "brief_sha256": sha256(out / "BRIEF.md"), "started": now()}
+    if session:
+        run["codex_session"] = session
     if name in MODELS:
         run.update(model=settings[name + "_model"], effort="high", observed_model=None,
                    effort_control=None, transport=API_ROUTES[name][0] if name in API_ROUTES else name,
@@ -1507,6 +1524,78 @@ def packet_review(root: Path, out: Path, run: dict, brief: dict, *, launch=None)
     (out / "review.md").write_text(text, encoding="utf-8")
 
 
+def codex_round(root, out, brief, run, argv):
+    """Keep the thread id and cumulative counters private. A round can continue only once."""
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").resolve()
+    store = home / "dvt-review-sessions"
+    if store.is_relative_to(root) or store.is_symlink():
+        raise Stop("use a private Codex home outside the checkout")
+    store.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if store.stat().st_mode & 0o077 or store.stat().st_uid != os.getuid():
+        raise Stop("Codex review sessions require a private directory")
+    prefix, number = out.name.rsplit("-r", 1)
+    scope = [str(root), str(out.parent.resolve() / prefix), brief["subject"], (brief.get("pr") or {}).get("number"),
+             git(root, "branch", "--show-current").stdout.strip(), run["model"], run["effort"]]
+    key = hashlib.sha256(json.dumps(scope).encode()).hexdigest()
+    state = store / key
+    thread_pattern = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+    counters = ("input_tokens", "cached_input_tokens", "output_tokens")
+    previous = {}
+    if run["codex_session"] == "resume":
+        prior = out.with_name(f"{prefix}-r{int(number) - 1}")
+        previous = read_json(state)
+        receipt = read_json(prior / "run.json")
+        if (not isinstance(previous, dict) or previous.get("round") != int(number) - 1
+                or not re.fullmatch(thread_pattern, str(previous.get("thread")))
+                or not isinstance(previous.get("totals"), dict)
+                or any(type(previous["totals"].get(k)) is not int for k in counters)
+                or previous.get("brief") != sha256(prior / "BRIEF.md")
+                or previous.get("answer") != sha256(prior / "review.md")
+                or receipt.get("state") != "done" or receipt.get("reviewer") != "codex"
+                or receipt.get("started") != previous.get("started") or not receipt.get("codex_session")):
+            raise Stop("no matching successful Codex round; start a fresh independent review")
+        argv[argv.index("{session}")] = previous["thread"]
+        state.unlink()  # Never retry a possibly dispatched turn on stale counters.
+    else:
+        state.unlink(missing_ok=True)
+
+    # Keep the event stream out of committed review logs.
+    with tempfile.TemporaryFile() as stream:
+        result = subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=stream,
+                                stderr=subprocess.DEVNULL, timeout=run["timeout_minutes"] * 60)
+        if result.returncode:
+            return result.returncode
+        stream.seek(0)
+        thread = totals = None
+        for line in stream:
+            event = json.loads(line)
+            if not isinstance(event, dict):
+                raise Stop("invalid Codex event")
+            if event.get("type") == "thread.started":
+                thread = event.get("thread_id")
+            elif event.get("type") == "turn.completed":
+                totals = event.get("usage")
+    if (not isinstance(thread, str) or not re.fullmatch(thread_pattern, thread)
+            or thread != previous.get("thread", thread) or not isinstance(totals, dict)):
+        raise Stop("Codex did not confirm the requested thread and completed turn")
+    delta = {}
+    for field in counters:
+        value = totals.get(field)
+        before = previous["totals"][field] if previous else 0
+        if type(value) is not int or value < before:
+            raise Stop("invalid cumulative Codex usage")
+        delta[field] = value - before
+    if delta["cached_input_tokens"] > delta["input_tokens"]:
+        raise Stop("invalid Codex cache count")
+    run["turn_usage"] = delta
+    answer = out / "review.md"
+    if answer.is_file() and answer.read_bytes().strip():
+        write_json(state, dict(thread=thread, totals={k: totals[k] for k in counters},
+                               round=int(number), started=run["started"],
+                               brief=run["brief_sha256"], answer=sha256(answer)))
+    return 0
+
+
 def watch(root: Path, out: Path, journal=None, *, pending=None, launch=None) -> int:
     run = read_json(out / "run.json")
     name = run.get("reviewer")
@@ -1516,7 +1605,7 @@ def watch(root: Path, out: Path, journal=None, *, pending=None, launch=None) -> 
         raise Stop("no pending review")
     settings = load_runtime_settings(root)
     require_legacy_review(settings)
-    expected = ([], "review.md") if name in API_ROUTES else command(name, settings)
+    expected = ([], "review.md") if name in API_ROUTES else command(name, settings, run.get("codex_session"))
     if (pending != _launch_digest(root, out, run, journal, settings, launch=launch)
             or (run.get("argv"), run.get("stdout")) != expected
             or sha256(out / "BRIEF.md") != run.get("brief_sha256")):
@@ -1537,7 +1626,9 @@ def watch(root: Path, out: Path, journal=None, *, pending=None, launch=None) -> 
         try:
             if run["reviewer"] == "gemini":
                 raise Stop(AGY_MIGRATION)
-            if run["reviewer"] in MODELS:
+            if run.get("codex_session"):
+                code = codex_round(root, out, brief, run, argv)
+            elif run["reviewer"] in MODELS:
                 if journal is not None and launch is None:
                     run["usage_capture"] = "setup_unavailable"
                 packet_review(root, out, run, read_json(out / "brief.json"), launch=launch)
@@ -3401,7 +3492,7 @@ def plan_run(run, reviewer, settings):
                      and (run.get("state") == "starting" or
                           run.get("observed_model") == model and run.get("effort_control") == controls),
                      "retain the packet transport, observed model and high effort proof")
-    expected = ([], "review.md") if name in API_ROUTES else command(name, settings)
+    expected = ([], "review.md") if name in API_ROUTES else command(name, settings, run.get("codex_session"))
     plan_require(model and run.get("model") == model and run.get("effort") == effort
                  and (run.get("argv"), run.get("stdout")) == expected,
                  "require the independent configured read-only command, model and effort")
@@ -4059,6 +4150,8 @@ def main(argv=None, *, pending=b"", launch=None) -> int:
     run.add_argument("--reviewer", type=reviewer_choice, choices=REVIEWERS)
     run.add_argument("--wait", action="store_true", help="run in the foreground")
     run.add_argument("--dry-run", action="store_true", help="print the command and start nothing")
+    run.add_argument("--reuse-session", action="store_true",
+                     help="save a fresh Codex session at NAME-r1 and resume it for consecutive follow-ups")
     run.add_argument("--usage-journal", type=Path, help="retain normalized usage in an armed private journal")
     run.add_argument("--launch-scope", type=Path, help="private scope authorizing reviewer usage capture")
     run.add_argument("--attempt", help="unique reviewer attempt within the launch scope")
