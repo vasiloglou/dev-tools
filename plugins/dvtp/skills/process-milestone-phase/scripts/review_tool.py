@@ -157,6 +157,7 @@ DEFAULT_SETTINGS = {
     "max_review_effort": "",
     "panel_coordinator": {},
     "panel_policy": "legacy",
+    "panel_minimum": 3,
     **{name + "_model": "" for name in MODELS},
     # A review still running after this many minutes is stopped and recorded as failed.
     "timeout_minutes": 60,
@@ -263,6 +264,8 @@ def load_settings(path: Path = SETTINGS_FILE, *, defaults: dict | None = None,
         raise Stop(f"{path}: invalid panel_coordinator")
     if settings["panel_policy"] not in ("legacy", "required"):
         raise Stop(f"{path}: panel_policy must be legacy or required")
+    if not 3 <= settings["panel_minimum"] <= len(PANEL_SEATS):
+        raise Stop(f"{path}: panel_minimum must be between 3 and {len(PANEL_SEATS)}")
     if settings["reviewer"] not in ("auto", *REVIEWERS):
         raise Stop(f"{path}: reviewer must be one of auto, {', '.join(REVIEWERS)}")
     ceiling = settings["max_review_effort"]
@@ -288,6 +291,7 @@ def load_runtime_settings(root: Path | None = None, *, historical: bool = False,
         if project_settings["panel_policy"] == "required":
             settings["panel_policy"] = "required"
         settings["panel_coordinator"] = project_settings["panel_coordinator"]
+        settings["panel_minimum"] = max(settings["panel_minimum"], project_settings["panel_minimum"])
     return settings
 
 
@@ -1816,6 +1820,33 @@ class PanelAuthorization(NamedTuple):
     gate_bearing: str = ""
 
 
+class PanelBudget(NamedTuple):
+    """Owner-approved upper bounds for a project round, including its reserve seats."""
+    minimum: int
+    alternates: tuple[str, ...]
+    max_attempts: int
+    costs: dict[str, int]
+    max_cost: int
+    seat_seconds: int
+    total_seconds: int
+
+    def validate(self, grant: PanelAuthorization) -> None:
+        seats = {r.seat for r in grant.recipients}
+        reserve = set(self.alternates)
+        primary = seats - reserve
+        if (grant.purpose != "project_panel" or grant.profile not in PANEL_PROFILES
+                or len(reserve) != len(self.alternates) or not reserve <= seats or grant.gate_bearing in reserve
+                or not all(type(n) is int and n > 0 for n in (self.minimum, self.max_attempts, self.max_cost,
+                                                            self.seat_seconds, self.total_seconds))
+                or not 3 <= self.minimum <= len(primary) <= self.max_attempts <= len(seats)
+                or self.seat_seconds > PANEL_TIMEOUTS[grant.profile][0]
+                or self.total_seconds > PANEL_TIMEOUTS[grant.profile][1]
+                or not isinstance(self.costs, dict) or self.costs.keys() != seats
+                or any(type(c) is not int or c < 0 for c in self.costs.values())
+                or sum(self.costs[s] for s in primary) > self.max_cost):
+            raise PanelRefusal("authorization_invalid")
+
+
 class QualificationAuthorization(NamedTuple):
     grant: PanelAuthorization
     fixture_id: str
@@ -1982,7 +2013,7 @@ class PanelCoordinator:
             recovered["last_witness_recovery"] = {"owner_ruling": owner_ruling, "revision": state["revision"]}
 
     def authorize(self, grant: PanelAuthorization, *, owner_ruling: str,
-                  qualification: QualificationAuthorization | None = None) -> None:
+                  qualification: QualificationAuthorization | None = None, budget: PanelBudget | None = None) -> None:
         """Persist the approved packet and exact purpose at the trusted owner boundary."""
         if (not owner_ruling or (grant.purpose == "qualification") != (qualification is not None)
                 or qualification is not None and qualification.grant != grant):
@@ -1994,6 +2025,9 @@ class PanelCoordinator:
             grants[grant.round_id] = {
                 "digest": panel_digest(panel_json((grant, qualification))), "owner_ruling": owner_ruling,
             }
+            if budget is not None:
+                budget.validate(grant)
+                grants[grant.round_id]["budget"] = budget._asdict()
 
     def record_offline(self, pin: RoutePin, profile: str, evidence: str, *, owner_ruling: str) -> None:
         pin.effort(profile)
@@ -2108,6 +2142,7 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
     if (grant.purpose not in PANEL_PURPOSES or grant.profile != packet.profile
             or grant.packet_sha256 != packet.sha256 or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", grant.round_id)
             or len(set(seats)) != len(seats) or not set(seats).issubset(PANEL_SEATS)
+            or (grant.purpose == "project_panel" and len({(r.endpoint, r.model) for r in recipients}) != len(seats))
             or (grant.purpose in ("project_panel", "single_reviewer_exception") and packet.fixture_id)
             or (grant.purpose in ("project_panel", "panel_verification") and set(seats) != set(PANEL_SEATS))
             or (grant.purpose == "single_reviewer_exception" and (len(seats) != 1 or grant.gate_bearing not in seats))
@@ -2120,6 +2155,9 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
     admissions, refusals = [], {}
     with coordinator.transaction() as state:
         authorization = state.get("authorizations", {}).get(grant.round_id, {})
+        budget = authorization.get("budget", {})
+        if grant.purpose == "project_panel" and budget.get("minimum", 3) < settings.get("panel_minimum", 3):
+            raise PanelRefusal("authorization_invalid")
         if (grant.round_id in state["rounds"]
                 or authorization.get("digest") != panel_digest(panel_json((grant, qualification)))):
             raise PanelRefusal("authorization_invalid")
@@ -2129,6 +2167,8 @@ def _panel_preflight(packet: FrozenPacket, *, settings: dict, grant: PanelAuthor
                   "inventory": json.loads(packet.inventory),
                   "recipients": {r.seat: r._asdict() for r in recipients}, "attempts": {},
                   "eligibility": "pending", "qualification": {}}
+        if budget:
+            round_.update(budget=budget, deadline=time.time() + budget["total_seconds"])
         if qualification is not None:
             round_["qualification_grant"] = {"offline": dict(qualification.offline_digests),
                                               "ceiling": qualification.probe_ceiling}
@@ -2223,17 +2263,47 @@ def panel_response(packet: FrozenPacket, admission: SeatAdmission, result: Panel
         return PanelSeatOutcome(seat, "invalid_response", "evidence_missing")
     if result.status != "completed":
         status = {"timeout": "deadline_exceeded", "interrupted": "interrupted",
+                  "startup_failed": "incompatible_startup", "authentication_failed": "authentication_failed",
                   "provider_error": "transport_failed"}.get(result.status)
         return PanelSeatOutcome(seat, result.status, status) if status else PanelSeatOutcome(seat, "invalid_response", "answer_invalid")
     if result.model != admission.recipient.model or result.backend != admission.recipient.serving_backend:
         return PanelSeatOutcome(seat, "invalid_response", "identity_unverified")
     if not panel_answer(packet, result.answer):
-        return PanelSeatOutcome(seat, "invalid_response", "answer_invalid")
+        missing = (json.loads(packet.answer_contract)["form"] == "text_final_verdict"
+                   and isinstance(result.answer, str) and result.answer.strip() and "\0" not in result.answer)
+        return PanelSeatOutcome(seat, "invalid_response", "missing_verdict" if missing else "answer_invalid")
     return PanelSeatOutcome(seat, "completed", None)
 
 
 PANEL_CONTROL_FAILURES = {"boundary_violation", "identity_unverified", "effort_unverified",
                           "evidence_missing", "control_mismatch"}
+
+
+def reserve_panel_seat(round_: dict, seat: str) -> dict:
+    """Decide under the coordinator lock, before releasing a single paid call."""
+    budget = round_["budget"]
+    attempts = round_["attempts"]
+    reserve = budget["alternates"]
+    price = budget["costs"][seat]
+    row = {"started": True, "status": "started", "cost": price}
+    if seat in reserve:
+        primary = round_["seats"].keys() - set(reserve)
+        if (not primary.issubset(attempts) or not set(reserve[:reserve.index(seat)]).issubset(attempts)
+                or any(a["status"] == "started" for a in attempts.values())):
+            raise PanelRefusal("authorization_invalid", seat)
+        valid = {s for s, a in attempts.items() if a["status"] == "completed"}
+        gate = round_["gate_bearing"]
+        replaced = {a.get("replaces") for a in attempts.values()}
+        failed = [s for s in sorted(primary - replaced) if attempts[s]["status"] in
+                  ("startup_failed", "timeout", "provider_error", "invalid_response")]
+        if (len(valid) >= budget["minimum"] or (gate and gate not in valid) or not failed
+                or any(a.get("reason") in ("authentication_failed", "route_unavailable") for a in attempts.values())):
+            return PanelSeatOutcome(seat, "refused", "alternate_unused")._asdict()
+        row["replaces"] = failed[0]
+    if (sum(bool(a.get("started")) for a in attempts.values()) >= budget["max_attempts"]
+            or sum(a.get("cost", 0) for a in attempts.values()) + price > budget["max_cost"]):
+        return PanelSeatOutcome(seat, "refused", "budget_exhausted")._asdict()
+    return row
 
 
 def review_frozen_packet(packet: FrozenPacket, *, admission: SeatAdmission,
@@ -2254,6 +2324,13 @@ def review_frozen_packet(packet: FrozenPacket, *, admission: SeatAdmission,
                 or admission.transport.pin_digest != admission.recipient.pin_digest
                 or admission.pin.digest() != admission.recipient.pin_digest):
             raise PanelRefusal("authorization_invalid", seat)
+        budget = round_.get("budget")
+        reservation = {"started": True, "status": "started"}
+        if budget:
+            reservation = reserve_panel_seat(round_, seat)
+            if reservation["status"] == "refused":
+                round_["attempts"][seat] = reservation
+                return PanelSeatOutcome(**reservation)
         try:
             if blocked:
                 raise PanelRefusal("plan_review", seat)
@@ -2276,14 +2353,26 @@ def review_frozen_packet(packet: FrozenPacket, *, admission: SeatAdmission,
                 round_["eligibility"] = "held" if round_["attempts"] else "refused"
             round_["attempts"][seat] = outcome._asdict()
             return outcome
-        round_["attempts"][seat] = {"status": "started", "started": True}
+        if budget:
+            timeout_seconds = min(timeout_seconds, budget["seat_seconds"], round_["deadline"] - time.time())
+            if timeout_seconds <= 0:
+                outcome = PanelSeatOutcome(seat, "refused", "deadline_exceeded")
+                round_["attempts"][seat] = outcome._asdict()
+                return outcome
+        round_["attempts"][seat] = reservation
     try:
+        started = time.monotonic()
         response = admission.transport.send(prepared, timeout_seconds)
         outcome = panel_response(packet, admission, response)
+        if budget and outcome.status == "completed" and (time.monotonic() - started > timeout_seconds
+                                                        or time.time() > round_["deadline"]):
+            outcome = PanelSeatOutcome(seat, "timeout", "deadline_exceeded")
     except (OSError, ValueError, http.client.HTTPException, subprocess.SubprocessError) as error:
         response = None
         if isinstance(error, (TimeoutError, subprocess.TimeoutExpired)):
             outcome = PanelSeatOutcome(seat, "timeout", "deadline_exceeded")
+        elif isinstance(error, FileNotFoundError):
+            outcome = PanelSeatOutcome(seat, "startup_failed", "incompatible_startup")
         else:
             outcome = PanelSeatOutcome(seat, "provider_error", "transport_failed")
     with coordinator.transaction() as state:
@@ -2309,9 +2398,12 @@ def review_frozen_packet(packet: FrozenPacket, *, admission: SeatAdmission,
                 outcome = PanelSeatOutcome(seat, "invalid_response", error.reason)
                 if round_["eligibility"] == "pending":
                     round_["eligibility"] = "stale"
-        attempt = outcome._asdict() | {"started": True}
+        attempt = reservation | outcome._asdict()
+        attempt["transport_ok"] = response is not None and response.status in ("completed", "invalid_response")
         if outcome.status == "completed":
             attempt["answer"] = response.answer
+            if json.loads(packet.answer_contract)["form"] == "text_final_verdict":
+                attempt["verdict"] = response.answer.rstrip().splitlines()[-1].removeprefix("VERDICT: ")
             attempt["effort_evidence"] = response.effort_evidence
             if grant.purpose == "qualification":
                 round_["qualification"][seat] = {"generation": admission.recipient.seat_generation,
@@ -2350,7 +2442,7 @@ def finalize_panel_round(coordinator: PanelCoordinator, round_id: str, *, recove
 
 def panel_gate_evidence(coordinator: PanelCoordinator, round_id: str, seat: str, *,
                         packet: FrozenPacket | None = None,
-                        expected_purpose: str | None = None, superseded=None) -> PanelGateEvidence:
+                        expected_purpose: str | None = None, superseded=None, minimum: int = 3) -> PanelGateEvidence:
     """Return a gate-bearing result only while every admitted generation is current."""
     with coordinator.transaction(read_only=True) as state:
         round_ = state["rounds"].get(round_id, {})
@@ -2359,7 +2451,8 @@ def panel_gate_evidence(coordinator: PanelCoordinator, round_id: str, seat: str,
         purpose = round_.get("purpose")
         if (purpose not in ("project_panel", "single_reviewer_exception")
                 or round_.get("eligibility") != "eligible" or seat != round_.get("gate_bearing")
-                or seat not in completed or (purpose == "project_panel" and len(completed) < 3)
+                or seat not in completed
+                or (purpose == "project_panel" and len(completed) < max(minimum, round_.get("budget", {}).get("minimum", 3)))
                 or any(state["seats"][s]["hold"] or state["seats"][s]["generation"] != generation
                        for s, generation in round_["seats"].items())):
             raise PanelRefusal("route_unqualified", seat)
@@ -2420,7 +2513,7 @@ def panel_api_transport(pin: RoutePin) -> PanelTransport:
             raise PanelRefusal("effort_unverified", pin.seat)
         key = os.environ.get(key_name, "").strip()
         if not key:
-            return PanelResponse("provider_error", None, None, "high", pin.policy_digest,
+            return PanelResponse("authentication_failed", None, None, "high", pin.policy_digest,
                                  panel_digest(prepared.payload))
         request = urllib.request.Request(pin.endpoint, data=panel_api_request(prepared, pin.seat),
                                          headers={"Authorization": "Bearer " + key,
@@ -2438,7 +2531,8 @@ def panel_api_transport(pin: RoutePin) -> PanelTransport:
                 body = {}
             if not isinstance(body, dict):
                 body = {}
-            return PanelResponse("provider_error", body.get("model"), body.get("provider") if pin.backend else None, "high",
+            status = "authentication_failed" if error.code in (401, 403) else "provider_error"
+            return PanelResponse(status, body.get("model"), body.get("provider") if pin.backend else None, "high",
                                  pin.policy_digest, panel_digest(prepared.payload))
         except urllib.error.URLError as error:
             status = "timeout" if isinstance(error.reason, TimeoutError) else "provider_error"
@@ -2710,7 +2804,13 @@ def run_panel_round(packet: FrozenPacket, preflight: PreflightResult, *,
         refuse_pending_panel_seats(coordinator, grant, names, "authorization_invalid")
         raise PanelRefusal("authorization_invalid")
     preferred = gate_seat or grant.gate_bearing
-    pending.sort(key=lambda seat: seat.recipient.seat != preferred)
+    with coordinator.transaction(read_only=True) as state:
+        budget = state["rounds"][grant.round_id].get("budget", {})
+    reserve = budget.get("alternates", [])
+    max_round = min(max_round, budget.get("total_seconds", max_round))
+    order = {seat: index for index, seat in enumerate(reserve, 1)}
+    order.setdefault(preferred, -1)
+    pending.sort(key=lambda a: order.get(a.recipient.seat, 0))
     deadline = time.monotonic() + max_round
     margin = min(2.0, max_round / 10)
     minimum = min(1.0, max_round / 10)
@@ -2724,6 +2824,8 @@ def run_panel_round(packet: FrozenPacket, preflight: PreflightResult, *,
             if status != "pending":
                 pending.clear()
             while pending and len(active) < 3:
+                if active and pending[0].recipient.seat in reserve:
+                    break  # Decide on each reserve only after all preceding answers are in.
                 remaining = deadline - time.monotonic() - margin
                 if remaining < minimum:
                     refuse_pending_panel_seats(coordinator, grant, [seat.recipient.seat for seat in pending],
@@ -2762,7 +2864,19 @@ def run_panel_round(packet: FrozenPacket, preflight: PreflightResult, *,
     return finalize_panel_round(coordinator, grant.round_id)
 
 
-def panel_synthesis(report: dict, clusters: list[dict]) -> dict:
+PANEL_ACTIONS = {
+    "incompatible_startup": "Check the pinned client version and launch options.",
+    "authentication_failed": "Restore the approved credential before another launch.",
+    "route_unavailable": "Check the approved route and credential.",
+    "deadline_exceeded": "Check seat and round deadlines.",
+    "transport_failed": "Check provider availability.",
+    "answer_invalid": "Check the response format.",
+    "missing_verdict": "Require a permitted final verdict.",
+    "budget_exhausted": "Review the approved attempt and cost limits.",
+}
+
+
+def panel_synthesis(report: dict, clusters: list[dict], *, minimum: int = 3) -> dict:
     """Validate citations and derive the summary labels and coverage from retained answers."""
     attempts = report.get("attempts")
     packet_hash = report.get("packet")
@@ -2811,9 +2925,15 @@ def panel_synthesis(report: dict, clusters: list[dict]) -> dict:
         label = ("unresolved" if unresolved else "contested" if refute else
                  "agreed" if support >= 2 else "single-reviewer")
         findings.append({"id": identifier, "claim": claim, "status": label, "citations": validated})
+    minimum = max(minimum, report.get("budget", {}).get("minimum", 3))
+    quorum = eligible and len(answers) >= minimum
     return {"version": 1, "packet_sha256": report.get("packet"), "advisory_only": True, "stance_source": "synthesizer", "eligible": eligible,
+            "transport_successes": sum(a.get("transport_ok", a.get("status") == "completed") for a in attempts.values()),
+            "minimum": minimum, "quorum_met": quorum,
+            "verdicts": {s: a["verdict"] for s, a in attempts.items() if "verdict" in a},
+            "actions": {s: PANEL_ACTIONS[a["reason"]] for s, a in attempts.items() if a.get("reason") in PANEL_ACTIONS},
             "completed": len(answers), "roster": len(PANEL_SEATS), "outcomes": outcomes, "findings": findings,
-            "coverage": "sufficient" if eligible and len(answers) >= 3 else "insufficient"}
+            "coverage": "sufficient" if quorum else "insufficient"}
 
 
 def current_panel_report(coordinator: PanelCoordinator, round_id: str) -> dict:
@@ -2883,7 +3003,8 @@ def read_panel_gate(settings: dict, packet: FrozenPacket, round_id: str, driver:
     packet.verify(superseded=superseded)
     seat = "claude" if driver == "codex" else "codex"
     result = panel_gate_evidence(configured_panel_coordinator(settings), round_id, seat,
-                                 packet=packet, expected_purpose=purpose, superseded=superseded)
+                                 packet=packet, expected_purpose=purpose, superseded=superseded,
+                                 minimum=settings.get("panel_minimum", 3))
     return {"round_id": round_id, "gate_seat": seat, **result._asdict()}
 
 
@@ -2906,7 +3027,7 @@ def cmd_panel_synthesis(args, settings) -> int:
         coordinator = configured_panel_coordinator(settings)
         report = current_panel_report(coordinator, args.round_id)
         clusters = json.loads(Path(args.clusters).read_text(encoding="utf-8"))
-        result = panel_synthesis(report, clusters)
+        result = panel_synthesis(report, clusters, minimum=settings["panel_minimum"])
     except (OSError, ValueError, TypeError) as error:
         raise PanelRefusal("answer_invalid") from error
     print(panel_json(result).decode("utf-8"))

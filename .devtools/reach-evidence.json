@@ -7282,6 +7282,23 @@
         "stdout": ""
       }
     },
+    "0dd2a55b69178b017325844c6aa3b9d3cb3435c223d8e7deafc3c89362b3a663": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py review_frozen_packet at base line 2314. Retain valid answers and qualification evidence with any explicit verdict and replacement link. Replay both plugin builds and check panel outcomes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0dde95d9064567eef6ec5bbca3e53a21a7709e39108ae369573e114e9027789d": {
       "base": {
         "argv": [
@@ -14228,6 +14245,23 @@
         "stdout": ""
       }
     },
+    "1c5c2abeca1211610e47f265f88e370b87256e6abcbab9d49ed67d9e1359ac3d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py review_frozen_packet at base line 2258. Verify the pinned subject, plan, route and exact projection before each primary or reserve call. Replay both plugin builds and check panel outcomes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1c5d5e05dd8035737b1e2e5b7f3bfce2f94100cf6c74d9708adfd01944bedaf7": {
       "base": {
         "argv": [
@@ -15017,6 +15051,23 @@
     },
     "1dbf7124bcbe1d90b1b0c4a35080d14e56b16a9b0095047e7818d13c126e01c0": {
       "disposition": "Phase 5. locations line 329, column 28, manifest.relative_to. Check the candidate manifest using a project-relative path. Static result unsupported target. dvtm preview_install compares shared and installed workflow results for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1dc1d81cdb435e4be345fd5f8504dbe6c5dbcd78a1b69a7e5965b1003e4dc5a9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py review_frozen_packet at base line 2281. Send once and validate the response under both seat and round deadlines. Replay both plugin builds and check panel outcomes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -42410,6 +42461,23 @@
         "stdout": ""
       }
     },
+    "53d186b9b83f028b86a87defe8ecf930133888134d39b19e1873fa6b1f911b8b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py panel_gate_evidence at base line 2365. The designated seat remains mandatory and the project gate now enforces the stricter minimum. Replay both plugin builds and check panel outcomes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "53d2a4bb9fdc55a6e62d66622752ce8d393021d375048555645ddea5b0c2284a": {
       "base": {
         "argv": [
@@ -52738,6 +52806,23 @@
         "stdout": ""
       }
     },
+    "670cb1bf1962395c6fb23b99dd0d108c89ff96701e374336e8cf4fec634c2983": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py review_frozen_packet at base line 2306. Still recheck the subject after completion and reject changed artifacts. Replay both plugin builds and check panel outcomes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "670d2cc9479378b0e4aa7d39aabe38d8fbb5147228dd61c0de819ffe35de446f": {
       "base": {
         "argv": [
@@ -54244,6 +54329,23 @@
         "stdout": ""
       },
       "disposition": "PR 147 integration with main after PR 150. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1411. The offline parity command still compares 189 installed paths and 52 executable pairs including the usage controller and partition forecast. It launches each worker with a verified private copy of the running Python to isolate the fixture from shared cache permissions. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "69e5c7b96bd1ff250b1bb8daf14885c6bf0ce1d0ffdc9477d5238428cf679460": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py _panel_preflight at base line 2117. Retain grant and roster validation and reject duplicate reviewer identities. Replay both plugin builds and check panel outcomes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -57282,6 +57384,23 @@
     },
     "70290b4466dfcdbd9669abd5f8184bdcb958a5c4a3a4d7f9530a4d01b11d90c8": {
       "disposition": "Phase 5. locations line 313, column 14, locate call chain. Check the bundled manifest before selecting plugin equipment. Static result unsupported target. dvtm preview_install compares shared and installed workflow results for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "70334f19471dbc3295dcb0970f85a7139444454fd6de5a573b7b0c2cd8d96c0d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py _panel_preflight at base line 2117. Retain grant and roster validation and reject duplicate reviewer identities. Replay both plugin builds and check panel outcomes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -68034,6 +68153,23 @@
         "stdout": ""
       }
     },
+    "8497af4e21ab2aa983342a29dd69ae3ddad7b680a0d0adbeaf89f182cef9a9f0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py review_frozen_packet at base line 2258. Verify the pinned subject, plan, route and exact projection before each primary or reserve call. Replay both plugin builds and check panel outcomes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "84a739596c23e5376f8719dd597e542fe94deceb15eb2fc640beb1c96d85eb45": {
       "base": {
         "argv": [
@@ -71594,6 +71730,23 @@
         "stdout": ""
       },
       "disposition": "Workflow routing, frontmatter at base line 87. The key matcher now accepts horizontal whitespace before the colon. Limit scalar padding and comment separation to ASCII spaces and tabs to preserve Unicode branch characters and treat comment-only branch registrations as empty. test_primary_phase_ownership_and_registrations covers empty registrations and exact Unicode names. test_roadmap_syntax_and_ambiguity covers whitespace and malformed fields. Replay the build check on both revisions to verify packaging of the hook.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8be8a4e7b207956772859ffc8168754ea62c75e7ded5043a9f35baee84f35e11": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py review_frozen_packet at base line 2281. Send once and validate the response under both seat and round deadlines. Replay both plugin builds and check panel outcomes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -82380,6 +82533,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a04e78d2c9c1b2b15028367359740ee26266e4843126fce86c2c0e4f65a6b408": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py review_frozen_packet at base line 2314. Retain valid answers and qualification evidence with any explicit verdict and replacement link. Replay both plugin builds and check panel outcomes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -109727,6 +109897,23 @@
         "stdout": ""
       }
     },
+    "d4fdfd556acbb69b2b650489a7c05f81b9623c1fa9e84c5da1b03ba2e0b4d8a5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py panel_gate_evidence at base line 2365. The designated seat remains mandatory and the project gate now enforces the stricter minimum. Replay both plugin builds and check panel outcomes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d517480969971bf5471eee156e3193251dd6db7e0d795183d9ff919af55b62f7": {
       "disposition": "Phase 9. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 240). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -114407,6 +114594,23 @@
         "stdout": ""
       },
       "disposition": "C3 handoff.py line 1831. Retire the pilot-only option validation, selection and error path. Old flags are now unknown arguments. Replay plugin assembly on both revisions. The builder packages the script without calling takeover. Compare against 88f97e9f and exercise the restored hand-off suite separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ded1ddf75c93493393963fc9e863a9e3b97eb2bdce38f1cbc40140b0e15935c5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py review_frozen_packet at base line 2306. Still recheck the subject after completion and reject changed artifacts. Replay both plugin builds and check panel outcomes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"

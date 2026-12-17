@@ -17,8 +17,10 @@ before use, including when `agy` is an explicit CLI replacement for another seat
 
 1. Select the exact reviewed paths or diff and its refs. Freeze the subject and the requested output contract with the shared review helper. Record the profile and the different-harness gate-bearing seat for a governing review.
 2. Obtain the owner's scoped packet grant before dispatch. Resolve each approved seat through the shared coordinator. Refuse when any seat fails initial preflight or the coordinator, packet, effort, transport or safety state is unavailable. Apply holds across profiles. A single-reviewer exception is separately authorized and is never panel coverage.
-3. Use the coordinator's bounded panel runner. It starts at most three seats at once, with the gate-bearing seat in the first group. Keep one attempt per seat. Record start, cessation, refused seats and errors. No fallback route or retry follows automatically.
+3. Use the coordinator's bounded panel runner. It starts at most three seats at once, with the gate-bearing seat in the first group. Keep one attempt per seat. By default all seven are primary. Only an explicit owner budget can hold seats in reserve for failed reviews in this same round.
 4. Preserve the raw answers in the private coordinator and summarize only from admitted completed responses. Keep explicit disagreements distinct from missing or uncertain input.
+
+Set `panel_minimum` in the project's review tool settings for a stricter quorum (3 to 7, default 3). Bind the minimum and any ordered alternates to the packet grant as described in the shared review helper. Preserve valid objections. An alternate cannot stand in for the independent gate seat. If the instrument cannot replace a failed seat before sealing, report that limitation and keep the round intact.
 
 ## Supply an independent gate answer
 
@@ -43,4 +45,4 @@ Prepare a JSON array of comparisons, each with an `id`, a `claim`, and `citation
 python3 ${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/review_tool.py panel-synthesis --round-id ROUND --clusters CLAIMS.json
 ```
 
-Resolve the script path relative to the installed skill directory. Configure the authoritative `panel_coordinator` in the project's review helper settings; the command does not accept a report file. The report is advisory. Do not use it instead of coordinator-backed independent gate evidence. Fewer than three completed panel seats is insufficient coverage. A missing or held gate-bearing answer leaves the caller's gate pending. Never submit a review to an external service without the corresponding posting authorization.
+Resolve the script path relative to the installed skill directory. Configure the authoritative `panel_coordinator` in the project's review helper settings. The command reads that coordinator directly. Report transport successes, valid reviews, quorum and verdicts separately. The synthesis is advisory. A missing or held gate-bearing answer leaves the caller's gate pending. Never submit a review to an external service without the corresponding posting authorization.

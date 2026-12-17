@@ -1885,7 +1885,7 @@ def test_panel_cli_recipes_cap_effort_and_disable_tool_configuration(panel, tmp_
             assert full_config["thinking"]["effort"] == "high"
 
 
-def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel"):
+def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel", **approval):
     m, settings, *_ = panel
     root = (tmp_path / "project" / round_id).resolve()
     root.mkdir(parents=True)
@@ -1904,7 +1904,7 @@ def project_panel_fixture(panel, tmp_path, round_id, purpose="project_panel"):
         recipients = tuple(m["panel_recipient"](settings["pins"][seat], state["seats"][seat]["generation"], "full")
                            for seat in seats)
     grant = m["PanelAuthorization"](round_id, purpose, packet.sha256, "full", recipients, "codex")
-    settings["coordinator"].authorize(grant, owner_ruling="fixture project authorization")
+    settings["coordinator"].authorize(grant, owner_ruling="fixture project authorization", **approval)
     return packet, grant, document
 
 
@@ -1924,6 +1924,103 @@ def activate_panel_fixture(panel, enlarged=False):
             for seat in state["seats"].values():
                 for record in seat["pins"][seat["selected"]].values():
                     record["capacity"] = 10_000
+
+
+@pytest.mark.parametrize("case", ["replace", "cost", "attempts", "auth", "gate", "verdict", "enough"])
+def test_panel_reserve_seat(panel, tmp_path, case):
+    m, settings, seen, _, responses = panel
+    activate_panel_fixture(panel, enlarged=True)
+    seen.clear()
+    settings["panel_minimum"] = 4
+    budget = m["PanelBudget"](4, ("deepseek",), 6 if case == "attempts" else 7,
+                              dict.fromkeys(m["PANEL_SEATS"], 2), 12 if case == "cost" else 14, 10, 60)
+    packet, grant, _ = project_panel_fixture(panel, tmp_path, case, budget=budget)
+    responses["codex"] = {"answer": "Blocking defect\nVERDICT: REVISE"}
+    if case != "enough":
+        responses.update(glm={"status": "startup_failed"}, agy={"status": "startup_failed"},
+                         qwen={"status": "timeout"})
+    if case == "gate":
+        responses["codex"] = {"status": "timeout"}
+    if case == "auth":
+        for seat in ("glm", "agy", "qwen"):
+            responses[seat] = {"status": "authentication_failed"}
+    if case == "verdict":
+        responses["deepseek"] = {"answer": "Missing the required verdict"}
+    ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    coordinator = settings["coordinator"]
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        m["review_frozen_packet"](packet, admission=ready.admissions[-1], timeout_seconds=1)
+    report = m["run_panel_round"](packet, ready)
+    summary = m["panel_synthesis"](report, [])
+    calls = [name for name, _ in seen]
+    used = case in ("replace", "verdict")
+    assert len(set(calls)) == len(calls) == 6 + used
+    assert all(projection.payload == packet.payload for _, projection in seen)
+    assert summary["minimum"] == 4 and summary["quorum_met"] == (case in ("replace", "enough"))
+    if used:
+        assert calls[-1] == "deepseek"
+        assert report["attempts"]["deepseek"]["replaces"] in ("glm", "agy", "qwen")
+        assert summary["transport_successes"] == 4
+    if case == "verdict":
+        assert report["attempts"]["deepseek"]["reason"] == "missing_verdict"
+    if case == "auth":
+        assert "credential" in summary["actions"]["glm"]
+    if summary["quorum_met"]:
+        evidence = m["panel_gate_evidence"](coordinator, case, "codex", packet=packet)
+        assert evidence.answer.endswith("VERDICT: REVISE") and summary["verdicts"]["codex"] == "REVISE"
+    else:
+        assert summary["completed"] <= 3 and summary["coverage"] == "insufficient"
+        with pytest.raises(m["PanelRefusal"], match="route_unqualified"):
+            m["panel_gate_evidence"](coordinator, case, "codex")
+    assert m["current_panel_report"](coordinator, case) == report
+
+
+def test_panel_reserve_grant(panel, tmp_path):
+    m, settings, seen, *_ = panel
+    activate_panel_fixture(panel, enlarged=True)
+    seen.clear()
+    budget = m["PanelBudget"](4, ("deepseek",), 7, dict.fromkeys(m["PANEL_SEATS"], 1), 7, 10, 60)
+    for i, invalid in enumerate((dict(alternates=("codex",)), dict(costs={}), dict(seat_seconds=0),
+                                 dict(minimum=2), dict(alternates=("agy", "agy")))):
+        with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+            project_panel_fixture(panel, tmp_path, str(i), budget=budget._replace(**invalid))
+    packet, grant, _ = project_panel_fixture(panel, tmp_path, "bound", budget=budget)
+    duplicate = grant.recipients[-1]._replace(endpoint=grant.recipients[0].endpoint, model=grant.recipients[0].model)
+    same = grant._replace(round_id="duplicate", recipients=grant.recipients[:-1] + (duplicate,))
+    settings["coordinator"].authorize(same, budget=budget, owner_ruling="fixture")
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        m["preflight_panel_round"](packet, settings=settings, authorization=same)
+    settings["panel_minimum"] = 5
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    settings["panel_minimum"] = 4
+    ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    other, foreign, _ = project_panel_fixture(panel, tmp_path, "other", budget=budget)
+    other_ready = m["preflight_panel_round"](other, settings=settings, authorization=foreign)
+    with pytest.raises(m["PanelRefusal"], match="authorization_invalid"):
+        m["run_panel_round"](packet, ready._replace(admissions=ready.admissions[:-1] + other_ready.admissions[-1:]))
+    assert not seen
+
+
+@pytest.mark.parametrize("change", ["candidate", "deadline"])
+def test_panel_reserve_rechecks_before_sending(panel, tmp_path, monkeypatch, change):
+    m, settings, seen, _, responses = panel
+    activate_panel_fixture(panel, enlarged=True)
+    seen.clear()
+    budget = m["PanelBudget"](4, ("deepseek",), 7, dict.fromkeys(m["PANEL_SEATS"], 1), 7, 10, 60)
+    packet, grant, document = project_panel_fixture(panel, tmp_path, "late", budget=budget)
+    ready = m["preflight_panel_round"](packet, settings=settings, authorization=grant)
+    responses.update(glm={"status": "startup_failed"}, agy={"status": "startup_failed"}, qwen={"status": "timeout"})
+    for admission in ready.admissions[:-1]:
+        m["review_frozen_packet"](packet, admission=admission, timeout_seconds=20)
+    if change == "candidate":
+        document.write_text("New candidate")
+    else:
+        expired = time.time() + 61
+        monkeypatch.setattr(time, "time", lambda: expired)
+    result = m["review_frozen_packet"](packet, admission=ready.admissions[-1], timeout_seconds=20)
+    assert result.reason == ("stale_subject" if change == "candidate" else "deadline_exceeded")
+    assert len(seen) == 6
 
 
 def test_panel_refuses_detached_contract_or_unsealed_fixture(panel, tmp_path):
@@ -2309,8 +2406,9 @@ def configure_panel(root, coordinator):
 
 
 def test_panel_caller_gate_binds_brief_checkout_driver_and_purpose(panel, tmp_path):
-    m, settings, *_ = panel
+    m, settings, _, _, responses = panel
     activate_panel_fixture(panel, enlarged=True)
+    responses.update({s: {"status": "timeout"} for s in m["PANEL_SEATS"][3:]})
     packet, grant, document = project_panel_fixture(panel, tmp_path, "caller-gate")
     root = document.parent
     subprocess.run(["git", "init", "-q", str(root)], check=True)
@@ -2345,6 +2443,11 @@ def test_panel_caller_gate_binds_brief_checkout_driver_and_purpose(panel, tmp_pa
         assert evidence["purpose"] == "project_panel"
         assert evidence["gate_seat"] == "codex" and evidence["roster_size"] == 7
         assert evidence["packet_sha256"] == packet.sha256
+        policy = root / ".devtools/review_tool.settings.json"
+        original = policy.read_text()
+        policy.write_text(json.dumps(dict(json.loads(original), panel_minimum=4)))
+        assert call(*gate).returncode == 2
+        policy.write_text(original)
         assert call(*gate, "--driver", "codex").returncode == 2
         assert call(*gate, "--purpose", "single_reviewer_exception").returncode == 2
         assert call(*gate, "--packet-sha256", "0" * 64).returncode == 2
@@ -2892,6 +2995,17 @@ def test_verified_native_review(tmp_path, side):
     assert attest(project, private)["reviewer"] == "claude"
 
 
+def index_review_candidate(project):
+    """Admit the fixture source so attestation reaches the review policy."""
+    from test_ontology_admission import verify_entry_fixture
+    from test_tools import entry
+
+    with (project.root / "docs/components/COMPONENTS.md").open("a") as catalog:
+        catalog.write(entry("demo.reader", "Read the answer", "src/reader.py"))
+    verify_entry_fixture(project.root, project.plugin / "skills/components/scripts", workflow="milestone",
+                         component="demo.reader", positive="read answer")
+
+
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
 def test_verified_native_required_panel(panel, tmp_path, side):
     """Read existing synthetic outcomes. Neither a consent record nor a transport gets called."""
@@ -2906,7 +3020,7 @@ def test_verified_native_required_panel(panel, tmp_path, side):
     configure_panel(p.root, coordinator)
     commit(p.root)
     git_in(p.root, "branch", "-f", "main", "HEAD")
-    _, _, out = verified_candidate(p, notes=notes)
+    _, _, out = verified_candidate(p, notes=notes, change=index_review_candidate)
     private = fixture_driver(p)
     attest(p, private, error="BAD_REVIEW")
     brief = json.loads((out / "brief.json").read_bytes())
@@ -3673,7 +3787,7 @@ def test_verified_native_panel_retry(panel, tmp_path, side):
     configure_panel(p.root, coordinator)
     commit(p.root, "project panel")
     git_in(p.root, "branch", "-f", "main", "HEAD")
-    notes, path, out = verified_candidate(p, notes=notes)
+    notes, path, out = verified_candidate(p, notes=notes, change=index_review_candidate)
     private = fixture_driver(p)
 
     def bind(folder):
@@ -4359,7 +4473,7 @@ def native_kimi_candidate(tmp_path, side, **policy):
     (p.root / ".devtools/review_tool.settings.json").write_text(json.dumps(settings))
     commit(p.root, "set the protected review policy before phase entry")
     git_in(p.root, "branch", "-f", "main", "HEAD")
-    return p, *verified_candidate(p, notes=notes)
+    return p, *verified_candidate(p, notes=notes, change=index_review_candidate)
 
 
 def native_kimi_run(p, out):
