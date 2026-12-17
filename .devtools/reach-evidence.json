@@ -22686,6 +22686,23 @@
         "stdout": ""
       }
     },
+    "30f58f11a37f04d30f8174075d04954efdae772c163a5c37cc080c2883d0dd6f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2798. Only column-zero bold ordinals declare implicit findings. Reject indented candidates without a parent. Replay build --check for packaging and test ambiguity and nested fixes through plan_triage.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "30fa9416d0d2f21236d909c1e00e37c9152470f65894c89db96836bd09bfc1d5": {
       "base": {
         "argv": [
@@ -36230,6 +36247,23 @@
         "stdout": ""
       }
     },
+    "4c0173374f6381ab2674b5a1880484802938d4d2c310328b5933a95c2f6eb2b9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 555. cmd_brief hashes the patch in memory before creating the output directory. The build packages the helper. Replay export checks on both revisions. Test behavior with native_kimi_compact_phase_packet.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4c130b14ba65c17ca47471e74d8f7e62d0a9f7c6b88d06a95c1898ea6c3ced73": {
       "base": {
         "argv": [
@@ -38739,6 +38773,23 @@
         "stdout": ""
       },
       "disposition": "Inventory error and cut-list handling moved into _takeover_report. Replay plugin assembly before and after. The hand-off suite covers behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "51d327712dbb0e00f60364b9ab1017f08955f21c458542dccf78db9333353583": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2808. Explicit IDs including nested siblings are retained independently per seat. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
       "head": {
         "argv": [
           "--check"
@@ -53721,6 +53772,23 @@
         "stdout": ""
       }
     },
+    "70750f11912d0fe22fe26879948e7e62a815255214609ebd02afa3635d9b2a29": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2803. The code-span exclusion is retained after filtering examples. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7083d584802a31d8354cc993ff8a34a85297d218c1de02a7d56283c0ae19e3a9": {
       "base": {
         "argv": [
@@ -60290,6 +60358,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "7d9e354ee6274ef8e913a66ae0c6a76c2c4838add9e88c23c551f85c7cbe9027": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2795. The shared review iterator rejects a closing fence outside its list or an unterminated example at EOF. Replay build --check on both trees for packaging and exercise live and retained ledger behavior with numbered_findings_ambiguity.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -119636,6 +119721,23 @@
     },
     "f861558d3f64d73934cbaf3c9a199c885147d8534bf1929dfbe2845056f93e71": {
       "disposition": "Phase 6. Probes.install line 1268, column 16, page.unlink. Remove a generated module page so the index needs attention. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f862f8f421454b63aac3e3f4daeeca36a6637099287a60d5f95def401dc7115f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "PR 179 against 993c0a21, line 2806. Class summaries still supply finding IDs and reject mixed implicit numbering. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
       "head": {
         "argv": [
           "--check"
