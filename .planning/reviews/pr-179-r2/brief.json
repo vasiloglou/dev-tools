@@ -1,0 +1,41 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Live status and retained plan evidence now assign F1 through Fn per reviewer for sequential, top-level numbered bold titles.",
+    "Missing rows, gaps, restarts and mixed declarations remain errors.",
+    "Explicit finding IDs still work.",
+    "The native verifier also accepts configured Kimi phase and close reviews.",
+    "Compact phase packets carry the full patch, spec and file digests, and the helper checks the complete inventory before delivery.",
+    "Both plugins are rebuilt at 0.2.58.",
+    "The retained close replay returned `closed` on the updated branch using the separate AGY build in the close ruling."
+  ],
+  "created": "2026-12-17T00:51:25.576520+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-179-inputs/changes.patch",
+      "sha256": "02943fae326f83d2ef6d0a6419b8783c9a2b4fd629db186a8be85881611758b9"
+    },
+    {
+      "path": ".planning/reviews/pr-179-inputs/inventory.json",
+      "sha256": "c4e03e815238bf63f103db329023ac1d9b30e181905f86d5b6dc7306660b5ff9"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/close-ruling.md",
+      "sha256": "fad1de8bd1a2e561e9145cd5f53fb3f147e1cbc808f86fe6957ff0f36c41abd6"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/evidence/close/attestation.json",
+      "sha256": "5ba7efc492ad73762fca8e4864fb57e7e252e585e32d53ddc1920ebb6e9ebb97"
+    }
+  ],
+  "head": "d04e30f757f288efeb4f16ee45973999da123516",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Supplemental code review of PR #179, base and candidate commits in inventory.json. The full PR packet was truncated in historical notes. This focused packet contains the authored changes, installed file hashes and one copy of duplicate exports. Historical records and generated module line indexes are omitted. Check the product diff, parser edge cases including plain numbered steps and thematic breaks, retained review and verifier behavior, tests and docs. Identify concrete defects with inputs and file lines. State which supplied files you saw including the last one and whether any text was truncated. Use explicit F1. labels for findings and a terminal verdict.",
+  "subject": "spec",
+  "version": 1
+}

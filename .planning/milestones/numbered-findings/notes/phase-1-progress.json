@@ -1,0 +1,10 @@
+{
+  "action": "amend",
+  "approval_sha256": "3743760abd65eea1ced67b8d002cc8f05210324bec669134e4aaab88990a67b6",
+  "head": "2b33c6c8c3d85a110b6f9c81d3237a0b535f2c2f",
+  "milestone": "numbered-findings",
+  "phase": "phase-1",
+  "planning_dir": ".planning",
+  "previous": "3ded934d60ee645c21bf8cb5e1db461f77b92fa6f20a9b98210b54d10ee3aa87",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
+}

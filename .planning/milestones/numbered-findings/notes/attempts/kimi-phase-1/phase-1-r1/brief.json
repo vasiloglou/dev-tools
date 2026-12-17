@@ -1,0 +1,125 @@
+{
+  "base": "2b4089132ce69151f7920324f85850d52d02e521",
+  "base_commit": "2b4089132ce69151f7920324f85850d52d02e521",
+  "claims": [],
+  "created": "2026-12-16T22:06:40.689378+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/numbered-findings/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "ccf3527b6fb960fefc08f361e3a715b15ac1e76e6755126a3e364c5a8b43625f"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "979180aeee91b74b7ee05de77cb92bef730e97f2a16efa89c54086a4921aaa2f"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "d63344e3049413b3999bba2c7750206882739b9cc7ec2c36f972100f7090d24f"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "786d44aa08d3f3f49a406eb6d4bf67d4e0d567caa95862bea9faff0b12f0db86"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/phase-1-REACH-START.json",
+      "sha256": "bcd0ea3877916ea20d34b8c0c302c17e223253273e020e5cf77f1db68c2af603"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/phase-1-progress.json",
+      "sha256": "3e56d8273a8fe60a87f2e68a9885a02440d4c550814a5302ed67d1a3066b56c7"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/reach-start.json",
+      "sha256": "9948498fa7a0973342afdbaaa683af888fe8cdbb59d83728890c53318ad6a54a"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "44b138785fdb8f6cd34c24aa53c5e6b6451d64b55826c69e66a3d1499cbb075c"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "455d6b3e9dae985cfec6bc1146836f2b964d4b6c6dbaca7abcbfbb3d4277f530"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "06335de16682e622ba1e46435a15f19768b8ec3c9938bb0dc4757da838fd8e49"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "78273775767beb973a4c2ed2056edbbbe1bb3f8d9ad6000a2d6b963b3be952d0"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "fd755cf99b58a86ee89bbcba104fee1ae610bb8a96215b0a371a10ca89dbe18e"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "9b3854bf475b12e3f5b76de6df3e6fb3976b7e95eec65f22e7f704c99ff7c7dd"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/references/review-tool.md",
+      "sha256": "632c9d707d0a4bbed2767e919901a941da501236b037aeb18ac302d434f254b5"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py",
+      "sha256": "99c368479d3431a743bbc69bfc3d68a2bb51d0ddcf464d9918fcaefc04e6cc3c"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/review-tool.md",
+      "sha256": "632c9d707d0a4bbed2767e919901a941da501236b037aeb18ac302d434f254b5"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/review_tool.py",
+      "sha256": "99c368479d3431a743bbc69bfc3d68a2bb51d0ddcf464d9918fcaefc04e6cc3c"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "eacd89c2e437286f6aac72a4b86a430c83c0dba8011e83b1a933594c19bbf792"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/references/review-tool.md",
+      "sha256": "632c9d707d0a4bbed2767e919901a941da501236b037aeb18ac302d434f254b5"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py",
+      "sha256": "99c368479d3431a743bbc69bfc3d68a2bb51d0ddcf464d9918fcaefc04e6cc3c"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/review-tool.md",
+      "sha256": "632c9d707d0a4bbed2767e919901a941da501236b037aeb18ac302d434f254b5"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/review_tool.py",
+      "sha256": "99c368479d3431a743bbc69bfc3d68a2bb51d0ddcf464d9918fcaefc04e6cc3c"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "0a010f5f73eccaf343b0fd3ecd2ee5353e15ce5e7851b356619d2d4a6b31276d"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "99c368479d3431a743bbc69bfc3d68a2bb51d0ddcf464d9918fcaefc04e6cc3c"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "91390488ba802ac0be8f954ef3a1125e52cad30887169e93e6605bcfddaf7137"
+    },
+    {
+      "path": "tests/test_review_tool.py",
+      "sha256": "c1388688801378d067a489c282e8f8b04ef0e1750bc622cb56acc7389aace301"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/phase-1-spec.md",
+      "sha256": "d3dd468ed78bca196ca00f3b277cad4c0a87e5ada5ca89996621ce23c9050293"
+    }
+  ],
+  "head": "feb17202fdfc47fbe55655337b8065f868af6a97",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does this change correctly match issue 178 numbered findings while preserving explicit declarations and rejecting ambiguity in live and retained validation? Inspect the source edits, tests, documentation and paired exports. Report findings as F1. etc and finish with a terminal verdict.",
+  "subject": "phase",
+  "version": 1
+}

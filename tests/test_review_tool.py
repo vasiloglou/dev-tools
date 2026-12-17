@@ -3415,7 +3415,9 @@ def test_verified_native_declarations(tmp_path, side):
     p = ProgressProject(tmp_path, side, "milestone")
     _, _, out = verified_candidate(p)
     private = fixture_driver(p)
-    for answer in ("- **F1.** An omitted finding.", "### F1: Missing row", "VERDICT: CHANGES_REQUESTED"):
+    for answer in ("- **F1.** An omitted finding.", "### F1: Missing row", "1. **Missing row**",
+                   "2. **Missing row**", "1. **Missing row**\n2. Plain step",
+                   "VERDICT: CHANGES_REQUESTED"):
         fixture_answer(out, answer + "\nVERDICT: APPROVE\n")
         commit(p.root, "inconsistent approval")
         attest(p, private, error="FINDINGS")
@@ -3666,3 +3668,367 @@ def test_verified_native_panel_retry(panel, tmp_path, side):
     coordinator.database.unlink()
     assert p.unit("complete")["verification"]["panel"]
     assert not seen
+
+
+
+@pytest.mark.parametrize("count", [2, 12])
+def test_plan_triage_numbered_findings_status_and_replay(project, panel, count):
+    folder = Path("notes/reviews/plan-r1")
+    lines = ["## Blocking", "1. **Missing boundary check**", "   1. **Suggested fix**",
+             "The empty input reaches the reader.", "2. **Incorrect total**"]
+    if count == 12:
+        lines += ["## Hardening", *(f"{n}. **Missing case {n}**" for n in range(3, 11))]
+        lines += ["    ~~~md", "    F9. Example", "    ~~~", "11. **Eleven**", "12. **Twelve**"]
+    answer = "\n".join([*lines, "VERDICT: CHANGES_REQUESTED", ""])
+    assert plan_brief(project, folder)[0] == 0
+    assert review(project, "run", folder, "--wait", FAKE_REVIEW=answer)[0] == 0
+
+    out = project / folder
+    saved = out / "review.md"
+    run = (out / "run.json").read_bytes()
+    assert saved.read_bytes() == answer.encode()
+    assert json.loads(run)["review_sha256"] == sha(saved)
+    answers = {"codex": saved.read_text()}
+    rows = [plan_row(fid=f"F{n}") for n in range(1, count + 1)]
+    replay = panel[0]["plan_ledger"]
+    ledger = out / "FINDINGS.md"
+    ledger.write_text(plan_ledger(*rows[:-1]))
+    code, output = review(project, "status", folder, "--format", "json")
+    assert code == 1 and f"F{count}" in str(json.loads(output)["rounds"][0]["problems"]), output
+    with pytest.raises(panel[0]["Stop"], match=f"F{count}"):
+        replay(project, ledger.read_bytes(), answers, set(), True)
+
+    ledger.write_text(plan_ledger(*rows))
+    code, output = review(project, "status", folder)
+    assert code == 0, output
+    assert set(replay(project, ledger.read_bytes(), answers, set(), True)) == {
+        ("codex", row["Id"]) for row in rows}
+    assert saved.read_bytes() == answer.encode()
+    assert (out / "run.json").read_bytes() == run
+
+    saved.write_text(answer.replace("Incorrect total", "Incorrect sum"))
+    assert review(project, "status", folder)[0] == 1
+
+
+def test_plan_triage_numbered_findings_mixed_answer_status_and_replay(project, panel):
+    folder = Path("notes/reviews/plan-r1")
+    answer = "F2. Explicit finding\n1. **Numbered finding**\nVERDICT: APPROVE\n"
+    assert plan_brief(project, folder)[0] == 0
+    assert review(project, "run", folder, "--wait", FAKE_REVIEW=answer)[0] == 0
+    out = project / folder
+    ledger = out / "FINDINGS.md"
+    ledger.write_text(plan_ledger(plan_row(fid="F2")))
+    assert review(project, "status", folder)[0] == 1
+    with pytest.raises(panel[0]["Stop"]):
+        panel[0]["plan_ledger"](project, ledger.read_bytes(), {"codex": (out / "review.md").read_text()}, set(), True)
+
+
+@pytest.mark.parametrize(("items", "ids"), [
+    ("1. **First**\nF2. Second", ["F1", "F2"]),
+    ("F2. Second\n1. **First**", ["F1", "F2"]),
+    ("1. **First**\n## Hardening\n1. **Restart**", ["F1"]),
+    ("1. **First**\n2. **Second**\n2. **Duplicate**", ["F1", "F2"]),
+    ("1. **First**\n3. **Skipped**", ["F1", "F3"]),
+    ("1. **First**\n 2. **Second**", ["F1"]),
+    ("1. **First**\n- - -\n  2. **Second**", ["F1"]),
+    ("1. **First**\n* * *\n  2. **Second**", ["F1"]),
+    ("1. **First**\n## 2. **Second**", ["F1"]),
+    ("1. **First**\n  1. __Restart__", ["F1"]),
+    (" 1. **Hidden**", []),
+    ("F1. First\n~~~sh\nexample\nF2. Hidden", ["F1"]),
+    ("1. **First**\n   ```\n   x\n```\n2. **Second**", ["F1"]),
+    ("- F1. First\n  ~~~sh\n  x\n ~~~~\n- F2. Second", ["F1"]),
+    ("- F1. First\n  ```\n  x\n```\n- F2. Second", ["F1"]),
+    ("1. **First**\n2. Plain list item", ["F1"]),
+    ("1. Plain list item\n1. **First**", ["F1"]),
+    ("1. **First**\n* * list item", ["F1"]),
+    ("1. **Wrapped\ntitle**", []),
+    ("1) **Wrong delimiter**", []),
+    ("1. ****", []),
+    ("1. *****", []),
+    ("1. ** * **", ["F1"]),
+    ("1. **Fix**\n2. **F2** Second", ["F1", "F2"]),
+    ("1. **First**\n| F1 | hardening |", ["F1"]),
+    ("- Other item\n1. **First**", ["F1"]),
+    ("1. **First**\n- Other item", ["F1"]),
+    ("2. **Starts at two**", []),
+])
+def test_plan_triage_numbered_findings_ambiguity(tmp_path, panel, items, ids):
+    answers = {"agy": items + "\nVERDICT: APPROVE\n"}
+    ledger = plan_ledger(*(plan_row("agy", fid) for fid in ids)) if ids else "No findings.\n"
+    problems = panel[0]["check_ledger"](tmp_path, ledger, True, plan_answers=answers)[1]
+    assert any("ambiguous numbered findings" in problem for problem in problems), problems
+    with pytest.raises(panel[0]["Stop"], match="ambiguous numbered findings"):
+        panel[0]["plan_ledger"](tmp_path, ledger.encode(), answers, set(), True)
+
+
+@pytest.mark.parametrize(("body", "ids"), [
+    ("- F1: Invalid input\n1. Run the command\n2. Observe exit 0", ["F1"]),
+    ("F7a. Check\n1) First step\n2) Second step", ["F7a"]),
+    ("1. Findings: none.\n2. Checked tests.\n3. Could not run live calls.", []),
+    ("F1. Overflow\n2**31 wraps to negative.", ["F1"]),
+    ("F1. Precedence bug\n2)**3 differs from (1 + 2)**3.", ["F1"]),
+    ("1. **First**\n3.x rejects bytes.\n1.py fails.\n2. **Second**", ["F1", "F2"]),
+    ("1. **First**\n    ```md\n    F9. Example\n    ```\n2. **Second**", ["F1", "F2"]),
+    ("1. **First**\n    ~~~\n    F9. Example\n2. **Second**", ["F1", "F2"]),
+    ("0 **errors**\n2026: **Note**", []),
+    ("1. **First**\n- - -\n2. **Second**\n* * *", ["F1", "F2"]),
+    ("1. **First**\n2**31 wraps\n0 **errors**\n2. __Second__", ["F1", "F2"]),
+])
+def test_plan_triage_numbered_findings_prose(tmp_path, panel, body, ids):
+    answer = body + "\nVERDICT: " + ("CHANGES_REQUESTED" if ids else "APPROVE") + "\n"
+    answers = {"agy": answer}
+    ledger = plan_ledger(*(plan_row("agy", fid) for fid in ids)) if ids else "No findings.\n"
+    assert not panel[0]["check_ledger"](tmp_path, ledger, True, plan_answers=answers)[1]
+    replay = panel[0]["plan_ledger"](tmp_path, ledger.encode(), answers, set(), True)
+    assert set(replay) == {("agy", fid) for fid in ids}
+
+
+@pytest.mark.parametrize("example", [
+    "```md\n    ```\n    example\n```",
+    "```md\n    ```\n    F9. Example\n    ```\n```",
+    "~~~md\n\t~~~\n    F9. Example\n  ~~~",
+    "    ```md\n   F9. Example\n    ```",
+    "\t```md\n    F9. Example\n    ```",
+    "    ~~~md\n        ~~~\n    F9. Example\n    ~~~",
+])
+def test_plan_triage_numbered_findings_fence_columns(tmp_path, panel, example):
+    answer = f"1. **First**\n{example}\n2. **Second**\nVERDICT: CHANGES_REQUESTED\n"
+    answers = {"agy": answer}
+    first = plan_row("agy")
+    partial = plan_ledger(first)
+    check = panel[0]["check_ledger"]
+    replay = panel[0]["plan_ledger"]
+    assert "agy: missing F2" in check(tmp_path, partial, True, plan_answers=answers)[1]
+    with pytest.raises(panel[0]["Stop"], match="missing F2"):
+        replay(tmp_path, partial.encode(), answers, set(), True)
+    complete = plan_ledger(first, plan_row("agy", "F2"))
+    assert not check(tmp_path, complete, True, plan_answers=answers)[1]
+    assert set(replay(tmp_path, complete.encode(), answers, set(), True)) == {("agy", "F1"), ("agy", "F2")}
+
+
+@pytest.mark.parametrize(("body", "ids"), [
+    ("- Blocking\n  - F1. First bug\n    - Reproduction:\n      ```sh\n      cmd\n      ```\n  - F2. Second bug",
+     ["F1", "F2"]),
+    ("- Blocking\n  10. F10. First\n      ~~~\n      F9. Example\n      ~~~\n  11. F11. Second",
+     ["F10", "F11"]),
+    ("- Blocking\n    - F1. First\n      ~~~\n      F9. Example\n      ~~~\n    - F2. Second",
+     ["F1", "F2"]),
+    ("- Blocking\n  - F1. First\n    - Repro\n      ~~~\n      F9. Example\n  - F2. Second",
+     ["F1", "F2"]),
+    ("- Blocking\n  - F1. First\n    - ```md\n      F9. Example\n      ```\n  - F2. Second",
+     ["F1", "F2"]),
+    ("- Blocking\n~~~\nexample\n~~~\n      ~~~\n      F9. Example\n      ~~~\n  - F2. Second",
+     ["F2"]),
+])
+def test_plan_triage_numbered_findings_nested_lists(tmp_path, panel, body, ids):
+    answers = {"agy": body + "\nVERDICT: APPROVE\n"}
+    rows = [plan_row("agy", fid) for fid in ids]
+    complete = plan_ledger(*rows)
+    partial = plan_ledger(*rows[:-1]) if len(rows) > 1 else "No findings.\n"
+    check, replay = panel[0]["check_ledger"], panel[0]["plan_ledger"]
+    assert f"agy: missing {ids[-1]}" in check(tmp_path, partial, True, plan_answers=answers)[1]
+    with pytest.raises(panel[0]["Stop"], match=f"missing {ids[-1]}"):
+        replay(tmp_path, partial.encode(), answers, set(), True)
+    assert not check(tmp_path, complete, True, plan_answers=answers)[1]
+    assert set(replay(tmp_path, complete.encode(), answers, set(), True)) == {("agy", fid) for fid in ids}
+
+
+def test_plan_triage_numbered_findings_compatibility_and_seats(tmp_path, panel):
+    check = panel[0]["check_ledger"]
+    answers = {
+        "agy": ("1. **Missing input**\n```md\n1. **Example**\nF9. Example\n"
+                "- Other item\n| F1 | hardening |\n```\n"
+                "2. **Incorrect total**\nVERDICT: CHANGES_REQUESTED\n"),
+        "codex": ("1. **F1. Missing input**\n2. F7a. Extra check\n`F8` is a code mention.\n"
+                  "| F7a | hardening |\nVERDICT: CHANGES_REQUESTED\n"),
+    }
+    rows = [plan_row("agy"), plan_row("agy", "F2"), plan_row(), plan_row(fid="F7a")]
+    assert not check(tmp_path, plan_ledger(*rows), True, plan_answers=answers)[1]
+    for invalid in (rows[1:], [*rows, rows[0]]):
+        assert check(tmp_path, plan_ledger(*invalid), True, plan_answers=answers)[1]
+    for verdict in ("", "VERDICT: MAYBE", "VERDICT: APPROVE\nVERDICT: CHANGES_REQUESTED"):
+        replies = dict(answers, agy=answers["agy"].replace("VERDICT: CHANGES_REQUESTED", verdict))
+        assert check(tmp_path, plan_ledger(*rows), True, plan_answers=replies)[1]
+    assert not check(tmp_path, "No findings.\n", True,
+                     plan_answers={"agy": "No findings.\nVERDICT: APPROVE\n"})[1]
+
+
+def test_plan_triage_numbered_findings_open_blocker(tmp_path, panel):
+    answers = {"agy": "1. **Incorrect total**\nVERDICT: CHANGES_REQUESTED\n"}
+    row = plan_row("agy", Class="blocking", Disposition="open", Action="add", Obligation="O1", Target="")
+    ledger = plan_ledger(row).encode()
+    replay = panel[0]["plan_ledger"]
+    assert replay(tmp_path, ledger, answers, {"O1"}, False)["agy", "F1"]["Disposition"] == "open"
+    with pytest.raises(panel[0]["Stop"]):
+        replay(tmp_path, ledger, answers, {"O1"}, True)
+
+
+
+def test_native_kimi_compact_phase_packet(project, monkeypatch):
+    import runpy
+
+    tool = runpy.run_path(str(project / SCRIPT))
+    notes = project / ".planning/milestones/totals/notes"
+    notes.mkdir(parents=True)
+    specs = [notes / f"phase-{number}-spec.md" for number in (1, 2)]
+    for spec in specs:
+        spec.write_text(f"Acceptance criteria for {spec.stem}.\n")
+    base = commit(project, "approve phase specs")
+    source = project / "notes/example.txt"
+    source.write_bytes(b"def total():\r\n    return 2\r\n")
+    commit(project, "implement totals")
+    folder = notes / "reviews/phase-1-r1"
+    args = ["brief", str(folder), "--subject", "phase", "--base", base, "--compact-kimi-phase",
+            "--question", "Does total meet the spec?", "--claim", "It returns two."]
+    code, output = review(project, *args)
+    assert code == 2 and "name this phase's spec" in output and not folder.exists()
+    for spec in specs:
+        args.extend(["--file", str(spec.relative_to(project))])
+    code, output = review(project, *args)
+    assert code == 0, output
+    brief = json.loads((folder / "brief.json").read_bytes())
+    run = dict(reviewer="kimi", model="k3.1-pro", brief_sha256=sha(folder / "BRIEF.md"),
+               packet_brief_sha256=sha(folder / "brief.json"))
+    packets = []
+
+    def receive(run, packet):
+        packets.append(json.loads(packet))
+        run.update(observed_model=run["model"], effort_control={"thinkingEffort": "high"})
+        return "VERDICT: APPROVE"
+
+    send = tool["packet_review"]
+    monkeypatch.setitem(send.__globals__, "packet_cli_review", receive)
+    send(project, folder, run, brief)
+    packet, = packets
+    assert (packet["subject"], packet["question"], packet["claims"]) == (
+        "phase", "Does total meet the spec?", ["It returns two."])
+    expected = {}
+    for path in [folder / "diff.patch", *specs, source]:
+        label = path.relative_to(project).as_posix()
+        expected[label] = {"path": label, "sha256": sha(path)}
+        if path != source:
+            expected[label]["text"] = path.read_bytes().decode()
+    assert {row["path"]: row for row in packet["files"]} == expected
+    other = json.loads(tool["bound_packet"](project, folder, brief, reviewer="agy"))
+    assert all("text" in row for row in other["files"])
+
+    original = source.read_bytes()
+    source.write_bytes(original + b"# changed\n")
+    with pytest.raises(tool["Stop"], match=r"changed since the brief: notes/example\.txt"):
+        send(project, folder, run, brief)
+    assert len(packets) == 1
+    source.write_bytes(original)
+    brief["files"] = [row for row in brief["files"] if row["path"] != source.relative_to(project).as_posix()]
+    (folder / "BRIEF.md").write_text(tool["brief_text"](project, folder, brief))
+    with pytest.raises(tool["Stop"], match="inventory or patch"):
+        tool["bound_packet"](project, folder, brief, reviewer="kimi")
+
+
+def native_kimi_candidate(tmp_path, side, **policy):
+    from test_tools import CLOSE, VERIFICATION, ProgressProject, git_in, verified_candidate
+
+    p = ProgressProject(tmp_path, side, "milestone")
+    notes = p.prepare(verification=VERIFICATION, close=CLOSE)
+    settings = {"kimi_model": "k3.1-pro", **policy}
+    (p.root / ".devtools/review_tool.settings.json").write_text(json.dumps(settings))
+    commit(p.root, "set the protected review policy before phase entry")
+    git_in(p.root, "branch", "-f", "main", "HEAD")
+    return p, *verified_candidate(p, notes=notes)
+
+
+def native_kimi_run(p, out):
+    """Retain an offline Kimi completion for the installed brief."""
+    import runpy
+
+    helper = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))
+    model = "k3.1-pro"
+    argv, stdout = helper["command"]("kimi", {"kimi_model": model})
+    run = dict(state="done", exit=0, reviewer="kimi", transport="kimi", model=model,
+               observed_model=model, effort="high", effort_control={"thinkingEffort": "high"},
+               argv=argv, stdout=stdout, brief_sha256=sha(out / "BRIEF.md"),
+               packet_brief_sha256=sha(out / "brief.json"), review_sha256=sha(out / "review.md"))
+    (out / "run.json").write_text(json.dumps(run))
+    return run
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_native_kimi_phase_and_close_replay(tmp_path, side):
+    from test_tools import EXIT_CHECK, attest, verification_fixture, verified_record
+    from test_usage_capture import fixture_driver
+
+    p, notes, path, out = native_kimi_candidate(tmp_path, side, reviewer="kimi")
+    native_kimi_run(p, out)
+    commit(p.root, "retain Kimi phase review")
+    private = fixture_driver(p)
+    phase = attest(p, private)
+    assert phase["reviewer"] == "kimi"
+    record = verified_record(p, notes, path, phase)
+    commit(p.root, "record phase attestation")
+    Path(private["journal"]).unlink()
+    assert p.unit("complete")["verification"]["reviewer"] == "kimi"
+
+    path = notes.parent / "evidence/close/verification.json"
+    plan = notes / "reader-plan.md"
+    sweep = {"Who archives the result?": {"answer": "The owner."},
+             "Keep the fixture?": {"answer": "Yes."}}
+    verification_fixture(p, plan, path, [EXIT_CHECK], sweep=sweep)
+    commit(p.root, "retain close exit and question sweep")
+    inputs = [plan, notes.parent / "001-plan.md", record, path]
+    out = notes / "reviews/close-r1"
+    fixture_round(p, out, files=inputs)
+    native_kimi_run(p, out)
+    commit(p.root, "retain Kimi close review")
+    close = attest(p, close=True)
+    assert close["reviewer"] == "kimi"
+
+    receipt = p.root / close["attestation"]
+    ruling = notes / "close-ruling.md"
+    decision = dict(scope="close", decision="owner approved", milestone="reader", project=p.project,
+                    planning_dir="my plans", plan_sha256=sha(plan), attestation_sha256=sha(receipt))
+    ruling.write_text("dvt-decision " + json.dumps(decision) + "\n")
+    p.record("reader", "close", 3, EXIT_CHECK, [*inputs, *sorted(out.iterdir()), receipt, ruling], output="false")
+    commit(p.root, "record close attestation and ruling")
+    closed = p.unit("close")
+    assert closed["status"] == "closed" and closed["verification"]["reviewer"] == "kimi"
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_native_kimi_run_proof(tmp_path, side):
+    from test_tools import attest
+    from test_usage_capture import fixture_driver
+
+    p, _, _, out = native_kimi_candidate(tmp_path, side)
+    private = fixture_driver(p)
+    run = native_kimi_run(p, out)
+    for field, value in (
+        ("model", "other"), ("observed_model", "other"), ("effort", "low"),
+        ("effort_control", {"thinkingEffort": "low"}), ("packet_brief_sha256", None),
+        ("packet_brief_sha256", "0" * 64), ("transport", "agy"), ("argv", run["argv"][1:]),
+        ("stdout", "review.log"), ("state", "starting"), ("exit", 1),
+        ("brief_sha256", "0" * 64), ("review_sha256", "0" * 64),
+    ):
+        damaged = dict(run)
+        if value is None:
+            del damaged[field]
+        else:
+            damaged[field] = value
+        (out / "run.json").write_text(json.dumps(damaged))
+        commit(p.root, f"damage Kimi {field}")
+        attest(p, private, error="BAD_REVIEW")
+    (out / "run.json").write_text(json.dumps(run))
+    commit(p.root, "restore Kimi proof under automatic reviewer policy")
+    assert attest(p, private)["reviewer"] == "kimi"
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("policy", [{"reviewer": "claude"}, {"kimi_model": ""}, {"panel_policy": "required"}],
+                         ids=["other-reviewer", "unconfigured-model", "full-panel"])
+def test_native_kimi_protected_policy(tmp_path, side, policy):
+    from test_tools import attest
+    from test_usage_capture import fixture_driver
+
+    p, _, _, out = native_kimi_candidate(tmp_path, side, **policy)
+    native_kimi_run(p, out)
+    commit(p.root, "retain single Kimi run under the selected policy")
+    attest(p, fixture_driver(p), error="BAD_REVIEW")

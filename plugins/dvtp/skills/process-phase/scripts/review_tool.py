@@ -461,6 +461,8 @@ def cmd_brief(args, settings) -> int:
         raise Stop(f"{args.dir} already exists: a round is never rewritten; start the next round in a new folder")
     if not args.question.strip():
         raise Stop("--question is empty")
+    if args.compact_kimi_phase and args.subject != "phase":
+        raise Stop("--compact-kimi-phase requires --subject phase")
     if args.base and args.pr is not None:
         raise Stop("--base and --pr are two different diffs: pass one")
     if args.subject == "dedup" and (len(args.file) != 1 or args.base or args.pr or args.claim):
@@ -550,11 +552,11 @@ def cmd_brief(args, settings) -> int:
     for rel in args.file:
         add(rel, named=True)
 
-    out.mkdir(parents=True, exist_ok=True)
     if diff is not None:
         left_out += [p for p in tainted if p not in left_out]
-        (out / "diff.patch").write_bytes(diff if isinstance(diff, bytes) else diff.encode("utf-8"))
-        files.insert(0, {"path": shown(root, out / "diff.patch"), "sha256": sha256(out / "diff.patch")})
+        if isinstance(diff, str):
+            diff = diff.encode("utf-8")
+        files.insert(0, {"path": shown(root, out / "diff.patch"), "sha256": hashlib.sha256(diff).hexdigest()})
     brief = {
         "version": 1,
         "subject": args.subject,
@@ -571,7 +573,13 @@ def cmd_brief(args, settings) -> int:
         "left_out": left_out,
         "notes": notes,
     }
-    (out / "BRIEF.md").write_text(brief_text(root, out, brief), encoding="utf-8")
+    if args.compact_kimi_phase:
+        brief["kimi_phase_specs"] = [shown(root, root / name) for name in args.file]
+    rendered = brief_text(root, out, brief)
+    out.mkdir(parents=True, exist_ok=True)
+    if diff is not None:
+        (out / "diff.patch").write_bytes(diff)
+    (out / "BRIEF.md").write_text(rendered, encoding="utf-8")
     write_json(out / "brief.json", brief)
     (out / "FINDINGS.md").write_text(ledger_text(out, plan=bool(plan_subject(root, out, brief))), encoding="utf-8")
     for rel in left_out:
@@ -582,7 +590,32 @@ def cmd_brief(args, settings) -> int:
     return 0
 
 
+def kimi_phase_inputs(root, out, brief):
+    """Bind compact delivery to a clean milestone round and its explicitly named specs."""
+    folder = out.resolve()
+    notes = folder.parent.parent
+    round_name = re.fullmatch(r"(phase-[1-9][0-9]{0,3}[a-z]?)-r[1-9][0-9]*", folder.name)
+    if (brief["subject"] != "phase" or brief["dirty"] is not False or not brief["base_commit"]
+            or brief["pr"] is not None or brief["left_out"] or brief["notes"]
+            or not folder.is_relative_to(root) or folder.parent.name != "reviews" or notes.name != "notes"
+            or notes.parent.parent.name != "milestones" or not round_name):
+        raise Stop("compact Kimi delivery requires a clean milestone phase round with complete inputs")
+    specs = brief["kimi_phase_specs"]
+    expected = (notes / (round_name[1] + "-spec.md")).relative_to(root).as_posix()
+    if (not isinstance(specs, list) or expected not in specs
+            or any(not isinstance(name, str) or (root / name).parent != notes
+                   or not re.fullmatch(r"phase-[1-9][0-9]{0,3}[a-z]?-spec\.md", Path(name).name)
+                   for name in specs)):
+        raise Stop("name this phase's spec and any other phase specs with --file")
+    full = {shown(root, folder / "diff.patch"), *specs}
+    files = {entry["path"] for entry in brief["files"] if "git_mode" not in entry}
+    if not full <= files:
+        raise Stop("compact Kimi phase brief is missing the patch or a named spec")
+    return full
+
+
 def brief_text(root: Path, out: Path, brief: dict, *, pr_head_available: bool | None = None) -> str:
+    full = kimi_phase_inputs(root, out, brief) if "kimi_phase_specs" in brief else None
     if brief["subject"] == "dedup":
         packet, = brief["files"]
         return ("# Independent duplication audit\n\n" + brief["question"] +
@@ -635,6 +668,9 @@ def brief_text(root: Path, out: Path, brief: dict, *, pr_head_available: bool | 
         if "git_mode" in entry:
             lines += ["", f"Read `{entry['path']}` only as Git mode {entry['git_mode']}. "
                       "Hash the link blob or gitlink object ID without a newline. Never follow it."]
+    if full:
+        lines += ["", "For Kimi, send these files in full and the verified path and SHA-256 for every file:"]
+        lines += [f"- `{path}`" for path in sorted(full)]
     lines += ["", "You may read anything else in the repository that helps you answer.", ""]
     if brief["subject"] in DIFF_SUBJECTS:
         lines += FITTED_CHECK
@@ -875,7 +911,7 @@ def cmd_run(args, settings) -> int:
             problems = preconditions(name)
         if not problems:
             try:
-                bound_packet(root, out, brief)
+                bound_packet(root, out, brief, reviewer=name)
             except Stop as error:
                 problems.append(str(error))
     elif not problems:
@@ -938,7 +974,7 @@ def reviewer_command(argv, root, journal, run, sink, log):
     return subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=sink, stderr=log,
                           timeout=timeout, check=False).returncode
 
-def bound_packet(root: Path, out: Path, brief: dict) -> str:
+def bound_packet(root: Path, out: Path, brief: dict, *, reviewer=None) -> str:
     """The model must receive the represented question, claims, and file inventory."""
     represented = (out / "BRIEF.md").read_text(encoding="utf-8")
     try:
@@ -949,10 +985,30 @@ def bound_packet(root: Path, out: Path, brief: dict) -> str:
         raise Stop("BRIEF.md and brief.json disagree") from error
     if not matches:
         raise Stop("BRIEF.md and brief.json disagree")
-    return review_packet(root, brief)
+    full = None
+    if reviewer == "kimi" and "kimi_phase_specs" in brief:
+        full = kimi_phase_inputs(root, out, brief)
+        base, head = brief["base_commit"], brief["head"]
+        if not all(isinstance(oid, str) and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid) for oid in (base, head)):
+            raise Stop("compact Kimi phase review requires pinned commits")
+        listing = git(root, "--no-replace-objects", "diff", "--no-renames", "--no-ext-diff", "--no-textconv",
+                      "--ignore-submodules=none", "--name-status", "-z", base, head, "--", check=False)
+        if listing.returncode:
+            raise Stop("cannot read the compact Kimi phase revisions")
+        entries = listing.stdout.split("\0")
+        changed, deleted = set(), set()
+        for status, path in zip(entries[::2], entries[1::2]):
+            (deleted if status == "D" else changed).add(path)
+        files = {entry["path"]: entry["sha256"] for entry in brief["files"]}
+        patch = shown(root, out / "diff.patch")
+        if (len(files) != len(brief["files"]) or files.keys() != full | changed
+                or sorted(deleted) != sorted(brief["deleted"]) or any(map(looks_secret, deleted))
+                or files[patch] != hashlib.sha256(review_diff(root, base, head)).hexdigest()):
+            raise Stop("compact Kimi phase inventory or patch differs from the reviewed commits")
+    return review_packet(root, brief, full=full)
 
 
-def review_packet(root: Path, brief: dict, *, blobs=None) -> str:
+def review_packet(root: Path, brief: dict, *, blobs=None, full=None) -> str:
     """Read only allowlisted text and require that its bytes still match the brief."""
     files = []
     for entry in brief["files"]:
@@ -980,7 +1036,10 @@ def review_packet(root: Path, brief: dict, *, blobs=None) -> str:
             content = data.decode("utf-8")
         except (UnicodeError, OSError) as error:
             raise Stop(f"cannot read review packet file as text: {label}") from error
-        files.append({"path": label, "sha256": entry["sha256"], "text": content})
+        file = {"path": label, "sha256": entry["sha256"]}
+        if full is None or label in full:
+            file["text"] = content
+        files.append(file)
     return json.dumps({"question": brief["question"], "claims": brief["claims"],
                        "subject": brief["subject"], "deleted": brief["deleted"],
                        "standing_check": "\n".join(FITTED_CHECK) if brief["subject"] in DIFF_SUBJECTS else "",
@@ -1300,7 +1359,7 @@ def packet_review(root: Path, out: Path, run: dict, brief: dict) -> None:
     if (sha256(out / "BRIEF.md") != run["brief_sha256"]
             or sha256(out / "brief.json") != run["packet_brief_sha256"]):
         raise Stop("the review brief changed before launch")
-    packet = bound_packet(root, out, brief)
+    packet = bound_packet(root, out, brief, reviewer=run["reviewer"])
     text = api_review(run, packet) if run["reviewer"] in API_ROUTES else packet_cli_review(run, packet)
     if run["observed_model"] != run["model"] or not run["effort_control"]:
         raise Stop("the requested model and high effort could not be established")
@@ -2788,13 +2847,69 @@ def says_none(text: str) -> bool:
     return any(line.strip() == NO_FINDINGS for line in text.splitlines())
 
 
+def _review_lines(answer):
+    """Yield non-example lines and whether they are inside a list item."""
+    fence = None
+    columns = [0]
+    for raw in answer.splitlines():
+        line = raw.expandtabs(4)
+        indent = len(line) - len(line.lstrip(" "))
+        if fence:
+            delimiter, base = fence
+            closing = line.startswith(delimiter, indent) and not line[indent:].rstrip().strip(delimiter[0])
+            if closing and indent < base:
+                raise ValueError("ambiguous numbered findings: closing fence outside its list item")
+            if not line.strip() or indent >= base:
+                if closing and indent < base + 4:
+                    fence = None
+                continue
+            # Dedenting out of a list ends an unclosed example inside it.
+            fence = None
+        if not line.strip():
+            continue
+        # Keep the enclosing list columns so a sibling restores its parent's
+        # context. Markers inside a fence never change the list stack.
+        while columns[-1] > indent:
+            columns.pop()
+        # A thematic break ends a list and cannot start a new item.
+        if re.fullmatch(r"([-*])(?: *\1){2,} *", line[indent:]):
+            continue
+        nested = columns[-1] > 0
+        item = re.match(r"(?:[0-9]{1,9}[.)]|[-*+]) +", line[indent:])
+        if item and indent < columns[-1] + 4:
+            indent += item.end()
+            columns.append(indent)
+        marker = re.match(r"(`{3,}|~{3,})(.*)", line[indent:])
+        if marker and not (marker[1][0] == "`" and "`" in marker[2]):
+            base = columns[-1]
+            fence = marker[1], base if indent < base + 4 else indent
+            continue
+        yield raw, nested
+    if fence:
+        raise ValueError("ambiguous numbered findings: unclosed example fence")
+
+
 def declarations(answer):
-    """Read finding labels at the start of Markdown items, never arbitrary prose references."""
-    labels, summaries = [], []
-    for line in answer.splitlines():
+    """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
+    labels, summaries, numbered = [], [], []
+    competing_list = False
+    for line, nested in _review_lines(answer):
         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
         if not label:
+            # Plain steps can accompany explicit IDs or an empty approval. They
+            # compete only when this seat also uses implicit finding numbers.
+            # Recognize indented candidates, but only assign IDs at column zero.
+            candidate = line if nested else re.sub(r"^#{1,6}\s+", "", line.lstrip())
+            ordinal = re.match(r"[+-]?\d+(?:[.)](?:[ \t]+|$)|\.(?=\*\*|__))", candidate)
+            if ordinal and candidate.startswith(("**", "__"), ordinal.end()):
+                expected = str(len(numbered) + 1)
+                title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)
+                if not title or title[1] != expected or not re.search(r"[^\s*_]", title[3]):
+                    raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
+                numbered.append(f"F{expected}")
+            elif (ordinal and candidate == line) or re.match(r"[-*+]\s+", line):
+                competing_list = True
             continue
         fid = label[1]
         # A code span in prose needs a label delimiter to introduce a finding.
@@ -2806,6 +2921,10 @@ def declarations(answer):
             summaries.append(fid)
         else:
             labels.append(fid)
+    if numbered:
+        if labels or summaries or competing_list:
+            raise ValueError("ambiguous numbered findings: competing list or explicit finding IDs")
+        return numbered
     # A class table can stand alone or summarize declarations anywhere in the report.
     declared = set(labels)
     return labels + [fid for fid in summaries if fid not in declared]
@@ -3346,7 +3465,11 @@ def plan_rows(text, rows, answers, obligations):
     """Compare each seat separately, even when a synthesis groups duplicate reports."""
     expected, problems = set(), []
     for seat, answer in answers.items():
-        labels = declarations(answer)
+        try:
+            labels = declarations(answer)
+        except ValueError as exc:
+            problems.append(f"{seat}: {exc}")
+            continue
         verdict = terminal_verdict(answer)
         if (verdict not in VERDICTS or sum(terminal_verdict(line.lstrip("# ")) in VERDICTS
                                            for line in answer.splitlines()) != 1
@@ -3622,6 +3745,8 @@ def main(argv=None, *, pending=b"") -> int:
     brief.add_argument("--subject", choices=sorted(SUBJECTS), required=True)
     brief.add_argument("--question", required=True)
     brief.add_argument("--file", action="append", default=[])
+    brief.add_argument("--compact-kimi-phase", action="store_true",
+                       help="send Kimi the full phase patch, named phase specs and verified file digests")
     brief.add_argument("--claim", action="append", default=[])
     brief.add_argument("--base")
     brief.add_argument("--pr", type=int)
