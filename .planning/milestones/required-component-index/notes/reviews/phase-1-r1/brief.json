@@ -1,0 +1,397 @@
+{
+  "base": "899d574d584227334a1e2a4ccc8ec3285986642d",
+  "base_commit": "899d574d584227334a1e2a4ccc8ec3285986642d",
+  "claims": [
+    "C1. Workflow entry diagnoses missing coverage and gates planning independently of ownership mode without writing from selectors.",
+    "C2. The reader checks coverage, approved exclusions, evidence freshness and search ranking before reuse, preserving author material.",
+    "The directory copy and both plugin reviewers stay byte-identical to their one source."
+  ],
+  "created": "2026-12-17T04:59:04.997204+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/required-component-index/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "a864edcad252937223f4eaf2d0d953f14019d2dea5afe3c646fc684634642734"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "37188fa5b186b184018adb6d192cd68fd0eb2b63103ac2d82810f126ae5a3a7b"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "570d44be5663f72e9d9631163c2a9be493b3dc022e7d1f5ead3f26f3ea4663c9"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "ecb8f54b263583abcfceb4b446c4e3e16daea2004da2c25cf46a064cdf11c6c3"
+    },
+    {
+      "path": ".devtools/components/receipts/66ce979c04764801929b823667b94e59.json",
+      "sha256": "6d0bb473d34e58e0a3f9c4f3cfe881c3009512ae2e33cb72896b55bea5160531"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/automatic-workflow-routing-evidence.json",
+      "sha256": "8786a378ba88fdadff89eca6b2be0a5962b81f25f54ced4e54d5ce8ff55989e0"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/ci-local.json",
+      "sha256": "30a862d606cd535464b0170ae6ae3c2cf56d6157c0cc47892cc0b840f3064b35"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/dependency-update-routing-notes.json",
+      "sha256": "b4b809f48ce7de876d5ab76ce7547de5b3eb401b8487ac12708306c3f65c8011"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/development-token-accounting-notes.json",
+      "sha256": "5c9022a09b7e91b45caba5ec31aa35315488d9b3e7eb8dd6bafef83537d79f3b"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/examples-dependency-exposure.json",
+      "sha256": "9d608191006b15be4807827ef6d4e773569a9f2f7c146db448553b68a17a9aea"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/examples-dispatch-context.json",
+      "sha256": "4f65bdccbb236af2d0c69804f96404585458c514b900a10bf77e3855dda820f8"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/examples-gnd-application.json",
+      "sha256": "fa543cf6a08525993093e74d61659f7267c100093389436c871a48695ac2cc15"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/examples-prove-lending.json",
+      "sha256": "257a2aaade8b2379481555fb27fe98147100c08e4f42e204f4b935e581374517"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/examples-python-safety.json",
+      "sha256": "9c3e5fd0e5c6bc08de9c8da089f3608e709a9aad20c992ead736674d85bf6547"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtm.json",
+      "sha256": "4b66d21eeb1dea769b5819f8987b2ac67d5d4b304c57b19ae2cc86bc0624b8ca"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtp.json",
+      "sha256": "8a671b6f08ca39454aa51348e365f9ed3c0c284b98a65799968286ad5cbe049e"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/gnd-application-skill-notes.json",
+      "sha256": "dce291efbe94027f88a3c3c09ded5260bb0fecb1d5ffad5269d3ddbed633148f"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/held-by-checks-notes.json",
+      "sha256": "b208dfa94360d7fd5343acf702c1b280fce3a7d18f7c2cdcb3a0f732eb3823b0"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/python-command-reachability-notes.json",
+      "sha256": "42e411d81646e4e58ea69ce9f67a52e5b99e7da4d5cb5b7ba190cbd7ffc311b6"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/python-reachability-evidence.json",
+      "sha256": "1f20bfd889d5abe46137f48e9f16845ee604aaf495ede60e308ee0423b40a8df"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/python-reachability-notes.json",
+      "sha256": "0f7786a87ed0805764e6ec3e375619c68382cef24f5493ea5f31fe3b70225f65"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/python-safety-contracts-notes.json",
+      "sha256": "c62f2db2e0958c6ceac28821c315459afae2c20a4101ee0ff15fa6f52e69c310"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/reachability-upgrade-notes.json",
+      "sha256": "db20933d644bceba1eb415edf183b247c5069449070864261477fbec99031134"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/required-component-index-notes.json",
+      "sha256": "fffc752f9f9eec4615a259f54afed16f10012f4ea6623be7d0074698fc58c73a"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/review-panel-notes.json",
+      "sha256": "26e03e4e14215b32fe8f7c7b38c811eedb6c47a13e292ff2cc0bc69df858dd05"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/unattended-phase-progress-notes.json",
+      "sha256": "d492d3526df8e580a67b2ed7890f005fcad4f1f6fed6746a7478ae36a6e2a7d0"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "38e1abe083eb032f3903c3e447295e021bb02b02449dded56482bd739b24ee51"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "071ae493bf78429071d3dcc39926e17de714e1d96e1b57b015fc39a95801b2da"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/evidence/phase-1/project-queries.json",
+      "sha256": "f39c571f1e9a03070a53c0a7d8b61ece8e5ca042b15fc92e2549d79c4f89af72"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-REACH-START.json",
+      "sha256": "c74dd459e2c24059129959832ab2173c9cef2ba5c2bdb64c1cc2db59e02fd2dc"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-progress.json",
+      "sha256": "b157a40c8ea6d61e8938e784056980703eb28f67fe4ea2d792ffe124651323cd"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "2afc77b6d3ba0154e23af50d75a7dcbaba79b85131a076b6eabb88ed3a8088dc"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "44b138785fdb8f6cd34c24aa53c5e6b6451d64b55826c69e66a3d1499cbb075c"
+    },
+    {
+      "path": "devtools/build_plugins.py",
+      "sha256": "ebf2dc21563a0b20df8472d41bb7142864919befcb7a4e7f4e33eb62925ccf9a"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "e20b51afa6229503f7d6eba597f6614d314969a71284e5c48f965c415f7c1c82"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "6e4640fb7fe137a6504385be60aa45e5068c9ea5ac6b765e5f5bba39df98b3be"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "1237aa36a9d0e4d34936cd35f50c08e4b9008b705283b07a425b4a33f6a5280f"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "39b7a00f847a9de3888a1471cc3f79b158a83ce70f9055e19fef34f78243586f"
+    },
+    {
+      "path": "docs/components.html",
+      "sha256": "0c8d077775787cec574271b0bc49f572662db88cc07eead0209d014378c36607"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "0dbd7cd0928bb70e3501eb7bdff9052da6dc7be9179092a8aa54494629301c57"
+    },
+    {
+      "path": "docs/ontology.html",
+      "sha256": "f270ff25b1385d06e59cf4cea4a92cb2a755ae630f128c4b4881eacbec0f745a"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "cafacd102ed332ff70108ffd91f19313892c97bbfb6ef15d6a0560f0df49ea64"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "9b3854bf475b12e3f5b76de6df3e6fb3976b7e95eec65f22e7f704c99ff7c7dd"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "25d9117bfa5a3b26170cb495702966c306fe1c68ce790fc8365da0056adfc80d"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/install.py",
+      "sha256": "b2d9765682f9b40e31248d435ada1e129144f5d12a3d53b894bb5d69cc1e7f72"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/SKILL.md",
+      "sha256": "507bacec2cf5c814f7ecb7025505adeecc3021ee29a7ad6f1b8d9f4ced395ff1"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/references/build.md",
+      "sha256": "e7e48d42e35afe5ddd1f3592968202cc8dcce411d70114f403fb82a419b65b93"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/components_index.py",
+      "sha256": "86934dfa0dda54dd9d4598a8ff8d5e444a8346db06c4091788c8fe555e6f7496"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/ontology_admission.py",
+      "sha256": "4483e8af30fef2ac59cc318d34f9f85854c99c50c0ca36c27499076d174976f0"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "b7da2a5cfa06e95f6b326e7565dfd0c0fee63ce6f74c06010e098b8d27179ee7"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "c619c43c088c4dbeb8403b0c0702a994b9e1b5b9634968013fb75501da9d1c0b"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "b7da2a5cfa06e95f6b326e7565dfd0c0fee63ce6f74c06010e098b8d27179ee7"
+    },
+    {
+      "path": "plugins/dvtm/skills/route-roadmap-phase/SKILL.md",
+      "sha256": "0bf9c107b01a1ef3ca3c24b0982c279f51e5d987d1df30e915e8c9c1ab462c54"
+    },
+    {
+      "path": "plugins/dvtm/skills/start-milestone/SKILL.md",
+      "sha256": "178e48d2cb5cc0c79704d2b297f268ce588fec2627740b7bf7e0463982142684"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/SKILL.md",
+      "sha256": "c730e697f6b87f6846e6ad078cb327beb31aad065371131417bbc5e101483acd"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/setup.py",
+      "sha256": "10ed31a6cd9fef4f284c1ed751672689574c85090f1575f1052e2ccf44941ccb"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "eacd89c2e437286f6aac72a4b86a430c83c0dba8011e83b1a933594c19bbf792"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/phase_tool.sha256",
+      "sha256": "25d9117bfa5a3b26170cb495702966c306fe1c68ce790fc8365da0056adfc80d"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/install.py",
+      "sha256": "b2d9765682f9b40e31248d435ada1e129144f5d12a3d53b894bb5d69cc1e7f72"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/SKILL.md",
+      "sha256": "8d9ee67b90383c23fcdeb9deac5bfadde123e8b1f037fabe4846a0d9e8fb896a"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/references/build.md",
+      "sha256": "e7e48d42e35afe5ddd1f3592968202cc8dcce411d70114f403fb82a419b65b93"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/components_index.py",
+      "sha256": "86934dfa0dda54dd9d4598a8ff8d5e444a8346db06c4091788c8fe555e6f7496"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/ontology_admission.py",
+      "sha256": "4483e8af30fef2ac59cc318d34f9f85854c99c50c0ca36c27499076d174976f0"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_tool.py",
+      "sha256": "b7da2a5cfa06e95f6b326e7565dfd0c0fee63ce6f74c06010e098b8d27179ee7"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "0d64855dd0f367143cb538ebefdda5ae8028cb68b329a16e0b2df7d32f8a1d4f"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_tool.py",
+      "sha256": "b7da2a5cfa06e95f6b326e7565dfd0c0fee63ce6f74c06010e098b8d27179ee7"
+    },
+    {
+      "path": "plugins/dvtp/skills/route-roadmap-phase/SKILL.md",
+      "sha256": "4483a59e0fb958910b0b867a2e1f187c0bb52bb518b28d81e08b030ae5dbfbaf"
+    },
+    {
+      "path": "plugins/dvtp/skills/start-milestone/SKILL.md",
+      "sha256": "7ed91c7716a8872aa5e1f1f7c538d253f459af680ce6be3fe51c2f9a16947c22"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/SKILL.md",
+      "sha256": "5985acf182b3803c496d617cc4b71afa56a2b44c87ebc787468a0e8eb50e0a18"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/setup.py",
+      "sha256": "10ed31a6cd9fef4f284c1ed751672689574c85090f1575f1052e2ccf44941ccb"
+    },
+    {
+      "path": "skills/adopt-devtools/SKILL.md",
+      "sha256": "0e8a0fecc191397ef8c218a7138a6a79dbe8c1a8bf80ccb2cd5328a2016ae079"
+    },
+    {
+      "path": "skills/commit-checks/scripts/install.py",
+      "sha256": "b2d9765682f9b40e31248d435ada1e129144f5d12a3d53b894bb5d69cc1e7f72"
+    },
+    {
+      "path": "skills/components/SKILL.md",
+      "sha256": "83416b9a82f8078089de4e4c9a477d70a7a7c8d8c86f3d8311a7b04bea780b8e"
+    },
+    {
+      "path": "skills/components/references/build.md",
+      "sha256": "f6d7b5bb6f2e061e738c6670711729a81a00ed6964d4ba14494bd0d385b5b68b"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "86934dfa0dda54dd9d4598a8ff8d5e444a8346db06c4091788c8fe555e6f7496"
+    },
+    {
+      "path": "skills/components/scripts/ontology_admission.py",
+      "sha256": "4483e8af30fef2ac59cc318d34f9f85854c99c50c0ca36c27499076d174976f0"
+    },
+    {
+      "path": "skills/milestone/start-milestone/SKILL.md",
+      "sha256": "c46b16253c7fd3566319ebc2d450b2136c244b3a0c8f3e065cb7c6050573bf67"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "11008b0e01783f1cd9bed41c877fc86965f336faa5f9e8eee3c7b3a3b4502ec3"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_tool.py",
+      "sha256": "b7da2a5cfa06e95f6b326e7565dfd0c0fee63ce6f74c06010e098b8d27179ee7"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/review_tool.py",
+      "sha256": "1be35187880b1af1f115b43aee6a0ce29d64d1d274df7fcd1c2309e0c68c308e"
+    },
+    {
+      "path": "skills/route-roadmap-phase/SKILL.md",
+      "sha256": "7ae6db706b8751f2df5f88c53472a143a06a3151ec76436943c6c63a53c248ad"
+    },
+    {
+      "path": "skills/workflow-routing/SKILL.md",
+      "sha256": "356e92d87136be986c6dce7773b0373c60c2616800420a14f05f169cbaf9493e"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/setup.py",
+      "sha256": "10ed31a6cd9fef4f284c1ed751672689574c85090f1575f1052e2ccf44941ccb"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "71cb5cb30d0fe9ff55b21b0d8f34409c1cacadb392d8f18c3c6ae6355e296d62"
+    },
+    {
+      "path": "tests/test_commit_install.py",
+      "sha256": "688b95dfb9fef938ee1707226e81ae82ecf4a5a7acc5fb12aca2ee2fe6b6216e"
+    },
+    {
+      "path": "tests/test_consumer_startup.py",
+      "sha256": "07647702c084cd15352f1b169fdc95f0a0d73bbb6547dba469ce9ee8d72de5e2"
+    },
+    {
+      "path": "tests/test_index_cache.py",
+      "sha256": "bec9368efffaa064835deb06833e7f761df0d0618fc44ab2f0ed4ebdc3f8f9f6"
+    },
+    {
+      "path": "tests/test_ontology_admission.py",
+      "sha256": "90857af3e84db98e6d31d43746f6924f3cdd2b4275c19e5d7429749a11204614"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "43109a66985c99724ee0bc0f59d36ffb977cb0c5ce89cd719d68e41ee4d5870f"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "31289b273eb41434679a48b3210a35d8803fd9eca7d128dd78e5b192ab858a96"
+    },
+    {
+      "path": "tests/test_sync.py",
+      "sha256": "90c976f3d3d1a1814bed110517d756faa1e97a9546f6e8dca2930750016aec4d"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "f221110f46b23147e890d5d933c1ffc5f930c1cef1ac7d052ff3d68fbebcaebc"
+    },
+    {
+      "path": "tests/test_workflow_routing_setup.py",
+      "sha256": "36de57170569e39d683040cfb38db6547dec2b533af6468de7a6e736f0252c77"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-spec.md",
+      "sha256": "52eb3d5afafce2bcd7de6b210e14da96c09f9ffcea5f6511f99b8786aba45fdc"
+    }
+  ],
+  "head": "43fa3c031f3775646ac5a665f281d30d8b5f036b",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Try to refute the first-entry behavior in #177 for real consumers. Check the direct milestone, roadmap, sync and installed routes, refusal safety, reuse and source scope. Identify concrete counterexamples with exact paths, reproduction, violated obligation and severity. This is phase 1 only. Independently flag unnecessary new complexity in a separate refactoring section. Do not infer live client evidence from scripted tests. The live client observations and final gates are pending.",
+  "subject": "phase",
+  "version": 1
+}

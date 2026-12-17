@@ -1,0 +1,11 @@
+milestone
+admitted skipped
+COMPONENTS.md missing
+no component: host/__init__.py (add it to the modules of an entry in .devtools/components/COMPONENTS.md)
+no component: host/greet.py (add it to the modules of an entry in .devtools/components/COMPONENTS.md)
+strict exit 1
+strict exit 0
+component host.greeting: Return a personalized greeting for a visitor.
+coverage: 2/2 host modules assigned to components; external: none
+no component matched: this is not proof that nothing exists; search modules/ and git grep
+coverage: 2/2 host modules assigned to components; external: none

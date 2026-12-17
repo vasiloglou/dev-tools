@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Reuse ranked structured hits and recorded evidence for independently selected probes.",
+  "files": [
+    "skills/components/scripts/components_index.py"
+  ],
+  "receipts": [
+    "c6c3875099ca4a5db9d73b8386c3f7fe",
+    "040089edf4914b5295277043c9937b5b"
+  ],
+  "version": 1,
+  "id": "1aad19cec332447eb254a0796d923c11"
+}

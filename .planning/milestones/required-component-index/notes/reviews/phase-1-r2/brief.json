@@ -1,0 +1,31 @@
+{
+  "base": "7404bc8536cc1c222b1f213fb88104d3a323763f",
+  "base_commit": "7404bc8536cc1c222b1f213fb88104d3a323763f",
+  "claims": [
+    "Both workflows require admission and complete coverage. Reuse and retry respect ownership and tracked holds. A single isolated admission path replaces the in-process roadmap import.",
+    "Only verified delivery files and exact approved exclusions are exempt. Current probes replay uncached. D2 allows changing an unchanged component's failing probe only if a new or source-changed component wins that positive or hits that negative. Every still-valid probe stays fixed.",
+    "The prior nine findings received scoped repairs. Check these repairs, diagnostics and unnecessary complexity against normal installed and synced use."
+  ],
+  "created": "2026-12-17T05:37:20.079067+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/required-component-index/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/evidence/phase-1/revised-input.patch",
+      "sha256": "d5c546c0e13773f21ca2b647a660774869620f80fdcaba4914134c0a0e8c3b80"
+    }
+  ],
+  "head": "7404bc8536cc1c222b1f213fb88104d3a323763f",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/required-component-index/evidence/phase-1/revised-input.patch (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Follow-up independent review of #177 phase 1. Read revised-input.patch, the complete maintained zero-context implementation and tests diff from original review base 899d574d to 7404bc85. The ordinary diff from the current head is intentionally empty to avoid the prior transport truncation. Omitted are generated mirrors, the byte-identical generated reviewer copy, project records and catalog. State last file read. Refute the claims. Revisit previous findings on delivery identity, immutable probe collision, installed path aliases, roadmap isolation and malformed replies, legitimate todo prose, dependency diagnostics, embedded repositories, multiline approval and argv, wrong file types and line breaks. Identify concrete legal counterexamples. Distinguish absent context from a defect. Report findings as F1. etc, or No findings. End with the required verdict. T6 live observations remain incomplete.",
+  "subject": "phase",
+  "version": 1
+}

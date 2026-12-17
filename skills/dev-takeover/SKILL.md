@@ -121,7 +121,9 @@ Both can be said in plain words ("take over the cache work from the build machin
    releases it mentions need the user's yes again. Check each item under
    "Outside git": is the job still running, does the path exist here.
 9. **Tell the user** in a few plain words what you found and what you will do
-   next, then continue from "Next step". A paused phase or a milestone in
+   next. Before continuing workflow work, resolve the delivery in this checkout
+   and follow the components Build or Update procedure for the original target.
+   Verify the current catalog even when the note reports a successful check. A paused phase or a milestone in
    progress continues through its own workflow skill, which reads its own
    records. Keep "Decisions made" and "Standing instructions" as given; raise a
    disagreement with the user instead of silently changing course.

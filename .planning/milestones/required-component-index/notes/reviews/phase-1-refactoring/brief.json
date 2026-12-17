@@ -1,0 +1,31 @@
+{
+  "base": "43fa3c031f3775646ac5a665f281d30d8b5f036b",
+  "base_commit": "43fa3c031f3775646ac5a665f281d30d8b5f036b",
+  "claims": [
+    "Entry requires complete catalog coverage regardless of ownership. A read-only selector warns and a writable start can recover through Build or Update followed by a retry.",
+    "Reject ambiguous paths and unapproved exclusions. Preserve caller routing, diagnostic and clean checkout behavior and verify current source and uncached search results before reuse.",
+    "The shared implementation can serve the roadmap, milestone, plugins and directory sync without redundant branches."
+  ],
+  "created": "2026-12-17T05:01:01.023119+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/required-component-index/notes/reviews/phase-1-refactoring/diff.patch",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/evidence/phase-1/refactoring-input.patch",
+      "sha256": "fd856811816685387f5f28a3b13024b4b90098caa66995cf6f26b9796d5acd9f"
+    }
+  ],
+  "head": "43fa3c031f3775646ac5a665f281d30d8b5f036b",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/required-component-index/evidence/phase-1/refactoring-input.patch (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Independent refactoring review of #177 phase 1 at the tested revision before further edits. Inspect refactoring-input.patch, the cumulative implementation diff 899d574d..43fa3c03 with compact context. The ordinary tracked diff from the refactoring baseline is empty by design. Review the supplied code and tests for avoidable complexity, duplicate primitives, unnecessary checks and correctness defects. Try to refute the criteria, including legal cases absent from the fixtures. Identify exact path, counterexample, impact and smallest repair. Assess whether removing any new structure is warranted. Excluded from the compact input are generated files, project adoption records and the executable roadmap reviewer copy. The latter was previously a link and is byte-identical to its canonical milestone source. Both installations take it from the canonical source. State the last file you could read, report truncation, and distinguish omitted context from a product defect. No live client or gate results are claimed here.",
+  "subject": "phase",
+  "version": 1
+}

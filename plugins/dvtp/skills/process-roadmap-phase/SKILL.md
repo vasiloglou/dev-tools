@@ -75,6 +75,24 @@ For one explicitly requested unattended roadmap, the ongoing trusted supervisor 
 
 # process-phase
 
+## Component verification through completion
+
+Run the original setup or init command before briefing or planning. Both check
+the index in every ownership mode, including projects without a policy. Setup
+uses workflow `phase` and target `phase-roadmap`. Init uses `phase` and the
+normalized phase ID, for example `01.2`. On resume or upgrade, run the selected
+components reader’s `workflow-check --workflow phase --target NN` before work.
+Recheck after each source change. Activation, advance and completion also check
+the current files. Keep the strict comparison against the original phase base.
+
+On `INDEX_REQUIRED`, read `data.index` from the JSON envelope. Follow the
+workflow entry contract in `${CLAUDE_PLUGIN_ROOT}/skills/components/references/build.md`.
+Recheck both selectors and compare the entire request before automatically
+running Build or Update on exit 3. Report Blocked or a mismatch and hold.
+After verification retry the original command. On `CLEAN_REQUIRED`, report
+`data.clean.paths` and its recovery. Wait for authorized recovery before retrying.
+Keep policy changes and commits under their existing owner gates.
+
 ## Ontology admission
 
 Commit `.devtools/ontology-policy.json` to opt a repository into ontology admission.
@@ -89,9 +107,10 @@ An advisory warning on stderr identifies an ownership gap. Continue on exit 0
 and apply the ordinary phase and owner gates in every mode. Only verified
 ownership supplies a current snapshot for exact lookups.
 
-For a pending opted-in start, use the components skill's
-`ontology_admission.py --root . status --kind phase --target NN` to find the
-request. Repair the committed inputs and retry the original phase command.
+For a pending setup or init, retain the request ID from the phase command.
+Repair the committed inputs and retry that command with the same phase.
+For other opted-in phase starts, inspect the direct request with
+`ontology_admission.py --root . status --kind phase --target NN`.
 
 
 ## Phase approval
@@ -267,7 +286,7 @@ Details: `references/specify.md`.
 ## Step 3 — Plan
 
 Reuse existing capabilities: search the component index (`components`
-skill) for every capability a task builds, including the project's dependencies, and record
+skill) with `--workflow phase --target NN` for every capability a task builds, including the project's dependencies, and record
 the result in each plan's `## Reuse` section. Plan `NN-01` automates the `prove.md` prototype on
 the same asset and metric; other non-leaf plans start once it is green. Map tasks
 to acceptance tests, list affected files

@@ -1,0 +1,7 @@
+10 file(s) written or removed
+uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_setup.py -k required_index_first_search
+Thu Dec 17 00:47:14 UTC 2026
+.                                                                        [100%]
+1 passed, 371 deselected in 18.54s
+Thu Dec 17 00:47:32 UTC 2026
+exit 0

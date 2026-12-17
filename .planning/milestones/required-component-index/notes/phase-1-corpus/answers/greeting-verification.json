@@ -1,0 +1,1 @@
+{"cases":[{"component":"host.greeting","negative":"rotate bitmap","observed_negative":[],"observed_positive":["host.greeting"],"positive":"welcome visitor","source_sha256":"53fdac33270a152e9fb465ef02000c095ba4c97963658c409d5f1d0a7b87a848"}],"inventory_sha256":"e133b301e85f7e856306be94c8517f9b3e1befc3ed0c03cd1041f912598f50db","version":1}

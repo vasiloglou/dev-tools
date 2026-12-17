@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Keep passive page presence distinct from verified readiness.",
+  "files": [
+    "skills/commit-checks/scripts/install.py"
+  ],
+  "receipts": [
+    "8e9edc0839884fcc872d6aadde3b0a27",
+    "d3b75bbf16214ef8859d96e2c23f3314"
+  ],
+  "version": 1,
+  "id": "df184abdfd1d436a86afcfa335d9c5c0"
+}

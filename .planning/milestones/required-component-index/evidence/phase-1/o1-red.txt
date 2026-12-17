@@ -1,0 +1,68 @@
+uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_setup.py -k required_index_first_search
+Thu Dec 17 00:40:05 UTC 2026
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______________________ test_required_index_first_search _______________________
+
+tmp_path = PosixPath('<fixture>')
+project = PosixPath('<fixture>/adopter')
+
+    def test_required_index_first_search(tmp_path, project):
+        import hashlib
+
+        corpus = ROOT / ".planning/milestones/required-component-index/notes/phase-1-corpus"
+        inputs, answers = corpus / "inputs", corpus / "answers"
+        for directory in ("host", ".devtools"):
+            shutil.copytree(inputs / directory, project / directory, dirs_exist_ok=True)
+        subprocess.run(["git", "add", "host", ".devtools"], cwd=project, check=True)
+        subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                        "-c", "commit.gpgSign=false", "commit", "-qm", "Greeting fixture"],
+                       cwd=project, check=True)
+        plugin = paired_plugin(tmp_path, "dvtm")
+        scripts = plugin / "skills/components/scripts"
+        selectors = ("--workflow", "milestone", "--target", "demo")
+        build_bytes = (answers / "build.json").read_bytes()
+        build = json.loads(build_bytes)
+        catalog = project / build["catalog"]
+        docs = catalog.parent
+        proof = docs / "verification.json"
+        check = ("workflow-check", *selectors)
+        start = ("--root", ".", "start", "--kind", "milestone", "--target", "demo")
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "CLAUDE_", "CODEX_", "PYTHON"))}
+
+        def run(script, *args, stdin=None):
+            return subprocess.run([plugin / "bin/dvt-python", "-I", "-B", script, *args],
+                                  cwd=project, input=stdin, capture_output=True,
+                                  env={**env, "DVT_PYTHON": sys.executable})
+
+        def index(*args, stdin=None):
+            return run(scripts / "components_index.py", *args, stdin=stdin)
+
+        def admit():
+            return run(scripts / "ontology_admission.py", *start)
+
+        def wire(value):
+            return (json.dumps(value, ensure_ascii=False, sort_keys=True,
+                               separators=(",", ":"), allow_nan=False) + "\n").encode()
+
+        def streams(result, code, stdout=b"", stderr=b""):
+            assert (result.returncode, result.stdout, result.stderr) == (code, stdout, stderr)
+
+        before = snapshot(project)
+        route = run(plugin / PLUGIN_ENTRY, "resolve", "--project", ".", "--harness", "codex",
+                    "--requested", "milestone")
+        check_exit(route, 0)
+>       assert route.stdout == b"milestone\n" and build["catalog"].encode() in route.stderr
+E       AssertionError: assert (b'milestone\n' == b'milestone\n'
+E
+E         Use -v to get more diff and b'.devtools/components/COMPONENTS.md' in b'')
+E        +  where b'.devtools/components/COMPONENTS.md' = <built-in method encode of str object at <address>>()
+E        +    where <built-in method encode of str object at <address>> = '.devtools/components/COMPONENTS.md'.encode
+E        +  and   b'' = CompletedProcess(args=[PosixPath('<fixture>..., '--project', '.', '--harness', 'codex', '--requested', 'milestone'], returncode=0, stdout=b'milestone\n', stderr=b'').stderr
+
+tests/test_workflow_routing_setup.py:2073: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_workflow_routing_setup.py::test_required_index_first_search
+1 failed, 371 deselected in 24.10s
+Thu Dec 17 00:40:29 UTC 2026
+exit 1

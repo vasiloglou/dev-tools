@@ -585,7 +585,8 @@ def test_parity_refusal_cannot_write(repo):
 ])
 def test_parity_dead_cli(repo, name):
     """Exercise just the installed probe for each dead entry, without twenty route runs."""
-    source = next((repo / "skills").rglob(name + ".py"))
+    generated = repo / "skills/phase/process-phase/scripts/review_tool.py"
+    source, = (path for path in (repo / "skills").rglob(name + ".py") if path != generated)
     text = source.read_text()
     if "def main(" in text:
         changed, count = re.subn(r"^(def main\(.*:)$", r"\1\n    return 0", text, flags=re.M)
@@ -1077,6 +1078,21 @@ def test_feature_mutations(repo, old, new, reason):
     assert "install.py:" in done.stderr, done.stderr
     if reason is not None:
         assert reason in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_required_index_mutation(repo, provider):
+    # Remove just the check on an actual installed search. Both deliveries still agree.
+    source = repo / "skills/components/scripts/components_index.py"
+    body = source.read_text()
+    old = "def workflow_entry(args, root, unknown):"
+    assert body.count(old) == 1
+    source.write_text(body.replace(old, old + "\n    if args.command == 'search':\n        return None"))
+    rebuild(repo)
+    done = run_probe(repo, "components_index", provider)
+    assert done.returncode == 1, done.stderr
+    assert "components_index.py: python3 expected exit 3 , got 1" in done.stderr, done.stderr
+    assert "COMPONENTS.md is missing" in done.stderr, done.stderr
 
 
 def test_parity_git_warning(repo):

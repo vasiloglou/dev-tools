@@ -336,6 +336,7 @@ exit 1</pre></div>
 <section><div class="wrap">
   <div class="section-head">
     <h2>Updates that respect your changes</h2>
+    <p>After upgrading a plugin or syncing an older project, resume the original workflow. It checks the configured <a href="components.html#workflow-verification">component catalog</a> and verifies existing entries in place. Stage the updated proof with the source. Commit checks read each staged or committed snapshot separately.</p>
     <p>When the shared skills improve, run the sync again. It fetches dev-tools first, so it delivers the latest version even when your dev-tools checkout has not been updated, and it leaves that checkout as it is. Files you have not touched are updated. A file you edited by hand is reported, and the whole update stops until you decide.</p>
   </div>
   <div class="two">
@@ -690,7 +691,7 @@ GSD installed inside the project:
     <li><strong>Stay with your workflow.</strong> A project built around phases keeps phases; one built around milestones keeps milestones.</li>
   </ul>
   <h2>For a brand-new project</h2>
-  <p>One more command after the sync writes the starter planning files: a roadmap with one placeholder phase, the project state, and the first decision on record (adopting the workflow). The first sync also writes a starter component catalog. Fill in your first phase and you can run it.</p>
+  <p>The first sync writes a starter component catalog. Before roadmap setup writes the planning files, the workflow verifies that catalog, including in an empty project. Follow the <a href="components.html#workflow-verification">Build or Update request</a>, then retry setup. If the repair changed tracked files, resolve those changes with the owner before retrying.</p>
 <div class="term"><div class="bar"><i></i><i></i><i></i><b>a new project · from empty to ready</b><em>captured</em></div>
 <pre><span class="p">$</span> <span class="cmd">devtools-sync apply --project .</span>
 <span class="ok">applied: {&quot;create&quot;: 51}</span>

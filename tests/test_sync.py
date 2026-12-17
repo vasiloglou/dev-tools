@@ -629,6 +629,43 @@ def test_parity_upgrade_sync(project, tmp_path, workflow, synced, client, capsys
     assert snapshot(project) == before
 
 
+@pytest.mark.parametrize("client", ["claude", "codex"])
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+def test_required_index_relocated(tmp_path, workflow, client, monkeypatch):
+    import hashlib
+    from test_workflow_routing_setup import DESTINATIONS, ENTRY, ROOT, exercise_index_delivery, snapshot
+
+    project = tmp_path / "relocated project"
+    project.mkdir()
+    monkeypatch.setenv("XDG_CACHE_HOME", str(project / ".fixture-cache"))
+    git(project, "init", "-q")
+    config = (ROOT / f"examples/{workflow}-project.devtools.toml").read_text()
+    config = re.sub(r"^after_apply = .*", "after_apply = []", config, flags=re.M)
+    config = re.sub(r'^package_dir = "(?:src/myapp|src)"', 'package_dir = "host"', config, flags=re.M)
+    config = config.replace("docs/components", ".devtools/components").replace(".claude/skills", DESTINATIONS[client])
+    config = re.sub(r'^(dest|script_path) = "scripts/', r'\1 = "moved tools/', config, flags=re.M)
+    write(project / ".devtools.toml", config)
+    assert apply(ROOT, project, "--as-is") == 0
+    scripts = project / "moved tools"
+    skills = project / DESTINATIONS[client]
+    entry = (skills / "components/scripts/ontology_admission.py" if workflow == "milestone"
+             else skills / "process-phase/scripts/phase_tool.py")
+    exercise_index_delivery(project, workflow, client, ENTRY, scripts / "components_index.py",
+                            entry, project / ".devtools/bin/dvt-python")
+    sibling = skills / "workflow-routing/scripts/hook_setup.py"
+    sibling.write_bytes(sibling.read_bytes() + b"# local change\n")
+    receipt = project / ".devtools-receipt.json"
+    rows = json.loads(receipt.read_bytes())
+    rows["files"][sibling.relative_to(project).as_posix()]["sha256"] = hashlib.sha256(sibling.read_bytes()).hexdigest()
+    receipt.write_text(json.dumps(rows))
+    before = snapshot(project)
+    result = subprocess.run([sys.executable, "-I", "-B", ENTRY, "resolve", "--project", ".", "--harness", client,
+                             "--requested", workflow], cwd=project, text=True, capture_output=True)
+    assert (result.returncode, result.stdout) == (0, workflow + "\n")
+    assert "restore the synced hook_setup.py" in result.stderr
+    assert snapshot(project) == before
+
+
 def test_the_milestone_example_applies_as_it_is(tmp_path):
     project = tmp_path / "fresh"
     project.mkdir()

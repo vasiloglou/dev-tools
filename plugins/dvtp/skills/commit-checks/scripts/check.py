@@ -827,6 +827,13 @@ def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
         tree = sha
         git(root, "update-ref", "--no-deref", "HEAD", sha, env=env)
     git(root, "read-tree", "--reset", "-u", tree, env=env)
+    # Only the local owner approval follows the checkout. The reader still verifies
+    # the scope, rulings and inventory against the isolated tree.
+    key = "devtools.componentScopeApproval"
+    approvals = subprocess.run(["git", "-C", repo, "config", "--local", "--no-includes", "-z", "--get-all", key],
+                               env=env, capture_output=True)
+    for approval in approvals.stdout.split(b"\0")[:-1]:
+        git(root, "config", "--local", "--add", key, os.fsdecode(approval), env=env)
     project = inside(root, prefix)
     if not project.is_dir():
         print(f"skip: project {prefix} absent from this revision")

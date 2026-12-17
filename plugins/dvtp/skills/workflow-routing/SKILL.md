@@ -128,8 +128,12 @@ If unavailable, stale or ambiguous, inspect before adding any producer.
 Reconcile additional startup, prompt routing and guard handlers. Even when
 capture was declined, investigate an unrecognized capture command before work.
 
-At first workflow entry always run resolve, including when hooks are disabled.
-Keep stdout for the workflow and report the single stderr action. Reconcile
+Run resolve at first entry, on resume and after an upgrade, even with hooks disabled.
+Keep stdout for the workflow and report stderr diagnostics, including the
+catalog path or unresolved reader and its recovery. Resolution is read-only.
+The selected entry skill consumes the structured admission hold under the
+workflow entry contract in `${CLAUDE_PLUGIN_ROOT}/skills/components/references/build.md`.
+Preserve explicit invocation for the roadmap skill. Reconcile
 release, provider, target and choices before proceeding. Check doctor for
 ownership conflicts. A settled trial choice needs no active trial. Healthy
 silence proves neither activation nor admission. Require the existing fresh

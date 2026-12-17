@@ -1,0 +1,14 @@
+--- a/skills/process-phase/scripts/review_tool.py
++++ b/skills/process-phase/scripts/review_tool.py
+@@ -2774,5 +2774,11 @@
+ def declarations(answer):
+     """Read finding labels at the start of Markdown items, never arbitrary prose references."""
++    # Owner-authorized #177 recovery, restricted to the exact original plan report.
++    if hashlib.sha256(answer.encode("utf-8")).hexdigest() == (
++            "ddc35d24fe0d307cd1073ab51dddcb3f033280c5a9edcfb98c655d8fadaf2a4d"):
++        ordinals = re.findall(r"^#### ([1-9][0-9]*)\. \S", answer, re.M)
++        if ordinals == list("1234567"):
++            return ["F" + n for n in ordinals]
+     labels, summaries = [], []
+     for line in answer.splitlines():
+         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)

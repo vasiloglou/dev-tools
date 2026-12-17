@@ -20,6 +20,7 @@ from test_commit_checks import CHECK, INSTALL, ROOT, put
 from test_feature_choices import ack, choices, copies, deliver, hook_row, w
 from test_consumer_audit import git, isolated
 from test_tools import ProgressProject, VERIFICATION, git_in
+from test_ontology_admission import verify_entry_fixture
 from test_usage_capture import CAPTURE
 import test_usage_capture as capture_fixture
 import test_tools as native
@@ -104,8 +105,9 @@ def handwritten(tmp_path_factory, request):
     with patch.dict(os.environ, env, clear=True):
         project = HookedProject(home, "dvtm", "milestone")
         repo = project.root
-        subprocess.run([sys.executable, "-B", INSTALL, "--root", repo], cwd=repo,
+        subprocess.run([sys.executable, "-B", project.plugin / "skills/commit-checks/scripts/install.py", "--root", repo], cwd=repo,
                        check=True, capture_output=True)
+        verify_entry_fixture(repo, project.plugin / "skills/components/scripts", workflow="milestone")
         notes = project.prepare(verification=VERIFICATION)
         started = project.move("start")
         assert started["readiness_exit"] == 0 and started["hook_exception"] is None
@@ -249,7 +251,8 @@ def procedural(home, phase=False):
     put(root, "src/reader.py", '"""Reader."""\n')
     put(root, "guide/catalog/COMPONENTS.md", "# Components\n\n### reader.input\n- does: Read input\n"
         "- verbs: read input\n- status: canonical\n- modules: src/reader.py\n")
-    ok(cli(root, package / "skills/components/scripts/components_index.py", "--root", root, "write"))
+    verify_entry_fixture(root, package / "skills/components/scripts", workflow=workflow,
+                         component="reader.input", positive="read input")
     if phase:
         put(root, ".planning/STATE.md", "---\ncurrent_phase: 01\ncompleted_phases: \nphase_status: verified\n---\n")
     save(root)
@@ -434,7 +437,8 @@ def test_governed_native_start_and_resume(tmp_path):
     with patch.dict(os.environ, dict(isolated(home), TMPDIR=str(home)), clear=True):
         p = HookedProject(home, "dvtm", "milestone")
         root = p.root
-        ok(cli(root, INSTALL, "--root", root))
+        ok(cli(root, p.plugin / "skills/commit-checks/scripts/install.py", "--root", root))
+        verify_entry_fixture(root, p.plugin / "skills/components/scripts", workflow="milestone")
         governance(root, p.plugin)
         save(root)
         p.prepare(verification=VERIFICATION)
@@ -469,7 +473,8 @@ def test_native_companion_replay(tmp_path, workflow):
         put(root, "src/reader.py", '"""Reader."""\n')
         put(root, "guide/catalog/COMPONENTS.md", "# Components\n\n### reader.input\n- does: Read input\n"
             "- verbs: read input\n- status: canonical\n- modules: src/reader.py\n")
-        ok(cli(root, p.plugin / "skills/components/scripts/components_index.py", "--root", root, "write"))
+        verify_entry_fixture(root, p.plugin / "skills/components/scripts", workflow=workflow,
+                             component="reader.input", positive="read input")
         save(root)
         # The parent already requires governance when the record is introduced.
         if workflow == "milestone":
@@ -713,7 +718,7 @@ def test_r1_compare_reviewed_tree(tmp_path, dirty):
     else:
         catalog.write_text(catalog.read_text().replace("src/reader.py", "src/reader.py, src/unindexed.py")
                            .replace("Read input", "Read indexed and unindexed input"))
-        ok(cli(root, index, "--no-cache", "write"))
+        verify_entry_fixture(root, index.parent, component="reader.input", positive="read input")
     ok(cli(root, index, *compare))
     put(root, STATE, "---\ncurrent_phase: 01\ncompleted_phases: 01\nphase_status: complete\n---\n")
     result = cli(root, gate, "attest", *args)
@@ -823,7 +828,8 @@ def review_project(tmp_path):
         put(root, "src/reader.py", '"""Reader."""\n')
         put(root, "guide/catalog/COMPONENTS.md", "# Components\n\n### reader.input\n- does: Read input\n"
             "- verbs: read input\n- status: canonical\n- modules: src/reader.py\n")
-        ok(cli(root, project.plugin / "skills/components/scripts/components_index.py", "write"))
+        verify_entry_fixture(root, project.plugin / "skills/components/scripts", workflow=workflow,
+                             component="reader.input", positive="read input")
         save(root)
         return project
 
@@ -1150,7 +1156,8 @@ def test_r1_milestone_resume_entry(review_project, route):
     if route == "wave":
         execution = native.execution_tracks(p, ["reader"])
         native.execution_search(p, execution)
-        shutil.copytree(p.root / "docs/components", p.root / "guide/catalog", dirs_exist_ok=True)
+        for folder in ("receipts", "decisions"):
+            shutil.copytree(p.root / "docs/components" / folder, p.root / "guide/catalog" / folder)
     notes, base, observer, *_ = review_milestone(p, execution=execution)
     save(p.root)
     if route == "amend":

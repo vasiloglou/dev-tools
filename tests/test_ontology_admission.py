@@ -2,6 +2,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 import hashlib
 import json
+import os
 import runpy
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -26,6 +27,138 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def break_entry_status(tmp_path, monkeypatch):
+    """Keep Git usable for routing and verification while making the tracked status read fail."""
+    shim = tmp_path / "bin"
+    shim.mkdir(exist_ok=True)
+    executable = shutil.which("git")
+    wrapper = shim / "git"
+    wrapper.write_text(f"#!{sys.executable}\nimport os, sys\n"
+                       "if 'status' in sys.argv and '--porcelain=v1' in sys.argv: sys.exit(128)\n"
+                       f"os.execv({executable!r}, [{executable!r}, *sys.argv[1:]])\n")
+    wrapper.chmod(0o755)
+    monkeypatch.setenv("PATH", str(shim) + os.pathsep + os.environ["PATH"])
+
+
+def verify_entry_fixture(root, scripts, *, workflow="phase", target="01", component=None, positive=None):
+    reader = [sys.executable, "-B", str(scripts / "components_index.py"), "--root", str(root)]
+    subprocess.run([*reader, "write"], cwd=root, check=True, capture_output=True)
+    cases = [{"component": component, "positive": positive, "negative": "rotate bitmap"}]
+    proof = subprocess.run([*reader, "workflow-check", "--workflow", workflow, "--target", target,
+                            "--verify-stdin"], cwd=root, input=encoded({"version": 1, "cases": cases}),
+                           capture_output=True)
+    assert proof.returncode == 0, proof.stdout + proof.stderr
+    assert json.loads(proof.stdout)["cause"] == "verified"
+
+
+def roadmap_record(root, entry, target):
+    records = (json.loads(path.read_bytes()) for path in (root / ".git/dvt-ontology").glob("request-*.json"))
+    result, = [row for row in records if row.get("roadmap_entry") == entry and row["target"] == target]
+    return result
+
+
+@pytest.mark.parametrize("mode,ownership,expected", [
+    ("required", "verified", 0), ("advisory", "verified", 0), ("disabled", "skipped", 0),
+    ("required-gap", None, 3), ("advisory-gap", "unverified", 0), ("grace", None, 0),
+    ("expired", None, 3), ("absent", None, 3),
+])
+def test_workflow_index_admission(tmp_path, monkeypatch, mode, ownership, expected):
+    repo = ownership_repo(tmp_path, "dvtp")
+    catalog = repo.root / "docs/components/COMPONENTS.md"
+    entry = catalog.read_bytes()
+    catalog.unlink()
+    if mode in ("grace", "expired"):
+        repo.policy = dict(format="devtools-ontology-grace/1", repository="fixture", owner="owner",
+                           reason="Prepare census", valid_until="2000-01-01" if mode == "expired" else "2099-12-31")
+    else:
+        repo.policy.update(POLICY_V2, mode=mode.split("-")[0])
+        if mode.endswith("-gap"):
+            reviews = repo.policy.pop("reviews")
+    if mode == "absent":
+        repo.policy_file.unlink()
+        repo.commit()
+    else:
+        repo.save()
+    def start(code):
+        return repo.run("start", "phase-roadmap", expected=code, kind="milestone")
+
+    held = start(3)
+    assert held["index"]["cause"] == "missing_catalog" and held["index"]["workflow"] == "milestone"
+    assert "ownership" not in held and not (repo.root / ".git/dvt-ontology").exists()
+    catalog.write_bytes(entry)
+    verify_entry_fixture(repo.root, repo.tools, workflow="milestone", target="phase-roadmap",
+                         component="sample.core", positive="fixture operation")
+    repo.commit()
+    result = start(expected)
+    assert "index" not in result and result.get("ownership") == ownership
+    assert result["status"] == ("pending" if expected else "admitted")
+    if mode == "required-gap":
+        proof = catalog.with_name("verification.json")
+        saved = proof.read_bytes()
+        proof.unlink()
+        repo.policy["reviews"] = reviews
+        repo.save()
+        held = repo.run("resume", "phase-roadmap", kind="milestone", expected=3)
+        assert held["index"]["cause"] == "missing_proof"
+        proof.write_bytes(saved)
+        repo.commit()
+        resumed = repo.run("resume", "phase-roadmap", kind="milestone")
+        assert resumed["id"] == result["id"] and resumed["status"] == "admitted"
+    elif mode == "grace":
+        assert "grace" in result
+    elif mode == "advisory-gap":
+        assert result["warning"]
+    elif mode == "disabled":
+        flags = ("--defer-start", "--admit-grace-at-start")
+        direct = repo.run("start", "phase-roadmap", *flags, kind="milestone")
+        setup = repo.run("start", "phase-roadmap", "--roadmap-entry", "setup", *flags, kind="milestone")
+        assert direct["id"] == result["id"] != setup["id"]
+        assert setup["status"] == "authorized"
+        state = repo.root / ".git/dvt-ontology"
+        snapshot = {p.name: p.read_bytes() for p in state.iterdir()}
+        for kind, target, options in [
+            ("phase", "01", ("--roadmap-entry", "setup", *flags)),
+            ("milestone", "phase-roadmap", ("--roadmap-entry", "init", *flags)),
+            ("phase", "1", ("--roadmap-entry", "init", *flags)),
+            ("phase", "01.01", ("--roadmap-entry", "init", *flags)),
+            ("phase", "01", ("--roadmap-entry", "init", "--defer-start")),
+        ]:
+            repo.run("start", target, *options, kind=kind, expected=2)
+        repo.run("resume", "phase-roadmap", "--roadmap-entry", "setup", kind="milestone", expected=2)
+        unknown = subprocess.run([sys.executable, str(repo.tools / "ontology_admission.py"),
+                                  "start", "--kind", "milestone", "--target", "demo", "--skip-index"],
+                                 cwd=repo.root, capture_output=True)
+        assert unknown.returncode == 2
+        with monkeypatch.context() as context:
+            break_entry_status(tmp_path, context)
+            unavailable = start(2)
+            assert unavailable["reason"] == "status_unavailable" and unavailable["paths"] == []
+            assert "index" not in unavailable
+        repo.policy_file.write_bytes(repo.policy_file.read_bytes() + b"\n")
+        dirty = start(3)
+        assert dirty["paths"] == [".devtools/ontology-policy.json"] and dirty["reason"] == "tracked_changes"
+        verified = catalog.read_bytes()
+        catalog.unlink()
+        assert start(3)["index"]["action"] == "Build"
+        assert snapshot == {p.name: p.read_bytes() for p in state.iterdir()}
+        repo.commit()
+        assert repo.run("resume", "phase-roadmap", kind="milestone", expected=3)["index"]["action"] == "Build"
+        catalog.write_bytes(verified)
+        subprocess.run(["git", "add", str(catalog)], cwd=repo.root, check=True)
+        assert repo.run("resume", "phase-roadmap", kind="milestone", expected=3)["paths"]
+        repo.commit()
+        resumed = repo.run("resume", "phase-roadmap", kind="milestone")
+        assert resumed["id"] == direct["id"] and resumed["reuse"]
+
+
+def test_workflow_index_isolated_admission_import():
+    # Reach replay includes the checkout's CLI wrapper on the import path.
+    script = ROOT / "skills/components/scripts/ontology_admission.py"
+    subprocess.run([sys.executable, "-I", "-B", "-c",
+                    "import runpy, sys; sys.path.insert(0, sys.argv[1]); runpy.run_path(sys.argv[2])",
+                    str(ROOT / "devtools"), str(script)], check=True)
+
+
 def test_committed_ontology_grace_allows_workflow_start_until_it_expires(tmp_path):
     def git(*args):
         subprocess.run(["git", *args], cwd=tmp_path, check=True)
@@ -41,7 +174,14 @@ def test_committed_ontology_grace_allows_workflow_start_until_it_expires(tmp_pat
         return json.loads(result.stdout)
 
     git("init", "-q", "-b", "main")
-    (tmp_path / "core.py").write_text("def core():\n    pass\n")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src/core.py").write_text("def core():\n    pass\n")
+    docs = tmp_path / "docs/components"
+    docs.mkdir(parents=True)
+    (docs / "COMPONENTS.md").write_text("### sample.core\n- does: Own fixture operations.\n"
+                                        "- verbs: fixture operation\n- status: canonical\n- modules: src/core.py\n")
+    verify_entry_fixture(tmp_path, PHASE_TOOL.parents[2] / "components/scripts",
+                         component="sample.core", positive="fixture operation")
     commit()
     policy = tmp_path / ".devtools/ontology-policy.json"
     policy.parent.mkdir()
@@ -56,11 +196,11 @@ def test_committed_ontology_grace_allows_workflow_start_until_it_expires(tmp_pat
     assert run(*setup)["ok"]
     tool = PHASE_TOOL.parents[2] / "components/scripts/ontology_admission.py"
     milestone = ("--kind", "milestone", "--target", "phase-roadmap")
-    admitted = run(tool, "status", *milestone)
+    admitted = roadmap_record(tmp_path, "setup", "phase-roadmap")
     assert admitted["status"] == "admitted"
     assert admitted["artifact"] == ".planning/STATE.md"
     assert admitted["grace"] == grace
-    assert run(tool, "start", *milestone)["current_grace"] == grace
+    assert run(tool, "start", "--kind", "phase", "--target", "grace-control")["grace"] == grace
     assert not (tmp_path / ".git/dvt-ontology/verified.json").exists()
     assert not list((tmp_path / ".git/dvt-ontology").glob("snapshot-*.json"))
 
@@ -68,7 +208,7 @@ def test_committed_ontology_grace_allows_workflow_start_until_it_expires(tmp_pat
     policy.write_bytes(encoded(dict(policy_data, valid_until="2001-01-01")))
     commit()
     assert "grace has expired" in run(tool, "start", *selected, expected=3)["reason"]
-    assert "grace has expired" in run(tool, "start", *milestone, expected=3)["reason"]
+    assert "grace has expired" in run(tool, "start", "--kind", "phase", "--target", "03", expected=3)["reason"]
 
     policy.write_bytes(encoded(dict(policy_data, reason=" ")))
     commit()
@@ -79,8 +219,8 @@ def test_committed_ontology_grace_allows_workflow_start_until_it_expires(tmp_pat
     assert "requires a valid_until date" in run(tool, "resume", *selected, expected=3)["reason"]
 
     policy.write_bytes(encoded({
-        "format": FORMAT, "repository": "fixture", "sources": ["core.py"],
-        "exclusions": {".devtools": "policy", ".planning": "planning", "AGENTS.md": "workflow pointer"},
+        "format": FORMAT, "repository": "fixture", "sources": ["src"],
+        "exclusions": {".devtools": "policy", ".planning": "planning", "docs": "index", "AGENTS.md": "workflow pointer"},
         "mappings": ".devtools/mappings.json",
     }))
     commit()
@@ -176,7 +316,7 @@ def test_grace_confirmation_requires_the_authorizing_policy(tmp_path, replacemen
     assert run("confirm", "--artifact", "AGENTS.md")["status"] == "admitted"
 
 
-def test_phase_setup_can_finish_after_midnight_if_admitted_before_it(tmp_path, monkeypatch):
+def test_phase_setup_can_finish_after_midnight_if_admitted_before_it(tmp_path):
     root = tmp_path / "repo"
     subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
     policy = root / ".devtools/ontology-policy.json"
@@ -189,6 +329,7 @@ def test_phase_setup_can_finish_after_midnight_if_admitted_before_it(tmp_path, m
     subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid",
                     "commit", "-qm", "owner grace"], cwd=root, check=True)
 
+    verify_entry_fixture(root, PHASE_TOOL.parents[2] / "components/scripts")
     (tmp_path / "sitecustomize.py").write_text(
         "import datetime\n"
         "import sys\n"
@@ -197,12 +338,16 @@ def test_phase_setup_can_finish_after_midnight_if_admitted_before_it(tmp_path, m
         "    @classmethod\n"
         "    def now(cls, tz=None):\n"
         "        if 'start' in sys.argv:\n"
-        "            return cls(2026, 12, 31, 23, 59, 59, tzinfo=datetime.timezone.utc)\n"
-        "        return cls(2027, 1, 1, tzinfo=datetime.timezone.utc)\n"
+        "            return cls(2026, 12, 31, 23, 59, 59, tzinfo=timezone.utc)\n"
+        "        return cls(2027, 1, 1, tzinfo=timezone.utc)\n"
         "if sys.argv[0].endswith('ontology_admission.py'):\n"
         "    datetime.datetime = Clock\n")
-    monkeypatch.setenv("PYTHONPATH", str(tmp_path))
-    result = subprocess.run([sys.executable, str(PHASE_TOOL), "--root", str(root), "--format", "json", "setup"],
+    plugin = Path(shutil.copytree(ROOT / "plugins/dvtp", tmp_path / "installed"))
+    admission = plugin / "skills/components/scripts/ontology_admission.py"
+    anchor = "from datetime import date, datetime, timezone"
+    admission.write_text(admission.read_text().replace(anchor, (tmp_path / "sitecustomize.py").read_text() + anchor))
+    tool = plugin / "skills/process-phase/scripts/phase_tool.py"
+    result = subprocess.run([sys.executable, str(tool), "--root", str(root), "--format", "json", "setup"],
                             capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
     assert (root / ".planning/STATE.md").exists()
@@ -234,7 +379,7 @@ class OwnershipRepo:
         return json.loads(result.stdout)
 
 
-def ownership_repo(tmp_path, delivery="synced", source_name="core.py"):
+def ownership_repo(tmp_path, delivery="synced", source_name="core.py", *, entry_workflow=None):
     root = tmp_path / "repo"
     root.mkdir()
 
@@ -261,7 +406,21 @@ def ownership_repo(tmp_path, delivery="synced", source_name="core.py"):
         f"# Fixture\n\n### sample.core\n- does: Own fixture operations.\n"
         f"- verbs: fixture operation\n- status: canonical\n- modules: {name}\n"
     )
-    if delivery == "synced":
+    if delivery == "synced" and entry_workflow:
+        tools = root / "scripts"
+        units = [(f"skills/components/scripts/{file}.py", f"scripts/{file}.py")
+                 for file in ("ontology_snapshot", "ontology_admission", "components_index")]
+        config_text = "".join(f'[[sync]]\nsource = "{origin}"\ndest = "{dest}"\n' for origin, dest in units)
+        config_text += '[sync.settings."components_index.settings.json"]\n'
+        config_text += "".join(f'{key} = "{value}"\n' for key, value in settings.items())
+        config_text += '[[sync]]\nsource = "skills/workflow-routing"\ndest = ".claude/skills/workflow-routing"\n'
+        config_text += f'[[sync]]\nsource = "skills/{entry_workflow}/process-phase"\ndest = ".claude/skills/process-phase"\n'
+        if entry_workflow == "milestone":
+            config_text += 'values = { planning_dir = ".planning" }\n'
+        (root / ".devtools.toml").write_text(config_text)
+        subprocess.run([sys.executable, str(ROOT / "devtools/sync.py"), "apply", "--as-is",
+                        "--project", str(root)], check=True, capture_output=True)
+    elif delivery == "synced":
         tools = root / "scripts"
         tools.mkdir()
         for file in ("components_index.py", "ontology_snapshot.py", "ontology_admission.py"):
@@ -281,6 +440,8 @@ def ownership_repo(tmp_path, delivery="synced", source_name="core.py"):
                                            "approved_on": "2000-01-01", "valid_until": "2099-12-31"}},
               "mappings": "review/mappings.json",
               "reviews": [{"record": "review/ruling.json"}]}
+    if delivery == "synced" and entry_workflow:
+        policy["exclusions"].update({".devtools.toml": "delivery config", ".devtools-receipt.json": "sync receipt"})
     if source.suffix != ".py":
         policy["manual_sources"] = {name: "sample.core"}
     if delivery == "dvtm":
@@ -303,7 +464,9 @@ def ownership_repo(tmp_path, delivery="synced", source_name="core.py"):
 @pytest.mark.parametrize("delivery", ["dvtm", "synced"])
 @pytest.mark.parametrize("source_name", ["core.py", "core.rs"])
 def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, delivery, source_name):
-    repo = ownership_repo(tmp_path, delivery, source_name)
+    repo = ownership_repo(tmp_path, delivery, source_name, entry_workflow="phase")
+    if source_name.endswith(".py"):
+        verify_entry_fixture(repo.root, repo.tools, component="sample.core", positive="fixture operation")
     root, run, policy, commit = repo.root, repo.run, repo.policy, repo.commit
     policy_file = repo.policy_file
     ruling_path = root / "review/ruling.json"
@@ -327,8 +490,12 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
     assert run("status", "phase-1")["id"] == pending["id"]
     assert not (state / "verified.json").exists()
     assert run("resume", "never-started", expected=3)["status"] == "absent"
-    denied = phase("setup", "--name", "fixture", expected=3)
-    assert denied["error"]["code"] == "ONTOLOGY_PENDING"
+    if source_name.endswith(".rs"):
+        denied = phase("setup", "--name", "fixture", expected=2)
+        assert denied["data"]["index"]["cause"] == "unsupported_source"
+    else:
+        denied = phase("setup", "--name", "fixture", expected=3)
+        assert denied["error"]["code"] == "ONTOLOGY_PENDING"
     assert not (root / ".planning/STATE.md").exists()
     run("start", "cancelled-phase", expected=3)
     assert run("cancel", "cancelled-phase")["status"] == "cancelled"
@@ -352,18 +519,24 @@ def test_verified_start_is_durable_and_refuses_unreviewed_source(tmp_path, deliv
     assert first["id"] == second["id"] == pending["id"]
     assert sum(result.get("reuse", False) for result in (first, second)) == 1
     assert run("resume", "cancelled-phase", expected=3)["status"] == "cancelled"
-    assert run("start", "milestone-1", kind="milestone")["receipt_sha256"] == first["receipt_sha256"]
+    if delivery == "synced":
+        assert run("start", "milestone-1", kind="milestone", expected=1)["index"]["cause"] == "route_conflict"
+    elif source_name.endswith(".rs"):
+        assert run("start", "milestone-1", kind="milestone", expected=2)["index"]["cause"] == "unsupported_source"
+    else:
+        assert run("start", "milestone-1", kind="milestone")["receipt_sha256"] == first["receipt_sha256"]
     verified = (state / "verified.json").read_bytes()
     assert json.loads(verified)["source_count"] == 1
-    assert phase("setup", "--name", "fixture")["ok"]
-    assert (root / ".planning/STATE.md").is_file()
-    assert run("status", "phase-roadmap", kind="milestone")["artifact"] == ".planning/STATE.md"
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        assert all(result["ok"] for result in pool.map(lambda _: phase("init", "--phase", "1"), range(2)))
-    assert len(list((root / ".planning/phases").glob("01-*"))) == 1
-    assert phase("init", "--phase", "1")["ok"]
-    assert len(list((root / ".planning/phases").glob("01-*"))) == 1
-    assert run("status", "01")["artifact"].endswith("/01-CONTEXT.md")
+    if source_name.endswith(".py"):
+        assert phase("setup", "--name", "fixture")["ok"]
+        assert (root / ".planning/STATE.md").is_file()
+        assert roadmap_record(root, "setup", "phase-roadmap")["artifact"] == ".planning/STATE.md"
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            assert all(result["ok"] for result in pool.map(lambda _: phase("init", "--phase", "1"), range(2)))
+        assert len(list((root / ".planning/phases").glob("01-*"))) == 1
+        assert phase("init", "--phase", "1")["ok"]
+        assert len(list((root / ".planning/phases").glob("01-*"))) == 1
+        assert roadmap_record(root, "init", "01")["artifact"].endswith("/01-CONTEXT.md")
     for i in range(5):
         assert run("start", "phase-1")["reuse"]
     omitted = root / "0-omitted.py"
@@ -471,6 +644,7 @@ def test_complete_does_not_admit_the_next_phase(tmp_path, policy_mode):
                               "--kind", "phase", "--target", "13.7"], capture_output=True)
     assert pending.returncode == 3
     assert admission_state("13.7") == "pending"
+    verify_entry_fixture(root, tool.parents[2] / "components/scripts")
     code, env = phase("setup")
     assert code == 0, env
     planning = root / ".planning"
@@ -498,7 +672,7 @@ def test_complete_does_not_admit_the_next_phase(tmp_path, policy_mode):
                                 for line in lines) + "\n")
     (planning / "DECISIONS.md").write_text("| DEC-001 | Activate phase 13.7 |\n")
     if policy_mode:
-        (root / ".devtools").mkdir()
+        (root / ".devtools").mkdir(exist_ok=True)
         policy = {} if policy_mode == "invalid" else dict(POLICY_V2, mode=policy_mode)
         (root / ".devtools/ontology-policy.json").write_bytes(encoded(policy))
     subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
@@ -528,7 +702,8 @@ POLICY_V2 = {"format": "devtools-ontology-policy/2", "repository": "sample", "ow
 @pytest.mark.parametrize("delivery", ["dvtm", "dvtp", "synced"])
 @pytest.mark.parametrize("legacy", ["admission", "grace"])
 def test_mode_migration_and_recovery(tmp_path, delivery, legacy):
-    repo = ownership_repo(tmp_path, delivery)
+    repo = ownership_repo(tmp_path, delivery, entry_workflow="milestone")
+    verify_entry_fixture(repo.root, repo.tools, workflow="milestone", component="sample.core", positive="fixture operation")
     repo.policy_file.write_bytes(encoded(repo.policy if legacy == "admission" else {
         "repository": "sample", "owner": "maintainer", "reason": "Prepare the census",
         "format": "devtools-ontology-grace/1", "valid_until": "2099-12-31",
@@ -556,7 +731,8 @@ def test_mode_migration_and_recovery(tmp_path, delivery, legacy):
                                           "core.operation"], cwd=repo.root, text=True)
         assert "component sample.core: owns sample.core" in lookup and "ruling one" in lookup
     snapshots = {p.name: p.read_bytes() for p in state.glob("snapshot-*.json")}
-    (repo.root / "omitted.py").touch()
+    (repo.root / "tests").mkdir()
+    (repo.root / "tests/omitted.py").touch()
     repo.commit()
     for kind in ("milestone", "phase"):
         pending = repo.run(target="repair", expected=3, kind=kind)
@@ -809,9 +985,11 @@ def test_mode_confirmation_binding(tmp_path, change):
 
 @pytest.mark.parametrize("fmt", ["json", "md"])
 def test_mode_phase_warning_and_ordinary_gates(tmp_path, fmt):
-    repo = ownership_repo(tmp_path)
+    repo = ownership_repo(tmp_path, "dvtp")
+    verify_entry_fixture(repo.root, repo.tools, component="sample.core", positive="fixture operation")
     repo.policy.update(POLICY_V2)
-    omitted = repo.root / "omitted.py"
+    (repo.root / "tests").mkdir()
+    omitted = repo.root / "tests/omitted.py"
     omitted.touch()
     repo.save()
 
@@ -829,11 +1007,11 @@ def test_mode_phase_warning_and_ordinary_gates(tmp_path, fmt):
     refused = subprocess.run([sys.executable, str(PHASE_TOOL), "--root", str(repo.root), "--format", fmt, "setup"],
                              capture_output=True, text=True)
     assert refused.returncode == 3 and not (repo.root / ".planning").exists()
-    pending = repo.run("status", "phase-roadmap", kind="milestone")
+    pending = roadmap_record(repo.root, "setup", "phase-roadmap")
     repo.policy["mode"] = "advisory"
     repo.save()
     phase("setup")
-    admitted = repo.run("status", "phase-roadmap", kind="milestone")
+    admitted = roadmap_record(repo.root, "setup", "phase-roadmap")
     assert admitted["id"] == pending["id"] and admitted["artifact"] == ".planning/STATE.md"
     phase("init", "--phase", "1")
     planning = repo.root / ".planning"
@@ -897,7 +1075,8 @@ def test_mode_sync_preserves_policy_and_delivers_entry_instructions(tmp_path, wo
     repo.save()
     historical = repo.run(target="existing")
     original = repo.policy_file.read_bytes()
-    shutil.copyfile(ROOT / f"examples/{workflow}-project.devtools.toml", repo.root / ".devtools.toml")
+    config = (ROOT / f"examples/{workflow}-project.devtools.toml").read_text()
+    (repo.root / ".devtools.toml").write_text(config.replace('package_dir = "src/myapp"', 'package_dir = "src"'))
     install = subprocess.run([sys.executable, str(ROOT / "devtools/sync.py"), "apply", "--as-is",
                               "--project", str(repo.root)], capture_output=True, text=True)
     assert install.returncode == 0, install.stdout + install.stderr
@@ -912,12 +1091,17 @@ def test_mode_sync_preserves_policy_and_delivers_entry_instructions(tmp_path, wo
     else:
         assert "advisory warning on stderr" in (skills / "process-phase/SKILL.md").read_text()
     assert "search --ontology" in (skills / "components/SKILL.md").read_text()
+    verify_entry_fixture(repo.root, repo.root / "scripts", workflow=workflow, component="sample.core",
+                         positive="fixture operation")
     exporter = ("--exporter", str(repo.root / "scripts/components_index.py"))
     for mode, expected, target in (("required", 3, "entry"), ("advisory", 0, "entry"),
                                    ("disabled", 0, "entry"), ("required", 3, "fresh")):
         repo.policy = dict(POLICY_V2, mode=mode)
         repo.save()
         for kind in ("phase", "milestone"):
+            if workflow == "phase" and kind == "milestone":
+                assert repo.run("start", target, *exporter, expected=1, kind=kind)["index"]["cause"] == "route_conflict"
+                continue
             result = repo.run("start", target, *exporter, expected=expected, kind=kind)
             if mode == "advisory":
                 assert result["ownership"] == "unverified" and "scope" in result["warning"]

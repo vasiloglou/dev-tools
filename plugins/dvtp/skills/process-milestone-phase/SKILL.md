@@ -444,12 +444,11 @@ read it first. The project owns it; it names the project's review instrument,
 test and gate commands, standing design rules and any project-specific record
 fields, and it governs project-specific matters.
 
-**Component index.** A project that keeps one (the `components` skill is
-installed and `docs/components/COMPONENTS.md` exists, or `.devtools/project.md`
-names another location) uses it in three steps: the spec records what was
-searched and reused (step 1), the index changes with the code (step 3), and its
-check against the phase's changed files is a gate in the record (step 6). A
-project with no index skips all three; nothing else in this skill depends on it.
+**Component index.** Before drafting, resuming or briefing a coder, run
+`workflow-check --workflow milestone --target MILESTONE/phase-NN` with the selected
+components reader. Follow [workflow entry](${CLAUDE_PLUGIN_ROOT}/skills/components/references/build.md)
+for Build or Update. Keep existing approvals. Record searches and decisions in
+the spec, update the index with the code and check it against the phase base.
 
 ## Required phase token recording
 
@@ -705,7 +704,7 @@ rule list, and the test list with expected exits. Full contract in
 For new work, plan review and the plan ruling precede the detailed spec.
 Keep any earlier draft. When the scoped request authorizes completing it, use
 the contract and step 0's obligations table in that same file.
-In a project with a component index, the Design section opens with the reuse
+The Design section opens with the reuse
 table the contract describes: for every capability the phase builds, the
 searches run under the `components` skill's Consult steps and the decision.
 A capability with no recorded search is an open item, the same as an
@@ -829,9 +828,8 @@ In manual mode, wait for the owner’s go-ahead. In auto mode, record the delega
   its examples" in [`references/standing-rules.md`](references/standing-rules.md),
   which says what to use instead and where a regular expression is the right
   tool. Step 4's reviewer is told to look for it.
-- In a project with a component index, the index changes in the same commit as
-  the code: follow the `components` skill's Update rules for every module the
-  phase adds, moves or retires, and regenerate.
+- Commit index updates with the code. Follow the `components` Update rules
+  after each source change, including edits inside existing functions.
 - Record implementation findings **as they are found**, in the spec's own
   findings section, including the ones that refute the spec. A finding discovered
   and then quietly designed around is the same as one never found.
@@ -894,7 +892,7 @@ gate commands and exits **verbatim**, evidence bound by path + sha256, a
 mandatory boundary section, open questions, refuted premises when a belief died,
 and the refactoring-review section from step 5.
 
-In a project with a component index, run its check against the phase's base
+Run the strict component check against the phase's base
 before writing the record, and list it among the record's gates with its
 command and exit verbatim:
 
