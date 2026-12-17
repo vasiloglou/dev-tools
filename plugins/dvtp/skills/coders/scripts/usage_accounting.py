@@ -18,10 +18,10 @@ import tempfile
 
 HARNESSES = ("codex", "claude")
 BUCKETS = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
-WRITERS = {"codex": "0.174.0-alpha.17", "claude": "2.1.334"}
+WRITERS = {"agy": "agy-step-v1", "codex": "0.174.0-alpha.17", "claude": "2.1.334"}
 SHA = re.compile(r"[0-9a-f]{64}")
 MODEL = re.compile(
-    r"(?:(?:openai/)?(?:gpt-[0-9][A-Za-z0-9_.-]{0,91}|o[1-9](?:-[A-Za-z0-9_.-]{1,90})?|"
+    r"(?:gemini-4-neon-high|(?:openai/)?(?:gpt-[0-9][A-Za-z0-9_.-]{0,91}|o[1-9](?:-[A-Za-z0-9_.-]{1,90})?|"
     r"codex-(?:auto-review|mini)(?:-[A-Za-z0-9.]{1,20})*)|"
     r"(?:anthropic/|(?:us|eu|apac|global)\.anthropic\.)?"
     r"claude-(?:[0-9]|(?:opus|sonnet|haiku|fable)-[0-9])[A-Za-z0-9_.-]{0,80}"
@@ -498,12 +498,14 @@ def validate_launch_rows(attempt, scope):
     claude = source == "review-claude"
     harness, provider, version = (("claude", "anthropic", "claude-stream-result-v1") if claude else
                                  ("codex", "openai", "codex-exec-json-v1"))
+    if source == "review-agy":
+        harness, provider, version = "agy", "google", WRITERS["agy"]
     sessions = set()
     for row in rows:
         sessions.add(row["session"])
         if "covers" in row:
             covers = row["covers"]
-            if (claude or not isinstance(covers, list) or not covers or covers != sorted(set(covers))
+            if (harness != "codex" or not isinstance(covers, list) or not covers or covers != sorted(set(covers))
                     or row["id"] in covers or not all(isinstance(k, str) and SHA.fullmatch(k) for k in covers)):
                 raise ValueError("invalid launch summary membership")
         model = row["model"]
@@ -511,7 +513,7 @@ def validate_launch_rows(attempt, scope):
         tokens = row["tokens"]
         known = any(n is not None for n in tokens.values()) or "inclusive_input" in row
         partial = any(tokens[k] is None for k in BILLABLE_BUCKETS)
-        if (source == "review-agy" or row["harness"] != harness or row["provider"] != provider
+        if (row["harness"] != harness or row["provider"] != provider
                 or row["source_version"] != version or row.get("run") != attempt["id"]
                 or row["session"] is None or row["scope"] != "phase"
                 or row["role"] != ("helper" if helper else "review")
@@ -578,8 +580,7 @@ def validate_launches(state):
         members[s["id"]][a["id"]] = started
         count_map(a["issues"], LAUNCH_ISSUES)
         validate_launch_rows(a, s)
-        if (a["status"] != "pending" and a["source"] == "review-agy" and not a["issues"].get("unsupported")
-                or a["status"] == "completed" and not a["observations"] and not any(a["issues"].values())):
+        if a["status"] == "completed" and not a["observations"] and not any(a["issues"].values()):
             raise ValueError("missing launch measurement disposition")
     for s in scopes.values():
         close = s["close"]
@@ -747,7 +748,7 @@ def delegated_model(row):
                     (?:opus|sonnet|haiku|fable)-[0-9]{1,2}(?:-[0-9]{1,2})?
                     |[0-9]{1,2}(?:-[0-9]{1,2})?-(?:opus|sonnet|haiku)
                 )(?:-latest|[-@]20[0-9]{6})?(?:-v[0-9]:[0-9])?
-                |alias-[0-9a-f]{24}
+                |gemini-4-neon-high|alias-[0-9a-f]{24}
             )""", model, re.VERBOSE):
         return row
     return {**row, "model": "alias-" + digest(model)[:24], "model_basis": "pseudonymous_alias"}
@@ -1603,7 +1604,10 @@ def validate_observations(rows, start, end, *, native=False, launch=False):
         if row["id"] in seen:
             raise ValueError("duplicate observation")
         seen.add(row["id"])
-        if (row["harness"] not in HARNESSES or row["provider"] not in (None, *PRICE_SOURCES)
+        agy = launch and row["harness"] == "agy" and row["provider"] == "google" and (
+            row["source_version"] == WRITERS["agy"] and row["scope_basis"] == "review_launch"
+            and row["role"] == "review" and row["model"] == "gemini-4-neon-high" and row["model_basis"] == "reported")
+        if (not agy and (row["harness"] not in HARNESSES or row["provider"] not in (None, *PRICE_SOURCES))
                 or row["role"] not in ROLE_VALUES and not (launch and row["role"] == "helper")
                 or row["model_basis"] not in MODEL_BASES
                 or row["scope"] not in ("project", "milestone", "phase")
@@ -1612,7 +1616,7 @@ def validate_observations(rows, start, end, *, native=False, launch=False):
                 and not (launch and row["scope_basis"] == "helper_launch")
                 or row["usage_basis"] not in ("observed", "partial")
                 or wanted_time(row["timestamp"], start, end) is None
-                or not (VERSION.fullmatch(row["source_version"]) or row["source_version"] in versions)):
+                or not (agy or VERSION.fullmatch(row["source_version"]) or row["source_version"] in versions)):
             raise ValueError("invalid observation metadata")
         for key, pattern in (("milestone", LABEL), ("phase", PHASE), ("tier", LABEL),
                              ("cache_write_ttl", TTL)):
@@ -1692,7 +1696,7 @@ def validate_launch_snapshot(snapshot):
         values = {k: row[k] for k in counts}
         count_map(values, counts)
         if (row["carried_in"] > row["measured"] or row["measured"] - row["carried_in"] > row["attempts"]
-                or row["resolved_later"] > row["attempts"] or source == "review-agy" and row["measured"]
+                or row["resolved_later"] > row["attempts"]
                 or phases[phase]["inventory_closed"] and not row["inventory_closed"]):
             raise ValueError("inconsistent launch source counts")
         measured[source] += row["measured"]
@@ -1715,8 +1719,7 @@ def validate_launch_snapshot(snapshot):
         minimum[source] -= 1
         count_map(a["gaps"], GAPS | LAUNCH_ISSUES)
         gaps[source].subtract(a["gaps"])
-        if (a["status"] != "completed" and not a["gaps"].get(a["status"]) or source == "review-agy"
-                and a["status"] != "pending" and not a["gaps"].get("unsupported")):
+        if a["status"] != "completed" and not a["gaps"].get(a["status"]):
             raise ValueError("inconsistent private launch status")
         tokens = a["tokens"]
         if tokens is None:
@@ -1725,7 +1728,7 @@ def validate_launch_snapshot(snapshot):
         shape(tokens, BUCKETS, ("inclusive_input",) if source != "review-claude" else ())
         known = {k: n for k, n in tokens.items() if n is not None}
         count_map(known, tokens.keys())
-        if (not known or source == "review-agy" or source == "review-claude" and tokens["reasoning_output"] is not None
+        if (not known or source == "review-claude" and tokens["reasoning_output"] is not None
                 or source != "review-claude" and tokens["cache_write"] not in (0, None)):
             raise ValueError("invalid private launch counters")
     if +minimum or any(measured.values()) or any(any(g.values()) for g in gaps.values()):

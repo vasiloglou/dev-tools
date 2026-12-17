@@ -181,7 +181,7 @@ def single_review(helper, run, peer, settings, raw, rendered, answer):
         model = settings[name + "_model"] or "codex default"
         effort = settings["codex_effort"] if name == "codex" else settings["max_review_effort"]
         require(run.get("model") == model and run.get("effort") == effort
-                and (run.get("argv"), run.get("stdout")) == helper["command"](name, settings, run.get("codex_session")),
+                and (run.get("argv"), run.get("stdout")) == helper["command"](name, settings, run.get(name + "_session")),
                 REVIEW, "the review run must use the configured read-only command, model and effort")
     return name
 

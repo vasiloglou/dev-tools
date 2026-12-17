@@ -795,9 +795,7 @@ def settle_receipt(repo, scope, attempt, terminal=None):
             raise ValueError("conflicting launch receipt")
         if terminal is not None:
             gaps = dict(receipt["issues"])
-            if row["source"] == "review-agy":
-                gaps["unsupported"] = 1
-            elif receipt["outcome"] == "completed" and not receipt["observations"] and not gaps.get("unsupported"):
+            if receipt["outcome"] == "completed" and not receipt["observations"] and not gaps.get("unsupported"):
                 gaps["missing"] = 1
             receipt = {**receipt, "issues": gaps,
                        "observations": original_times(receipt["observations"], row["observations"])}
@@ -829,7 +827,7 @@ class LaunchStream:
         if source != attempt["source"] or source not in history.LAUNCH_SOURCES:
             raise ValueError("stream source differs from claim")
         self.attempt = attempt
-        self.harness = "claude" if source == "review-claude" else "codex"
+        self.harness = "codex" if source == "codex-exec" else source.removeprefix("review-")
         self.declared = None if declared_model == "codex default" else declared_model
         self.session = self.turn = None
         self.ordinal = 0
@@ -855,12 +853,13 @@ class LaunchStream:
             return
         helper = self.attempt["source"] == "codex-exec"
         claude = self.harness == "claude"
-        provider = "anthropic" if claude else "openai"
+        provider = {"claude": "anthropic", "codex": "openai", "agy": "google"}[self.harness]
         row = history.normalized(self.harness, ("", self.session, model, basis, provider, amounts),
                                  now(), "helper_launch" if helper else "review_launch")
         row.update(id=identity, run=self.attempt["id"], milestone=self.attempt["milestone"],
                    phase=self.attempt["phase"], role="helper" if helper else "review", scope="phase",
-                   source_version="claude-stream-result-v1" if claude else "codex-exec-json-v1")
+                   source_version={"claude": "claude-stream-result-v1", "codex": "codex-exec-json-v1",
+                                   "agy": history.WRITERS["agy"]}[self.harness])
         if confirmed_response:
             row["response_proof"] = history.launch_response_proof(row)
         if inclusive is not None and amounts[1] is None:
@@ -963,6 +962,32 @@ class LaunchStream:
         self.turn, self.boundary = None, False
         self.codex_usage(item, key)
 
+    def agy(self, item):
+        # The result is cumulative. Only the completed response measures this turn.
+        if item.get("event") == "init":
+            self.bind_session(item.get("conversation_id"))
+            if not isinstance(item.get("init"), dict) or item["init"].get("model") != self.declared:
+                self.invalid_session = True
+                raise ValueError("unexpected agy model")
+            return
+        step = item.get("step_update")
+        if (item.get("event") != "step_update" or not isinstance(step, dict)
+                or step.get("step_type") != "agent_response" or step.get("state") != "DONE"):
+            return
+        if not self.session:
+            raise ValueError("missing agy init")
+        self.bind_session(step.get("conversation_id"))
+        usage = step.get("usage")
+        if not isinstance(usage, dict) or "input_tokens" not in usage:
+            self.issues["unsupported"] = 1
+            return
+        total, cached, output, thinking = (history.counter(usage, k) for k in
+                                           ("input_tokens", "cache_read_tokens", "output_tokens", "thinking_tokens"))
+        if None in (total, cached, output) or cached > total or thinking is not None and thinking > output:
+            raise ValueError("invalid agy usage")
+        self.retain(self.local_key("response", step.get("step_index")), self.declared, "reported",
+                    (total - cached, cached, 0, output, thinking))
+
     def claude(self, item):
         if item.get("type") != "result":
             return
@@ -985,8 +1010,6 @@ class LaunchStream:
 def read_launch_events(stream, *, source, attempt, declared_model, progress=None):
     """Read newline-terminated byte records. A progress callback receives normalized evidence only."""
     reader = LaunchStream(source, attempt, declared_model)
-    if source == "review-agy":
-        return [], {"unsupported": 1}
     seen = False
     for raw in stream:
         seen = True
@@ -998,6 +1021,8 @@ def read_launch_events(stream, *, source, attempt, declared_model, progress=None
             event = history.decode(raw)
             if reader.harness == "codex":
                 reader.codex(event)
+            elif reader.harness == "agy":
+                reader.agy(event)
             else:
                 reader.claude(event)
         except (ValueError, UnicodeError, RecursionError):
@@ -1198,7 +1223,7 @@ def finish_review(cwd, launch, claim, code, failure, rows, gaps):
         finish_launch(cwd, launch["scope"], claim, at=now(), outcome=outcome, observations=rows, issues=gaps)
     except REVIEW_CAPTURE_ERRORS:
         return "write_unavailable"
-    if gaps.get("unsupported") or claim["source"] == "review-agy":
+    if gaps.get("unsupported"):
         return "unsupported"
     return "observed" if rows else "measurement_unavailable"
 

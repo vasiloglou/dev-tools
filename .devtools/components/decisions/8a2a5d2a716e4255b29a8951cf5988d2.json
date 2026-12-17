@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use the launch journal and snapshot validators to capture completed agy response counters.",
+  "files": [
+    "skills/coders/scripts/usage_capture.py",
+    "skills/coders/scripts/usage_accounting.py"
+  ],
+  "receipts": [
+    "e4923099441c485bbed2f1cb735224f2"
+  ],
+  "version": 1,
+  "id": "8a2a5d2a716e4255b29a8951cf5988d2"
+}
