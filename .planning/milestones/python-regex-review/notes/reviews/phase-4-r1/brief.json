@@ -1,0 +1,94 @@
+{
+  "base": "7e6301c5709982d52a78398e83daecd189d909b7",
+  "base_commit": "7e6301c5709982d52a78398e83daecd189d909b7",
+  "claims": [
+    "The upgrade catalog adds only exact released 0.2.45 content from the governed.py script and its companion paths. The original single-file repair also needed 16 other paths distributed by the same installer. The provider tests retain equality of the complete exported file set. Integration checks run on beast-3."
+  ],
+  "created": "2026-12-17T05:41:25.992335+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "bdc445b6f94e8940bb91894250f7b42311b079a84649319faeff006f1a1e15f2"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "2b0a857b29c63eecd4e3147bdb61d1f901a95efc4e79b6d98b741f5fead28cec"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "9b498114db1effd6239fdf4d7ee174ee561b88bffeb9c3e322955887f801e223"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-4-REACH-START.json",
+      "sha256": "3b2a8b22607aa1ddc5bed827873eb00590ecfd81e98e32cf3332e2b2e93eda7a"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-4-progress.json",
+      "sha256": "50021e138cfb8a03104170223e410eaeef177bbcea1541e6e1db10e17e5c9043"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "3a4f0606bb7b5ace7e8514766169e2973a7583da3db19daf02edfb251a2179ff"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "86e5e747820a20385a4791f37578db5d2c837dda380180964478424486da9cb1"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "05acc093d79b2085910bff56f4d417ceb40ed534fef6affde62a5dce05ef0e9c"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "594377c3c82aa0c462b392f97ae147d49fb928b67738edf978cc475101007b92"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "26556cddd7871c3c05b541d7d6c3a84fa6013680dfa0499a44d93f802fb0919d"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "3d99f133c862a1ceac00d9976846abda4c3e32d4a095dcba642a26be68958b2f"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "7e4e87b10a316afd35a52c512089e2e9abeed60f69d5bbdcc023e84a1c18dd36"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "3d99f133c862a1ceac00d9976846abda4c3e32d4a095dcba642a26be68958b2f"
+    },
+    {
+      "path": "skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "3d99f133c862a1ceac00d9976846abda4c3e32d4a095dcba642a26be68958b2f"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "1180811e80f4e9c1c29f686be1fab8c34c91f507f7152e78fa04b877dc0de9c1"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "4fc3240f9bef4b8dcb70c184cdf0c6109a8cb57f2160698a92595662a7214e55"
+    },
+    {
+      "path": "tests/test_reach_upgrade.py",
+      "sha256": "3041f9e94239cae748377ae9def367617d6dc23dcac3a3db6c9ba82b0eb9cea1"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-4-spec.md",
+      "sha256": "c5634ec9323f8a5962a852432248957f7737ba1975a1706ffd16abad1d5dbfbb"
+    }
+  ],
+  "head": "cd8da21027dfd31fa1bd7464001c73f6582378a6",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the existing provider inventory and exact historical release digest repair against O8. Is anything blocking these delivery repairs? Use F1, F2 etc only for actionable findings. Keep regex edge cases out of scope.",
+  "separate": [
+    ".planning/milestones/python-regex-review/notes/phase-4-spec.md"
+  ],
+  "subject": "phase",
+  "version": 1
+}
