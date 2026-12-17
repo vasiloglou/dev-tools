@@ -406,7 +406,7 @@
     },
     "skills/commit-checks/references/components-check.yml": "2106b358c82405cc29bcb2d653e594b23877281e127082244c636873e0602af9",
     "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
-    "skills/commit-checks/references/upgrade-prior.json": "49d154de383df98a43b2240b3fdb1a06b954358dd6aa8bba4ca2f5abc8922001",
+    "skills/commit-checks/references/upgrade-prior.json": "c9bf91f0d2eb542b35a7f264d5a7150df8da9c4088a5c2354b065b8d2a17f5b7",
     "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
     "skills/components/SKILL.md": {
       "dvtm": "e8e9d29aa19de5e340341b796b2875d8284b36e2bdf93961368eb793b133bb84",
