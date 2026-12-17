@@ -954,9 +954,15 @@ dest = ".claude/skills/process-phase/scripts/milestone_state.py"</pre>
   <p>For a record-format close, the hook checks a successful gate and the
     owner's approval bound to the exact plan. Its residual count is
     <code>unknown</code>. Follow <code>residuals.source</code> to the close record
-    to read what the owner accepted. For a native close, the hook checks the
-    decision, attestation and question sweep. The source points to the verification
-    file, and the count includes only accepted residuals with owners.</p>
+    to read what the owner accepted. For a native close, <code>milestone close</code>
+    verifies the evidence and caches a private receipt for this worktree under
+    <code>~/.local/state/dev-tools/close-v1/</code>. The hook checks the receipt
+    and cited evidence. The verification file lists the accepted residuals with owners.</p>
+  <p>After cloning or losing the receipt, run
+    <code>milestone refresh-close --name NAME --phase phase-N --harness HARNESS</code>
+    with the installed phase tool. Supply the terminal phase and the current
+    harness (<code>codex</code> or <code>claude</code>). Refresh verifies the
+    original close revision and rebuilds the receipt.</p>
   <p>Unrelated maintenance can leave the close visible. An intervening merge,
     newer milestone activity, damaged evidence or a lookup that exceeds its
     limits can hide a real close. Inspect the records if <code>completion</code>

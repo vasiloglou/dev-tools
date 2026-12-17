@@ -185,13 +185,15 @@ and their count. Unrelated maintenance can leave the close visible.
 
 For a record-format close, the hook checks a successful gate and the owner's
 ruling bound to the exact plan. Read the cited close record for residuals when
-the count is `unknown`. For a native close, it checks the decision, attestation
-and question sweep. Follow `residuals.source` to the verification file for
-the count of accepted residuals with owners. Answered and deferred questions
-are excluded. An intervening merge, a newer milestone event, changed evidence
-or an incomplete or over-budget lookup can hide a historical close. Inspect
-the records when `completion` is absent. The owning workflow still decides
-whether an owner gate permits changes.
+the count is `unknown`. For a native close, `milestone close` caches a private
+receipt for this worktree after verification. The hook reads the receipt and
+checks the cited evidence. Follow `residuals.source` to the verification file
+for the accepted residuals with owners. After cloning or losing the receipt,
+run `milestone refresh-close --name NAME --phase phase-N --harness HARNESS`
+with the terminal phase to verify the original close and rebuild the receipt.
+An intervening merge, newer milestone activity, changed evidence or a lookup
+that exceeds its limits can hide a close. Inspect the records when `completion`
+is absent. The owning workflow decides whether an owner gate permits changes.
 
 Add `--write-guard` to preview and apply to also register a `PreToolUse`
 handler for each enabled harness. Subsequent applies preserve the selection.

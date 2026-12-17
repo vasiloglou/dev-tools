@@ -11494,6 +11494,8 @@ def test_verified_native_close(native_progress, monkeypatch):
     from test_workflow_routing_setup import snapshot
 
     p = native_progress
+    # ProgressProject gives both installed commands and submit hooks this disposable HOME.
+    cache = Path(p.env["HOME"]) / ".local/state/dev-tools/close-v1"
     # Milestone plugins ship a .planning marker. Bind the native project and its
     # spec receipt to that root before either the plan review or the phase start.
     p.planning = p.planning.rename(p.root / ".planning")
@@ -11553,6 +11555,46 @@ def test_verified_native_close(native_progress, monkeypatch):
                 if "corrections" in completion:
                     assert type(actual["completion"]["corrections"]["count"]) is int
         assert results[0].stdout == results[1].stdout
+
+    def correct_close(close):
+        correction = close.with_name("004-close-records.md")
+        correction.write_text(
+            "---\nmilestone: reader\nstation: close-records\nscope: close-records\n"
+            "skill: process-milestone\ndate: 2026-01-02\ngate:\n  command: git diff --check\n  exit: 0\n"
+            f"evidence:\n  - path: {close.relative_to(p.root)}\n    sha256: {progress_digest(close)}\n"
+            "---\n\nClarify the recorded date.\n")
+        commit_with_trailer(p.root, "docs(close-records): clarify the date", str(correction.relative_to(p.root)))
+        return correction.relative_to(p.planning).as_posix()
+
+    def check_refresh(close, published, completion):
+        latest = correct_close(close)
+        corrected = completion | {"corrections": {"count": 1, "latest": latest}}
+        observe(corrected)
+        published.unlink()
+        observe()
+        assert not published.exists()
+
+        head = git_in(p.root, "rev-parse", "HEAD")
+        before = snapshot(p.root)
+        p.unit("refresh-close")
+        assert git_in(p.root, "rev-parse", "HEAD") == head and snapshot(p.root) == before
+        original = published.read_bytes()
+        data = json.loads(original)
+        assert data["revision"] == completion["revision"]
+        observe(corrected)
+
+        for altered in (dict(data, sha256="0" * 64), dict(data, record="../003-close.md"), dict(data, count=True)):
+            published.write_text(json.dumps(altered))
+            observe()
+        published.write_bytes(original)
+        published.chmod(0o644)
+        observe()
+        published.chmod(0o600)
+        target = published.rename(published.with_suffix(".saved"))
+        published.symlink_to(target)
+        observe()
+        target.replace(published)
+        observe(corrected)
 
     answer = {"answer": "The fixture remains in the test."}
     residual = {"residual": "Owner retains local evidence.", "owner": "project owner"}
@@ -11620,23 +11662,40 @@ def test_verified_native_close(native_progress, monkeypatch):
             ruling.write_text("Not approved.\n" if case == "prose" else "dvt-decision " + json.dumps(decision) + "\n")
             close = p.record("reader", "close", 3, EXIT_CHECK, evidence, output="false")
             commit(p.root)
+            revision = git_in(p.root, "rev-parse", "HEAD")
+            binding = b"\0".join((bytes(p.root.resolve()), os.fsencode(p.planning.name), revision.encode("ascii")))
+            published = cache / (hashlib.sha256(binding).hexdigest() + ".json")
+            assert not published.exists()
             if error:
                 p.unit("close", error=error)
+                assert not published.exists()
                 observe()
+                if case == "decision":
+                    # A correction cannot turn the original refusal into a verified close.
+                    correct_close(close)
+                    p.unit("refresh-close", error=re.compile(".+"))
+                    assert not published.exists()
+                    observe()
             else:
+                exercise_refresh = count == 1 and case == "owner"
+                if exercise_refresh:
+                    observe()
+                    assert not published.exists()
                 assert p.unit("close")["status"] == "closed"
+                assert published.is_file() and not published.is_symlink()
+                assert published.stat().st_mode & 0o077 == 0
+                assert cache.stat().st_mode & 0o077 == 0
+                data = json.loads(published.read_bytes())
+                assert (data["revision"], data["record"], data["sha256"]) == (
+                    revision, close.relative_to(p.root).as_posix(), progress_digest(close))
+                assert set(data["evidence"]) == {item.relative_to(p.root).as_posix() for item in evidence}
+                assert type(data["count"]) is int and data["count"] == count
                 completion = {"milestone": "reader", "state": "closed", "record": "milestones/reader/003-close.md",
-                              "revision": git_in(p.root, "rev-parse", "HEAD"),
+                              "revision": revision,
                               "residuals": {"count": count, "source": "milestones/reader/evidence/close/verification.json"}}
                 observe(completion)
-                correction = close.with_name("004-close-records.md")
-                correction.write_text(
-                    "---\nmilestone: reader\nstation: close-records\nscope: close-records\n"
-                    "skill: process-milestone\ndate: 2026-01-02\ngate:\n  command: git diff --check\n  exit: 0\n"
-                    f"evidence:\n  - path: {close.relative_to(p.root)}\n    sha256: {progress_digest(close)}\n"
-                    "---\n\nClarify the recorded date.\n")
-                commit_with_trailer(p.root, "docs(close-records): clarify the date", str(correction.relative_to(p.root)))
-                observe(completion | {"corrections": {"count": 1, "latest": "milestones/reader/004-close-records.md"}})
+                if exercise_refresh:
+                    check_refresh(close, published, completion)
             git_in(p.root, "reset", "--hard", parent)
 
 

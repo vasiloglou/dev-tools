@@ -1596,21 +1596,22 @@ Native milestone progress for phase_tool. Only transitions write a checkpoint.
 | `Milestone.inventory(self, rev, *, refresh)` | method | 855 | Check landing order on the base. Follow individual records through merges separately. |
 | `Milestone.latest(self, rev, scope, code)` | method | 878 | (no docstring) |
 | `Milestone.introduction(self, rev, path)` | method | 884 | (no docstring) |
-| `Milestone.record(self, revision, path, scope)` | method | 889 | (no docstring) |
-| `Milestone.original(self, landing, path, sha)` | method | 896 | A squash may retain the bytes but lose the parents. Require the actual proof. |
-| `Milestone.completion(self)` | method | 923 | Replay the same proof for a requested phase and each of its prerequisites. |
-| `Milestone.coverage(self, rev, receipt, spec)` | method | 982 | (no docstring) |
-| `Milestone.approval_at(self, rev)` | method | 1037 | Validate a receipt against the plan gate, ruling and dependencies then present. |
-| `Milestone.approval_history(self, revision)` | method | 1095 | Validate the approval chain independently of later execution checkpoints. |
-| `Milestone.state(self, revision)` | method | 1139 | (no docstring) |
-| `Milestone.matches_previous(self, parent, path, previous)` | method | 1144 | (no docstring) |
-| `Milestone.other_goldens(self, rev, receipt, paths)` | method | 1149 | Account only for exact declarations approved for other units on this topic. |
-| `Milestone.checkpoint(self, revision, versions, latest)` | method | 1185 | (no docstring) |
-| `Milestone.branches(self, pl, tool, receipt, judge)` | method | 1213 | (no docstring) |
-| `Milestone.publish(self, checkpoint)` | method | 1230 | Serialize cooperating writers and replace only after rechecking the snapshot. |
-| `Milestone.publish_note(self, path, value, create, prefix)` | method | 1234 | (no docstring) |
-| `observe(pl, args, tool)` | function | 1238 | (no docstring) |
-| `run(pl, args, tool)` | function | 1366 | Check or advance exactly the requested milestone unit. |
+| `Milestone.cache_close(self, receipt)` | method | 889 | (no docstring) |
+| `Milestone.record(self, revision, path, scope)` | method | 912 | (no docstring) |
+| `Milestone.original(self, landing, path, sha)` | method | 919 | A squash may retain the bytes but lose the parents. Require the actual proof. |
+| `Milestone.completion(self)` | method | 946 | Replay the same proof for a requested phase and each of its prerequisites. |
+| `Milestone.coverage(self, rev, receipt, spec)` | method | 1005 | (no docstring) |
+| `Milestone.approval_at(self, rev)` | method | 1060 | Validate a receipt against the plan gate, ruling and dependencies then present. |
+| `Milestone.approval_history(self, revision)` | method | 1118 | Validate the approval chain independently of later execution checkpoints. |
+| `Milestone.state(self, revision)` | method | 1162 | (no docstring) |
+| `Milestone.matches_previous(self, parent, path, previous)` | method | 1167 | (no docstring) |
+| `Milestone.other_goldens(self, rev, receipt, paths)` | method | 1172 | Account only for exact declarations approved for other units on this topic. |
+| `Milestone.checkpoint(self, revision, versions, latest)` | method | 1208 | (no docstring) |
+| `Milestone.branches(self, pl, tool, receipt, judge)` | method | 1236 | (no docstring) |
+| `Milestone.publish(self, checkpoint)` | method | 1253 | Serialize cooperating writers and replace only after rechecking the snapshot. |
+| `Milestone.publish_note(self, path, value, create, prefix)` | method | 1257 | (no docstring) |
+| `observe(pl, args, tool)` | function | 1261 | (no docstring) |
+| `run(pl, args, tool)` | function | 1397 | Check or advance exactly the requested milestone unit. |
 
 ## skills.phase.process-phase.scripts.milestone_tests — `skills/phase/process-phase/scripts/milestone_tests.py`
 Components: phase.state
@@ -2022,10 +2023,10 @@ Live finalization and public replay for selected native units.
 | `question_sweep(questions, sweep)` | function | 505 | (no docstring) |
 | `close_check(m, state, rev)` | function | 514 | (no docstring) |
 | `attest(m, state, pl, args, close, reroute)` | function | 562 | (no docstring) |
-| `close_record(m, state)` | function | 580 | (no docstring) |
-| `roadmap_selection(db, pl, nn, path, rev)` | function | 610 | (no docstring) |
-| `roadmap(db, pl, args, nn, state, path)` | function | 644 | (no docstring) |
-| `roadmap_replay(db, pl, nn, path)` | function | 656 | Follow the original state transition, even if the project later changes settings. |
+| `close_record(m, state, *, refresh)` | function | 580 | (no docstring) |
+| `roadmap_selection(db, pl, nn, path, rev)` | function | 618 | (no docstring) |
+| `roadmap(db, pl, args, nn, state, path)` | function | 652 | (no docstring) |
+| `roadmap_replay(db, pl, nn, path)` | function | 664 | Follow the original state transition, even if the project later changes settings. |
 
 ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
 Components: review.rounds
@@ -2257,31 +2258,31 @@ Read worktree-bound context and guard supported native write requests.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `file_limit(path)` | function | 42 | (no docstring) |
-| `bounded_file(root, relative)` | function | 46 | (no docstring) |
-| `unique_object(pairs)` | function | 58 | (no docstring) |
-| `git_environment()` | function | 65 | (no docstring) |
-| `git(cwd, *args)` | function | 71 | (no docstring) |
-| `frontmatter(content, fields)` | function | 78 | Extract unambiguous flat fields from an existing workflow artifact. |
-| `phase_number(value)` | function | 123 | (no docstring) |
-| `branch_prefix(root, read)` | function | 130 | (no docstring) |
-| `phase_branch_owner(branch, prefix)` | function | 150 | (no docstring) |
-| `phase_registrations(state, phase, prefix)` | function | 166 | (no docstring) |
-| `roadmap_facts(root, planning, read, *, check_branch)` | function | 195 | (no docstring) |
-| `milestone_facts(root, planning)` | function | 241 | (no docstring) |
-| `provider_active(root, harness, config)` | function | 1578 | Recheck project enablement locally, without loading a plugin or executing project code. |
-| `opt_in(root, harness, script, guard)` | function | 1622 | (no docstring) |
-| `event_root(event, script, name)` | function | 1661 | (no docstring) |
-| `context(event, harness, script)` | function | 1673 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 1710 | Read bounded regular blob bytes from a Git revision. |
-| `plan_approval_revision(root, planning, head, phase)` | function | 1723 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
-| `roadmap_gate(root, planning, head)` | function | 1759 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 1823 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 1876 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 1908 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 1944 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 1989 | (no docstring) |
-| `main()` | function | 1993 | (no docstring) |
+| `file_limit(path)` | function | 36 | (no docstring) |
+| `bounded_file(root, relative)` | function | 40 | (no docstring) |
+| `unique_object(pairs)` | function | 52 | (no docstring) |
+| `git_environment()` | function | 59 | (no docstring) |
+| `git(cwd, *args)` | function | 65 | (no docstring) |
+| `frontmatter(content, fields)` | function | 72 | Extract unambiguous flat fields from an existing workflow artifact. |
+| `phase_number(value)` | function | 117 | (no docstring) |
+| `branch_prefix(root, read)` | function | 124 | (no docstring) |
+| `phase_branch_owner(branch, prefix)` | function | 144 | (no docstring) |
+| `phase_registrations(state, phase, prefix)` | function | 160 | (no docstring) |
+| `roadmap_facts(root, planning, read, *, check_branch)` | function | 189 | (no docstring) |
+| `milestone_facts(root, planning)` | function | 235 | (no docstring) |
+| `provider_active(root, harness, config)` | function | 571 | Recheck project enablement locally, without loading a plugin or executing project code. |
+| `opt_in(root, harness, script, guard)` | function | 615 | (no docstring) |
+| `event_root(event, script, name)` | function | 654 | (no docstring) |
+| `context(event, harness, script)` | function | 666 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 700 | Read bounded regular blob bytes from a Git revision. |
+| `plan_approval_revision(root, planning, head, phase)` | function | 713 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
+| `roadmap_gate(root, planning, head)` | function | 749 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 813 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 866 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 898 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 934 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 979 | (no docstring) |
+| `main()` | function | 983 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup

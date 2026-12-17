@@ -886,6 +886,29 @@ class Milestone:
         require(len(revisions) == 1, "BAD_RECORD", f"expected one committed record: {path}")
         return revisions[0]
 
+    def cache_close(self, receipt):
+        root = self.git.root
+        for path in (receipt["record"], *receipt["evidence"]):
+            literal_path(root, path)
+        home = Path.home()
+        folder = home / ".local/state/dev-tools/close-v1"
+        require(os.name == "posix" and folder.resolve() == folder and not folder.is_relative_to(root),
+                "CLOSE_CACHE", "use an unlinked private state directory outside the worktree")
+        for directory in (home, home / ".local", home / ".local/state", folder.parent, folder):
+            if directory != home:
+                directory.mkdir(mode=0o700, exist_ok=True)
+            info = directory.lstat()
+            mask = 0o077 if directory == folder else 0o022
+            require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid() and not info.st_mode & mask,
+                    "CLOSE_CACHE", f"untrusted state directory: {directory}")
+        planning = self.unit["planning_dir"]
+        binding = b"\0".join((os.fsencode(root), os.fsencode(planning), receipt["revision"].encode("ascii")))
+        with tempfile.TemporaryDirectory(dir=folder) as staging:
+            staged = Path(staging) / "receipt.json"
+            staged.write_bytes(encode(receipt))
+            staged.chmod(0o600)
+            staged.replace(folder / (digest(binding) + ".json"))
+
     def record(self, revision, path, scope):
         gates, citations = record_fields(self.read(revision, path, "BAD_RECORD"), self.name, scope)
         for source, sha in citations.items():
@@ -1236,8 +1259,15 @@ class Milestone:
 
 
 def observe(pl, args, tool):
-    checkout = Checkout(pl.root, tool)
+    refresh = args.action == "refresh-close"
+    head = git(pl.root, "rev-parse", "--verify", "HEAD").decode().strip() if refresh else None
+    checkout = Checkout(pl.root, tool, revision=head)
     milestone = Milestone(checkout, tool.PLANNING, args.name, args.phase)
+    if refresh:
+        name = milestone.latest(head, "close", "MISSING_RECORD")
+        rev = milestone.introduction(head, f"{milestone.home}/{name}")
+        checkout = Checkout(pl.root, tool, revision=rev)
+        milestone = Milestone(checkout, tool.PLANNING, args.name, args.phase)
     records = milestone.inventory(checkout.head)
     result = dict(target=milestone.target, head=checkout.head, branch=checkout.branch)
     if args.action == "setup":
@@ -1285,12 +1315,13 @@ def observe(pl, args, tool):
         require("acceptance" in receipt, "BAD_ACCEPTANCE", "the approved spec did not select locked tests")
         require(not recorded and state.status == "active", "INVALID_TRANSITION", "need an active milestone phase")
     result["token"] = digest(encode(result))
-    if args.action in ATTEST or args.action == "close":
+    verify_close = args.action in ("close", "refresh-close")
+    if args.action in ATTEST or verify_close:
         close = args.action != "attest"
         require("verification" in receipt and recorded == close, "VERIFICATION_REQUIRED",
                 "attest an active version 2 phase or use its completed terminal phase for close")
-        if args.action == "close":
-            return verification()["close_record"](milestone, state)
+        if verify_close:
+            return verification()["close_record"](milestone, state, refresh=refresh)
         require(args.expect == result["token"], "STALE", "use --expect with the current status token")
         require(state.status == "active" and not any(r.endswith("-close.md") for r in records),
                 "INVALID_TRANSITION", "attest before recording completion or close")

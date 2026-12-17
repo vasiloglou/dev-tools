@@ -9081,7 +9081,7 @@ def build_parser() -> Parser:
     p = sub.add_parser("milestone", parents=[common], allow_abbrev=False,
                        help="check native milestone evidence or checkpoint a phase")
     p.add_argument("action", choices=("setup", "status", "check", "branch", "start", "pause", "resume", "amend",
-                                      "complete", "attest", "attest-close", "close",
+                                      "complete", "attest", "attest-close", "close", "refresh-close",
                                       "red", "lock", "check-lock", "relock", "green", "verify",
                                       "wave-start", "wave-resume", "wave-rehearse", "wave-audit",
                                       "wave-review", "wave-accept"))
