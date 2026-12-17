@@ -161,6 +161,7 @@ def findings(helper, db, ledger, answer, reviewed, tested):
             repair = revision.decode().strip()
             require(reviewed != repair and ancestor(db, reviewed, repair) and ancestor(db, repair, tested),
                     code, "a repair must follow its reviewed head and be included in the later tested revision")
+    return rows
 
 
 def single_review(helper, run, peer, settings, raw, rendered, answer):
@@ -243,6 +244,9 @@ class Verification:
 
     def review(self, live, panel):
         db, number = self.db, self.row["round"]
+        self.close_ledgers = {}
+        self.deferred = {}
+        self.live_close = self.close and live
         require(type(number) is int and 0 < number <= 9999, REVIEW, "select the independent review round")
         self.read(f"{self.reviews}/{self.scope}-r{number}/brief.json", REVIEW)
         listing = git(db.root, "ls-tree", "-z", "--name-only", self.rev + ":" + self.reviews)
@@ -333,7 +337,11 @@ class Verification:
                 require(db.tree(settings_at, SETTINGS) == db.tree(self.rev, SETTINGS), REVIEW,
                         "the Kimi round requires the protected review settings")
             reviewer = single_review(helper, run, reviewer, settings, raw, rendered, answer)
-        findings(helper, db, ledger, answer, reviewed, self.head)
+        rows = findings(helper, db, ledger, answer, reviewed, self.head)
+        # Replay historical attestations made before close ledgers carried stable keys.
+        if self.close and rows and (self.live_close or "Key" in rows[0]):
+            self.close_findings(helper, rows, reviewed)
+            self.close_ledgers[prefix + "/FINDINGS.md"] = ledger.encode()
         if live and panel:
             result = helper["read_panel_gate"](settings, packet, binding["round_id"], self.selection["driver"],
                                                binding["packet_sha256"], superseded=superseded)
@@ -342,10 +350,49 @@ class Verification:
             self.status(script, prefix, superseded)
         return reviewed, reviewer
 
+    def close_findings(self, helper, rows, reviewed):
+        """Carry verified dispositions across rounds, independent of reviewer numbering."""
+        seen = set()
+        for row in rows:
+            key = row.get("Key")
+            impact = row.get("Impact")
+            status = row["Disposition"].lower()
+            require(text(key) and key not in seen and row.get("Criterion") in self.required
+                    and text(row.get("Reproducer")) and text(row.get("Owner"))
+                    and impact in ("none", "wrong-answer", "data-loss", "safety", "resource", "missing-evidence"),
+                    "FINDINGS", "bind each close finding to its key, exit criterion, impact, reproducer and owner")
+            seen.add(key)
+            for field in ("Artifact", "Evidence"):
+                path, _, sha = row.get(field, "").rpartition("@")
+                safe(self.db.root, path)
+                require(not helper["looks_secret"](path)
+                        and digest(self.db.historical(reviewed, path, "FINDINGS")) == sha,
+                        "FINDINGS", "pin the affected artifact and evidence at the reviewed revision")
+            if impact != "none":
+                require(row["Class"].lower() == "blocking" and status == "fixed", "FINDINGS",
+                        "escalate unresolved correctness, loss, safety, resource or evidence failures")
+            if status == "fixed":
+                require(self.required[row["Criterion"]] in row["Notes"], "FINDINGS",
+                        "cite the successful regression gate for the repaired criterion")
+            previous = self.deferred.get(key)
+            if (previous and impact == "none"
+                    and previous["Evidence"].rpartition("@")[2] == row["Evidence"].rpartition("@")[2]):
+                require(status == "deferred" and all(row.get(k) == previous[k] for k in ("Owner", "Target", "Criterion")),
+                        "FINDINGS", "retain the deferral unless evidence or required impact changes")
+            if status == "deferred":
+                require(text(row.get("Target")), "FINDINGS", "name a follow-up target")
+                self.deferred[key] = row
+            else:
+                self.deferred.pop(key, None)
+
     def review_inputs(self, helper, prefix, base, reviewed, brief):
         db = self.db
         blobs = {p: db.historical(reviewed, p, REVIEW) for p in self.files}
         if self.close:
+            for path, ledger in self.close_ledgers.items():
+                require(db.historical(reviewed, path, REVIEW) == ledger, REVIEW,
+                        "retain prior close dispositions unchanged in the next review")
+                blobs[path] = ledger
             blobs[self.path] = db.historical(reviewed, self.path, REVIEW)
             return blobs, {}, set()
         paths = changes(db, base, reviewed)

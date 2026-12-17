@@ -12086,6 +12086,74 @@ def test_verified_native_evidence(native_progress):
     p.unit("complete", error="BAD_RECORD")
 
 
+def test_close_ledger_replay(native_progress):
+    import runpy
+    from types import SimpleNamespace
+    from test_review_tool import fixture_round
+
+    p = native_progress
+    state = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/milestone_state.py"))
+    verify = state["verification"]()["Verification"]
+    plan, proof = p.root / "plan.md", p.root / "measure.txt"
+    plan.write_text("The reader returns the correct row.")
+    proof.write_text("One row returned")
+    commit(p.root)
+    base = git_in(p.root, "rev-parse", "HEAD")
+    path = p.root / "evidence/close/verification.json"
+    first, second = [p.root / f"reviews/close-r{i}" for i in (1, 2)]
+    answer = "F1. Check the private memory probe.\nVERDICT: CHANGES_REQUESTED\n"
+
+    def ledger(owner="maintainer", impact="none"):
+        return ("| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes | Key | Criterion | "
+                "Impact | Reproducer | Artifact | Evidence | Owner | Target |\n"
+                f"| F1 | Probe | yes | hardening | deferred | | {EXIT_CHECK} | probe | exit | "
+                f"{impact} | read one row | plan.md@{progress_digest(plan)} | measure.txt@{progress_digest(proof)} "
+                f"| {owner} | memory audit |\n")
+
+    def check():
+        db = state["Checkout"](p.root, SimpleNamespace(PLUGIN=p.plugin))
+        test = verify(db, {}, progress_digest(plan), "close", base, "evidence/close", "reviews",
+                      dict(VERIFICATION, refactoring=True), {"exit": EXIT_CHECK}, ["plan.md"], "main", "")
+        test.results(db.head)
+        return test.review(True, False)
+
+    verification_fixture(p, plan, path, [EXIT_CHECK], sweep={})
+    commit(p.root)
+    fixture_round(p, first, files=[plan, path], answer=answer)
+    previous = first / "FINDINGS.md"
+    previous.write_text(ledger())
+    commit(p.root)
+    assert check() == "claude"
+    verification_fixture(p, plan, path, [EXIT_CHECK], sweep={}, round=2)
+    commit(p.root)
+    fixture_round(p, second, files=[plan, path, previous], answer=answer)
+    current = second / "FINDINGS.md"
+    current.write_text(ledger())
+    commit(p.root)
+    assert check() == "claude"
+    impacts = ("wrong-answer", "data-loss", "safety", "resource", "missing-evidence")
+    for invalid in (ledger(owner=""), ledger(owner="someone else"), *(ledger(impact=x) for x in impacts),
+                    ledger().replace(progress_digest(proof), "0" * 64)):
+        current.write_text(invalid)
+        commit(p.root)
+        with pytest.raises(state["Refusal"], match="FINDINGS"):
+            check()
+
+    # A demonstrated gap may reopen the probe. Correct only the evidence,
+    # cite the repair and require a new review with both retained ledgers.
+    gap = ledger(impact="missing-evidence")
+    proof.write_text("One row returned, peak 64 KiB")
+    commit(p.root)
+    repair = git_in(p.root, "rev-parse", "HEAD")
+    current.write_text(gap.replace("hardening | deferred | |", f"blocking | fixed | {repair} |"))
+    commit(p.root)
+    verification_fixture(p, plan, path, [EXIT_CHECK], sweep={}, round=3)
+    commit(p.root)
+    fixture_round(p, p.root / "reviews/close-r3", files=[plan, path, previous, current])
+    commit(p.root)
+    assert check() == "claude"
+
+
 def test_verified_native_close(native_progress, monkeypatch):
     from test_ontology_admission import verify_entry_fixture
     from test_review_tool import fixture_round

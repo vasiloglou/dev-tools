@@ -1,6 +1,6 @@
 {
   "name": "dvtm",
-  "version": "0.2.80",
+  "version": "0.2.81",
   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
   "author": {
     "name": "vasiloglou",

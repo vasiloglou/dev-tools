@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing locked controller ledger and native close verifier to bound paid attempts and retain prior dispositions.",
+  "files": [
+    "skills/coders/scripts/usage_controller.py",
+    "skills/phase/process-phase/scripts/phase_verification.py"
+  ],
+  "receipts": [
+    "f90558c535194f93b2f8e7b140af1d57",
+    "fa28fd7a40224ed5b1273451fef58b91"
+  ],
+  "version": 1,
+  "id": "bc8610c1ff8542689d7918e86e974d5c"
+}

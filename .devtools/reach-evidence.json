@@ -29705,6 +29705,23 @@
         "stdout": ""
       }
     },
+    "3b3c82a35549f848d3f5a8f4489addbfd55d6f39b464d0ba4535a622851bb30e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_controller.py _Progress.run at base line 1092. Keep the close sequence and repeat exit gates and independent review after authorized evidence corrections. Replay both plugin builds and check close progress in tests/test_usage_progress.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3b41f43e7af42ddc96e26f0e6e66beb47d87f5451c627ca7ce15d09e998dbf8c": {
       "base": {
         "argv": [
@@ -70213,6 +70230,23 @@
         "stdout": ""
       }
     },
+    "88dd160c67ec2923920bc1f288a06a8895c20aa69ad02cc16dbfadae19707276": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_controller.py _Progress.effect at base line 936. Keep the same independent review callback and reserve capacity before budgeted dispatch. Replay both plugin builds and check close progress in tests/test_usage_progress.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "88e1efd8e031dec16af0eb84109176ba6b000f523b6b44495a6797e084d11199": {
       "base": {
         "argv": [
@@ -96999,6 +97033,23 @@
     },
     "bc269b0c018c394417a83903fe2285f58f60efca8a1330c288c9d276bf226a36": {
       "disposition": "Phase 6. Probes.install line 1556, column 58, json.dumps. Repeat the local capture declarations in project settings to create a duplicate. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bc2fdd3ce0f170372c19240dd2cebbcf858601e18dcbbbc9d134bb9b713fd8c6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_controller.py _Progress.effect at base line 938. Keep stage delegation and the unchanged attestation proof check. Close recovery has its own reservation. Replay both plugin builds and check close progress in tests/test_usage_progress.py.",
       "head": {
         "argv": [
           "--check"

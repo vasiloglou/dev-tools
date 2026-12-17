@@ -313,6 +313,120 @@ def test_desktop_route_optional_declined(case, desktop_route):
     assert not list(Path(case.route["trace_root"]).iterdir())
 
 
+def milestone_limits(**changes):
+    return dict(milestone="fixture", plan_sha256="a" * 64, implementation=2, recovery=1, review=3,
+                seconds=300, micro_usd=20, costs=dict(qualification=1, implementation=2, recovery=3, review=4)) | changes
+
+
+def test_close_budget_startup_refusal(case):
+    case.route.update(max_turns=2, max_startups=3, milestone_budget=milestone_limits(implementation=1, micro_usd=3))
+    case.drive()
+    case.fault = "mcp-disabled"
+    with pytest.raises(case.controller.ConfigurationDrift):
+        case.drive("implementation")
+    assert case.controller.milestone_usage(case.route)["remaining"]["implementation"] == 1
+    case.fault = ""
+    assert case.drive("implementation")["status"] == "completed"
+    used = case.controller.milestone_usage(case.route)["used"]
+    assert used["implementation"] == 1 and used["micro_usd"] == 3
+
+
+@pytest.mark.parametrize("changed", [False, True])
+def test_close_budget_resume(case, monkeypatch, changed):
+    case.route["milestone_budget"] = milestone_limits(review=1)
+    supervisor, walk = setup_walk(case, monkeypatch, selection())
+    supervisor.completed = PHASES.copy()
+    supervisor.receipts.update(PHASES)
+    supervisor.fail["sweep"] = False
+    git = case.controller.history.git
+    git(case.b, "add", "note.txt")
+    git(case.b, "-c", "user.name=Fixture", "-c", "user.email=f@invalid", "commit", "-qm", "candidate")
+    with pytest.raises(case.controller.Blocked, match="sweep"):
+        walk()
+    supervisor.fail.clear()
+    supervisor.review_current = lambda stage, unit: True
+    if changed:
+        git(case.b, "-c", "user.name=Fixture", "-c", "user.email=f@invalid", "commit", "-qm", "fresh", "--allow-empty")
+        with pytest.raises(case.controller.Blocked, match="review"):
+            walk()
+        assert not supervisor.closed
+    else:
+        assert walk()["status"] == "completed"
+    assert supervisor.effects.count((None, "close-review")) == 1
+    usage = case.controller.milestone_usage(case.route)
+    assert usage["used"]["review"] == 1 and usage["remaining"]["review"] == 0
+    assert usage["used"]["micro_usd"] == 5
+
+
+@pytest.mark.parametrize("recovery", [0, 1])
+def test_close_budget_evidence_only(case, monkeypatch, recovery):
+    case.route["milestone_budget"] = milestone_limits(recovery=recovery)
+    host, walk = setup_walk(case, monkeypatch, selection())
+    host.completed = PHASES.copy()
+    host.receipts.update(PHASES)
+    review = host.review
+
+    def correction(stage, unit):
+        review(stage, unit)
+        return "repair-evidence" if host.effects.count((None, "close-review")) == 1 else True
+
+    host.review = correction
+    if recovery:
+        assert walk()["status"] == "completed"
+        assert [stage for _, stage in host.effects] == ["plan", "exit-gates", "close-review",
+                                                        "close-recovery", *CLOSE_STAGES]
+    else:
+        with pytest.raises(case.controller.Blocked, match="budget"):
+            walk()
+        assert not host.closed and host.effects[-1] == (None, "close-review")
+    used = case.controller.milestone_usage(case.route)["used"]
+    assert (used["review"], used["recovery"], used["micro_usd"]) == ((2, 1, 12) if recovery else (1, 0, 5))
+
+
+def test_close_budget_expired_review_never_closes(case, monkeypatch):
+    case.route["milestone_budget"] = milestone_limits()
+    host, walk = setup_walk(case, monkeypatch, selection())
+    host.completed = PHASES.copy()
+    host.receipts.update(PHASES)
+
+    def late_review(stage, unit):
+        clock = case.controller.time
+        expired = clock.time() + 301
+        monkeypatch.setattr(clock, "time", lambda: expired)
+        return True
+
+    host.review = late_review
+    with pytest.raises(case.controller.Blocked, match="budget"):
+        walk()
+    assert not host.closed and (None, "sweep") not in host.effects
+    assert case.controller.milestone_usage(case.route)["used"]["review"] == 1
+
+
+@pytest.mark.parametrize("limit", ["micro_usd", "seconds", "implementation", "recovery"])
+def test_close_budget_bounds(case, monkeypatch, limit):
+    from test_usage_controller import review_confirmation, review_settle
+
+    case.route["milestone_budget"] = milestone_limits(**{limit: int(limit in ("micro_usd", "seconds"))})
+    case.drive()
+    if limit == "seconds":
+        clock = case.controller.time
+        expired = clock.time() + 5
+        monkeypatch.setattr(clock, "time", lambda: expired)
+    if limit == "recovery":
+        case.fault = "unknown-dispatch"
+        with pytest.raises(case.controller.Blocked):
+            case.drive("implementation")
+        review_settle(case, review_confirmation(case))
+        case.fault = ""
+    before = case.events("turn/start")
+    with pytest.raises(case.controller.Blocked, match="budget"):
+        case.drive("recovery" if limit == "recovery" else "implementation")
+    case.route.pop("milestone_budget")
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation")
+    assert case.events("turn/start") == before
+
+
 def test_progress_two_phases_and_close_once(case, monkeypatch):
     # The initiating chat resolves B while in A. Its supervisor enters B before advancing.
     monkeypatch.chdir(case.a)
