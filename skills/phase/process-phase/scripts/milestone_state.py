@@ -1269,6 +1269,9 @@ def observe(pl, args, tool):
         result["acceptance"] = receipt["acceptance"]
     if "verification" in receipt and not recorded:
         result.update(verification=receipt["verification"], review_base=state.activation)
+    if args.action in ("start", "resume", "amend", "wave-start", "wave-resume", "wave-accept",
+                       "verify", "attest", "complete"):
+        tool.require_current_index(pl, milestone.target)
     if args.action in ("start", "resume", "amend", "wave-start", "wave-resume", "attest"):
         tool.governed_phase(pl, args, "confirm" if args.action == "attest" else "enter",
                             args.phase, receipt["base_branch"], args.name)
@@ -1351,7 +1354,8 @@ def observe(pl, args, tool):
                     "start with the approved implementation harness")
         # The approved spec already exists. Confirm that artifact before changing progress.
         tool.require_ontology_start(pl, "phase", milestone.target)
-        tool.ontology_call(pl, "confirm", *pl.ontology_confirmation, "--artifact", milestone.spec)
+        selector, delivery = pl.ontology_confirmation
+        tool.ontology_call(pl, "confirm", *selector, "--artifact", milestone.spec, delivery=delivery)
         pl.ontology_confirmation = None
         if args.action == "start":
             verification()["begin"](milestone, pl, receipt, args)

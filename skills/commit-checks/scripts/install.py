@@ -432,7 +432,7 @@ def install(root, *, doctor=False, passive=False, after_sync=False, prepare_manu
 # The public report contains only the observations below. Paths, command
 # strings, configuration and Git diagnostics stay in the private context.
 ACTIONS = {
-    "index": ("inspect_index", "Check component scope and regenerate missing module pages."),
+    "index": ("inspect_index", "Run components Build or Update and verify the complete catalog before workflow entry."),
     "graph": ("inspect_graph", "Review graph generation in the components skill."),
     "ownership": ("review_policy", "Review the owner's policy mode and expiry."),
     "hook": ("install_hook", "Check the effective core.hooksPath and confirm the intended local binding before changing the hook."),
@@ -1069,7 +1069,8 @@ def print_features(report: dict, *, as_json: bool) -> None:
         return
     print("  ".join(f"{key}={report[key] or '-'}" for key in (
         "as_of", "harness", "workflow", "delivery", "provider", "inspector_version", "delivery_version")))
-    print("Local setup only. Execution, freshness and PR enforcement are unverified.")
+    print("Local setup only. Execution, freshness and PR enforcement are unverified. "
+          "Component pages show presence. Run workflow-check to verify the catalog before entry.")
     print("feature        intent     setup         verification  evidence           action")
     guidance = []
     if report["action"]:

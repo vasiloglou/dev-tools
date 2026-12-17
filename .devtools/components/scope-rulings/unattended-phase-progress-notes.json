@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": ".planning/milestones/unattended-phase-progress/notes",
+  "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+  "inventory_sha256": "bdbcf9b360d6fd963fe86a615e2a95132a3f00770faeacd28e45c70afec79c01"
+}

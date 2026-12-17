@@ -106,8 +106,482 @@ def commit(project):
                    cwd=project, check=True)
 
 
+INDEX_CORPUS = ROOT / ".planning/milestones/required-component-index/notes/phase-1-corpus"
+WORKFLOW_READER = ROOT / "plugins/dvtm/skills/components/scripts/components_index.py"
+
+
+def index_fixture(tmp_path, *, update=False):
+    inputs = INDEX_CORPUS / "inputs"
+    root = tmp_path / "consumer"
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    shutil.copytree(inputs / ".devtools", root / ".devtools")
+    shutil.copytree(inputs / "host", root / "host")
+    docs = root / ".devtools/components"
+    docs.mkdir()
+    entry = (inputs / "entry.md").read_bytes()
+    if update:
+        shutil.copytree(inputs / "update/host", root / "host", dirs_exist_ok=True)
+        entry += (inputs / "update/entry.md").read_bytes()
+    (docs / "COMPONENTS.md").write_bytes(entry)
+    subprocess.run([sys.executable, WORKFLOW_READER, "write"], cwd=root, check=True, capture_output=True)
+    return root, docs, json.loads((inputs / ("update" if update else "") / "queries.json").read_bytes())
+
+
+def inspect_fixture(root, code, cause, queries=None):
+    cmd = [sys.executable, WORKFLOW_READER, "workflow-check", "--workflow", "milestone", "--target", "demo"]
+    if queries is not None:
+        cmd.append("--verify-stdin")
+    result = subprocess.run(cmd, cwd=root, input=json.dumps(queries).encode(), capture_output=True)
+    assert result.returncode == code and not result.stderr, result.stdout + result.stderr
+    response = json.loads(result.stdout)
+    assert response["cause"] == cause, response
+    return response
+
+
+@pytest.mark.parametrize("case", ["scope", "queries", "coverage", "entries", "boundaries", "delivery", "empty"])
+def test_workflow_index_verification(tmp_path, case):
+    root, docs, queries = index_fixture(tmp_path, update=case == "queries")
+    inputs = INDEX_CORPUS / "inputs"
+    proof = docs / "verification.json"
+
+    def write():
+        subprocess.run([sys.executable, WORKFLOW_READER, "write"], cwd=root, check=True, capture_output=True)
+
+    if case == "scope":
+        shutil.copytree(inputs / "scope", root, dirs_exist_ok=True)
+        commit(root)
+        (root / ".gitignore").write_text("vendor/mirror/\n")
+        (root / "vendor/mirror/ignored.py").write_text("ignored = True\n")
+        inspect_fixture(root, 2, "ambiguous_scope")
+        approval = (inputs / "scope-approval.json").read_text().strip()
+        key = "devtools.componentScopeApproval"
+        def approve(value):
+            subprocess.run(["git", "config", "--local", "--replace-all", key, value], cwd=root, check=True)
+
+        approve(json.dumps(json.loads(approval), indent=2))
+        inspect_fixture(root, 0, "verified", queries)
+        inventory = json.loads((INDEX_CORPUS / "answers/mirror-inventory.json").read_bytes())
+        inventory["files"] = [[p, hashlib.sha256((root / p).read_bytes()).hexdigest()] for p, _ in inventory["files"]]
+        expected = json.loads((INDEX_CORPUS / "answers/mirror-verification.json").read_bytes())
+        raw = (json.dumps(inventory, sort_keys=True, separators=(",", ":")) + "\n").encode()
+        expected["inventory_sha256"] = hashlib.sha256(raw).hexdigest()
+        assert json.loads(proof.read_bytes()) == expected
+        before = proof.read_bytes()
+        mirror = root / "vendor/mirror/x.py"
+        original = mirror.read_bytes()
+        mirror.write_bytes(original + b"\n")
+        inspect_fixture(root, 2, "ambiguous_scope", queries)
+        mirror.write_bytes(original)
+        ruling = root / "decisions/mirror.json"
+        ruling_bytes = ruling.read_bytes()
+        ruling.write_bytes(ruling_bytes + b"\n")
+        subprocess.run(["git", "add", "--", "decisions/mirror.json"], cwd=root, check=True)
+        ruling.write_bytes(ruling_bytes)
+        inspect_fixture(root, 2, "ambiguous_scope")
+        subprocess.run(["git", "restore", "--staged", "--", "decisions/mirror.json"], cwd=root, check=True)
+        subprocess.run(["git", "config", "--local", "--add", key, approval], cwd=root, check=True)
+        inspect_fixture(root, 2, "ambiguous_scope")
+        approve(approval)
+        for filename, cause in [("client.TS", "unsupported_source"), ("unknown.py", "ambiguous_scope")]:
+            path = root / filename
+            path.touch()
+            assert filename in inspect_fixture(root, 2, cause)["recovery"]
+            path.unlink()
+        mirror.unlink()
+        mirror.symlink_to(root / "host/greet.py")
+        inspect_fixture(root, 2, "unsafe_path")
+        assert proof.read_bytes() == before
+    elif case == "queries":
+        inspect_fixture(root, 3, "missing_proof")
+        inspect_fixture(root, 0, "verified", queries)
+        before = proof.read_bytes()
+        cases = queries["cases"]
+        for invalid in [cases[:1], cases + cases[:1], [dict(cases[0], positive="say hello"), cases[1]]]:
+            inspect_fixture(root, 2, "invalid_probes", dict(version=1, cases=invalid))
+            assert proof.read_bytes() == before
+        orphan = docs / "modules/old.md"
+        orphan.write_text("Old page\n")
+        inspect_fixture(root, 2, "invalid_output", queries)
+        assert proof.read_bytes() == before
+        orphan.unlink()
+        changed = json.loads(before)
+        changed["cases"][0]["observed_negative"] = ["host.greeting"]
+        proof.write_text(json.dumps(changed))
+        inspect_fixture(root, 3, "stale_proof")
+        changed["extra"] = True
+        proof.write_text(json.dumps(changed))
+        inspect_fixture(root, 2, "invalid_evidence", queries)
+        assert json.loads(proof.read_bytes()) == changed
+    elif case == "entries":
+        catalog = docs / "COMPONENTS.md"
+        catalog.write_text(catalog.read_text().replace("personalized greeting", "personalized todo greeting"))
+        write()
+        inspect_fixture(root, 3, "missing_proof")
+        inspect_fixture(root, 0, "verified", queries)
+        catalog.write_text(catalog.read_text().replace("host/greet.py", "host/distribution not installed.py"))
+        inspect_fixture(root, 3, "entry_gap")
+        inspect_fixture(root, 2, "invalid_entry", queries)
+        (docs / "external.toml").write_text('[dvt_absent_fixture]\nmodules = ["absent_fixture"]\n')
+        inspect_fixture(root, 2, "missing_dependency")
+        (docs / "external.toml").unlink()
+        catalog.unlink()
+        catalog.mkdir()
+        inspect_fixture(root, 2, "unsafe_path")
+        catalog.rmdir()
+        catalog.write_bytes((inputs / "entry.md").read_bytes())
+        for folder in ("modules", "external"):
+            page = docs / folder / "directory.md"
+            page.mkdir(parents=True)
+            inspect_fixture(root, 2, "unsafe_path")
+            page.rmdir()
+    elif case == "boundaries":
+        commit(root)
+        nested = root / "vendor"
+        git_in(root, "init", "-q", str(nested))
+        (nested / "app.py").touch()
+        inspect_fixture(root, 2, "ambiguous_scope")
+        shutil.rmtree(nested)
+        git_in(root, "update-index", "--add", "--cacheinfo", "160000," + git_in(root, "rev-parse", "HEAD") + ",vendor")
+        inspect_fixture(root, 2, "ambiguous_scope")
+    elif case == "delivery":
+        origin = "skills/components/scripts/ontology_snapshot.py"
+        local = root / "vendor/ontology_snapshot.py"
+        local.parent.mkdir()
+        local.write_bytes((ROOT / origin).read_bytes())
+        def receipt(source):
+            (root / ".devtools.toml").write_text(f'[[sync]]\nsource = "{source}"\ndest = "vendor"\n')
+            row = dict(origin=source + "/" + local.name, sha256=hashlib.sha256(local.read_bytes()).hexdigest())
+            (root / ".devtools-receipt.json").write_text(json.dumps({"files": {"vendor/" + local.name: row}}))
+        receipt("unknown/scripts")
+        inspect_fixture(root, 2, "ambiguous_scope")
+        receipt("skills/components/scripts")
+        inspect_fixture(root, 3, "missing_proof")
+        local.write_bytes(local.read_bytes() + b"# local\n")
+        receipt("skills/components/scripts")
+        inspect_fixture(root, 2, "ambiguous_scope")
+    elif case == "coverage":
+        (root / "host/new.py").touch()
+        settings = root / ".devtools/components_index.settings.json"
+        settings.write_text(json.dumps(dict(json.loads(settings.read_bytes()), allow_baseline=True)))
+        (docs / "unassigned-baseline.txt").write_text("host/new.py\n")
+        write()
+        subprocess.run([sys.executable, WORKFLOW_READER, "--check", "--strict"], cwd=root, check=True)
+        inspect_fixture(root, 3, "unassigned")
+        inspect_fixture(root, 2, "invalid_entry", queries)
+        assert not proof.exists()
+    else:
+        shutil.rmtree(root / "host")
+        (docs / "COMPONENTS.md").unlink()
+        (root / ".devtools/components_index.settings.json").unlink()
+        docs = root / "docs/components"
+        (root / "tests").mkdir()
+        (root / "tests/example.py").touch()
+        (root / "project.toml").touch()
+        docs.parent.mkdir(exist_ok=True)
+        docs.touch()
+        inspect_fixture(root, 2, "unsafe_path")
+        docs.unlink()
+        inspect_fixture(root, 3, "missing_catalog")
+        write()
+        queries = dict(version=1, cases=[dict(component=None, positive=None, negative="rotate bitmap")])
+        for folder in ("modules", "external"):
+            path = docs / folder
+            if path.exists():
+                path.rmdir()
+            path.touch()
+            inspect_fixture(root, 2, "unsafe_path", queries)
+            path.unlink()
+        inspect_fixture(root, 0, "verified", queries)
+        assert (docs / "graph.md").is_file()
+        row, = json.loads((docs / "verification.json").read_bytes())["cases"]
+        assert row["observed_positive"] == row["observed_negative"] == []
+        inspect_fixture(root, 0, "verified")
+
+
+@pytest.mark.parametrize("term", ["positive", "negative"])
+def test_workflow_index_probe_collision(tmp_path, term):
+    root, docs, queries = index_fixture(tmp_path, update=term == "positive")
+    inspect_fixture(root, 0, "verified", queries)
+    before = (docs / "verification.json").read_bytes()
+    inputs = INDEX_CORPUS / "inputs/update"
+    catalog = docs / "COMPONENTS.md"
+    if term == "negative":
+        shutil.copytree(inputs / "host", root / "host", dirs_exist_ok=True)
+        catalog.write_text(catalog.read_text() + (inputs / "entry.md").read_text())
+        queries = json.loads((inputs / "queries.json").read_bytes())
+        queries["cases"][1]["negative"] = "compress archive"
+    else:
+        (root / "host/report.py").touch()
+        catalog.write_text(catalog.read_text() + entry("host.report", "Print reports.", "host/report.py"))
+        queries["cases"].append(dict(component="host.report", positive="print reports", negative="compress archive"))
+
+    greeting = queries["cases"][0]
+    catalog.write_text(catalog.read_text().replace("- verbs: display fare", "- verbs: " + greeting[term] + ", display fare"))
+    assert run_index(root, "write", script=WORKFLOW_READER).returncode == 0
+    inspect_fixture(root, 3, "stale_proof")
+    inspect_fixture(root, 2, "probe_failed", queries)
+    greeting[term] = "say hello" if term == "positive" else "encrypt socket"
+    if term == "positive":
+        # The new report did not win. Only a change to the winning fare component qualifies.
+        inspect_fixture(root, 2, "invalid_probes", queries)
+        with (root / "host/fare.py").open("a") as stream:
+            stream.write("\n")
+        assert run_index(root, "write", script=WORKFLOW_READER).returncode == 0
+    other = "negative" if term == "positive" else "positive"
+    original = greeting[other]
+    greeting[other] = "compress archive" if other == "negative" else "say hello"
+    inspect_fixture(root, 2, "invalid_probes", queries)
+    greeting[other] = original
+    assert (docs / "verification.json").read_bytes() == before
+    inspect_fixture(root, 0, "verified", queries)
+    inspect_fixture(root, 0, "verified")
+
+
+def test_workflow_index_adoption(tmp_path):
+    root, docs, queries = index_fixture(tmp_path)
+    inputs = INDEX_CORPUS / "inputs"
+    (root / ".planning/milestones/demo").mkdir(parents=True)
+    lookup = root / "host/lookup.py"
+    lookup.write_text("def find_function(functions, name):\n    return functions.get(name)\n")
+    with (docs / "COMPONENTS.md").open("a", encoding="utf-8") as stream:
+        stream.write(entry("components.index", "Look up an existing project function by name.", "host/lookup.py"))
+    queries["cases"].append(dict(component="components.index", positive="existing project function",
+                                 negative="rotate bitmap"))
+    shutil.copytree(inputs / "scope", root, dirs_exist_ok=True)
+    assert run_index(root, "write", script=WORKFLOW_READER).returncode == 0
+    commit(root)
+    git_in(root, "config", "--local", "devtools.componentScopeApproval",
+           (inputs / "scope-approval.json").read_text().strip())
+    head = git_in(root, "rev-parse", "HEAD")
+    query = "does the project already have a function for this"
+    receipts = docs / "receipts"
+    proof = docs / "verification.json"
+
+    def recorded_lookup():
+        return run_index(root, "search", "--record", query, script=WORKFLOW_READER)
+
+    def refused(code, cause):
+        before = {p: p.read_bytes() for p in receipts.glob("*")}
+        result = recorded_lookup()
+        assert result.returncode == code and not result.stdout, result.stderr
+        assert json.loads(result.stderr)["cause"] == cause
+        assert {p: p.read_bytes() for p in receipts.glob("*")} == before
+
+    def found():
+        before = set(receipts.glob("*"))
+        result = recorded_lookup()
+        assert result.returncode == 0 and not result.stderr, result.stdout + result.stderr
+        first = next(line for line in result.stdout.splitlines() if line.startswith("component "))
+        assert first.startswith("component components.index:") and "coverage: 3/3 " in result.stdout
+        identifier = result.stdout.splitlines()[-1].removeprefix("receipt: ")
+        path, = set(receipts.glob("*")) - before
+        assert path.name == identifier + ".json"
+        receipt = json.loads(path.read_bytes())
+        assert (receipt["id"], receipt["head"], receipt["query"]) == (identifier, head, query)
+        assert next(hit["id"] for hit in receipt["hits"] if hit["kind"] == "component") == "components.index"
+
+    ruling = root / "decisions/mirror.json"
+    ruling.unlink()
+    refused(2, "ambiguous_scope")
+    git_in(root, "restore", "--", "decisions/mirror.json")
+    inspect_fixture(root, 3, "missing_proof")
+    refused(3, "missing_proof")
+    inspect_fixture(root, 2, "invalid_probes", dict(version=1, cases=queries["cases"][:1]))
+    assert not proof.exists() and not list(receipts.glob("*"))
+    inspect_fixture(root, 0, "verified", queries)
+    assert not list(receipts.glob("*"))
+    inspect_fixture(root, 0, "verified")
+    original = proof.read_bytes()
+    found()
+    assert proof.read_bytes() == original
+    changed = json.loads(original)
+    changed["cases"][0]["observed_negative"] = ["components.index"]
+    proof.write_text(json.dumps(changed, sort_keys=True, separators=(",", ":")) + "\n")
+    refused(3, "stale_proof")
+    proof.write_bytes(original)
+    lookup.write_text("def find_function(functions, name):\n    return functions.get(name, False)\n")
+    refused(3, "stale_proof")
+    assert proof.read_bytes() == original
+    inspect_fixture(root, 0, "verified", queries)
+    recovered = proof.read_bytes()
+    assert recovered != original
+    found()
+    inspect_fixture(root, 0, "verified")
+    assert proof.read_bytes() == recovered
+
+
+@pytest.mark.parametrize("governed", [False, True])
+def test_workflow_index_roadmap(tmp_path, monkeypatch, governed):
+    from test_ontology_admission import break_entry_status, verify_entry_fixture
+
+    root = tmp_path / "project"
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    inputs = ROOT / ".planning/milestones/required-component-index/notes/phase-1-corpus/inputs"
+    for name in ("host", ".devtools"):
+        shutil.copytree(inputs / name, root / name)
+    if not governed:
+        (root / ".devtools/ontology-policy.json").unlink()
+    (root / "before.txt").write_text("rename me\n")
+    note = root / "note.txt"
+    note.write_text("original\n")
+    commit(root)
+    plugin = Path(shutil.copytree(ROOT / "plugins/dvtp", tmp_path / "installed"))
+    scripts = plugin / "skills/components/scripts"
+    reader = scripts / "components_index.py"
+    calls = tmp_path / "calls"
+    guard = "if __name__ == '__main__':"
+    source = reader.read_text()
+    assert source.count(guard) == 1
+    reader.write_text(source.replace(guard, guard + "\n    if 'workflow-check' in sys.argv:\n"
+                      + f"        with open({str(calls)!r}, 'a') as log:\n"
+                      + "            print(json.dumps(sys.argv[1:]), file=log)"))
+    planning = root / ".planning"
+    catalog = root / ".devtools/components/COMPONENTS.md"
+
+    def snapshot():
+        return {p: p.read_bytes() for folder in (planning, root / ".git/dvt-ontology")
+                for p in folder.rglob("*") if p.is_file()}
+
+    def attempt(command, target, expected):
+        calls.unlink(missing_ok=True)
+        before = snapshot()
+        result = subprocess.run([sys.executable, str(plugin / "skills/process-phase/scripts/phase_tool.py"),
+                                 "--format", "json", *command], cwd=root, capture_output=True)
+        assert result.returncode == expected, result.stdout + result.stderr
+        argv, = [json.loads(line) for line in calls.read_text().splitlines()]
+        assert argv[argv.index("--workflow") + 1] == "phase"
+        assert argv[argv.index("--target") + 1] == target
+        if expected:
+            assert before == snapshot()
+        return json.loads(result.stdout)
+
+    for command, target, kind in [(("setup",), "phase-roadmap", "milestone"), (("init", "--phase", "1"), "01", "phase")]:
+        catalog.unlink(missing_ok=True)
+        held = attempt(command, target, 3)
+        assert held["error"]["code"] == "INDEX_REQUIRED"
+        assert held["data"]["index"]["cause"] == "missing_catalog"
+        assert held["data"]["index"]["target"] == target
+        catalog.parent.mkdir(parents=True, exist_ok=True)
+        if target == "phase-roadmap":
+            catalog.write_bytes((inputs / "entry.md").read_bytes())
+        else:
+            subprocess.run(["git", "restore", "--", str(catalog)], cwd=root, check=True)
+        verify_entry_fixture(root, scripts, target=target, component="host.greeting", positive="welcome visitor")
+        subprocess.run(["git", "mv", "before.txt", "after.txt"], cwd=root, check=True)
+        note.write_text("unrelated edit\n")
+        held = attempt(command, target, 3)
+        clean = held["data"]["clean"]
+        assert held["error"]["code"] == "CLEAN_REQUIRED" and "index" not in held["data"]
+        assert (clean["kind"], clean["target"], clean["reason"]) == (kind, target, "tracked_changes")
+        assert clean["paths"] == ["after.txt", "before.txt", "note.txt"]
+        note.write_text("original\n")
+        subprocess.run(["git", "mv", "after.txt", "before.txt"], cwd=root, check=True)
+        with monkeypatch.context() as ctx:
+            break_entry_status(tmp_path, ctx)
+            held = attempt(command, target, 2)
+            assert held["error"]["code"] == "CLEAN_REQUIRED"
+            assert held["data"]["clean"]["reason"] == "status_unavailable" and held["data"]["clean"]["paths"] == []
+        assert attempt(command, target, 0)["ok"]
+        commit(root)
+        assert attempt(command, target, 0)["ok"]
+    before = snapshot()
+    child = scripts / "ontology_admission.py"
+    original = child.read_bytes()
+    for reply in ("plain text", '{"index":{}}', '{"reason":"tracked_changes"}',
+                  '{"index":{"cause":"x","recovery":"y"}}', '{"reason":"tracked_changes","next":"fix"}'):
+        child.write_text("import sys\nassert sys.flags.isolated and sys.dont_write_bytecode\n"
+                         + f"print({reply!r})\nsys.exit(2)\n")
+        result = run_index(root, "--format", "json", "setup", script=plugin / "skills/process-phase/scripts/phase_tool.py")
+        assert result.returncode == 3 and json.loads(result.stdout)["error"]["code"] == "ONTOLOGY_PENDING"
+        assert reply in json.loads(result.stdout)["error"]["message"] and not result.stderr
+        assert snapshot() == before
+    child.write_bytes(original)
+    wrong = subprocess.run([sys.executable, str(scripts / "ontology_admission.py"), "start",
+                            "--kind", "milestone", "--target", "phase-roadmap",
+                            "--defer-start", "--admit-grace-at-start"], cwd=root, capture_output=True)
+    assert wrong.returncode == 1 and json.loads(wrong.stdout)["index"]["cause"] == "route_conflict"
+    assert snapshot() == before
+    assert (root / ".git/dvt-ontology").exists() == governed
+
+
+def test_workflow_index_roadmap_receipt(project):
+    receipt = project / ".devtools-receipt.json"
+    receipt.write_text('{"files":{},' + receipt.read_text().lstrip()[1:])
+    code, reply = phase(project, "setup")
+    assert code == 2 and reply["error"]["code"] == "INDEX_REQUIRED"
+    assert reply["data"]["index"]["cause"] == "missing_reader"
+    assert not (project / ".planning").exists()
+
+
+def test_workflow_index_synced_origin(project):
+    path = project / "vendor/hidden.py"
+    path.parent.mkdir()
+    path.touch()
+    with (project / ".devtools.toml").open("a") as stream:
+        stream.write('\n[[sync]]\nsource = "skills/components/scripts"\ndest = "vendor"\n')
+    receipt = project / ".devtools-receipt.json"
+    data = json.loads(receipt.read_bytes())
+    data["files"]["vendor/hidden.py"] = dict(origin="skills/components/scripts/hidden.py",
+                                            sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    receipt.write_text(json.dumps(data))
+    result = run_index(project, "workflow-check", "--workflow", "phase", "--target", "01")
+    assert result.returncode == 2 and json.loads(result.stdout)["cause"] == "ambiguous_scope"
+
+
+def test_workflow_index_cli(standalone_index):
+    root = standalone_index
+    result = run_index(root, "workflow-check", "--verify-stdin=1", "--", "--target", "demo")
+    assert result.returncode == 2 and not result.stderr and json.loads(result.stdout)["target"] is None
+    result = run_index(root, "search", "--workflow", "milestone", "--workflow", "phase")
+    assert result.returncode == 2 and not result.stdout and json.loads(result.stderr)["workflow"] == "phase"
+    result = run_index(root, "search")
+    assert result.returncode == 2 and "usage:" in result.stderr and not result.stdout
+    other = root.parent / "bound"
+    (other / ".planning/milestones/demo").mkdir(parents=True)
+    git_in(other, "init", "-q")
+    result = run_index(root, "search", f"--root={other}")
+    assert result.returncode == 2 and "usage:" in result.stderr
+    result = run_index(root, "--root", str(other), "search", f"--root={root}")
+    assert result.returncode == 2 and json.loads(result.stderr)["cause"] == "missing_reader"
+    (root / ".devtools-receipt.json").unlink()
+    config = root / ".devtools.toml"
+    original = config.read_text()
+    for source in ("skills/workflow-routing", "skills/milestone/start-milestone"):
+        config.write_text(original + f'\n[[sync]]\nsource = "{source}"\ndest = "tools"\n')
+        result = run_index(root, "search", "--record", "widget")
+        assert result.returncode == 2 and json.loads(result.stderr)["cause"] == "missing_reader"
+        assert not list((root / "docs/components/receipts").glob("*.json"))
+
+
+def build_widget_package(project):
+    from test_ontology_admission import verify_entry_fixture
+
+    catalog_file = project / "docs/components/COMPONENTS.md"
+    with catalog_file.open("a", encoding="utf-8") as stream:
+        stream.write(entry("widget.package", "Provide the import namespace for widget.",
+                           "src/widget/__init__.py"))
+    verify_entry_fixture(project, project / "scripts", target="phase-roadmap",
+                         component="widget.package", positive="import namespace")
+
+
+def setup_widget_roadmap(project):
+    # Some callers already verified their own component and purpose probes.
+    if not (project / "docs/components/verification.json").exists():
+        build_widget_package(project)
+    code, env = phase(project, "setup")
+    assert code == 0, env
+
+
 def test_a_new_project_is_clean_after_sync_and_setup(project):
     assert (project / "docs/components/COMPONENTS.md").is_file(), "the first sync writes a starter catalog"
+    proof = project / "docs/components/verification.json"
+    assert not proof.exists()
+    code, env = phase(project, "setup", "--name", "widget")
+    assert code == 3 and env["error"]["code"] == "INDEX_REQUIRED", env
+    request = env["data"]["index"]
+    assert (request["action"], request["cause"], request["target"]) == ("Build", "starter_with_source", "phase-roadmap")
+    assert not proof.exists() and not (project / ".planning").exists() and not (project / "AGENTS.md").exists()
+    build_widget_package(project)
     code, env = phase(project, "setup", "--name", "widget")
     assert code == 0 and len(env["data"]["created"]) == 12
     assert "AGENTS.md" in env["data"]["created"] and "trial --new" in (project / "AGENTS.md").read_text()
@@ -120,7 +594,7 @@ def test_a_new_project_is_clean_after_sync_and_setup(project):
 
 
 def test_a_step_cannot_be_approved_without_its_file(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     code, env = phase(project, "advance", "--to", "context_approved")
     assert code == 1 and env["error"]["code"] == "GATE_BLOCKED"
     assert env["data"]["problems"] == ["missing artifact: 01-CONTEXT.md"]
@@ -136,7 +610,7 @@ def test_a_step_cannot_be_approved_without_its_file(project):
 def test_gated_from_plan_approved_only_warns_for_the_first_two_steps(project):
     settings = project / ".claude/skills/process-phase/scripts/phase_tool.settings.json"
     settings.write_text(json.dumps(dict(json.loads(settings.read_text()), gated_from="plan_approved")))
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     with (project / ".planning/DECISIONS.md").open("a") as log:
         log.write("| DEC-099 | 2026-01-01 | Proceed without a hook (`hook-exception 01`). | Fixture | Owner |\n")
     code, env = phase(project, "advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
@@ -144,7 +618,7 @@ def test_gated_from_plan_approved_only_warns_for_the_first_two_steps(project):
 
 
 def test_a_phase_with_unfinished_dependencies_cannot_advance(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     (project / ".planning/ROADMAP.md").write_text(ROADMAP)
     state(project, current_phase='"04"', completed_phases='"01"')
     code, env = phase(project, "advance", "--to", "context_approved")
@@ -153,7 +627,7 @@ def test_a_phase_with_unfinished_dependencies_cannot_advance(project):
 
 
 def test_closing_out_of_order_goes_back_to_the_skipped_phase(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     (project / ".planning/ROADMAP.md").write_text(ROADMAP)
     state(project, current_phase='"03"', completed_phases='"01"', phase_status="verified")
     code, env = phase(project, "complete", "--phase", "3")
@@ -165,7 +639,7 @@ def test_closing_out_of_order_goes_back_to_the_skipped_phase(project):
 
 
 def test_roadmap_may_start_at_phase_one_but_not_skip_a_number(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     (project / ".planning/ROADMAP.md").write_text(ROADMAP)
     assert phase(project, "check", "--roadmap")[0] == 0
     (project / ".planning/ROADMAP.md").write_text(ROADMAP.replace("## Phase 2:", "## Phase 5:"))
@@ -189,7 +663,7 @@ def setting(project, **values):
 
 
 def test_a_phase_added_after_the_roadmap_was_finished_becomes_the_current_one(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     road = project / ".planning/ROADMAP.md"
     road.write_text(ROADMAP.replace("- **Status:** not_started", "- **Status:** complete", 3))
     state(project, current_phase='"04"', completed_phases='"01,02,03"', phase_status="verified")
@@ -214,7 +688,7 @@ def test_a_phase_added_after_the_roadmap_was_finished_becomes_the_current_one(pr
 
 
 def test_another_phase_can_be_activated_once_the_roadmap_was_finished(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     road = project / ".planning/ROADMAP.md"
     road.write_text(ROADMAP.replace("- **Status:** not_started", "- **Status:** complete")
                     + PHASE_BLOCK % (5, "Web view", "web-view", "not_started")
@@ -226,7 +700,7 @@ def test_another_phase_can_be_activated_once_the_roadmap_was_finished(project):
 
 
 def test_phase_numbers_above_99_work_like_any_other(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     setting(project, phase_gaps=True)
     (project / ".planning/ROADMAP.md").write_text(
         "# Roadmap\n" + PHASE_BLOCK % (121, "Ledger", "ledger", "complete")
@@ -258,7 +732,7 @@ def test_phase_numbers_above_99_work_like_any_other(project):
 
 
 def test_the_skill_check_can_be_limited_to_what_the_sync_delivered(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     commit(project)
     (project / ".claude/agents/README.md").write_text("# Our agents\n")
     (project / ".claude/agents/reviewer.md").write_text("---\nname: code-reviewer\ndescription: reviews\n---\n")
@@ -281,7 +755,7 @@ def test_the_skill_check_can_be_limited_to_what_the_sync_delivered(project):
 
 
 def test_a_slug_that_starts_with_a_digit_is_reported(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     road = project / ".planning/ROADMAP.md"
     road.write_text("# Roadmap\n" + PHASE_BLOCK % (1, "Two factor", "2-factor-auth", "not_started"))
     code, env = phase(project, "check", "--roadmap")
@@ -291,7 +765,7 @@ def test_a_slug_that_starts_with_a_digit_is_reported(project):
 
 
 def test_status_asks_nothing_of_a_phase_finished_under_another_process(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     block = PHASE_BLOCK % (1, "Scan", "scan", "complete")
     road = project / ".planning/ROADMAP.md"
     road.write_text("# Roadmap\n" + block + PHASE_BLOCK % (2, "Report", "report", "not_started"))
@@ -306,7 +780,7 @@ def test_status_asks_nothing_of_a_phase_finished_under_another_process(project):
 
 
 def test_every_plan_needs_its_own_summary(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     phase(project, "init", "--phase", "1")
     folder = next((project / ".planning/phases").glob("01-*"))
     for name in ("01-01-PLAN.md", "01-02-PLAN.md", "01-01-SUMMARY.md"):
@@ -402,7 +876,7 @@ def pre_mvp_writer(skill):
 
 def planned(project):
     """Pre-upgrade phase 1 with one plan and its test list."""
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     (project / ".planning/ROADMAP.md").write_text(ROADMAP)
     with pre_mvp_writer(project / ".claude/skills/process-phase"):
         assert phase(project, "init", "--phase", "1")[0] == 0
@@ -621,7 +1095,33 @@ def test_a_change_outside_the_plans_is_named(project):
     assert code == 1 and "cannot find what changed" in messages(env)[0]
 
 
-def test_component_check_is_strict_only_on_request(project):
+@pytest.fixture
+def standalone_index(tmp_path):
+    root = tmp_path / "widget"
+    (root / "src/widget").mkdir(parents=True)
+    (root / "src/widget/__init__.py").write_text('"""widget."""\n')
+    git_in(root, "init", "-q", "-b", "main")
+    (root / ".devtools.toml").write_text(
+        '[[sync]]\nsource = "skills/components/scripts/components_index.py"\n'
+        'dest = "scripts/components_index.py"\n[sync.settings."components_index.settings.json"]\n'
+        'package_dir = "src/widget"\nimport_prefix = "widget"\n')
+    assert sync.main(["apply", "--as-is", "--project", str(root)]) == 0
+    assert tool(root, "write", script=INDEX)[0] == 0
+    return root
+
+
+def sync_index_fixture_settings(project, docs_dir, require_search):
+    config = project / ".devtools.toml"
+    marker = '[sync.settings."components_index.settings.json"]'
+    text = config.read_text()
+    assert text.count(marker) == 1
+    text = text.replace(marker, marker + "\nrequire_search = " + json.dumps(require_search))
+    config.write_text(text.replace('docs_dir = "docs/components"', "docs_dir = " + json.dumps(docs_dir)))
+    assert sync.main(["apply", "--as-is", "--project", str(project)]) == 0
+
+
+def test_component_check_is_strict_only_on_request(standalone_index):
+    project = standalone_index
     index = "scripts/components_index.py"
     assert tool(project, "--check", script=index)[0] == 0
     code, out = tool(project, "--check", "--strict", script=index)
@@ -1798,7 +2298,8 @@ def test_the_baseline_cannot_take_a_new_module_in_exchange_for_an_old_one(projec
     assert "## core (2)" in out and "core.a: Do a" in out
 
 
-def test_search_reads_a_file_again_only_when_it_changed(project):
+def test_search_reads_a_file_again_only_when_it_changed(standalone_index):
+    project = standalone_index
     (project / "src/widget/scan.py").write_text('"""Walk a folder."""\ndef walk_folder(path):\n    """List files."""\n')
     catalog(project, entry("core.scan", "Walk a folder and list its files.", "src/widget/scan.py"))
     first = tool(project, "search", "walk", "folder", script=INDEX)
@@ -1815,7 +2316,8 @@ def test_search_reads_a_file_again_only_when_it_changed(project):
     assert "module src/widget/scan.py" in tool(project, "search", "checksum", "everything", script=INDEX)[1]
 
 
-def test_search_names_the_symbol_and_reads_the_whole_docstring(project):
+def test_search_names_the_symbol_and_reads_the_whole_docstring(standalone_index):
+    project = standalone_index
     (project / "src/widget/graph.py").write_text(
         '"""Graph helpers.\n\nStrongly connected components live here.\n"""\n\n\n'
         'def ring_pairs(edges):\n    """Every genuine cycle among the edges.\n\n'
@@ -1851,7 +2353,7 @@ def test_search_names_the_symbol_and_reads_the_whole_docstring(project):
 
 
 def test_scope_check_ignores_the_supervisors_own_files(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     (project / "docs/components/COMPONENTS.md").unlink()  # Exercise the scope-only gate.
     commit(project)
     (project / "src/widget/new.py").write_text("X = 1\n")
@@ -2010,7 +2512,7 @@ def test_the_reader_for_python_without_tomllib_agrees_with_tomllib(project):
 
 
 def test_plain_pytest_leaves_out_phases_that_are_not_complete(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     for name in ("p01_first_phase", "p02_later"):
         (project / "tests/acceptance" / name).mkdir(parents=True)
         (project / "tests/acceptance" / name / ("test_%s.py" % name)).write_text("def test_it():\n    assert True\n")
@@ -2606,6 +3108,22 @@ def test_a_field_line_under_a_later_heading_is_not_the_entrys(project):
     assert code == 1 and "reread: core.last (entry not edited): src/widget/__init__.py" in lines, out
     commit(project)
     assert any(line.startswith("core.last: 1 commit(s) to its modules since ") for line in older_than_code(project))
+
+
+def test_changed_compares_a_python_link_replaced_by_a_regular_file(project):
+    source = project / "src/widget/shared.py"
+    source.write_text("def deliver(): pass\n")
+    copy = source.with_name("copy.py")
+    copy.symlink_to("./shared.py")
+    catalog(project, entry("core.shared", "Share helpers", "src/widget/shared.py, src/widget/copy.py"))
+    commit(project)
+    copy.unlink()
+    copy.write_bytes(source.read_bytes())
+    code, lines, out = rereads(project, "--strict")
+    assert code == 1 and any(line.startswith("reread: core.shared ") for line in lines), out
+    edit_catalog(project, "Share helpers", "Share helpers and deliver an independent copy")
+    code, lines, out = rereads(project, "--strict")
+    assert code == 0 and not lines, out
 
 
 def test_changed_reads_the_names_of_a_source_file_in_its_own_encoding(project):
@@ -3990,7 +4508,7 @@ def test_show_names_the_component_of_a_script_outside_the_package(counted):  # F
 
 
 def test_branch_registration_is_scoped_and_does_not_switch_the_checkout(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     commit(project)
     branch = "topic/round,one"
     git_in(project, "branch", branch)
@@ -4060,7 +4578,7 @@ def test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch(tmp_pa
 
 
 def test_nested_phase_status_branch_and_testlocks(project):
-    phase(project, "setup")
+    setup_widget_roadmap(project)
     ids = ["12", "12.5", "12.5.5", "12.5.5.1", "12.5.10"]
     blocks = [PHASE_BLOCK % (nn, "Trace", "trace", "not_started") for nn in ids]
     (project / ".planning/ROADMAP.md").write_text("# Roadmap\n" + "".join(blocks))
@@ -4670,12 +5188,20 @@ def test_plan_approved_before_fenced_reuse_parsing_still_replays(project):
     pytest.param("docs/components", "unbound-fenced", id="unbound-fenced-example"),
 ])
 def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_case):
+    from test_ontology_admission import verify_entry_fixture
+
+    module = project / "src/widget/jobs.py"
+    module.write_text("def run(): return 1\n")
+    catalog_file = project / "docs/components/COMPONENTS.md"
+    catalog_file.write_text(catalog_file.read_text() + entry("widget.jobs", "Run scheduled jobs.", "src/widget/"))
+    verify_entry_fixture(project, project / "scripts", target="phase-roadmap", component="widget.jobs", positive="run jobs")
     first = planned(project)
     catalog = project / docs_dir
     if docs_dir != "docs/components":
         shutil.copytree(project / "docs/components", catalog)
     # Issue #132: without require_search, approval binds no receipt; the searched: line names it.
-    index_settings(project, docs_dir=docs_dir, require_search=not receipt_case.startswith("unbound"))
+    sync_index_fixture_settings(project, docs_dir, require_search=not receipt_case.startswith("unbound"))
+    verify_entry_fixture(project, project / "scripts", component="widget.jobs", positive="run jobs")
 
     plugin_settings = project / ".devtools/components_index.settings.json"
     plugin = ROOT / "plugins/dvtp/skills/process-phase/scripts/phase_tool.py"
@@ -4700,8 +5226,6 @@ def test_approved_phase_gap_wave_after_verification(project, docs_dir, receipt_c
 
     decisions = project / ".planning/DECISIONS.md"
     decisions.write_text("| DEC-001 | Fixture waiver |\n")
-    module = project / "src/widget/jobs.py"
-    module.write_text("def run(): return 1\n")
     log = first.with_name("01-DISCUSSION-LOG.md")
     report = first.with_name("01-VERIFICATION.md")
     if docs_dir == "docs/components":
@@ -4961,7 +5485,7 @@ def test_unadmitted_plan_can_be_amended_and_reapproved(project, amended):
 
 def test_wave_adopt_recovers_phase_13_5_without_wave_audits(project):
     nn = "13.5"
-    assert phase(project, "setup")[0] == 0
+    setup_widget_roadmap(project)
     planning = project / ".planning"
     roadmap = ROADMAP.split("## Phase 2:")[0]
     (planning / "ROADMAP.md").write_text(roadmap.replace("Phase 1: Scan", "Phase 13.5: Scan"))
@@ -5327,12 +5851,15 @@ def test_plugin_audit_and_synced_audit_use_matching_config(project):
     assert tool(project,"check","--dedup","01-01",script=plugin)[0]==0
 
 
-def test_phase_directory_alone_ships_the_review_helper(tmp_path):
+@pytest.mark.parametrize("destination", [".claude/skills/process-phase", "custom/roadmap"])
+def test_phase_directory_alone_ships_the_review_helper(tmp_path, destination):
     template = tomllib.loads((ROOT/"examples/phase-project.devtools.toml").read_text())
-    config = {"sync":[next(e for e in template["sync"] if e["source"]=="skills/phase/process-phase")]}
-    files = sync.desired_files(ROOT,config,tmp_path)
-    assert files[".claude/skills/process-phase/scripts/review_tool.py"]["data"] == (
-        ROOT/"skills/milestone/process-phase/scripts/review_tool.py").read_bytes()
+    entry = next(e for e in template["sync"] if e["source"] == "skills/phase/process-phase")
+    files = sync.desired_files(ROOT, {"sync": [dict(entry, dest=destination)]}, tmp_path)
+    helper = files[f"{destination}/scripts/review_tool.py"]
+    source = ROOT / "skills/milestone/process-phase/scripts/review_tool.py"
+    assert helper["data"] == source.read_bytes()
+    assert helper["mode"] == source.stat().st_mode & 0o777
 
 
 def record_clean_fixture_review(project, data, *, reviewer="claude"):
@@ -5781,7 +6308,7 @@ def test_ontology_search_receipt_and_stale_evidence(project):
     import hashlib
     import runpy
 
-    index_settings(project, require_search=True)
+    sync_index_fixture_settings(project, "docs/components", require_search=True)
     catalogue = project / "docs/components/COMPONENTS.md"
     catalogue.write_text(
         "# Widget\n\n"
@@ -5795,6 +6322,38 @@ def test_ontology_search_receipt_and_stale_evidence(project):
     scanner = project / "src/widget/scanner.rs"
     scanner.write_text("fn scan() {}\n")
     (project / "src/widget/support.rs").write_text("fn support() {}\n")
+
+    def wire(value):
+        return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+    # These two fixture sources remain in the ontology census and its stale-evidence checks.
+    # The fixture owner approves their exact bytes outside the Python component assignments.
+    rows = []
+    for name, body in [("scanner", b"fn scan() {}\n"), ("support", b"fn support() {}\n")]:
+        path = f"src/widget/{name}.rs"
+        assert (project / path).read_bytes() == body
+        inventory = [[path, hashlib.sha256(body).hexdigest()]]
+        row = dict(root=path, reason="Rust ontology evidence", inventory_sha256=hashlib.sha256(wire(inventory)).hexdigest())
+        ruling = wire(dict(row, version=1, decision="exclude", owner="fixture owner"))
+        row.update(ruling=f"review/{name}.json", ruling_sha256=hashlib.sha256(ruling).hexdigest())
+        (project / "review").mkdir(exist_ok=True)
+        (project / row["ruling"]).write_bytes(ruling)
+        rows.append(row)
+    scope = wire(dict(version=1, exclusions=rows))
+    (catalogue.parent / "scope.json").write_bytes(scope)
+    commit(project)
+    git_in(project, "config", "--local", "devtools.componentScopeApproval",
+           json.dumps(dict(owner="fixture owner", scope_sha256=hashlib.sha256(scope).hexdigest())))
+
+    def verify_catalog():
+        assert run_index(project, "write").returncode == 0
+        cases = [dict(component=key, positive=phrase, negative="rotate bitmap") for key, phrase in
+                 [("widget.scan", "enumerate entries"), ("widget.job", "start render")]]
+        args = [sys.executable, INDEX, "workflow-check", "--workflow", "phase", "--target", "01", "--verify-stdin"]
+        result = subprocess.run(args, cwd=project, input=wire(dict(version=1, cases=cases)), capture_output=True)
+        assert result.returncode == 0 and json.loads(result.stdout)["cause"] == "verified", result.stdout + result.stderr
+
+    verify_catalog()
     commit(project)
     head = git_in(project, "rev-parse", "HEAD")
     file = project / "snapshot.json"
@@ -5846,6 +6405,7 @@ def test_ontology_search_receipt_and_stale_evidence(project):
     unrelated = run_index(project, "facts", "--search")
     assert unrelated.returncode == 0, unrelated.stderr
     assert json.loads(unrelated.stdout)["comparisons"][0]["head"]["eligible"] == eligible
+    (project / "src/widget/extra.py").unlink()
     scanner.write_text("fn renamed() {}\n")
     changed_scanner = run_index(project, "facts", "--search")
     assert changed_scanner.returncode == 0, changed_scanner.stderr
@@ -5866,6 +6426,7 @@ def test_ontology_search_receipt_and_stale_evidence(project):
     changed = run_index(project, "facts", "--search")
     assert changed.returncode == 0, changed.stderr
     assert json.loads(changed.stdout)["comparisons"][0]["head"]["eligible"] == [{"receipt": legacy}]
+    verify_catalog()
     result = run_index(project, "search", "--ontology", file.name, "dispatch.inventory")
     assert result.returncode == 2 and "clean current Git view" in result.stderr
 
@@ -6000,6 +6561,8 @@ class ProgressProject:
         self.planning = self.root / "my plans"
         self.planning.mkdir()
         (self.planning / "PROJECT.md").write_text("# Example project\n")
+        from test_ontology_admission import verify_entry_fixture
+        verify_entry_fixture(self.root, self.plugin / "skills/components/scripts", workflow=workflow)
         commit(self.root)
         self.project = git_in(self.root, "rev-parse", "HEAD")
         git_in(self.root, "switch", "-qc", "topic/work")
@@ -6224,7 +6787,7 @@ def test_progress_roadmap_restart_and_complete(tmp_path, side):
     module.write_text("def scan(): return []\n")
     test.write_text("from src.widget.scan import scan\n\ndef test_lists_files(): assert 'scan.py' in scan()\n")
     shutil.copyfile(p.plugin / "skills/process-phase/pytest/phase_selection.py", root / "conftest.py")
-    (root / "test_other.py").write_text("def test_other(): assert False\n")
+    (root / "tests/test_other.py").write_text("def test_other(): assert False\n")
     check = [p.plugin / "bin/dvt-python", "-m", "pytest", "-v", "--phase", "1"]
     red = subprocess.run(check, cwd=root, env=p.env, capture_output=True)
     assert red.returncode == 1 and b"AssertionError" in red.stdout
@@ -6237,11 +6800,20 @@ def test_progress_roadmap_restart_and_complete(tmp_path, side):
     proof = (p.plugin / "skills/process-phase/templates/PROVE.md").read_text()
     (folder / "01-EVIDENCE/prove.md").write_text(proof.split("| G1 | | | | | | | | | | | |")[0])
     (folder / "01-01-PLAN.md").write_text(PLAN)
+    from test_ontology_admission import verify_entry_fixture
+    catalog = root / "docs/components/COMPONENTS.md"
+    with catalog.open("a") as stream:
+        stream.write(entry("widget.scan", "List files in a folder.", "src/widget/scan.py"))
+    (root / "conftest.py").unlink()
+    verify_entry_fixture(root, p.plugin / "skills/components/scripts", component="widget.scan", positive="list files")
     commit(root)
     run("advance", "--to", "tests_approved")
     run("advance", "--to", "plan_approved")
     module.write_text("from pathlib import Path\ndef scan(): return [p.name for p in Path(__file__).parent.iterdir()]\n")
+    shutil.copyfile(p.plugin / "skills/process-phase/pytest/phase_selection.py", root / "conftest.py")
     green = subprocess.run(check, cwd=root, env=p.env, capture_output=True, check=True)
+    (root / "conftest.py").unlink()
+    verify_entry_fixture(root, p.plugin / "skills/components/scripts", component="widget.scan", positive="list files")
     assert b"test_scan.py::test_lists_files PASSED" in green.stdout and b"1 deselected" in green.stdout
     (folder / "01-EVIDENCE/green.txt").write_bytes(green.stdout)
     commit(root)
@@ -6274,6 +6846,13 @@ def test_progress_native_journey(native_progress):
     assert p.move("pause")["status"] == "paused"
     frozen = progress_files(first.parent)
     assert p.unit("status")["status"] == "paused"
+    proof = p.root / "docs/components/verification.json"
+    saved = proof.read_bytes()
+    proof.unlink()
+    for action, name in (("resume", "reader"), ("start", "writer")):
+        refused = p.unit(action, name, expect=p.unit("status", name)["token"], error="INDEX_REQUIRED", code=3)
+        assert refused["index"]["cause"] == "missing_proof"
+    proof.write_bytes(saved)
     assert p.move("start", "writer", harness="claude")["target"] == "writer/phase-01"
     assert progress_files(first.parent) == frozen
     untouched = progress_files(second.parent)
@@ -8511,21 +9090,23 @@ def test_execution_real_index_and_search(native_progress):
     (p.root / ".devtools/components_index.settings.json").write_text(json.dumps(
         dict(require_search=True, docs_dir=folder)))
     directory = p.root / folder
-    directory.mkdir(parents=True)
+    directory.mkdir(parents=True, exist_ok=True)
     source = p.root / "src/reader.py"
     source.parent.mkdir()
     source.write_text("answer = 0\n")
     (directory / "COMPONENTS.md").write_text("# Components\n" + entry("demo.reader", "Read answer", "src/reader.py"))
     index = p.plugin / "skills/components/scripts/components_index.py"
 
-    def invoke(*args):
-        result = subprocess.run([p.plugin / "bin/dvt-python", index, "--no-cache", *args],
+    def invoke(*args, stdin=None):
+        result = subprocess.run([p.plugin / "bin/dvt-python", index, "--no-cache", *args], input=stdin,
                                 cwd=p.root, env=p.env, text=True, capture_output=True)
-        assert result.returncode == 0, result.stderr
+        assert result.returncode == 0, result.stdout + result.stderr
         if args[0] != "write":
             return result.stdout.split()[-1]
 
     invoke("write")
+    probes = dict(version=1, cases=[dict(component="demo.reader", positive="read answer", negative="rotate bitmap")])
+    invoke("workflow-check", "--workflow", "milestone", "--target", "reader", "--verify-stdin", stdin=json.dumps(probes))
     commit(p.root)
     rid = invoke("search", "--record", "read", "answer")
     catalog = folder + "/COMPONENTS.md"
@@ -12734,3 +13315,22 @@ def test_fixture_git_path_preserves_selection(tmp_path, monkeypatch):
     assert (Path(private) / "git").samefile(selected)
     monkeypatch.setattr(sys, "platform", "linux")
     assert git_path(tmp_path) == "/usr/bin"
+
+
+def test_workflow_index_git_views(project):
+    from test_commit_checks import check
+
+    setup_widget_roadmap(project)
+    commit(project)
+    base = git_in(project, "rev-parse", "HEAD")
+    proof = project / "docs/components/verification.json"
+    saved = proof.read_bytes()
+    proof.unlink()
+    git_in(project, "add", "-u")
+    proof.write_bytes(saved)
+    assert "missing_proof" in check(project, "--staged", code=1)
+    git_in(project, "commit", "-qm", "missing proof")
+    invalid = git_in(project, "rev-parse", "HEAD")
+    commit(project)
+    assert "missing_proof" in check(project, "--range", base + "..HEAD", code=1)
+    check(project, "--range", invalid + "..HEAD")

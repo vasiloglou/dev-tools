@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": ".planning/milestones/review-panel/notes",
+  "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+  "inventory_sha256": "3d45d5840db2c6a0b33d3f426ff91ed80cf0fe1bf87ea2a57cddd3af293a2daf"
+}

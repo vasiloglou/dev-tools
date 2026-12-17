@@ -1,0 +1,1 @@
+{"action":"Build","catalog":".devtools/components/COMPONENTS.md","cause":"missing_catalog","recovery":"Run components Build and verify, then retry demo","target":"demo","version":1,"workflow":"milestone"}

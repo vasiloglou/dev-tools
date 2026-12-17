@@ -1,0 +1,1 @@
+{"exclusions":[{"inventory_sha256":"1290faf357c4ab268d07906fbbd407fb2ca132f40aa98f7a58351a9edf5608a8","reason":"Generated mirror","root":"vendor/mirror","ruling":"decisions/mirror.json","ruling_sha256":"89a0654ff6bf36853051079d2da34da36913c7bdccb5690eb94d355e21a4f757"}],"version":1}

@@ -1323,29 +1323,98 @@ def ontology_workflow_lock(pl: Planning, command: str):
         yield
 
 
-def ontology_call(pl: Planning, *command: str) -> None:
-    """Use the shared admission command for repositories with an owner policy."""
-    root = pl.root
-    if not ontology_governed(root):
+def roadmap_delivery(root: Path, target: str):
+    """Resolve the admission module and its imports from the selected installation."""
+    origin = "skills/components/scripts/"
+    try:
+        if PLUGIN:
+            folder = PLUGIN / origin
+            tool = folder / "ontology_admission.py"
+            exporter = folder / "components_index.py"
+            for path in (tool, exporter, folder / "ontology_snapshot.py"):
+                if path != path.resolve() or not path.is_file():
+                    raise ValueError(f"missing installed file {path}")
+        else:
+            receipt = root / RECEIPT
+            if receipt != receipt.resolve():
+                raise ValueError("redirected sync receipt")
+            files = json.loads(receipt.read_bytes(), object_pairs_hook=planning_fields)["files"]
+
+            def delivered(filename):
+                name, = [name for name, row in files.items() if row.get("origin") == origin + filename]
+                path = root / dedup_path(name)
+                if path != path.resolve() or dedup_digest(path.read_bytes()) != files[name]["sha256"]:
+                    raise ValueError(f"restore the synced {name}")
+                return path
+
+            tool = delivered("ontology_admission.py")
+            exporter = delivered("components_index.py")
+            if delivered("ontology_snapshot.py") != tool.with_name("ontology_snapshot.py"):
+                raise ValueError("restore the adjacent ontology snapshot module")
+        return tool, exporter
+    except (ValueError, OSError, KeyError, TypeError, AttributeError) as exc:
+        recovery = f"Restore the components delivery and retry {target}"
+        index = dict(version=1, workflow="milestone" if "/phase-" in target else "phase",
+                     target=target, catalog=None, action="Blocked",
+                     cause="missing_reader", recovery=recovery)
+        raise ToolError("INDEX_REQUIRED", str(exc), recovery, 2, {"index": index}) from exc
+
+
+def roadmap_hold(proc, command):
+    """Translate a complete pending reply, leaving other failures to the caller."""
+    try:
+        outcome = json.loads(proc.stdout, object_pairs_hook=planning_fields)
+    except ValueError:
         return
-    phase_tool = Path(__file__).resolve()
-    candidates = (
-        phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py",
-        root / ".claude/skills/components/scripts/ontology_admission.py",
-        root / "scripts/ontology_admission.py",
-        root / "skills/components/scripts/ontology_admission.py",
-    )
-    tool = next((path for path in candidates if path and path.is_file()), None)
-    if tool is None:
-        raise ToolError("ONTOLOGY_PENDING", "the shared ontology admission script is missing",
-                        "install the components skill", exit_code=3)
-    exporter = tool.with_name("components_index.py")
-    if not exporter.is_file():
-        exporter = root / "scripts/components_index.py"
-    proc = subprocess.run([sys.executable, str(tool), "--root", str(root),
+    if (not isinstance(outcome, dict) or outcome.get("status") != "pending"
+            or outcome.get("kind") != command[2] or outcome.get("target") != command[4]):
+        return
+    code = proc.returncode
+    if "index" in outcome:
+        index = outcome["index"]
+        if (not isinstance(index, dict) or type(index.get("version")) is not int or index["version"] != 1
+                or index.get("workflow") != ("milestone" if "/phase-" in outcome["target"] else "phase")
+                or index.get("target") != outcome["target"]
+                or index.get("action") not in (("Build", "Update") if code == 3 else ("Blocked",))
+                or "catalog" not in index or (index["catalog"] is None and code == 3)
+                or not all(isinstance(index.get(k), str) and index[k].strip() for k in ("cause", "recovery"))):
+            return
+        raise ToolError("INDEX_REQUIRED", index["cause"], index["recovery"], code, {"index": index})
+    if (outcome.get("reason") in ("tracked_changes", "status_unavailable")
+            and isinstance(outcome.get("next"), str) and outcome["next"].strip()
+            and isinstance(outcome.get("paths"), list) and all(isinstance(p, str) for p in outcome["paths"])):
+        raise ToolError("CLEAN_REQUIRED", outcome["reason"], outcome["next"], code, {"clean": outcome})
+
+
+def ontology_call(pl: Planning, *command: str, delivery=None) -> None:
+    """Run the selected admission command and translate its hold into the planning envelope."""
+    root = pl.root
+    if delivery is None:
+        if not ontology_governed(root):
+            return
+        phase_tool = Path(__file__).resolve()
+        candidates = (
+            phase_tool.parent.parent.parent / "components/scripts/ontology_admission.py",
+            root / ".claude/skills/components/scripts/ontology_admission.py",
+            root / "scripts/ontology_admission.py",
+            root / "skills/components/scripts/ontology_admission.py",
+        )
+        tool = next((path for path in candidates if path and path.is_file()), None)
+        if tool is None:
+            raise ToolError("ONTOLOGY_PENDING", "the shared ontology admission script is missing",
+                            "install the components skill", exit_code=3)
+        exporter = tool.with_name("components_index.py")
+        if not exporter.is_file():
+            exporter = root / "scripts/components_index.py"
+    else:
+        tool, exporter = delivery
+    interpreter = [sys.executable, "-I", "-B"] if delivery else [sys.executable]
+    proc = subprocess.run([*interpreter, str(tool), "--root", str(root),
                            "--exporter", str(exporter), *command],
                           cwd=root, capture_output=True, text=True)
     if proc.returncode:
+        if delivery:
+            roadmap_hold(proc, command)
         raise ToolError("ONTOLOGY_PENDING", proc.stdout.strip() or proc.stderr.strip(),
                         "repair the ontology inputs and retry the same phase", exit_code=3)
 
@@ -1356,10 +1425,23 @@ def ontology_call(pl: Planning, *command: str) -> None:
             print(warning, file=sys.stderr)
 
 
-def require_ontology_start(pl: Planning, kind: str, target: str) -> None:
+def require_current_index(pl: Planning, target: str) -> None:
+    """Recheck ongoing work without requiring a clean tree or creating an ownership request."""
+    ontology_call(pl, "check-entry", "--kind", "phase", "--target", target,
+                  delivery=roadmap_delivery(pl.root, target))
+
+
+def require_ontology_start(pl: Planning, kind: str, target: str, *, roadmap_entry=None) -> None:
     selector = ("--kind", kind, "--target", target)
-    ontology_call(pl, "start", *selector, "--defer-start", "--admit-grace-at-start")
-    pl.ontology_confirmation = selector
+    delivery = None
+    if roadmap_entry:
+        delivery = roadmap_delivery(pl.root, target)
+        selector += ("--roadmap-entry", roadmap_entry)
+        if not ontology_governed(pl.root):
+            ontology_call(pl, "check-entry", *selector, delivery=delivery)
+            return
+    ontology_call(pl, "start", *selector, "--defer-start", "--admit-grace-at-start", delivery=delivery)
+    pl.ontology_confirmation = selector, delivery
 
 
 def cmd_setup(pl: Planning, args) -> dict:
@@ -1386,7 +1468,7 @@ def cmd_setup(pl: Planning, args) -> dict:
                         "devtools/from_gsd.py in the dev-tools checkout (its skills/move-from-gsd/SKILL.md is the guide); "
                         "any other plan is rewritten by hand (references/artifact-formats.md) or moved aside first",
                         1, {"files": foreign})
-    require_ontology_start(pl, "milestone", "phase-roadmap")
+    require_ontology_start(pl, "milestone", "phase-roadmap", roadmap_entry="setup")
     created, kept = [], []
     pl.dir.mkdir(parents=True, exist_ok=True)
     for template in sorted(source.iterdir()):
@@ -1438,7 +1520,7 @@ def cmd_init(pl: Planning, args) -> dict:
     pl.require()
     nn = norm_phase(args.phase)
     phase = pl.phase(nn) or {}
-    require_ontology_start(pl, "phase", nn)
+    require_ontology_start(pl, "phase", nn, roadmap_entry="init")
     try:
         current = roadmap_mvp(pl, nn)
     except (ValueError, OSError) as exc:
@@ -7727,6 +7809,7 @@ def advance_locked(pl: Planning, args) -> dict:
     state = pl.state()
     nn = norm_phase(state.get("current_phase", "00"))
     current, target = state.get("phase_status", "not_started"), args.to
+    require_current_index(pl, nn)
     if target == "plan_approved":
         governed_phase(pl, args, "enter", nn, state.get("base_branch") or "main")
     if target not in TRANSITIONS.get(current, []):
@@ -8035,6 +8118,7 @@ def cmd_activate(pl: Planning, args) -> dict:
     if any(d not in completed for d in phase["depends_on"]):
         raise ToolError("NOT_ACTIVATABLE", "phase %s has incomplete dependencies" % nn)
     dec = require_dec(pl, args.dec)
+    require_current_index(pl, nn)
     require_ontology_start(pl, "phase", nn)
     update_frontmatter(pl.dir / "STATE.md", {"current_phase": nn, "phase_status": "not_started",
                                            "active_step": None, "last_activity": today()})
@@ -8171,6 +8255,7 @@ def cmd_complete(pl: Planning, args) -> dict:
     if nn != norm_phase(state.get("current_phase", "00")) or state.get("phase_status") != "verified":
         raise ToolError("NOT_VERIFIED", "phase %s must be the current phase with status verified" % nn,
                         "run the Verify step and advance --to verified first")
+    require_current_index(pl, nn)
     require_phase_branches(pl, nn, state)
     try:
         require_retained_adoption(pl, nn, state)
@@ -9353,7 +9438,8 @@ def main(argv=None) -> int:
                 if cmd == "init":
                     nn = norm_phase(args.phase)
                     artifact = pl.phase_dir(nn) / (nn + "-CONTEXT.md")
-                ontology_call(pl, "confirm", *pl.ontology_confirmation, "--artifact", rel(pl.root, artifact))
+                selector, delivery = pl.ontology_confirmation
+                ontology_call(pl, "confirm", *selector, "--artifact", rel(pl.root, artifact), delivery=delivery)
     except ToolError as exc:
         if cmd == "wave-exposure" and exc.code == "USAGE":
             exc = ToolError("USAGE", "Invalid preview arguments.", "Run phase_tool.py wave-exposure --help.", 2)

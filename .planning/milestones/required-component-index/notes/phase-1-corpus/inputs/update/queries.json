@@ -1,0 +1,1 @@
+{"cases":[{"component":"host.greeting","negative":"rotate bitmap","positive":"welcome visitor"},{"component":"host.fare","negative":"rotate bitmap","positive":"ticket cost"}],"version":1}

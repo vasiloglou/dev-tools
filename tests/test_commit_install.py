@@ -36,6 +36,31 @@ def install(root, *args, script=None):
                           cwd=root, capture_output=True, text=True)
 
 
+def test_required_index_diagnostic(tmp_path, feature_releases):
+    root = tmp_path / "consumer"
+    root.mkdir()
+    feature_project(root, 1, "phase", "codex", "dvtp", feature_releases)
+    release = feature_releases / "dvtp"
+    args = [release / "bin/dvt-python", "-I", "-B", release / FEATURE_COMMAND, "--doctor", "--features",
+            "--root", root, "--target", "HEAD", "--harness", "codex", "--inspect-local", "--delivery-root", release]
+    installation = feature_snapshot(release)
+    for present in (True, False):
+        if not present:
+            (root / "guide/catalog/modules/_root.md").unlink()
+        before = feature_snapshot(tmp_path)
+        def report(*options):
+            done = subprocess.run([*args, *options], cwd=root, capture_output=True, text=True,
+                                  env={**os.environ, "DVT_PYTHON": sys.executable, "GIT_OPTIONAL_LOCKS": "0"})
+            assert done.returncode in (0, 1), done.stderr
+            return done.stdout
+        row, = [r for r in json.loads(report("--json"))["features"] if r["feature"] == "index"]
+        assert (row["evidence"], row["verification"], row["action"]) == (
+            ("pages", "unverified", None) if present else ("partial", "unverified", "inspect_index"))
+        assert "workflow-check" in report()
+        assert feature_snapshot(tmp_path) == before
+    assert feature_snapshot(release) == installation
+
+
 def test_repeatable_install_fresh_clone_and_hook_dispatch(repo, tmp_path):
     result = install(repo)
     assert result.returncode == 0, result.stderr

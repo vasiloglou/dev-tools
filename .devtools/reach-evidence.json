@@ -1318,6 +1318,32 @@
         "stdout": ""
       }
     },
+    "029837ba39e8f19bc78628855e05609847cf54d284a81c31ef92a016d6d8991c": {
+      "disposition": "#177 subject components.scripts.components_index:main at line 3717. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
+      "focus": {
+        "entry": {
+          "name": "",
+          "path": "skills/components/scripts/components_index.py"
+        },
+        "head": {
+          "argv": [
+            "workflow-check",
+            "--workflow",
+            "phase",
+            "--target"
+          ],
+          "expect": 2,
+          "stdout": "{\"action\":\"Blocked\",\"catalog\":null,\"cause\":\"invalid_request\",\"recovery\":\"Supply a valid workflow and target\",\"target\":null,\"version\":1,\"workflow\":\"phase\"}\n"
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0299fe41bcd1d2d11ea04946d227b8e3bc86ebe15df1907535d941c40f98db94": {
       "base": {
         "argv": [
@@ -2293,6 +2319,16 @@
         "stdout": ""
       }
     },
+    "0465523525cf24a0f020ef706689f73de09ac889e14b5062ac1bc7a49bab831c": {
+      "disposition": "#177 dependency unresolved:wire(decision[0]).decode at line 3967. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "046bfdf92340bb543d0b8593ddb1c2d5247609ee22413c6e05cd85c32d81b80b": {
       "disposition": "Probes.install at 1091, p.read_bytes. Save the original bytes of both local files and the module page before changing the private fixture. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -2986,6 +3022,16 @@
     },
     "060cb6192a0613c2258e01dd332c90b02e93378c699e71ef8b56995661e9f811": {
       "disposition": "Probes.install at 1113, hook.unlink. Remove the synthetic implicit hook after the no-consent observation so subsequent checks use the original wiring. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0618afabb273da63c778930f4a890ebaa5a2a271939f63eae302fec4215362ae": {
+      "disposition": "#177 dependency unresolved:inspect.add_argument at line 3741. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
       "head": {
         "argv": [
           "--check"
@@ -7057,6 +7103,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "0eca59f3665abe6016e8fcbbe157b71cb3d358bb1120f2f37a297144470b782f": {
+      "disposition": "#177 dependency components.scripts.components_index:workflow_entry at line 3965. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -17100,6 +17156,23 @@
         "stdout": ""
       }
     },
+    "24d7e111803b89bd8a1bf63e1933ea673c400e65868810a275584942e8d17e19": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 devtools/build_plugins.py shipped at base line 195. The builder now reserves only the generated roadmap reviewer and binds both exports to the milestone source. Check generation and ownership on both trees.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2506ba4ef16f5fc4b7b6b865c9f49f187e29818371c13e8c12bd8b56a88152dc": {
       "base": {
         "argv": [
@@ -18459,6 +18532,23 @@
         "stdout": ""
       }
     },
+    "27f76fcd9aed69720e584d9c808629f61656fb83a0961891c2fa1b37b13bccb1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/phase/process-phase/scripts/milestone_state.py observe at base line 1325. The native milestone still checks its approval and execution prerequisites. Check the plugin builds and exercise missing proof before dispatch and resume in the native journey.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "27fa3baf26b49bdfd50def39b37cfe7448f568c4dd8b4ca1984b601b35ba69d6": {
       "base": {
         "argv": [
@@ -18926,6 +19016,16 @@
         "stdout": ""
       },
       "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "28c8c69754bf81724e1be391d91ed57c09eddac7e6ef19c29195aa9d8167acdd": {
+      "disposition": "#177 dependency components.scripts.components_index:IndexArgumentParser at line 3718. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
       "head": {
         "argv": [
           "--check"
@@ -21453,6 +21553,16 @@
         "stdout": ""
       }
     },
+    "2e0bd33c903181b949bc4c9bb1749aba9369996d5281347b650f372ee4865805": {
+      "disposition": "#177 dependency components.scripts.ontology_admission:start_hold at line 550. Check the plugin build. The new read-only roadmap entry must hold when the isolated source tree lacks an installed or synced reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2e0cc5bb2e527aa87a327843bcb6d383f0cf0086a95a02d7f7240fc3c998efd1": {
       "base": {
         "argv": [
@@ -23259,6 +23369,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "31da949e7fe6c504f3c23ddc8e7dc8ab02a3cba9111064b9b87efe4ed48945f0": {
+      "disposition": "#177 dependency components.scripts.ontology_admission:start_hold at line 536. Check the plugin build. The new read-only roadmap entry must hold when the isolated source tree lacks an installed or synced reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -30687,6 +30807,23 @@
         "stdout": ""
       }
     },
+    "41a8215c18934a53afd00e21d3bc4516d50254ccf4dc2a50ca37a72bf541506e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/components/scripts/components_index.py main at base line 3159. The reader now checks the workflow before returning a recorded result. The builder verifies the source packaged in each tree. Startup and search tests exercise the command.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "41aa184d3457280f03946f70e1eb36ea00664b2552fee2e3f9b9300681b2804e": {
       "base": {
         "argv": [
@@ -35381,6 +35518,16 @@
         "stdout": ""
       },
       "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py main lines 1254\u20131255. Retained. Preview, apply and doctor still register one plugin root flag for each supported client. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4a59fbc0a34ce65ba33a68f88a82309be894d265b850b7c0f2ab9f1dc0e597bc": {
+      "disposition": "#177 dependency unresolved:argparse.Namespace at line 3801. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
       "head": {
         "argv": [
           "--check"
@@ -43468,6 +43615,16 @@
         "stdout": ""
       }
     },
+    "5b50a9223262b0ef4fdf6e100a9384b8708b62a26d6d79b121c116c29cf3e9de": {
+      "disposition": "#177 dependency unresolved:context.parse_known_args at line 3810. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5b582c1841981ac7b3be9f5718b9fccea6d08a796e7ca6b573400872d6aeaa4f": {
       "base": {
         "argv": [
@@ -46704,6 +46861,23 @@
         "stdout": ""
       }
     },
+    "61723b368023cacf0e920611537512e71a1b9147ab80e52a3b49b9a873e5f28f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/phase/process-phase/scripts/milestone_state.py observe at base line 1285. The native milestone still checks its approval and execution prerequisites. Check the plugin builds and exercise missing proof before dispatch and resume in the native journey.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "61777daafdaf86bf775a2aac46583f264af3c181aee6730222b6a5f8c8118c84": {
       "base": {
         "argv": [
@@ -48377,6 +48551,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "648d63ffc6f055709dabbd5c541b2fb7f273f1e358db9ca9f203a104b550fd4b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/components/scripts/ontology_admission.py operate at base line 436. The admission command now checks the index and tracked changes before the ownership shortcut. Check both packages and exercise the ordering in the admission tests.",
       "head": {
         "argv": [
           "--check"
@@ -51137,6 +51328,23 @@
         "stdout": ""
       }
     },
+    "6a5949b4ec394b316a7e80b04d9764c6c6d81e6cc4be3b3b5128239f6c0bfe55": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/components/scripts/ontology_admission.py operate at base line 490. The admission command now checks the index and tracked changes before the ownership shortcut. Check both packages and exercise the ordering in the admission tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6a6087fbab4ae6558d593b400a663128f7cbab1d9cab561536b148f0e3b28bbe": {
       "base": {
         "argv": [
@@ -53849,6 +54057,23 @@
         "stdout": ""
       },
       "disposition": "PR 179 against 993c0a21, line 2803. The code-span exclusion is retained after filtering examples. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_nested_lists.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7082475d49f6a6eaec6b23f89bb9107420c3ea3205ac8713ab6e7aac1bd08a28": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/phase/process-phase/scripts/phase_tool.py ontology_call at base line 1344. Roadmap entry uses the selected delivery and preserves the existing fallback for other calls. Replay both builds and exercise setup and init in the roadmap tests.",
       "head": {
         "argv": [
           "--check"
@@ -58632,6 +58857,23 @@
         "stdout": ""
       }
     },
+    "7a294cf7c41d7a942a0e565c1656948331d011c55fa30326fa255174d17b6eeb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/phase/process-phase/scripts/phase_tool.py advance_locked at base line 7745. The roadmap now checks the current index before existing admission and hook checks. Verify the builds and exercise advance after removal and repair in the delivery tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7a2b51ececa471f14b2f6c40c57f8889484f78ef79cf6089df07a4d0a28a51ee": {
       "base": {
         "argv": [
@@ -62106,6 +62348,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8152a3400161bdf9c8e71e13f7d3e30503dc3331f17be09ce8eef016b33f9bde": {
+      "disposition": "#177 dependency unresolved:(root / artifact).is_file at line 585. Check the plugin build. The new read-only roadmap entry must hold when the isolated source tree lacks an installed or synced reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -76691,6 +76943,23 @@
         "stdout": ""
       }
     },
+    "9eebf40d6b7bf091043574b43f6b34a33de901391fcf552f6f315b06653c8448": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/phase/process-phase/scripts/milestone_state.py observe at base line 1357. The native milestone still checks its approval and execution prerequisites. Check the plugin builds and exercise missing proof before dispatch and resume in the native journey.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9eed04fdee0ca75e8815b5b00e85499acc2a32ec602a128a60ea7cc6ca404dd6": {
       "base": {
         "argv": [
@@ -77196,6 +77465,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9ff16f3ab97f44f9fc551b17412eba2affade3d09ac530f8deaca13f044956e7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/phase/process-phase/scripts/milestone_state.py observe at base line 1281. The native milestone still checks its approval and execution prerequisites. Check the plugin builds and exercise missing proof before dispatch and resume in the native journey.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -78958,6 +79244,16 @@
         "stdout": ""
       }
     },
+    "a38236703130c7446006d8fe4fdd8aa878170915e1bdeb6a8c39eb358e188d10": {
+      "disposition": "#177 dependency components.scripts.components_index:workflow_entry at line 3819. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a390918513155fb9a8babf24d82f29dbe4dfc823eda6b76e314129991f0201e8": {
       "base": {
         "argv": [
@@ -79801,6 +80097,23 @@
         "stdout": ""
       },
       "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_evidence at base line 3234. The preview passes parsed syntax to the shared reader. G1 checks both the original pair and unsupported sources through the installed previews. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a4ffb44c2761b8d75b363fde61c3ce905e9880cf9555938aba78906202b85c13": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/components/scripts/components_index.py main at base line 3143. The reader now checks the workflow before returning a recorded result. The builder verifies the source packaged in each tree. Startup and search tests exercise the command.",
       "head": {
         "argv": [
           "--check"
@@ -80917,6 +81230,23 @@
         "stdout": ""
       },
       "disposition": "Phase 4. skills/milestone/process-phase/scripts/review_tool.py check_ledger at base line 2681. Keep ordinary ledger dispositions and regression checks. Validate plan-only fields and split seat identities when plan answers are supplied. Existing and extended ledger controls exercise both branches. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a6f5baf0c68bc5ccfd99f73351a5a93f6d1ac26a3d1a8904459060843859292e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/phase/process-phase/scripts/phase_tool.py advance_locked at base line 7766. The roadmap now checks the current index before existing admission and hook checks. Verify the builds and exercise advance after removal and repair in the delivery tests.",
       "head": {
         "argv": [
           "--check"
@@ -84419,6 +84749,23 @@
         "stdout": ""
       }
     },
+    "af1b27a2573d5d337991227ca822486bfc2d715c42861c3bb317635c6c35a879": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/phase/process-phase/scripts/milestone_state.py observe at base line 1313. The native milestone still checks its approval and execution prerequisites. Check the plugin builds and exercise missing proof before dispatch and resume in the native journey.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "af224a5c987fa367d1cb1bcbc1c9932457a53ca242455e30fe6e692a9f0fd34c": {
       "base": {
         "argv": [
@@ -84951,6 +85298,35 @@
         "stdout": ""
       }
     },
+    "b012b6545a96a7cd24371101b9f1221ce8174811b1807adcc8550017ebad8bbb": {
+      "disposition": "#177 subject components.scripts.ontology_admission:operate at line 521. Check the plugin build. The new read-only roadmap entry must hold when the isolated source tree lacks an installed or synced reader.",
+      "focus": {
+        "entry": {
+          "name": "",
+          "path": "skills/components/scripts/ontology_admission.py"
+        },
+        "head": {
+          "argv": [
+            "check-entry",
+            "--kind",
+            "milestone",
+            "--target",
+            "phase-roadmap",
+            "--roadmap-entry",
+            "setup"
+          ],
+          "expect": 2,
+          "stdout": "{\"index\":{\"action\":\"Blocked\",\"catalog\":null,\"cause\":\"missing_reader\",\"recovery\":\"Restore skills/components/scripts/components_index.py and retry phase-roadmap\",\"target\":\"phase-roadmap\",\"version\":1,\"workflow\":\"phase\"},\"kind\":\"milestone\",\"status\":\"pending\",\"target\":\"phase-roadmap\"}\n"
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b013bfb996591d715a7fd4337bfb70f6596f000bb5841980b546b68e8863429a": {
       "base": {
         "argv": [
@@ -85193,6 +85569,16 @@
         "stdout": ""
       },
       "disposition": "project_route at base 64. routing_reader still loads the trusted sibling resolver for a checker under skills. The ordinary checker calls its project_route entry. Passive feature resolution can use the restricted reader separately. Both build replays check packaging without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b0a45de4032f5d4dd9ea422d69a124e2dc4f7ac5dcc1dad15c4dcb344c21ab4d": {
+      "disposition": "#177 dependency components.scripts.components_index:checkout_root at line 3815. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
       "head": {
         "argv": [
           "--check"
@@ -88978,6 +89364,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b86ffabf6d9c2dd4374b451e520b48381b23e4328f6381a7de5d034008103ff9": {
+      "disposition": "#177 dependency unresolved:context.add_argument at line 3809. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -94005,6 +94401,16 @@
         "stdout": ""
       }
     },
+    "c32605ecd27466f7c9b07760d8380b347ca2ac89f3d33ccf5440c67ee9d505b1": {
+      "disposition": "#177 dependency components.scripts.components_index:wire at line 3823. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c329c15c8ec0f54a78019780d751f4f5fe29ae460003591e88a2cbb26f29dc32": {
       "base": {
         "argv": [
@@ -98056,6 +98462,16 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute dev-handoff.scripts.handoff:_commit_check_rows directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "cb0c753a344e237bcf9533385aa1682fa131268d985dd1428be06f3331e7cbb2": {
+      "disposition": "#177 dependency unresolved:wire(result).decode at line 3823. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
       "head": {
         "argv": [
           "--check"
@@ -102446,6 +102862,23 @@
         "stdout": ""
       }
     },
+    "d3dff9ccdeb41966ca06b04baeafd237e14faa0aff2531375204dc6d961bb51d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/phase/process-phase/scripts/milestone_state.py observe at base line 1348. The native milestone still checks its approval and execution prerequisites. Check the plugin builds and exercise missing proof before dispatch and resume in the native journey.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d3e58e6a373129cf90468672a43f549bc594d49a1a8ee0e53f5501c82f768cf5": {
       "base": {
         "argv": [
@@ -103008,6 +103441,16 @@
         "stdout": ""
       },
       "disposition": "The builder checks the generated phase driver at both snapshots. The phase and wave audit fixtures exercise the changed commands separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d52744979050c67c692a6de9a08d9ff0faf133497e11279555e21e16ba72299f": {
+      "disposition": "#177 dependency unresolved:key.append at line 565. Check the plugin build. The new read-only roadmap entry must hold when the isolated source tree lacks an installed or synced reader.",
       "head": {
         "argv": [
           "--check"
@@ -104047,6 +104490,16 @@
     },
     "d77ca31fd5d38a834b99c36bc63eba66630d87574e44b9e02b06f1236aab18ec": {
       "disposition": "Probes.install at 1151-1153, dict. Replace the comparison row for a milestone gap or the capture row for a handler gap, with the corresponding intent and action. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d785825981b8d1cb0d74eff4d41f2829d223355e71e463e8a8bec5bb29798c5c": {
+      "disposition": "#177 dependency components.scripts.ontology_admission:start_hold at line 552. Check the plugin build. The new read-only roadmap entry must hold when the isolated source tree lacks an installed or synced reader.",
       "head": {
         "argv": [
           "--check"
@@ -111355,6 +111808,23 @@
         "stdout": ""
       }
     },
+    "e6c059bfbe546101efc289f21e596749dc8c0c27b508ab12a58512fe7bd393f7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/phase/process-phase/scripts/phase_tool.py ontology_call at base line 1340. Roadmap entry uses the selected delivery and preserves the existing fallback for other calls. Replay both builds and exercise setup and init in the roadmap tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e6c775b76fee080773a56864d91e404f7d93640b8c9678fced79206a6fb9f070": {
       "base": {
         "argv": [
@@ -112145,6 +112615,16 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e80b3d8eb9c6dbb99e01727fec389423e55cb1aa169b755ac604db8cbadfcc12": {
+      "disposition": "#177 dependency unresolved:parser.parse_known_args at line 3803. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -113269,6 +113749,16 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "eae4eb1aa39db2666658386f4a037bf79a5a9d4e655a604f0ba1a7b7bfaf676b": {
+      "disposition": "#177 dependency components.scripts.ontology_admission:start_hold at line 626. Check the plugin build. The new read-only roadmap entry must hold when the isolated source tree lacks an installed or synced reader.",
       "head": {
         "argv": [
           "--check"
@@ -114993,6 +115483,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ee5675d5b68520a376e947d5b8981274ffb79bab816944ea6dedc08afb7fd22d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#177 skills/phase/process-phase/scripts/phase_tool.py ontology_call at base line 1330. Roadmap entry uses the selected delivery and preserves the existing fallback for other calls. Replay both builds and exercise setup and init in the roadmap tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -119950,6 +120457,16 @@
         "stdout": ""
       }
     },
+    "f86f8bb7e1f5aa1bee295724a0ec9b1507d6fd897c45426983cc1e94a72985b9": {
+      "disposition": "#177 dependency unresolved:argparse.ArgumentParser.error at line 3830. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f87a41ee42b5e818b417cb7693c7cbc432d0464d11e08c7d0300fb5111229ebd": {
       "disposition": "Phase 5. locations line 332, column 15, locate(root, manifest.relative_to(root)).is_file. Check the candidate manifest using a project-relative path. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -120114,6 +120631,16 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f8e54f4b8bc759e65e7304f0f7165790e673dfe36e92f136023a8ba9f2bac174": {
+      "disposition": "#177 dependency components.scripts.components_index:wire at line 3967. Check the plugin build and exercise the shared parser with a missing target. Require the structured refusal.",
       "head": {
         "argv": [
           "--check"

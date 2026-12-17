@@ -258,13 +258,59 @@ def test_a_rewrite_that_matches_nothing_fails_the_build(monkeypatch):
 
 
 def test_scripts_are_copied_byte_for_byte_with_their_mode():
+    reviewer = ROOT / "skills/milestone/process-phase/scripts/review_tool.py"
+    roadmap = ROOT / "skills/phase/process-phase/scripts/review_tool.py"
+    assert not roadmap.is_symlink() and roadmap.read_bytes() == reviewer.read_bytes()
+    assert roadmap.stat().st_mode & 0o777 == reviewer.stat().st_mode & 0o777
     for name in PLUGINS:
         for skill, source in build_plugins.SKILLS.items():
             for script in (ROOT / source).rglob("*.py"):
-                folder = "process-phase" if script.is_symlink() else skill
+                folder = "process-phase" if script == roadmap else skill
                 copy = ROOT / "plugins" / name / "skills" / folder / script.relative_to(ROOT / source)
                 assert copy.read_bytes() == script.read_bytes()
                 assert copy.stat().st_mode & 0o777 == script.stat().st_mode & 0o777
+
+
+def test_paired_reviewer_generation(tmp_path):
+    for folder in ("skills", "devtools", "agents"):
+        shutil.copytree(ROOT / folder, tmp_path / folder, symlinks=True)
+    builder = tmp_path / "devtools/build_plugins.py"
+    source = tmp_path / "skills/milestone/process-phase/scripts/review_tool.py"
+    copy = tmp_path / "skills/phase/process-phase/scripts/review_tool.py"
+    source.write_bytes(source.read_bytes() + b"\n# canonical update\n")
+    assert run(tmp_path, builder).returncode == 0
+    assert copy.read_bytes() == source.read_bytes()
+    for side in PLUGINS:
+        skills = tmp_path / "plugins" / side / "skills"
+        for skill in ("process-phase", "process-milestone-phase"):
+            assert (skills / skill / "scripts/review_tool.py").read_bytes() == source.read_bytes()
+        assert not (skills / "process-roadmap-phase/scripts/review_tool.py").exists()
+    for change in ("missing", "edited", "mode"):
+        if change == "missing":
+            copy.unlink()
+        elif change == "edited":
+            copy.write_text("stale")
+        else:
+            copy.chmod(0o644)
+        check = run(tmp_path, builder, "--check")
+        assert check.returncode == 1 and str(copy.relative_to(tmp_path)) in check.stdout
+        assert run(tmp_path, builder).returncode == 0
+        assert copy.read_bytes() == source.read_bytes()
+        assert copy.stat().st_mode & 0o777 == source.stat().st_mode & 0o777
+    assert run(tmp_path, builder, "--check").returncode == 0
+    assert "up to date" in run(tmp_path, builder).stdout
+    for path in (copy, source, copy.parent, source.parent):
+        saved = path.with_name("saved")
+        path.rename(saved)
+        path.symlink_to(saved)
+        refused = run(tmp_path, builder)
+        assert refused.returncode != 0 and "review_tool.py" in refused.stderr
+        assert path.is_symlink()
+        path.unlink()
+        saved.rename(path)
+    conflict = copy.with_name("local_review.py")
+    conflict.write_text("duplicate")
+    assert "duplicate destination" in run(tmp_path, builder).stderr
 
 
 def test_phase_tool_in_a_plugin_reads_the_projects_settings(installed, tmp_path):
@@ -322,8 +368,9 @@ def test_the_component_index_in_a_plugin_writes_into_the_project(installed):
     assert not (plugin / "docs").exists()
 
 
-def test_review_tool_in_a_plugin_reads_the_projects_settings(installed):
-    plugin, project = installed("dvtm")
+@pytest.mark.parametrize("side", PLUGINS)
+def test_review_tool_in_a_plugin_reads_the_projects_settings(installed, side):
+    plugin, project = installed(side)
     settings = project / ".devtools/review_tool.settings.json"
     settings.write_text('{"reviewer": "neither"}')
     done = run(project, plugin / "skills/process-phase/scripts/review_tool.py", "status", ".")
@@ -1380,8 +1427,13 @@ def test_paired_invocation(installed, side):
             assert b"dvt-plan-review" in suffix and b"defaults to zero rounds" in suffix
             assert b"status --planning --phase NN" in suffix
             assert b"phase_tool.py check --prerequisites --phase NN" in suffix
+            assert b"uses workflow `phase` and target `phase-roadmap`" in suffix
+            assert b"On `INDEX_REQUIRED`, read `data.index`" in suffix
+            assert b"On `CLEAN_REQUIRED`, report\n`data.clean.paths`" in suffix
+            assert b"with `--workflow phase --target NN` for every capability" in suffix
+            assert b"and record\nthe result in each plan's `## Reuse` section" in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "5e8ffa2148c517b7fc31b9c6da2b6f3c6f6874bf7cb685b22732a71d249e1c61"
+                "5b0eeb51ba7b55ebf04b7952c93ce808f01e066fdef7c2d15cc88e0920d870cf"
             )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)

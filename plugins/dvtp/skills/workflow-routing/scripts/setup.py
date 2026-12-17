@@ -1243,6 +1243,58 @@ def approve_readiness(args, paths, before, after, inputs, revisions, transition,
                 raise Conflict("stale readiness preview, review again")
 
 
+def index_warning(root, release, workflow, client, config):
+    """Inspect the selected components delivery without changing the selector's exit."""
+    origin = "skills/components/scripts/components_index.py"
+    try:
+        reader = release / origin
+        if not (release / ".claude-plugin/plugin.json").is_file() or (
+                config and config["delivery"].get(client) == "sync"):
+            receipt = read_object(inside(root, ".devtools-receipt.json"))["files"]
+            paths = [key for key, row in receipt.items() if row.get("origin") == origin]
+            if len(paths) != 1:
+                raise InvalidInput("select exactly one synced components reader")
+            candidate = root / paths[0]
+            if (candidate != inside(root, candidate) or not candidate.is_file()
+                    or candidate.read_bytes() != reader.read_bytes()
+                    or hashlib.sha256(candidate.read_bytes()).hexdigest() != receipt[paths[0]]["sha256"]):
+                raise InvalidInput("restore the synced components reader")
+            settings = candidate.with_suffix(".settings.json")
+            row = receipt.get(settings.relative_to(root).as_posix())
+            if row is not None or settings.exists() or settings.is_symlink():
+                if (settings != inside(root, settings) or not row or row.get("origin") != "settings"
+                        or hashlib.sha256(settings.read_bytes()).hexdigest() != row["sha256"]):
+                    raise InvalidInput("restore the synced components settings")
+            # The relocated reader also loads routing code. Check that code against
+            # the invoking release before using the project's copy for inspection.
+            for filename in ("setup.py", "hook_setup.py"):
+                source = "skills/workflow-routing/scripts/" + filename
+                routes = [key for key, item in receipt.items() if item.get("origin") == source]
+                if len(routes) != 1:
+                    raise InvalidInput(f"select exactly one synced {filename}")
+                local = root / routes[0]
+                if (local != inside(root, local) or not local.is_file()
+                        or local.read_bytes() != (release / source).read_bytes()):
+                    raise InvalidInput(f"restore the synced {filename}")
+            reader = candidate
+        if reader != reader.resolve() or not reader.is_file():
+            raise InvalidInput("restore the installed components reader")
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", str(reader), "--root", str(root),
+             "workflow-check", "--workflow", workflow, "--target", "search"],
+            cwd=root, capture_output=True, timeout=60,
+            env={key: value for key, value in os.environ.items() if not key.startswith("GIT_")},
+        )
+        if result.returncode:
+            request = json.loads(result.stdout)
+            warning = f'{request["catalog"] or origin}: {request["cause"]}. {request["recovery"]}'
+        else:
+            return
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, subprocess.TimeoutExpired) as error:
+        warning = f"{origin}: cannot inspect the component index ({error}). Verify the selected delivery."
+    print(json.dumps(warning, ensure_ascii=True)[1:-1], file=sys.stderr)
+
+
 def explicit_entry(root, release, client, requested):
     """Preserve the exact workflow selector on stdout. Never arm implementation."""
     hooks = routing_hooks()
@@ -1269,6 +1321,7 @@ def explicit_entry(root, release, client, requested):
             raise Conflict(action)
         if action:
             print(action, file=sys.stderr)
+        index_warning(root, release, mode, client, config)
         return mode
     if (client and (not config or config["delivery"][client] == "sync")
             and (release / "devtools/PLUGIN_VERSION").is_file()
@@ -1300,6 +1353,7 @@ def explicit_entry(root, release, client, requested):
                     print(hooks["UPGRADE"], file=sys.stderr)
         except (ValueError, OSError, KeyError, TypeError):
             print(hooks["UPGRADE"], file=sys.stderr)
+    index_warning(root, release, mode, client, config)
     return mode
 
 

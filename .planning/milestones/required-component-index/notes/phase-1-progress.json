@@ -1,0 +1,10 @@
+{
+  "action": "amend",
+  "approval_sha256": "c95ec910891ce444b564594c65c45ad515c38810c61d86a8498cbe48d9524214",
+  "head": "d13583f3ac99215b61da351a900d2a285d61e87b",
+  "milestone": "required-component-index",
+  "phase": "phase-1",
+  "planning_dir": ".planning",
+  "previous": "b157a40c8ea6d61e8938e784056980703eb28f67fe4ea2d792ffe124651323cd",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
+}

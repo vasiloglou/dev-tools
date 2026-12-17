@@ -79,6 +79,10 @@ either installation can run a feature.
   the source once. Keep the alias template in `skills/process-phase.md` outside
   skill discovery. Only the installed namespace, package identity and legacy
   invocation policy vary.
+- Edit the shared reviewer in `skills/milestone/process-phase/scripts/review_tool.py`.
+  The builder generates the executable copy in `skills/phase/process-phase/scripts/`
+  for projects that sync only the roadmap directory. Both plugins take their
+  reviewer directly from the milestone source. Run the builder after editing it.
 - Exercise both installations with the same saved workflow. The shared readers
   must select plan rules, commit checks, reach wiring and automatic pool use
   from that workflow. An additional installed script cannot authorize execution.

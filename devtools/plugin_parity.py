@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "2e7abc77da2df18b092fa641cc622a7b6512dd331f9746ca97d11a52c8c57f8d"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "9e7520e9617322ef69a4ed37ac59226baf3330bd8485e15ad96175aea4df4cd9"
+CASE_SHA256 = "a8b6559c477c296a474b5829604650ac0330ddfc962f18bfdf5ed52e29060dcf"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -931,7 +931,11 @@ print(sys.argv[1])
 
     def setup(self, path):
         args = ["--project", ".", "--harness", "codex"]
-        default = command(path, "resolve", *args)[0].strip()
+        before = _snapshot(self.root)
+        output, warning = command(path, "resolve", *args)
+        observed(warning, "docs/components/COMPONENTS.md: missing_catalog. Run components Build and verify, then retry search\n")
+        observed(_snapshot(self.root) == before, True)
+        default = output.strip()
         expected = "phase" if self.plugin.name == "dvtp" else "milestone"
         observed(default, expected)
         other = "milestone" if default == "phase" else "phase"
@@ -2017,6 +2021,19 @@ print(sys.argv[1])
             refusal, = [line for line in err.splitlines() if not line.startswith("git: warning:")]
             return item["disposition"], refusal
 
+    @staticmethod
+    def verify_catalog(reader, workflow, target, component=None, positive=None):
+        """Generate the installed outputs and publish proof through the public reader."""
+        command(reader, "--no-cache", "write")
+        command(reader, "--no-cache", "--check", "--strict")
+        case = dict(component=component, positive=positive, negative="rotate bitmap")
+        args = ("workflow-check", "--workflow", workflow, "--target", target)
+        out, err = command(reader, *args, "--verify-stdin", stdin=json.dumps(dict(version=1, cases=[case])))
+        result = json.loads(out)
+        observed([result["action"], result["cause"], err], ["Ready", "verified", ""])
+        observed(command(reader, *args), (out, ""))
+        return result
+
     def ontology_admission(self, path):
         tool = load(path)
         policy = dict(mode="required", owner="fixture", repository="sample", reason="case", sources=["src"])
@@ -2024,6 +2041,27 @@ print(sys.argv[1])
         refused("invalid repository path", tool["validate_policy"], dict(policy, sources=["../outside"]))
         args = ["status", "--kind", "phase", "--target"]
         result = json.loads(command(path, *args, "case")[0])
+        with tempfile.TemporaryDirectory() as tmp:
+            project = project_at(Path(tmp))
+            policy = dict(format="devtools-ontology-policy/2", repository="fixture", owner="fixture",
+                          mode="disabled", reason="Exercise catalog admission")
+            (project / ".devtools/ontology-policy.json").write_text(json.dumps(policy))
+            invoke(project, "git", "add", ".")
+            invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", "Disabled ownership")
+            with chdir(project):
+                start = ("start", "--kind", "milestone", "--target", "demo")
+                before = _snapshot(project)
+                pending = json.loads(command(path, *start, code=3)[0])
+                observed([pending["status"], pending["index"]["action"], pending["index"]["cause"]],
+                         ["pending", "Build", "missing_catalog"])
+                require("ownership" not in pending and before == _snapshot(project), "early admission")
+                ready = self.verify_catalog(path.with_name("components_index.py"), "milestone", "demo")
+                admitted = json.loads(command(path, *start)[0])
+                observed([admitted["status"], admitted["ownership"]], ["admitted", "skipped"])
+                (project / ready["catalog"]).with_name("verification.json").unlink()
+                replay = json.loads(command(path, *start, code=3)[0])
+                observed(replay["index"]["cause"], "missing_proof")
         return result, json.loads(command(path, *args, "!", code=2)[0])["reason"]
 
     def components_index(self, path):
@@ -2036,8 +2074,32 @@ print(sys.argv[1])
             before = _snapshot(self.root)
             _, err = command(path, "--no-cache", "show", "missing", code=1, reason="no component missing")
             require(_snapshot(self.root) == before, "missing component changed files")
+            legacy = [s.strip() for s in out.splitlines() if s.strip().startswith(("component ", "symbol "))]
+            catalog.unlink()
+            flags = ("--workflow", "milestone", "--target", "demo")
+            query = ("search", *flags, "scale", "number")
+            before = _snapshot(self.root)
+            held, diagnostic = command(path, *query, code=3)
+            request = json.loads(diagnostic)
+            observed([held, request["action"], request["cause"], request["target"]], ["", "Build", "missing_catalog", "demo"])
+            observed(command(path, "workflow-check", *flags, code=3), (diagnostic, ""))
+            require(before == _snapshot(self.root), "held lookup changed files")
+            catalog.write_text("### math.double\n- does: Double an input number.\n- verbs: scale number\n"
+                               "- status: canonical\n- modules: src/sample.py\n")
+            ready = self.verify_catalog(path, "milestone", "demo", "math.double", "scale number")
+            first = next(line for line in command(path, *query)[0].splitlines() if line.startswith("component "))
+            observed(first, "component math.double: Double an input number.")
+            proof = catalog.with_name("verification.json")
+            case, = json.loads(proof.read_bytes())["cases"]
+            observed([case["observed_positive"], case["observed_negative"]], [["math.double"], []])
+            before = _snapshot(self.root)
+            bad = dict(version=1, cases=[dict(component="math.double", positive="scale number", negative="scale number")])
+            rejected = json.loads(command(path, "workflow-check", *flags, "--verify-stdin", code=2,
+                                          stdin=json.dumps(bad))[0])
+            observed(rejected["cause"], "invalid_probes")
+            require(before == _snapshot(self.root), "rejected probes changed evidence")
             settings.unlink()
-            return [s.strip() for s in out.splitlines() if s.strip().startswith(("component ", "symbol "))], err.strip()
+            return [*legacy, ready["cause"], first], err.strip()
 
     def prerequisite_probe(self, path):
         """Exercise the installed report consumer offline. The focused lane uses real GND."""
@@ -2182,6 +2244,12 @@ sys.exit(code)
             shutil.copyfile(self.root / CONFIG, project / CONFIG)
             planning.rename(project / ".planning")
             with chdir(project):
+                before = _snapshot(project)
+                held = json.loads(command(path, "setup", "--format", "json", code=3)[0])
+                request = held["data"]["index"]
+                observed([held["error"]["code"], request["workflow"], request["target"], request["action"]],
+                         ["INDEX_REQUIRED", "phase", "phase-roadmap", "Build"])
+                require(before == _snapshot(project), "held roadmap setup changed files")
                 approved, refusal = self.roadmap_approval(path, project)
                 selection = project / ".planning/01-DVT-VERIFICATION.json"
                 env = environment(project.parent)
@@ -2502,7 +2570,15 @@ sys.exit(code)
                "commit", "-qm", "Before planning", "--allow-empty")
         state = project / ".planning/STATE.md"
         state.write_text('---\ncurrent_phase: "01"\nphase_status: tests_approved\nbase_branch: main\n---\n')
-        folder = project / json.loads(command(path, "init", "--phase", "01", "--format", "json")[0])["data"]["phase_dir"]
+        before = _snapshot(project)
+        init = ("init", "--phase", "01", "--format", "json")
+        held = json.loads(command(path, *init, code=3)[0])
+        request = held["data"]["index"]
+        observed([held["error"]["code"], request["action"], request["cause"], request["target"]],
+                 ["INDEX_REQUIRED", "Build", "missing_catalog", "01"])
+        require(before == _snapshot(project), "held roadmap initialization changed files")
+        self.verify_catalog(self.plugin / "skills/components/scripts/components_index.py", "phase", "01")
+        folder = project / json.loads(command(path, *init)[0])["data"]["phase_dir"]
         tests = project / "tests/acceptance/p01_scan/test_scan.py"
         tests.parent.mkdir(parents=True)
         cases = ["test_lists_files", "test_skips_hidden"]

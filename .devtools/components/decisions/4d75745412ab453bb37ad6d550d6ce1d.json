@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Exercise actual installed command effects and refusals in the existing parity runner.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "f379a32cb578496ca0ee286b36ccac0e",
+    "1606b3a54a4947d19e3473f96e9242ac"
+  ],
+  "version": 1,
+  "id": "4d75745412ab453bb37ad6d550d6ce1d"
+}

@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-16T21:58:48.050911+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/required-component-index/notes/required-component-index-plan.md",
+      "sha256": "0cb646ce76a9a9a65f3e3e500bab57cdebc2fc1b95c6cac083a4d97fccdd6289"
+    }
+  ],
+  "head": "7ba89d634c58499403687e2343fe0dd636728e57",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can each phase be implemented and tested as written against the #177 reproduction and criteria, including the first automatic build, the independent ownership check, and the first and subsequent source changes in both workflows? Identify any concrete bypass or untestable claim.",
+  "subject": "plan",
+  "version": 1
+}

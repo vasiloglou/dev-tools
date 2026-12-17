@@ -76,6 +76,9 @@ copy the instructions in full.
 
 ## Procedure
 
+For workflow work, include the current phase target and any unresolved component
+index hold in the note. The receiving checkout rechecks its own files.
+
 Do the whole procedure; do not stop at the note.
 
 1. **Commit the work** on its branch. Unfinished work goes in a `wip:` commit; a

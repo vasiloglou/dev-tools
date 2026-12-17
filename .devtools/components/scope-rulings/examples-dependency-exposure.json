@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": "examples/dependency-exposure",
+  "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
+  "inventory_sha256": "057c64b3af0aba93659db8c5811281469831c959e2d60dc9de9b26305a22ea7b"
+}
