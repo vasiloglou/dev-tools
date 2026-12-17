@@ -782,6 +782,11 @@ In manual mode, wait for the owner’s go-ahead. In auto mode, record the delega
   returns that answer to the owner gate.
 - Implement lane by lane, not file by file. A lane is a boundary a test can sit
   on (loader → evaluator → CLI → report), so each lane ends green.
+- With `auto=true`, compare the handwritten production diff with the original
+  estimate and planned components as you work, including after the first
+  green test. Exclude generated copies, tests and evidence. If the change
+  grows materially, look for what you can remove before extending it.
+  Use judgment rather than a line limit.
 - The section 9 row runs as written. Its clauses are the gate, not a summary of
   the gate.
 - Run the verification-selection ledger from the approved spec. Select tests by
