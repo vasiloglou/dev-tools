@@ -847,6 +847,17 @@ PY</pre>
     for one independent review. Retain <code>notes/reviews/plan-r1</code> with the brief, completed
     review and findings ledger. One Full panel counts as one round. Keep each
     seat’s original finding IDs, including duplicates across seats.</p>
+  <p>Ask for explicit finding IDs. AGY returned twelve numbered findings in the
+    review reported in <a href="https://github.com/vasiloglou/dev-tools/issues/178">issue #178</a>.
+    The two-item excerpt illustrates how to record <code>1. **Title**</code> as
+    <code>F1</code> and <code>2. **Title**</code> as <code>F2</code> for that seat.
+    Keep the review as received. Numbering starts at 1 in column zero and continues
+    across severity headings and thematic breaks. A heading prefix such as <code>##</code> before a numbered bold title is ambiguous. Indented numbered bold titles outside a
+    parent list item are ambiguous. Close fenced examples within the same list item.
+    A closing fence outside its item or an unclosed fence at the end makes the answer ambiguous. Keep each bold title on one line.
+    Use unnumbered headings for report sections. Plain numbered steps can accompany
+    explicit IDs or an empty approval. Mixed IDs, gaps, restarts, malformed items and competing
+    lists make the numbering ambiguous even under <code>APPROVE</code>.</p>
   <p>A synced helper uses its own review settings. The project can also
     require a panel and select its coordinator. The review history uses the
     settings committed with each draft.</p>
@@ -1134,6 +1145,7 @@ Counts: 1 finding, 1 blocking, 0 hardening,
     <div>
       <h3>The same review every time</h3>
       <p>A helper script, <code>review_tool.py</code>, ships with the skills. It writes the brief: the question without the author's answer, each file to read with its fingerprint, and a rule against opening credential files. For a phase's diff or a pull request the brief also tells the reviewer to look for code that fits its tests and not the general case (a regular expression over text a parser already reads, a branch on one literal name) and to show each case with an input the tests lack. It then starts the reviewer in the other tool (Codex, read-only, when Claude Code does the work; Claude Code in plan mode when Codex does) in the background, and keeps its answer word for word. When Codex drives, the helper passes the brief to Claude Code as a positional prompt after <code>--</code>.</p>
+      <p>A project can select Kimi for a native phase or close review through its protected review settings. Each round binds the completed command, observed model and high effort to the brief and answer. The attestation names the final reviewer. For a clean milestone phase, use <code>brief --compact-kimi-phase</code> and name the phase spec with <code>--file</code>. Kimi receives the question, claims, full diff, named specs and a verified inventory of paths and hashes. Close reviews carry the complete close inputs.</p>
       <p>Projects that require <code>review-panel</code> prepare a single pinned input. Full reviews use the current different-harness answer from the coordinator. Light reviews report the panel's advisory findings. Activation requires all seven routes to qualify under their read-only controls and high effort ceiling. Projects select panel mode through their review tool settings.</p>
       <p>Each finding goes in a ledger: reproduced or not, its class, what was done, and the commit that holds the repair. <strong>A repaired file counts as unreviewed until a later round reads its new bytes</strong>, and the helper's <code>status</code> says which files those are. For a pull request (ask for one with <code>review-pr</code>) it reviews the diff at the PR's head, and posts the result as a comment only when you approve.</p>
     </div>

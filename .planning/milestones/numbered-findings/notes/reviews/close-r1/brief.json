@@ -1,0 +1,33 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-16T23:30:39.316132+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/numbered-findings/notes/numbered-findings-plan.md",
+      "sha256": "e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/001-plan.md",
+      "sha256": "e909a57c0fa6592c02ef110abec7f2f30728057af2eef656799e3542e6dcc9aa"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/002-phase-1.md",
+      "sha256": "c633891dffc2bce9700925ba34e0051d23d576895d4499f70ad4be6a92bd752d"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/evidence/close/verification.json",
+      "sha256": "09808fc14a901886451d23818fda3e4014799ff4a4380218f6a93d0381cf0672"
+    }
+  ],
+  "head": "95253e78a6af83cad662daca0c7e303b352f2fe4",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the milestone close for #178. Check the plan obligations, recorded phase and amended Kimi verification, selected exit gates, boundaries and question sweep. Report concrete findings with explicit F1. labels if any, and a terminal verdict.",
+  "subject": "close",
+  "version": 1
+}

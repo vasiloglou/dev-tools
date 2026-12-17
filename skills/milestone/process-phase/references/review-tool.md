@@ -137,6 +137,20 @@ are prose.
   GLM uses the Z.ai Coding Plan API with `ZAI_API_KEY`. Qwen and
   DeepSeek use OpenRouter with `OPENROUTER_API_KEY`. Supply secrets through the invoking
   environment. The helper does not read a repository dotenv file or record keys.
+- **Native phase and close reviews.** Under single-reviewer policy, set
+  `kimi_model` to `k3.1-pro` and select Kimi in the protected settings, or
+  use `--reviewer kimi` with `reviewer` set to `auto`. Each round needs a
+  completed Kimi run with the configured command and output destination,
+  matching requested and observed model, session evidence of high effort,
+  and hashes for both briefs and the answer. The attestation credits the
+  final round's reviewer. A project requiring a Full panel still uses its panel gate.
+- **Compact Kimi phase packets.** For a clean milestone phase, add
+  `--compact-kimi-phase` to the `brief` command and name the corresponding
+  `notes/phase-N-spec.md` with `--file`. For native verification, additional
+  phase specs named with `--file` must also be part of the reviewed diff. Kimi receives the question, claims, full committed
+  diff, complete named specs, deleted paths and every verified path and hash.
+  The helper checks even the files represented only by digest. A close round
+  sends the plan, records and exit evidence in full.
 - **Effort and identity.** Kimi `k3.1-pro`, GLM `glm-5.4`, Qwen
   `qwen/qwen4-max`, Antigravity CLI `gemini-4-neon-high`, and DeepSeek
   `deepseek/deepseek-v4.1-flash-1017` use the provider's `high` setting. These routes
@@ -234,6 +248,25 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
 
 Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
 and Prior repair. Commit these classifications against the unchanged draft.
+
+Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
+illustrates two of the twelve numbered findings AGY returned. Record
+`1. **Title**` as `F1` and `2. **Title**` as `F2` for that seat. Retain the original answer.
+Numbered findings start at 1 in column zero, with a dot, a space and a
+nonempty bold title on one line. Continue across severity headings and
+thematic breaks. Indented numbered bold titles outside a parent list item
+are ambiguous. Close each fenced example inside the list item that opened
+it. An unclosed fence at the end of the answer or a closing fence outside
+its item makes the review ambiguous. Keep the original review and request
+a fresh round with explicit IDs if needed.
+Continuation prose, indented fixes and fenced examples
+consume no numbers. Plain numbered steps can accompany explicit IDs or an
+empty approval. Use unnumbered headings for report sections. A numbered bold title
+with a heading prefix such as `## 2. **Title**` is ambiguous even under APPROVE.
+A numbered explicit label such as `1. F7a. Missing check` keeps its ID.
+Mixed explicit and implicit findings, gaps, repeats, malformed items and
+competing lists make the answer ambiguous even under `APPROVE`.
+
 A review that found nothing gets the line `No findings.` in place of the table.
 The ledger is per round; across rounds over one artifact the convergence ledger
 of `review-convergence.md` still decides whether another round pays.

@@ -1,0 +1,41 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Live status and retained plan evidence now assign F1 through Fn per reviewer for sequential, top-level numbered bold titles.",
+    "Missing rows, gaps, restarts and mixed declarations remain errors.",
+    "Explicit finding IDs still work.",
+    "The native verifier also accepts configured Kimi phase and close reviews.",
+    "Compact phase packets carry the full patch, spec and file digests, and the helper checks the complete inventory before delivery.",
+    "Both plugins are rebuilt at 0.2.59.",
+    "The retained close replay returned `closed` on the updated branch using the separate AGY build in the close ruling."
+  ],
+  "created": "2026-12-17T01:01:10.370549+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-179-final-inputs/changes.patch",
+      "sha256": "4df9d4d5b3a8b9d7a12eff3b6bfd3d06951d6d079b763d0be7551b8cffda342f"
+    },
+    {
+      "path": ".planning/reviews/pr-179-final-inputs/inventory.json",
+      "sha256": "22f98cb3edea6a66badd2f9b2e52e572e36e817dce46c3d60d0f76e6574e40b9"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/close-ruling.md",
+      "sha256": "fad1de8bd1a2e561e9145cd5f53fb3f147e1cbc808f86fe6957ff0f36c41abd6"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/evidence/close/attestation.json",
+      "sha256": "5ba7efc492ad73762fca8e4864fb57e7e252e585e32d53ddc1920ebb6e9ebb97"
+    }
+  ],
+  "head": "d520a2c8476e91cc43615f643c9cbd9eaaaf984a",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Final repair review of PR #179, base and candidate commits in inventory.json. The full PR packet was truncated in historical notes. This focused packet contains the authored changes, installed file hashes and one copy of duplicate exports. Historical diffs and .devtools project metadata are omitted. Review this final repair for concrete defects. The previous review raised false positives for 3.x, 1.py and 2)**3, nested four-space fences containing F labels and loss of FINDINGS errors for ambiguous native inputs. Evaluate those inputs and any specific remaining blockers against the documented single-line contract. Check the product diff, parser edge cases including plain numbered steps and thematic breaks, retained review and verifier behavior, tests and docs. Identify concrete defects with inputs and file lines. State which supplied files you saw including the last one and whether any text was truncated. Use explicit F1. labels for findings and a terminal verdict.",
+  "subject": "spec",
+  "version": 1
+}

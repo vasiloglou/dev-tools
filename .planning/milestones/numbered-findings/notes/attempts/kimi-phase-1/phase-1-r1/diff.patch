@@ -1,0 +1,956 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index ef929fd9..128ff773 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -739,7 +739,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +14 more (graph.md)
+ - run_by: plugins.release
+ - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
+-- reread: 2026-12-16. Checked the inventory after adding one historical digest for standing-rules.md. Both rendered prior catalogs match. PR parity runs independently of the commit history job. The runner pins the complete workflow and still requires the unconditional plugin check.
++- reread: 2026-12-16. The installed ledger probe exercises complete numbered rows and a missing F2 in both packages.
+ 
+ ### plugins.release
+ - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax.
+@@ -753,7 +753,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-16. Checked the refreshed runner and inventory digests for the prior release repair. The published release is unchanged. Release and CI pin the same runner for the two parallel PR jobs. The catalog retains 197 paths and 56 pairs.
++- reread: 2026-12-16. The reviewed runner and case digests include the numbered review checks. The hand-off inventory inspects ignored files and cannot verify committed release inputs.
+ 
+ ## Taking the skills into a project
+ 
+@@ -998,7 +998,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - run_by: coders.attribution, milestone.grants, milestone.intake, phase.state, plugins.parity
+ - tests: tests/test_review_tool.py, tests/test_milestone_actions.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
+-- reread: 2026-12-15. Phase and PR diff briefs request separate input and model challenges. Plan, spec and close keep their former scope.
++- reread: 2026-12-16. Map an unambiguous numbered review to seat-specific finding IDs in status and retained evidence. Reject mixed declarations. Disk cleanup reads removal plans and cannot validate a findings ledger.
+ 
+ ## The phase workflow
+ 
+@@ -1098,7 +1098,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-16. Reread the CI and release callers after adding the prior standing rules digest. No change to matching policy. Both release entry points retain catalog and workflow verification before tagging.
++- reread: 2026-12-16. The parity command and release preflight pin identical runner and catalog bytes for numbered findings.
+ 
+ ### subsystem.rule_check
+ - does: For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
+diff --git a/.devtools/components/modules/_root.md b/.devtools/components/modules/_root.md
+index 86e6e652..c58fe5fe 100644
+--- a/.devtools/components/modules/_root.md
++++ b/.devtools/components/modules/_root.md
+@@ -242,17 +242,17 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
+ | `Probes.milestone_tests(self, path)` | method | 3091 | (no docstring) |
+ | `Probes.phase_selection(self, path)` | method | 3107 | (no docstring) |
+ | `Probes.review_tool(self, path)` | method | 3128 | (no docstring) |
+-| `Probes.phase_verification(self, path)` | method | 3151 | (no docstring) |
+-| `preview_install(provider)` | function | 3162 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
+-| `probe_requests(cases)` | function | 3182 | (no docstring) |
+-| `worker()` | function | 3187 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+-| `installed_probes(provider, requests)` | function | 3223 | (no docstring) |
+-| `route_observations(lane, cell, result)` | function | 3246 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+-| `probe_batches(requests)` | function | 3282 | Keep each workflow and the shared checks in separate private installations. |
+-| `collect_probes(batches, workers)` | function | 3291 | Reject a misplaced result before a later batch can overwrite it. |
+-| `verified_probe_paths(requests, observations, tools)` | function | 3304 | Validate both installations against independent observations in request order. |
+-| `check()` | function | 3320 | (no docstring) |
+-| `main()` | function | 3360 | (no docstring) |
++| `Probes.phase_verification(self, path)` | method | 3155 | (no docstring) |
++| `preview_install(provider)` | function | 3166 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
++| `probe_requests(cases)` | function | 3186 | (no docstring) |
++| `worker()` | function | 3191 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
++| `installed_probes(provider, requests)` | function | 3227 | (no docstring) |
++| `route_observations(lane, cell, result)` | function | 3250 | Require actual diagnostics, outcomes and effects for the selected workflow. |
++| `probe_batches(requests)` | function | 3286 | Keep each workflow and the shared checks in separate private installations. |
++| `collect_probes(batches, workers)` | function | 3295 | Reject a misplaced result before a later batch can overwrite it. |
++| `verified_probe_paths(requests, observations, tools)` | function | 3308 | Validate both installations against independent observations in request order. |
++| `check()` | function | 3324 | (no docstring) |
++| `main()` | function | 3364 | (no docstring) |
+ 
+ ## devtools.release_plugins — `devtools/release_plugins.py`
+ Components: plugins.release
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index e2a6fb0c..42087333 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -1400,48 +1400,48 @@ review_tool.py: the independent review of the milestone workflow (process-phase
+ | `split_row(line) -> list[str]` | function | 2754 | The cells of a table row, with or without its outer pipes. |
+ | `ledger_rows(text) -> list[dict]` | function | 2762 | The rows of the findings table: from its Id header to the next heading or table, |
+ | `says_none(text) -> bool` | function | 2787 | (no docstring) |
+-| `declarations(answer)` | function | 2791 | Read finding labels at the start of Markdown items, never arbitrary prose references. |
+-| `plan_convergence(history)` | function | 2814 | Measure each seat independently. Missing evidence can establish no stop or permission. |
+-| `plan_require(ok, message)` | function | 2850 | (no docstring) |
+-| `plan_object(data)` | function | 2855 | (no docstring) |
+-| `plan_marker(data, key)` | function | 2866 | (no docstring) |
+-| `plan_grant(data, number, roadmap)` | function | 2875 | (no docstring) |
+-| `plan_obligations(blobs)` | function | 2912 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
+-| `plan_git(root, *args)` | function | 2944 | (no docstring) |
+-| `selected_in_history(root, rev, pathspec)` | function | 2954 | (no docstring) |
+-| `plan_subject(root, out, brief)` | function | 2959 | Recognize the input independently of round location or a removable selection line. |
+-| `plan_run(run, reviewer, settings)` | function | 2977 | (no docstring) |
+-| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 2997 | (no docstring) |
+-| `plan_ledger(root, data, answers, obligations, finished)` | function | 3022 | (no docstring) |
+-| `PlanHistory` | class | 3028 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
+-| `PlanHistory.git(self, *args)` | method | 3045 | (no docstring) |
+-| `PlanHistory.ancestor(self, before, after)` | method | 3048 | (no docstring) |
+-| `PlanHistory.tree(self, rev, *paths)` | method | 3053 | (no docstring) |
+-| `PlanHistory.blobs(self, entries)` | method | 3060 | (no docstring) |
+-| `PlanHistory.draft(self, rev)` | method | 3077 | (no docstring) |
+-| `PlanHistory.check_live(self, files)` | method | 3088 | (no docstring) |
+-| `PlanHistory.rounds(self)` | method | 3099 | Track original evidence even after deletion, replacement or renumbering. |
+-| `PlanHistory.brief(self, out, files, number, prior)` | method | 3124 | (no docstring) |
+-| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3147 | (no docstring) |
+-| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3180 | (no docstring) |
+-| `PlanHistory.retained(self, rounds, out)` | method | 3204 | (no docstring) |
+-| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3218 | (no docstring) |
+-| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3234 | (no docstring) |
+-| `PlanHistory.roadmap_ruling(self)` | method | 3241 | Read the selected roadmap's ruling at the same revision as the plan set. |
+-| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3253 | (no docstring) |
+-| `PlanHistory.digest(self, blobs)` | method | 3279 | (no docstring) |
+-| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3290 | Return an approval diagnostic without changing the project or coordinator. |
+-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3312 | Refuse before preconditions, and again at the actual launch boundary. |
+-| `panel_plan_problem(packet, grant)` | function | 3330 | (no docstring) |
+-| `plan_rows(text, rows, answers, obligations)` | function | 3345 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3387 | (no docstring) |
+-| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3394 | Use the same ledger checks on a live file and its retained Git blob. |
+-| `cmd_status(args, settings) -> int` | function | 3434 | (no docstring) |
+-| `run_gh(args) -> str` | function | 3520 | (no docstring) |
+-| `pr_view(number) -> dict` | function | 3530 | (no docstring) |
+-| `cmd_post(args, settings) -> int` | function | 3536 | (no docstring) |
+-| `cmd_sanitize(args, settings) -> int` | function | 3582 | (no docstring) |
+-| `main(argv, *, pending) -> int` | function | 3612 | (no docstring) |
++| `declarations(answer)` | function | 2791 | Read one seat's finding IDs, raising ValueError for ambiguous numbering. |
++| `plan_convergence(history)` | function | 2836 | Measure each seat independently. Missing evidence can establish no stop or permission. |
++| `plan_require(ok, message)` | function | 2872 | (no docstring) |
++| `plan_object(data)` | function | 2877 | (no docstring) |
++| `plan_marker(data, key)` | function | 2888 | (no docstring) |
++| `plan_grant(data, number, roadmap)` | function | 2897 | (no docstring) |
++| `plan_obligations(blobs)` | function | 2934 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
++| `plan_git(root, *args)` | function | 2966 | (no docstring) |
++| `selected_in_history(root, rev, pathspec)` | function | 2976 | (no docstring) |
++| `plan_subject(root, out, brief)` | function | 2981 | Recognize the input independently of round location or a removable selection line. |
++| `plan_run(run, reviewer, settings)` | function | 2999 | (no docstring) |
++| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3019 | (no docstring) |
++| `plan_ledger(root, data, answers, obligations, finished)` | function | 3044 | (no docstring) |
++| `PlanHistory` | class | 3050 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
++| `PlanHistory.git(self, *args)` | method | 3067 | (no docstring) |
++| `PlanHistory.ancestor(self, before, after)` | method | 3070 | (no docstring) |
++| `PlanHistory.tree(self, rev, *paths)` | method | 3075 | (no docstring) |
++| `PlanHistory.blobs(self, entries)` | method | 3082 | (no docstring) |
++| `PlanHistory.draft(self, rev)` | method | 3099 | (no docstring) |
++| `PlanHistory.check_live(self, files)` | method | 3110 | (no docstring) |
++| `PlanHistory.rounds(self)` | method | 3121 | Track original evidence even after deletion, replacement or renumbering. |
++| `PlanHistory.brief(self, out, files, number, prior)` | method | 3146 | (no docstring) |
++| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3169 | (no docstring) |
++| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3202 | (no docstring) |
++| `PlanHistory.retained(self, rounds, out)` | method | 3226 | (no docstring) |
++| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3240 | (no docstring) |
++| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3256 | (no docstring) |
++| `PlanHistory.roadmap_ruling(self)` | method | 3263 | Read the selected roadmap's ruling at the same revision as the plan set. |
++| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3275 | (no docstring) |
++| `PlanHistory.digest(self, blobs)` | method | 3301 | (no docstring) |
++| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3312 | Return an approval diagnostic without changing the project or coordinator. |
++| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3334 | Refuse before preconditions, and again at the actual launch boundary. |
++| `panel_plan_problem(packet, grant)` | function | 3352 | (no docstring) |
++| `plan_rows(text, rows, answers, obligations)` | function | 3367 | Compare each seat separately, even when a synthesis groups duplicate reports. |
++| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3413 | (no docstring) |
++| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3420 | Use the same ledger checks on a live file and its retained Git blob. |
++| `cmd_status(args, settings) -> int` | function | 3460 | (no docstring) |
++| `run_gh(args) -> str` | function | 3546 | (no docstring) |
++| `pr_view(number) -> dict` | function | 3556 | (no docstring) |
++| `cmd_post(args, settings) -> int` | function | 3562 | (no docstring) |
++| `cmd_sanitize(args, settings) -> int` | function | 3608 | (no docstring) |
++| `main(argv, *, pending) -> int` | function | 3638 | (no docstring) |
+ 
+ ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
+ Components: phase.coder_pool
+@@ -2160,48 +2160,48 @@ review_tool.py: the independent review of the milestone workflow (process-phase
+ | `split_row(line) -> list[str]` | function | 2754 | The cells of a table row, with or without its outer pipes. |
+ | `ledger_rows(text) -> list[dict]` | function | 2762 | The rows of the findings table: from its Id header to the next heading or table, |
+ | `says_none(text) -> bool` | function | 2787 | (no docstring) |
+-| `declarations(answer)` | function | 2791 | Read finding labels at the start of Markdown items, never arbitrary prose references. |
+-| `plan_convergence(history)` | function | 2814 | Measure each seat independently. Missing evidence can establish no stop or permission. |
+-| `plan_require(ok, message)` | function | 2850 | (no docstring) |
+-| `plan_object(data)` | function | 2855 | (no docstring) |
+-| `plan_marker(data, key)` | function | 2866 | (no docstring) |
+-| `plan_grant(data, number, roadmap)` | function | 2875 | (no docstring) |
+-| `plan_obligations(blobs)` | function | 2912 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
+-| `plan_git(root, *args)` | function | 2944 | (no docstring) |
+-| `selected_in_history(root, rev, pathspec)` | function | 2954 | (no docstring) |
+-| `plan_subject(root, out, brief)` | function | 2959 | Recognize the input independently of round location or a removable selection line. |
+-| `plan_run(run, reviewer, settings)` | function | 2977 | (no docstring) |
+-| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 2997 | (no docstring) |
+-| `plan_ledger(root, data, answers, obligations, finished)` | function | 3022 | (no docstring) |
+-| `PlanHistory` | class | 3028 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
+-| `PlanHistory.git(self, *args)` | method | 3045 | (no docstring) |
+-| `PlanHistory.ancestor(self, before, after)` | method | 3048 | (no docstring) |
+-| `PlanHistory.tree(self, rev, *paths)` | method | 3053 | (no docstring) |
+-| `PlanHistory.blobs(self, entries)` | method | 3060 | (no docstring) |
+-| `PlanHistory.draft(self, rev)` | method | 3077 | (no docstring) |
+-| `PlanHistory.check_live(self, files)` | method | 3088 | (no docstring) |
+-| `PlanHistory.rounds(self)` | method | 3099 | Track original evidence even after deletion, replacement or renumbering. |
+-| `PlanHistory.brief(self, out, files, number, prior)` | method | 3124 | (no docstring) |
+-| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3147 | (no docstring) |
+-| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3180 | (no docstring) |
+-| `PlanHistory.retained(self, rounds, out)` | method | 3204 | (no docstring) |
+-| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3218 | (no docstring) |
+-| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3234 | (no docstring) |
+-| `PlanHistory.roadmap_ruling(self)` | method | 3241 | Read the selected roadmap's ruling at the same revision as the plan set. |
+-| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3253 | (no docstring) |
+-| `PlanHistory.digest(self, blobs)` | method | 3279 | (no docstring) |
+-| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3290 | Return an approval diagnostic without changing the project or coordinator. |
+-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3312 | Refuse before preconditions, and again at the actual launch boundary. |
+-| `panel_plan_problem(packet, grant)` | function | 3330 | (no docstring) |
+-| `plan_rows(text, rows, answers, obligations)` | function | 3345 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3387 | (no docstring) |
+-| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3394 | Use the same ledger checks on a live file and its retained Git blob. |
+-| `cmd_status(args, settings) -> int` | function | 3434 | (no docstring) |
+-| `run_gh(args) -> str` | function | 3520 | (no docstring) |
+-| `pr_view(number) -> dict` | function | 3530 | (no docstring) |
+-| `cmd_post(args, settings) -> int` | function | 3536 | (no docstring) |
+-| `cmd_sanitize(args, settings) -> int` | function | 3582 | (no docstring) |
+-| `main(argv, *, pending) -> int` | function | 3612 | (no docstring) |
++| `declarations(answer)` | function | 2791 | Read one seat's finding IDs, raising ValueError for ambiguous numbering. |
++| `plan_convergence(history)` | function | 2836 | Measure each seat independently. Missing evidence can establish no stop or permission. |
++| `plan_require(ok, message)` | function | 2872 | (no docstring) |
++| `plan_object(data)` | function | 2877 | (no docstring) |
++| `plan_marker(data, key)` | function | 2888 | (no docstring) |
++| `plan_grant(data, number, roadmap)` | function | 2897 | (no docstring) |
++| `plan_obligations(blobs)` | function | 2934 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
++| `plan_git(root, *args)` | function | 2966 | (no docstring) |
++| `selected_in_history(root, rev, pathspec)` | function | 2976 | (no docstring) |
++| `plan_subject(root, out, brief)` | function | 2981 | Recognize the input independently of round location or a removable selection line. |
++| `plan_run(run, reviewer, settings)` | function | 2999 | (no docstring) |
++| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3019 | (no docstring) |
++| `plan_ledger(root, data, answers, obligations, finished)` | function | 3044 | (no docstring) |
++| `PlanHistory` | class | 3050 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
++| `PlanHistory.git(self, *args)` | method | 3067 | (no docstring) |
++| `PlanHistory.ancestor(self, before, after)` | method | 3070 | (no docstring) |
++| `PlanHistory.tree(self, rev, *paths)` | method | 3075 | (no docstring) |
++| `PlanHistory.blobs(self, entries)` | method | 3082 | (no docstring) |
++| `PlanHistory.draft(self, rev)` | method | 3099 | (no docstring) |
++| `PlanHistory.check_live(self, files)` | method | 3110 | (no docstring) |
++| `PlanHistory.rounds(self)` | method | 3121 | Track original evidence even after deletion, replacement or renumbering. |
++| `PlanHistory.brief(self, out, files, number, prior)` | method | 3146 | (no docstring) |
++| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3169 | (no docstring) |
++| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3202 | (no docstring) |
++| `PlanHistory.retained(self, rounds, out)` | method | 3226 | (no docstring) |
++| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3240 | (no docstring) |
++| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3256 | (no docstring) |
++| `PlanHistory.roadmap_ruling(self)` | method | 3263 | Read the selected roadmap's ruling at the same revision as the plan set. |
++| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3275 | (no docstring) |
++| `PlanHistory.digest(self, blobs)` | method | 3301 | (no docstring) |
++| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3312 | Return an approval diagnostic without changing the project or coordinator. |
++| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3334 | Refuse before preconditions, and again at the actual launch boundary. |
++| `panel_plan_problem(packet, grant)` | function | 3352 | (no docstring) |
++| `plan_rows(text, rows, answers, obligations)` | function | 3367 | Compare each seat separately, even when a synthesis groups duplicate reports. |
++| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3413 | (no docstring) |
++| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3420 | Use the same ledger checks on a live file and its retained Git blob. |
++| `cmd_status(args, settings) -> int` | function | 3460 | (no docstring) |
++| `run_gh(args) -> str` | function | 3546 | (no docstring) |
++| `pr_view(number) -> dict` | function | 3556 | (no docstring) |
++| `cmd_post(args, settings) -> int` | function | 3562 | (no docstring) |
++| `cmd_sanitize(args, settings) -> int` | function | 3608 | (no docstring) |
++| `main(argv, *, pending) -> int` | function | 3638 | (no docstring) |
+ 
+ ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
+ Components: phase.test_selection
+diff --git a/.planning/milestones/numbered-findings/notes/phase-1-REACH-START.json b/.planning/milestones/numbered-findings/notes/phase-1-REACH-START.json
+new file mode 100644
+index 00000000..19167896
+--- /dev/null
++++ b/.planning/milestones/numbered-findings/notes/phase-1-REACH-START.json
+@@ -0,0 +1 @@
++{"base": "e218f4fb8d8854fc47954e4c18044f1fd2a58fbd", "start": "2b4089132ce69151f7920324f85850d52d02e521", "target": "codex/numbered-findings-base", "target_sha": "e218f4fb8d8854fc47954e4c18044f1fd2a58fbd", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/numbered-findings/notes/phase-1-progress.json b/.planning/milestones/numbered-findings/notes/phase-1-progress.json
+new file mode 100644
+index 00000000..91842cce
+--- /dev/null
++++ b/.planning/milestones/numbered-findings/notes/phase-1-progress.json
+@@ -0,0 +1,10 @@
++{
++  "action": "start",
++  "approval_sha256": "840b8899daaec75fde7b8cdaae43a988bf28e5de59da48258df28fa14b8be354",
++  "head": "2b4089132ce69151f7920324f85850d52d02e521",
++  "milestone": "numbered-findings",
++  "phase": "phase-1",
++  "planning_dir": ".planning",
++  "previous": null,
++  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
++}
+diff --git a/.planning/milestones/numbered-findings/notes/reach-start.json b/.planning/milestones/numbered-findings/notes/reach-start.json
+new file mode 100644
+index 00000000..b6a00a63
+--- /dev/null
++++ b/.planning/milestones/numbered-findings/notes/reach-start.json
+@@ -0,0 +1 @@
++{"base": "e218f4fb8d8854fc47954e4c18044f1fd2a58fbd", "start": "530c789014a94d8f8038a339da573fe596bfbc0a", "target": "origin/main", "target_sha": "e218f4fb8d8854fc47954e4c18044f1fd2a58fbd", "version": 1}
+\ No newline at end of file
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 47a83ece..d0caa6cf 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.51
++0.2.52
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 7e264c4d..3e9ab4ee 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -40,8 +40,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "7a0885cd3cfd288546fce2c313f76b1417b854bf35d896dcf2c5bf3ebfc279ab",
+-    "tests/fixtures/plugin-parity/cells.json": "494d2f93afe7675e3f2106ebb307248ba4ac33f022aeeec42a3497749ee0cc99",
++    "devtools/plugin_parity.py": "06335de16682e622ba1e46435a15f19768b8ec3c9938bb0dc4757da838fd8e49",
++    "tests/fixtures/plugin-parity/cells.json": "91390488ba802ac0be8f954ef3a1125e52cad30887169e93e6605bcfddaf7137",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 9df445e1..4d4e9ca6 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "494d2f93afe7675e3f2106ebb307248ba4ac33f022aeeec42a3497749ee0cc99"
++CASE_SHA256 = "91390488ba802ac0be8f954ef3a1125e52cad30887169e93e6605bcfddaf7137"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+@@ -3145,6 +3145,10 @@ runpy.run_path(sys.argv[0], run_name="__main__")
+         observed(problems, [])
+         ids = observed([r["Id"] for r in rows], ["F1", "F2"])
+         missing = check(self.root, header + first, True, plan_answers=replies)[1]
++        numbered = {"agy": "1. **Missing case**\n2. **Missing flag**\nVERDICT: CHANGES_REQUESTED\n"}
++        observed(check(self.root, complete.replace("| codex |", "| agy |"), True, plan_answers=numbered)[1], [])
++        partial = header + first.replace("| codex |", "| agy |")
++        observed(check(self.root, partial, True, plan_answers=numbered)[1], ["agy: missing F2"])
+         diff, non_diff = repair_brief_probe(tool, self.root)
+         return [observed(choices, ["claude", "codex"]), ids, diff], [err, observed(missing, ["codex: missing F2"]), non_diff]
+ 
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 934784c3..b053f67f 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "7a0885cd3cfd288546fce2c313f76b1417b854bf35d896dcf2c5bf3ebfc279ab",
+-        "tests/fixtures/plugin-parity/cells.json": "494d2f93afe7675e3f2106ebb307248ba4ac33f022aeeec42a3497749ee0cc99",
++        runner: "06335de16682e622ba1e46435a15f19768b8ec3c9938bb0dc4757da838fd8e49",
++        "tests/fixtures/plugin-parity/cells.json": "91390488ba802ac0be8f954ef3a1125e52cad30887169e93e6605bcfddaf7137",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 2bf9997b..af9b6e54 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -847,6 +847,13 @@ PY</pre>
+     for one independent review. Retain <code>notes/reviews/plan-r1</code> with the brief, completed
+     review and findings ledger. One Full panel counts as one round. Keep each
+     seat’s original finding IDs, including duplicates across seats.</p>
++  <p>Ask for explicit finding IDs. AGY returned twelve numbered findings in the
++    review reported in <a href="https://github.com/vasiloglou/dev-tools/issues/178">issue #178</a>.
++    The two-item excerpt illustrates how to record <code>1. **Title**</code> as
++    <code>F1</code> and <code>2. **Title**</code> as <code>F2</code> for that seat.
++    Keep the review as received. Numbering starts at 1 in column zero and continues
++    across severity headings. Mixed IDs, gaps, restarts, malformed items and competing
++    lists make the numbering ambiguous even under <code>APPROVE</code>.</p>
+   <p>A synced helper uses its own review settings. The project can also
+     require a panel and select its coordinator. The review history uses the
+     settings committed with each draft.</p>
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index b6c09310..153dbe4d 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.51",
++  "version": "0.2.52",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md b/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md
+index d92eb7c7..5a85478d 100644
+--- a/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md
++++ b/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md
+@@ -234,6 +234,17 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
+ 
+ Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+ and Prior repair. Commit these classifications against the unchanged draft.
++
++Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
++illustrates two of the twelve numbered findings AGY returned. Record
++`1. **Title**` as `F1` and `2. **Title**` as `F2` for that seat. Retain the original answer.
++Numbered findings start at 1 in column zero, with a dot, a space and a
++nonempty bold title. Continue the sequence across severity headings.
++Continuation prose, indented fixes and fenced examples consume no numbers.
++A numbered explicit label such as `1. F7a. Missing check` keeps its ID.
++Mixed explicit and implicit findings, gaps, repeats, malformed items and
++competing lists make the answer ambiguous even under `APPROVE`.
++
+ A review that found nothing gets the line `No findings.` in place of the table.
+ The ledger is per round; across rounds over one artifact the convergence ledger
+ of `review-convergence.md` still decides whether another round pays.
+diff --git a/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py b/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py
+index 623c92cb..395a142d 100755
+--- a/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py
++++ b/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py
+@@ -2789,12 +2789,30 @@ def says_none(text: str) -> bool:
+ 
+ 
+ def declarations(answer):
+-    """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+-    labels, summaries = [], []
++    """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
++    labels, summaries, numbered = [], [], []
++    competing_list = False
++    fence = None
+     for line in answer.splitlines():
++        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
++        if fence:
++            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
++                fence = None
++            continue
++        if marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
++            fence = marker[1]
++            continue
+         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
+         if not label:
++            if re.match(r"[+-]?\d+(?:[.)](?!\d)|[ \t:-]*(?:\*\*|__))", line):
++                expected = str(len(numbered) + 1)
++                title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)
++                if not title or title[1] != expected or not re.search(r"[^\s*_]", title[3]):
++                    raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
++                numbered.append(f"F{expected}")
++            elif re.match(r"[-*+]\s+", line):
++                competing_list = True
+             continue
+         fid = label[1]
+         # A code span in prose needs a label delimiter to introduce a finding.
+@@ -2806,6 +2824,10 @@ def declarations(answer):
+             summaries.append(fid)
+         else:
+             labels.append(fid)
++    if numbered:
++        if labels or summaries or competing_list:
++            raise ValueError("ambiguous numbered findings: competing list or explicit finding IDs")
++        return numbered
+     # A class table can stand alone or summarize declarations anywhere in the report.
+     declared = set(labels)
+     return labels + [fid for fid in summaries if fid not in declared]
+@@ -3346,7 +3368,11 @@ def plan_rows(text, rows, answers, obligations):
+     """Compare each seat separately, even when a synthesis groups duplicate reports."""
+     expected, problems = set(), []
+     for seat, answer in answers.items():
+-        labels = declarations(answer)
++        try:
++            labels = declarations(answer)
++        except ValueError as exc:
++            problems.append(f"{seat}: {exc}")
++            continue
+         verdict = terminal_verdict(answer)
+         if (verdict not in VERDICTS or sum(terminal_verdict(line.lstrip("# ")) in VERDICTS
+                                            for line in answer.splitlines()) != 1
+diff --git a/plugins/dvtm/skills/process-phase/references/review-tool.md b/plugins/dvtm/skills/process-phase/references/review-tool.md
+index d92eb7c7..5a85478d 100644
+--- a/plugins/dvtm/skills/process-phase/references/review-tool.md
++++ b/plugins/dvtm/skills/process-phase/references/review-tool.md
+@@ -234,6 +234,17 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
+ 
+ Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+ and Prior repair. Commit these classifications against the unchanged draft.
++
++Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
++illustrates two of the twelve numbered findings AGY returned. Record
++`1. **Title**` as `F1` and `2. **Title**` as `F2` for that seat. Retain the original answer.
++Numbered findings start at 1 in column zero, with a dot, a space and a
++nonempty bold title. Continue the sequence across severity headings.
++Continuation prose, indented fixes and fenced examples consume no numbers.
++A numbered explicit label such as `1. F7a. Missing check` keeps its ID.
++Mixed explicit and implicit findings, gaps, repeats, malformed items and
++competing lists make the answer ambiguous even under `APPROVE`.
++
+ A review that found nothing gets the line `No findings.` in place of the table.
+ The ledger is per round; across rounds over one artifact the convergence ledger
+ of `review-convergence.md` still decides whether another round pays.
+diff --git a/plugins/dvtm/skills/process-phase/scripts/review_tool.py b/plugins/dvtm/skills/process-phase/scripts/review_tool.py
+index 623c92cb..395a142d 100755
+--- a/plugins/dvtm/skills/process-phase/scripts/review_tool.py
++++ b/plugins/dvtm/skills/process-phase/scripts/review_tool.py
+@@ -2789,12 +2789,30 @@ def says_none(text: str) -> bool:
+ 
+ 
+ def declarations(answer):
+-    """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+-    labels, summaries = [], []
++    """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
++    labels, summaries, numbered = [], [], []
++    competing_list = False
++    fence = None
+     for line in answer.splitlines():
++        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
++        if fence:
++            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
++                fence = None
++            continue
++        if marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
++            fence = marker[1]
++            continue
+         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
+         if not label:
++            if re.match(r"[+-]?\d+(?:[.)](?!\d)|[ \t:-]*(?:\*\*|__))", line):
++                expected = str(len(numbered) + 1)
++                title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)
++                if not title or title[1] != expected or not re.search(r"[^\s*_]", title[3]):
++                    raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
++                numbered.append(f"F{expected}")
++            elif re.match(r"[-*+]\s+", line):
++                competing_list = True
+             continue
+         fid = label[1]
+         # A code span in prose needs a label delimiter to introduce a finding.
+@@ -2806,6 +2824,10 @@ def declarations(answer):
+             summaries.append(fid)
+         else:
+             labels.append(fid)
++    if numbered:
++        if labels or summaries or competing_list:
++            raise ValueError("ambiguous numbered findings: competing list or explicit finding IDs")
++        return numbered
+     # A class table can stand alone or summarize declarations anywhere in the report.
+     declared = set(labels)
+     return labels + [fid for fid in summaries if fid not in declared]
+@@ -3346,7 +3368,11 @@ def plan_rows(text, rows, answers, obligations):
+     """Compare each seat separately, even when a synthesis groups duplicate reports."""
+     expected, problems = set(), []
+     for seat, answer in answers.items():
+-        labels = declarations(answer)
++        try:
++            labels = declarations(answer)
++        except ValueError as exc:
++            problems.append(f"{seat}: {exc}")
++            continue
+         verdict = terminal_verdict(answer)
+         if (verdict not in VERDICTS or sum(terminal_verdict(line.lstrip("# ")) in VERDICTS
+                                            for line in answer.splitlines()) != 1
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 05f2d638..6c7f374e 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.51",
++  "version": "0.2.52",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md b/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md
+index d92eb7c7..5a85478d 100644
+--- a/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md
++++ b/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md
+@@ -234,6 +234,17 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
+ 
+ Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+ and Prior repair. Commit these classifications against the unchanged draft.
++
++Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
++illustrates two of the twelve numbered findings AGY returned. Record
++`1. **Title**` as `F1` and `2. **Title**` as `F2` for that seat. Retain the original answer.
++Numbered findings start at 1 in column zero, with a dot, a space and a
++nonempty bold title. Continue the sequence across severity headings.
++Continuation prose, indented fixes and fenced examples consume no numbers.
++A numbered explicit label such as `1. F7a. Missing check` keeps its ID.
++Mixed explicit and implicit findings, gaps, repeats, malformed items and
++competing lists make the answer ambiguous even under `APPROVE`.
++
+ A review that found nothing gets the line `No findings.` in place of the table.
+ The ledger is per round; across rounds over one artifact the convergence ledger
+ of `review-convergence.md` still decides whether another round pays.
+diff --git a/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py b/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py
+index 623c92cb..395a142d 100755
+--- a/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py
++++ b/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py
+@@ -2789,12 +2789,30 @@ def says_none(text: str) -> bool:
+ 
+ 
+ def declarations(answer):
+-    """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+-    labels, summaries = [], []
++    """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
++    labels, summaries, numbered = [], [], []
++    competing_list = False
++    fence = None
+     for line in answer.splitlines():
++        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
++        if fence:
++            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
++                fence = None
++            continue
++        if marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
++            fence = marker[1]
++            continue
+         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
+         if not label:
++            if re.match(r"[+-]?\d+(?:[.)](?!\d)|[ \t:-]*(?:\*\*|__))", line):
++                expected = str(len(numbered) + 1)
++                title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)
++                if not title or title[1] != expected or not re.search(r"[^\s*_]", title[3]):
++                    raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
++                numbered.append(f"F{expected}")
++            elif re.match(r"[-*+]\s+", line):
++                competing_list = True
+             continue
+         fid = label[1]
+         # A code span in prose needs a label delimiter to introduce a finding.
+@@ -2806,6 +2824,10 @@ def declarations(answer):
+             summaries.append(fid)
+         else:
+             labels.append(fid)
++    if numbered:
++        if labels or summaries or competing_list:
++            raise ValueError("ambiguous numbered findings: competing list or explicit finding IDs")
++        return numbered
+     # A class table can stand alone or summarize declarations anywhere in the report.
+     declared = set(labels)
+     return labels + [fid for fid in summaries if fid not in declared]
+@@ -3346,7 +3368,11 @@ def plan_rows(text, rows, answers, obligations):
+     """Compare each seat separately, even when a synthesis groups duplicate reports."""
+     expected, problems = set(), []
+     for seat, answer in answers.items():
+-        labels = declarations(answer)
++        try:
++            labels = declarations(answer)
++        except ValueError as exc:
++            problems.append(f"{seat}: {exc}")
++            continue
+         verdict = terminal_verdict(answer)
+         if (verdict not in VERDICTS or sum(terminal_verdict(line.lstrip("# ")) in VERDICTS
+                                            for line in answer.splitlines()) != 1
+diff --git a/plugins/dvtp/skills/process-phase/references/review-tool.md b/plugins/dvtp/skills/process-phase/references/review-tool.md
+index d92eb7c7..5a85478d 100644
+--- a/plugins/dvtp/skills/process-phase/references/review-tool.md
++++ b/plugins/dvtp/skills/process-phase/references/review-tool.md
+@@ -234,6 +234,17 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
+ 
+ Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+ and Prior repair. Commit these classifications against the unchanged draft.
++
++Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
++illustrates two of the twelve numbered findings AGY returned. Record
++`1. **Title**` as `F1` and `2. **Title**` as `F2` for that seat. Retain the original answer.
++Numbered findings start at 1 in column zero, with a dot, a space and a
++nonempty bold title. Continue the sequence across severity headings.
++Continuation prose, indented fixes and fenced examples consume no numbers.
++A numbered explicit label such as `1. F7a. Missing check` keeps its ID.
++Mixed explicit and implicit findings, gaps, repeats, malformed items and
++competing lists make the answer ambiguous even under `APPROVE`.
++
+ A review that found nothing gets the line `No findings.` in place of the table.
+ The ledger is per round; across rounds over one artifact the convergence ledger
+ of `review-convergence.md` still decides whether another round pays.
+diff --git a/plugins/dvtp/skills/process-phase/scripts/review_tool.py b/plugins/dvtp/skills/process-phase/scripts/review_tool.py
+index 623c92cb..395a142d 100755
+--- a/plugins/dvtp/skills/process-phase/scripts/review_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/review_tool.py
+@@ -2789,12 +2789,30 @@ def says_none(text: str) -> bool:
+ 
+ 
+ def declarations(answer):
+-    """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+-    labels, summaries = [], []
++    """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
++    labels, summaries, numbered = [], [], []
++    competing_list = False
++    fence = None
+     for line in answer.splitlines():
++        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
++        if fence:
++            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
++                fence = None
++            continue
++        if marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
++            fence = marker[1]
++            continue
+         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
+         if not label:
++            if re.match(r"[+-]?\d+(?:[.)](?!\d)|[ \t:-]*(?:\*\*|__))", line):
++                expected = str(len(numbered) + 1)
++                title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)
++                if not title or title[1] != expected or not re.search(r"[^\s*_]", title[3]):
++                    raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
++                numbered.append(f"F{expected}")
++            elif re.match(r"[-*+]\s+", line):
++                competing_list = True
+             continue
+         fid = label[1]
+         # A code span in prose needs a label delimiter to introduce a finding.
+@@ -2806,6 +2824,10 @@ def declarations(answer):
+             summaries.append(fid)
+         else:
+             labels.append(fid)
++    if numbered:
++        if labels or summaries or competing_list:
++            raise ValueError("ambiguous numbered findings: competing list or explicit finding IDs")
++        return numbered
+     # A class table can stand alone or summarize declarations anywhere in the report.
+     declared = set(labels)
+     return labels + [fid for fid in summaries if fid not in declared]
+@@ -3346,7 +3368,11 @@ def plan_rows(text, rows, answers, obligations):
+     """Compare each seat separately, even when a synthesis groups duplicate reports."""
+     expected, problems = set(), []
+     for seat, answer in answers.items():
+-        labels = declarations(answer)
++        try:
++            labels = declarations(answer)
++        except ValueError as exc:
++            problems.append(f"{seat}: {exc}")
++            continue
+         verdict = terminal_verdict(answer)
+         if (verdict not in VERDICTS or sum(terminal_verdict(line.lstrip("# ")) in VERDICTS
+                                            for line in answer.splitlines()) != 1
+diff --git a/skills/milestone/process-phase/references/review-tool.md b/skills/milestone/process-phase/references/review-tool.md
+index b45233fa..03b99b15 100644
+--- a/skills/milestone/process-phase/references/review-tool.md
++++ b/skills/milestone/process-phase/references/review-tool.md
+@@ -234,6 +234,17 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
+ 
+ Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+ and Prior repair. Commit these classifications against the unchanged draft.
++
++Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
++illustrates two of the twelve numbered findings AGY returned. Record
++`1. **Title**` as `F1` and `2. **Title**` as `F2` for that seat. Retain the original answer.
++Numbered findings start at 1 in column zero, with a dot, a space and a
++nonempty bold title. Continue the sequence across severity headings.
++Continuation prose, indented fixes and fenced examples consume no numbers.
++A numbered explicit label such as `1. F7a. Missing check` keeps its ID.
++Mixed explicit and implicit findings, gaps, repeats, malformed items and
++competing lists make the answer ambiguous even under `APPROVE`.
++
+ A review that found nothing gets the line `No findings.` in place of the table.
+ The ledger is per round; across rounds over one artifact the convergence ledger
+ of `review-convergence.md` still decides whether another round pays.
+diff --git a/skills/milestone/process-phase/scripts/review_tool.py b/skills/milestone/process-phase/scripts/review_tool.py
+index 623c92cb..395a142d 100755
+--- a/skills/milestone/process-phase/scripts/review_tool.py
++++ b/skills/milestone/process-phase/scripts/review_tool.py
+@@ -2789,12 +2789,30 @@ def says_none(text: str) -> bool:
+ 
+ 
+ def declarations(answer):
+-    """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+-    labels, summaries = [], []
++    """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
++    labels, summaries, numbered = [], [], []
++    competing_list = False
++    fence = None
+     for line in answer.splitlines():
++        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
++        if fence:
++            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
++                fence = None
++            continue
++        if marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
++            fence = marker[1]
++            continue
+         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
+         if not label:
++            if re.match(r"[+-]?\d+(?:[.)](?!\d)|[ \t:-]*(?:\*\*|__))", line):
++                expected = str(len(numbered) + 1)
++                title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)
++                if not title or title[1] != expected or not re.search(r"[^\s*_]", title[3]):
++                    raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
++                numbered.append(f"F{expected}")
++            elif re.match(r"[-*+]\s+", line):
++                competing_list = True
+             continue
+         fid = label[1]
+         # A code span in prose needs a label delimiter to introduce a finding.
+@@ -2806,6 +2824,10 @@ def declarations(answer):
+             summaries.append(fid)
+         else:
+             labels.append(fid)
++    if numbered:
++        if labels or summaries or competing_list:
++            raise ValueError("ambiguous numbered findings: competing list or explicit finding IDs")
++        return numbered
+     # A class table can stand alone or summarize declarations anywhere in the report.
+     declared = set(labels)
+     return labels + [fid for fid in summaries if fid not in declared]
+@@ -3346,7 +3368,11 @@ def plan_rows(text, rows, answers, obligations):
+     """Compare each seat separately, even when a synthesis groups duplicate reports."""
+     expected, problems = set(), []
+     for seat, answer in answers.items():
+-        labels = declarations(answer)
++        try:
++            labels = declarations(answer)
++        except ValueError as exc:
++            problems.append(f"{seat}: {exc}")
++            continue
+         verdict = terminal_verdict(answer)
+         if (verdict not in VERDICTS or sum(terminal_verdict(line.lstrip("# ")) in VERDICTS
+                                            for line in answer.splitlines()) != 1
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index d93b63a3..9a6c6acb 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -474,7 +474,7 @@
+     "skills/process-milestone-phase/references/milestone-record-format.md": "5b6bc47a431f4d678acf0000542a424f22f679199ea7cd36486ffa96ccd6bd46",
+     "skills/process-milestone-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
+     "skills/process-milestone-phase/references/review-convergence.md": "9ca92c52d37ccfe5aee4037e1f1d9e8b12a291f09a06adfa954702b93eec4253",
+-    "skills/process-milestone-phase/references/review-tool.md": "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01",
++    "skills/process-milestone-phase/references/review-tool.md": "632c9d707d0a4bbed2767e919901a941da501236b037aeb18ac302d434f254b5",
+     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+     "skills/process-milestone-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
+     "skills/process-milestone-phase/references/standing-rules.md": "91dd2fd953ef81e00bdd1775684298ce901254f9e4b9fe9ef0b39a5b2484a007",
+@@ -509,7 +509,7 @@
+     },
+     "skills/process-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
+     "skills/process-phase/references/review-convergence.md": "9ca92c52d37ccfe5aee4037e1f1d9e8b12a291f09a06adfa954702b93eec4253",
+-    "skills/process-phase/references/review-tool.md": "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01",
++    "skills/process-phase/references/review-tool.md": "632c9d707d0a4bbed2767e919901a941da501236b037aeb18ac302d434f254b5",
+     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+     "skills/process-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
+     "skills/process-phase/references/specify.md": {
+diff --git a/tests/test_review_tool.py b/tests/test_review_tool.py
+index 63af1456..d8f8e9e6 100644
+--- a/tests/test_review_tool.py
++++ b/tests/test_review_tool.py
+@@ -3415,7 +3415,8 @@ def test_verified_native_declarations(tmp_path, side):
+     p = ProgressProject(tmp_path, side, "milestone")
+     _, _, out = verified_candidate(p)
+     private = fixture_driver(p)
+-    for answer in ("- **F1.** An omitted finding.", "### F1: Missing row", "VERDICT: CHANGES_REQUESTED"):
++    for answer in ("- **F1.** An omitted finding.", "### F1: Missing row", "1. **Missing row**",
++                   "VERDICT: CHANGES_REQUESTED"):
+         fixture_answer(out, answer + "\nVERDICT: APPROVE\n")
+         commit(p.root, "inconsistent approval")
+         attest(p, private, error="FINDINGS")
+@@ -3666,3 +3667,110 @@ def test_verified_native_panel_retry(panel, tmp_path, side):
+     coordinator.database.unlink()
+     assert p.unit("complete")["verification"]["panel"]
+     assert not seen
++
++
++
++@pytest.mark.parametrize("count", [2, 12])
++def test_plan_triage_numbered_findings_status_and_replay(project, panel, count):
++    folder = Path("notes/reviews/plan-r1")
++    lines = ["## Blocking", "1. **Missing boundary check**", "   1. **Suggested fix**",
++             "The empty input reaches the reader.", "2. **Incorrect total**"]
++    if count == 12:
++        lines += ["## Hardening", *(f"{n}. **Missing case {n}**" for n in range(3, 13))]
++    answer = "\n".join([*lines, "VERDICT: CHANGES_REQUESTED", ""])
++    assert plan_brief(project, folder)[0] == 0
++    assert review(project, "run", folder, "--wait", FAKE_REVIEW=answer)[0] == 0
++
++    out = project / folder
++    saved = out / "review.md"
++    run = (out / "run.json").read_bytes()
++    assert saved.read_bytes() == answer.encode()
++    assert json.loads(run)["review_sha256"] == sha(saved)
++    answers = {"codex": saved.read_text()}
++    rows = [plan_row(fid=f"F{n}") for n in range(1, count + 1)]
++    replay = panel[0]["plan_ledger"]
++    ledger = out / "FINDINGS.md"
++    ledger.write_text(plan_ledger(*rows[:-1]))
++    code, output = review(project, "status", folder, "--format", "json")
++    assert code == 1 and f"F{count}" in str(json.loads(output)["rounds"][0]["problems"]), output
++    with pytest.raises(panel[0]["Stop"], match=f"F{count}"):
++        replay(project, ledger.read_bytes(), answers, set(), True)
++
++    ledger.write_text(plan_ledger(*rows))
++    code, output = review(project, "status", folder)
++    assert code == 0, output
++    assert set(replay(project, ledger.read_bytes(), answers, set(), True)) == {
++        ("codex", row["Id"]) for row in rows}
++    assert saved.read_bytes() == answer.encode()
++    assert (out / "run.json").read_bytes() == run
++
++    saved.write_text(answer.replace("Incorrect total", "Incorrect sum"))
++    assert review(project, "status", folder)[0] == 1
++
++
++def test_plan_triage_numbered_findings_mixed_answer_status_and_replay(project, panel):
++    folder = Path("notes/reviews/plan-r1")
++    answer = "F2. Explicit finding\n1. **Numbered finding**\nVERDICT: APPROVE\n"
++    assert plan_brief(project, folder)[0] == 0
++    assert review(project, "run", folder, "--wait", FAKE_REVIEW=answer)[0] == 0
++    out = project / folder
++    ledger = out / "FINDINGS.md"
++    ledger.write_text(plan_ledger(plan_row(fid="F2")))
++    assert review(project, "status", folder)[0] == 1
++    with pytest.raises(panel[0]["Stop"]):
++        panel[0]["plan_ledger"](project, ledger.read_bytes(), {"codex": (out / "review.md").read_text()}, set(), True)
++
++
++@pytest.mark.parametrize(("items", "ids"), [
++    ("1. **First**\nF2. Second", ["F1", "F2"]),
++    ("F2. Second\n1. **First**", ["F1", "F2"]),
++    ("1. **First**\n## Hardening\n1. **Restart**", ["F1"]),
++    ("1. **First**\n2. **Second**\n2. **Duplicate**", ["F1", "F2"]),
++    ("1. **First**\n3. **Skipped**", ["F1", "F3"]),
++    ("1. **First**\n2. Plain list item", ["F1"]),
++    ("1. ****", []),
++    ("1. *****", []),
++    ("1. ** * **", ["F1"]),
++    ("1. **Fix**\n2. **F2** Second", ["F1", "F2"]),
++    ("1. **First**\n| F1 | hardening |", ["F1"]),
++    ("- Other item\n1. **First**", ["F1"]),
++    ("1. **First**\n- Other item", ["F1"]),
++    ("2. **Starts at two**", []),
++])
++def test_plan_triage_numbered_findings_ambiguity(tmp_path, panel, items, ids):
++    answers = {"agy": items + "\nVERDICT: APPROVE\n"}
++    ledger = plan_ledger(*(plan_row("agy", fid) for fid in ids)) if ids else "No findings.\n"
++    problems = panel[0]["check_ledger"](tmp_path, ledger, True, plan_answers=answers)[1]
++    assert any("ambiguous numbered findings" in problem for problem in problems), problems
++    with pytest.raises(panel[0]["Stop"], match="ambiguous numbered findings"):
++        panel[0]["plan_ledger"](tmp_path, ledger.encode(), answers, set(), True)
++
++
++def test_plan_triage_numbered_findings_compatibility_and_seats(tmp_path, panel):
++    check = panel[0]["check_ledger"]
++    answers = {
++        "agy": ("1. **Missing input**\n```md\n1. **Example**\nF9. Example\n"
++                "- Other item\n| F1 | hardening |\n```\n"
++                "2. **Incorrect total**\nVERDICT: CHANGES_REQUESTED\n"),
++        "codex": ("1. **F1. Missing input**\n2. F7a. Extra check\n`F8` is a code mention.\n"
++                  "| F7a | hardening |\nVERDICT: CHANGES_REQUESTED\n"),
++    }
++    rows = [plan_row("agy"), plan_row("agy", "F2"), plan_row(), plan_row(fid="F7a")]
++    assert not check(tmp_path, plan_ledger(*rows), True, plan_answers=answers)[1]
++    for invalid in (rows[1:], [*rows, rows[0]]):
++        assert check(tmp_path, plan_ledger(*invalid), True, plan_answers=answers)[1]
++    for verdict in ("", "VERDICT: MAYBE", "VERDICT: APPROVE\nVERDICT: CHANGES_REQUESTED"):
++        replies = dict(answers, agy=answers["agy"].replace("VERDICT: CHANGES_REQUESTED", verdict))
++        assert check(tmp_path, plan_ledger(*rows), True, plan_answers=replies)[1]
++    assert not check(tmp_path, "No findings.\n", True,
++                     plan_answers={"agy": "No findings.\nVERDICT: APPROVE\n"})[1]
++
++
++def test_plan_triage_numbered_findings_open_blocker(tmp_path, panel):
++    answers = {"agy": "1. **Incorrect total**\nVERDICT: CHANGES_REQUESTED\n"}
++    row = plan_row("agy", Class="blocking", Disposition="open", Action="add", Obligation="O1", Target="")
++    ledger = plan_ledger(row).encode()
++    replay = panel[0]["plan_ledger"]
++    assert replay(tmp_path, ledger, answers, {"O1"}, False)["agy", "F1"]["Disposition"] == "open"
++    with pytest.raises(panel[0]["Stop"]):
++        replay(tmp_path, ledger, answers, {"O1"}, True)

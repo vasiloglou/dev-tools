@@ -1,0 +1,25 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-16T22:07:09.740695+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/numbered-findings/notes/phase-1-spec.md",
+      "sha256": "d3dd468ed78bca196ca00f3b277cad4c0a87e5ada5ca89996621ce23c9050293"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "ccf3527b6fb960fefc08f361e3a715b15ac1e76e6755126a3e364c5a8b43625f"
+    }
+  ],
+  "head": "feb17202fdfc47fbe55655337b8065f868af6a97",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the attached complete diff against the phase spec for issue 178. Focus on actual correctness defects in parsing, live and retained validation and test coverage. The 12-item AGY report used Markdown numbered bold finding titles across Blocking and Non-blocking headings. Account for ambiguous mixed IDs, nested fixes and empty APPROVE. Give each reproduced issue an explicit F1. style label, no speculative requirements, then a terminal verdict.",
+  "subject": "spec",
+  "version": 1
+}

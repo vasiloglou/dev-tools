@@ -242,17 +242,17 @@ Check both installed plugin contracts offline. Run from a Python 3.11+ checkout.
 | `Probes.milestone_tests(self, path)` | method | 3120 | (no docstring) |
 | `Probes.phase_selection(self, path)` | method | 3136 | (no docstring) |
 | `Probes.review_tool(self, path)` | method | 3157 | (no docstring) |
-| `Probes.phase_verification(self, path)` | method | 3180 | (no docstring) |
-| `preview_install(provider)` | function | 3191 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
-| `probe_requests(cases)` | function | 3211 | (no docstring) |
-| `worker()` | function | 3216 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
-| `installed_probes(provider, requests)` | function | 3252 | (no docstring) |
-| `route_observations(lane, cell, result)` | function | 3275 | Require actual diagnostics, outcomes and effects for the selected workflow. |
-| `probe_batches(requests)` | function | 3311 | Keep each workflow and the shared checks in separate private installations. |
-| `collect_probes(batches, workers)` | function | 3320 | Reject a misplaced result before a later batch can overwrite it. |
-| `verified_probe_paths(requests, observations, tools)` | function | 3333 | Validate both installations against independent observations in request order. |
-| `check()` | function | 3349 | (no docstring) |
-| `main()` | function | 3389 | (no docstring) |
+| `Probes.phase_verification(self, path)` | method | 3200 | (no docstring) |
+| `preview_install(provider)` | function | 3228 | Check one installed doctor and compare the shared and installed checkers without a catalog. |
+| `probe_requests(cases)` | function | 3248 | (no docstring) |
+| `worker()` | function | 3253 | Run only from the disposable copy, with no sibling plugin or checkout on sys.path. |
+| `installed_probes(provider, requests)` | function | 3289 | (no docstring) |
+| `route_observations(lane, cell, result)` | function | 3312 | Require actual diagnostics, outcomes and effects for the selected workflow. |
+| `probe_batches(requests)` | function | 3348 | Keep each workflow and the shared checks in separate private installations. |
+| `collect_probes(batches, workers)` | function | 3357 | Reject a misplaced result before a later batch can overwrite it. |
+| `verified_probe_paths(requests, observations, tools)` | function | 3370 | Validate both installations against independent observations in request order. |
+| `check()` | function | 3386 | (no docstring) |
+| `main()` | function | 3426 | (no docstring) |
 
 ## devtools.release_plugins — `devtools/release_plugins.py`
 Components: plugins.release

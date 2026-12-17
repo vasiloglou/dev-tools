@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "2a59e4951eff6aadcbd6903f6b3b6a0f49b443ef97ca1a8fb23d0ff48213d395"
+CASE_SHA256 = "cb42473fa3c268def94d893829b86f501d8f48a65e387f9a567b095240d1486d"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -3174,12 +3174,49 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         observed(problems, [])
         ids = observed([r["Id"] for r in rows], ["F1", "F2"])
         missing = check(self.root, header + first, True, plan_answers=replies)[1]
+        numbered = {"agy": "1. **Missing case**\n\t~~~\n   F9. Example\n    ~~~\n3.x fails\n~~~\n    ~~~\n~~~\n- - -\n2. **Missing flag**\nVERDICT: CHANGES_REQUESTED\n"}
+        observed(check(self.root, complete.replace("| codex |", "| agy |"), True, plan_answers=numbered)[1], [])
+        partial = header + first.replace("| codex |", "| agy |")
+        observed(check(self.root, partial, True, plan_answers=numbered)[1], ["agy: missing F2"])
+        steps = {"codex": "F1. Overflow\n1. Run the check\n2**31 wraps\nVERDICT: CHANGES_REQUESTED\n"}
+        observed(check(self.root, header + first, True, plan_answers=steps)[1], [])
+        mixed = {"agy": "1. **Missing case**\n2. Run the check\nVERDICT: APPROVE\n"}
+        require(any("ambiguous numbered findings" in problem
+                    for problem in check(self.root, partial, True, plan_answers=mixed)[1]),
+                "competing top-level steps accepted as findings")
+        nested = {"codex": "- Blocking\n  - F1. First\n    - Repro\n      ~~~\n      F9. Example\n"
+                           "      ~~~\n  - F2. Second\nVERDICT: CHANGES_REQUESTED\n"}
+        observed(check(self.root, complete, True, plan_answers=nested)[1], [])
+        observed(check(self.root, header + first, True, plan_answers=nested)[1], ["codex: missing F2"])
+        for body in ("1. **First**\n 2. **Second**", "1. **First**\n- - -\n  2. **Second**",
+                     "1. **First**\n## 2. **Second**", "- F1. First\n  ~~~\n  example\n~~~\n- F2. Second"):
+            answers = {"codex": body + "\nVERDICT: CHANGES_REQUESTED\n"}
+            require(any("ambiguous numbered findings" in problem
+                        for problem in check(self.root, header + first, True, plan_answers=answers)[1]),
+                    "ambiguous review accepted with a partial ledger")
         diff, non_diff = repair_brief_probe(tool, self.root)
         return [observed(choices, ["claude", "codex"]), ids, diff], [err, observed(missing, ["codex: missing F2"]), non_diff]
 
     def phase_verification(self, path):
         state = load(path.with_name("milestone_state.py"))
-        tool = load(path, require=state["require"], run_command=state["run_command"])
+        tool = load(path, require=state["require"], run_command=state["run_command"], digest=digest,
+                    Refusal=state["Refusal"])
+        review = load(self.plugin / "skills/process-phase/scripts/review_tool.py")
+        candidate = SimpleNamespace(root=self.root)
+        tool["findings"](review, candidate, "No findings.", "1. Checked\nVERDICT: APPROVE", None, None)
+        refused("ambiguous numbered findings", tool["findings"], review, candidate, "No findings.",
+                "2. **Gap**\nVERDICT: APPROVE", None, None, error=state["Refusal"])
+        settings = dict(review["DEFAULT_SETTINGS"], kimi_model="k3.1-pro")
+        argv, stdout = review["command"]("kimi", settings)
+        raw, rendered, answer = b"packet brief", b"rendered brief", "VERDICT: APPROVE"
+        run = dict(reviewer="kimi", state="done", exit=0, model="k3.1-pro", observed_model="k3.1-pro",
+                   transport="kimi", effort="high", effort_control={"thinkingEffort": "high"}, argv=argv,
+                   stdout=stdout, brief_sha256=digest(rendered), packet_brief_sha256=digest(raw),
+                   review_sha256=digest(answer.encode()))
+        proof = ("claude", settings, raw, rendered, answer)
+        observed(tool["single_review"](review, run, *proof), "kimi")
+        refused("configured read-only command", tool["single_review"], review, dict(run, argv=argv[:-1]),
+                *proof, error=review["Stop"])
         slow = {"command": "pytest tests"}
         valid = observed(tool["validate_commands"]({"A": "pytest tests/test_sample.py"}, slow), None)
         refusal = refused("collection alone", tool["validate_commands"], {"A": "pytest --collect-only"}, slow)
