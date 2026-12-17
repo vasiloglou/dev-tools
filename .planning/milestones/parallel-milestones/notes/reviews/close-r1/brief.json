@@ -1,0 +1,71 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The four recorded phases establish the offline milestone journey. Live qualification, wider CI and publication remain outside this local close."
+  ],
+  "created": "2026-12-17T06:54:43.954654+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/parallel-milestones-plan.md",
+      "sha256": "90c7db935b365558ba15f147d73f696660a46c49bd14641bbb7234432bbd5973"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/001-plan.md",
+      "sha256": "ac2bf8f7dec334fe38dcc0b0e9e04dc2db48c466d9e7112b727c9b135cd061a8"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/002-phase-1.md",
+      "sha256": "126dbe98a3094519ad67493098c6a6104f424f83ef97e99da973667c10f09c0a"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/003-phase-2.md",
+      "sha256": "972c329430c9fca3922bdfbac1891c5f3d1dc66a6282e837057844d29a59fa03"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/004-phase-3.md",
+      "sha256": "4b868c97da6c95ab3c5be4fdc9cf62bc6a8c890bcb7238785984af07cae0ae37"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/005-phase-4.md",
+      "sha256": "886fb6132f0de292c2c5a65a2680ad7d050c58ba54d78ac179aa00d65c729e1e"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/auto-intake.md",
+      "sha256": "4322394d425b9ec7bcb185c39c7c212b6371e61f8f2b81098d203fefb54180d3"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/evidence/phase-2/verification.md",
+      "sha256": "93af4c17ce48e738e47e23a7e274a86633a107a1a1031d7ad097b010fe507340"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/evidence/phase-2/r1-verification.md",
+      "sha256": "1d06530f84820cacf330356112b63719fcc34deca818a03fe721409166564252"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/evidence/phase-4/journey.txt",
+      "sha256": "c3abe343e5194a3aafa2fe1db3ed35defecc268360f43ea2fcb07550413ca40b"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/evidence/close/verification.json",
+      "sha256": "2dc0da25a33d7d3a6dcffd64b5267c3637f0871f3459089028218a1297bdeae7"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/evidence/close/journey.txt",
+      "sha256": "37bc67a182e418fb2de4b9785a4a1588854e2c7a1b087e00c0e1ca495f67766b"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/close-question-sweep.md",
+      "sha256": "d612b070e080afa9f1a0e6c721a7ec7e7f55c827675129948661470b54ad5d12"
+    }
+  ],
+  "head": "bad0ae28c8720f520a6ab50e7c38a332202ea425",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review local milestone closure against A1\u2013A6 and the question sweep, given the owner amendment to minimal focused CI on beast-3. Assess only the supplied evidence, not unprovided product code. Separate material gaps from accepted coverage limits. At most four numbered findings in under 500 words. Quote the final six words of the last attachment as receipt and end with a clear verdict.",
+  "subject": "close",
+  "version": 1
+}
