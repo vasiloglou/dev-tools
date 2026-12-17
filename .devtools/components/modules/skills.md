@@ -1711,14 +1711,15 @@ Read a milestone roadmap and its committed evidence from local Git snapshots.
 | `Evidence.evaluate(self, manifest)` | method | 695 | (no docstring) |
 | `Evidence.evaluate_units(self, units)` | method | 708 | (no docstring) |
 | `live_state(observation)` | function | 746 | (no docstring) |
-| `row(evidence, slug, live, selected)` | function | 764 | (no docstring) |
-| `observe(root, manifest, *, planning, observer, db, selected, plugin)` | function | 823 | (no docstring) |
-| `render(rows, *, name, live, operation)` | function | 834 | (no docstring) |
-| `delivery(root, harness)` | function | 846 | (no docstring) |
-| `preview(root, name, *, harness, selected, observer, operation)` | function | 880 | (no docstring) |
-| `run(root, name, *, harness, selected, workers, supervisor)` | function | 911 | Dispatch through the trusted host supplied by the invoking application. |
-| `resume(root, name, *, harness, supervisor)` | function | 919 | Resume the selection authenticated by the invoking supervisor. |
-| `main(argv, *, observer, supervisor)` | function | 926 | (no docstring) |
+| `observed_holds(db, project, live)` | function | 766 | Supplement live observations with one read of the atomically published book. |
+| `row(evidence, slug, live, selected)` | function | 797 | (no docstring) |
+| `observe(root, manifest, *, planning, observer, db, selected, plugin)` | function | 865 | (no docstring) |
+| `render(rows, *, name, live, operation)` | function | 876 | (no docstring) |
+| `delivery(root, harness)` | function | 888 | (no docstring) |
+| `preview(root, name, *, harness, selected, observer, operation)` | function | 922 | (no docstring) |
+| `run(root, name, *, harness, selected, workers, supervisor)` | function | 953 | Dispatch through the trusted host supplied by the invoking application. |
+| `resume(root, name, *, harness, supervisor)` | function | 961 | Resume the selection authenticated by the invoking supervisor. |
+| `main(argv, *, observer, supervisor)` | function | 968 | (no docstring) |
 
 ## skills.milestone.process-roadmap.scripts.worker — `skills/milestone/process-roadmap/scripts/worker.py`
 Components: milestone.preview
@@ -1738,29 +1739,29 @@ Run the installed measured milestone controller in one reserved checkout child.
 | `write_inputs(ticket, *, checkout, evidence, before_write, created)` | function | 125 | Preflight the entire transfer, then publish only new, reserved files. |
 | `Supervisor` | class | 186 | Adapt the ordinary workflow callbacks to the currently owned unit. |
 | `Supervisor.reset(self)` | method | 202 | (no docstring) |
-| `Supervisor.usage_files(self)` | method | 210 | (no docstring) |
-| `Supervisor.measured(self)` | method | 223 | (no docstring) |
-| `Supervisor.confirm_wait(self)` | method | 232 | (no docstring) |
-| `Supervisor.undo_preparation(self)` | method | 243 | Withdraw only this unit's unchanged, untracked preparation files. |
-| `Supervisor.check_created(parent, name, original)` | method | 269 | (no docstring) |
-| `Supervisor.wait(self, reason)` | method | 276 | (no docstring) |
-| `Supervisor.permit(self, unit, stage, work, *, after)` | method | 281 | (no docstring) |
-| `Supervisor.debit(self, stage, actions)` | method | 287 | (no docstring) |
-| `Supervisor.check_pins(self)` | method | 301 | (no docstring) |
-| `Supervisor.current(self, *, audit, settling)` | method | 308 | (no docstring) |
-| `Supervisor.verify_commit(self)` | method | 317 | (no docstring) |
-| `Supervisor.exchange(self, unit)` | method | 331 | (no docstring) |
-| `Supervisor.state(self)` | method | 342 | (no docstring) |
-| `Supervisor.receipt(self, unit)` | method | 351 | (no docstring) |
-| `Supervisor.authorize(self, route, selection, unit, stage, work)` | method | 354 | (no docstring) |
-| `Supervisor.controller_capacity(self)` | method | 384 | (no docstring) |
-| `Supervisor.prepare_inputs(self, unit)` | method | 393 | (no docstring) |
-| `Supervisor.reconcile(self, unit)` | method | 441 | (no docstring) |
-| `Supervisor.work(self, unit, stage)` | method | 453 | (no docstring) |
-| `Supervisor.bind_record(self)` | method | 463 | (no docstring) |
-| `Supervisor.review(self, stage, unit)` | method | 488 | (no docstring) |
-| `Supervisor.stage(self, stage, unit, proof)` | method | 496 | (no docstring) |
-| `advance_worker(ticket, *, route, selection, supervisor)` | function | 524 | Return the child's disposition. Only confirmed stop can release its slot. |
+| `Supervisor.usage_files(self)` | method | 211 | (no docstring) |
+| `Supervisor.measured(self)` | method | 224 | (no docstring) |
+| `Supervisor.confirm_wait(self)` | method | 235 | (no docstring) |
+| `Supervisor.undo_preparation(self)` | method | 246 | Withdraw only this unit's unchanged, untracked preparation files. |
+| `Supervisor.check_created(parent, name, original)` | method | 272 | (no docstring) |
+| `Supervisor.wait(self, reason)` | method | 279 | (no docstring) |
+| `Supervisor.permit(self, unit, stage, work, *, after)` | method | 284 | (no docstring) |
+| `Supervisor.debit(self, stage, actions)` | method | 290 | (no docstring) |
+| `Supervisor.check_pins(self)` | method | 306 | (no docstring) |
+| `Supervisor.current(self, *, audit, settling)` | method | 313 | (no docstring) |
+| `Supervisor.verify_commit(self)` | method | 322 | (no docstring) |
+| `Supervisor.exchange(self, unit)` | method | 336 | (no docstring) |
+| `Supervisor.state(self)` | method | 347 | (no docstring) |
+| `Supervisor.receipt(self, unit)` | method | 356 | (no docstring) |
+| `Supervisor.authorize(self, route, selection, unit, stage, work)` | method | 359 | (no docstring) |
+| `Supervisor.controller_capacity(self)` | method | 389 | (no docstring) |
+| `Supervisor.prepare_inputs(self, unit)` | method | 398 | (no docstring) |
+| `Supervisor.reconcile(self, unit)` | method | 446 | (no docstring) |
+| `Supervisor.work(self, unit, stage)` | method | 458 | (no docstring) |
+| `Supervisor.bind_record(self)` | method | 468 | (no docstring) |
+| `Supervisor.review(self, stage, unit)` | method | 493 | (no docstring) |
+| `Supervisor.stage(self, stage, unit, proof)` | method | 501 | (no docstring) |
+| `advance_worker(ticket, *, route, selection, supervisor)` | function | 529 | Return the child's disposition. Only confirmed stop can release its slot. |
 
 ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
 Components: phase.coder_pool

@@ -1880,7 +1880,8 @@ def test_resume_journey(story, provider, capsysbinary):
         h.until(lambda: h.seen("exited", duck))
         assert len(h.account.active) == 3 and not h.seen("launch", rules)
         h.confirm(duck)
-        h.until(lambda: h.seen("exited", rules) and h.seen("receipt", rules, P2))
+        h.until(lambda: h.seen("exited", rules) and h.seen("receipt", rules, P2)
+                and len(h.account.active) == 2)
         assert h.seen("receipt", duck, "close") and failed in h.account.active.values()
         live = h.handles[h.seen("launch", souffle)[0][-1]]
         assert live.poll() is None and not h.seen("before-prepare", rules, P3)
@@ -1894,6 +1895,10 @@ def test_resume_journey(story, provider, capsysbinary):
         assert fields["last"] == P2 and fields["current"] == P3
         assert "need-pyrel" in fields["waits"] and "need-souffle" in fields["waits"]
         assert row(out.decode(), s, 4)["worker"] == "active"
+        assert observer["live"]["free"] == 1
+        held = row(out.decode(), s, 3)
+        assert held["worker"] == "held" and held["phases"] == "wait,wait"
+        assert "1:held" in held["waits"] and held["next"] == "reconcile-effects"
         h.resume("before-prepare", souffle, P1)
         report = refresh_result(run, h, 1)
     assert pyrel in report and "held" in report and not h.seen("before-prepare", rules, P3)
@@ -2596,3 +2601,43 @@ def test_pr190_round14_preinstalled_artifact(story):
     assert code == 0 and "wait prepare" in report and not h.account.active
     assert os.path.samestat(original, dest.stat()) and not (root / copied["dest"]).exists()
     assert not git(root, "status", "--porcelain")
+
+
+@pytest.mark.parametrize("case", ["noop", "partial"])
+def test_pr190_round17_refusal(story, case):
+    s = refresh_seed(story())
+    h = ResumeHost(s, (3,), 1)
+    slug = s.slugs[3]
+    refresh_checkout(h, slug)
+    grant = h.bindings[slug]
+    if case == "partial":
+        h.cost[slug, "controller"] = grant.read()["limits"]["controller"]
+    else:
+        refresh_grant(grant, limits=dict(capture=1, controller=1, repair=0, review=1, commit=1))
+        h.faults[slug, "ask-repair"] = True
+        peer = h.peer
+        h.peer = lambda slug, unit=None, file=None: peer(slug, unit=unit, file=None)
+    code, report = h.invoke()
+    assert code == 1 and "held" in report and h.account.active
+    assert h.cost[slug, "capture"] == 1
+    assert any(r["status"] == "completed" for r in h.usage(slug)) == (case == "noop")
+    charges = deepcopy(h.charges)
+    assert h.invoke()[0] == 1
+    assert h.charges == charges and len(h.account.debits) == 1
+    assert not h.errors and not h.seen("receipt") and not h.seen("release")
+
+
+@pytest.mark.parametrize("case", ["held", "overlap", "duplicate", "invalid"])
+def test_pr190_round19_status(story, capsysbinary, case):
+    s = story()
+    s.early()
+    live = s.observer["live"]
+    slug = s.slugs[5]
+    live["held"] = dict(held=[slug], overlap=[s.slugs[3]], duplicate=[slug, slug], invalid=slug)[case]
+    out = checked(s, capsysbinary, "status")
+    fields = row(out, s, 5)
+    if case == "held":
+        assert fields["worker"] == "held" and "1:held" in fields["waits"]
+        assert fields["next"] == "reconcile-effects"
+    else:
+        assert "live=unavailable" in out and fields["worker"] == "?"

@@ -123046,6 +123046,23 @@
         "stdout": ""
       }
     },
+    "f080089757248c8253df02f0d6cfa90ff4fa5380c7c56b23ed856f5f36c9b028": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured plugin build on both revisions. The build does not run the dashboard. In _batches the packet hash remains the first column of each expanded score row. test_reachability_and_refusals verifies that all ten packets must be visible before publishing. test_averages_use_the_same_frozen_jobs checks the new output on two disjoint batches.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f0808084742700448715bff6cbcb5bcf65a0791d048c577f08c4745b523175a5": {
       "base": {
         "argv": [

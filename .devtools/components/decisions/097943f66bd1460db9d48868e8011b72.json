@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Register phase.test_selection for locked milestone trials from the project test configuration.",
+  "files": [
+    "tests/conftest.py"
+  ],
+  "receipts": [
+    "89573fb2ee7b451ea56baef28f592650"
+  ],
+  "version": 1,
+  "id": "097943f66bd1460db9d48868e8011b72"
+}

@@ -745,13 +745,15 @@ ACTIONS = {"plan": "write-plan", "plan-review": "review-plan", "plan-ruling": "r
 
 def live_state(observation):
     live = observation.get("live") or {}
-    status = live.get("status")
+    status = live.get("status") if isinstance(live, dict) else None
     if status == "current":
         free, active, paths = (live.get(k) for k in ("free", "active", "paths"))
+        held = live.get("held", [])
         if (type(free) is int and free >= 0 and isinstance(active, list)
                 and all(isinstance(a, str) for a in active) and len(set(active)) == len(active)
-                and isinstance(paths, list)):
+                and isinstance(paths, list) and isinstance(held, list)):
             try:
+                require(len({ident(slug) for slug in held}) == len(held) and not set(active).intersection(held))
                 for path in paths:
                     path_name(path, scope=True)
             except Invalid:
@@ -761,15 +763,51 @@ def live_state(observation):
     return dict(status="stale" if status == "stale" else "unavailable", free="?", active=[], paths=[])
 
 
+def observed_holds(db, project, live):
+    """Supplement live observations with one read of the atomically published book.
+
+    Status takes no progress lock and cannot authorize a launch or release.
+    """
+    if live["status"] != "current":
+        return live
+    try:
+        raw = db.git("rev-parse", "--path-format=absolute", "--git-common-dir")
+        require(raw and raw.endswith(b"\n"))
+        common = Path(os.fsdecode(raw[:-1]))
+        try:
+            (common / "dvt-roadmap-reservations.json").lstat()
+        except FileNotFoundError:
+            return live
+        dispatch = runpy.run_path(str(Path(__file__).with_name("dispatch.py")))
+        execution = dispatch["companions"]()[1]
+        book = execution.roadmap_book(common)
+        held = set(live.get("held", []))
+        paths = list(live["paths"])
+        for owner in book["owners"].values():
+            if owner["state"] == "held":
+                require(owner["project"] == project)
+                held.add(owner["slug"])
+                paths.extend(owner["paths"])
+        return live_state(dict(live=dict(live, held=sorted(held), paths=paths)))
+    except Exception:
+        # Never advertise eligibility or expose private details on an unsafe read.
+        return live_state({})
+
+
 def row(evidence, slug, live, selected):
     order = evidence.orders[slug]
     complete = [unit for unit in order if (slug, unit) in evidence.records]
     pos = len(complete)
     current = order[pos] if pos < len(order) else "-"
     active = slug in live["active"]
+    held = slug in live.get("held", ())
     worker = "?" if live["status"] != "current" else "active" if active else "-"
     phases, waits, verified = [], [], []
     action = "none"
+    if held:
+        worker, action = "held", "reconcile-effects"
+        if current == "-":
+            waits.append("close:held")
     for i, unit in enumerate(order):
         key = slug, unit
         prefix = unit.removeprefix("phase-") + ":"
@@ -790,6 +828,8 @@ def row(evidence, slug, live, selected):
             resource = None
             if live["status"] != "current":
                 resource = "live"
+            elif held:
+                resource = "held"
             elif not active:
                 if not live["free"]:
                     resource = "capacity"
@@ -799,7 +839,9 @@ def row(evidence, slug, live, selected):
                         resource = resource or "path"
             if resource and resource != "path":
                 reasons.append(resource)
-            if active:
+            if held:
+                state = "wait"
+            elif active:
                 state, action = "active", "observe"
             elif missing:
                 action = "verify-inputs"
@@ -826,7 +868,7 @@ def observe(root, manifest, *, planning, observer, db=None, selected=None, plugi
         db.resolve("HEAD")
     evidence = Evidence(db, manifest, planning, observer or {}, plugin)
     evidence.evaluate(manifest)
-    live = live_state(observer or {})
+    live = observed_holds(db, evidence.project, live_state(observer or {}))
     rows = [row(evidence, slug, live, selected is None or slug in selected) for slug in evidence.items]
     return dict(rows=rows, live=live)
 

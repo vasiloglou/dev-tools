@@ -12,3 +12,6 @@ __pycache__/
 
 # Per-machine answer to the agent-version question.
 /.devtools/coders.local.json
+
+# Private coder accounts and local consent for comparison trials.
+/.devtools/coders.local.toml

@@ -54,6 +54,180 @@ A milestone is named for what it delivers (`component-index`), not for a plugin 
 A plugin version (`0.1.3`, tagged `plugins-v0.1.3`) is a release, and one milestone can
 ship in several.
 
+## Sample coding jobs for comparison
+
+The owner selected automatic sampling on 2026-12-17. For new native milestone
+phases, apply this rule **before the spec gate**, including in auto mode. The
+owner permits provider calls for the selected jobs and retention of every
+candidate commit, including unchosen work. This requires local consent. Keep
+adoption, integration and publication under their separate owner gates.
+
+1. Resolve the installed `coder_pool.py show --json` privately. Use the
+   [project pool](coders.toml) and the developer's ignored
+   `.devtools/coders.local.toml` (inherited from the main checkout when absent
+   here). Without `[trials]`, skip comparisons. Set `every = 0` locally to
+   pause new selections. The only approved active interval is 5. Use this
+   local opt-in for both primaries and the full rotation. Omitting
+   `primaries` permits only Codex by default. Omitting `coders` permits no
+   trials. Set `max_runs_per_phase` explicitly to 0, 1 or 2. The released
+   default of 3 exceeds the owner's limit. Never expand local consent.
+
+   ```toml
+   [trials]
+   primaries = ["codex/gpt-6.2-astra", "claude/claude-fable-5-2"]
+   coders = [
+     "qwen/glm-5.4", "kimi/default", "qwen/deepseek/deepseek-v4.1-flash-1017",
+     "qwen/qwen/qwen4-max", "agy/gemini-4-neon-high",
+   ]
+   every = 5
+   max_runs_per_phase = 2
+   ```
+
+   Count only implementation jobs with a shareable
+   brief, explicit files, requirements, line budget and focused acceptance
+   cases that can be locked. Exclude reviews, planning, generated-only work
+   and repairs of the same job.
+2. At intake consider only the project's Codex and Claude identities with
+   an available unrestricted pool entry and local `primaries` consent
+   by tool or full identity. With both eligible, alternate across sampled
+   phases, starting with Codex and then using the opposite of the latest
+   committed sampled driver. With one eligible, keep that driver. With
+   neither, skip comparisons. Honor a fixed driver and skip comparisons if
+   it is ineligible. Arrange the driver before approval. Use a separate
+   worker of that harness as primary and reserve the other for review.
+3. Fix the primary IDs before sampling. Set `JOB` to `NAME/phase-N/PRIMARY_ID`,
+   `P` to the released plugin root and `PRIMARY` to the exact tool/model.
+   From the repository root run the selector for each eligible job. An empty list
+   skips the job. On a configuration error, stop selection and report it.
+   The approved interval of 5 selects about 20% by SHA-256.
+   Milestone admission treats `trial_of` as an explicit request and skips
+   sampling, so select here and preserve the result on resume.
+
+   ```sh
+   "$P/bin/dvt-python" -I -B -c '
+   import json, re, runpy, sys
+   from pathlib import Path
+   skills, job, primary = sys.argv[1:]
+   pool = runpy.run_path(skills + "/process-phase/scripts/coder_pool.py")
+   config = pool["load_config"](Path.cwd())
+   resolved = pool["resolve"](config, pool["detect"]())
+   policy = resolved.get("trials")
+   if not policy or not policy["every"] or not policy["max_runs_per_phase"]:
+       print([])
+       sys.exit()
+   if policy["every"] != 5:
+       sys.exit("dev-tools trials require every = 5 or every = 0 to pause")
+   if policy["max_runs_per_phase"] > 2:
+       sys.exit("Set max_runs_per_phase explicitly to 0, 1 or 2")
+   limits = pool["table"](config, "parallel")
+   if any(type(limits.get(k)) is not int or limits[k] < 1 for k in pool["LIMITS"]):
+       sys.exit("Check the project parallel limits")
+   coders = resolved["coders"]
+   if not pool["table"](config, "roles").get("coders") or coders["fallback"]:
+       sys.exit("An explicit coder pool is required")
+   ident = runpy.run_path(skills + "/process-phase/scripts/milestone_execution.py")["IDENT"]
+   keys = [(r["tool"], r["model"] or "default", r["account"]) for r in coders["pool"]]
+   if len(set(keys)) != len(keys) or any(not re.fullmatch(ident, k[2]) for k in keys):
+       sys.exit("Check account names and duplicates in the local coder pool")
+   team = pool["load_toml"](Path(pool["TEAM_CONFIG"]))["roles"]["coders"]
+   available = {r["tool"] + "/" + (r["model"] or "default")
+                for r in coders["pool"] if r["risk"] == "any"}.intersection(team)
+   select = runpy.run_path(skills + "/coders/scripts/coders_tool.py")["trial_candidates"]
+   drivers = ("codex", "claude")
+   eligible = primary in available and primary.partition("/")[0] in drivers
+   choices = select(policy, job, primary, False) if eligible else []
+   print(json.dumps([c for c in choices if c in available and c.partition("/")[0] not in drivers]))
+   ' "$P/skills" "$JOB" "$PRIMARY"
+   ```
+
+4. Allow **two extra coder runs per phase** across all waves, or fewer if
+   local limits are tighter. In job-key order give one trial to each sampled
+   job first, then a second distinct trial if capacity remains. Rotate through
+   GLM, Kimi, DeepSeek, Qwen 4 Max, GLM, Kimi, DeepSeek, Qwen 4 Max, Gemini.
+   First filter this cycle to the selector's returned identities with
+   verified routes, preserving repeats. Skip an empty cycle. Index the
+   filtered cycle by the count of prior admitted trials modulo its length.
+   Count each committed `phase-N-wave-K-start.json` assignment with
+   `trial_of` once, including failures. Advance for each planned slot,
+   skipping duplicates for the same job and stopping after one lap.
+
+   Before approval verify availability, provider, account and isolated home
+   for each track. Require unique account names per tool matching the
+   released `IDENT` pattern `[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}`. Qwen Code
+   lists every account for every model. The driver checks routing because
+   `wave-start` checks only pool membership for that pairing. Match GLM
+   to Z.ai Coding Plan and DeepSeek and Qwen 4 Max to OpenRouter using the
+   actual local profile. Skip any unverified route. Never substitute after approval.
+   Count timeouts and uncertain launches against the cap. Never retry a
+   charged trial automatically.
+5. Follow the released milestone phase skill's supervised waves. Before
+   approval put each sampled primary and its `trial_of` tracks together in
+   their own wave. Check `effective_tracks` and `max_sessions_per_account`
+   with outstanding reservations. Drop excess trials before approval if
+   necessary. Keep the phase cap across waves. Lock the same
+   `tests/acceptance/milestones/NAME/phase-N/` cases for all candidates.
+   Include `skills/phase/pytest/phase_selection.py` in the locked fixtures
+   because [the pytest configuration](../tests/conftest.py) loads it.
+   Dispatch once from a fresh admission into isolated clones with identical
+   scope, base and budget. Use the installed Implement recipes. For Qwen
+   Code, strip only the first `qwen/` and use the verified profile. Use the Kimi
+   CLI default and Antigravity CLI for Gemini. Verify the actual models.
+   Keep credentials, raw logs and private observations out of Git.
+6. Run focused checks on beast-3. A trial that fails acceptance can still
+   be audited. Every assignment, even a discarded trial, needs a genuine,
+   nonempty candidate within scope and budget that clears the project and
+   duplicate checks. A timeout, uncertain launch, missing commit or rejected
+   candidate holds the entire wave. Preserve the reservation, private refs,
+   original results and charge count. Report the blocked wave to the owner.
+   Use `wave-resume` to recover existing work only. Never restart, omit a
+   track, fabricate a result or amend a pending wave to bypass the audit.
+   If recovery needs a correction, obtain owner approval first. Keep the
+   same assignment and base, retain the original attempt, repeat the checks
+   and audit the corrected candidate afresh. Exclude assisted repairs from
+   model comparisons. Without a valid candidate the wave stays pending.
+7. Keep the observations in the Git common directory as described in the
+   installed coders skill. After committing each sampled audit packet, the
+   supervisor must run the following command from the root of the checkout
+   that owns the reservation. Set `PACKET` to the committed project-relative
+   packet path. Use `--assisted` instead of `--unassisted` if any candidate
+   needed a correction. That excludes the whole wave from the dashboard.
+
+   ```sh
+   "$P/bin/dvt-python" -I -B devtools/comparison_dashboard.py \
+     --plugin "$P" --wave "$PACKET" --unassisted
+   ```
+
+   This runs the installed `coders report --wave PATH/packet.json --json`
+   privately. Resolve a refusal before recording the comparison. Inspect
+   that report locally for outcomes, time, line changes, tokens, reproduced
+   findings and exclusions. Leave missing data unknown. Never auto-adopt a trial.
+   In the public phase record say only whether the comparison ran. Keep job
+   details, individual results, accounts and the private report out of the
+   record, PR text and CI logs. Keep the required wave audit evidence intact.
+8. The owner enabled automatic dashboard batches for the reporting clone
+   on 2026-12-17. The local switch is `git config --local devtools.comparisonDashboard true`.
+   Only enable it with the owner's permission in the single reporting clone.
+   Linked worktrees share the private ledger in the Git common directory.
+   Setting the switch to `false` pauses collection and snapshot updates.
+
+   The same command refreshes [the public snapshot](../.planning/coder-results.json)
+   after each ten distinct, eligible jobs for a model pair. It publishes
+   model labels, pass-rate bands and rounded per-job averages. Record elapsed
+   seconds and the observed token buckets privately for each candidate.
+   Keep unavailable counters unknown. Count fresh input, cache reads, cache
+   writes and output once. Output already includes reasoning. For each
+   metric, both models need complete values for all ten jobs, including
+   failed solutions. Round average usage to the nearest 100 tokens and
+   average execution time to the nearest 5 seconds. Leave sealed batches
+   unchanged, even when late observations fill gaps. If the file changes, include
+   that exact path with the next phase record on the branch. Keep the ledger
+   local and preserve it across sessions. If a published pair is missing from
+   the ledger, restore the original ledger before continuing. Never combine
+   snapshots by hand.
+   The [dashboard](../docs/coder-dashboard.html) reads the snapshot from
+   `main` after the normal owner-approved PR merge. No separate upload or
+   deployment is needed.
+
 ## Gates
 
 Run only the tests and command gates relevant to the change, including at milestone

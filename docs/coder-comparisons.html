@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparing coders on the same job · dev-tools</title>
+<meta name="description" content="See how the dev-tools project compares independent solutions to the same coding job, from a shared set of tests to the owner's decision.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html">dev<span>-</span>tools</a>
+  <nav>
+    <a href="why.html">Why</a>
+    <a href="phase.html">Phase workflow</a>
+    <a href="milestone.html">Milestone workflow</a>
+    <a href="components.html">Component index</a>
+    <a href="handoff.html">Hand-offs</a>
+    <a href="cleanup.html">Disk cleanup</a>
+    <a href="adopt.html">Add it to your project</a>
+    <a href="contribute.html">Contribute</a>
+  </nav>
+</div></header>
+
+<main>
+<div class="page-head"><div class="wrap">
+  <p class="eyebrow">Coder comparisons</p>
+  <h1>One coding job, several solutions</h1>
+  <p class="lede">Could another model solve the same problem with fewer tokens?
+    The dev-tools project compares independent solutions to real coding jobs
+    using the same tests. The owner decides which change to use.</p>
+  <a class="btn primary" href="coder-dashboard.html">View the comparison dashboard</a>
+</div></div>
+
+<section><div class="wrap">
+  <div class="feature">
+    <div>
+      <span class="num">Example</span>
+      <h2>A leap-year bug</h2>
+      <p>Imagine a date importer that accepts February 29 every year.
+        Before coding starts, the team locks two tests. The importer must
+        <strong>accept February 29, 2024</strong> and <strong>reject February 29, 2025</strong>.</p>
+      <p>Three coders work in separate copies of the same code. They get
+        identical requirements and limits on what they can change.</p>
+    </div>
+    <div>
+      <div class="table-scroll">
+        <table aria-label="Roles in the leap-year example">
+          <thead><tr><th scope="col">Model</th><th scope="col">Role in this example</th></tr></thead>
+          <tbody>
+            <tr><td>Codex</td><td>Writes the primary fix.</td></tr>
+            <tr><td>GLM and Kimi</td><td>Each writes an alternative fix independently.</td></tr>
+            <tr><td>Claude</td><td>Reviews all three fixes.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">The report compares GLM with Codex and Kimi with Codex.
+        This one job uses both extra runs available for the phase.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="two">
+    <div>
+      <h2>Which jobs get compared?</h2>
+      <p>Once a developer opts in locally, the dev-tools milestone workflow
+        automatically samples <strong>about one in five</strong> eligible coding jobs.
+        Each needs a clear brief, a defined scope and tests the team can lock
+        in advance. All jobs in a phase share a limit of <strong>two extra runs</strong>.</p>
+      <p>When both are eligible, Codex and Claude alternate between coding and
+        independent review across sampled phases. With all models available,
+        GLM, Kimi, DeepSeek and Qwen 4 Max each get two turns in a nine-run
+        rotation. Gemini takes the ninth.</p>
+      <p>Extra runs can incur provider charges. The <a href="https://github.com/vasiloglou/dev-tools/blob/main/.devtools/project.md#sample-coding-jobs-for-comparison">sampling rules</a>
+        apply to dev-tools itself. Other projects choose their own settings.</p>
+    </div>
+    <div>
+      <h2>How do you read the results?</h2>
+      <p>Start with the test results and the issues the team could reproduce.
+        Then compare elapsed time, lines changed and recorded token use.
+        A failed test counts as a result. Missing token counts stay unknown.</p>
+      <div class="callout">
+        <p>A fix that rejects February 29 every year would get 2025 right
+          and 2024 wrong. Even if it used the fewest tokens, it would still
+          break valid imports.</p>
+      </div>
+      <p>The project keeps the candidate commits so the owner can inspect
+        each change before choosing one. No model wins automatically.</p>
+    </div>
+  </div>
+  <div class="next">
+    <a class="btn" href="coders.html#matched">Explore the report format</a>
+    <a class="btn" href="milestone.html#execution">See how coders work in isolation</a>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>dev-tools · development-process skills for Claude Code and Codex</span>
+  <span><a href="why.html">Why it exists</a> · <a href="contribute.html">Contribute</a> · <a href="https://github.com/vasiloglou/dev-tools">Source on GitHub</a></span>
+</div></footer>
+</body>
+</html>

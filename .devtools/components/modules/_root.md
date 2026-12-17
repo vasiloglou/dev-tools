@@ -81,6 +81,16 @@ Opt-in pytest timing capture and offline four-group replay; never changes select
 | `Capture.pytest_sessionfinish(self, session, exitstatus)` | method | 244 | (no docstring) |
 | `main(argv)` | function | 249 | (no docstring) |
 
+## devtools.comparison_dashboard — `devtools/comparison_dashboard.py`
+Components: coders.dashboard
+Verify a dev-tools wave privately and refresh the anonymous Pages snapshot.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `update(db, public, visible, blob, job, pairs)` | function | 155 | Keep the private ledger durable before replacing the small, public projection. |
+| `report(plugin, wave, assisted)` | function | 190 | Read only the installed verifier's result and the Git objects it validated. |
+| `main()` | function | 225 | (no docstring) |
+
 ## devtools.from_gsd — `devtools/from_gsd.py`
 Components: migrate.from_gsd
 Move a project's planning folder from GSD to the dev-tools phase workflow.

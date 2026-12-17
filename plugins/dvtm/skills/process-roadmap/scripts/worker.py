@@ -206,6 +206,7 @@ class Supervisor:
         self.record = None
         self.revision = None
         self.usage_before = self.usage_proof = None
+        self.measured_turn = False
 
     def usage_files(self):
         # The controller validates the external state directory before any workflow callback.
@@ -228,13 +229,15 @@ class Supervisor:
                       and all(a != b for a, b in zip(self.usage_before, observed)),
                       "capture", dispatch.Held)
         self.usage_before, self.usage_proof = None, observed
+        # A repair starts a new capture interval, but still belongs to this unit.
+        self.measured_turn = True
 
     def confirm_wait(self):
         if self.usage_before is not None:
             dispatch.need(self.usage_files() == self.usage_before, "uncertain capture", dispatch.Held)
         if self.revision is not None:
             self.verify_commit()
-        dispatch.need(self.owner.accepted or (self.revision is None and self.usage_proof is None),
+        dispatch.need(self.owner.accepted or (self.revision is None and not self.measured_turn),
                       "unaccepted effects", dispatch.Held)
         if self.inputs_ready and self.created and not self.owner.accepted:
             self.undo_preparation()
@@ -288,12 +291,14 @@ class Supervisor:
         for action in actions:
             if not self.limits[action]:
                 self.wait(action)
-        for action in actions:
+        for index, action in enumerate(actions):
             key = dispatch.fingerprint([self.t["attempt"], self.t["unit"], stage, action])
             if key in self.charged:
                 continue
             allowed = self.host.debit(self.t["attempt"], self.t["unit"], action, key)
             if allowed is False:
+                # Retain the attempt if a previous debit in this batch succeeded.
+                dispatch.need(index == 0, "partial debit", dispatch.Held)
                 self.wait(action)
             dispatch.need(allowed is True, "uncertain debit", dispatch.Held)
             self.charged.add(key)
