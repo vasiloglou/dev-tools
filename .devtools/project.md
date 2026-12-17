@@ -191,6 +191,9 @@ adoption, integration and publication under their separate owner gates.
    that owns the reservation. Set `PACKET` to the committed project-relative
    packet path. Use `--assisted` instead of `--unassisted` if any candidate
    needed a correction. That excludes the whole wave from the dashboard.
+   For a Kimi trial, append `--kimi-model kimi-code/k3.1-pro` or
+   `--kimi-model kimi-code/k3` only when that exact model was verified for
+   the run. Otherwise omit the option. Never infer a price from `kimi/default`.
 
    ```sh
    "$P/bin/dvt-python" -I -B devtools/comparison_dashboard.py \
@@ -218,7 +221,9 @@ adoption, integration and publication under their separate owner gates.
    writes and output once. Output already includes reasoning. For each
    metric, both models need complete values for all ten jobs, including
    failed solutions. Round average usage to the nearest 100 tokens and
-   average execution time to the nearest 5 seconds. Leave sealed batches
+   average execution time to the nearest 5 seconds. For estimated cost, use
+   the reference prices below and round only the final mean to whole cents.
+   Leave sealed batches
    unchanged, even when late observations fill gaps. If the file changes, include
    that exact path with the next phase record on the branch. Keep the ledger
    local and preserve it across sessions. If a published pair is missing from
@@ -227,6 +232,32 @@ adoption, integration and publication under their separate owner gates.
    The [dashboard](../docs/coder-dashboard.html) reads the snapshot from
    `main` after the normal owner-approved PR merge. No separate upload or
    deployment is needed.
+
+### Dashboard reference prices
+
+The dashboard compares the cost of each model's token usage under a fixed
+API pricing scenario. These reference rates are in USD per million tokens
+as of 2026-12-17. They exclude subscriptions, tool fees, negotiated discounts,
+long-context premiums and routing differences. The estimates do not measure
+payments or change the separate token-accounting command's pricing rules.
+
+| Model and source | Fresh input | Cache read | Cache write | Output |
+|---|---:|---:|---:|---:|
+| [GPT-6.2 Astra](https://developers.openai.com/api/docs/models/gpt-6.2-astra) | 8 | 0.40 | 10 (30 min) | 40 |
+| [Claude Fable 5.2](https://platform.claude.com/docs/en/about-claude/pricing) | 8 | 0.20 | 10 (5 min) | 40 |
+| [GLM 5.4](https://docs.z.ai/guides/overview/pricing) | 1.40 | 0.26 | — | 4.40 |
+| [DeepSeek V4.1 Flash 1017, Wafer](https://openrouter.ai/deepseek/deepseek-v4.1-flash-1017) | 0.036 | 0.01 | — | 0.50 |
+| [Qwen 4 Max, Alibaba Cloud International before discount](https://openrouter.ai/qwen/qwen4-max) | 1.50 | 0.075 | 1.875 (5 min) | 4.50 |
+| [Gemini 4 Neon](https://ai.google.dev/gemini-api/docs/pricing#gemini-4-neon) | 3 | 0.15 | — | 15 |
+| [Kimi K3, Moonshot AI](https://openrouter.ai/moonshotai/kimi-k3) | 3 | 0.30 | — | 15 |
+| [Kimi K3.1 Pro, Moonshot AI](https://openrouter.ai/moonshotai/kimi-k3.1-pro) | 2 | 0.20 | — | 10 |
+
+Each dash means no separate write price was established. The estimate
+requires a measured zero for that bucket. Keep the cost unavailable for
+both models unless all ten comparisons have complete counters and use
+the same model identities and reference rates. Count reasoning inside
+output once. Keep individual costs and price selections in the reporting
+clone. Only the two rounded averages go into the public cost field.
 
 ## Gates
 

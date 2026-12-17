@@ -39,6 +39,96 @@ def measured(i):
     return result
 
 
+def priced(i, trial="qwen/qwen/qwen4-max"):
+    row = measured(i)
+    row["trial"]["coder"] = trial
+    return row
+
+
+def test_prices_use_unrounded_buckets_and_round_once(tmp_path):
+    tool = runpy.run_path(str(SCRIPT))
+    public = tmp_path / "results.json"
+    public.write_text("[]\n")
+    visible = {str(i) for i in range(20)}
+    with sqlite3.connect(":memory:") as db:
+        for i in range(10):
+            assert public.read_bytes() == b"[]\n"
+            row = priced(i)
+            # Nine charges below half a cent, then one large enough to lift the mean.
+            for side in ("primary", "trial"):
+                for bucket in row[side]["tokens"].values():
+                    bucket["known"] = 0
+            row["primary"]["tokens"]["fresh_input"]["known"] = 600 if i < 9 else 850
+            row["trial"]["tokens"]["output"]["known"] = 100_000 if i == 9 else 0
+            tool["update"](db, public, visible, str(i), str(i), [row])
+        first = public.read_bytes()
+        # Half-cent ties round up. The failed trial is part of the denominator.
+        assert json.loads(first) == [["Codex · GPT-6.2 Astra", "Qwen 4 Max", 4, 4,
+                                     [600, 10000], [15, 10], [1, 5]]]
+        tool["update"](db, public, visible, "9", "9", [row])
+        for i in range(10, 20):
+            assert public.read_bytes() == first
+            tool["update"](db, public, visible, str(i), str(i), [priced(i)])
+        assert json.loads(public.read_bytes())[0][-1] == [3, 0]
+
+
+@pytest.mark.parametrize("model,expected", [
+    (PRIMARY, 8_000_000 + 120_000 + 500_000 + 8_000_000),
+    ("claude/claude-fable-5-2", 8_000_000 + 60_000 + 500_000 + 8_000_000),
+    ("qwen/qwen/qwen4-max", 1_500_000 + 22_500 + 93_750 + 900_000),
+    (GLM, 1_400_000 + 78_000 + 880_000),
+    ("qwen/deepseek/deepseek-v4.1-flash-1017", 36_000 + 3_000 + 100_000),
+    ("agy/gemini-4-neon-high", 3_000_000 + 45_000 + 3_000_000),
+    ("kimi-code/k3.1-pro", 2_000_000 + 60_000 + 2_000_000),
+    ("kimi-code/k3", 3_000_000 + 90_000 + 3_000_000),
+])
+def test_reference_cost_by_model(model, expected):
+    cost = runpy.run_path(str(SCRIPT))["_cost"]
+    row = measured(0)["primary"]
+    if model not in (PRIMARY, "claude/claude-fable-5-2", "qwen/qwen/qwen4-max"):
+        assert cost(row, model) is None
+        row["tokens"]["cache_write"]["known"] = 0
+    assert cost(row, model) == expected
+    row["tokens"]["output"]["unknown_rows"] = 1
+    assert cost(row, model) is None
+
+
+@pytest.mark.parametrize("case", ["unknown", "mixed", "unpriced", "complete", "missing_time", "missing_usage"])
+def test_cost_requires_a_consistent_price_for_both_models(tmp_path, case):
+    tool = runpy.run_path(str(SCRIPT))
+    public = tmp_path / "results.json"
+    public.write_text("[]\n")
+    visible = {str(i) for i in range(10)}
+    with sqlite3.connect(":memory:") as db:
+        for i in range(10):
+            row = priced(i, KIMI)
+            row["trial"]["tokens"]["cache_write"]["known"] = 0
+            model = "kimi-code/k3.1-pro"
+            if i == 4:
+                if case == "unknown":
+                    model = None
+                elif case == "mixed":
+                    model = "kimi-code/k3"
+                elif case == "unpriced":
+                    row["trial"]["tokens"]["cache_write"]["known"] = 25
+                elif case == "missing_time":
+                    row["primary"]["seconds"] = None
+                elif case == "missing_usage":
+                    row["trial"]["tokens"]["cache_read"]["unknown_rows"] = 1
+            tool["update"](db, public, visible, str(i), str(i), [row], kimi_model=model)
+        original = public.read_bytes()
+        result, = json.loads(original)
+        assert result[4] == (None if case == "missing_usage" else [2000, 2600])
+        assert result[5] == (None if case == "missing_time" else [15, 10])
+        assert result[6:] == ([[2, 1]] if case in ("complete", "missing_time") else [])
+        assert b"kimi-code" not in original
+        if case == "unknown":
+            row = priced(4, KIMI)
+            row["trial"]["tokens"]["cache_write"]["known"] = 0
+            tool["update"](db, public, visible, "4", "4", [row], kimi_model="kimi-code/k3.1-pro")
+            assert public.read_bytes() == original
+
+
 def test_averages_use_the_same_frozen_jobs(tmp_path):
     update = runpy.run_path(str(SCRIPT))["update"]
     public = tmp_path / "results.json"
@@ -105,7 +195,7 @@ def test_old_ledger_and_measured_zero(tmp_path):
             for field in row["trial"]["tokens"].values():
                 field["known"] = 0
             update(db, public, visible, str(i), str(i), [row])
-        assert json.loads(public.read_bytes())[0][4:] == [[3000, 0], [0, 30]]
+        assert json.loads(public.read_bytes())[0][4:] == [[3000, 0], [0, 30], [3, 0]]
 
 
 def test_open_batch_can_fill_gaps_but_rejects_inconsistent_measurements(tmp_path):
@@ -132,6 +222,9 @@ def test_open_batch_can_fill_gaps_but_rejects_inconsistent_measurements(tmp_path
 @pytest.mark.parametrize("extra", [
     [[100, 200]], [[123, 200], None], [None, [10, 11]], [None, [0, False]], [[None, 100], None],
     [[100, 200, 300], None], [None, [-5, 5]], ["secret", None], [None, [5, 15], "secret"],
+    [None, None, [1, 2]], [[100, 200], None, [1, None]], [[100, 200], None, [1, -2]],
+    [[100, 200], None, [True, 2]], [[100, 200], None, [1, 2.1]], [[100, 200], None, [1, 2, 3]],
+    [[100, 200], None, [1, 2], "unexpected"],
 ])
 def test_refuse_unrounded_or_malformed_metrics(tmp_path, extra):
     public = tmp_path / "results.json"
@@ -224,6 +317,8 @@ def test_public_contract():
         assert labels == list(tool[key].values())
     assert f'validMeans(tokens, {tool["TOKEN_STEP"]})' in page
     assert f'validMeans(seconds, {tool["TIME_STEP"]})' in page
+    assert "validMeans(cents, 1)" in page
+    assert "Est. cost" in page
     assert "innerHTML" not in page
     tool["_snapshot"](ROOT / SNAPSHOT)
     policy = (ROOT / ".devtools/project.md").read_text()

@@ -6794,6 +6794,23 @@
         "stdout": ""
       }
     },
+    "0d3297caf1521a40683d2bc791282a75ec5f7c1e4ca3db685b1432e4269648d1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured plugin build before and after the change. Dashboard coverage is separate. update at base line 167. The integer migration now adds two private cost fields while preserving sealed results. test_old_ledger_and_measured_zero checks new estimates after the upgrade.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0d396ff234d23fc14fe0d5902a6b3a328c720584c3f910da0923e9b169c91d16": {
       "disposition": "Phase 5. Probes.install line 1192, column 16, hook.unlink. Remove the temporary manual hook before subsequent cases. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -10602,6 +10619,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 5. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:packet_cli_review line 1176. The existing one-time CLI route is unchanged since phase 4. Intake reuses reviewer settings and never treats its output as dispatch authority. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "157bc1dd18cfb99cb375d0e2b40533c78be46f64d4f8f1322c473d0954d47f68": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured plugin build before and after the change. Dashboard coverage is separate. _save at base line 116. The pending row can gain its private cost and price selection before sealing. test_open_batch_can_fill_gaps_but_rejects_inconsistent_measurements covers gap repair and test_cost_requires_a_consistent_price_for_both_models verifies sealed rows.",
       "head": {
         "argv": [
           "--check"
@@ -60004,6 +60038,23 @@
         "stdout": ""
       }
     },
+    "77faa873de917cbfbc3fd09900dd93a161b24e9954f18b4c797874652747329e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured plugin build before and after the change. Dashboard coverage is separate. _tokens at base line 51. Missing buckets still suppress the token total. test_nonoverlapping_batches uses scores without a usage report.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "77fac44dff4ef6569674f890ebba4edaf5632fc45c01f08af98e72c2071e7541": {
       "base": {
         "argv": [
@@ -76615,6 +76666,23 @@
         "stdout": ""
       }
     },
+    "983cbbdff273741f497038842326a57ef4495327b63070b175b0f66070c2fafa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured plugin build before and after the change. Dashboard coverage is separate. _tokens at base line 54. Unknown bucket rows still withhold both token totals and costs. test_metric_requires_both_models_for_ten_jobs exercises each bucket.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "983efa930facf7115be0ac9a91ce0fb83ca5afceab7effb917f457069f9d737b": {
       "base": {
         "argv": [
@@ -84662,6 +84730,23 @@
         "stdout": ""
       },
       "disposition": "GND extension after integration with abfbdc00. union_controls at original line 613. The per-skill loop now validates explicit invocation in both shared entries. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a7103f5a503bb00607c0745b1392e864354f549d224e422dec36f3b6ade52153": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured plugin build before and after the change. Dashboard coverage is separate. _snapshot at base line 92. Existing token and time validation continues with a check for paired integer cents. test_refuse_unrounded_or_malformed_metrics exercises each shape.",
       "head": {
         "argv": [
           "--check"
@@ -103991,6 +104076,23 @@
     },
     "ce3be42abc41f1695324ce34a44ce23fd6d9be22945001cf35a75b59492aa34c": {
       "disposition": "Probes.install line 807, dict. Construct literal command handlers with an explicit enabled state for both events. The build checks the packages. The installed preview exercises the parity probe independently.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ce45a7c9fcff398edbc63e037afac996554283abd75dc359faabc03e402f9e79": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured plugin build before and after the change. Dashboard coverage is separate. update at base line 166. The existing column check now includes both cost columns. test_old_ledger_and_measured_zero reopens an original scores table with a sealed batch.",
       "head": {
         "argv": [
           "--check"
@@ -129013,6 +129115,23 @@
     },
     "febb344d5686f385e49158acb84844a97ab33896f0d43bb0855e8513891fc088": {
       "disposition": "Phase 6. Probes.install line 1310, column 16, (project / '.codex/hooks.json').write_text. Serialize both submit and stop declarations in the fixture's Codex hooks file. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fed060f6fa1a005bf323f4bae1443828ccb08f857928c378b62f7f518467c06f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Replay the configured plugin build before and after the change. Dashboard coverage is separate. _tokens at base line 49. The same four usage buckets now share an ordered definition with the rate table. test_reference_cost_by_model checks each weight and counts reasoning only inside output.",
       "head": {
         "argv": [
           "--check"

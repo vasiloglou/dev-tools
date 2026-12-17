@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Coder comparison dashboard · dev-tools</title>
-<meta name="description" content="Compare pass rates, average token usage and execution time for two models working on the same ten coding jobs.">
+<meta name="description" content="Compare pass rates, average token usage, execution time and estimated API cost per job for two models working on the same ten coding jobs.">
 <link rel="stylesheet" href="assets/style.css">
 <style>
-.board { max-width: 1060px; }
+.board { max-width: 1120px; }
 .results { padding: 10px 0 38px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 28px 4px; }
 .panel h2 { font-size: 1.6rem; margin-bottom: 10px; }
@@ -19,8 +19,8 @@
 .scores { table-layout: fixed; }
 .scores th, .scores td { padding: 12px; vertical-align: middle; }
 .scores th { font: 600 .88rem var(--sans); letter-spacing: normal; text-transform: none; }
-.scores th:first-child { width: 29%; }
-.scores th:nth-child(2) { width: 35%; }
+.scores th:first-child { width: 24%; }
+.scores th:nth-child(2) { width: 31%; }
 .scores th:nth-child(n+3), .average { text-align: right; }
 .pair + .pair { border-top: 2px solid var(--line); }
 .pair th.model { font-size: 1rem; background: transparent; color: var(--ink); }
@@ -33,10 +33,10 @@
 .track span { display: block; width: 20%; height: 100%; border-radius: 3px; background: var(--ok); }
 .trial .track span { background: var(--accent); }
 .band h2 { font-size: 1.55rem; }
-@media (max-width: 840px) {
+@media (max-width: 930px) {
   .scores, .scores tbody { display: block; }
   .scores thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-  .pair tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 16px 0; border-top: 1px solid var(--line); }
+  .pair tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; padding: 16px 0; border-top: 1px solid var(--line); }
   .scores .pair tr > * { width: auto; padding: 0; border: none; text-align: left; }
   .model, .pass { grid-column: 1 / -1; }
   .pair tr:first-child { border-top: none; }
@@ -44,6 +44,11 @@
   .average::before, .pass::before { display: block; content: attr(data-label); font: .83rem var(--sans); color: var(--muted); margin-bottom: 4px; }
   .panel { padding: 18px 16px 4px; }
   .notice { align-items: flex-start; flex-direction: column; gap: 12px; }
+}
+@media (max-width: 480px) {
+  .scores .pair tr > .average { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; text-align: right; gap: 10px; }
+  .average::before { flex: none; margin: 0; }
+  .pair tr { row-gap: 9px; }
 }
 </style>
 </head>
@@ -67,14 +72,15 @@
   <p class="eyebrow">Coder comparison dashboard</p>
   <h1>How do coding models compare?</h1>
   <p class="lede">Two models tackle the same coding jobs independently.
-    Compare pass rates, average token usage and average execution time
-    per job.</p>
+    Compare their pass rates, average token usage, execution time and
+    estimated API cost per job.</p>
 </div></div>
 
 <section class="results"><div class="wrap board">
   <div class="panel">
     <h2>Latest 10 jobs per model pair</h2>
-    <p>Each pair updates after 10 new jobs. Both averages use the same jobs as the pass rate.</p>
+    <p>Each pair updates after 10 new jobs. All averages cover those same jobs.
+      Estimated costs are in US dollars.</p>
     <noscript><p>Enable JavaScript to load the anonymous results.</p></noscript>
     <div id="notice" class="notice" role="status" hidden>
       <svg aria-hidden="true" width="70" height="56" viewBox="0 0 70 56" fill="none" stroke="currentColor" stroke-width="2">
@@ -103,12 +109,16 @@
         and output tokens (including reasoning). We round average usage
         to the nearest 100 tokens and average execution time to the nearest
         5 seconds.</p>
-      <p>“Unavailable” means one or both models lack a measurement for at
+      <p>“Unavailable” means a measurement or price is missing for at
         least one job. We hide that average for both models. Individual
-        results, names of contributors, accounts, code and dates stay
-        off the dashboard.</p>
+        results, contributors, accounts, code and job dates stay private.</p>
     </div>
   </div>
+  <h2>What does a job cost?</h2>
+  <p>We apply <a href="https://github.com/vasiloglou/dev-tools/blob/main/.devtools/project.md#dashboard-reference-prices">fixed API prices from December 17, 2026</a>
+    to each job’s input, cache and output tokens, then round the average to
+    the nearest cent. A value below half a cent appears as &lt;$0.01.
+    Actual charges can vary with subscriptions, routing, context length and tool fees.</p>
   <div class="next"><a class="btn" href="coder-comparisons.html">See how comparisons work</a></div>
 </div></section>
 </main>
@@ -136,7 +146,8 @@ function element(tag, name, text = "") {
   node.textContent = text;
   return node;
 }
-const headings = ["Model", "Pass rate", "Avg. tokens", "Avg. time"];
+const headings = ["Model", "Pass rate", "Avg. tokens", "Avg. time", "Est. cost / job"];
+const dollars = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"});
 function validMeans(values, step) {
   return values === null || (Array.isArray(values) && values.length === 2 &&
     values.every(n => Number.isSafeInteger(n) && n >= 0 && n % step === 0));
@@ -146,7 +157,7 @@ function duration(seconds) {
   const minutes = Math.floor(seconds / 60);
   return minutes.toLocaleString("en-US") + " min" + (seconds % 60 ? " " + seconds % 60 + " s" : "");
 }
-function addModel(group, role, name, band, tokens, seconds) {
+function addModel(group, role, name, band, tokens, seconds, cents) {
   const row = document.createElement("tr");
   const label = element("th", "model");
   label.scope = "row";
@@ -161,8 +172,10 @@ function addModel(group, role, name, band, tokens, seconds) {
   range.append(track, bands[band]);
   pass.append(range);
   row.append(label, pass);
+  const cost = cents == null ? null : (cents === 0 ? "<$0.01" : dollars.format(cents / 100));
   for (const [title, text] of [[headings[2], tokens?.toLocaleString("en-US")],
-                              [headings[3], seconds == null ? null : duration(seconds)]]) {
+                              [headings[3], seconds == null ? null : duration(seconds)],
+                              [headings[4], cost]]) {
     const cell = element("td", "average" + (text == null ? " missing" : ""), text ?? "Unavailable");
     cell.dataset.label = title;
     row.append(cell);
@@ -181,16 +194,17 @@ function render(rows) {
   }
   const seen = new Set();
   for (const row of rows) {
-    if (!Array.isArray(row) || ![4, 6].includes(row.length)) throw Error();
-    const [a, b, x, y, tokens = null, seconds = null] = row;
+    if (!Array.isArray(row) || ![4, 6, 7].includes(row.length)) throw Error();
+    const [a, b, x, y, tokens = null, seconds = null, cents = null] = row;
     if (!primary.includes(a) || !trial.includes(b) || seen.has(a + b) ||
         !validMeans(tokens, 100) || !validMeans(seconds, 5) ||
+        !validMeans(cents, 1) || (row.length === 7 && (!tokens || !cents)) ||
         ![x, y].every(i => Number.isInteger(i) && i >= 0 && i < bands.length)) throw Error();
     seen.add(a + b);
     const group = element("tbody", "pair");
     group.setAttribute("aria-label", a + " and " + b);
-    addModel(group, "Primary", a, x, tokens?.[0], seconds?.[0]);
-    addModel(group, "Trial", b, y, tokens?.[1], seconds?.[1]);
+    addModel(group, "Primary", a, x, tokens?.[0], seconds?.[0], cents?.[0]);
+    addModel(group, "Trial", b, y, tokens?.[1], seconds?.[1], cents?.[1]);
     table.append(group);
   }
   if (!rows.length) {
