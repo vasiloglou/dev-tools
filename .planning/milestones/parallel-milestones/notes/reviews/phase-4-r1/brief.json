@@ -1,0 +1,33 @@
+{
+  "base": "65cea95269997fc43ed860a30f3a317e68567623",
+  "base_commit": "65cea95269997fc43ed860a30f3a317e68567623",
+  "claims": [
+    "Status is read-only. Resume authenticates a complete private inventory, reattaches live work, avoids replaying accepted effects and holds ambiguous attempts. The host supplies trusted durable private facts and exclusive coordinator ownership."
+  ],
+  "created": "2026-12-17T06:35:45.105145+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/reviews/phase-4-r1/diff.patch",
+      "sha256": "b10120a3a0907b572357d5bb91b77b5dd5947ba273643b19986923784ed32de2"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/phase-4-spec.md",
+      "sha256": "5e9c532958e21cc11cc151e84225ffdf82ad8ae886be4b7caf53b907045c2a23"
+    },
+    {
+      "path": ".planning/milestones/parallel-milestones/notes/phase-4-answers/README.md",
+      "sha256": "30e3114efe3b947b2631c08474d6ff4710ad41e4218cb30fc9216d27e0ee7329"
+    }
+  ],
+  "head": "28bb9a23c1a49fd13e2882141bc754d21c6dca70",
+  "left_out": [],
+  "notes": [
+    "Two lines of Git context. All changed product sources, tests and docs included. Excludes generated copies, manifests, index, project evidence, unrelated records and unchanged helpers. The approved spec and expected answers follow."
+  ],
+  "pr": null,
+  "question": "Review the product diff and cases for reproducible defects in Phase 4. Excludes generated copies, metadata, earlier context and evidence. Give at most four specific findings in under 550 words. Quote the last six words of the expected answers as receipt. End with a clear verdict.",
+  "subject": "phase",
+  "version": 1
+}

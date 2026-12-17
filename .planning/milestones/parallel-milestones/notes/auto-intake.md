@@ -11,3 +11,7 @@ Ordinary one-time delegation applies through close in the linked dev-tools check
 > use minimal CI just make sure it runs on this mac
 
 Owner instruction in the same conversation during phase 3 fixture preparation. Supersede the beast-3 destination and full phase and local closure selections from here onward. Use focused failing and success cases for the changed paths and a working installed journey on this Mac, generated build checks and mandatory commit hooks. Record omissions. Preserve historical observations, budgets, independent review and local-only scope. The hosted matrix trigger remains unchanged.
+
+## Verification location · 2026-12-17
+
+The owner supplied replacement AGENTS.md during phase 4 review repairs. From this point keep all tests on beast-3 via SSH, focused checks only including close. No full suite or GitHub run. Preserve earlier Mac observations. No change to delegation or budgets.
