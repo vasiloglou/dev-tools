@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the read-only review command and verify its saved session mode alongside each round.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py"
+  ],
+  "receipts": [
+    "ea735f8ecc0c49e887a023524f35e953"
+  ],
+  "version": 1,
+  "id": "5bdefdf42cee4228ab3cdf0dbe782897"
+}

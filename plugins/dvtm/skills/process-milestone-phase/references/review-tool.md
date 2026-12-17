@@ -153,6 +153,20 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <skill>/scripts/review_tool.py run <dir>
   Codex driving gets Claude Code in print mode, in plan mode (`claude -p
   --permission-mode plan`). A fresh session of the same tool is not independent
   (`agent-delegation.md`). `--reviewer` overrides it for one run.
+- **Related Codex rounds.** Use `run reviews/phase-1-r1 --reviewer codex`
+  and repeat with a new brief in `phase-1-r2`. For read-only verification
+  use `brief reviews/check-r1 --subject verification` with `--file` and
+  `--question`. Name the finding IDs and changed files in the follow-up.
+  Recheck the current evidence. Numbered rounds start fresh and automatically
+  resume the preceding successful saved session for the same checkout,
+  branch, subject, series and settings. If its private state is missing or
+  mismatched, the run stops without a paid retry. Earlier one-shot or failed
+  runs start a new series. Use `--no-reuse-session` for an independent
+  replacement and `--reuse-session` to require continuity after round one.
+  Panels, duplication audits and separate usage capture keep their own routes.
+  Archive the saved session after the final round. The private thread ID
+  stays under the Codex home. Each run's `turn_usage` includes cached input
+  in total input and covers only that turn.
 - **Preconditions first.** The helper checks the brief's file digests before
   launch. The background watcher checks again before dispatch. Codex requires
   its existing CLI login.

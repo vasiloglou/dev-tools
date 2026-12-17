@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Default eligible numbered Codex rounds to the existing session path. Keep explicit one-shot dispatch for independent replacements.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "e55240b087c540f49bf2ac2afaa161fc"
+  ],
+  "version": 1,
+  "id": "757e0ac25e744c8a945198199d1acea6"
+}
