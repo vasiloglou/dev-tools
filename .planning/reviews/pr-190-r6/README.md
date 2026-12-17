@@ -15,3 +15,11 @@ The [inputs](../pr-190-r6-inputs/) retain the issue, PR metadata, three patches 
 Gemini performed static analysis. On beast-3 the eight existing targeted regressions exited 0. Additional probes exercised both installed parsers and isolated roadmap fixtures. The ledgers distinguish observations from inferred consequences. They do not establish a permanent lockout, a live paid execution result or a repeat-charge bypass. Earlier rounds remain historical evidence. Recurring findings should be counted once across rounds.
 
 The review changes no implementation. The repaired exchange steering and writer refresh were recognized in the core answer. The new recovery findings concern other transitions, including same-generation progress.
+
+## Repairs after the review
+
+Commit `81cde852` addresses round 6 F1 and F3–F6 and round 8 F1–F3. The findings ledgers link the repairs to their tests. The original reviews describe `c6700e26`. No independent review of the repairs has run.
+
+On beast-3 the 26 new regression cases, 45 related recovery and input cases, four resume journeys and cache recovery cases, and 72 parser, delivery and parity cases exited 0. The recovery checks caught a lost attachment leaving an active reservation. Recovery now compares against its own last publication before placing a hold. The committed plugin parity, build and strict component checks exited 0 on beast-3 after the owner-approved bootstrap for the two generated plugin inventories.
+
+Round 8 F4 remains open for completeness. Round 9 F1–F3 remain open for hardening.
