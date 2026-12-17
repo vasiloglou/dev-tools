@@ -1,0 +1,10 @@
+{
+  "action": "start",
+  "approval_sha256": "a4e2fa8ea30569a6e0e25ba2c38c9a3e84b43edec57ef441121cf95f1af80f32",
+  "head": "cb1128f2f354722e3a609399c6fee490f21a2ecf",
+  "milestone": "python-regex-review",
+  "phase": "phase-2",
+  "planning_dir": ".planning",
+  "previous": null,
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
+}
