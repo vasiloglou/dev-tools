@@ -1538,19 +1538,19 @@ Read a milestone roadmap and its committed evidence from local Git snapshots.
 | `Evidence.input_links(self, key, tip, *, historical, revisions)` | method | 500 | (no docstring) |
 | `Evidence.numbered(self, slug, unit, tip)` | method | 519 | (no docstring) |
 | `Evidence.unique_record(self, key, tip, pin)` | method | 528 | (no docstring) |
-| `Evidence.successor(self, key, tip, pin, body, current)` | method | 548 | (no docstring) |
-| `Evidence.accept(self, key, tip, pin, previous)` | method | 576 | (no docstring) |
-| `Evidence.record_version(self, key, tip, pin, previous, current, *, replacement)` | method | 604 | (no docstring) |
-| `Evidence.evaluate(self, manifest)` | method | 678 | (no docstring) |
-| `Evidence.evaluate_units(self, units)` | method | 691 | (no docstring) |
-| `live_state(observation)` | function | 727 | (no docstring) |
-| `row(evidence, slug, live, selected)` | function | 745 | (no docstring) |
-| `observe(root, manifest, *, planning, observer, db, selected, plugin)` | function | 804 | (no docstring) |
-| `render(rows, *, name, live)` | function | 815 | (no docstring) |
-| `delivery(root, harness)` | function | 827 | (no docstring) |
-| `preview(root, name, *, harness, selected, observer)` | function | 861 | (no docstring) |
-| `run(root, name, *, harness, selected, workers, supervisor)` | function | 892 | Dispatch through the trusted host supplied by the invoking application. |
-| `main(argv, *, observer, supervisor)` | function | 900 | (no docstring) |
+| `Evidence.successor(self, key, tip, pin, body, current)` | method | 550 | (no docstring) |
+| `Evidence.accept(self, key, tip, pin, previous)` | method | 586 | (no docstring) |
+| `Evidence.record_version(self, key, tip, pin, previous, current, *, replacement)` | method | 614 | (no docstring) |
+| `Evidence.evaluate(self, manifest)` | method | 688 | (no docstring) |
+| `Evidence.evaluate_units(self, units)` | method | 701 | (no docstring) |
+| `live_state(observation)` | function | 737 | (no docstring) |
+| `row(evidence, slug, live, selected)` | function | 755 | (no docstring) |
+| `observe(root, manifest, *, planning, observer, db, selected, plugin)` | function | 814 | (no docstring) |
+| `render(rows, *, name, live)` | function | 825 | (no docstring) |
+| `delivery(root, harness)` | function | 837 | (no docstring) |
+| `preview(root, name, *, harness, selected, observer)` | function | 871 | (no docstring) |
+| `run(root, name, *, harness, selected, workers, supervisor)` | function | 902 | Dispatch through the trusted host supplied by the invoking application. |
+| `main(argv, *, observer, supervisor)` | function | 910 | (no docstring) |
 
 ## skills.milestone.process-roadmap.scripts.worker — `skills/milestone/process-roadmap/scripts/worker.py`
 Components: milestone.preview

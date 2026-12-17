@@ -535,9 +535,11 @@ class Evidence:
             other = oid.decode()
             if other == rev:
                 continue
-            if self.db.entry(other, path) is None:
-                continue
-            if not self.db.ancestor(other, rev) and self.db.bound(other, pin) is None:
+            if (*key, rev) in self.native:
+                # The native reader verifies the record before the roadmap marker is attached.
+                if self.db.entry(other, path) is None or self.db.ancestor(other, rev):
+                    continue
+            if self.db.bound(other, pin) is None:
                 return False
             if (*key, rev) not in self.native:
                 prior = self.fact(*key, other).get("record")
@@ -554,7 +556,15 @@ class Evidence:
         require(fields(prior, "revision", "path", "sha256") and prior["revision"] != rev
                 and self.db.ancestor(prior["revision"], rev)
                 and self.db.entry(prior["revision"], pin["path"]) is None)
-        closed = unit == "close" or self.numbered(slug, "close", rev)
+        closed = unit == "close"
+        if not closed:
+            # Only a strictly later close can inherit this successor.
+            for _, path in self.numbered(slug, "close", tip):
+                additions = self.db.git("log", "--full-history", "-m", "--no-renames", "--diff-filter=A",
+                                        "--no-show-signature", "--format=%H", tip, "--", path)
+                if any(oid == rev or not self.db.ancestor(rev, oid) for oid in additions.decode().splitlines()):
+                    closed = True
+                    break
         snapshots = (rev, tip) if current and rev != tip else (rev,)
         for snapshot in snapshots:
             fact = self.fact(slug, unit, snapshot)

@@ -1688,3 +1688,46 @@ def test_refresh_other_topic_child_cannot_replace_declared_proof(story):
     assert key not in ev.records and "contract" not in ev.proofs
     live[key] = original
     assert refresh_evidence(s).records[key] == b
+
+
+@pytest.mark.parametrize("parallel", [False, True])
+def test_refresh_r1_close_ancestry(story, parallel):
+    s = refresh_seed(story(), finished=(0,), prefixes={1: [P1]})
+    refresh_topic(s, 1)
+    key = s.slugs[1], P1
+    fork = s.head()
+    successor = refresh_successor(s, 1, P1, 5)
+    assert not s.by_tip[s.head()][key].get("followup")
+    assert refresh_evidence(s).records[key] == successor
+
+    if parallel:
+        git(s.writer, "switch", "-qc", "parallel-close", fork)
+    s.accept(1, P2)
+    closed = s.accept(1, "close")
+    if parallel:
+        refresh_integrate(s, 1, closed)
+        for unit in (P2, "close"):
+            child = s.slugs[1], unit
+            s.by_tip[s.head()][child] = deepcopy(s.by_tip[closed][child])
+        assert key not in refresh_evidence(s).records
+        for tip in (successor["revision"], s.head()):
+            s.by_tip[tip][key]["followup"] = True
+    assert refresh_evidence(s).records[key] == successor
+
+
+def test_refresh_r1_rewrite_after_late_approval(story):
+    s = refresh_seed(story(), finished=(0,), prefixes={1: [P1, P2]})
+    refresh_topic(s, 1)
+    key = s.slugs[1], "close"
+    approved = s.accept(1, "close", fault="prior-revision")
+    original = s.by_tip[approved][key]["record"]
+    assert s.by_tip[s.shadow][key]["record"] is None
+    assert refresh_evidence(s).records[key] == original
+
+    path = original["path"]
+    rewritten = s.blob(path, (s.writer / path).read_bytes() + b"Revised in place.\n")
+    tip = s.save("approve different bytes under the same numbered name")
+    s.by_tip[tip][key]["record"] = dict(rewritten, revision=tip)
+    ev = refresh_evidence(s)
+    assert key not in ev.records and "contract" not in ev.proofs
+    assert ev.records[s.slugs[0], "close"] == s.proofs["query"]["record"]
