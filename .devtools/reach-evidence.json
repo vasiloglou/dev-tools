@@ -16447,6 +16447,23 @@
         "stdout": ""
       }
     },
+    "20dfd48d454131c76c20981e72ebd0320ac954b84cf329a82c80ae81c3b11894": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py bound_packet at base line 1079. Kimi still rejects a mismatched patch or inventory. It reconstructs the diff with the same prior patch exclusions. Replay both plugin builds and check reviewer behavior in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "20e2c0d730a0e47e8a1696bc9fbf5fc1e0c39f363655dd366074bcbcc294b0c0": {
       "base": {
         "argv": [
@@ -32419,6 +32436,23 @@
         "stdout": ""
       },
       "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py read_snapshot line 644, subject coders.scripts.usage_accounting:read_snapshot (unproved). Delegate version, window and nested validation to validate_snapshot after checking digest. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "40cdda17505503a422d408fc858d25f6497526b6ce9a93fdac62f92769c414ca": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py bound_packet at base line 1079. Kimi still rejects a mismatched patch or inventory. It reconstructs the diff with the same prior patch exclusions. Replay both plugin builds and check reviewer behavior in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -51646,6 +51680,23 @@
         "stdout": ""
       }
     },
+    "64fb7198df7bab8791cc9f0ca1bf0e0a1e6a6b11ef691181e21413166fe02f4d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py freeze_panel_packet at base line 1699. Panel packets still reject credentials in supplied text. Earlier patch references have no text to scan. Replay both plugin builds and check reviewer behavior in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "64fd10c9477b1fe42c1b37b081ebc0038fec7ff954b80fb84802ede9a2a7db7a": {
       "disposition": "locations at 268, sources.update. For source delivery, use the repository paths of the index, rules reader and phase tool as initial candidates. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -51894,6 +51945,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6591c9e43a62ea1ffc87a723fb625244ad4a65612e05955b4d8e5dddb9718c6f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py review_packet at base line 1113. A prior patch retains its path and digest. The current patch and ordinary full inputs keep their text. Replay both plugin builds and check reviewer behavior in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -62089,6 +62157,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "79be617cee03e44e353e943b2d21a879a333acc78d2f00114c37054e43e9092a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py cmd_brief at base line 557. The brief still excludes credential paths and hashes the exact patch written for the round. Replay both plugin builds and check reviewer behavior in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -76246,6 +76331,23 @@
         "stdout": ""
       }
     },
+    "94d4512760ebb01ecc95b3560887227ccf2e2ad5d20b74b3ec1cb973894c9c8f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py freeze_panel_packet at base line 1699. Panel packets still reject credentials in supplied text. Earlier patch references have no text to scan. Replay both plugin builds and check reviewer behavior in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "94db6d75464b5489e29854855a8be4693a522100486d9646bb23953de533fbb3": {
       "base": {
         "argv": [
@@ -87993,6 +88095,23 @@
         "stdout": ""
       }
     },
+    "aab5122ca9366b8bf696869acb72f3acd95ba96da94a29d8e71508ff3ec468e4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py cmd_brief at base line 582. The helper still writes the patch when the brief has a diff, with older patch bodies now referenced. Replay both plugin builds and check reviewer behavior in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "aab5e6b73f5f101e3bd52bdebda1d910ded1d6f44b7502f0c3142180dac33427": {
       "base": {
         "argv": [
@@ -90684,6 +90803,23 @@
     },
     "b084c2a8423598961b5dac477d6a74e3afa71c32258ce8ce6ebc5515f576af59": {
       "disposition": "locations at 370, locate(root, sources[INDEX]).is_file. Test the current index candidate first. An existing file prevents fallback to the conventional Claude location. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b092a929278bb54decff44ab27fcd04e9709efcee7a669fa156db70d22c902d9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py review_packet at base line 1113. A prior patch retains its path and digest. The current patch and ordinary full inputs keep their text. Replay both plugin builds and check reviewer behavior in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -110925,6 +111061,23 @@
         "stdout": ""
       }
     },
+    "d80781b6b0832927c61dffb4c8c83b9319f31460d299b33df1a357691b998dc5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py cmd_brief at base line 582. The helper still writes the patch when the brief has a diff, with older patch bodies now referenced. Replay both plugin builds and check reviewer behavior in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d8095f1afdfcc7889747aa7eb6309574a1d095b682f4719c821f88fb0db1ba29": {
       "base": {
         "argv": [
@@ -119353,6 +119506,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "e8403ee7a6bdb7292eecf75c08c86350d532a8976c7abfe9bd447df31576e58c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py cmd_brief at base line 557. The brief still excludes credential paths and hashes the exact patch written for the round. Replay both plugin builds and check reviewer behavior in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

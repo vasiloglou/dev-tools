@@ -290,7 +290,7 @@ class Verification:
                         REVIEW, "review the current exit evidence and question sweep")
             else:
                 require(reviewed == self.head, REVIEW, "review the clean tested revision")
-        blobs, links, deleted = self.review_inputs(helper, prefix, base, reviewed)
+        blobs, links, deleted = self.review_inputs(helper, prefix, base, reviewed, brief)
         require(type(brief.get("version")) is int and brief["version"] == 1 and brief.get("subject") == subject
                 and "base" in brief and "base_commit" in brief and brief["base"] == brief["base_commit"] == base
                 and brief.get("dirty") is False and brief.get("pr") is None and text(brief.get("question"))
@@ -342,7 +342,7 @@ class Verification:
             self.status(script, prefix, superseded)
         return reviewed, reviewer
 
-    def review_inputs(self, helper, prefix, base, reviewed):
+    def review_inputs(self, helper, prefix, base, reviewed, brief):
         db = self.db
         blobs = {p: db.historical(reviewed, p, REVIEW) for p in self.files}
         if self.close:
@@ -362,7 +362,10 @@ class Verification:
                 deleted.add(path)
         path = prefix + "/diff.patch"
         blobs[path] = self.read(path, REVIEW)
-        require(blobs[path] == helper["review_diff"](db.root, base, reviewed),
+        # Legacy rounds retain the original unfiltered diff.
+        prior = brief.get("prior_patches", ())
+        require(all(p in blobs and helper["prior_patch"](prefix, p) for p in prior)
+                and blobs[path] == helper["review_diff"](db.root, base, reviewed, exclude=prior),
                 REVIEW, "the reviewed patch differs from the tested diff")
         return blobs, links, deleted
 
