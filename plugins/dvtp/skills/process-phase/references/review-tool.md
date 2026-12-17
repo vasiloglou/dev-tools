@@ -189,6 +189,18 @@ Migrate `--reviewer gemini` to `--reviewer agy` and replace
 remain readable through `status`. In panels, both profiles request high effort
 and the new Antigravity route requires fresh qualification.
 
+## Capture reviewer usage
+
+Use the installed coders skill’s “Capture separate helper and reviewer launches” instructions to provision or revoke a private scope. Run from its approved checkout with the normal review brief. [Scope setup and recovery](https://vasiloglou.github.io/dev-tools/coders.html#launch-capture)
+
+```text
+review_tool.py run ROUND --reviewer codex --launch-scope FILE --attempt KEY --wait
+```
+
+Use `claude` or `agy` for their authorized routes. Omit `--wait` for the background watcher and check `status ROUND` for the result. In either mode the watcher rechecks the brief and claims one private key before dispatch. A dry-run writes no usage. A refused scoped setup stops the launch. With `--usage-journal DRIVER` also present, the scoped route is the sole writer. The legacy journal-only route retains its existing setup fallback.
+
+Read `run.json`’s `usage_capture` alongside the answer digest and verdict. Codex completed turns and Claude’s per-model result can yield `observed`. A missing measurement, unavailable setup or write failure yields `measurement_unavailable`, `setup_unavailable` or `write_unavailable` as applicable. agy reports `unsupported` even with a valid verdict. Keep scopes and keys out of the brief and round artifacts. Use receipt recovery for uncertain settlement. Only a new review dispatch gets a new key.
+
 ## Optional offline packet review
 
 A subscription, token forecast or CLI spending estimate cannot establish the

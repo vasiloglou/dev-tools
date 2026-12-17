@@ -998,6 +998,10 @@ dest = ".claude/skills/process-phase/scripts/milestone_state.py"</pre>
     verifies the evidence and caches a private receipt for this worktree under
     <code>~/.local/state/dev-tools/close-v1/</code>. The hook checks the receipt
     and cited evidence. The verification file lists the accepted residuals with owners.</p>
+  <p>For an owner-approved procedural close, <code>completion.basis</code> is
+    <code>procedural</code>. The record points to the owner's ruling and
+    identifies the plan by digest. This reports a decision only. The phase
+    and gate remain unknown. See the <a href="milestone.html">close format</a>.</p>
   <p>After cloning or losing the receipt, run
     <code>milestone refresh-close --name NAME --phase phase-N --harness HARNESS</code>
     with the installed phase tool. Supply the terminal phase and the current

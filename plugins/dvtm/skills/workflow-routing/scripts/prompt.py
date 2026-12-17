@@ -294,6 +294,7 @@ def _close_history(root, subtree, head):
     later = set()
     corrections = []
     cursor = head
+    merged = False
     # Most resumes are near the close. Limit older tree comparisons in that case.
     for limit in (16, 496):
         page = _close_git(root, "log", "--first-parent", "-n", str(limit), "--format=%x00%H %P",
@@ -302,12 +303,13 @@ def _close_history(root, subtree, head):
         for entry in page.strip(b"\0").split(b"\0\0"):
             header, *fields = entry.split(b"\0")
             revision, *parents = header.decode("ascii").split()
-            if revision != cursor or len(parents) != 1:
-                raise ValueError("incomplete or merged close interval")
-            cursor, = parents
+            if revision != cursor or len(parents) not in (1, 2):
+                raise ValueError("incomplete or ambiguous close interval")
+            cursor = parents[0]
             changes = {Path(os.fsdecode(name)): status.lstrip(b"\n")
                        for status, name in zip(fields[::2], fields[1::2], strict=True)}
             events = [p for p in changes if p.is_relative_to(subtree)]
+            merged |= len(parents) == 2
             if events:
                 records = [p for p in events if p.parent.parent == subtree and re.fullmatch(MILESTONE, p.parent.name)
                            and re.fullmatch(r"[0-9]{3}-close(?:-records)?\.md", p.name)]
@@ -317,8 +319,19 @@ def _close_history(root, subtree, head):
                 if path.name.endswith("-close.md"):
                     if any(not p.is_relative_to(path.parent) for p in events):
                         raise ValueError("ambiguous milestone introduction")
-                    return revision, path, changes, list(reversed(corrections)), later
-                if len(changes) != 1:
+                    if len(parents) == 2:
+                        # Use the PR tip only when the merge kept its entire milestone tree.
+                        tip = parents[1]
+                        if _close_git(root, "diff-tree", "--no-commit-id", "-r", tip, revision, "--", subtree):
+                            raise ValueError("merge changed milestone evidence")
+                        ruling = path.parent / "notes/close-ruling.md"
+                        added = _close_git(root, "diff-tree", "--no-commit-id", "-r", "--diff-filter=A",
+                                           "--name-only", "-z", tip, "--", path, ruling)
+                        if set(added.split(b"\0")) != {bytes(path), bytes(ruling), b""}:
+                            raise ValueError("merge does not introduce a procedural close")
+                        revision = tip
+                    return revision, path, changes, list(reversed(corrections)), later, merged
+                if len(parents) != 1 or len(changes) != 1:
                     raise ValueError("correction has companion changes")
                 corrections.append((revision, path))
             later.update(changes)
@@ -517,17 +530,35 @@ def _native_signal(path, data):
 def _completion(root, planning, *, head):
     try:
         subtree = planning / "milestones"
-        revision, path, changes, corrections, later = _close_history(root, subtree, head)
+        revision, path, changes, corrections, later, merged = _close_history(root, subtree, head)
         directory = path.parent
         plan = directory / "notes" / (directory.name + "-plan.md")
         close = commit_file(root, revision, path)
         digest = hashlib.sha256(close).hexdigest()
         receipt = _close_receipt(root, planning, revision, path, digest)
         citations = {}
+        ruling = directory / "notes/close-ruling.md"
+        procedural = receipt is None and changes.get(ruling) == b"A"
+        if merged and not procedural:
+            return None
         if receipt is None:
             citations, rulings = _legacy_record(root, revision, path, close, "close", planning)
-            if (rulings != [f"ruling: owner approved {plan} sha256 {citations[plan]}"] or path in citations
-                    or any(p != path and (p != plan or status != b"A") for p, status in changes.items()
+            if procedural:
+                decision = commit_file(root, revision, ruling).decode().splitlines()
+                votes = [line for line in decision if line.startswith(">")]
+                digests = [line for line in decision if line.startswith("Plan SHA-256")]
+                plan_sha = hashlib.sha256(commit_file(root, revision, plan)).hexdigest()
+                if (rulings or not decision or not decision[0].startswith("# Owner ruling on ")
+                        or len(votes) != 1 or not re.fullmatch(
+                            r"> Approve the procedural close(?: and merge on green checks)?", votes[0])
+                        or digests != [f"Plan SHA-256 was {plan_sha}."]
+                        or f"# Procedural close of {directory.name}".encode() not in close.splitlines()
+                        or b"[owner ruling](notes/close-ruling.md)" not in close or plan_sha.encode() not in close
+                        or {path, ruling, plan}.intersection(citations)):
+                    return None
+                citations[plan] = plan_sha
+            elif (rulings != [f"ruling: owner approved {plan} sha256 {citations[plan]}"] or path in citations
+                  or any(p != path and (p != plan or status != b"A") for p, status in changes.items()
                            if p.is_relative_to(subtree) or p in citations)):
                 return None
             evidence, count, source = set(citations), "unknown", path
@@ -542,6 +573,9 @@ def _completion(root, planning, *, head):
                   "record": str(path.relative_to(planning)),
                   "residuals": {"count": count, "source": str(source.relative_to(planning))}}
         proof = evidence | {path}
+        if procedural:
+            result["basis"] = "procedural"
+            proof.add(ruling)
         for index, (rev, correction) in enumerate(corrections, 1):
             if correction != path.with_name(f"{int(path.name[:3]) + index:03d}-close-records.md"):
                 return None
@@ -551,13 +585,13 @@ def _completion(root, planning, *, head):
                 return None
             proof.add(correction)
             result["corrections"] = {"count": index, "latest": str(correction.relative_to(planning))}
-        for name, data in _close_workspace(root, head, directory, proof, legacy=receipt is None):
+        for name, data in _close_workspace(root, head, directory, proof, legacy=receipt is None and not procedural):
             if (name.parent == directory and re.match(r"[0-9]{3}-", name.name)
                     and (name.name[:3] >= path.name[:3] or name.name.endswith("-close.md"))
                     and name != path and name not in later):
                 return None
             if receipt is None:
-                if name.is_relative_to(directory / "evidence") or _native_signal(name, data):
+                if not procedural and (name.is_relative_to(directory / "evidence") or _native_signal(name, data)):
                     return None
                 if name in citations and hashlib.sha256(data).hexdigest() != citations[name]:
                     return None

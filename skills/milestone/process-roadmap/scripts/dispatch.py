@@ -545,11 +545,30 @@ def source_owners(ctx, book, t):
             need(owner["state"] != "held" and owner.get("receipt") == source["record"], "producer receipt")
 
 
-def refresh(ctx, t, path, pin):
+def refresh(ctx, t, path, pin, *, evidence=None):
     tip = t["tip"]
     entry = ctx.db.entry(tip, path)
     reason = "refresh " + path
-    need(ctx.db.ancestor(pin["revision"], tip) and (list(entry) if entry else None) == pin["entry"], reason)
+    actual = list(entry) if entry else None
+    need(ctx.db.ancestor(pin["revision"], tip), reason)
+    if actual != pin["entry"] and evidence is not None:
+        # Only a replayed replacement of this exact writer may advance its
+        # pin. An arbitrary descendant (even a clean checkout) is insufficient.
+        for (slug, unit), current in evidence.records.items():
+            revision = current["revision"]
+            if (revision == pin["revision"] or (slug, unit, pin["revision"]) not in evidence.record_history
+                    or not road.inside(evidence.items[slug]["writes"][unit], path)
+                    or not ctx.db.ancestor(revision, tip)):
+                continue
+            prior = ctx.db.entry(pin["revision"], path)
+            if ((list(prior) if prior else None) == pin["entry"]
+                    and ctx.db.entry(revision, path) == entry):
+                need(not entry or entry[0] in ("100644", "100755"), reason)
+                ref = evidence.items[slug]["ref"]
+                need(ctx.db.refs([ref])[ref] == evidence.db.tips[ref], reason)
+                pin.update(revision=revision, entry=actual)
+                break
+    need(actual == pin["entry"], reason)
     if t["new"] and not Path(t["checkout"]).exists():
         return
     target = Path(t["checkout"]) / path
@@ -562,7 +581,7 @@ def refresh(ctx, t, path, pin):
              and target.read_bytes() == ctx.db.blob(tip, path), reason)
 
 
-def available(ctx, book, t, *, exchange=False):
+def available(ctx, book, t, *, evidence, exchange=False):
     source_owners(ctx, book, t)
     tracks, limits = native_tracks(ctx, t)
     workers = t["grant"]["workers"]
@@ -589,13 +608,17 @@ def available(ctx, book, t, *, exchange=False):
             raise Wait("wave capacity") from None
     for path, pin in book["accepted"].items():
         if any(road.overlap(path, p) for p in t["paths"]):
-            refresh(ctx, t, path, pin)
+            refresh(ctx, t, path, pin, evidence=evidence)
 
 
 def reservation(t):
     keys = ("attempt", "unit", "ref", "tip", "base", "paths", "binding_id", "generation",
             "account_id", "project", "slug")
-    return dict({k: t[k] for k in keys}, state="reserved", workers=t["grant"]["workers"],
+    # Exchange happens in the child. Keep only public proof coordinates
+    # for advisory notifications, never the private launch ticket.
+    notices = [[src["output"], src["record"]["revision"], src["path"], *comparison]
+               for src in t.get("sources", ()) for comparison in src["comparisons"]]
+    return dict({k: t[k] for k in keys}, notices=notices, state="reserved", workers=t["grant"]["workers"],
                 driver=t["harness"], checkout_id=native_hash(t["checkout"]), slot_id=None,
                 coordinator_pid=t["coordinator_pid"])
 
@@ -608,11 +631,12 @@ def authorize(ctx, t):
     return binding
 
 
-def hold(ctx, t):
+def hold(ctx, t, *, generation=None):
     """A lost acknowledgement may race the child's exchange. Retain that attempt."""
     with ctx.locked() as book:
         row = book["owners"].get(owner_key(t))
-        if row and row["attempt"] == t["attempt"] and row["state"] != "held":
+        if (row and row["attempt"] == t["attempt"] and row["state"] != "held"
+                and (generation is None or row["generation"] == generation)):
             row["state"] = "held"
             ctx.publish(book)
 
@@ -665,7 +689,7 @@ def admit(snapshot, slug, unit, *, host):
     t.update(attempt=uuid.uuid4().hex, coordinator_pid=os.getpid())
     observed = verified_refs(ctx, t, ctx.observe())
     with ctx.locked() as book:
-        available(ctx, book, t)
+        available(ctx, book, t, evidence=ev)
         check_refs(ctx, t, observed=observed)
         t["generation"] = book["generation"] + 1
         book["owners"][owner_key(t)] = reservation(t)
@@ -876,19 +900,24 @@ class Worker:
         nxt = candidate(ctx, ev, t["slug"], unit)
         need(nxt["predecessor"] == self.accepted and nxt["base"] == t["base"] and
              nxt["binding_id"] == t["binding_id"], "changed predecessor", Held)
-        authorize(ctx, nxt)
+        binding = authorize(ctx, nxt)
         clean_checkout(nxt)
         observed = verified_refs(ctx, nxt)
         with ctx.locked() as book:
             row = match(book, t)
             need(row["state"] == "active" and row.get("receipt") == self.accepted, "changed receipt", Held)
-            available(ctx, book, nxt, exchange=t)
+            available(ctx, book, nxt, evidence=ev, exchange=t)
             check_refs(ctx, nxt, observed=observed)
             nxt.update(attempt=t["attempt"], coordinator_pid=t["coordinator_pid"], generation=book["generation"] + 1)
             book["owners"][owner_key(t)] = dict(reservation(nxt), state="active", slot_id=row["slot_id"])
             ctx.publish(book)
         t.update(nxt)
         self.evidence, self.accepted = ev, None
+        # A separate process cannot update the launcher's private inventory
+        # by mutating its own ticket. Never make an RPC under the Git lock.
+        if binding.get("checkpoint_exchange") is True:
+            need(self.host.checkpoint_exchange(deepcopy(t)) is True,
+                 "exchange acknowledgement", Held)
         return t
 
     def finish(self, status, reason="wait"):
@@ -973,23 +1002,29 @@ def steer_changed(ctx, active, sent):
         ev = ctx.observe()
     except (Wait, Held, road.Invalid):
         return
+    with ctx.locked() as book:
+        owners = book["owners"]
     for attempt, launch in active.items():
-        for source in launch.ticket["sources"]:
-            proof = ev.proofs.get(source["output"])
-            old = source["record"]["revision"]
-            if not proof or proof["record"] == source["record"]:
+        row = owners.get(owner_key(launch.ticket))
+        if not row or row["attempt"] != attempt:
+            continue
+        notices = row.get("notices")
+        if notices is None:  # An earlier installation reserved this unit.
+            notices = reservation(launch.ticket)["notices"]
+        for output, old, path, slug, unit, target in notices:
+            proof = ev.proofs.get(output)
+            if not proof or proof["record"]["revision"] == old:
                 continue
             new = proof["record"]["revision"]
-            for slug, unit, target in source["comparisons"]:
-                message = (f"{source['path']} changed from {old} to {new}. "
-                           f"Refresh {target} and rerun the {slug} {unit} comparison.")
-                if (attempt, message) in sent:
-                    continue
-                sent.add((attempt, message))
-                try:
-                    steer(attempt, message)
-                except Exception:
-                    continue
+            message = (f"{path} changed from {old} to {new}. "
+                       f"Refresh {target} and rerun the {slug} {unit} comparison.")
+            if (attempt, message) in sent:
+                continue
+            sent.add((attempt, message))
+            try:
+                steer(attempt, message)
+            except Exception:
+                continue
 
 
 def saved_owners(ctx, operations):
@@ -1006,13 +1041,15 @@ def saved_owners(ctx, operations):
              and t["head"] == ctx.head and t["harness"] == ctx.harness and t["project"] == ctx.grant["project"]
              and fingerprint(t["grant"]) == fingerprint(ctx.grant), "operation identity", Held)
         identity = reservation(t)
-        del identity["state"], identity["slot_id"]
+        del identity["state"], identity["slot_id"], identity["notices"]
         slot = fingerprint(op["slot"])
-        need(slot not in slots and row["slot_id"] == slot
-             and fingerprint(identity) == fingerprint({k: row[k] for k in identity}),
-             "reservation identity", Held)
+        need(slot not in slots, "duplicate slot", Held)
         slots.add(slot)
-        pairs.append((op, row))
+        # A partial reservation or a concurrent exchange affects only this
+        # owner. Keep its capacity and scope, without settling a stale ticket.
+        matched = (row["slot_id"] == slot and
+                   fingerprint(identity) == fingerprint({k: row[k] for k in identity}))
+        pairs.append((op if matched else None, row))
     return pairs
 
 
@@ -1095,10 +1132,14 @@ def coordinate(ctx, *, operations=None):
                  "missing host scope enforcement", Integration)
     if operations is not None:
         for op, row in saved_owners(ctx, operations):
+            if op is None:
+                held.add(row["slug"])
+                waits[row["slug"]] = row["unit"] + " held reservation identity"
+                continue
             try:
                 launch = recover_owner(ctx, op, row)
             except Exception:
-                hold(ctx, op["ticket"])
+                hold(ctx, op["ticket"], generation=row["generation"])
                 held.add(row["slug"])
                 waits[row["slug"]] = row["unit"] + " held uncertain worker effects"
             else:

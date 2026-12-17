@@ -1,0 +1,207 @@
+{
+  "base": "d3b539d9",
+  "base_commit": "d3b539d9596c2886cea3d67af4cc00cf01871996",
+  "claims": [],
+  "created": "2026-12-16T16:28:30.940530+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "7c39f263a9399447560000e2e0db5be6bba9b7b6c7e80769e29e687d33e7cd3f"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "93b1db7f837556e9680a6713af4791a52ffa85a95f869255ed205204eccfa8a4"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "25487df772f08a32a5887b6402c5f94564f99ecc4e1e58865a5a9423b7199350"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "43206d14d4995f9627a1c2b2020e676cc861f245a0ce27cfd7a8a0302a0b80c8"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-2-spec.md",
+      "sha256": "19146acdd37691b2045c8bfe857d509dc4cb9c8112c9d9efb878c758853be334"
+    },
+    {
+      "path": "tests/test_usage_capture.py",
+      "sha256": "d948eb182448c0e514924636fd33fd8bd9ce175e19ace8b105a46941f787bf7f"
+    },
+    {
+      "path": "tests/test_review_tool.py",
+      "sha256": "28c49585e42cac5ba4acd7ad96cc5537d31e1f069ba2d1f24e9d6be26702657d"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "5b5a701f96f2a1b97a807139ec81ba6f16424888bdd5c1a1d758ec99d9d4d86e"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "ffbe62f768c195052c2c1d2701ff8f95417c85b9216e6388e3d6ba868d2c7fa1"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "b427abcef2027f5e025530306fe8cd6b32d03c95e57fe6b67d65f134d1df89f7"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-2-gate.md",
+      "sha256": "9860dc794fd6e1ac5d6bc81c5ef3f44e38103b42b8a8dfb48bbe626dce634302"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-2/README.md",
+      "sha256": "139d5be9e24b81aa0e32221352b9f4e51b37bbbcfb66edc1ad062d4fcfc4b5e6"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-2/answers.md",
+      "sha256": "310816df9d34727ee814c5737bc9d73070828dc2a04e4d263dacea696404992b"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-2/baseline.txt",
+      "sha256": "06161479dccbb8f10006a6178c6262d8eb1ae90ab628f8ca649d1dfdbd010d7e"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-2/cases.json",
+      "sha256": "3756c306646edd7d6424a9b87b7aabd7f4c1729abbfcac7a2a9eb8d2952d9b96"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-2/reach-start.json",
+      "sha256": "641deb6b2151411483c186231055e9240394a03b5b75827acf44ee474728f166"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-2/readiness.json",
+      "sha256": "00c1a9758debc9296ccc639923313b4c69537bcd0b2b587f7b008e10914d3b0f"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "90425c7dcc6b4dbf2497828cf9990b0843428c6114a5b72c23eaabd324abfb0e"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "2066f8a8c7130454bcfd168ce9e5f1c1545f6c0bcf65241705e0b1ff1d7f420f"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "b15c3eda21c7cb7b0dc6286669a524fb9e0947702713022653d546a317ea903d"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "0b9753c0062428254639737e25c6a0d8140b445a6601cf4800464d68bef90b1c"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "674bd17d5a6ec3f80ecfadf3684e02dea30348c2cdfe832cfde07877eb5284e3"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "78994a3f4a9cb6faf979ea019f91d2ff1829f5deb840c77656bc9d8ee8515d72"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "0079314a82f95ffb94c121487228efeccaa7c7657c2149a7d634a42a9d775303"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "76834d792f1cccbaaf06a6f04839f85f6728b6a9f41894590ac95d586afc702a"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "97113b41c5cf02eb70f14fd7daf642da2d5637a7b21740f13854d94ed43f0f1b"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_accounting.py",
+      "sha256": "93b1db7f837556e9680a6713af4791a52ffa85a95f869255ed205204eccfa8a4"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_capture.py",
+      "sha256": "25487df772f08a32a5887b6402c5f94564f99ecc4e1e58865a5a9423b7199350"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/references/review-tool.md",
+      "sha256": "17f23c929aa6122df903097f81218d2dd412b4e4629ba9840a90f6b0c4cdd642"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py",
+      "sha256": "43206d14d4995f9627a1c2b2020e676cc861f245a0ce27cfd7a8a0302a0b80c8"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/review-tool.md",
+      "sha256": "17f23c929aa6122df903097f81218d2dd412b4e4629ba9840a90f6b0c4cdd642"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/review_tool.py",
+      "sha256": "43206d14d4995f9627a1c2b2020e676cc861f245a0ce27cfd7a8a0302a0b80c8"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "ddfd17060c8ad18d79dd25a2ccafc2c24f23e74665428c130acdfcbbc2ec0eee"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "b950b53fa423670891156ccbc39b033e59bc0bf766402ba3078ee931ccee8b9f"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_accounting.py",
+      "sha256": "93b1db7f837556e9680a6713af4791a52ffa85a95f869255ed205204eccfa8a4"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_capture.py",
+      "sha256": "25487df772f08a32a5887b6402c5f94564f99ecc4e1e58865a5a9423b7199350"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/references/review-tool.md",
+      "sha256": "17f23c929aa6122df903097f81218d2dd412b4e4629ba9840a90f6b0c4cdd642"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py",
+      "sha256": "43206d14d4995f9627a1c2b2020e676cc861f245a0ce27cfd7a8a0302a0b80c8"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/review-tool.md",
+      "sha256": "17f23c929aa6122df903097f81218d2dd412b4e4629ba9840a90f6b0c4cdd642"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/review_tool.py",
+      "sha256": "43206d14d4995f9627a1c2b2020e676cc861f245a0ce27cfd7a8a0302a0b80c8"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "b1b48e47a55e7ff092e7a5ed7ac8564cdeb21f370487c6bff606d1ff3879e9b8"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "4f3f21c821c3f2623759ccc00c01f8437b5a3432e81a1f24b83418a1cb829981"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "66a91e2f72a27767f72e38913745e878a51c9e819bfb689b59375ceae3b0375d"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "f3b0ae9c547a05575d90d3d420ae53bba47f9b624786886dc3f530fc98b5999a"
+    },
+    {
+      "path": "tests/test_usage_accounting.py",
+      "sha256": "327aefe268a2d8c306f3568ab050be7ee19b74b058d785a3fe77e8990cdca026"
+    },
+    {
+      "path": "tests/test_usage_reporting.py",
+      "sha256": "a6080fc78316fadd004a632d8ee299416a1299b1f856712093ed1ad99162d711"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-2/reach-evidence.patch",
+      "sha256": "77d8d997183470374c9ce2a220244ab858a20f0241a66b239bbac68a6bd639af"
+    }
+  ],
+  "head": "2167cfd7c125f096344229aa37e06a248832d5ec",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/delegated-token-accounting/notes/phase-2/reach-evidence.patch (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Does this diff satisfy phase 2? Check call identity, ambiguous overlap, partial streams, recovery, review single-writer behavior, privacy and legacy compatibility. Each distinct proven call must count once. Helpers cannot qualify a driver. Registration must precede dispatch. Preserve child results if collection fails. The diff puts product source first. The supplemental reach-evidence.patch covers the subsequent evidence-only change to f4fb0816. State any truncation. Reproduce each defect with path, scenario, expected and observed consequences. Begin each finding with a unique literal F1:, F2:, F3: and so on. End on exactly VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "phase",
+  "version": 1
+}

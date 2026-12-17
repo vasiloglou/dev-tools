@@ -108,7 +108,12 @@ def roadmap_book(common):
                 code, "invalid roadmap owner")
         required = {"slug", "project", "unit", "generation", "attempt", "paths", "ref", "tip", "base",
                     "checkout_id", "binding_id", "account_id", "driver", "workers", "state", "slot_id", "coordinator_pid"}
-        require(owner.keys() <= required | {"receipt", "result", "reason"}
+        notices = owner.get("notices", [])
+        require(isinstance(notices, list) and all(
+            isinstance(item, list) and len(item) == 6 and hex_id(item[1], oid)
+            and all(literal(value) for value in item) for item in notices),
+            code, "invalid roadmap steering coordinates")
+        require(owner.keys() <= required | {"receipt", "result", "reason", "notices"}
                 and (owner["state"] not in ("active", "yielding") or owner["slot_id"])
                 and (owner["state"] != "yielding" or owner.get("result") in ("wait", "completed")
                      and isinstance(owner.get("reason"), str)), code, "invalid roadmap disposition")

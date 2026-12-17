@@ -805,6 +805,60 @@ def test_roadmap_file_limits(project, install):
         commit_file(root, "HEAD", state_rel)
 
 
+def test_procedural_close_resume(project, install):
+    """Replay #191 with the actual owner ruling, plan, evidence and close record."""
+    args, _ = install("milestone", "plugin", "plugin")
+    check_exit(setup(project, "apply", *args), 0)
+    commit(project, "Enable routing")
+    base = git(project, "rev-parse", "HEAD")
+    folder = Path(".planning/milestones/verified-milestone-close")
+    repo = Path(__file__).resolve().parents[1]
+    source = repo / folder
+    shutil.copytree(source, project / folder,
+                    ignore=shutil.ignore_patterns("004-close.md", "close-ruling.md", "close-r1"))
+    commit(project, "Record phase and corrected results")
+    record = folder / "004-close.md"
+    ruling = folder / "notes/close-ruling.md"
+    for name in (record, ruling):
+        shutil.copyfile(repo / name, project / name)
+    shutil.copytree(source / "notes/reviews/close-r1", project / folder / "notes/reviews/close-r1")
+
+    def resume(client="codex"):
+        return facts(callback(project, client, event={"cwd": str(project), "hook_event_name": EVENT, "prompt": "resume"}))
+
+    approval = (project / ruling).read_text()
+    for invalid in (approval.replace("> Approve", "> Reject"), approval.replace("SHA-256 was ", "SHA-256 was 0")):
+        (project / ruling).write_text(invalid)
+        commit(project, "docs(close): procedural close", str(record))
+        assert "completion" not in resume()
+        git(project, "reset", "--soft", "HEAD^")
+    (project / ruling).write_text(approval)
+    commit(project, "docs(close): record owner-approved procedural close for #176", str(record))
+    revision = git(project, "rev-parse", "HEAD")
+    expected = {"milestone": folder.name, "state": "closed", "basis": "procedural", "revision": revision,
+                "record": str(record.relative_to(".planning")),
+                "residuals": {"count": "unknown", "source": str(record.relative_to(".planning"))}}
+    assert resume()["completion"] == expected
+
+    def merge(start, tip):
+        git(project, "checkout", "-q", "--detach", start)
+        git(project, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "merge", "--no-ff", "-m", "Merge pull request", tip)
+
+    merge(base, revision)
+    for client in FILES:
+        result = resume(client)
+        assert result["completion"] == expected
+        assert result["phase"] == result["gate"] == "unknown"
+    previous = git(project, "rev-parse", "HEAD")
+    write(project, "maintenance.txt", "unrelated")
+    commit(project, "Maintenance")
+    merge(previous, git(project, "rev-parse", "HEAD"))
+    assert resume()["completion"] == expected
+    (project / ruling).write_text(approval.replace("Approve", "Decline"))
+    assert "completion" not in resume()
+
+
 @pytest.mark.parametrize(("planning", "delivery"), [(".planning", "plugin"), ("my plans", "sync")])
 @pytest.mark.parametrize("correction_count", [1, 2])
 def test_verified_close_resume(project, install, planning, delivery, correction_count):

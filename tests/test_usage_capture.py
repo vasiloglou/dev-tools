@@ -597,12 +597,19 @@ def fixture_driver(project, milestone="reader", phase="phase-1", harness="codex"
 
 class VerifiedDriverTest(unittest.TestCase):
     def test_verified_native_capture(self):
-        from test_tools import ProgressProject, progress_files, verified_candidate, attest
+        from test_ontology_admission import verify_entry_fixture
+        from test_tools import ProgressProject, progress_files, verified_candidate, attest, entry
+
+        def index_reader(project):
+            with (project.root / "docs/components/COMPONENTS.md").open("a") as catalog:
+                catalog.write(entry("demo.reader", "Read the answer", "src/reader.py"))
+            verify_entry_fixture(project.root, project.plugin / "skills/components/scripts", workflow="milestone",
+                                 component="demo.reader", positive="read answer")
 
         for side in ("dvtp", "dvtm"):
             with tempfile.TemporaryDirectory() as folder:
                 project = ProgressProject(Path(folder).resolve(), side, "milestone")
-                verified_candidate(project)
+                verified_candidate(project, change=index_reader)
                 private = fixture_driver(project)
                 journal = Path(private["journal"])
                 healthy = journal.read_bytes()
@@ -996,3 +1003,977 @@ def test_entry_read_only_lookups(checkout, monkeypatch, mode):
             assert local["id"] in result
     assert ran.count("worktree") == 1
     assert fixture_snapshot(f.base) == before
+
+
+DELEGATION_CASES = {case["id"]: case for case in json.loads((
+    ROOT / ".planning/milestones/delegated-token-accounting/notes/phase-1/cases.json"
+).read_text())}
+LAUNCH_CASES = {case["id"]: case for case in json.loads((
+    ROOT / ".planning/milestones/delegated-token-accounting/notes/phase-2/cases.json"
+).read_text())}
+DAY = "2026-12-16"
+START = DAY + "T10:00:00+00:00"
+OBSERVED = DAY + "T10:01:00+00:00"
+STOP = DAY + "T10:02:00+00:00"
+
+
+class DelegationCLI:
+    def __init__(self, base, plugin):
+        import shutil
+
+        self.base = base.resolve()
+        self.plugin = plugin
+        self.bin = self.base / "bin"
+        self.scripts = self.base / plugin / "skills/coders/scripts"
+        shutil.copytree(ROOT / "plugins" / plugin / "skills/coders/scripts", self.scripts)
+        self.repo = self.base / "repo"
+        self.repo.mkdir()
+        git(self.repo, "init", "-q")
+        git(self.repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "commit", "--allow-empty", "-qm", "fixture")
+        self.driver = self.base / "driver/journal.json"
+        self.delegated = self.base / "delegated/journal.json"
+        self.delegated.parent.mkdir(mode=0o700)
+        self.scope = self.delegated.with_name("scope.json")
+        self.launch_journal = self.base / "launch/launches.json"
+        self.launch_scope = self.launch_journal.with_name("scope.json")
+        self.traces = self.base / "traces"
+        self.traces.mkdir(mode=0o700)
+
+    def call(self, script, *args, data=None, clock=None, setup="", after_load="", stdin_bytes=None, status=0):
+        target = self.scripts / script.name if script in (CAPTURE, HISTORY) else script
+        command = [sys.executable, "-B", str(target)]
+        if clock:
+            # Drive the installed CLI parser with just its lifecycle clock fixed.
+            driver = f"""
+import runpy, sys
+sys.path.insert(0, sys.argv.pop(1))
+import usage_capture
+at = sys.argv.pop(1)
+usage_capture.now = lambda: at
+target = sys.argv.pop(1)
+sys.argv[0] = target
+{setup}
+main = usage_capture.main
+if target != usage_capture.__file__:
+    main = runpy.run_path(target)["main"]
+    main.__globals__["now"] = lambda precise=False: at
+{after_load}
+sys.exit(main())
+"""
+            command = [sys.executable, "-I", "-B", "-c", driver, str(self.scripts), clock, str(target)]
+        result = subprocess.run([*command, *map(str, args)], cwd=self.repo, text=stdin_bytes is None,
+                                env={**os.environ, "HOME": str(self.base), "PYTHONPATH": "",
+                                     "NO_COLOR": "1", "PATH": str(self.bin) + os.pathsep + os.environ["PATH"]},
+                                input=json.dumps(data) if data is not None else stdin_bytes,
+                                capture_output=True)
+        if args[0] == "delegate" and result.returncode == 2:
+            assert "invalid choice: 'delegate'" in result.stderr, result.stderr
+            pytest.fail("installed usage_capture.py lacks the delegate subcommand")
+        expected = status if isinstance(status, tuple) else (status,)
+        assert result.returncode in expected, result.stderr + result.stdout
+        return result
+
+    def arm(self, phase="phase-1", at=START):
+        self.call(CAPTURE, "arm", "--journal", self.driver, "--repo", self.repo,
+                  "--milestone", "fixture", "--phase", phase, clock=at)
+
+    def hook(self, name, at, trace=None):
+        self.call(CAPTURE, "hook", "--journal", self.driver, "--harness", self.harness,
+                  "--trace-root", self.traces, clock=at, data={
+                      "cwd": str(self.repo), "session_id": "driver", "turn_id": "driver-turn",
+                      "hook_event_name": name, "transcript_path": str(trace) if trace else None})
+
+    def check(self, *args, phase="phase-1", status=0):
+        return self.call(CAPTURE, "check", "--journal", self.driver, "--milestone", "fixture",
+                         "--phase", phase, "--harness", self.harness, "--session", "driver",
+                         *args, status=status)
+
+    def authorize(self, case, *, phase="phase-1", at=START):
+        self.harness = "claude" if case["id"] == "claude" else "codex"
+        self.arm(phase, at)
+        self.parent = "driver"
+        if case.get("driver") is not None:
+            self.hook("UserPromptSubmit", at)
+            self.parent = self.check(phase=phase).stdout.strip()
+        (worktree, binding), = json.loads(self.driver.read_text())["worktrees"].items()
+        scope = {key: binding[key] for key in ("project", "activation", "milestone", "phase")}
+        self.scope.write_text(json.dumps(dict(scope, version=1, worktree=worktree,
+            parent=self.parent, harness=self.harness, root=str(self.traces),
+            journal=str(self.delegated), driver_journal=str(self.driver))))
+        self.scope.chmod(0o600)
+
+    def delegate(self, event, status=0):
+        before = self.driver.read_bytes()
+        result = self.call(CAPTURE, "delegate", "--repo", self.repo, "--journal", self.delegated,
+                           "--scope", self.scope, "--trace-root", self.traces, data=event, status=status)
+        assert self.driver.read_bytes() == before
+        return result
+
+    def trace(self, attempt, usage, at=OBSERVED, *, history=False):
+        if self.harness == "claude":
+            path = self.traces / self.parent / "subagents" / f"agent-{attempt}.jsonl"
+            rows = [dict(type="assistant", cwd=str(self.repo), timestamp=at, version="2.1.334",
+                         sessionId=attempt, requestId="request", message=dict(
+                             id="message", model="claude-opus-4-8", usage=usage, content=SECRET))]
+        else:
+            directory = self.traces / "sessions/2026/12/16" if history else self.traces
+            path = directory / f"rollout-{attempt}.jsonl"
+            inclusive, cached, output, reasoning = usage
+            rows = [dict(type="session_meta", timestamp=at, payload=dict(
+                cwd=str(self.repo), id=attempt, cli_version="0.174.0-alpha.17", model_provider="openai")),
+                dict(type="token_usage_record", timestamp=at, payload=dict(
+                    thread_id=attempt, response_id="response-" + attempt,
+                    root_turn_id="driver-turn", turn_id="driver-turn" if attempt == "driver" else attempt,
+                    model="gpt-5.1-codex-max" if attempt == "driver" else "gpt-4.1-mini",
+                    usage=dict(input_tokens=inclusive, cached_input_tokens=cached, cache_write_input_tokens=0,
+                               output_tokens=output, reasoning_output_tokens=reasoning), content=SECRET))]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps(row) + "\n" for row in rows))
+        path.chmod(0o600)
+        return str(path)
+
+    def authorize_launch(self, sources, *, parent=None, driver=None, native=None, activation=START, phase="phase-2"):
+        history = runpy.run_path(str(self.scripts / HISTORY.name))
+        binding = dict(version=1, project=history["project_identity"](self.repo),
+                       worktree=history["digest"](str(self.repo)), milestone="fixture", phase=phase,
+                       activation=activation, parent=parent, driver_journal=str(driver) if driver else None,
+                       native_journal=str(native) if native else None, journal=str(self.launch_journal),
+                       sources=list(sources))
+        self.launch_scope.parent.mkdir(mode=0o700, exist_ok=True)
+        self.launch_scope.write_text(json.dumps(binding))
+        self.launch_scope.chmod(0o600)
+
+    def launch_command(self, command, *args, clock=OBSERVED, **kwargs):
+        return self.call(CAPTURE, command, "--repo", self.repo, "--launch-scope", self.launch_scope,
+                         *args, clock=clock, **kwargs)
+
+    def helper(self, attempt, *argv, **kwargs):
+        return self.launch_command("launch", "--attempt", attempt, "--", "codex", "exec", "--ephemeral",
+                                   "--json", *(argv or ("measure",)), **kwargs)
+
+    def launch_report(self, *sources, **kwargs):
+        return self.report("--launch-journal", self.launch_journal, *sources, native=False, **kwargs)
+
+    def close_launches(self, expected, at=STOP, status=0):
+        inventory = self.launch_scope.with_name("inventory.json")
+        inventory.write_text(json.dumps(dict(version=1, expected=expected, at=at)))
+        inventory.chmod(0o600)
+        self.launch_command("launch-close", "--inventory", inventory, clock=at, status=status)
+
+    def snapshot(self, start=DAY, end="2026-12-17"):
+        return self.base / "snapshots" / f"{start}-{end}.json"
+
+    def report(self, *sources, start=DAY, end="2026-12-17", snapshot=None, native=True):
+        snapshot = snapshot or self.snapshot(start, end)
+        imported = self.call(HISTORY, "import", "--repo", self.repo, "--start", start, "--end", end,
+                             *(("--delegated-journal", self.delegated) if native else ()),
+                             "--snapshot", snapshot, *sources)
+        digest = hashlib.sha256(snapshot.read_bytes()).hexdigest()
+        assert json.loads(imported.stdout)["snapshot_sha256"] == digest
+        replay = self.call(HISTORY, "report", "--snapshot", snapshot, "--sha256", digest, "--rollups")
+        assert SECRET not in replay.stdout
+        return json.loads(replay.stdout)
+
+
+@pytest.fixture(params=("dvtm", "dvtp"))
+def delegation(tmp_path, request, monkeypatch):
+    monkeypatch.setenv("DVT_CURRENT_TURN", "driver-turn")
+    return DelegationCLI(tmp_path, request.param)
+
+
+def native_family(cli, case, *, phase="phase-1", registered=None):
+    cli.authorize(case, phase=phase)
+    children = [name for name in ("child", "grandchild") if name in case]
+    if "missing" in case:
+        children.append(case["missing"])
+    if not case.get("stop_only"):
+        for name in children:
+            parent = "child" if name == "grandchild" else cli.parent
+            cli.delegate(dict(event="start", attempt=name, parent=parent, at=START))
+    if registered is not None:
+        registered()
+    for name in reversed(children):
+        parent = "child" if name == "grandchild" else cli.parent
+        trace = cli.trace(name, case[name]) if name in case else None
+        stop = dict(event="stop", attempt=name, parent=parent, at=STOP, trace=trace)
+        cli.delegate(stop)
+        if case.get("repeat") == name:
+            cli.delegate(stop)
+    sources = []
+    if case.get("driver") is not None:
+        cli.hook("Stop", STOP, cli.trace("driver", case["driver"]))
+        completed = json.loads(cli.check("--completed", cli.parent, phase=phase).stdout)
+        assert completed["observations"] == 1
+        sources.extend(["--journal", cli.driver])
+    else:
+        assert json.loads(cli.check("--runs", phase=phase).stdout) == []
+        assert "no matching driver run" in cli.check("--completed", "0" * 64, phase=phase, status=1).stderr
+    if case.get("closed") or "summary" in case:
+        summaries = []
+        if "summary" in case:
+            summary = case["summary"]
+            covers = [cli.parent if name == "driver" else name for name in summary["covers"]]
+            summaries.append(dict(covers=covers, input_tokens=summary["input"]))
+        cli.delegate(dict(event="close", expected=[cli.parent, *children], summaries=summaries,
+                          at=DAY + "T10:03:00+00:00"))
+    if "reimport" in case or "same_response" in case:
+        cli.trace("child", case.get("same_response", case["child"]), history=True)
+        sources.extend(["--codex-root", cli.traces])
+    return cli.report(*sources)
+
+
+def phase_coverage(report):
+    # Locate the public fragment without prescribing its nesting within the report.
+    def rows(value):
+        if isinstance(value, dict):
+            if value.get("phase") == "phase-1" and "attempts" in value:
+                yield value
+            for child in value.values():
+                yield from rows(child)
+        elif isinstance(value, list):
+            for child in value:
+                yield from rows(child)
+    return next(rows(report))
+
+
+def test_delegated_phase_subtotal(delegation):
+    report = native_family(delegation, DELEGATION_CASES["family"])
+    assert report["schema_version"] == 2
+    coverage = phase_coverage(report)
+    assert (coverage["attempts"], coverage["measured"], coverage["coverage"]) == (3, 2, "partial")
+    assert coverage["gaps"].get("missing") == 1
+    phase, = report["rollups"]["phases"]
+    assert (phase["milestone"], phase["phase"], phase["observations"]) == ("fixture", "phase-1", 2)
+    buckets = ("fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
+    def amounts(row):
+        return tuple(row["tokens"][key]["known"] for key in buckets)
+    assert amounts(phase) == (110, 30, 0, 17, 5)
+    assert {(r["role"], r["harness"], r["provider"], r["model"], r["observations"]): amounts(r)
+            for r in phase["by_role_model"]} == {
+        ("implementation", "codex", "openai", "gpt-5.1-codex-max", 1): (80, 20, 0, 12, 4),
+        ("subagent", "codex", "openai", "gpt-4.1-mini", 1): (30, 10, 0, 5, 1)}
+
+
+@pytest.mark.parametrize("name,fresh,reads,output,measured,coverage", [
+    ("nested", 140, 40, 22, 3, "complete"), ("full", 120, 30, 17, 2, "complete"),
+    ("helper", 30, 10, 5, 1, "partial"), ("unknown", 80, 20, 12, 2, "unknown"),
+    ("claude", 8, 3, 0, 1, "partial"), ("partial", None, None, 5, 1, "partial"),
+    ("conflict", 0, 0, 0, 0, "partial")])
+def test_delegated_reconciliation(delegation, name, fresh, reads, output, measured, coverage):
+    report = native_family(delegation, DELEGATION_CASES[name])
+    row = phase_coverage(report)
+    assert (row["measured"], row["coverage"]) == (measured, coverage)
+    totals = report["totals"]
+    assert totals["output"]["known"] == output
+    if fresh is not None:
+        assert (totals["fresh_input"]["known"], totals["cache_read"]["known"]) == (fresh, reads)
+    if name == "unknown":
+        phase, = report["rollups"]["phases"]
+        child, = (r for r in phase["by_role_model"] if r["role"] == "subagent")
+        assert all(bucket == {"known": 0, "unknown_rows": 0} for bucket in child["tokens"].values())
+    if name == "claude":
+        assert totals["output"]["unknown_rows"] == 1 and totals["cache_write"]["known"] == 2
+    if name == "conflict":
+        assert report["coverage"]["issues"]["conflicting_identity"] >= 1
+        assert report["coverage"]["observations"] == 0
+        assert all(not phase["by_role_model"] for phase in report["rollups"]["phases"])
+
+
+def test_delegated_midnight(delegation):
+    case = DELEGATION_CASES["midnight"]
+    delegation.authorize(case)
+    link = dict(attempt="child", parent=delegation.parent)
+    delegation.delegate(dict(link, event="start", at=f"{DAY}T{case['register']}+00:00"))
+    before = phase_coverage(delegation.report())
+    first = delegation.snapshot().read_bytes()
+    assert before["attempts"] == 1 and before["gaps"]["pending"] == 1
+    delegation.arm(case["switch"], at="2026-12-17T00:00:00+00:00")
+    at = f"2026-12-17T{case['next_day_stop']}+00:00"
+    trace = delegation.trace("child", case["child"], at)
+    delegation.delegate(dict(link, event="stop", at=at, trace=trace))
+    after = delegation.report(start="2026-12-17", end="2026-12-18")
+    assert phase_coverage(after)["attempts"] == 0
+    phase, = after["rollups"]["phases"]
+    assert (phase["phase"], phase["tokens"]["fresh_input"]["known"]) == ("phase-1", 30)
+    assert phase_coverage(after)["carried_in"] == 1
+    combined = delegation.report(end="2026-12-18")
+    assert phase_coverage(combined)["attempts"] == phase_coverage(combined)["measured"] == 1
+    assert [combined["totals"][k]["known"] for k in ("inclusive_input", "cache_read", "output")] == [40, 10, 5]
+    revised = delegation.report(snapshot=delegation.snapshot().with_name("revised.json"))
+    earlier = phase_coverage(revised)
+    assert (earlier["attempts"], earlier["measured"], earlier["resolved_later"]) == (1, 0, 1)
+    assert not earlier["gaps"].get("pending") and revised["coverage"]["observations"] == 0
+    assert delegation.snapshot().read_bytes() == first
+
+
+@pytest.mark.parametrize("variant", ["no-consent", "forged-origin", "implementation-role"])
+def test_delegated_private(delegation, variant):
+    case = DELEGATION_CASES["private"]
+    assert variant in case["variants"]
+    delegation.authorize(case)
+    event = dict(event="start", attempt="child", parent=delegation.parent, at=START)
+    if variant == "no-consent":
+        delegation.scope.unlink()
+    elif variant == "forged-origin":
+        event["origin"] = "driver"
+    else:
+        event["role"] = "implementation"
+    delegation.delegate(event, status=1)
+    assert not delegation.delegated.exists()
+
+
+def test_delegated_terminal_events_and_concurrent_registration(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["helper"])
+    names = ["lost", "stopped", "aborted", "crashed", "unsupported"]
+
+    def register(name):
+        cli.delegate(dict(event="start", attempt=name, parent=cli.parent, at=START))
+
+    with ThreadPoolExecutor(max_workers=len(names)) as pool:
+        list(pool.map(register, names))
+    pending = phase_coverage(cli.report(snapshot=cli.snapshot().with_name("pending.json")))
+    assert pending["attempts"] == pending["gaps"]["pending"] == len(names)
+    trace = cli.trace("crashed", [40, 10, 5, 1])
+    unsupported = Path(cli.trace("unsupported", [99, 0, 1, 0]))
+    unsupported.write_text(unsupported.read_text().replace("0.174.0-alpha.17", "unknown-writer"))
+    for name, kind, path in [("stopped", "stop", None), ("aborted", "interrupt", None),
+                             ("crashed", "fail", trace), ("unsupported", "stop", str(unsupported))]:
+        cli.delegate(dict(event=kind, attempt=name, parent=cli.parent, at=STOP, trace=path))
+    report = cli.report()
+    coverage = phase_coverage(report)
+    assert coverage["gaps"] == dict(pending=1, missing=1, interrupted=1, failed=1, unsupported=1)
+    assert (coverage["attempts"], coverage["measured"], coverage["coverage"]) == (5, 1, "partial")
+    assert report["totals"]["inclusive_input"]["known"] == 40
+    assert report["totals"]["output"]["known"] == 5
+
+
+def test_delegated_late_parent_and_unbound_stop(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["helper"])
+    trace = cli.trace("grandchild", [40, 10, 5, 1])
+    leaf = dict(attempt="grandchild", parent="child")
+    cli.delegate(dict(event="stop", attempt="orphan", parent="absent", at=STOP, trace=trace), status=1)
+    cli.delegate(dict(leaf, event="start", at=START))
+    cli.delegate(dict(leaf, event="stop", at=STOP, trace=trace))
+    unresolved = cli.report(snapshot=cli.snapshot().with_name("before-parent.json"))
+    row = phase_coverage(unresolved)
+    assert row["attempts"] == 1 and row["gaps"]["unbound"] >= 1
+    assert row["measured"] == unresolved["coverage"]["observations"] == 0
+    before = cli.delegated.read_bytes()
+    cli.delegate(dict(event="start", attempt="child", parent="grandchild", at=START), status=1)
+    assert cli.delegated.read_bytes() == before
+    cli.delegate(dict(event="start", attempt="child", parent=cli.parent, at=START))
+    result = cli.report()
+    row = phase_coverage(result)
+    assert (row["attempts"], row["measured"], row["gaps"]) == (2, 1, {"pending": 1, "unbound": 1})
+    assert result["totals"]["inclusive_input"]["known"] == 40
+
+
+def test_delegated_native_stop_and_private_labels(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["claude"])
+    agent = "private-agent-marker"
+    trace = Path(cli.trace(agent, DELEGATION_CASES["claude"]["child"]))
+    raw = json.loads(trace.read_text())
+    model = "claude-opus-4-private-customer-marker"
+    raw["message"]["model"] = model
+    trace.write_text(json.dumps(raw) + "\n")
+    event = dict(hook_event_name="SubagentStop", cwd=str(cli.repo), session_id=cli.parent,
+                 agent_id=agent, agent_transcript_path=str(trace), at=STOP, prompt=SECRET, error="private-error-marker")
+    rejected = cli.delegate(dict(event, session_id="private-session-marker"), status=1)
+    assert not cli.delegated.exists()
+    success = cli.delegate(event)
+    cli.delegate(event)
+    report = cli.report("--journal", cli.driver)
+    row = phase_coverage(report)
+    assert (row["attempts"], row["measured"], row["inventory_closed"], row["driver_measured"]) == (1, 1, False, False)
+    assert row["coverage"] == "partial" and row["gaps"]["unknown_counters"] == 1
+    phase, = report["rollups"]["phases"]
+    child, = phase["by_role_model"]
+    assert (child["role"], child["harness"], child["model_basis"]) == ("subagent", "claude", "pseudonymous_alias")
+    assert child["model"].startswith("alias-")
+    assert [child["tokens"][k]["known"] for k in ("fresh_input", "cache_read", "cache_write")] == [8, 3, 2]
+    assert child["tokens"]["output"] == {"known": 0, "unknown_rows": 1}
+    retained = cli.delegated.read_text() + cli.snapshot().read_text() + json.dumps(report)
+    diagnostics = rejected.stderr + rejected.stdout + success.stderr + success.stdout
+    assert all(marker not in retained + diagnostics for marker in
+               (agent, model, SECRET, str(cli.base), "private-session-marker", "private-error-marker"))
+    journal = json.loads(cli.delegated.read_text())
+    public = json.dumps(report) + diagnostics
+    assert all(value not in public for scope in journal["scopes"] for value in
+               (scope["worktree"], scope["project"], scope["id"], scope["root"]))
+    assert all(attempt["id"] not in public for attempt in journal["attempts"])
+    assert set(cli.delegated.parent.iterdir()) == {cli.delegated, cli.scope, cli.delegated.with_suffix(".json.lock")}
+    assert not (cli.delegated.stat().st_mode | cli.snapshot().stat().st_mode) & 0o077
+
+
+@pytest.mark.parametrize("variant", ["revoked", "foreign-checkout", "new-root", "driver-alias",
+                                     "symlink", "hardlink", "controller", "trace-escape"])
+def test_delegated_refused_paths_preserve_state(delegation, variant):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["private"])
+    start = dict(event="start", attempt="child", parent=cli.parent, at=START)
+    driver = cli.driver.read_bytes()
+    state = cli.base / "controller"
+    state.mkdir(mode=0o700)
+    for name, contents in [("controller.json", b'{"version":1,"limit":1,"attempts":[]}'),
+                           ("controller.lock", b"1"), ("implementation.json", driver)]:
+        (state / name).write_bytes(contents)
+        (state / name).chmod(0o600)
+    controller = fixture_snapshot(state)
+    cli.delegate(start)
+    original = cli.delegated.read_bytes()
+    assert fixture_snapshot(state) == controller
+    repo, journal, root = cli.repo, cli.delegated, cli.traces
+    trace = Path(cli.trace("child", [40, 10, 5, 1]))
+    config = json.loads(cli.scope.read_text())
+    if variant == "revoked":
+        cli.scope.unlink()
+    elif variant == "foreign-checkout":
+        repo = cli.base / "linked"
+        git(cli.repo, "worktree", "add", "--quiet", "--detach", repo)
+    elif variant == "new-root":
+        root = cli.base / "unapproved-traces"
+        root.mkdir(mode=0o700)
+    elif variant == "trace-escape":
+        outside = cli.base / "private-trace-marker"
+        trace.rename(outside)
+        trace.symlink_to(outside)
+    else:
+        if variant == "controller":
+            journal = state / "other.json"
+        elif variant == "driver-alias":
+            journal = cli.driver
+        else:
+            journal = cli.delegated.with_name("alias.json")
+            if variant == "symlink":
+                journal.symlink_to(cli.delegated)
+            else:
+                journal.hardlink_to(cli.delegated)
+        # Match the path in the scope so the unsafe object itself is exercised.
+        cli.scope.write_text(json.dumps(dict(config, journal=str(journal))))
+    event = dict(start, event="stop", at=STOP, trace=str(trace))
+    result = cli.call(CAPTURE, "delegate", "--repo", repo, "--journal", journal, "--scope", cli.scope,
+                      "--trace-root", root, data=event, status=1)
+    assert result.stderr and str(cli.base) not in result.stderr + result.stdout
+    assert cli.driver.read_bytes() == driver and cli.delegated.read_bytes() == original
+    assert fixture_snapshot(state) == controller
+    assert not list(cli.delegated.parent.glob(".usage-capture-*"))
+
+
+def test_delegated_atomic_failure_and_retry(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["private"])
+    start = dict(event="start", attempt="child", parent=cli.parent, at=START)
+    stop = dict(start, event="stop", at=STOP, trace=cli.trace("child", [40, 10, 5, 1]))
+    # Inject an OS failure at the actual commit point, independent of effective UID.
+    fault = ("import sys; sys.path.insert(0, sys.argv.pop(1)); import usage_capture as cap; "
+             "from unittest.mock import patch; "
+             "patch.object(cap.Path, 'replace', side_effect=OSError('private-error-marker')).start(); "
+             "sys.exit(cap.main())")
+    initial = cli.driver.read_bytes()
+    for event in (start, stop):
+        before = cli.delegated.read_bytes() if cli.delegated.exists() else None
+        done = subprocess.run([sys.executable, "-I", "-B", "-c", fault, str(cli.scripts), "delegate",
+                               "--repo", cli.repo, "--journal", cli.delegated, "--scope", cli.scope,
+                               "--trace-root", cli.traces], input=json.dumps(event), text=True, capture_output=True,
+                              env=dict(os.environ, DVT_CURRENT_TURN="driver-turn"))
+        assert done.returncode == 1 and done.stderr
+        assert "private-error-marker" not in done.stderr + done.stdout and str(cli.base) not in done.stderr
+        assert not list(cli.delegated.parent.glob(".usage-capture-*"))
+        if before is None:
+            assert not cli.delegated.exists()
+        else:
+            assert cli.delegated.read_bytes() == before
+            row = phase_coverage(cli.report(snapshot=cli.snapshot().with_name("after-failure.json")))
+            assert row["attempts"] == row["gaps"]["pending"] == 1 and row["measured"] == 0
+        cli.delegate(event)
+    assert cli.driver.read_bytes() == initial
+    assert phase_coverage(cli.report())["measured"] == 1
+
+
+@pytest.mark.parametrize("bad", ["wrong-root", "extra-member", "negative", "inconsistent", "forged-role"])
+def test_delegated_invalid_closure(delegation, bad):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["family"])
+    cli.delegate(dict(event="start", attempt="child", parent=cli.parent, at=START))
+    before = cli.delegated.read_bytes()
+    close = dict(event="close", at=STOP, expected=[cli.parent, "child"],
+                 summaries=[dict(covers=["child"], input_tokens=10)])
+    if bad == "wrong-root":
+        close["expected"].remove(cli.parent)
+    elif bad == "extra-member":
+        close["summaries"][0]["covers"].append("never-launched")
+    elif bad == "negative":
+        close["summaries"][0]["input_tokens"] = -1
+    elif bad == "inconsistent":
+        close["summaries"][0]["cached_input_tokens"] = 11
+    else:
+        close["role"] = "implementation"
+    cli.delegate(close, status=1)
+    assert cli.delegated.read_bytes() == before
+
+
+def test_delegated_review_f1(delegation, monkeypatch):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["helper"])
+    monkeypatch.delenv("DVT_CURRENT_TURN")
+    before = fixture_snapshot(cli.delegated.parent)
+    cli.delegate(dict(event="start", parent=cli.parent, attempt="child", at=START), status=1)
+    assert fixture_snapshot(cli.delegated.parent) == before
+
+
+@pytest.mark.parametrize("mismatch", ["session", "turn", "checkout"])
+def test_delegated_review_f6(delegation, mismatch):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["helper"])
+    # A stop with an unknown parent records one gap without registering an attempt.
+    orphan = cli.trace("orphan", [40, 10, 5, 1])
+    cli.delegate(dict(event="stop", attempt="orphan", parent="absent", at=OBSERVED, trace=orphan), status=1)
+    before = cli.delegated.read_bytes()
+    name = "another-session" if mismatch == "session" else "child"
+    trace = Path(cli.trace(name, [40, 10, 5, 1]))
+    if mismatch == "turn":
+        trace.write_text(trace.read_text().replace("driver-turn", "another-turn"))
+    elif mismatch == "checkout":
+        other = cli.base / "linked"
+        git(cli.repo, "worktree", "add", "--quiet", "--detach", other)
+        trace.write_text(trace.read_text().replace(str(cli.repo), str(other)))
+    cli.delegate(dict(event="stop", attempt="child", parent=cli.parent, trace=str(trace), at=STOP), status=1)
+    assert cli.delegated.read_bytes() == before
+    result = cli.report()
+    row = phase_coverage(result)
+    assert row["gaps"] == {"unbound": 1}
+    assert row["attempts"] == row["measured"] == result["coverage"]["observations"] == 0
+
+
+def test_delegated_completed_child_with_unmeasured_driver(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["family"])
+    cli.delegate(dict(event="stop", attempt="child", parent=cli.parent, at=STOP,
+                      trace=cli.trace("child", [40, 10, 5, 1])))
+    cli.hook("Stop", STOP)
+    cli.delegate(dict(event="close", at=STOP, expected=[cli.parent, "child"], summaries=[]))
+    result = cli.report("--journal", cli.driver)
+    row = phase_coverage(result)
+    assert (row["attempts"], row["measured"], row["driver_measured"], row["coverage"]) == (2, 1, False, "partial")
+    assert result["totals"]["inclusive_input"]["known"] == 40
+    assert "missing_transcript" in cli.check("--completed", cli.parent, status=1).stderr
+
+
+def test_delegated_scope_switch_refuses_reparenting(delegation):
+    cli = delegation
+    cli.authorize(DELEGATION_CASES["helper"])
+    registration = dict(event="start", attempt="child", parent=cli.parent, at=START)
+    cli.delegate(registration)
+    first_scope = cli.scope.read_bytes()
+    cli.authorize(DELEGATION_CASES["helper"], phase="phase-2", at=OBSERVED)
+    before = cli.delegated.read_bytes()
+    cli.delegate(dict(registration, at=OBSERVED), status=1)
+    cli.delegate(dict(registration, attempt="grandchild", parent="child", at=OBSERVED), status=1)
+    assert cli.delegated.read_bytes() == before
+    cli.scope.write_bytes(first_scope)
+    cli.delegate(dict(registration, attempt="unregistered", at=STOP), status=1)
+    cli.delegate(dict(registration, event="stop", at=STOP, trace=cli.trace("child", [40, 10, 5, 1])))
+    phase, = cli.report()["rollups"]["phases"]
+    assert phase["phase"] == "phase-1" and phase["tokens"]["inclusive_input"]["known"] == 40
+
+
+def launch_with_interrupted_settlement(cli, attempt, *, clock=OBSERVED, prelude=""):
+    # Kill the collector at the atomic journal replacement, after the adapter
+    # has consumed the real stream. Only a durable receipt can settle this run.
+    setup = """
+import json, os
+from pathlib import Path
+scope = Path(sys.argv[sys.argv.index('--launch-scope') + 1])
+journal = Path(json.loads(scope.read_text())['journal'])
+replace = os.replace
+def interrupt(src, dst, *args, **kwargs):
+    if Path(dst) == journal:
+        attempts = json.loads(Path(src).read_bytes())['attempts']
+        if any(a['source'] == 'codex-exec' and a['status'] == 'completed' for a in attempts):
+            os._exit(73)
+    return replace(src, dst, *args, **kwargs)
+os.replace = interrupt
+"""
+    cli.launch_command("launch", "--attempt", attempt, "--", "codex", "exec", "--ephemeral",
+                       "--json", "measure", setup=prelude + setup, clock=clock, status=73)
+    pending, = (a for a in json.loads(cli.launch_journal.read_bytes())["attempts"]
+                if a["status"] == "pending")
+    assert pending["source"] == "codex-exec" and pending["ended"] is None
+
+
+def recover_launch(cli, attempt, *, clock=STOP):
+    args = ("launch-recover", "--attempt", attempt)
+    cli.launch_command(*args, clock=clock)
+    settled = json.loads(cli.launch_journal.read_bytes())
+    cli.launch_command(*args, clock=clock)
+    assert json.loads(cli.launch_journal.read_bytes()) == settled
+
+
+def assert_launch_family(report):
+    assert report["schema_version"] == 3 and "launch_attempts" not in report
+    coverage, = report["coverage"]["phases"]
+    assert (coverage["milestone"], coverage["phase"], coverage["attempts"], coverage["measured"],
+            coverage["coverage"]) == ("fixture", "phase-2", 7, 4, "partial")
+    assert coverage["driver_measured"] and coverage["inventory_closed"]
+    assert coverage["gaps"] == {"missing": 1, "unsupported": 1, "interrupted": 1, "unknown_counters": 2}
+    phase, = report["rollups"]["phases"]
+    assert (phase["milestone"], phase["phase"], phase["observations"]) == ("fixture", "phase-2", 4)
+    for scope in (report["rollups"]["project"], report["rollups"]["milestones"][0], phase):
+        assert (scope["observed_helpers"], scope["driver_observations"], scope["observed_input"]) == (3, 1, 200)
+    buckets = ("inclusive_input", "fresh_input", "cache_read", "cache_write", "output", "reasoning_output")
+    for tokens in (report["totals"], phase["tokens"]):
+        assert [tokens[key]["known"] for key in buckets] == [200, 158, 42, 0, 28, 5]
+        assert [tokens[key]["unknown_rows"] for key in buckets] == [0, 0, 0, 2, 0, 2]
+    roles = phase["by_role_model"]
+    assert all(r["observations"] == 1 and (r["harness"], r["provider"]) == ("codex", "openai") for r in roles)
+    assert {r["role"]: [r["tokens"][k]["known"] for k in buckets] for r in roles} == {
+        "implementation": [100, 80, 20, 0, 12, 4], "subagent": [40, 30, 10, 0, 5, 1],
+        "helper": [50, 40, 10, 0, 8, 0], "review": [10, 8, 2, 0, 3, 0]}
+
+
+def deliver_launch_family(cli, workflow, reviews_first):
+    import signal
+    from test_review_tool import launch_review
+
+    driver, native = cli.driver.read_bytes(), cli.delegated.read_bytes()
+    cli.authorize_launch(["codex-exec", "review-codex", "review-agy"], parent=cli.parent,
+                         driver=cli.driver, native=cli.delegated)
+    helper = LAUNCH_CASES["combined"]["redeliver"]
+    launch_with_interrupted_settlement(cli, helper)
+    if not reviews_first:
+        recover_launch(cli, helper)
+    for reviewer in ("codex", "agy"):
+        run, _ = launch_review(cli, workflow, reviewer, "round-" + reviewer,
+                               "--launch-scope", cli.launch_scope, "--attempt", reviewer,
+                               "--usage-journal", cli.driver)
+        assert run["usage_capture"] == ("unsupported" if reviewer == "agy" else "observed")
+    if reviews_first:
+        recover_launch(cli, helper)
+    cli.launch_command("launch", "--attempt", "second-helper", "--", "codex", "exec",
+                       "--ephemeral", "--json", "interrupt", status=(-signal.SIGTERM, 128 + signal.SIGTERM))
+    cli.close_launches([helper, "codex", "agy", "second-helper"])
+    assert (cli.bin / "dispatches").read_text().splitlines() == ["codex", "codex", "agy", "codex"]
+    assert cli.driver.read_bytes() == driver and cli.delegated.read_bytes() == native
+
+
+def test_delegated_launch_family(delegation):
+    from test_review_tool import install_launch_clients
+
+    case = LAUNCH_CASES["combined"]
+    for launches_first in (False, True):
+        cli = (DelegationCLI(delegation.base / "reversed", delegation.plugin)
+               if launches_first else delegation)
+        install_launch_clients(cli)
+
+        def deliver():
+            workflow = "process-phase" if launches_first else "process-milestone-phase"
+            deliver_launch_family(cli, workflow, reviews_first=launches_first)
+
+        native_family(cli, DELEGATION_CASES["family"], phase="phase-2",
+                      registered=deliver if launches_first else None)
+        if not launches_first:
+            deliver()
+        assert json.loads(cli.check("--completed", cli.parent, phase="phase-2").stdout)["observations"] == 1
+        snapshot = cli.snapshot().with_name("combined.json")
+        for _ in range(case["imports"]):
+            report = cli.report("--journal", cli.driver, "--launch-journal", cli.launch_journal, snapshot=snapshot)
+            assert_launch_family(report)
+        saved = json.loads(snapshot.read_bytes())
+        launched = [r for r in saved["observations"] if r["role"] in {"helper", "review"}]
+        assert len(launched) == 2
+        assert all(datetime.fromisoformat(r["timestamp"]) == datetime.fromisoformat(OBSERVED) for r in launched)
+        assert sorted((r["source"], r["status"]) for r in saved["launch_attempts"]) == [
+            ("codex-exec", "completed"), ("codex-exec", "interrupted"),
+            ("review-agy", "completed"), ("review-codex", "completed")]
+        assert {(r["source"], r["attempts"], r["measured"], r["inventory_closed"]) for r in saved["launches"]} == {
+            ("codex-exec", 2, 1, True), ("review-codex", 1, 1, True), ("review-agy", 1, 0, True)}
+        for journal in (cli.driver, cli.delegated, cli.launch_journal):
+            journal.rename(journal.with_suffix(".offline"))
+        replay = cli.call(HISTORY, "report", "--snapshot", snapshot, "--sha256",
+                          hashlib.sha256(snapshot.read_bytes()).hexdigest(), "--rollups")
+        assert json.loads(replay.stdout) == report
+
+
+
+@pytest.fixture
+def launch_cli(delegation):
+    from test_review_tool import install_launch_clients
+
+    install_launch_clients(delegation)
+    delegation.harness = "codex"
+    delegation.authorize_launch(["codex-exec"])
+    return delegation
+
+
+def stream_turn(name, amounts, **fields):
+    keys = ("input_tokens", "cached_input_tokens", "output_tokens", "reasoning_output_tokens")
+    usage = {key: n for key, n in zip(keys, amounts, strict=True) if n is not None}
+    return dict(type="turn.completed", turn_id=name, response_id="response-" + name, usage=usage, **fields)
+
+
+def stream_wire(cli, events, tail=b"", session="private-stream"):
+    records = [dict(type="thread.started", thread_id=session), *events]
+    wire = b"".join(json.dumps(r, ensure_ascii=False).encode() + b"\r\n" for r in records) + tail
+    (cli.bin / "stdout.bin").write_bytes(wire)
+    return wire
+
+
+@pytest.mark.parametrize("with_driver", [False, True], ids=["absent", "unmeasured"])
+def test_delegated_launch_duplicate_claim_and_retry(launch_cli, with_driver):
+    from threading import Barrier
+    from test_review_tool import configure_launch_client
+
+    cli = launch_cli
+    if with_driver:
+        cli.arm("phase-2")
+        cli.authorize_launch(["codex-exec"], driver=cli.driver)
+    before = cli.driver.read_bytes() if with_driver else None
+    configure_launch_client(cli, helper=stream_turn("a", LAUNCH_CASES["helpers-only"]["calls"][0])["usage"])
+    model_args = ("--model", "gpt-4.1-mini", "measure")
+    ready = Barrier(2)
+
+    def compete():
+        ready.wait(timeout=10)
+        return cli.helper("private-first", *model_args, status=(0, 1)).returncode
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        attempts = [pool.submit(compete) for _ in range(2)]
+        assert sorted(f.result() for f in attempts) == [0, 1]
+    cli.helper("private-first", *model_args, status=1)
+    cli.helper("private-retry", *model_args)
+    cli.close_launches(["private-first", "private-retry"])
+    assert (cli.bin / "dispatches").read_text().splitlines() == ["codex", "codex"]
+    report = cli.launch_report(*(["--journal", cli.driver] if with_driver else []))
+    phase, = report["coverage"]["phases"]
+    assert (phase["attempts"], phase["measured"], phase["driver_measured"], phase["coverage"]) == (2, 2, False, "partial")
+    assert [report["totals"][k]["known"] for k in ("inclusive_input", "fresh_input", "cache_read", "output")] == [
+        100, 80, 20, 16]
+    model, = report["by_model"]
+    assert (model["model"], model["model_basis"], model["observations"]) == ("gpt-4.1-mini", "declared", 2)
+    siblings = json.loads(cli.snapshot().read_bytes())["launch_attempts"]
+    assert [s["ordinal"] for s in siblings] == [1, 2]
+    assert all(s["source"] == "codex-exec" and s["status"] == "completed" and
+               s["tokens"]["output"] == 8 for s in siblings)
+    assert all(k not in json.dumps(report) for k in ("ordinal", "private-first", "private-retry"))
+    cli.check("--completed", "0" * 64, phase="phase-2", status=1)
+    assert (cli.driver.read_bytes() if cli.driver.exists() else None) == before
+
+
+@pytest.mark.parametrize("exit_code", [0, 17, -15], ids=["completed", "failed", "interrupted"])
+def test_delegated_launch_byte_forwarding(launch_cli, exit_code):
+    from test_review_tool import configure_launch_client
+
+    cli = launch_cli
+    turn = stream_turn("private-call", [20, 4, 3, 1], model="gpt-4o-private-client")
+    wire = stream_wire(cli, [dict(type="message", text="café " + SECRET), turn], b"\xffunfinished")
+    stdin = b"\x00private input\r\n\xff"
+    configure_launch_client(cli, echo_stdin=True, exit=exit_code if exit_code >= 0 else 0, signal=-min(exit_code, 0))
+    result = cli.helper("private-key", "--", SECRET, stdin_bytes=stdin, status=exit_code)
+    assert (result.stdout, result.stderr) == (wire, stdin)
+    report = cli.launch_report()
+    phase, = report["coverage"]["phases"]
+    assert phase["attempts"] == phase["measured"] == phase["gaps"]["truncated"] == 1
+    assert phase["gaps"].get("failed", 0) == int(exit_code > 0)
+    assert phase["gaps"].get("interrupted", 0) == int(exit_code < 0)
+    assert report["totals"]["output"] == {"known": 3, "unknown_rows": 0}
+    state = json.loads(cli.launch_journal.read_bytes())
+    attempt, = state["attempts"]
+    assert attempt["status"] == {0: "completed", 17: "failed", -15: "interrupted"}[exit_code]
+    retained = cli.launch_journal.read_text() + cli.snapshot().read_text() + json.dumps(report)
+    for marker in (SECRET, "private input", "private-key", "private-stream", "private-call",
+                   "gpt-4o-private-client", str(cli.base), "unfinished"):
+        assert marker not in retained
+    assert not (cli.launch_journal.stat().st_mode | cli.snapshot().stat().st_mode) & 0o077
+
+
+def test_delegated_launch_midnight_recovery_and_closure(launch_cli):
+    from test_review_tool import configure_launch_client
+
+    cli = launch_cli
+    story = LAUNCH_CASES["recovery"]
+    configure_launch_client(cli, helper=stream_turn("late", story["usage"])["usage"])
+    before, after = story["start"], story["stop"]
+    clock = f"times = iter([{before!r}]); usage_capture.now = lambda: next(times, {after!r})\n"
+    launch_with_interrupted_settlement(cli, "midnight", clock=before, prelude=clock)
+    report = cli.launch_report()
+    source, = report["coverage"]["launches"]
+    assert (source["attempts"], source["measured"], source["gaps"]["pending"]) == (1, 0, 1)
+    saved = cli.snapshot().read_bytes()
+    cli.arm(story["later"], at=after)
+    driver = cli.driver.read_bytes()
+    for members in ([], ["midnight", "extra"], ["midnight", "midnight"]):
+        initial = cli.launch_journal.read_bytes()
+        cli.close_launches(members, at=after, status=1)
+        assert cli.launch_journal.read_bytes() == initial
+    cli.close_launches(["midnight"], at=after)
+    cli.close_launches(["midnight"], at=after)
+    cli.close_launches(["midnight"], at="2026-12-17T00:01:00Z", status=1)
+    cli.helper("late-registration", clock=after, status=1)
+    receipt, = cli.launch_scope.parent.glob(".launch-receipt-*")
+    original = receipt.read_bytes()
+    assert not receipt.stat().st_mode & 0o077
+    initial = cli.launch_journal.read_bytes()
+    receipt.unlink()
+    cli.launch_command("launch-recover", "--attempt", "midnight", clock=after, status=1)
+    receipt.write_text(json.dumps({**json.loads(original), "id": "0" * 64}))
+    receipt.chmod(0o600)
+    cli.launch_command("launch-recover", "--attempt", "midnight", clock=after, status=1)
+    assert cli.launch_journal.read_bytes() == initial
+    receipt.write_bytes(original)
+    recover_launch(cli, "midnight", clock=after)
+    assert not receipt.exists()
+    terminal = cli.launch_journal.read_bytes()
+    receipt.write_text(json.dumps({**json.loads(original), "outcome": "failed"}))
+    receipt.chmod(0o600)
+    cli.launch_command("launch-recover", "--attempt", "midnight", clock=after, status=1)
+    assert cli.launch_journal.read_bytes() == terminal
+    assert cli.driver.read_bytes() == driver and (cli.bin / "dispatches").read_text() == "codex\n"
+    for start, end, expected in [(DAY, "2026-12-17", (1, 0, 0, 1)), ("2026-12-17", "2026-12-18", (0, 1, 1, 0)),
+                                 (DAY, "2026-12-18", (1, 1, 0, 0))]:
+        report = cli.launch_report(start=start, end=end, snapshot=cli.snapshot(start, end).with_suffix(".replay.json"))
+        source, = report["coverage"]["launches"]
+        assert source["phase"] == story["origin"] and source["inventory_closed"]
+        assert tuple(source[k] for k in ("attempts", "measured", "carried_in", "resolved_later")) == expected
+        assert report["totals"].get("inclusive_input", {}).get("known", 0) == 50 * expected[1]
+    assert cli.snapshot().read_bytes() == saved
+
+
+@pytest.mark.parametrize("fault", [
+    "unapproved-source", "revoked", "foreign-checkout", "new-root", "role", "origin", "parent",
+    "symlink", "hardlink", "scope-mode", "journal-mode", "driver-alias", "controller",
+])
+def test_delegated_launch_consent_before_dispatch(launch_cli, fault):
+    cli = launch_cli
+    cli.arm("phase-2")
+    cli.authorize_launch(["review-codex"] if fault == "unapproved-source" else ["codex-exec"], driver=cli.driver)
+    controller = cli.base / "controller"
+    controller.mkdir(mode=0o700)
+    (controller / "controller.json").write_text('{"version":1,"attempts":[]}')
+    (controller / "controller.json").chmod(0o600)
+    config = json.loads(cli.launch_scope.read_bytes())
+    repo = cli.repo
+    if fault == "revoked":
+        cli.helper("authorized-call")
+        cli.launch_scope.unlink()
+    elif fault == "foreign-checkout":
+        repo = cli.base / "linked"
+        git(cli.repo, "worktree", "add", "--quiet", "--detach", repo)
+    elif fault in ("role", "origin", "parent"):
+        config[fault] = "implementation" if fault == "role" else "forged"
+    elif fault == "new-root":
+        config["worktree"] = hashlib.sha256(str(cli.base).encode()).hexdigest()
+    elif fault in ("symlink", "hardlink"):
+        link = cli.launch_journal
+        (link.symlink_to if fault == "symlink" else link.hardlink_to)(cli.driver)
+    elif fault == "driver-alias":
+        config["journal"] = str(cli.driver)
+    elif fault == "controller":
+        config["journal"] = str(controller / "launches.json")
+    elif fault == "scope-mode":
+        cli.launch_scope.chmod(0o644)
+    elif fault == "journal-mode":
+        cli.helper("authorized-call")
+        cli.launch_journal.chmod(0o644)
+    if cli.launch_scope.exists():
+        cli.launch_scope.write_text(json.dumps(config))
+    initial = cli.launch_journal.read_bytes() if cli.launch_journal.exists() else None
+    driver, control = cli.driver.read_bytes(), fixture_snapshot(controller)
+    log = cli.bin / "dispatches"
+    dispatched = log.read_bytes() if log.exists() else b""
+    result = cli.call(CAPTURE, "launch", "--repo", repo, "--launch-scope", cli.launch_scope, "--attempt",
+                      "private-refusal", "--", "codex", "exec", "--ephemeral", "--json", SECRET, clock=OBSERVED, status=1)
+    assert result.stderr and not result.stdout
+    assert all(marker not in result.stderr for marker in (SECRET, str(cli.base), "private-refusal"))
+    assert (log.read_bytes() if log.exists() else b"") == dispatched
+    assert (cli.launch_journal.read_bytes() if cli.launch_journal.exists() else None) == initial
+    assert cli.driver.read_bytes() == driver and fixture_snapshot(controller) == control
+
+
+@pytest.mark.parametrize("stage,child_status", [("registration", 19), ("settlement", 0), ("settlement", 19)])
+def test_delegated_launch_atomic_failure(launch_cli, stage, child_status):
+    from test_review_tool import configure_launch_client
+
+    cli = launch_cli
+    cli.arm("phase-2")
+    cli.authorize_launch(["codex-exec"], driver=cli.driver)
+    driver = cli.driver.read_bytes()
+    configure_launch_client(cli, exit=child_status)
+    fault = f"""
+import os
+from pathlib import Path
+replace = os.replace
+def fail(src, dst, *args, **kwargs):
+    if Path(dst) == Path({str(cli.launch_journal)!r}):
+        row, = json.loads(Path(src).read_bytes())['attempts']
+        if {stage!r} == 'registration' or row['status'] != 'pending':
+            raise OSError('private-{stage}-fault')
+    return replace(src, dst, *args, **kwargs)
+import json
+os.replace = fail
+"""
+    result = cli.helper("private-claim", setup=fault, status=1 if stage == "registration" else child_status)
+    assert result.stderr and all(m not in result.stderr for m in (str(cli.base), "private-claim", "-fault"))
+    log = cli.bin / "dispatches"
+    if stage == "registration":
+        assert not cli.launch_journal.exists() and not log.exists()
+    else:
+        assert log.read_text() == "codex\n"
+        row, = json.loads(cli.launch_journal.read_bytes())["attempts"]
+        assert row["status"] == "pending"
+        receipt, = cli.launch_scope.parent.glob(".launch-receipt-*")
+        assert not receipt.stat().st_mode & 0o077 and "-fault" not in receipt.read_text()
+        recover_launch(cli, "private-claim")
+        row, = json.loads(cli.launch_journal.read_bytes())["attempts"]
+        assert row["status"] == ("failed" if child_status else "completed")
+        assert row["observations"][0]["tokens"]["output"] == 8
+        assert not receipt.exists() and log.read_text() == "codex\n"
+    assert cli.driver.read_bytes() == driver and not list(cli.launch_scope.parent.glob(".launch-stage-*"))
+
+
+
+def test_delegated_launch_receipt_requires_current_consent(launch_cli):
+    cli = launch_cli
+    cli.authorize({"id": "late", "driver": True}, phase="phase-2")
+    link = dict(parent=cli.parent, attempt="native-child")
+    cli.delegate(dict(link, event="start", at=START))
+    cli.authorize_launch(["codex-exec"], driver=cli.driver, native=cli.delegated, parent=cli.parent)
+    # A driver stop with no trace cannot be repaired by a later child or helper.
+    cli.hook("Stop", OBSERVED)
+    refusal = cli.check("--completed", cli.parent, phase="phase-2", status=1)
+    state = cli.base / "controller"
+    state.mkdir(mode=0o700)
+    (state / "implementation.json").write_bytes(cli.driver.read_bytes())
+    (state / "controller.lock").touch(mode=0o600)
+    driver, controller = cli.driver.read_bytes(), fixture_snapshot(state)
+    launch_with_interrupted_settlement(cli, "helper")
+    cli.delegate(dict(link, event="stop", at=STOP, trace=cli.trace("native-child", [40, 10, 5, 1])))
+    native_bytes = cli.delegated.read_bytes()
+    receipt, = cli.launch_scope.parent.glob(".launch-receipt-*")
+    pending, proof = cli.launch_journal.read_bytes(), receipt.read_bytes()
+    revoked = cli.launch_scope.with_suffix(".revoked")
+    cli.launch_scope.rename(revoked)
+    cli.launch_command("launch-recover", "--attempt", "helper", status=1)
+    assert (cli.launch_journal.read_bytes(), receipt.read_bytes()) == (pending, proof)
+    revoked.rename(cli.launch_scope)
+    recover_launch(cli, "helper")
+    report = cli.report("--journal", cli.driver, "--launch-journal", cli.launch_journal)
+    phase, = report["coverage"]["phases"]
+    assert (phase["driver_measured"], phase["coverage"], phase["measured"]) == (False, "partial", 2)
+    assert report["totals"]["inclusive_input"]["known"] == 90
+    assert cli.check("--completed", cli.parent, phase="phase-2", status=1).stderr == refusal.stderr
+    assert cli.driver.read_bytes() == driver and cli.delegated.read_bytes() == native_bytes
+    assert fixture_snapshot(state) == controller and (cli.bin / "dispatches").read_text() == "codex\n"
+
+
+def test_delegated_launch_refuses_unsupported_argv(launch_cli):
+    cli = launch_cli
+    before = fixture_snapshot(cli.launch_scope.parent)
+    for argv in [("codex", "exec", "--json"), ("codex", "exec", "--ephemeral", "--", "--json"),
+                 ("codex", "exec", "--json", "--ephemeral", "--cd", str(cli.base)),
+                 ("claude", "--json"), ("codex", "exec", "resume", "--json", "--ephemeral")]:
+        cli.launch_command("launch", "--attempt", "unsupported", "--", *argv, status=1)
+        assert not (cli.bin / "dispatches").exists() and fixture_snapshot(cli.launch_scope.parent) == before

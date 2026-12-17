@@ -903,10 +903,12 @@ PY</pre>
     Use unnumbered headings for report sections. Plain numbered steps can accompany
     explicit IDs or an empty approval. Mixed IDs, gaps, restarts, malformed items and competing
     lists make the numbering ambiguous even under <code>APPROVE</code>.</p>
-  <p>When a reviewer numbers plain headings under <code>Findings</code> or
+  <p>When a reviewer numbers direct headings under <code>Findings</code> or
     <code>Contract Defects (Blocking)</code>, keep the answer verbatim.
     Record the direct subheadings <code>1. …</code>, <code>2. …</code> as
-    <code>F1</code>, <code>F2</code> for that seat. The numbers must start
+    <code>F1</code>, <code>F2</code> for that seat. Section names and numbered
+    titles may use bold emphasis. A peer or higher heading ends the section,
+    including a heading underlined with dashes or equals signs. The numbers must start
     at 1 and run in order without gaps. Mixing numbered headings and explicit
     finding IDs in one answer leaves the review unresolved. Plain numbered
     lists and fenced examples do not supply numeric IDs.</p>
@@ -1019,6 +1021,17 @@ PY</pre>
     unknown count. A merge or incomplete evidence can hide a historical close.
     See <a href="adopt.html#workflow-routing">workflow routing setup</a> for
     opt-in and upgrade instructions.</p>
+  <p>For a procedural exception, commit the numbered close and
+    <code>notes/close-ruling.md</code> together. The record needs a successful
+    command, matching evidence digests, the heading <code># Procedural close of NAME</code>,
+    a link <code>[owner ruling](notes/close-ruling.md)</code> and the plan SHA-256.
+    The ruling starts with <code># Owner ruling on DATE</code>, quotes
+    <code>&gt; Approve the procedural close</code> (optionally followed by
+    <code> and merge on green checks</code>) and includes
+    <code>Plan SHA-256 was DIGEST.</code> on its own line.
+    Resume reports <code>basis: procedural</code> even through a merge that
+    preserves the closing tip's milestone tree. This supplies no native
+    attestation or permission to work.</p>
   <p>Completion checks every prerequisite at its original record commit and
     compares retained evidence with the checkout. It reconstructs the raw
     Git diff, brief, configured review command or panel packet and checks
@@ -1332,6 +1345,7 @@ review_tool.py status notes/reviews</pre>
 <section><div class="wrap"><p>For the policy and first-use commands, see <a href="adopt.html#ontology-admission">ontology admission</a>. <a href="ontology.html">Read the component ontology walkthrough →</a></p></div></section>
 
 <section class="wrap"><h2>Required milestone phase capture</h2>
+<p>Native child accounting is optional. The owner approves the launcher, phase and private scope after driver entry. Route child events to a dedicated delegated journal and keep the driver on its approved source. A helper can contribute measured tokens while the phase is pending. To complete the phase, verify the same driver's independent measured run. Keep missing, interrupted and failed attempts in the report. <a href="coders.html#delegated-capture">Set up or withdraw child capture</a> · <a href="token-accounting.html#delegated-rollups">Replay phase coverage</a>.</p>
 <p>Arm the implementation worktree before its first development prompt. The milestone workflow checks the open driver turn before edits and verifies its measured completion after the turn ends. Both checks take the same milestone, phase, harness and driver session. Record the entry command’s run ID for the completion check. Repeat for each implementation turn.</p>
 <pre>usage_capture.py arm --repo DIR --milestone NAME --phase phase-N
 usage_capture.py check --repo DIR --milestone NAME --phase phase-N --harness HARNESS --session SESSION_ID

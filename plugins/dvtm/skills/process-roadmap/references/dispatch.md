@@ -72,7 +72,10 @@ the trusted host.
    when the run begins with all phase receipts. When a successor shares a
    previous writer's path, verify the accepted revision in its ancestry and
    the accepted blob or deletion in the checkout. A stale sibling waits for
-   a separately authorized refresh and fresh comparisons.
+   a separately authorized refresh and fresh comparisons. A verified successor
+   can advance a writer pin when its recorded history includes that writer,
+   the path belongs to the same unit and the checkout matches the successor.
+   An ordinary descendant commit alone cannot advance the pin.
 5. Reconsider eligible work on verified events. Confirm a process stop against
    its handle and replay a completed close before releasing ownership and
    capacity. Duplicate events earn no additional credit. Retain the charge
@@ -92,7 +95,7 @@ declared proof can satisfy a decision input. Silence leaves the phase waiting.
 | `verify(slug, unit, tip)` | Return the verified ruling and record pins for this exact revision using the preview proof format, or no decision. |
 | `reserve(ticket)`, `release(slot)` | Atomically debit shared capacity across projects. Return an opaque slot or `None` on exhaustion. Release the corresponding slot once on confirmed settlement. |
 | `setup(ticket)`, `launch(ticket)` | Create only the approved topic and checkout if requested. Confirm setup with `True`. Launch an isolated checkout child and return its private process handle. |
-| `wait(handles)`, `stopped(handle)` | Wait on active handles and report an event carrying its attempt ID. Confirm process termination independently of messages from the child. |
+| `wait(handles)`, `stopped(handle)` | Return a mapping with `attempt` for an active handle. Wake on changed input refs as well as worker events so the coordinator can send steering notices. Confirm process termination independently of messages from the child. |
 
 In the child call the installed worker from the **same** delivery using the
 ticket received at launch and freshly verified route and selection.
@@ -157,6 +160,15 @@ Call the installed `roadmap.resume(root, name, harness="codex", supervisor=host)
 | `attach(ticket)` | Verify the latest ticket and return the original live process handle. Continue through ordinary wait and stop confirmation without launching or charging again. |
 
 Return every unreleased operation in a list. Each entry carries `ticket` (latest private ticket), `slot` (raw reservation token), `state` (`live`, `stopped` or `unknown`) and `settled` (boolean). `settled=True` attests final charges and accounts for all external effects. Keep this inventory durable outside Git. A PID, missing heartbeat or empty local book cannot establish takeover.
+
+For separate processes, set `checkpoint_exchange: true` in the authenticated
+milestone binding and implement `checkpoint_exchange(ticket)` in the child host.
+Persist the latest ticket privately for that same attempt and return `True`
+before the next unit starts. Hosts that already track the current ticket
+independently can keep that mechanism. If a checkpoint races recovery, retain
+the uncertain slot and reconcile other matched owners. Retry with the latest
+authenticated inventory. Never reconstruct private authority from the shared
+reservation or its advisory input coordinates.
 
 Match the original grant to fresh run authority and recheck each milestone binding. Reconcile attempts, slots, generations, units, checkouts and refs against shared owners. Retain ambiguous reservations. Before retrying a stopped attempt, require settlement, a clean checkout and verified history. Replay a phase or close committed before checkpoint and restore its writer pins. After cache loss, if 27 replaces contract A with B, hold 31 until 28 verifies its successor against B and 31’s base is refreshed. An edit or fork leaves the dependency unresolved.
 

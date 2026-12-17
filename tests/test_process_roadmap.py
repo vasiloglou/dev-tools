@@ -1801,6 +1801,11 @@ class ResumeHost(RefreshHostBase):
         return code, report
 
     def operation(self, ticket, op, *args):
+        if op == "checkpoint_exchange":
+            current, = args
+            assert current["attempt"] == ticket["attempt"]
+            self.describe(current["attempt"], ticket=current)
+            return True
         if op == "stage" and args[:2] == ("gates", P1) and ticket["slug"] == self.failure:
             self.barrier("failed-gate", self.failure, P1)
             return False
@@ -2223,3 +2228,103 @@ def test_resume_cache_loss_replays_transitive_inputs(story, fork):
     old = refresh_body(s, qualified["record"])["inputs"]
     history = json.loads(refresh_bytes(s.root, qualified["record"]["revision"], old["path"]))
     assert original["record"] in [link["record"] for link in history["links"]]
+
+
+@pytest.mark.parametrize("fault", ["exchange", "slot", "advance-during-attach"])
+def test_pr190_isolate_recovery(dispatch_api, monkeypatch, fault):
+    api = dispatch_api
+    grant = dict(project="project", workers=2)
+    owners, operations, recovered = {}, [], []
+    for slug in ("busy", "other"):
+        ticket = dict(project="project", grant=grant, harness="codex", slug=slug, unit=P1,
+                      attempt=slug, paths=[slug], generation=1, ref=slug, checkout=slug, tip="tip",
+                      base="base", binding_id="binding", account_id="account", coordinator_pid=1,
+                      name=NAME, root="root", head="head")
+        owners[slug] = dict(api.reservation(ticket), state="active", slot_id=api.fingerprint(slug))
+        operations.append(dict(ticket=ticket, slot=slug, state="live"))
+    if fault == "slot":
+        owners["busy"].update(slot_id=None, state="reserved")
+    elif fault == "exchange":
+        owners["busy"].update(unit=P2, generation=2)
+    ctx = SimpleNamespace(selected=list(owners), grant=grant, harness="codex", name=NAME, root="root",
+                          head="head", host=SimpleNamespace(binding=lambda slug: None),
+                          locked=lambda: nullcontext(dict(owners={"project/"+k: v for k, v in owners.items()})),
+                          observe=lambda: SimpleNamespace(orders={"other": []}, records={}, links={}))
+    def recover(ctx, op, saved):
+        if saved["slug"] == "busy":
+            assert fault == "advance-during-attach"
+            owners["busy"] = dict(saved, generation=2, unit=P2)
+            raise api.Held("reservation changed")
+        recovered.append(saved["slug"])
+        del owners["other"]
+    monkeypatch.setitem(api.coordinate.__globals__, "recover_owner", recover)
+    code, report = api.coordinate(ctx, operations=operations)
+    assert code == 1 and "busy" in report and "held" in report and recovered == ["other"]
+    assert owners["busy"]["state"] == ("reserved" if fault == "slot" else "active")
+
+
+def test_pr190_exchange_sources(dispatch_api):
+    api = dispatch_api
+    messages = []
+    source = dict(output="decision", record=dict(revision="old"), path="artifact",
+                  comparisons=[["consumer", P2, "local"]])
+    ticket = dict(attempt="a", slug="consumer", project="project", sources=[], generation=1,
+                  grant=dict(workers=1), harness="codex", checkout="work", coordinator_pid=1,
+                  ref="topic", tip="tip", base="base", account_id="a", binding_id="b", paths=["work"], unit=P1)
+    row = api.reservation(dict(ticket, sources=[source], generation=2, unit=P2))
+    ctx = SimpleNamespace(host=SimpleNamespace(steer=lambda *args: messages.append(args)),
+                          observe=lambda: SimpleNamespace(proofs={"decision": dict(record=dict(revision="new"))}),
+                          locked=lambda: nullcontext(dict(owners={"project/consumer": row})))
+    active = {"a": SimpleNamespace(ticket=ticket)}
+    sent = set()
+    for _ in range(2):
+        api.steer_changed(ctx, active, sent)
+    assert len(messages) == 1 and "old to new" in messages[0][1] and "phase-2" in messages[0][1]
+
+
+def test_pr190_successor_writer(story, dispatch_api):
+    s = refresh_seed(story())
+    refresh_topic(s, 1)
+    original = s.proofs["contract"]
+    path = original["path"]
+    prior = original["record"]["revision"]
+    successor = refresh_successor(s, 1, "close", 5, changes={"contract": {"generation": "B"}})
+    ev = refresh_evidence(s)
+    ctx = SimpleNamespace(db=dispatch_api.Database(s.root))
+    ticket = dict(tip=s.head(), checkout=str(s.writer), new=False)
+    pin = dict(revision=prior, entry=list(ctx.db.entry(prior, path)))
+    dispatch_api.refresh(ctx, ticket, path, pin, evidence=ev)
+    assert pin == dict(revision=successor["revision"], entry=list(ctx.db.entry(s.head(), path)))
+    s.blob(path, {"generation": "unauthorized"})
+    ticket["tip"] = s.save("unverified later edit")
+    with pytest.raises(dispatch_api.Wait):
+        dispatch_api.refresh(ctx, ticket, path, pin, evidence=ev)
+    ctx.db.close()
+
+
+def test_pr190_resume_after_child_exchange(story, monkeypatch):
+    s = refresh_seed(story(), prefixes={3: [P1]})
+    h = ResumeHost(s, (3,), 1)
+    slug = s.slugs[3]
+    refresh_grant(h.bindings[slug], checkpoint_exchange=True)
+    pause = "before-exit-gates", slug, "close"
+    h.paused.add(pause)
+
+    def interrupt(handles):
+        h.until(lambda: h.seen(*pause))
+        raise KeyboardInterrupt
+
+    with monkeypatch.context() as edits:
+        edits.setattr(h, "wait", interrupt)
+        with pytest.raises(KeyboardInterrupt):
+            h.invoke()
+    attempt, = h.account.debits
+    assert h.operations[attempt].read()["ticket"]["unit"] == "close"
+    h.describe(attempt, state="live")
+    h.recovering = True
+    with h.running() as run:
+        h.until(lambda: h.seen("attach"))
+        h.resume(*pause)
+        refresh_result(run, h)
+    assert len(h.seen("launch")) == len(h.seen("attach")) == len(h.seen("release")) == 1
+    assert h.account.debits == [attempt] and not h.account.active
