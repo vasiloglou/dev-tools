@@ -456,6 +456,8 @@ def install_supported_release(repo, tmp_path, tag, old_name):
     ("plugins-v0.1.53", "dvt-milestone", f"plugin/{STANDING_RULES}"),
     ("plugins-v0.1.53", "dvt-phase", f"plugin/{PROVE}"),
     ("plugins-v0.1.96", "dvtm", f"plugin/{COMPONENT_INDEX}"),
+    ("plugins-v0.1.96", "dvtp", f"plugin/{COMPONENT_INDEX}"),
+    ("plugins-v0.2.0", "dvtm", f"plugin/{COMPONENT_INDEX}"),
     ("plugins-v0.2.0", "dvtp", f"plugin/{COMPONENT_INDEX}"),
     ("plugins-v0.2.0", "dvtp", f"plugin/{STANDING_RULES}"),
     ("plugins-v0.2.0", "dvtm", "plugin/skills/process-phase/references/spec-note-contract.md"),
