@@ -15,6 +15,6 @@ If the review returned no findings, replace the table with the line: No findings
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
 |---|---|---|---|---|---|---|
-| F1 | A numbered heading overrides its explicit finding ID | yes | blocking | open | Both installed check_ledger helpers on beast-3 accepted only F1 for the heading “1. F2: Missing validation” and accepted F1, F2 for the F1, F1a example. Mixed IDs must leave the answer unresolved under docs/milestone.html lines 918–920. |
-| F2 | Mixed space and tab indentation drops a finding | yes | blocking | open | Both installed helpers accepted only the incomplete F1 ledger for one, two or three spaces followed by a tab before x = 1 and a dash separator. With just a tab both required F1 and F2. |
-| F3 | Argument hint omits status and resume | yes | completeness | open | Both installed SKILL.md files list preview and run at line 4 and document status and resume at line 58. Same as round 11 F3. No menu was tested. |
+| F1 | A numbered heading overrides its explicit finding ID | yes | blocking | fixed | 0521970c | Both installed check_ledger helpers on beast-3 accepted only F1 for the heading “1. F2: Missing validation” and accepted F1, F2 for the F1, F1a example. Mixed IDs must leave the answer unresolved under docs/milestone.html lines 918–920. Regression coverage in `test_pr190_round15_mixed`. |
+| F2 | Mixed space and tab indentation drops a finding | yes | blocking | fixed | 0521970c | Both installed helpers accepted only the incomplete F1 ledger for one, two or three spaces followed by a tab before x = 1 and a dash separator. With just a tab both required F1 and F2. Regression coverage in `test_pr190_round15_indent`. |
+| F3 | Argument hint omits status and resume | yes | completeness | open | | Both installed SKILL.md files list preview and run at line 4 and document status and resume at line 58. Same as round 11 F3. No menu was tested. |
