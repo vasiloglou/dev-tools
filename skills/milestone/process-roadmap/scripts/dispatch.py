@@ -16,7 +16,7 @@ requires a hold. Wait and Held carry public reason codes only.
 """
 
 from contextlib import contextmanager
-from copy import deepcopy
+from copy import copy, deepcopy
 from functools import lru_cache
 from hashlib import sha256
 import json
@@ -175,8 +175,10 @@ def fenced_order(plan):
         if marker:
             token, tail = marker.groups()
             if fence is None:
-                fence = token
-            elif token.startswith(fence) and not tail.strip():
+                # A backtick in a backtick fence's info string rules out an opener.
+                if token.startswith(b"~") or b"\x60" not in tail:
+                    fence = token
+            elif token.startswith(fence) and not tail.strip(b" \t"):
                 fence = None
         elif fence and (re.match(rb"^### Phase [1-9][0-9]*\b", line) or line.startswith(b"dvt-close ")):
             ambiguous = True
@@ -262,7 +264,9 @@ class Context:
         self.db.tips = self.db.refs(self.refs)
         need(self.db.tips["HEAD"] == self.head, "coordinator revision changed")
         observation = dict(verify=self.host.verify, new=self.selected)
-        ev = RunEvidence(self.db, self.manifest, self.planning, observation, self.plugin)
+        # Keep this observation's tips with its facts when a later replay samples new refs.
+        # The immutable object caches and batch reader still belong to the context.
+        ev = RunEvidence(copy(self.db), self.manifest, self.planning, observation, self.plugin)
         ev.evaluate(self.manifest)
         return ev
 
@@ -340,6 +344,12 @@ def checkout(ticket, *, absent=False):
          == ticket["grant"]["common_sha256"], "checkout branch")
 
 
+def record_marker(record):
+    prefix = b"dvt-roadmap-record "
+    body, = [line[len(prefix):] for line in record.splitlines() if line.startswith(prefix)]
+    return road.document(body)
+
+
 def relevant_refs(ev, slug, unit):
     refs, sources = {}, {}
     seen = set()
@@ -359,9 +369,19 @@ def relevant_refs(ev, slug, unit):
                 source = producers[edge["output"]]
                 proof = ev.proofs.get(edge["output"])
                 if proof:
-                    sources[edge["output"]] = dict(slug=source[0], record=proof["record"])
+                    sources[edge["output"]] = dict(slug=source[0], output=edge["output"],
+                                                   plan_sha256=ev.plans[source[0]], **proof)
                 visit(source)
     visit((slug, unit))
+    for source in sources.values():
+        tip = refs[source["ref"]]
+        if tip != source["record"]["revision"]:
+            # The evidence reader verified these bindings at the record revision.
+            # A later tip must still carry the same output, record and inputs receipt.
+            record = ev.db.bound(tip, source["record"])
+            need(record is not None and ev.db.bound(tip, source) is not None
+                 and ev.db.bound(tip, record_marker(record)["inputs"]) is not None,
+                 "changed proof or topic", Held)
     return refs, list(sources.values())
 
 
@@ -441,15 +461,47 @@ def match(book, t):
     return row
 
 
-def check_refs(ctx, t, *, committed=False):
+def fresh_pins(ctx, refs):
+    try:
+        return ctx.db.refs(refs)
+    except (Wait, road.Invalid):
+        raise Held("changed proof or topic") from None
+
+
+def verified_refs(ctx, t, ev=None):
+    """Replay moved producers outside the reservation lock, using one set of tips."""
     pins = t["pins"] | {"HEAD": t["head"]}
-    actual = ctx.db.refs(pins)
+    actual = fresh_pins(ctx, pins) if ev is None else {ref: ev.db.tips[ref] for ref in pins}
+    moved = {ref for ref in pins if ref != t["ref"] and pins[ref] != actual[ref]}
+    if not moved and ev is None:
+        return actual
+    reason = "changed proof or topic"
+    producers = {source["ref"] for source in t["sources"]}
+    # Manifest topics are disjoint from all starting refs. HEAD is never a producer.
+    need(moved <= producers and all(ctx.db.ancestor(pins[r], actual[r]) for r in moved),
+         reason, Held)
+    try:
+        ev = ev or ctx.observe()
+        observed, sources = relevant_refs(ev, t["slug"], t["unit"])
+        need((observed | {"HEAD": ev.db.tips["HEAD"]}) == actual and sources == t["sources"],
+             reason, Held)
+    except (Wait, road.Invalid):
+        raise Held(reason) from None
+    return actual
+
+
+def check_refs(ctx, t, *, committed=False, observed=None):
+    # Locked callers supply the observation so no verifier can run under the lock.
+    actual = verified_refs(ctx, t) if observed is None else observed
+    need(fresh_pins(ctx, actual) == actual, "changed proof or topic", Held)
+    tip = actual[t["ref"]]
     if committed:
-        tip = actual[t["ref"]]
         need(tip and ctx.db.ancestor(t["tip"], tip), "changed topic", Held)
-        pins[t["ref"]] = tip
-    need(actual == pins, "changed proof or topic", Held)
-    return actual[t["ref"]]
+    else:
+        need(tip == t["pins"][t["ref"]], "changed proof or topic", Held)
+    # Advance only producer pins. The consumer's own commit needs a separate receipt.
+    t["pins"].update((ref, actual[ref]) for ref in t["pins"] if ref != t["ref"])
+    return tip
 
 
 def native_tracks(ctx, t):
@@ -600,9 +652,10 @@ def admit(snapshot, slug, unit, *, host):
     if not t["new"]:
         clean_checkout(t)
     t.update(attempt=uuid.uuid4().hex, coordinator_pid=os.getpid())
+    observed = verified_refs(ctx, t)
     with ctx.locked() as book:
         available(ctx, book, t)
-        check_refs(ctx, t)
+        check_refs(ctx, t, observed=observed)
         t["generation"] = book["generation"] + 1
         book["owners"][owner_key(t)] = reservation(t)
         ctx.publish(book)
@@ -623,8 +676,12 @@ def admit(snapshot, slug, unit, *, host):
             row["slot_id"] = fingerprint(slot)
             ctx.publish(book)
         authorize(ctx, t)
-        check_refs(ctx, t)
         if t["new"]:
+            observed = verified_refs(ctx, t)
+            with ctx.locked() as book:
+                match(book, t)
+                source_owners(ctx, book, t)
+                check_refs(ctx, t, observed=observed)
             remote_started = True
             need(host.setup(deepcopy(t)) is True, "setup acknowledgement", Held)
             t["pins"] = t["pins"] | {t["ref"]: t["tip"]}
@@ -633,10 +690,11 @@ def admit(snapshot, slug, unit, *, host):
         checkout(t)
         need(ctx.provider(Path(t["checkout"])) == ctx.grant["provider"], "provider authority")
         authorize(ctx, t)
+        observed = verified_refs(ctx, t)
         with ctx.locked() as book:
             row = match(book, t)
-            check_refs(ctx, t)
             source_owners(ctx, book, t)
+            check_refs(ctx, t, observed=observed)
             row["state"] = "active"
             ctx.publish(book)
         remote_started = True
@@ -696,7 +754,9 @@ class Worker:
         need(planning == self.ctx.planning and plugin == self.ctx.plugin, "checkout route")
         self.current()
         self.evidence = self.ctx.observe()
+        observed = verified_refs(self.ctx, ticket, self.evidence)
         pin = candidate(self.ctx, self.evidence, ticket["slug"], ticket["unit"])
+        check_refs(self.ctx, ticket, observed=observed)
         need(all(pin[k] == ticket[k] for k in pin if k != "new"), "changed admission", Held)
         self.accepted = None
 
@@ -709,11 +769,12 @@ class Worker:
             need(fingerprint(fact) == t["gate_id"], "changed gate", Held)
         checkout(t)
         need(route_files(Path(t["checkout"]), t["harness"]) == self.checkout_routes, "route changed", Held)
+        observed = verified_refs(ctx, t)
         with ctx.locked() as book:
             row = match(book, t)
             need(row["state"] == "active" and row["slot_id"], "reservation changed", Held)
             source_owners(ctx, book, t)
-            tip = check_refs(ctx, t, committed=allow_commit or bool(row.get("receipt")))
+            tip = check_refs(ctx, t, committed=allow_commit or bool(row.get("receipt")), observed=observed)
             if row.get("receipt"):
                 need(tip == row["receipt"]["revision"], "receipt changed", Held)
         return tip
@@ -754,8 +815,7 @@ class Worker:
         need(pin and pin["revision"] == revision and ev.starting[t["slug"]] == t["base"],
              "unverified receipt", Held)
         record = ev.db.bound(revision, pin)
-        marker, = [road.document(line[len(b"dvt-roadmap-record "):]) for line in record.splitlines()
-                   if line.startswith(b"dvt-roadmap-record ")]
+        marker = record_marker(record)
         expected = {k: t[k] for k in ("project", "slug", "unit", "plan_sha256", "base", "predecessor")}
         raw = ev.db.bound(revision, marker["inputs"], t["manifest_path"])
         need(raw is not None and road.document(raw) == dict(expected, links=t["inputs"]), "inputs receipt", Held)
@@ -765,9 +825,11 @@ class Worker:
             need(entry is None or entry[0] in ("100644", "100755"), "unsafe write", Held)
             writers[path] = dict(revision=revision, entry=list(entry) if entry else None)
         self.current(allow_commit=True)
+        observed = verified_refs(ctx, t, ev)
         with ctx.locked() as book:
             row = match(book, t)
-            need(row["state"] == "active" and check_refs(ctx, t, committed=True) == revision,
+            source_owners(ctx, book, t)
+            need(row["state"] == "active" and check_refs(ctx, t, committed=True, observed=observed) == revision,
                  "changed receipt", Held)
             need(not row.get("receipt") or row["receipt"] == pin, "changed receipt", Held)
             row["receipt"] = pin
@@ -789,18 +851,22 @@ class Worker:
         # accept() has already replayed the graph. Resample if a sibling produced
         # a decision between acceptance and this exchange.
         ev = self.evidence
-        if ctx.db.refs(ctx.refs) != ctx.db.tips:
+        if ctx.db.refs(ctx.refs) != ev.db.tips:
             ev = ctx.observe()
+        previous = verified_refs(ctx, t, ev)
+        need(check_refs(ctx, t, committed=True, observed=previous) == self.accepted["revision"],
+             "changed receipt", Held)
         nxt = candidate(ctx, ev, t["slug"], unit)
         need(nxt["predecessor"] == self.accepted and nxt["base"] == t["base"] and
              nxt["binding_id"] == t["binding_id"], "changed predecessor", Held)
         authorize(ctx, nxt)
         clean_checkout(nxt)
+        observed = verified_refs(ctx, nxt)
         with ctx.locked() as book:
             row = match(book, t)
             need(row["state"] == "active" and row.get("receipt") == self.accepted, "changed receipt", Held)
-            check_refs(ctx, nxt)
             available(ctx, book, nxt, exchange=t)
+            check_refs(ctx, nxt, observed=observed)
             nxt.update(attempt=t["attempt"], coordinator_pid=t["coordinator_pid"], generation=book["generation"] + 1)
             book["owners"][owner_key(t)] = dict(reservation(nxt), state="active", slot_id=row["slot_id"])
             ctx.publish(book)
@@ -869,9 +935,21 @@ def owner_state(row):
     return row["state"]
 
 
+def wait_action(reason):
+    if reason.startswith("refresh "):
+        return "refresh-checkout"
+    if reason.startswith("need "):
+        return "verify-inputs"
+    if reason.startswith("path ") or reason in ("capacity", "account capacity", "wave capacity",
+                                                "reserved milestone", "reserved checkout", "wave milestone"):
+        return "wait-release"
+    return "check-authority"
+
+
 def coordinate(ctx):
     host = ctx.host
     active, waits, stopped, held = {}, {}, set(), set()
+    actions = {}
     proofs = {slug: [] for slug in ctx.selected}
     # Validate scope integration for the whole selection before writing anything.
     for slug in ctx.selected:
@@ -903,6 +981,7 @@ def coordinate(ctx):
                         waits[slug] = "held reservation"
                     else:
                         waits[slug] = "wait reserved milestone"
+                        actions[slug] = wait_action("reserved milestone")
                     continue
                 unit = first(ev, slug)
                 if unit is None:
@@ -912,7 +991,9 @@ def coordinate(ctx):
                 try:
                     launch = admit((ctx, ev), slug, unit, host=host)
                 except Wait as exc:
-                    waits[slug] = unit + " wait " + str(exc)
+                    reason = str(exc)
+                    actions[slug] = wait_action(reason)
+                    waits[slug] = unit + " wait " + reason
                 except Held as exc:
                     held.add(slug)
                     waits[slug] = unit + " held " + str(exc)
@@ -947,7 +1028,9 @@ def coordinate(ctx):
                 if saved is None:
                     continue
                 if saved["result"] == "wait":
-                    waits[slug] = saved["unit"] + " wait " + public_reason(launch.ticket, saved["reason"])
+                    reason = public_reason(launch.ticket, saved["reason"])
+                    actions[slug] = wait_action(reason)
+                    waits[slug] = saved["unit"] + " wait " + reason
                     if not saved.get("receipt"):
                         stopped.add(slug)
                 else:
@@ -965,14 +1048,8 @@ def coordinate(ctx):
             action = "reconcile-effects"
         elif state == "completed":
             action = "none"
-        elif "refresh" in state:
-            action = "refresh-checkout"
-        elif "need " in state:
-            action = "verify-inputs"
-        elif any(word in state for word in ("capacity", "path ", "reserved", "wave ")):
-            action = "wait-release"
         else:
-            action = "check-authority"
+            action = actions.get(slug, "check-authority")
         report.append(f"{slug} {state} verified={','.join(proofs[slug]) or '-'} next={action}\n")
     return int(bool(held)), "".join(report)
 

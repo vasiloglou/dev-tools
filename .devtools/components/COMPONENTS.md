@@ -981,7 +981,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: plugins.parity
 - also_runs: phase.state, routing.setup, coders.controller
 - tests: tests/test_process_roadmap.py, tests/test_plugin_parity.py, tests/test_plugins.py, tests/test_sync.py, tests/test_process_roadmap_dispatch.py, tests/test_dispatch_delivery.py
-- reread: 2026-12-16. Dispatch reuses the verified preview graph and checks live authority at phase and close boundaries. A confirmed worker stop releases capacity. Shared writes require the last accepted revision.
+- reread: 2026-12-16. Recheck forward producer updates against the pinned evidence and hold changed inputs. Wait reasons determine the suggested action independently of path and output text. Inline backtick spans leave phase headings visible.
 
 ### milestone.permissions
 - does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.

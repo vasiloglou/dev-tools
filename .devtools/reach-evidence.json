@@ -6210,8 +6210,42 @@
         "stdout": ""
       }
     },
+    "0d313143553015613726bd7671f901e7a4c80e593473ec3ce3c3cffb78f0d8ca": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative union_controls at base line 621. Forecast helper and reference checks remain confined to dependency-exposure. The preview owns a separate reader. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0d396ff234d23fc14fe0d5902a6b3a328c720584c3f910da0923e9b169c91d16": {
       "disposition": "Phase 5. Probes.install line 1192, column 16, hook.unlink. Remove the temporary manual hook before subsequent cases. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0d399c5313d0bcaeedd45162e7f0679a2c7000b4aa5cb468f932e23c455090cb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative union_controls at base line 614. An older installation missing an entire optional entry still skips that entry. The export inventory checks the current package separately. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
       "head": {
         "argv": [
           "--check"
@@ -14667,6 +14701,23 @@
         "stdout": ""
       }
     },
+    "2061aaa4f195eb10054d99d4ae781d8232088a7f5fde5ed1f453c39142984726": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative check_behavior at base line 222. The committed release gate requires the new 204 paths and 59 executable pairs, a complete digest and zero skipped cases. It still rejects incomplete results. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "20767065a9ec9b558c0865c7d326a988287baef4426dcd21e464995db587fa8d": {
       "base": {
         "argv": [
@@ -16793,6 +16844,23 @@
     },
     "25a3602fe63665d2e6f77c6d701a343dd76ecba7f173489c57a2b486c5337897": {
       "disposition": "Phase 5. Probes.install line 1137, column 90, environment. Give the doctor an isolated environment rooted in the disposable home. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "25a9a1b61482fd3b398418b5413727d6fdaa5355fc2c3e01c31fd806bb817584": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative check at base line 3017. Require all 59 executable pairs and every route result. The skipped count must remain zero. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
       "head": {
         "argv": [
           "--check"
@@ -26485,6 +26553,23 @@
         "stdout": ""
       }
     },
+    "3a793103dcd9e15a27a7f67544edb903ec6208284b025a48937d58bf0108d509": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative union_controls at base line 611. The explicit invocation check now visits process-roadmap in both packages. It still reads each skill and its own policy. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3a80ad7a40aa89d65054a8469fce96b56ab739131937d687e9735aba893e5793": {
       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -32553,6 +32638,23 @@
         "stdout": ""
       },
       "disposition": "The release build packages sync and both gate components. Build replay observes defined behavior at both endpoints and does not exercise the marked guards. Focused sync, installation and trial regressions exercise their behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4761203b13e1d7febc58110d44183148aa02cfaffd8dd020b7658ca82d6a5750": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative union_controls at base line 619. Implicit invocation still fails the build. The new preview is included in the policy mutation cases. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
       "head": {
         "argv": [
           "--check"
@@ -38847,6 +38949,23 @@
         "stdout": ""
       },
       "disposition": "PR 147 integration with main after PR 148. Cumulative base removed_arm at skills/milestone/process-phase/scripts/review_tool.py:check_ledger line 2677. Existing disposition and regression checks still apply. Plan answers also bind the recorded reviewers and findings to the stated obligations. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "55066ffc55f82a83a2b54b7d77747591199d3c90dd971370a78ade615bac3f6b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative union_controls at base line 623. Incomplete forecast instructions still raise the same error even after adding the preview to the enclosing loop. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
       "head": {
         "argv": [
           "--check"
@@ -46826,6 +46945,23 @@
         "stdout": ""
       }
     },
+    "657425409ee8f055685823d3bddd9e27771bab1f982b5c2b66edaadbb50d055d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, local check_behavior at base line 222. The committed release gate requires the new 204 paths and 59 executable pairs, a complete digest and zero skipped cases. It still rejects incomplete results. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6579e9842304035eda4a280601eebeced5e45d4d9012c76df3852dd89bb74c56": {
       "base": {
         "argv": [
@@ -51447,6 +51583,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6fc6c2070fb3a425648863400a5ed9aea4dd9c9e63ecc25afe0d97f4125e7598": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative guidance at base line 278. The legacy process-phase alias remains provider specific. Adding the new preview leaves alias handling unchanged. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -56845,6 +56998,23 @@
         "stdout": ""
       }
     },
+    "7b852325cb06d8f4fef3302b77015ed7f4c5b633f51abe0c4fad07d56ed36d3f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative check at base line 3004. Preserve all solo and dual route comparisons after adding coordinator and worker probes. Each provider must agree for both harnesses. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7b89812848e700e0d9e64dac26236f90c077699e04f12710ad7ecf3cc4ae09a8": {
       "disposition": "Phase 8. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -59417,6 +59587,23 @@
         "stdout": ""
       },
       "disposition": "C3 handoff.py line 1817. Retire the pilot-only option validation, selection and error path. Old flags are now unknown arguments. Replay plugin assembly on both revisions. The builder packages the script without calling takeover. Compare against 88f97e9f and exercise the restored hand-off suite separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "810d9a1dbf0b2ff7373360d6903b83c2cd3f323f2af50fe431e77989537e2fee": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, local check at base line 3051. Preserve all solo and dual route comparisons after adding coordinator and worker probes. Each provider must agree for both harnesses. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
       "head": {
         "argv": [
           "--check"
@@ -68211,6 +68398,23 @@
         "stdout": ""
       }
     },
+    "93e13d44b4ff0b49053c730ea9b6fe526fccc063cdbd6a3ce24874ea00f9c5e6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, local check at base line 3064. Require all 59 executable pairs and every route result. The skipped count must remain zero. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "93e5ea3c648b081f6e9359002b745ded45dc722426a8a97ef5f22691bd0da41d": {
       "base": {
         "argv": [
@@ -72407,6 +72611,23 @@
         "stdout": ""
       },
       "disposition": "Workflow routing, roadmap_facts at base line 148. Match the checked out branch against the current phase after combining explicit and inferred registrations. Replay the build for packaging at both endpoints. test_primary_phase_ownership_and_registrations and test_branch_prefix_settings_worktree_and_committed exercise the reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9c74d71bf68940ef2ed1d3974d9b174bd51e4294af5076cf4c8826dbe7a3842a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative union_controls at base line 625. A missing or invalid invocation policy still reports the provider and skill. The test matrix now includes the preview. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
       "head": {
         "argv": [
           "--check"
@@ -83494,6 +83715,23 @@
         "stdout": ""
       }
     },
+    "b4dfe22a816d80a3bd98fc031fc4ed93508eb70bb3a9ba2243ed2fcb83623265": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative union_controls at base line 616. All three explicit skills now share frontmatter validation. The dependency forecast keeps its additional reference check. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b4efd5aa17cd8b3178f079a95e9c51b0aad9befcd19158fbc13549f6f6189bd0": {
       "disposition": "locations at 364, locate(root, sources[PHASE]).is_file. Check for the native phase tool before inferring a bundled phase path from the workflow or provider. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -83920,6 +84158,23 @@
     },
     "b5b57f97db672d45c94bde96fc6771a074301703b06207c2256ba20bc68dc1b7": {
       "disposition": "Probes.install line 842, diagnose. Require exit zero for the configured case and one for the specific capture or comparison gap. The build verifies packaging. The dvtp preview runs this probe separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b5cbff003c3888d8667d24acab9f08a50ddb49d323590829e88c2346034a9ac6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative guidance at base line 272. The new preview requests the milestone workflow. The roadmap phase and dependency exposure keep their phase selection. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
       "head": {
         "argv": [
           "--check"
@@ -117547,6 +117802,23 @@
         "stdout": ""
       },
       "disposition": "Phase 6, merge base skills/workflow-routing/scripts/setup.py main lines 1244\u20131246. Retained. Preview and apply accept each client's delivery choice and explicit provider. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fdac75de5d212a1c77685e950802128b0e9a6b87233c2a0c1404554e60c0a6ff": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Phase 2 review repairs. Recheck the same source span against the rebuilt dispatcher. Parallel milestones phase 2, cumulative guidance at base line 269. The roadmap preview joins the installed workflow guard check. It has the same launcher and harness contract as other milestone entries. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
       "head": {
         "argv": [
           "--check"

@@ -15,6 +15,7 @@ pin), path, sha256, mode and dest (base path or declared artifact destination).
 A decision artifact is UTF-8 JSON. A completed unit needs the whole predecessor
 chain and every declared input at its recorded revision. No self-hash is needed.
 """
+from contextlib import nullcontext
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -24,6 +25,7 @@ import re
 import runpy
 import shutil
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -846,6 +848,156 @@ def test_no_effects(story, capsysbinary, invalid):
         assert out == "error unsupported-operation run\n"
     else:
         assert out.encode() == (NOTES / "phase-1-answers/early.txt").read_bytes()
+
+
+@pytest.fixture
+def dispatch_api():
+    return SimpleNamespace(**runpy.run_path(str(ENTRY.with_name("dispatch.py"))))
+
+
+@pytest.fixture
+def nonfinal_dispatch(story, dispatch_api, monkeypatch, request):
+    from test_process_roadmap_dispatch import Host, seed
+
+    s = story()
+    # Publish both contract outputs before the producer's second phase.
+    for output in s.data["outputs"]:
+        if output["from"] == s.slugs[1]:
+            output["unit"] = P1
+    s.items[1]["writes"][P1].append("exports/comparison/")
+    seed(s, finished=(0,), prefixes={1: [P1]})
+    slug = s.slugs[2]
+    host = Host(s, (2,), 1)
+    monkeypatch.setattr(host, "launch", lambda ticket: ticket)
+    ctx = dispatch_api.Context(s.root, NAME, "codex", [slug], 1, host)
+    request.addfinalizer(ctx.db.close)
+
+    def admit(ev):
+        return dispatch_api.admit((ctx, ev), slug, P1, host=host).handle
+
+    def enter(ticket):
+        worker = dispatch_api.Worker(ticket, host)
+        request.addfinalizer(worker.ctx.db.close)
+        return worker
+
+    def switch(index):
+        git(s.writer, "switch", "-q", s.items[index]["ref"].removeprefix("refs/heads/"))
+
+    def progress(label):
+        switch(1)
+        s.blob("producer-note", label.encode())
+        return s.save(label)
+
+    return SimpleNamespace(s=s, ctx=ctx, host=host, slug=slug, admit=admit, enter=enter,
+                           switch=switch, progress=progress)
+
+
+def test_dispatch_r1_nonfinal_progress_through_accept(nonfinal_dispatch, monkeypatch):
+    case = nonfinal_dispatch
+    s = case.s
+    ev = case.ctx.observe()
+    case.switch(1)
+    s.accept(1, P2)
+    reserve = case.host.reserve
+
+    def advance_at_reserve(ticket):
+        case.progress("during slot reservation")
+        return reserve(ticket)
+
+    monkeypatch.setattr(case.host, "reserve", advance_at_reserve)
+    ticket = case.admit(ev)
+    case.progress("after launch")
+    worker = case.enter(ticket)
+    case.progress("during consumer phase")
+    assert worker.current() == ticket["tip"]
+
+    with monkeypatch.context() as edits:
+        edits.setattr(s, "writer", Path(ticket["checkout"]))
+        revision = s.accept(2, P1)
+    current = worker.current
+
+    def advance_after_current(**kwargs):
+        tip = current(**kwargs)
+        monkeypatch.setattr(worker, "current", current)
+        case.progress("before receipt replay")
+        return tip
+
+    monkeypatch.setattr(worker, "current", advance_after_current)
+    receipt = worker.accept()
+    assert receipt["revision"] == revision
+    owner, = json.loads(case.host.book.read_bytes())["owners"].values()
+    assert owner["receipt"] == receipt
+
+
+@pytest.mark.parametrize("change", ["blob", "record", "plan", "revoked", "rewrite", "transitive",
+                                    "during-replay", "consumer", "coordinator", "starting-ref"])
+def test_dispatch_r1_changed_sources_hold(nonfinal_dispatch, dispatch_api, monkeypatch, change):
+    case = nonfinal_dispatch
+    s = case.s
+    original = case.progress("first successor of published contract")
+    ticket = case.admit(case.ctx.observe())
+    worker = case.enter(ticket)
+    source = s.proofs["contract"]
+    if change == "rewrite":
+        # Both tips descend from the accepted record and carry its exact bytes.
+        git(s.writer, "reset", "--hard", source["record"]["revision"])
+        case.progress("different successor of published contract")
+    elif change in ("blob", "record", "plan", "transitive"):
+        path = {"blob": source["path"], "record": source["record"]["path"],
+                "plan": s.plan(1), "transitive": s.proofs["query"]["path"]}[change]
+        case.switch(0 if change == "transitive" else 1)
+        s.blob(path, b"replaced\n")
+        s.save("change a direct or transitive proof")
+    elif change in ("revoked", "during-replay"):
+        new = case.progress("request a fresh verification")
+        if change == "revoked":
+            s.by_tip[new][s.slugs[1], P1]["record"] = None
+        else:
+            verify = case.host.verify
+
+            def move_during_verify(slug, unit, tip):
+                if (slug, unit, tip) == (s.slugs[1], P1, new):
+                    git(s.writer, "update-ref", source["ref"], original, new)
+                return verify(slug, unit, tip)
+
+            monkeypatch.setattr(case.host, "verify", move_during_verify)
+    else:
+        ref = {"consumer": ticket["ref"], "coordinator": "HEAD",
+               "starting-ref": s.items[0]["base"]["ref"]}[change]
+        git(s.root, "update-ref", ref, original)
+    with pytest.raises(dispatch_api.Held):
+        worker.current()
+    owner, = json.loads(case.host.book.read_bytes())["owners"].values()
+    assert not owner.get("receipt")
+
+
+@pytest.mark.parametrize("opening,ambiguous", [
+    (b"```code``` note", False), (b"   ````code`span", False),
+    (b"```markdown", True), (b"   ~~~info`text", True),
+])
+def test_dispatch_r1_fence_info(dispatch_api, opening, ambiguous):
+    assert dispatch_api.fenced_order(opening + b"\n### Phase 1 - Build\n") is ambiguous
+
+
+@pytest.mark.parametrize("reason,action", [
+    ("need refresh-cache", "verify-inputs"), ("path src/refresh.py", "wait-release"),
+    ("path src/need a.py", "wait-release"), ("refresh src/need a.py", "refresh-checkout"),
+    ("account capacity", "wait-release"), ("milestone authority", "check-authority"),
+])
+def test_dispatch_r1_report_action(dispatch_api, monkeypatch, reason, action):
+    slug = "refresh-capacity"
+    ctx = SimpleNamespace(selected=[slug], grant={"workers": 1},
+                          host=SimpleNamespace(binding=lambda _: None),
+                          observe=lambda: SimpleNamespace(orders={slug: [P1]}, links={}, records={}),
+                          locked=lambda: nullcontext({"owners": {}}))
+
+    def blocked(*args, **kwargs):
+        raise dispatch_api.Wait(reason)
+
+    monkeypatch.setitem(dispatch_api.coordinate.__globals__, "admit", blocked)
+    assert dispatch_api.coordinate(ctx) == (
+        0, f"{slug} {P1} wait {reason} verified=- next={action}\n")
+
 
 # The cases use the Story fixture above. Import once here for the G2 node IDs.
 from test_process_roadmap_dispatch import (
