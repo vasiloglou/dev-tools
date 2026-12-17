@@ -1978,7 +1978,7 @@ def test_gnd_first_selection_sync_upgrade(project, tmp_path, capsys, workflow, s
                              "--format", "json"], cwd=project, capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
     proposal = json.loads(result.stdout)["data"]
-    assert proposal["mode"] == ("native" if saved else "legacy")
+    assert proposal["mode"] == ("native" if saved else "incremental")
     assert proposal["rollback"]["contents"] == saved
     assert snapshot(project) == after and git(project, "rev-parse", "HEAD") == head
 

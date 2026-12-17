@@ -10,6 +10,11 @@ Not every unit of work earns a record. The driving agent works in one of two lan
 
 **Fast lane — the default for routine, reversible work.** Direct edits, focused tests, a smoke run where one applies. No record, no record commit, no experiment, no review round. The evidence is the working tree and the validators' own exit codes. Ask the user for a decision only when a choice materially changes scope or is hard to reverse.
 
+For a fast-lane rule or constraint change, follow **GND-first** in
+`{{devtools:skill_root}}/components/references/rules.md`. Run
+`phase_tool.py adoption --fast-lane ID --permit ACTION` for the affected
+decision. Start with one example and leave other decisions alone.
+
 **Evidence lane — entered when risk justifies it.** A full experiment for genuine uncertainty about behavior; a drift check when a generated or derived surface may have diverged from its source; the project's review instrument (`references/project.md`) for destructive, ambiguous, security-sensitive, or high-blast-radius decisions; and a durable milestone record for each such **material event** — a completed phase, a closed experiment, an accepted change of contract, a review run, a refusal that taught something.
 
 Two rules keep the lanes honest:

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Use the managed project instructions to reach the existing application skills on both harnesses.",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "25f9797c0b434305a1733f28b79a8bb7"
+  ],
+  "version": 1,
+  "id": "2884cf22b6cb475ea42f486579b65538"
+}

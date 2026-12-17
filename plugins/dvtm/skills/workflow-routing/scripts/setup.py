@@ -1028,6 +1028,12 @@ def claude_imports(content):
         yield from re.finditer(rb"(?<![\w@/(])@(?:\./)?AGENTS\.md(?=$|\s|`)", line)
 
 
+GND_FIRST = ("Use GND first unless the project selects Legacy. For a fast-lane fix changing a rule or constraint, "
+             "run `phase_tool.py adoption --fast-lane ID --permit first|extend|new` with one action. "
+             "Follow the returned skill for that decision only. Prove one example and a refusal. "
+             "Skip this for purely procedural edits.")
+
+
 def render_guidance(root, config, routes, agents, claude, *, legacy=False):
     section = section_offsets(agents)
     begin, end = section or (len(agents), len(agents))
@@ -1067,6 +1073,7 @@ def render_guidance(root, config, routes, agents, claude, *, legacy=False):
                  f"when installed. For takeover, open {skill('dev-takeover')} when installed. "
                  f"Follow `{route.policy.relative_to(root)}`.")
         lines.append(line)
+    lines.append(GND_FIRST)
     lines.append("Follow applicable subtree instructions and project lanes. Explicit read-only requests "
                  "for current repository or phase facts can be answered directly from the relevant files.")
     if workflow == "phase":
@@ -1098,7 +1105,8 @@ def check_prior_guidance(root, previous, routes, before, proposed, pending):
              for client, route in routes.items()}
     for legacy in (False, True) if "providers" not in previous else (False,):
         expected, _ = render_guidance(root, previous, prior, agents, before["CLAUDE.md"][0], legacy=legacy)
-        if agents == expected:
+        # Provider changes also accept the exact managed block shipped before GND-first.
+        if agents == expected or agents == expected.replace((GND_FIRST + "\n").encode(), b"", 1):
             return
     raise Conflict("AGENTS.md: restore the previous managed guidance before changing providers")
 
@@ -1380,8 +1388,8 @@ def configure(root, args):
     agents, claude = render_guidance(root, config, routes, before["AGENTS.md"][0], before["CLAUDE.md"][0])
     if args.action == "preview":
         print(OFFER)
-        print("Preview GND adoption separately for new work with phase_tool.py adoption --preview incremental "
-              "(existing projects) or --preview native (new projects).")
+        print("GND-first includes the fast lane. To override the default, run phase_tool.py adoption --preview "
+              "incremental, --preview native or --preview legacy.")
     try:
         startup, revisions = readiness_plan(root, args, config, routes, inputs, hooks)
         locations, observed, changes, transition, final = hooks["plan"](

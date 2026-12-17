@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the phase reader and GND prerequisite model for the same decisions in plans and direct fixes.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/components/scripts/rules_check.py"
+  ],
+  "receipts": [
+    "234a2cd2876a4149ae4865dd9e48cbb3"
+  ],
+  "version": 1,
+  "id": "64769b804c424dd786439fc294dac0da"
+}

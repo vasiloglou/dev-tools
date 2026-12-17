@@ -1142,6 +1142,9 @@ def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
 
 def prerequisite_counts(facts, types):
     """Validate the supplied inventory before comparing GND's binding counts."""
+    # Older edge-only populations have neither decision relation.
+    if isinstance(facts, dict) and not facts.keys() & {'selected_decision', 'application_route'}:
+        facts.update(selected_decision=[], application_route=[])
     if not isinstance(facts, dict) or facts.keys() != types['facts'].keys():
         raise Problem('incomplete prerequisite population')
     inventories = {}
@@ -1157,11 +1160,12 @@ def prerequisite_counts(facts, types):
     outcomes = inventories['selected_outcome']
     if not outcomes or any((row['outcome'],) not in outcomes for rows in facts.values() for row in rows):
         raise Problem('missing selected outcome')
-    return {'outcome_inventory_complete': len(outcomes), 'prerequisite_supported': len(facts['proposed_edge'])}
+    return {'outcome_inventory_complete': len(outcomes), 'prerequisite_supported': len(facts['proposed_edge']),
+            'decision_has_application': len(facts['selected_decision'])}
 
 
 def prerequisite_rules(pop_path, *, as_json):
-    """Require both installed guarded rules and a verdict over every supplied binding."""
+    """Require all installed guarded rules and a verdict over every supplied binding."""
     try:
         path = Path(__file__).resolve().parents[1] / 'references/phase-prerequisite-rules.json'
         pack = json.loads(path.read_bytes())
@@ -1189,7 +1193,7 @@ def prerequisite_rules(pop_path, *, as_json):
             if row['verdict'] not in ('pass', 'fail') or (row['verdict'] == 'fail' and not broken):
                 raise Problem(f'GND could not judge {name}')
         results = [dict(rule=r['id'], binding=b, remedy=r['remedy']) for _, r, b, _ in broken]
-        allowed = (0,) if counts['prerequisite_supported'] else (0, 2)
+        allowed = (0,) if all(counts.values()) else (0, 2)
         if unclear or (not results and report['exit_code'] not in allowed):
             raise Problem('inconsistent prerequisite verdict')
     except (Problem, OSError, ValueError, KeyError, TypeError, AttributeError) as exc:

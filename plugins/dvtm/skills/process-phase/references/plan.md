@@ -99,8 +99,10 @@ Plan for parallelism explicitly. A strictly sequential chain is the most expensi
 - A task should normally land within one to two hours.
 
 Before approving a new plan set, run the delivered `phase_tool.py adoption`
-and show the mode and source. Offer `adoption --preview incremental` for an
-existing project or `--preview native` for a new one. Review the named
+and show the mode and source. GND-first defaults to Native before the first
+commit and Incremental thereafter. Legacy requires an explicit selection.
+Preview overrides with `adoption --preview incremental` or `--preview native`.
+Use the **GND-first** route below for the first example. Review the named
 decisions, first consumer, input baseline and application action with the
 owner. On resume or gap-plan reapproval, retain the original selection.
 

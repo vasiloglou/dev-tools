@@ -1,19 +1,21 @@
 ---
 name: gnd-existing-applications
-description: Use on explicit request for first adoption of GND in one part of an existing application or to extend a modeled application under an approved plan.
+description: Use for an authorized GND-first change to one part of an existing application or to extend its model.
 disable-model-invocation: true
 ---
 
 # Adopt or extend GND in an existing application
 
-Start only when the user selects this skill. Obtain the approved plan, target,
-GND revision, selected behavior and permitted changes. Keep the empty-directory
-rule for new applications.
+Use this skill for an authorized GND-first change or an explicit conversion.
+Obtain explicit permission to change the application. The owner's request
+can already cover the change. Use the approved plan or, in the fast lane,
+the requested decision, first consumer and fixed example. Confirm the target,
+pinned GND revision and permitted changes. Leave unrelated behavior alone.
 
-During selected planning, use `phase_tool.py adoption --permit first` for a
-requested first adoption or `--permit extend` for a requested extension. Add
-`--milestone NAME` or `--phase NN`. Review the returned baseline, decision IDs
-and first consumer. Obtain explicit permission to change the application.
+Use `phase_tool.py adoption --permit first` for one unmodeled part or
+`--permit extend` for a connected model. Add `--fast-lane ID`,
+`--milestone NAME` or `--phase NN`. Check the route against the approved
+scope. A route alone grants no permission.
 
 ## Freeze the baseline
 
@@ -37,8 +39,8 @@ and first consumer. Obtain explicit permission to change the application.
 - For a connected model, verify ownership, validation, conformance and the
   actual operation behind the public call. On a first adoption request,
   report that extension applies and stop without writes. Proceed to the
-  approved change only on an explicit extension request.
-- With no model or integration artifacts, require explicit first adoption
+  approved change when the request covers the extension.
+- With no model or integration artifacts, confirm the request covers first adoption
   and a fresh destination for generated files. Follow recovery below.
 - Stop without writes on partial, conflicting or ambiguous evidence, an
   occupied destination without a working integration, or a missing model

@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "2e7abc77da2df18b092fa641cc622a7b6512dd331f9746ca97d11a52c8c57f8d"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "d69fad1a61b46611804808e0d3555c1cd9d2182d6ec5a8dcfd3bb09565ac8197"
+CASE_SHA256 = "293e89a660c346ff4752cabd881063bb8cc8d6ac8c03f17ecb5324593ee8446e"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1339,6 +1339,9 @@ print(sys.argv[1])
         mode = "incremental" if workflow == "milestone" else "native"
         contents = json.dumps(dict(version=1, mode=mode)) + "\n"
         setting = ".devtools/gnd-adoption.json"
+        (project / setting).unlink(missing_ok=True)
+        default = json.loads(command(reader, "adoption", "--format", "json")[0])["data"]
+        observed(default["mode"], "incremental")
         (project / setting).write_text(contents)
         if workflow == "milestone":
             selector = ["--milestone", "sample"]
@@ -3091,6 +3094,9 @@ sys.exit(code)
 
     def roadmap_approval(self, path, project):
         """Remove only one task claim, then restore it under the same test lock."""
+        # This probe isolates task coverage under the explicit Legacy policy.
+        (project / ".devtools/gnd-adoption.json").write_text('{"version":1,"mode":"legacy"}')
+        invoke(project, "git", "add", ".devtools/gnd-adoption.json")
         invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
                "commit", "-qm", "Before planning", "--allow-empty")
         state = project / ".planning/STATE.md"

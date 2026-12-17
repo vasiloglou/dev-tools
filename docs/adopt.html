@@ -880,13 +880,17 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     To disable a route or move between plugin and sync, use that client's current setup script
     while it is still installed. Supply the other client's plugin root if it
     has one. Retire different installations one at a time.</p>
-  <h3 id="gnd-adoption">Preview GND adoption for future plans</h3>
-  <p>Run the delivered phase tool from the project root. The <code>adoption</code>
-    command shows the effective mode, its source and the decisions it covers.
-    With no selection, Legacy keeps existing gates and optional prerequisite checks.
-    Preview Incremental for an existing project to assess new and materially changed
-    decisions. Preview Native for a new project to assess all applicable decisions
-    in the new work.</p>
+  <h3 id="gnd-adoption">Use GND first in both lanes</h3>
+  <p>Run <code>phase_tool.py adoption</code> to see the effective mode.
+    Native covers all applicable decisions before the first commit. After that,
+    Incremental covers new and materially changed decisions. An explicit setting
+    wins. Pin Native to keep it across commits or choose Legacy to opt out.</p>
+  <p>For a fast-lane rule change, start with one example. Run
+    <code>phase_tool.py adoption --fast-lane renew --permit first</code> to
+    recover one existing decision. Use <code>extend</code> for a connected
+    model or <code>new</code> for a new application in an empty destination.
+    Follow the returned skill within the approved scope. Verify acceptance
+    and refusal through the first consumer. Skip this for procedural edits.</p>
   <pre class="code">"$P/bin/dvt-python" "$P/skills/process-phase/scripts/phase_tool.py" adoption --preview incremental --format json</pre>
   <p>Set <code>P</code> to the installed plugin directory. For sync, use
     <code>.devtools/bin/dvt-python</code> and the synced reader. If a milestone sync

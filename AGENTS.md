@@ -59,6 +59,12 @@ ruling), "another pass" (a review round), "the fix list" (the findings ledger).
   `adopt-devtools`).
 - `dvt`: the marketplace, and the prefix of the plugins (`dvtp`, `dvtm`).
 
+## GND-first
+
+Use Incremental even in the fast lane. For each new or changed rule, follow
+the installed components skill's GND-first guidance. Prove one example with
+the real consumer. Leave unrelated decisions alone.
+
 ## Commands
 
 Run only checks focused on the change, via SSH on `beast-3`, including at milestone

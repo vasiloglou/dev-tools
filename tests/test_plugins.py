@@ -229,9 +229,51 @@ def test_gnd_first_selection_installed_planning(installed, plugin):
     done = run(project, tool, "adoption", "--preview", "native", "--format", "json")
     assert done.returncode == 0, done.stdout + done.stderr
     data = json.loads(done.stdout)["data"]
-    assert data["mode"] == "legacy" and data["source"] == "default" and "route" not in data
+    assert data["mode"] == "native" and data["source"] == "default" and "route" not in data
     assert json.loads(data["preview"]["contents"]) == {"version": 1, "mode": "native"}
     assert not selection.exists() and snapshot(release) == before
+
+
+@pytest.mark.parametrize("plugin", PLUGINS)
+def test_gnd_first_fast_lane(installed, plugin):
+    release, project = installed(plugin)
+    units = release / "skills"
+    tool = units / "process-phase/scripts/phase_tool.py"
+    setting = project / ".devtools/gnd-adoption.json"
+    judge = os.environ.get("GND_COMMAND") or shutil.which("gnd")
+    assert judge
+    (setting.parent / "rules_check.settings.json").write_text(json.dumps({"gnd_command": judge}))
+
+    def adoption(*args, code=0):
+        done = run(project, tool, "adoption", "--format", "json", *args)
+        assert done.returncode == code, done.stdout + done.stderr
+        return json.loads(done.stdout)["error" if code else "data"]
+
+    decision = ("--fast-lane", "renew")
+    assert adoption(*decision, "--permit", "new")["route"]["skill"] == "gnd-application"
+    (project / "library.py").write_text("limit = 3\n")
+    subprocess.run(["git", "add", "library.py"], cwd=project, check=True)
+    subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=test@example.com",
+                    "commit", "-qm", "Existing library"], cwd=project, check=True)
+    assert adoption()["mode"] == "incremental"
+    assert "decision_has_application" in adoption(*decision, code=1)["message"]
+    assert adoption("--fast-lane", "  ", "--permit", "first", code=1)["code"] == "BAD_ADOPTION"
+    adoption(*decision, "--phase", "01", "--permit", "first", code=2)
+    for action in ("first", "extend"):
+        route = adoption(*decision, "--permit", action)["route"]
+        assert route == dict(decisions=["renew"], application=action, skill="gnd-existing-applications")
+    assert not setting.exists() and not (project / ".planning").exists()
+    setting.write_text('{"version":1,"mode":"legacy"}')
+    assert adoption()["mode"] == "legacy"
+    assert "route" not in adoption(*decision)
+    setting.write_text('{"version":1,"mode":"native"}')
+    assert adoption()["mode"] == "native"
+    pack = units / "components/references/phase-prerequisite-rules.json"
+    model = json.loads(pack.read_bytes())
+    guard = next(r for r in model["rules"] if r["id"] == "decision_has_application")
+    guard["consequent"] = {"absence": guard["antecedent"][0]}
+    pack.write_text(json.dumps(model))
+    assert "decision_has_application" in adoption(*decision, "--permit", "extend", code=1)["message"]
 
 
 def test_the_plugins_are_what_a_build_writes():

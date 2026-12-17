@@ -72,6 +72,8 @@ def new_project(tmp_path, *init, commit_checks_dest=None):
     (root / ".devtools.toml").write_text(config)
     subprocess.run(["git", "init", "-q", "-b", "main", *init, str(root)], check=True)
     assert sync.main(["apply", "--project", str(root)]) == 0
+    # These existing phase fixtures deliberately use the pre-adoption plan format.
+    (root / ".devtools/gnd-adoption.json").write_text('{"version":1,"mode":"legacy"}')
     return root
 
 
@@ -573,6 +575,7 @@ def setup_widget_roadmap(project):
 
 
 def test_a_new_project_is_clean_after_sync_and_setup(project):
+    (project / ".devtools/gnd-adoption.json").unlink()
     assert (project / "docs/components/COMPONENTS.md").is_file(), "the first sync writes a starter catalog"
     proof = project / "docs/components/verification.json"
     assert not proof.exists()
@@ -585,6 +588,7 @@ def test_a_new_project_is_clean_after_sync_and_setup(project):
     code, env = phase(project, "setup", "--name", "widget")
     assert code == 0 and len(env["data"]["created"]) == 12
     assert "AGENTS.md" in env["data"]["created"] and "trial --new" in (project / "AGENTS.md").read_text()
+    assert "adoption --fast-lane" in (project / "AGENTS.md").read_text()
     commit(project)
     code, env = phase(project, "check", "--all")
     assert code == 0, env
@@ -6552,6 +6556,7 @@ class ProgressProject:
         git_in(self.root, "init", "-q", "-b", "main")
         config = self.root / ".devtools"
         config.mkdir()
+        (config / "gnd-adoption.json").write_text('{"version":1,"mode":"legacy"}')
         self.routing = config / "workflow-routing.json"
         self.routing.write_text(json.dumps(dict(version=1, workflow=workflow,
                                                 delivery=dict(codex="plugin", claude="plugin"),
@@ -9697,7 +9702,7 @@ class MvpProject(ProgressProject):
                    project_sha256=progress_digest(self.planning / "PROJECT.md"), plan_sha256=progress_digest(self.plan),
                    plan_record=self.gate.name, plan_record_sha256=progress_digest(self.gate),
                    spec_sha256=progress_digest(spec), branch="topic/work", base_branch="main", previous=None,
-                   paths=["reader.py" if key == "READ" else "scan.py", "tests/test_scan.py"],
+                   paths=["reader.py" if key == "READ" else str(self.scanner.relative_to(self.root)), "tests/test_scan.py"],
                    dependencies={prior.stem[4:]: progress_digest(prior)} if prior else {},
                    decision="delegated (auto=true) approved" if delegated else "owner approved",
                    hook_exception="owner approved", delegation_sha256=None,
@@ -9711,7 +9716,16 @@ class MvpProject(ProgressProject):
         corpus = ROOT / ".planning/milestones/mvp-first-planning/notes/phase-1-corpus/sample"
         shutil.copytree(corpus, self.root / "sample")
         self.tests.parent.mkdir()
-        self.tests.write_text(LIST_TEST)
+        self.tests.write_text(LIST_TEST.replace("scan.py", str(self.scanner.relative_to(self.root))))
+
+    def index_scanner(self, workflow):
+        from test_ontology_admission import verify_entry_fixture
+        catalog = self.root / "docs/components/COMPONENTS.md"
+        if "widget.scan" not in catalog.read_text():
+            with catalog.open("a") as stream:
+                stream.write(entry("widget.scan", "List files in a folder.", "src/scan.py"))
+        verify_entry_fixture(self.root, self.plugin / "skills/components/scripts", workflow=workflow,
+                             component="widget.scan", positive="list files")
 
     def historical_listing(self, count=2, *, broken=False):
         self.declare(count=count)
@@ -10268,17 +10282,15 @@ class RoadmapScan(MvpProject):
         self.run("advance", "--to", "context_approved", "--allow-missing-hook", "DEC-099")
         self.tests = self.root / ROADMAP_NODE.split("::")[0]
         self.tests.parent.parent.mkdir(parents=True)
+        self.scanner = self.root / "src/scan.py"
         self.sample()
-        self.scanner = self.root / "scan.py"
+        self.scanner.parent.mkdir()
         self.scanner.write_text(SCAN + "print('pending')\n")
-        catalog = self.root / "docs/components/COMPONENTS.md"
-        catalog.parent.mkdir(parents=True)
-        catalog.write_text("# Components\n")
         skill = self.plugin / "skills/process-phase"
-        shutil.copyfile(skill / "pytest/phase_selection.py", self.root / "conftest.py")
+        shutil.copyfile(skill / "pytest/phase_selection.py", self.root / "tests/conftest.py")
         options = {"collect": "--collect-only", "missing": "-k test_filters_files"}.get(mode, "")
-        (self.root / "pytest.ini").write_text(f"[pytest]\nphase_planning_dir = my plans\naddopts = {options}\n")
-        source = LIST_TEST + ROADMAP_TESTS + ("" if single else FILTER_TEST)
+        (self.root / "pytest.ini").write_text(f"[pytest]\ntestpaths = tests\nphase_planning_dir = my plans\naddopts = {options}\n")
+        source = (LIST_TEST + ROADMAP_TESTS + ("" if single else FILTER_TEST)).replace("'scan.py'", "'src/scan.py'")
         body = '    assert request.config.getoption("--phase") in ("1", "01")\n'
         if mode == "skip":
             body += '    import pytest\n    pytest.skip("scanner unavailable")\n'
@@ -10297,6 +10309,7 @@ class RoadmapScan(MvpProject):
         (self.evidence / "prove.md").write_text(proof.split("| G1 | | | | | | | | | | | |")[0])
         lock = self.run("testlock", "--phase", "01", "--write", "--fixture", "sample")
         self.lock = self.root / lock["lock"]
+        self.index_scanner("phase")
         commit(self.root)
 
     def prepare_scan(self, *, single=False, mode=None):
@@ -10308,13 +10321,13 @@ class RoadmapScan(MvpProject):
         self.first = self.folder / "01-01-PLAN.md"
         self.second = self.folder / "01-02-PLAN.md"
         check = "python -m pytest -q --phase 01"
-        plan = plan_text("01", files="`scan.py`", test="test_lists_files")
+        plan = plan_text("01", files="`src/scan.py`", test="test_lists_files")
         plan = plan.replace("pytest tests/unit -q", check + " " + ROADMAP_NODE)
         if not single:
             hidden = ROADMAP_NODE.replace("lists_files", "skips_hidden")
             plan = plan.replace(ROADMAP_NODE + "]", f"{ROADMAP_NODE}, {hidden}]")
             plan = plan.replace(ROADMAP_NODE + "`", f"{ROADMAP_NODE}`, `{hidden}`", 1)
-            second = plan_text("02", 2, "[01-01]", "`scan.py`", "test_filters_files")
+            second = plan_text("02", 2, "[01-01]", "`src/scan.py`", "test_filters_files")
             self.second.write_text(second.replace("pytest tests/unit -q", check))
         self.first.write_text(plan.replace("wave: 1", f"wave: 1\nmvp_case: {ROADMAP_NODE}"))
 
@@ -10336,9 +10349,9 @@ class RoadmapScan(MvpProject):
         git_in(self.root, "switch", "-q", start["integration_branch"])
         suffix = FILTER if wave == "2" else ""
         self.scanner.write_text(ROADMAP_SCAN + suffix + ("print(names[0])\n" if broken else PRINT_NAMES))
-        git_in(self.root, "commit", "-qm", "Scanner", "--only", "scan.py")
+        git_in(self.root, "commit", "-qm", "Scanner", "--only", "src/scan.py")
         tip = git_in(self.root, "rev-parse", "HEAD")
-        self.observe("python scan.py sample", output="a.txt\n" if broken else "a.txt\nb.csv\n")
+        self.observe("python src/scan.py sample", output="a.txt\n" if broken else "a.txt\nb.csv\n")
         if broken:
             assert "b.csv" in self.observe("python -m pytest -q --phase 01 " + ROADMAP_NODE, code=1)
         git_in(self.root, "switch", "-q", "phase/01-scan")
@@ -10384,7 +10397,7 @@ def prerequisite_scan(p, harness, *, renamed=False):
              if path.is_file()]
     tree = hashlib.sha256(json.dumps(pairs, separators=(",", ":")).encode()).hexdigest()
     outcome, reader, export = ("inventory", "load", "publish") if renamed else ("list", "reader", "export")
-    command = "python scan.py sample"
+    command = f"python {p.scanner.relative_to(p.root)} sample"
     common = dict(outcome=outcome, input=dict(revision=git_in(p.root, "rev-parse", "HEAD"),
                                               path="sample", sha256=tree), command=command)
     evidence = p.root / "evidence"
@@ -10558,10 +10571,10 @@ def prerequisite_planning(p, harness, case):
     pack.write_text(json.dumps(rules))
     prerequisite_check(p, 1)
     pack.write_bytes(saved)
-    ids = ("prerequisite_supported", "outcome_inventory_complete")
+    ids = ("prerequisite_supported", "outcome_inventory_complete", "decision_has_application")
     for state, count in (("indeterminate", 1), ("pass", 0)):
         rows = [dict(verdict(name, state if i == 0 else "pass"),
-                     guarded_antecedent=dict(binding_count=count if i == 0 else 1, first_empty_atom_index=None))
+                     guarded_antecedent=dict(binding_count=(count, 1, 0)[i], first_empty_atom_index=None))
                 for i, name in enumerate(ids)]
         fake_gnd(p.root, gnd_report(*rows, rules=ids, version=16), newer=True, settings=p.gnd_settings)
         prerequisite_check(p, 1)
@@ -10595,6 +10608,7 @@ def selection_scan(p, harness, mode):
 def test_gnd_first_selection_T1_preview(mvp):
     p = mvp
     path = p.root / ".devtools/gnd-adoption.json"
+    path.unlink()
     for prior in (None, '{ "version": 1, "mode": "native" }\n'):
         if prior:
             path.write_text(prior)
@@ -10603,7 +10617,7 @@ def test_gnd_first_selection_T1_preview(mvp):
         for mode in ("legacy", "incremental", "native"):
             result = p.run("adoption", "--preview", mode)
             assert set(result["modes"]) == {"legacy", "incremental", "native"}
-            assert result["mode"] == ("native" if prior else "legacy")
+            assert result["mode"] == ("native" if prior else "incremental")
             assert result["source"] == (".devtools/gnd-adoption.json" if prior else "default")
             assert result["file"] == ".devtools/gnd-adoption.json"
             assert json.loads(result["preview"]["contents"]) == dict(version=1, mode=mode)
@@ -10623,9 +10637,14 @@ def test_gnd_first_selection_T1_preview(mvp):
 
 def selection_routes(p, harness):
     plan = selection_scan(p, harness, "incremental")
+    (p.root / ".devtools/gnd-adoption.json").unlink()
+    commit(p.root)
     p.subject.parent.mkdir(parents=True, exist_ok=True)
     original = p.subject.read_text() if p.subject.exists() else "# Scanner\n"
     scope = plan["adoption"]
+    p.subject.write_text(original + prerequisite_line({k: v for k, v in plan.items() if k != "adoption"}))
+    prerequisite_check(p, 1, "expected dvt-prerequisites with incremental adoption")
+
     def declare(**changes):
         p.subject.write_text(original + prerequisite_line(dict(plan, adoption=dict(scope, **changes))))
 
@@ -10645,6 +10664,8 @@ def selection_routes(p, harness):
         assert route == dict(skill=skill, **dict(scope, application=action), input=plan["input"])
         assert progress_files(p.root) == before
     declare(application="none")
+    prerequisite_check(p, 1, "decision_has_application")
+    declare(application="none", decisions=[])
     prerequisite_check(p, 0)
     p.run("adoption", "--permit", "first", *p.selector, error="BAD_ADOPTION")
     declare()
@@ -10787,6 +10808,7 @@ def test_gnd_first_selection_review_missing_milestone_declaration(mvp):
 
 def test_gnd_first_selection_review_legacy_milestone(mvp):
     p = mvp
+    (p.root / ".devtools/gnd-adoption.json").unlink()
     p.declare()
     p.approve()
     p.transition("start")
@@ -10812,6 +10834,7 @@ def test_gnd_first_selection_review_legacy_catalog(roadmap_scan):
 
 
 def test_gnd_first_selection_review_pre_catalog_approval(project):
+    (project / ".devtools/gnd-adoption.json").unlink()
     first = planned(project)
     first.with_name("01-02-PLAN.md").write_text(plan_text("02", 2, "[01-01]"))
     state(project, phase_status="plan_approved")
@@ -10893,6 +10916,7 @@ def test_gnd_first_selection_review_settings_loop(roadmap_scan):
     plan = prerequisite_scan(p, "codex")
     p.context.write_text(p.context.read_text() + prerequisite_line(dict(plan, edges=[])))
     setting = p.root / ".devtools/gnd-adoption.json"
+    setting.unlink()
     setting.symlink_to(setting.name)
     p.run("adoption", error="BAD_ADOPTION", message=setting.name)
     p.run("check", "--prerequisites", *p.selector, error="BAD_PREREQUISITE", message=setting.name)
@@ -10913,8 +10937,9 @@ def test_gnd_first_core_planning_roadmap(roadmap_scan, harness, case):
 
 
 def prerequisite_filter_outputs(p, locked):
-    p.observe("python scan.py sample", output="a.txt\nb.csv\n")
-    p.observe("python scan.py sample --suffix .txt", output="a.txt\n")
+    command = f"python {p.scanner.relative_to(p.root)} sample"
+    p.observe(command, output="a.txt\nb.csv\n")
+    p.observe(command + " --suffix .txt", output="a.txt\n")
     p.observe(locked)
     scanner = p.scanner.read_text()
     assert FILTER in scanner
@@ -10924,6 +10949,10 @@ def prerequisite_filter_outputs(p, locked):
 
 def test_gnd_first_core_T4_milestone(mvp):
     p = mvp
+    p.scanner = p.root / "src/scan.py"
+    p.scanner.parent.mkdir()
+    p.scanner.write_text(SCAN + "print('pending')\n")
+    p.index_scanner("milestone")
     plan = prerequisite_scan(p, p.harness)
     selected = prerequisite_line(dict(plan, edges=plan["edges"][:1]))
     p.declare(extra=selected)
@@ -10931,7 +10960,7 @@ def test_gnd_first_core_T4_milestone(mvp):
     p.approve(legacy=True)
     p.historical_start(p.notes)
     p.scanner.write_text(SCAN + "print(names[0])\n")
-    p.observe("python scan.py sample", output="a.txt\n")
+    p.observe("python src/scan.py sample", output="a.txt\n")
     failed = p.prove(legacy=True, code=1)
     assert "b.csv" in failed.read_text()
     p.refuse("complete", "latest exit 0|successful LIST")
@@ -10942,6 +10971,7 @@ def test_gnd_first_core_T4_milestone(mvp):
     p.approve()
     p.transition("start")
     p.scanner.write_text(SCAN + PRINT_NAMES)
+    p.index_scanner("milestone")
     first = p.prove()
     assert p.unit("complete")["record_sha256"] == progress_digest(first)
     p.approve("phase-2", "FILTER", BOTH, first)
@@ -10957,8 +10987,8 @@ def test_gnd_first_core_T4_milestone(mvp):
     p.unit("start", phase="phase-2", expect=token, error="UNCOMMITTED", message="reader-plan.md")
     p.plan.write_text(original)
     p.transition("start", "phase-2")
-    assert p.tests.read_text() == LIST_TEST
-    p.tests.write_text(LIST_TEST + FILTER_TEST)
+    assert p.tests.read_text() == LIST_TEST.replace("scan.py", "src/scan.py")
+    p.tests.write_text((LIST_TEST + FILTER_TEST).replace("scan.py", "src/scan.py"))
     p.scanner.write_text(SCAN + FILTER + PRINT_NAMES)
     p.observe(BOTH)
     prerequisite_filter_outputs(p, LIST)
