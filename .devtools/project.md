@@ -69,7 +69,8 @@ adoption, integration and publication under their separate owner gates.
    pause new selections. The only approved active interval is 5. Use this
    local opt-in for both primaries and the full rotation. Omitting
    `primaries` permits only Codex by default. Omitting `coders` permits no
-   trials. Respect narrower lists and caps. Never expand local consent.
+   trials. Set `max_runs_per_phase` explicitly to 0, 1 or 2. The released
+   default of 3 exceeds the owner's limit. Never expand local consent.
 
    ```toml
    [trials]
@@ -86,42 +87,75 @@ adoption, integration and publication under their separate owner gates.
    brief, explicit files, requirements, line budget and focused acceptance
    cases that can be locked. Exclude reviews, planning, generated-only work
    and repairs of the same job.
-2. Alternate the primary between Codex and Claude across sampled phases,
-   starting with Codex. At intake use the opposite of the most recent
-   sampled phase's driver in committed history. Arrange that harness as
-   driver before approval. If the driver is fixed, honor it and record a
-   missed rotation. Use a separate worker of the driving harness as primary
-   and reserve the other harness for independent review.
+2. At intake consider only the project's Codex and Claude identities with
+   an available unrestricted pool entry and local `primaries` consent
+   by tool or full identity. With both eligible, alternate across sampled
+   phases, starting with Codex and then using the opposite of the latest
+   committed sampled driver. With one eligible, keep that driver. With
+   neither, skip comparisons. Honor a fixed driver and skip comparisons if
+   it is ineligible. Arrange the driver before approval. Use a separate
+   worker of that harness as primary and reserve the other for review.
 3. Fix the primary IDs before sampling. Set `JOB` to `NAME/phase-N/PRIMARY_ID`,
    `P` to the released plugin root and `PRIMARY` to the exact tool/model.
-   Run the installed selector below for each eligible job. An empty list
+   From the repository root run the selector for each eligible job. An empty list
    skips the job. On a configuration error, stop selection and report it.
    The approved interval of 5 selects about 20% by SHA-256.
    Milestone admission treats `trial_of` as an explicit request and skips
    sampling, so select here and preserve the result on resume.
 
    ```sh
-   "$P/bin/dvt-python" "$P/skills/process-phase/scripts/coder_pool.py" show --json |
-     "$P/bin/dvt-python" -I -B -c '
-   import json, runpy, sys
-   policy = json.load(sys.stdin).get("trials")
-   select = runpy.run_path(sys.argv[1])["trial_candidates"]
-   if policy and policy["every"] not in (0, 5):
+   "$P/bin/dvt-python" -I -B -c '
+   import json, re, runpy, sys
+   from pathlib import Path
+   skills, job, primary = sys.argv[1:]
+   pool = runpy.run_path(skills + "/process-phase/scripts/coder_pool.py")
+   config = pool["load_config"](Path.cwd())
+   resolved = pool["resolve"](config, pool["detect"]())
+   policy = resolved.get("trials")
+   if not policy or not policy["every"] or not policy["max_runs_per_phase"]:
+       print([])
+       sys.exit()
+   if policy["every"] != 5:
        sys.exit("dev-tools trials require every = 5 or every = 0 to pause")
-   enabled = policy and policy["max_runs_per_phase"]
-   print(select(policy, sys.argv[2], sys.argv[3], False) if enabled else [])
-   ' "$P/skills/coders/scripts/coders_tool.py" "$JOB" "$PRIMARY"
+   if policy["max_runs_per_phase"] > 2:
+       sys.exit("Set max_runs_per_phase explicitly to 0, 1 or 2")
+   limits = pool["table"](config, "parallel")
+   if any(type(limits.get(k)) is not int or limits[k] < 1 for k in pool["LIMITS"]):
+       sys.exit("Check the project parallel limits")
+   coders = resolved["coders"]
+   if not pool["table"](config, "roles").get("coders") or coders["fallback"]:
+       sys.exit("An explicit coder pool is required")
+   ident = runpy.run_path(skills + "/process-phase/scripts/milestone_execution.py")["IDENT"]
+   keys = [(r["tool"], r["model"], r["account"]) for r in coders["pool"]]
+   if len(set(keys)) != len(keys) or any(not re.fullmatch(ident, k[2]) for k in keys):
+       sys.exit("Check account names and duplicates in the local coder pool")
+   team = pool["load_toml"](Path(pool["TEAM_CONFIG"]))["roles"]["coders"]
+   available = {r["tool"] + "/" + (r["model"] or "default")
+                for r in coders["pool"] if r["risk"] == "any"}.intersection(team)
+   select = runpy.run_path(skills + "/coders/scripts/coders_tool.py")["trial_candidates"]
+   drivers = ("codex", "claude")
+   eligible = primary in available and primary.partition("/")[0] in drivers
+   choices = select(policy, job, primary, False) if eligible else []
+   print(json.dumps([c for c in choices if c in available and c.partition("/")[0] not in drivers]))
+   ' "$P/skills" "$JOB" "$PRIMARY"
    ```
 
 4. Allow **two extra coder runs per phase** across all waves, or fewer if
    local limits are tighter. In job-key order give one trial to each sampled
    job first, then a second distinct trial if capacity remains. Rotate through
    GLM, Kimi, DeepSeek, Qwen 4 Max, GLM, Kimi, DeepSeek, Qwen 4 Max, Gemini.
-   Start at GLM and advance once per prior admitted trial track. Count
-   committed `phase-N-wave-K-start.json` assignments with `trial_of` once,
-   including failures. Choose only from the selector's returned identities.
+   First filter this cycle to the selector's returned identities with
+   verified routes, preserving repeats. Skip an empty cycle. Index the
+   filtered cycle by the count of prior admitted trials modulo its length.
+   Count each committed `phase-N-wave-K-start.json` assignment with
+   `trial_of` once, including failures. Advance for each planned slot,
+   skipping duplicates for the same job and stopping after one lap.
+
    Before approval verify availability, provider, account and isolated home
-   for each track. Qwen Code lists every account for every model. Match GLM
+   for each track. Require unique account names per tool matching the
+   released `IDENT` pattern `[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}`. Qwen Code
+   lists every account for every model. The driver checks routing because
+   `wave-start` checks only pool membership for that pairing. Match GLM
    to Z.ai Coding Plan and DeepSeek and Qwen 4 Max to OpenRouter using the
    actual local profile. Skip any unverified route. Never substitute after approval.
    Count timeouts and uncertain launches against the cap. Never retry a

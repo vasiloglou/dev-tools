@@ -8,6 +8,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import textwrap
 import time
 from types import SimpleNamespace
 
@@ -272,6 +273,58 @@ def test_missing_locked_result_excludes_pair(tmp_path):
 def invoke(w, *args):
     return subprocess.run([sys.executable, "-I", "-B", w.script, *args], cwd=w.root,
                           env=w.env, capture_output=True, text=True, timeout=30)
+
+
+def test_dev_tools_trial_selection(tmp_path):
+    """Exercise the project's pre-approval recipe against a disposable pool."""
+    w = project(tmp_path, "dvtm")
+    config = w.root / ".devtools"
+    shutil.copyfile(ROOT / ".devtools/coders.toml", config / "coders.toml")
+    policy = (ROOT / ".devtools/project.md").read_text().split("## Sample coding jobs for comparison\n", 1)[1]
+    recipe = textwrap.dedent(policy.split("```sh\n", 1)[1].split("```", 1)[0])
+    consent = textwrap.dedent(policy.split("```toml\n", 1)[1].split("```", 1)[0])
+    local = config / "coders.local.toml"
+    for tool in ("codex", "claude", "qwen", "kimi"):
+        path = w.tools / tool
+        path.write_text("#!/bin/sh\nexit 99\n")
+        path.chmod(0o755)
+    jobs = [f"demo/phase-2/job-{i}" for i in range(100)]
+    selected = [job for job in jobs if int(digest(job.encode()), 16) % 5 == 0]
+
+    def choose(primary, job=selected[0], *, refused=False):
+        env = dict(w.env, P=str(w.box / "delivery"), JOB=job, PRIMARY=primary)
+        run = subprocess.run(["sh", "-c", recipe], cwd=w.root, env=env, text=True,
+                             capture_output=True, timeout=10)
+        if refused:
+            assert run.returncode and not run.stdout and run.stderr
+        else:
+            assert run.returncode == 0, run.stderr
+            return json.loads(run.stdout)
+
+    codex, claude = "codex/gpt-6.2-astra", "claude/claude-fable-5-2"
+    assert choose(codex) == []
+    local.write_text(consent)
+    available = ["qwen/glm-5.4", "kimi/default", "qwen/deepseek/deepseek-v4.1-flash-1017",
+                 "qwen/qwen/qwen4-max"]
+    assert choose(codex) == choose(claude) == available
+    assert choose(codex, next(job for job in jobs if job not in selected)) == []
+    local.write_text(consent.replace("every = 5", "every = 0"))
+    assert choose(codex) == []
+    narrow = f'[trials]\ncoders = ["{codex}", "{claude}", "qwen", "qwen/glm-5.4", "kimi/default"]\nevery = 5\n'
+    local.write_text(narrow)
+    choose(codex, refused=True)
+    for cap in (3, 8):
+        local.write_text(narrow + f"max_runs_per_phase = {cap}\n")
+        choose(codex, refused=True)
+    local.write_text(narrow + 'max_runs_per_phase = 1\n[coders.qwen]\nrisk = "medium"\n')
+    assert choose(claude) == [] and choose(codex) == ["kimi/default"]
+    local.write_text(narrow + f'max_runs_per_phase = 2\nprimaries = ["{claude}"]\n')
+    assert choose(codex) == [] and choose(claude) == ["qwen/glm-5.4", "kimi/default"]
+    for invalid in ("[parallel]\nmax_tracks = 0", "[roles]\ncoders = []",
+                    '[coders.qwen]\naccounts = [{name="z.ai"}]',
+                    '[coders.qwen]\naccounts = [{name="zai"}, {name="zai"}]'):
+        local.write_text(consent + "\n" + invalid)
+        choose(codex, refused=True)
 
 
 @pytest.mark.parametrize("side", ["dvtm", "dvtp", "source-mode"])
