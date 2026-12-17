@@ -10,7 +10,7 @@
 
 dvt-mvp {"version":1,"outcome":"Expose self-approval in a linked worktree","core":["phase-1"],"requirement":"MVP","command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py::test_regex_review_staged_inventory -q","expected":"Inventory test exits 0, staged check exits 1 naming src/parser.py, parse, line, compile and tests/test_patterns.py, restored index exits 0","checkpoint":"First focused run or 60 minutes of phase 1 implementation"}
 dvt-plan-review {"driver":"codex","decision":"owner selected","rounds":[1,2],"budget":2,"stop":"Stop after native round 2, the final owner-authorized extension. No further dispatch."}
-dvt-close {"phases":["phase-1","phase-2"],"questions":["Which pattern changes can static analysis miss?","Which evidence distinguishes a working checkout from an installed release?"],"requirements":{"exit":"uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py tests/test_commit_install.py -k regex_review -q","parity":"bash devtools/ci_local.sh parity"},"slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"milestone close on beast-3","reason":"Run the full local suite once at close with pinned GND"}}
+dvt-close {"phases":["phase-1","phase-2","phase-3"],"questions":["Which pattern changes can static analysis miss?","Which evidence distinguishes a working checkout from an installed release?"],"requirements":{"exit":"uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py tests/test_commit_install.py -k regex_review -q","parity":"bash devtools/ci_local.sh parity"},"slow":{"command":"uv run --no-project --python 3.11 --with pytest python -m pytest tests -q","trigger":"milestone close on beast-3","reason":"Run the full local suite once at close with pinned GND"}}
 
 ## 0. Binding design rules
 
@@ -170,3 +170,11 @@ Compare source-only and installed-plugin checkouts with identical working dispat
 | Phase 2 owner gate | Ratify compatibility of diagnostics and required preflight. Which evidence distinguishes a working checkout from an installed release? |
 
 The owner authorized planning and local commits. Plan review has stopped. Implementation remains pending the plan ruling, execution request and phase 1 owner gate.
+
+## Integration amendment for PR 182
+
+The owner delegated a third phase for main at 993c0a21, the tested correction in 843f71df and the close findings in 428da021. Both earlier phases retain their original scope and measured evidence. The two-phase sequence and earlier candidate as a final delivery are superseded. Keep the detector unchanged. No further plan review.
+
+dvt-obligation {"id":"O7","producer":"phase-3","consumer":"phase-3"}
+
+Phase 3 integrates the current plugin release line and preserves batched parity probes, upgrade history, delivery checks and the targeted feature mutation. Verify generation, exports, parity, index, reach and range on beast-3. Recheck both integrated requirements and the full suite on the integrated candidate, accounting for all skips. Include the first close findings and remaining detection limits in the sweep. Retain the delegated close ruling only after verification. The owner authorizes draft PR 182 and its updates. Merge into main and publication of a release remain owner actions.

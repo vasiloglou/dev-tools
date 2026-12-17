@@ -31,3 +31,7 @@ dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir
 The owner requested completion with auto=true and accepted best-effort detection. The same measured setup and read-only Gemini limits continue.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"python-regex-review","phase":"phase-2","plan_sha256":"dd60fba2d8e5b424ed2225534138624d6eba8397091037b303bf04c6ec35b7c4","spec_sha256":"a381c8e0e64179046c7a8e2d31bbe3f85426d69fe43634cd874febddd48ffe47","scope":"spec","decision":"owner delegated (auto=true)"}
+
+The owner requested “Finish #173 with auto=true and open a PR. No more regex edge cases.” The owner also authorized integrating main into the branch and extending the existing measured setup and read-only agy scope through integration and close. No additional credits, merge to main or release.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"python-regex-review","scope":"plan","plan_sha256":"e47df25f677fa77e361d6ff2ba0cd60d528ff49b2ad18d24fd6b038fb1d4235d","decision":"owner delegated (auto=true)"}
