@@ -69,6 +69,20 @@ def test_disposable_project_disables_background_maintenance(tmp_path, monkeypatc
     assert runner["_snapshot"](project) != before
 
 
+@pytest.mark.parametrize("provider", SIDES)
+def test_parity_preview_accounting(repo, provider):
+    catalog = repo / CELLS
+    expected = json.loads(catalog.read_bytes())["observations"]["usage_accounting"]
+    catalog.unlink()
+    preview = runpy.run_path(str(repo / RUNNER))["preview_accounting"]
+    assert preview(provider) == expected
+
+
+def test_parity_preview_launch():
+    preview = runpy.run_path(str(ROOT / RUNNER))["preview_launch"]
+    assert preview() == [1, 1]
+
+
 def test_offline_parity():
     check_summary(gate(ROOT))
 
@@ -961,16 +975,13 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
 
 
 def test_capture_checkout_observation_control(repo):
-    # Disconnect the checkout observations while keeping the older coverage and
-    # wrong-phase signals intact. Both installed probes now agree on the loss.
+    # Remove only the checkout observations from both installed results.
     path = "skills/coders/scripts/usage_capture.py"
-    previous = [[1, 12], "usage capture: arm the implementation worktree for this milestone "
-                         "and phase before its next prompt"]
     runner = repo / RUNNER
     body = runner.read_text()
     line = "            pair = getattr(probes, probe)(path)"
     assert body.count(line) == 1
-    runner.write_text(body.replace(line, line + f'\n            if probe == "usage_capture": pair = {previous!r}'))
+    runner.write_text(body.replace(line, line + '\n            if probe == "usage_capture": del pair[0][1]'))
     done = gate(repo)
     assert done.returncode == 1 and path in done.stderr and "observation" in done.stderr, done.stderr
 
@@ -2085,3 +2096,152 @@ def test_parity_real_timeout_with_pipe_holding_descendant(tmp_path, in_worker):
         assert time.monotonic() < deadline, f"descendant still running: {state}"
         time.sleep(0.02)
     assert not marker.exists()
+
+
+@pytest.mark.parametrize("probe", ["usage_capture", "usage_accounting"])
+@pytest.mark.parametrize("status", [0, 1], ids=["lost-success", "permissive-refusal"])
+def test_parity_delegated_effect_mutation(repo, probe, status):
+    side = "dvtm"
+    path = f"skills/coders/scripts/{probe}.py"
+    expected = json.loads((repo / CELLS).read_bytes())["observations"][probe]
+    control = run_installed_probe(repo, side, path, probe, expected)
+    assert control.returncode == 0, control.stderr
+
+    # Mutate the installed copy after the control so package comparison
+    # cannot detect the change on behalf of the behavioral probe.
+    script = repo / "plugins" / side / path
+    body, entry, tail = script.read_text().rpartition('if __name__ == "__main__":')
+    assert entry
+    if status == 0 and probe == "usage_capture":
+        mutant = """
+original_delegate = delegate
+
+def delegate(location, *args, **kwargs):
+    before = location.read_bytes() if location.exists() else None
+    original_delegate(location, *args, **kwargs)
+    if before is None:
+        location.unlink(missing_ok=True)
+    else:
+        location.write_bytes(before)
+"""
+    elif status == 0:
+        mutant = """
+original_merge = merge_delegated
+
+def merge_delegated(*args, **kwargs):
+    original_merge(*args, **kwargs)
+    return [], [], []
+"""
+    else:
+        mutant = """
+original_main = main
+
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else argv
+    delegated = args[0] == "delegate" or "--delegated-journal" in args
+    for option in ("--journal", "--snapshot"):
+        if option in args:
+            candidate = Path(args[args.index(option) + 1])
+            if candidate.is_file():
+                try:
+                    obj = json.loads(candidate.read_bytes())
+                except ValueError:
+                    continue
+                if isinstance(obj, dict):
+                    delegated |= obj.get("kind") == "delegated" or obj.get("schema_version") == 2
+    code = original_main(argv)
+    return 0 if delegated and code == 1 else code
+
+"""
+    script.write_text(body + mutant + entry + tail)
+    changed = run_installed_probe(repo, side, path, probe, expected)
+    assert changed.returncode == 1 and path in changed.stderr, (changed.stdout, changed.stderr)
+
+
+LAUNCH_CAPTURE = "skills/coders/scripts/usage_capture.py"
+LAUNCH_ACCOUNTING = "skills/coders/scripts/usage_accounting.py"
+LAUNCH_REVIEW = "skills/process-milestone-phase/scripts/review_tool.py"
+
+
+def assert_launch_mutation(repo, path, mutant):
+    side = "dvtm"
+    probe = Path(path).stem
+    expected = json.loads((repo / CELLS).read_bytes())["observations"][probe]
+    control = run_installed_probe(repo, side, path, probe, expected)
+    assert control.returncode == 0, control.stderr
+
+    script = repo / "plugins" / side / path
+    body, entry, tail = script.read_text().rpartition('if __name__ == "__main__":')
+    assert entry
+    script.write_text(body + mutant + "\n\n" + entry + tail)
+    changed = run_installed_probe(repo, side, path, probe, expected)
+    assert changed.returncode == 1 and path in changed.stderr, (changed.stdout, changed.stderr)
+
+
+@pytest.mark.parametrize(("path", "mutant"), [
+    (LAUNCH_CAPTURE, """
+def finish_launch(repo, scope, attempt, *, at, outcome, observations, issues):
+    if outcome != "completed":
+        settle_receipt(repo, scope, attempt, dict(ended=history.delegated_time(at), outcome=outcome,
+                                                  observations=observations, issues=dict(issues)))
+"""),
+    (LAUNCH_ACCOUNTING, """
+original_report = report
+
+def report(snapshot):
+    result = original_report(snapshot)
+    if snapshot["schema_version"] == 3:
+        retained = [row for row in snapshot["observations"] if row["role"] not in {"helper", "review"}]
+        result["totals"] = summarize(retained)
+    return result
+"""),
+    (LAUNCH_REVIEW, """
+original_command = reviewer_command
+
+def reviewer_command(argv, root, journal, run, sink, log, **options):
+    code = original_command(argv, root, journal, run, sink, log, **options)
+    launch = options.get("launch")
+    if code == 0 and launch is not None and run.get("usage_capture") == "observed":
+        capture = scoped_capture()
+        with capture.launch_state(root, launch["scope"]) as (state, binding, _):
+            row = capture.claimed_attempt(state, binding, launch["attempt"])
+            row.update(observations=[], issues={"missing": 1})
+    return code
+"""),
+], ids=["capture", "accounting", "review"])
+def test_parity_launch_lost_success(repo, path, mutant):
+    assert_launch_mutation(repo, path, mutant)
+
+
+@pytest.mark.parametrize(("path", "option"), [
+    (LAUNCH_CAPTURE, "--launch-scope"), (LAUNCH_ACCOUNTING, "--launch-journal"),
+    (LAUNCH_REVIEW, "--launch-scope"),
+])
+def test_parity_launch_permissive_refusal(repo, path, option):
+    mutant = f"""
+original_main = main
+
+def main(argv=None, **options):
+    args = sys.argv[1:] if argv is None else argv
+    code = original_main(argv, **options)
+    return 0 if code == 1 and {option!r} in args else code
+"""
+    assert_launch_mutation(repo, path, mutant)
+
+
+@pytest.mark.parametrize("workflow", ["process-phase", "process-milestone-phase"])
+def test_parity_launch_duplicate_legacy_write(repo, workflow):
+    # Exercise both flags with a single dispatch and a second journal writer.
+    mutant = """
+original_command = reviewer_command
+
+def reviewer_command(argv, root, journal, run, sink, log, **options):
+    code = original_command(argv, root, journal, run, sink, log, **options)
+    if code == 0 and journal is not None and options.get("launch") is not None:
+        capture = scoped_capture()
+        with capture.transaction(journal, root) as state:
+            checkout = capture.history.digest(str(root.resolve()))
+            capture.start_run(state, checkout, run["reviewer"], None, None, capture.now(), "review")
+    return code
+"""
+    assert_launch_mutation(repo, f"skills/{workflow}/scripts/review_tool.py", mutant)

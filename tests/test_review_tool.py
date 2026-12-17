@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+from test_usage_capture import DAY, LAUNCH_CASES, OBSERVED, delegation
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("sync", ROOT / "devtools/sync.py")
 sync = importlib.util.module_from_spec(SPEC)
@@ -72,6 +74,9 @@ def project(tmp_path):
         catalog.write("\n### app.total\n- does: Compute the total\n- verbs: total\n"
                       "- status: canonical\n- modules: src/app.py\n")
     subprocess.run([sys.executable, "scripts/components_index.py", "write"], cwd=root, check=True)
+    queries = {"version": 1, "cases": [{"component": "app.total", "positive": "total", "negative": "rotate bitmap"}]}
+    subprocess.run([sys.executable, "scripts/components_index.py", "workflow-check", "--workflow", "milestone",
+                    "--target", "widget", "--verify-stdin"], cwd=root, check=True, input=json.dumps(queries).encode())
     commit(root, "start")
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -3668,6 +3673,316 @@ def test_verified_native_panel_retry(panel, tmp_path, side):
     coordinator.database.unlink()
     assert p.unit("complete")["verification"]["panel"]
     assert not seen
+
+
+LAUNCH_ANSWER = "Café\nVERDICT: APPROVE"
+LAUNCH_CLIENT = r'''#!/usr/bin/env python3
+import json, os, signal, sys
+from pathlib import Path
+
+binary = Path(__file__)
+args = sys.argv[1:]
+if args == ["login", "status"]:
+    sys.exit(0)
+clients = json.loads(binary.with_name("clients.json").read_text())
+log = binary.with_name("dispatches")
+with log.open("a") as stream:
+    print(binary.name, file=stream)
+session = "session-" + str(len(log.read_text().splitlines()))
+answer = clients["answer"]
+if binary.name == "agy":
+    print(clients["agy"], end="")
+elif binary.name == "claude":
+    if "--output-format" in args:
+        print(json.dumps(dict(type="result", subtype="success", result=answer,
+                              session_id=session, modelUsage=clients["claude"])))
+    else:
+        print(answer)
+else:
+    if args[-1] == "interrupt":
+        os.kill(os.getpid(), signal.SIGTERM)
+    review = "-o" in args
+    if review:
+        Path(args[args.index("-o") + 1]).write_text(answer + "\n")
+    if "--json" in args:
+        wire = binary.with_name("stdout.bin")
+        if wire.exists():
+            sys.stdout.buffer.write(wire.read_bytes())
+            if clients.get("echo_stdin"):
+                sys.stderr.buffer.write(sys.stdin.buffer.read())
+        else:
+            usage = clients["codex_review" if review else "helper"]
+            print(json.dumps(dict(type="thread.started", thread_id=session)))
+            print(json.dumps(dict(type="turn.completed", usage=usage)))
+sys.stdout.flush()
+sys.stderr.flush()
+if clients.get("signal"):
+    os.kill(os.getpid(), clients["signal"])
+if clients.get("delay"):
+    import time
+    time.sleep(clients["delay"])
+sys.exit(clients.get("exit", 0))
+'''
+
+
+def install_launch_clients(cli):
+    case = LAUNCH_CASES["combined"]
+    clients = {"answer": LAUNCH_ANSWER,
+               "claude": {"claude-opus-4-8": LAUNCH_CASES["mixed"]["claude"]}}
+    for source in ("helper", "codex_review"):
+        keys = ("input_tokens", "cached_input_tokens", "output_tokens", "reasoning_output_tokens")
+        clients[source] = {key: value for key, value in zip(keys, case[source], strict=True)
+                           if value is not None}
+    events = agy_events()
+    events[0]["init"]["agent"] = "dvt-review"
+    events[-1]["result"]["response"] = LAUNCH_ANSWER + "\n"
+    clients["agy"] = agy_stdout(events)
+    cli.bin.mkdir()
+    (cli.bin / "clients.json").write_text(json.dumps(clients))
+    for name in LAUNCH_CASES["review"]["routes"]:
+        executable = cli.bin / name
+        executable.write_text(LAUNCH_CLIENT)
+        executable.chmod(0o700)
+    settings = cli.repo / ".devtools/review_tool.settings.json"
+    settings.parent.mkdir()
+    settings.write_text(json.dumps({"agy_model": AGY_MODEL}))
+    (cli.repo / "subject.txt").write_text("Synthetic review subject\n")
+
+
+def configure_launch_client(cli, **values):
+    path = cli.bin / "clients.json"
+    path.write_text(json.dumps({**json.loads(path.read_bytes()), **values}))
+
+
+def prepare_launch_round(cli, workflow, folder):
+    watcher = ROOT / "plugins" / cli.plugin / "skills" / workflow / "scripts/review_tool.py"
+    cli.call(watcher, "brief", folder, "--subject", "spec", "--question", "Is the subject correct?",
+             "--file", "subject.txt")
+    return watcher
+
+
+def launch_review(cli, workflow, reviewer, folder, *flags, background=False):
+    watcher = prepare_launch_round(cli, workflow, folder)
+    cli.call(watcher, "run", folder, "--reviewer", reviewer, *flags,
+             *([] if background else ["--wait"]), clock=None if background else OBSERVED)
+    out = cli.repo / folder
+    run = wait_for_launch_review(out)
+    assert (run["state"], run["exit"]) == ("done", 0), run
+    answer = (out / "review.md").read_bytes()
+    assert answer == (LAUNCH_ANSWER + "\n").encode()
+    assert run["review_sha256"] == hashlib.sha256(answer).hexdigest()
+    (out / "FINDINGS.md").write_text("No findings.\n")
+    status = cli.call(watcher, "status", folder, "--format", "json")
+    assert json.loads(status.stdout)["ok"]
+    return run, answer
+
+
+@pytest.mark.parametrize("workflow", ["process-phase", "process-milestone-phase"])
+@pytest.mark.parametrize("reviewer", LAUNCH_CASES["review"]["routes"])
+@pytest.mark.parametrize("with_driver", [False, True], ids=["no-driver", "unmeasured-driver"])
+def test_delegated_launch_review_routes(delegation, workflow, reviewer, with_driver):
+    from datetime import date, datetime, timedelta, timezone
+
+    cli = delegation
+    install_launch_clients(cli)
+    # The detached watcher uses the real clock. Both it and the clocked foreground
+    # run fall after activation, including on hosts running before the fixture day.
+    first_day = min(date.fromisoformat(DAY), datetime.now(timezone.utc).date())
+    activation = first_day.isoformat() + "T00:00:00+00:00"
+    cli.harness = "codex"
+    parent = None
+    if with_driver:
+        cli.arm("phase-2", at=activation)
+        cli.hook("UserPromptSubmit", activation)
+        parent = cli.check(phase="phase-2").stdout.strip()
+    source = "review-" + reviewer
+    cli.authorize_launch([source], activation=activation, parent=parent,
+                         driver=cli.driver if with_driver else None)
+    original = cli.driver.read_bytes() if with_driver else None
+    plain, answer = launch_review(cli, workflow, reviewer, "control")
+    assert not cli.launch_journal.exists()
+    expected_status = "unsupported" if reviewer == "agy" else "observed"
+    for index, name in enumerate(("scoped", "both"), 1):
+        legacy = ["--usage-journal", cli.driver] if name == "both" else []
+        run, actual = launch_review(cli, workflow, reviewer, name, "--launch-scope", cli.launch_scope,
+                                    "--attempt", "call-" + name, *legacy, background=name == "both")
+        assert actual == answer and run["review_sha256"] == plain["review_sha256"]
+        assert run["usage_capture"] == expected_status
+        assert str(cli.launch_scope) not in json.dumps(run) and "call-" + name not in json.dumps(run)
+        assert (cli.driver.read_bytes() if cli.driver.exists() else None) == original
+        attempts = json.loads(cli.launch_journal.read_bytes())["attempts"]
+        assert len(attempts) == index and len({row["id"] for row in attempts}) == index
+        for attempt in attempts:
+            assert (attempt["source"], attempt["status"]) == (source, "completed")
+            if reviewer == "agy":
+                assert attempt["observations"] == []
+            else:
+                row, = attempt["observations"]
+                assert (row["role"], row["scope_basis"], row["run"]) == ("review", "review_launch", attempt["id"])
+                tokens = row["tokens"]
+                if reviewer == "claude":
+                    assert row["model"] == "claude-opus-4-8"
+                    assert (tokens["fresh_input"], tokens["cache_read"], tokens["cache_write"],
+                            tokens["output"]) == (8, 3, 2, None)
+                else:
+                    assert (tokens["fresh_input"], tokens["cache_read"], tokens["output"]) == (8, 2, 3)
+    # Import both receipt times even across a real UTC midnight.
+    end = max(date.fromisoformat(DAY), date.fromisoformat(run["finished"][:10])) + timedelta(days=1)
+    sources = ["--journal", cli.driver] if with_driver else []
+    report = cli.report("--launch-journal", cli.launch_journal, *sources, native=False,
+                        start=activation[:10], end=end.isoformat())
+    coverage, = report["coverage"]["phases"]
+    assert coverage["coverage"] == "partial" and not coverage["driver_measured"]
+    assert coverage["measured"] == (0 if reviewer == "agy" else 2)
+    cli.check("--completed", parent or "0" * 64, phase="phase-2", status=1)
+
+    before = cli.launch_journal.read_bytes()
+    legacy, actual = launch_review(cli, workflow, reviewer, "legacy", "--usage-journal", cli.driver)
+    assert actual == answer and legacy["review_sha256"] == plain["review_sha256"]
+    assert legacy["usage_capture"] == ("observed" if with_driver and reviewer != "agy" else "setup_unavailable")
+    assert cli.launch_journal.read_bytes() == before
+    assert (cli.bin / "dispatches").read_text().splitlines() == [reviewer] * 4
+
+
+
+def wait_for_launch_review(out):
+    deadline = time.monotonic() + 20
+    while True:
+        run = json.loads((out / "run.json").read_bytes())
+        if run["state"] not in ("starting", "running"):
+            return run
+        assert time.monotonic() < deadline, f"watcher still {run['state']}"
+        time.sleep(0.05)
+
+
+@pytest.mark.parametrize("background", [False, True], ids=["foreground", "background"])
+def test_delegated_launch_review_setup_refusal(delegation, background):
+    cli = delegation
+    install_launch_clients(cli)
+    cli.harness = "codex"
+    activation = "2000-01-01T00:00:00+00:00"
+    cli.arm("phase-2", at=activation)
+    cli.hook("UserPromptSubmit", activation)
+    driver = cli.driver.read_bytes()
+    cli.authorize_launch(["codex-exec"], driver=cli.driver, activation=activation)
+    workflow = "process-phase" if background else "process-milestone-phase"
+    watcher = prepare_launch_round(cli, workflow, "round")
+    args = ("run", "round", "--reviewer", "codex", "--usage-journal", cli.driver)
+    flags = ("--launch-scope", cli.launch_scope, "--attempt", "private-review")
+    out = cli.repo / "round"
+    before = {p.name: p.read_bytes() for p in out.iterdir() if p.is_file()}
+    wait = () if background else ("--wait",)
+    cli.call(watcher, *args, *flags, "--dry-run", *wait)
+    for incomplete in (flags[:2], flags[2:]):
+        cli.call(watcher, *args, *incomplete, *wait, status=1)
+    assert {p.name: p.read_bytes() for p in out.iterdir() if p.is_file()} == before
+    assert not cli.launch_journal.exists() and not (cli.bin / "dispatches").exists()
+    cli.call(watcher, *args, *flags, *wait, clock=None if background else OBSERVED,
+             status=0 if background else 1)
+    run = wait_for_launch_review(out)
+    assert (run["state"], run["exit"], run["usage_capture"]) == ("failed", 1, "setup_unavailable")
+    assert not (cli.bin / "dispatches").exists() and not cli.launch_journal.exists()
+    assert all(value not in json.dumps(run) for value in (str(cli.launch_scope), "private-review"))
+    assert cli.driver.read_bytes() == driver
+
+
+@pytest.mark.parametrize("change", ["attempt", "scope-bytes", "scope-path", "direct"])
+def test_delegated_launch_pending_binding(delegation, change):
+    cli = delegation
+    install_launch_clients(cli)
+    cli.authorize_launch(["review-codex"])
+    watcher = prepare_launch_round(cli, "process-phase", "bound")
+    # Hold the parent's frame before the detached watcher reads it.
+    frame = cli.base / "pending.bin"
+    hold = f"""
+import subprocess
+from types import SimpleNamespace
+popen = subprocess.Popen
+def hold(argv, *args, **kwargs):
+    if '_watch' in argv and kwargs.get('start_new_session'):
+        return SimpleNamespace(stdin=open({str(frame)!r}, 'wb'))
+    return popen(argv, *args, **kwargs)
+subprocess.Popen = hold
+"""
+    cli.call(watcher, "run", "bound", "--reviewer", "codex", "--launch-scope", cli.launch_scope,
+             "--attempt", "bound-key", clock=OBSERVED, after_load=hold)
+    pending = frame.read_bytes()
+    assert json.loads((cli.repo / "bound/run.json").read_bytes())["state"] == "starting"
+    if change == "direct":
+        cli.call(watcher, "_watch", "bound", stdin_bytes=pending, status=2)
+    else:
+        description = json.loads(pending[32:])
+        if change == "attempt":
+            description["attempt"] = "replacement"
+        elif change == "scope-path":
+            other = cli.launch_scope.with_name("other.json")
+            other.write_bytes(cli.launch_scope.read_bytes())
+            other.chmod(0o600)
+            description["scope"] = str(other)
+        else:
+            with cli.launch_scope.open("ab") as scope:
+                scope.write(b"\n")
+        # The detached entry point receives the original digest and proposed bytes.
+        invoke = "main = main.__globals__['background_main']; sys.exit(main(sys.argv[1:], sys.stdin.buffer))"
+        refused = cli.call(watcher, "_watch", "bound", clock=OBSERVED, after_load=invoke,
+                           stdin_bytes=pending[:32] + json.dumps(description).encode(),
+                           status=1 if change == "scope-bytes" else 2)
+        if change == "scope-bytes":
+            run = json.loads((cli.repo / "bound/run.json").read_bytes())
+            assert (run["state"], run["usage_capture"]) == ("failed", "setup_unavailable")
+        else:
+            assert b"pending review" in refused.stderr
+    assert not cli.launch_journal.exists() and not (cli.bin / "dispatches").exists()
+
+
+@pytest.mark.parametrize("reviewer,fault", [
+    ("codex", "exit"), ("claude", "exit"), ("codex", "timeout"), ("agy", "verdict"),
+])
+def test_delegated_launch_review_failure_matches_control(delegation, reviewer, fault):
+    cli = delegation
+    install_launch_clients(cli)
+    cli.authorize_launch(["review-" + reviewer])
+    if fault == "exit":
+        configure_launch_client(cli, exit=23)
+    elif fault == "timeout":
+        configure_launch_client(cli, delay=12)
+    else:
+        events = agy_events()
+        events[0]["init"]["agent"] = "dvt-review"
+        events[-1]["result"]["response"] = "A result without a verdict.\n"
+        configure_launch_client(cli, agy=agy_stdout(events))
+    results = []
+    for scoped in (False, True):
+        folder = "scoped" if scoped else "control"
+        watcher = prepare_launch_round(cli, "process-milestone-phase", folder)
+        flags = ("--launch-scope", cli.launch_scope, "--attempt", "private-outcome") if scoped else ()
+        # Shorten only the synthetic watcher's deadline for the timeout control.
+        deadline = "main.__globals__['DEFAULT_SETTINGS']['timeout_minutes'] = 0.025" if fault == "timeout" else ""
+        cli.call(watcher, "run", folder, "--reviewer", reviewer, *flags, "--wait", clock=OBSERVED,
+                 after_load=deadline, status=1)
+        out = cli.repo / folder
+        run = json.loads((out / "run.json").read_bytes())
+        answer = out / "review.md"
+        data = answer.read_bytes() if answer.exists() else None
+        assert run["review_sha256"] == (hashlib.sha256(data).hexdigest() if data is not None else None)
+        assert run["state"] == "failed"
+        results.append((data, run["review_sha256"], run["exit"], run.get("note")))
+        if not scoped:
+            assert not cli.launch_journal.exists()
+    assert results[0] == results[1]
+    assert run["exit"] == {"exit": 23, "timeout": None, "verdict": 1}[fault]
+    assert (cli.bin / "dispatches").read_text().splitlines() == [reviewer, reviewer]
+    attempt, = json.loads(cli.launch_journal.read_bytes())["attempts"]
+    assert attempt["status"] == {"exit": "failed", "timeout": "interrupted", "verdict": "completed"}[fault]
+    source, = cli.launch_report()["coverage"]["launches"]
+    if reviewer == "agy":
+        assert run["usage_capture"] == "unsupported" and source["measured"] == 0
+        assert source["gaps"]["unsupported"] == 1 and not attempt["observations"]
+    else:
+        assert source["measured"] == 1 and source["gaps"][attempt["status"]] == 1
+        assert run["usage_capture"] == "observed"
+        row, = attempt["observations"]
+        assert row["tokens"]["fresh_input"] == 8
 
 
 

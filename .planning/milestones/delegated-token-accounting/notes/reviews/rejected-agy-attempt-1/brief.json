@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-16T05:36:45.920658+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/delegated-token-accounting-plan.md",
+      "sha256": "481810f5910d4a2f3f42c0e2b2e3f7d76ed013141f26a14a23820ad88a7f6a6e"
+    }
+  ],
+  "head": "dca1eb0a59c2fb37822a50bf80af9072f7cc0c5c",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can each proposed phase deliver and independently verify the requested usage, coverage and privacy behavior? Identify any inputs for which the plan would double-count, silently omit usage, or let helper evidence verify the driver. Check the acceptance arithmetic, integration points, restart behavior and scope against the stated obligations.",
+  "subject": "plan",
+  "version": 1
+}

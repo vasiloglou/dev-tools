@@ -1,0 +1,81 @@
+{
+  "2167cfd7": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_capture.py tests/test_usage_reporting.py tests/test_usage_accounting.py -q",
+      "exit": 0,
+      "output": "387 passed in 738.40s (0:12:18)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_controller.py tests/test_governed_completion.py tests/test_review_tool.py -q",
+      "exit": 0,
+      "output": "469 passed, 1 skipped in 2187.77s (0:36:27)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_release_plugins.py tests/test_ci_local.py -k parity -q",
+      "exit": 0,
+      "output": "389 passed, 73 deselected in 4023.94s (1:07:03)"
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=62d1476aff51b0e6ec59712b58c6d747a31f19d6d4865da6a53a80ba2b714672"
+    }
+  ],
+  "f4fb0816": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_capture.py::test_delegated_launch_family -q",
+      "exit": 0,
+      "output": "2 passed in 28.60s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_usage_reporting.py::test_delegated_legacy_readers -q",
+      "exit": 0,
+      "output": "2 passed in 10.86s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base \"$(git merge-base origin/main HEAD)\"",
+      "exit": 0,
+      "output": ""
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main --strict",
+      "exit": 0,
+      "output": "changed against origin/main (0d47df7): 77 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base d3b539d9 --strict",
+      "exit": 0,
+      "output": "changed against d3b539d9 (d3b539d): 46 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/release_plugins.py status",
+      "exit": 1,
+      "output": "0.2.49 is ready: after the merge, run `release_plugins.py tag` on main"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged",
+      "exit": 0,
+      "output": "component search exited 0"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/delegated-token-accounting/notes/phase-2/reach-start.json --summary",
+      "exit": 0,
+      "output": "enforced cumulative: 105 obligations, 0 missing\nenforced local: 78 obligations, 0 missing"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 0,
+      "output": "skip: phase branch checker not installed"
+    }
+  ]
+}

@@ -1,0 +1,2009 @@
+diff --git a/skills/coders/scripts/usage_accounting.py b/skills/coders/scripts/usage_accounting.py
+index c8e8a608..df534838 100644
+--- a/skills/coders/scripts/usage_accounting.py
++++ b/skills/coders/scripts/usage_accounting.py
+@@ -466,6 +466,132 @@ def read_delegated(path, *, create=False):
+     return state
+ 
+ 
++LAUNCH_SOURCES = {"codex-exec", "review-codex", "review-claude", "review-agy"}
++LAUNCH_ISSUES = {"missing", "unsupported", "truncated", "uncertain_overlap", "conflicting_identity",
++                 "conflicting_binding", "conflicting_summary", "invalid_usage", "unsupported_cache_write",
++                 "unavailable_usage"}
++
++
++def read_launches(path, *, create=False):
++    private_directory(path.parent)
++    try:
++        state = private_object(path)
++    except FileNotFoundError:
++        if create:
++            return dict(version=3, kind="launches", scopes=[], attempts=[], issues=[])
++        raise
++    validate_launches(state)
++    if any(scope["journal"] != digest(str(path)) for scope in state["scopes"]):
++        raise ValueError("launch journal path differs from its binding")
++    return state
++
++
++def launch_response_proof(row):
++    return digest(serialize(["codex-response", row["run"], row["session"], row["id"]]))
++
++
++def validate_launch_rows(attempt, scope):
++    rows = attempt["observations"]
++    validate_observations(rows, date.min, date.max, launch=True)
++    source = attempt["source"]
++    helper = source == "codex-exec"
++    claude = source == "review-claude"
++    harness, provider, version = (("claude", "anthropic", "claude-stream-result-v1") if claude else
++                                 ("codex", "openai", "codex-exec-json-v1"))
++    sessions = set()
++    for row in rows:
++        sessions.add(row["session"])
++        if "covers" in row:
++            covers = row["covers"]
++            if (claude or not isinstance(covers, list) or not covers or covers != sorted(set(covers))
++                    or row["id"] in covers or not all(isinstance(k, str) and SHA.fullmatch(k) for k in covers)):
++                raise ValueError("invalid launch summary membership")
++        model = row["model"]
++        basis = row["model_basis"]
++        tokens = row["tokens"]
++        known = any(n is not None for n in tokens.values()) or "inclusive_input" in row
++        partial = any(tokens[k] is None for k in BILLABLE_BUCKETS)
++        if (source == "review-agy" or row["harness"] != harness or row["provider"] != provider
++                or row["source_version"] != version or row.get("run") != attempt["id"]
++                or row["session"] is None or row["scope"] != "phase"
++                or row["role"] != ("helper" if helper else "review")
++                or row["scope_basis"] != ("helper_launch" if helper else "review_launch")
++                or any(row[k] != scope[k] for k in ("milestone", "phase"))
++                or delegated_time(row["timestamp"]) < delegated_time(attempt["started"])
++                or attempt["ended"] and delegated_time(row["timestamp"]) > delegated_time(attempt["ended"])
++                or row.keys() & {"tier", "cache_write_ttl", "turn"}
++                or not known or row["usage_basis"] != ("partial" if partial else "observed")
++                or not claude and (tokens["cache_write"] not in (None, 0) or
++                                   tokens["fresh_input"] is not None and tokens["cache_read"] is None)
++                or claude and tokens["reasoning_output"] is not None
++                or "inclusive_input" in row and tokens["fresh_input"] is not None
++                or delegated_model(row) != row or (model is None) != (basis == "unknown")
++                or model and (model.startswith("alias-") != (basis == "pseudonymous_alias")
++                              or not model.startswith("alias-") and
++                              (("claude-" in model) != claude or basis not in
++                               (("review_result_model",) if claude else ("declared", "reported"))))):
++            raise ValueError("invalid launch observation")
++        if "response_proof" in row and (claude or "covers" in row
++                                        or row["response_proof"] != launch_response_proof(row)):
++            raise ValueError("invalid launch response binding")
++    if len(sessions) > 1:
++        raise ValueError("conflicting launch sessions")
++
++
++def validate_launches(state):
++    shape(state, ("version", "kind", "scopes", "attempts", "issues"))
++    if (type(state["version"]) is not int or state["version"] != 3 or state["kind"] != "launches"
++            or not all(isinstance(state[k], list) for k in ("scopes", "attempts"))
++            or state["issues"] != []):
++        raise ValueError("unsupported launch journal")
++    scopes, members, consents = {}, defaultdict(dict), set()
++    for s in state["scopes"]:
++        shape(s, ("id", "scope_file", "project", "worktree", "journal", "driver_journal", "native_journal",
++                  "milestone", "phase", "activation", "parent", "sources", "close"))
++        consent = (s["scope_file"], delegated_time(s["activation"]))
++        sources = s["sources"]
++        if (consent in consents or s["id"] in scopes or not LABEL.fullmatch(s["milestone"])
++                or not PHASE.fullmatch(s["phase"]) or not isinstance(sources, list) or not sources
++                or set(sources) - LAUNCH_SOURCES or len(set(sources)) != len(sources)
++                or not all(SHA.fullmatch(s[k]) for k in ("id", "scope_file", "project", "worktree", "journal"))
++                or any(s[k] is not None and not SHA.fullmatch(s[k])
++                       for k in ("parent", "driver_journal", "native_journal"))
++                or s["parent"] and not (s["driver_journal"] or s["native_journal"])):
++            raise ValueError("invalid launch binding")
++        paths = [s[k] for k in ("scope_file", "journal", "driver_journal", "native_journal") if s[k]]
++        if len(set(paths)) != len(paths):
++            raise ValueError("aliased launch binding")
++        scopes[s["id"]] = s
++        consents.add(consent)
++    seen = set()
++    for a in state["attempts"]:
++        shape(a, ("scope", "id", "source", "started", "ended", "status", "observations", "issues"))
++        s = scopes.get(a["scope"])
++        started = delegated_time(a["started"])
++        if (not s or a["id"] in seen or not SHA.fullmatch(a["id"]) or a["source"] not in s["sources"]
++                or started < delegated_time(s["activation"])
++                or a["status"] not in ("pending", "completed", "failed", "interrupted")
++                or (a["status"] == "pending") != (a["ended"] is None)
++                or a["ended"] is not None and delegated_time(a["ended"]) < started):
++            raise ValueError("invalid launch registration or lifecycle")
++        seen.add(a["id"])
++        members[s["id"]][a["id"]] = started
++        count_map(a["issues"], LAUNCH_ISSUES)
++        validate_launch_rows(a, s)
++        if (a["status"] != "pending" and a["source"] == "review-agy" and not a["issues"].get("unsupported")
++                or a["status"] == "completed" and not a["observations"] and not any(a["issues"].values())):
++            raise ValueError("missing launch measurement disposition")
++    for s in scopes.values():
++        close = s["close"]
++        if close is not None:
++            shape(close, ("at", "expected"))
++            at = delegated_time(close["at"])
++            local = members[s["id"]]
++            if (close["expected"] != sorted(local) or at < delegated_time(s["activation"])
++                    or any(t > at for t in local.values())):
++                raise ValueError("invalid launch inventory")
++
++
+ def resolve_capture_bindings(captured, issues):
+     bindings = defaultdict(set)
+     for row in captured:
+@@ -670,6 +796,15 @@ def has_trace_gaps(problems):
+ 
+ def merge_delegated(state, observations, *, project, start, end, driver_state=None, driver_source=None, issues=None):
+     issues = Counter() if issues is None else issues
++    scopes, families, candidates = native_families(state, project, driver_state, driver_source)
++    rows = [r for r in candidates if wanted_time(r["timestamp"], start, end)]
++    selected, rejected = reconcile_native([delegated_model(r) for r in [*observations, *rows]], issues)
++    coverage, proposals = native_coverage(state, scopes, families, selected, rejected, start, end)
++    adjustments = reconcile_summaries(proposals)
++    return selected, combine_coverage(coverage), adjustments
++
++
++def native_families(state, project, driver_state, driver_source):
+     scopes = {s["id"]: s for s in state["scopes"] if s["project"] == project}
+     if not scopes and state["scopes"]:
+         raise ValueError("delegated journal belongs to another project")
+@@ -680,7 +815,7 @@ def merge_delegated(state, observations, *, project, start, end, driver_state=No
+     if driver_source and scopes and not any(s["source"] == driver_source for s in scopes.values()):
+         raise ValueError("independent journal differs from delegated scope")
+     drivers = {r["id"]: r for r in (driver_state or {}).get("runs", [])}
+-    candidates = list(observations)
++    candidates = []
+     families = {}
+     for key, s in scopes.items():
+         local = attempts[key]
+@@ -694,7 +829,7 @@ def merge_delegated(state, observations, *, project, start, end, driver_state=No
+             family[identity] = (a["started"], a["status"] if bound else "unbound",
+                                 a["observations"] if bound else [], a["ended"], a["issues"])
+             if bound:
+-                candidates.extend(r for r in a["observations"] if wanted_time(r["timestamp"], start, end))
++                candidates.extend(a["observations"])
+         run = drivers.get(s["driver"])
+         if run and s["source"] == driver_source and run["role"] == "implementation" and all(
+                 run.get(k) == s[k] for k in ("project", "worktree", "milestone", "phase", "activation", "harness")):
+@@ -704,12 +839,16 @@ def merge_delegated(state, observations, *, project, start, end, driver_state=No
+                 {"open": "pending", "interrupted": "interrupted", "failed": "failed"}.get(run["status"], "missing"))
+             family[s["root"]] = (run["started"], status, rows, run["ended"], run.get("issues", {}))
+         families[key] = family
+-    selected, rejected = reconcile_native([delegated_model(r) for r in candidates], issues)
++    return scopes, families, candidates
++
++
++def native_coverage(state, scopes, families, selected, rejected, start, end, *, unique_drivers=False):
+     by_id = {r["id"]: r for r in selected}
+     def in_window(at):
+         return bool(at and wanted_time(at, start, end))
+ 
+     coverage, proposals = [], []
++    counted_drivers = set()
+     for key, s in scopes.items():
+         family = families[key]
+         close = s["close"]
+@@ -728,6 +867,12 @@ def merge_delegated(state, observations, *, project, start, end, driver_state=No
+             if not (local or window_rows or in_window(ended)):
+                 continue
+             relevant = True
++            if unique_drivers and identity == s["root"] and s["driver"]:
++                if s["driver"] in counted_drivers:
++                    measured_driver = status == "measured" and any(
++                        r["id"] in by_id and r["id"] not in rejected for r in window_rows)
++                    continue
++                counted_drivers.add(s["driver"])
+             registered += int(bool(local))
+             trusted = [by_id[r["id"]] for r in window_rows if r["id"] in by_id and r["id"] not in rejected
+                        and by_id[r["id"]].get("run") == r.get("run")]
+@@ -777,10 +922,9 @@ def merge_delegated(state, observations, *, project, start, end, driver_state=No
+                 disputed = any(k in rejected for k in details) or subtotal > amount or exhaustive and subtotal != amount
+                 ids = sorted(k for k in details if k in by_id)
+                 proposals.append(dict(members=set(item["covers"]), scope=scope, harness=s["harness"],
+-                                      bucket=bucket, amount=amount, ids=ids, exhaustive=exhaustive,
++                                      bucket=bucket, amount=amount, ids=ids, at=close["at"], exhaustive=exhaustive,
+                                       disputed=disputed, apply=bool(in_window(close["at"])), coverage=row))
+-    adjustments = reconcile_summaries(proposals)
+-    return selected, combine_coverage(coverage), adjustments
++    return coverage, proposals
+ 
+ 
+ def reconcile_summaries(proposals):
+@@ -791,7 +935,7 @@ def reconcile_summaries(proposals):
+         disputed = p["disputed"] or any(q["members"] != p["members"] or q["amount"] != p["amount"]
+                                         or q["scope"] != p["scope"] or q["disputed"] for q in related)
+         if disputed:
+-            p["coverage"]["gaps"]["conflicting_summary"] = 1
++            p["coverage"]["gaps"][p.get("reason", "conflicting_summary")] = 1
+         elif p["exhaustive"] or any(q["exhaustive"] for q in related):
+             continue
+         if any(all(q[k] == p[k] for k in ("members", "scope", "bucket", "harness", "ids"))
+@@ -803,10 +947,12 @@ def reconcile_summaries(proposals):
+     return result
+ 
+ 
+-def combine_coverage(rows):
++def combine_coverage(rows, *, by_source=False):
+     groups = {}
+     for row in rows:
+         key = row["milestone"], row["phase"]
++        if by_source:
++            key += (row["source"],)
+         if key not in groups:
+             groups[key] = row.copy()
+             continue
+@@ -814,10 +960,12 @@ def combine_coverage(rows):
+         for k in ("attempts", "measured", "carried_in", "resolved_later"):
+             group[k] += row[k]
+         group["gaps"] = dict(Counter(group["gaps"]) + Counter(row["gaps"]))
+-        for k in ("driver_measured", "inventory_closed"):
+-            group[k] &= row[k]
+-    for row in groups.values():
+-        row["coverage"] = coverage_status(row)
++        group["inventory_closed"] &= row["inventory_closed"]
++        if not by_source:
++            group["driver_measured"] &= row["driver_measured"]
++    if not by_source:
++        for row in groups.values():
++            row["coverage"] = coverage_status(row)
+     return [groups[key] for key in sorted(groups)]
+ 
+ 
+@@ -827,12 +975,393 @@ def coverage_status(row):
+     return "complete" if row["inventory_closed"] else "unknown"
+ 
+ 
++def launch_origin(row):
++    return tuple(row.get(k) for k in ("project", "worktree", "milestone", "phase", "activation"))
++
++
++def launch_inputs(scopes, native, driver, native_source, driver_source):
++    """Select independently bound records before including any of their observations."""
++    def origins(field, source):
++        matched = {launch_origin(s) for s in scopes if s[field] == source}
++        if not matched:
++            raise ValueError("journal differs from launch binding")
++        return matched
++
++    if native is not None:
++        allowed = origins("native_journal", native_source)
++        bound = [s for s in native["scopes"] if launch_origin(s) in allowed and any(
++            launch_origin(s) == launch_origin(l) and l["native_journal"] == native_source
++            and l["driver_journal"] in (None, s["source"]) for l in scopes)]
++        if allowed != {launch_origin(s) for s in bound}:
++            raise ValueError("unrelated native journal")
++        native = {**native, "scopes": bound}
++    if driver is not None:
++        if type(driver.get("version")) is not int or not isinstance(driver.get("worktrees"), dict):
++            raise ValueError("invalid independent driver journal")
++        allowed = origins("driver_journal", driver_source)
++        runs = [r for r in driver["runs"] if launch_origin(r) in allowed]
++        registered = {launch_origin({**v, "worktree": k}) for k, v in driver["worktrees"].items()
++                      if v.get("role") == "implementation"}
++        if allowed - registered - {launch_origin(r) for r in runs if r["role"] == "implementation"}:
++            raise ValueError("unrelated driver journal")
++        parents = defaultdict(set)
++        for s in scopes:
++            if s["driver_journal"] == driver_source:
++                parents[launch_origin(s)].add(s["parent"])
++        for s in (native or {}).get("scopes", []):
++            if s["source"] == driver_source and s["driver"]:
++                parents[launch_origin(s)].add(s["driver"])
++        for r in driver["runs"]:
++            if any(r["id"] in ids and (origin != launch_origin(r) or r["role"] != "implementation")
++                   for origin, ids in parents.items()):
++                raise ValueError("unrelated implementation parent")
++        runs = [r for r in runs if r["role"] != "implementation" or
++                parents[launch_origin(r)].intersection((None, r["id"]))]
++        driver = {**driver, "runs": runs, "orphan_events": []}
++    return native, driver
++
++
++def reconcile_launch_rows(rows, issues):
++    groups = defaultdict(list)
++    for row in rows:
++        groups[row["id"]].append(delegated_model(row))
++    selected, rejected = {}, {}
++    for identity, group in sorted(groups.items()):
++        bound = [r for r in group if r.get("run")]
++        row = min(bound or group, key=lambda r: (delegated_time(r["timestamp"]), serialize(r))).copy()
++        models = [r for r in group if r["model"]]
++        observed = [r for r in models if r["model_basis"] not in ("declared", "unknown")]
++        choices = observed or models
++        if choices:
++            names = {r["model"] for r in choices}
++            model = min(choices, key=lambda r: (r["model_basis"], serialize(r)))
++            row.update(model=model["model"] if len(names) == 1 else None,
++                       model_basis=model["model_basis"] if len(names) == 1 else "unknown")
++        amounts = {}
++        conflict = len({r["harness"] for r in group}) != 1
++        for bucket in (*BUCKETS, "inclusive_input"):
++            known = {v for r in group if (v := native_amount(r, bucket)) is not None}
++            conflict |= len(known) > 1
++            amounts[bucket] = next(iter(known), None)
++        inclusive = amounts.pop("inclusive_input")
++        if inclusive is not None and amounts["cache_read"] is not None:
++            fresh = inclusive - amounts["cache_read"]
++            conflict |= fresh < 0 or amounts["fresh_input"] not in (None, fresh)
++            amounts["fresh_input"] = fresh
++            row.pop("inclusive_input", None)
++        elif inclusive is not None:
++            row["inclusive_input"] = inclusive
++        if amounts["output"] is not None and amounts["reasoning_output"] is not None:
++            conflict |= amounts["reasoning_output"] > amounts["output"]
++        binding_conflict = (len({(r.get("milestone"), r["phase"]) for r in group if r["phase"]}) > 1
++                           or len({(r.get("milestone"), r["phase"], r["run"], r["role"]) for r in bound}) > 1
++                           or len(group) > 1 and len({r["session"] for r in group}) != 1
++                           or len(group) > 1 and bound and row["session"] is None
++                           or any(r["scope_basis"] == "conflicting_binding" for r in group))
++        if conflict:
++            if binding_conflict:
++                issues["conflicting_binding"] += 1
++            rejected[identity] = "conflicting_identity"
++        else:
++            row["tokens"] = amounts
++            row["usage_basis"] = "partial" if any(amounts[k] is None for k in BILLABLE_BUCKETS) else "observed"
++            if binding_conflict:
++                rejected[identity] = "conflicting_binding"
++                row.update(scope="project", scope_basis="conflicting_binding", role="unknown",
++                           milestone=None, phase=None, run=None)
++            selected[identity] = row
++        if identity in rejected:
++            issues[rejected[identity]] += 1
++        elif len(group) > 1:
++            issues["duplicate_rows"] += len(group) - 1
++    return selected, rejected
++
++
++def launch_proposals(attempt, retained, rejected, history, in_window, gaps):
++    """Resolve each structured total against the call IDs its adapter actually covered."""
++    proposals = []
++    detail = {r["id"] for r in attempt["observations"] if "covers" not in r}
++    for row in attempt["observations"]:
++        aggregate = "covers" in row
++        result_total = row["source_version"] == "claude-stream-result-v1" or attempt.get("summary")
++        if not aggregate and not result_total and "response_proof" in row:
++            # Codex history also identifies each call by provider response ID.
++            # Matching IDs were reconciled already. Other IDs identify disjoint calls.
++            continue
++        members = set(row["covers"]) if aggregate else {row["id"]}
++        # A same-session trace in the interval is a possible overlap, never proof of membership.
++        session = {r["id"] for r in history if r["harness"] == row["harness"] and r["session"] == row["session"]
++                   and delegated_time(attempt["started"]) <= delegated_time(r["timestamp"])
++                   <= delegated_time(attempt["ended"] or row["timestamp"])}
++        if not aggregate and not result_total and (not session or row["id"] in session):
++            continue
++        nearby = session - members - detail
++        phases = {(retained[k].get("milestone"), retained[k]["phase"]) for k in members if k in retained}
++        phases.add((row["milestone"], row["phase"]))
++        base = dict(scope=next(iter(phases)) if len(phases) == 1 else (None, None), harness=row["harness"], at=row["timestamp"],
++                    apply=in_window(row["timestamp"]), coverage={"gaps": gaps}, owners={attempt["id"]})
++        for bucket in (*BUCKETS, "inclusive_input"):
++            amount = native_amount(row, bucket)
++            if amount is None:
++                continue
++            known = {k: native_amount(retained[k], bucket) for k in members if k in retained}
++            known = {k: v for k, v in known.items() if v is not None}
++            exhaustive = known.keys() == members
++            subtotal = sum(known.values())
++            ambiguous = {k for k in nearby if k in retained and native_amount(retained[k], bucket) is not None}
++            reason = "conflicting_summary"
++            if ambiguous and (not aggregate or not exhaustive):
++                reason = "uncertain_overlap"
++                gaps["uncertain_overlap"] = 1
++                # Quarantine the unproven total and unmatched history in this bucket.
++                # Explicit increments inside a structured total remain independently attributable.
++                ids = ambiguous | members if result_total and not aggregate else ambiguous
++                disputed, exhaustive, amount = True, False, 0
++            elif aggregate:
++                ids = members
++                disputed = (bool(members & rejected.keys()) or subtotal > amount or exhaustive and subtotal != amount
++                            or any(retained[k]["session"] != row["session"] for k in members if k in retained))
++            else:
++                continue
++            window_ids = sorted(k for k in ids if k in retained and in_window(retained[k]["timestamp"]))
++            within = sum(known.get(k, 0) for k in window_ids)
++            proposals.append(dict(base, members=ids, bucket=bucket, amount=amount, ids=window_ids,
++                                  exhaustive=exhaustive, disputed=disputed, reason=reason, subtotal=subtotal, within=within))
++    return proposals
++
++
++def cumulative_proposals(proposals):
++    """Reduce overlapping totals to a single maximal proven membership per bucket."""
++    pending = [p for p in proposals if not p["exhaustive"] or p["disputed"]]
++    result = []
++    while pending:
++        group = [pending.pop()]
++        members = set(group[0]["members"])
++        for item in group:
++            for other in pending[:]:
++                if (other["harness"] == item["harness"] and other["bucket"] == item["bucket"]
++                        and other["members"] & item["members"]):
++                    group.append(other)
++                    members.update(other["members"])
++                    pending.remove(other)
++        largest = [p for p in group if p["members"] == members]
++        winner = min(largest or group, key=lambda p: delegated_time(p["at"]))
++        disputed = not largest or any(p["disputed"] for p in group)
++        for p in group:
++            for q in group:
++                if p["members"] <= q["members"]:
++                    disputed |= p["amount"] > q["amount"] or p["members"] == q["members"] and p["amount"] != q["amount"]
++                elif p["members"] & q["members"] and not q["members"] < p["members"]:
++                    disputed = True
++        scope = winner["scope"] if all(p["scope"] == winner["scope"] for p in group) else (None, None)
++        owners = set().union(*(p.get("owners", set()) for p in group))
++        if owners and not disputed and scope != (None, None):
++            # Each total supplies only its excess over known detail and prior
++            # subtotals with proven membership. Date each excess at first observation.
++            residuals = {}
++            window_amount = winner["within"]
++            applicable = False
++            for p in sorted(group, key=lambda q: (len(q["members"]), delegated_time(q["at"]))):
++                keys = frozenset(p["members"])
++                if keys in residuals:
++                    continue
++                residual = p["amount"] - p["subtotal"] - sum(v for k, v in residuals.items() if k < keys)
++                disputed |= residual < 0
++                residuals[keys] = residual
++                if p["apply"]:
++                    applicable = True
++                    window_amount += residual
++            if not applicable and not disputed:
++                continue
++            winner = {**winner, "amount": window_amount, "apply": applicable}
++        if not any(p["apply"] or p["ids"] for p in group):
++            continue
++        if disputed:
++            for p in group:
++                p["coverage"]["gaps"][p.get("reason", "conflicting_summary")] = 1
++        result.append({**winner, "members": members, "disputed": disputed, "scope": scope, "owners": owners,
++                       "ids": sorted({k for p in group for k in p["ids"]})})
++    return result
++
++
++def attempt_tokens(rows, adjustments):
++    totals, _ = delegated_totals(rows, adjustments)
++    tokens = {}
++    for bucket, total in totals.items():
++        summaries = [s for s in adjustments if s["bucket"] == bucket]
++        excluded = {k for s in summaries for k in s["detail"]}
++        known = (any(r["id"] not in excluded and native_amount(r, bucket) is not None for r in rows)
++                 or any(s["amount"] is not None for s in summaries))
++        tokens[bucket] = total["known"] if known else None
++    return tokens, None in tokens.values() or any(t["unknown_rows"] for t in totals.values())
++
++
++def merge_launches(state, observations, *, project, start, end, native_state=None, driver_state=None,
++                   driver_source=None, issues=None):
++    issues = Counter() if issues is None else issues
++    def in_window(at):
++        return bool(at and wanted_time(at, start, end))
++
++    launch_scopes = {s["id"]: s for s in state["scopes"]}
++    if not launch_scopes or any(s["project"] != project for s in launch_scopes.values()):
++        raise ValueError("unrelated launch journal")
++    native = native_state or {"scopes": [], "attempts": [], "issues": []}
++    scopes, families, children = native_families(native, project, driver_state, driver_source)
++    runs = (driver_state or {}).get("runs", [])
++    candidates = list(observations) + children
++    legacy_summaries = []
++    for run in runs:
++        rows = [r for r in run["observations"] if r.get("run") == run["id"] and all(
++            r.get(k) == run[k] for k in ("milestone", "phase", "harness"))]
++        candidates.extend(rows)
++        if run.get("summary"):
++            legacy_summaries.append({**run, "observations": rows})
++
++    members = defaultdict(list)
++    for ordinal, a in enumerate(state["attempts"], 1):
++        members[a["scope"]].append((ordinal, a))
++        for row in a["observations"]:
++            if "covers" not in row:
++                candidates.append({k: v for k, v in row.items() if k != "response_proof"})
++                continue
++            # A covered history call with the same session has explicit membership.
++            for r in observations:
++                if r["id"] in row["covers"] and (r["harness"], r["session"]) == (row["harness"], row["session"]):
++                    candidates.append({**r, **{k: row[k] for k in (
++                        "run", "scope", "scope_basis", "milestone", "phase", "role")}})
++    retained, rejected = reconcile_launch_rows(candidates, issues)
++    selected = [r for r in retained.values() if in_window(r["timestamp"])]
++    coverage, proposals = native_coverage(native, scopes, families, selected, rejected, start, end, unique_drivers=True)
++    # Native aggregates name attempts. Stream aggregates name provider calls.
++    for p in proposals:
++        p["members"] = {("attempt", k) for k in p["members"]}
++    by_run = defaultdict(list)
++    for r in selected:
++        if r.get("run") and r["id"] not in rejected:
++            by_run[r["run"]].append(r)
++
++    native_drivers = {s["driver"] for s in scopes.values() if s["root"] in families[s["id"]]}
++    verified = defaultdict(set)
++    for run in runs:
++        rows = [r for r in by_run[run["id"]] if r["role"] == run["role"] == "implementation"]
++        measured = bool(rows and run["status"] == "completed" and run["measurement"] == "observed")
++        if measured:
++            verified[launch_origin(run)].add(run["id"])
++        if run["id"] in native_drivers or run["role"] != "implementation":
++            continue
++        local = in_window(run["started"])
++        if not (local or rows or in_window(run["ended"])):
++            continue
++        gaps = {}
++        if not measured:
++            reason = {"open": "pending", "failed": "failed", "interrupted": "interrupted"}.get(run["status"], "missing")
++            gaps[reason] = 1
++        if any(None in r["tokens"].values() for r in rows):
++            gaps["unknown_counters"] = 1
++        coverage.append(dict(milestone=run["milestone"], phase=run["phase"], attempts=int(local),
++                             measured=int(bool(rows)), carried_in=int(bool(rows) and not local),
++                             resolved_later=int(local and bool(run["ended"]) and not in_window(run["ended"])),
++                             driver_measured=measured, inventory_closed=True, gaps=gaps))
++
++    source_rows, breakdown = [], []
++    for s in launch_scopes.values():
++        local = members[s["id"]]
++        close = s["close"]
++        relevant = (delegated_time(s["activation"])[:10] < end.isoformat() and
++                    (not close or delegated_time(close["at"])[:10] >= start.isoformat()))
++        driver_ids = verified[launch_origin(s)] if driver_source and s["driver_journal"] == driver_source else set()
++        if s["parent"] and s["parent"] not in driver_ids:
++            driver_ids = {n["driver"] for n in scopes.values() if n["driver"] in driver_ids
++                          and launch_origin(n) == launch_origin(s) and s["parent"] in families[n["id"]]
++                          and families[n["id"]][s["parent"]][1] != "unbound"}
++        sources = {source: dict(milestone=s["milestone"], phase=s["phase"], source=source, attempts=0,
++                                measured=0, carried_in=0, resolved_later=0, inventory_closed=bool(close),
++                                gaps=Counter()) for source in s["sources"]}
++        for ordinal, a in local:
++            registered = in_window(a["started"])
++            ended = in_window(a["ended"])
++            evidence = [r for r in a["observations"] if in_window(r["timestamp"])]
++            rows = by_run[a["id"]]
++            pending = (a["status"] == "pending" and delegated_time(a["started"])[:10] < end.isoformat())
++            if not (registered or ended or evidence or rows or pending):
++                continue
++            relevant = True
++            source = sources[a["source"]]
++            gaps = Counter({k: 1 for k, n in a["issues"].items() if n})
++            if a["status"] != "completed":
++                gaps[a["status"]] = 1
++            elif not a["observations"] and not gaps["unsupported"]:
++                gaps["missing"] = 1
++            for r in evidence:
++                if r["id"] in rejected:
++                    gaps[rejected[r["id"]]] = 1
++            proposals.extend(launch_proposals(a, retained, rejected, observations, in_window, gaps))
++            source["attempts"] += int(registered)
++            source["resolved_later"] += int(registered and bool(a["ended"]) and not ended)
++            breakdown.append((ordinal, a, source, registered, rows, gaps))
++        if relevant:
++            source_rows.extend(sources.values())
++            coverage.append(dict(milestone=s["milestone"], phase=s["phase"], attempts=0, measured=0,
++                                 carried_in=0, resolved_later=0, driver_measured=bool(driver_ids),
++                                 inventory_closed=bool(close), gaps={"missing": 1} if
++                                 s["native_journal"] and not any(n["journal"] == s["native_journal"] and
++                                 launch_origin(n) == launch_origin(s) for n in scopes.values()) else {}))
++
++    for run in legacy_summaries:
++        if any(in_window(r["timestamp"]) for r in run["observations"]):
++            gaps = {}
++            proposals.extend(launch_proposals(run, retained, rejected, observations, in_window, gaps))
++            if gaps:
++                issues.update(gaps)
++                coverage.append(dict(milestone=run["milestone"], phase=run["phase"], attempts=0, measured=0,
++                                     carried_in=0, resolved_later=0, driver_measured=True,
++                                     inventory_closed=True, gaps=gaps))
++    adjustments = []
++    by_attempt = defaultdict(list)
++    for proposal in cumulative_proposals(proposals):
++        for adjustment in reconcile_summaries([proposal]):
++            adjustments.append(adjustment)
++            owners = proposal["owners"]
++            affected = owners | {retained[k].get("run") for k in adjustment["detail"]}
++            for owner in affected:
++                amount = adjustment["amount"] if owners == {owner} else None
++                by_attempt[owner].append({**adjustment, "amount": amount})
++
++    attempts = []
++    for ordinal, a, source, registered, rows, gaps in sorted(breakdown, key=lambda item: item[0]):
++        tokens, unknown = attempt_tokens(rows, by_attempt[a["id"]])
++        measured = any(v is not None for v in tokens.values())
++        if measured and unknown:
++            gaps["unknown_counters"] = 1
++        source["measured"] += int(measured)
++        source["carried_in"] += int(measured and not registered)
++        source["gaps"].update(gaps)
++        attempts.append(dict(ordinal=ordinal, source=a["source"], status=a["status"],
++                             tokens=tokens if measured else None, gaps=dict(gaps)))
++    coverage.extend({**r, "driver_measured": True} for r in source_rows)
++    return selected, combine_coverage(coverage), adjustments, combine_coverage(source_rows, by_source=True), attempts
++
++
+ def build_snapshot(args, *, window_fingerprints=False):
+     repo = Path(os.fsdecode(git(args.repo, "rev-parse", "--show-toplevel")).strip()).resolve()
+     roots, mappings = worktree_roots(repo), historical_map(repo, args.historical_map)
+     destination = args.snapshot.expanduser().absolute().resolve()
+     if any(destination.is_relative_to(root) for root in roots):
+         raise ValueError("the private snapshot must be outside the project's worktrees")
++    launch = getattr(args, "launch_journal", None)
++    delegated = getattr(args, "delegated_journal", None)
++    if launch:
++        inputs = [p.expanduser().absolute() for p in (launch, delegated, args.journal) if p]
++        if (len(set([*inputs, destination])) != len(inputs) + 1 or any(
++                p.resolve() != p or git_owner(p.parent) is not None for p in inputs)):
++            raise ValueError("invalid launch import paths")
++        if os.path.lexists(args.snapshot.expanduser()):
++            private_regular(args.snapshot.expanduser().lstat())
++        launch_state = read_launches(inputs[0])
++        project, worktree = project_identity(repo), digest(str(repo))
++        if any(s["worktree"] != worktree or s["project"] != project
++               or s["scope_file"] == digest(str(destination)) for s in launch_state["scopes"]):
++            raise ValueError("unrelated launch scope")
+     observations, sources = [], {}
+     issues = Counter()
+     for harness, root in (("codex", args.codex_root), ("claude", args.claude_root)):
+@@ -843,30 +1372,42 @@ def build_snapshot(args, *, window_fingerprints=False):
+         for path in source_paths(harness, root, roots, mappings):
+             fingerprint, observed = read_file(harness, path, roots, mappings, args.start, args.end, source_issues,
+                                               window_fingerprint=window_fingerprints,
+-                                              partial=bool(getattr(args, "delegated_journal", None)))
++                                              partial=bool(delegated or launch))
+             if fingerprint:
+                 manifest.add(fingerprint)
+             observations.extend(observed)
+         sources[harness] = {"writer": WRITERS[harness], "fingerprints": sorted(manifest)}
+         issues.update(source_issues)
+     capture = None
+-    delegated = getattr(args, "delegated_journal", None)
++    state, native_source = None, None
+     driver_state, driver_source = None, None
+     if args.journal:
+-        if delegated:
++        if delegated or launch:
+             driver = args.journal.expanduser().absolute()
+             driver_state = private_object(driver)
+             if driver_state.get("version") != 1 or not isinstance(driver_state.get("runs"), list):
+                 raise ValueError("invalid independent driver journal")
+             driver_source = digest(str(driver))
+-        observations, capture = merge_capture(args.journal, repo, roots, observations, args.start, args.end, issues,
+-                                               state=driver_state)
++        if not launch:
++            observations, capture = merge_capture(args.journal, repo, roots, observations, args.start, args.end,
++                                                  issues, state=driver_state)
+     version = {"schema_version": 1}
+     if delegated:
+         path = delegated.expanduser().absolute()
+         if any(path.is_relative_to(root) for root in roots) or git_owner(path.parent) is not None:
+             raise ValueError("delegated journal must be outside a worktree")
+         state = read_delegated(path)
++        native_source = digest(str(path))
++    if launch:
++        state, driver_state = launch_inputs(launch_state["scopes"], state, driver_state, native_source, driver_source)
++        if driver_state is not None:
++            _, capture = merge_capture(args.journal, repo, roots, [], args.start, args.end, Counter(), state=driver_state)
++        selected, coverage, adjustments, launches, attempts = merge_launches(
++            launch_state, observations, project=project, start=args.start, end=args.end,
++            native_state=state, driver_state=driver_state, driver_source=driver_source, issues=issues)
++        version = dict(schema_version=3, delegated=coverage, summaries=adjustments, launches=launches,
++                       launch_attempts=attempts)
++    elif delegated:
+         selected, coverage, adjustments = merge_delegated(
+             state, observations, project=project_identity(repo), start=args.start, end=args.end,
+             driver_state=driver_state, driver_source=driver_source, issues=issues)
+@@ -878,7 +1419,7 @@ def build_snapshot(args, *, window_fingerprints=False):
+             "observations": selected, "issues": dict(sorted(issues.items())), "reviews": review_inventory(repo)}
+ 
+ 
+-def delegated_totals(events, summaries, *, level="project", milestone=None, phase=None):
++def delegated_totals(events, summaries, *, level="project", milestone=None, phase=None, launch=False):
+     totals = summarize(events)
+     codex = [r for r in events if r["harness"] == "codex"]
+     if codex or any(s["bucket"] == "inclusive_input" for s in summaries):
+@@ -910,11 +1451,15 @@ def delegated_totals(events, summaries, *, level="project", milestone=None, phas
+             total["unknown_rows"] += int(s["basis"] == "disputed")
+         details.append(dict(bucket=bucket, harness=s["harness"], basis=s["basis"],
+                             total=s["amount"] if applies else None, non_additive_detail=within))
++    if launch:
++        harnesses = {r["harness"] for r in events} | {s["harness"] for s in details}
++        if harnesses != {"codex"}:
++            totals.pop("inclusive_input", None)
+     return totals, details
+ 
+ 
+-def mark_summary_detail(group, rows, summaries):
+-    totals, details = delegated_totals(rows, summaries, level="detail")
++def mark_summary_detail(group, rows, summaries, *, launch=False):
++    totals, details = delegated_totals(rows, summaries, level="detail", launch=launch)
+     # A role or model owns only the detailed observations. Show the portion
+     # covered by a summary separately, even when that summary spans roles.
+     group["tokens"] = totals
+@@ -950,13 +1495,16 @@ def report(snapshot):
+             "reviews": snapshot["reviews"],
+         },
+     }
+-    if snapshot["schema_version"] == 2:
++    if snapshot["schema_version"] >= 2:
++        launch = snapshot["schema_version"] == 3
++        if launch:
++            result["coverage"]["launches"] = snapshot["launches"]
+         summaries = snapshot["summaries"]
+         result["coverage"]["phases"] = snapshot["delegated"]
+-        result["totals"], result["summaries"] = delegated_totals(events, summaries)
++        result["totals"], result["summaries"] = delegated_totals(events, summaries, launch=launch)
+         for group in result["by_model"]:
+             key = tuple(group[k] for k in ("harness", "provider", "model", "model_basis"))
+-            mark_summary_detail(group, grouped[key], summaries)
++            mark_summary_detail(group, grouped[key], summaries, launch=launch)
+     return result
+ 
+ 
+@@ -1034,12 +1582,14 @@ def count_map(value, allowed):
+         raise ValueError("invalid count")
+ 
+ 
+-def validate_observations(rows, start, end, *, native=False):
++def validate_observations(rows, start, end, *, native=False, launch=False):
+     required = ("id", "session", "harness", "source_version", "timestamp", "provider",
+                 "model", "model_basis", "phase", "role", "scope", "scope_basis", "usage_basis", "tokens")
+     optional = ("milestone", "run", "turn", "tier", "cache_write_ttl")
+-    if native:
++    if native or launch:
+         optional += ("inclusive_input",)
++    if launch:
++        optional += ("covers", "response_proof")
+     versions = {"codex-exec-json-v1", "claude-stream-result-v1"}
+     if not isinstance(rows, list):
+         raise ValueError("invalid observations")
+@@ -1054,10 +1604,12 @@ def validate_observations(rows, start, end, *, native=False):
+             raise ValueError("duplicate observation")
+         seen.add(row["id"])
+         if (row["harness"] not in HARNESSES or row["provider"] not in (None, *PRICE_SOURCES)
+-                or row["role"] not in ROLE_VALUES or row["model_basis"] not in MODEL_BASES
++                or row["role"] not in ROLE_VALUES and not (launch and row["role"] == "helper")
++                or row["model_basis"] not in MODEL_BASES
+                 or row["scope"] not in ("project", "milestone", "phase")
+                 or row["scope_basis"] not in ("worktree", "historical_file", "explicit_binding",
+                                               "review_launch", "conflicting_binding")
++                and not (launch and row["scope_basis"] == "helper_launch")
+                 or row["usage_basis"] not in ("observed", "partial")
+                 or wanted_time(row["timestamp"], start, end) is None
+                 or not (VERSION.fullmatch(row["source_version"]) or row["source_version"] in versions)):
+@@ -1081,7 +1633,7 @@ def validate_observations(rows, start, end, *, native=False):
+         if "inclusive_input" in row and (row["harness"] != "codex" or tokens["cache_read"] is not None
+                                          or type(row["inclusive_input"]) is not int or row["inclusive_input"] < 0):
+             raise ValueError("invalid unsplit input")
+-        if reasoning is not None and (output is None and not native or output is not None and reasoning > output):
++        if reasoning is not None and (output is None and not (native or launch) or output is not None and reasoning > output):
+             raise ValueError("reasoning exceeds output")
+ 
+ 
+@@ -1097,7 +1649,7 @@ def validate_native_snapshot(snapshot):
+             raise ValueError("invalid delegated coverage scope")
+         phase_keys.add(key)
+         count_map({k: row[k] for k in counts}, counts)
+-        count_map(row["gaps"], GAPS)
++        count_map(row["gaps"], GAPS | LAUNCH_ISSUES if snapshot["schema_version"] == 3 else GAPS)
+         if (type(row["driver_measured"]) is not bool or type(row["inventory_closed"]) is not bool
+                 or row["carried_in"] > row["measured"] or row["measured"] > row["attempts"] + row["carried_in"]
+                 or row["resolved_later"] > row["attempts"] or row["coverage"] != coverage_status(row)):
+@@ -1118,6 +1670,78 @@ def validate_native_snapshot(snapshot):
+             raise ValueError("invalid delegated summary")
+ 
+ 
++def validate_launch_snapshot(snapshot):
++    phases = {(r["milestone"], r["phase"]): r for r in snapshot["delegated"]}
++    counts = ("attempts", "measured", "carried_in", "resolved_later")
++    sources = set()
++    by_phase = defaultdict(Counter)
++    measured = Counter()
++    minimum = Counter()
++    gaps = defaultdict(Counter)
++    if not all(isinstance(snapshot[k], list) for k in ("launches", "launch_attempts")):
++        raise ValueError("invalid launch snapshot")
++    for row in snapshot["launches"]:
++        shape(row, (*counts, "milestone", "phase", "source", "inventory_closed", "gaps"))
++        phase = row["milestone"], row["phase"]
++        source = row["source"]
++        if (phase not in phases or source not in LAUNCH_SOURCES or (phase, source) in sources
++                or type(row["inventory_closed"]) is not bool):
++            raise ValueError("invalid launch source coverage")
++        sources.add((phase, source))
++        count_map(row["gaps"], GAPS | LAUNCH_ISSUES)
++        values = {k: row[k] for k in counts}
++        count_map(values, counts)
++        if (row["carried_in"] > row["measured"] or row["measured"] - row["carried_in"] > row["attempts"]
++                or row["resolved_later"] > row["attempts"] or source == "review-agy" and row["measured"]
++                or phases[phase]["inventory_closed"] and not row["inventory_closed"]):
++            raise ValueError("inconsistent launch source counts")
++        measured[source] += row["measured"]
++        minimum[source] += row["attempts"] + row["carried_in"]
++        by_phase[phase].update(values)
++        by_phase[phase].update(row["gaps"])
++        gaps[source].update(row["gaps"])
++    for phase, totals in by_phase.items():
++        if any(v > phases[phase].get(k, phases[phase]["gaps"].get(k, 0)) for k, v in totals.items()):
++            raise ValueError("launch counts exceed phase coverage")
++    known_sources = {source for _, source in sources}
++    last = 0
++    for a in snapshot["launch_attempts"]:
++        shape(a, ("ordinal", "source", "status", "tokens", "gaps"))
++        source = a["source"]
++        if (type(a["ordinal"]) is not int or a["ordinal"] <= last or source not in known_sources
++                or a["status"] not in ("pending", "completed", "failed", "interrupted")):
++            raise ValueError("invalid private launch attempt")
++        last = a["ordinal"]
++        minimum[source] -= 1
++        count_map(a["gaps"], GAPS | LAUNCH_ISSUES)
++        gaps[source].subtract(a["gaps"])
++        if (a["status"] != "completed" and not a["gaps"].get(a["status"]) or source == "review-agy"
++                and a["status"] != "pending" and not a["gaps"].get("unsupported")):
++            raise ValueError("inconsistent private launch status")
++        tokens = a["tokens"]
++        if tokens is None:
++            continue
++        measured[source] -= 1
++        shape(tokens, BUCKETS, ("inclusive_input",) if source != "review-claude" else ())
++        known = {k: n for k, n in tokens.items() if n is not None}
++        count_map(known, tokens.keys())
++        if (not known or source == "review-agy" or source == "review-claude" and tokens["reasoning_output"] is not None
++                or source != "review-claude" and tokens["cache_write"] not in (0, None)):
++            raise ValueError("invalid private launch counters")
++    if +minimum or any(measured.values()) or any(any(g.values()) for g in gaps.values()):
++        raise ValueError("private attempts differ from launch coverage")
++    for row in snapshot["observations"]:
++        tokens = row["tokens"]
++        if (row.keys() & {"covers", "response_proof"} or "inclusive_input" in row and tokens["fresh_input"] is not None
++                or row["harness"] == "codex" and (tokens["cache_write"] not in (None, 0)
++                or tokens["fresh_input"] is not None and tokens["cache_read"] is None)
++                or row["role"] == "helper" and (row["scope_basis"] != "helper_launch"
++                or row["provider"] != "openai" or row["harness"] != "codex" or not row.get("run"))
++                or row["scope_basis"] == "review_launch" and (row["role"] != "review" or not row.get("run"))
++                or row["scope_basis"] == "helper_launch" and (row["role"] != "helper" or row["scope"] != "phase")):
++            raise ValueError("invalid normalized launch observation")
++
++
+ def read_snapshot(path, expected):
+     path = path.expanduser()
+     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as source:
+@@ -1132,20 +1756,24 @@ def read_snapshot(path, expected):
+ 
+ def validate_snapshot(snapshot, raw=None):
+     version = snapshot.get("schema_version")
+-    native = ("delegated", "summaries") if version == 2 else ()
++    native = ("delegated", "summaries") if version in (2, 3) else ()
++    if version == 3:
++        native += ("launches", "launch_attempts")
+     shape(snapshot, ("schema_version", "start_utc", "end_utc", "capture_date", "observations",
+                      "sources", "issues", "reviews", *native), ("capture",))
+-    if type(version) is not int or version not in (1, 2) or raw is not None and raw != serialize(snapshot):
++    if type(version) is not int or version not in (1, 2, 3) or raw is not None and raw != serialize(snapshot):
+         raise ValueError("invalid snapshot version or encoding")
+     start, end, captured = (date.fromisoformat(snapshot[key]) for key in
+                             ("start_utc", "end_utc", "capture_date"))
+     if (start >= end or (snapshot["start_utc"], snapshot["end_utc"], snapshot["capture_date"])
+             != (start.isoformat(), end.isoformat(), captured.isoformat())):
+         raise ValueError("invalid snapshot window")
+-    validate_observations(snapshot["observations"], start, end, native=version == 2)
+-    if version == 2:
++    validate_observations(snapshot["observations"], start, end, native=version >= 2, launch=version == 3)
++    if version >= 2:
+         validate_native_snapshot(snapshot)
+-    count_map(snapshot["issues"], SNAPSHOT_ISSUES)
++    if version == 3:
++        validate_launch_snapshot(snapshot)
++    count_map(snapshot["issues"], SNAPSHOT_ISSUES | LAUNCH_ISSUES if version == 3 else SNAPSHOT_ISSUES)
+     sources = snapshot["sources"]
+     shape(sources, (), HARNESSES)
+     for item in sources.values():
+@@ -1315,8 +1943,10 @@ def rollup(events, rates, *, native=None):
+     }
+     if native is not None:
+         summaries = native["summaries"]
++        launch = native.get("schema_version") == 3
+         def adjust(group, rows, level, milestone=None, phase=None):
+-            group["tokens"], detail = delegated_totals(rows, summaries, level=level, milestone=milestone, phase=phase)
++            group["tokens"], detail = delegated_totals(rows, summaries, level=level, milestone=milestone,
++                                                       phase=phase, launch=launch)
+             if detail:
+                 group["summaries"] = detail
+             grouped = defaultdict(list)
+@@ -1325,7 +1955,7 @@ def rollup(events, rates, *, native=None):
+                          r["model"] or "unknown", r["model_basis"])].append(r)
+             for model in group["by_role_model"]:
+                 key = tuple(model[k] for k in ("role", "harness", "provider", "model", "model_basis"))
+-                mark_summary_detail(model, grouped[key], summaries)
++                mark_summary_detail(model, grouped[key], summaries, launch=launch)
+         adjust(result["project"], events, "project")
+         adjust(result["unassigned"], unassigned, "detail")
+         for group in result["phases"]:
+@@ -1354,7 +1984,7 @@ def replay(args):
+             return 1
+         result["pricing"] = {**metadata, **price_summary(snapshot["observations"], rates)}
+     if args.rollups:
+-        result["rollups"] = rollup(snapshot["observations"], rates, native=snapshot if snapshot["schema_version"] == 2 else None)
++        result["rollups"] = rollup(snapshot["observations"], rates, native=snapshot if snapshot["schema_version"] >= 2 else None)
+     sys.stdout.buffer.write(serialize(result))
+     return 0
+ 
+@@ -1473,6 +2103,7 @@ def main(argv: list[str] | None = None) -> int:
+     importer.add_argument("--codex-root", type=Path)
+     importer.add_argument("--claude-root", type=Path)
+     importer.add_argument("--historical-map", type=Path)
++    importer.add_argument("--launch-journal", type=Path)
+     importer.add_argument("--delegated-journal", type=Path)
+     importer.add_argument("--journal", type=Path, help="merge opt-in phase capture from a private journal")
+     backfill = commands.add_parser("backfill", help="import and verify an owner-configured historical window")
+@@ -1495,16 +2126,16 @@ def main(argv: list[str] | None = None) -> int:
+             return 1
+         sys.stdout.buffer.write(serialize(result))
+         return 0
+-    if args.start >= args.end or not (args.codex_root or args.claude_root or args.journal or args.delegated_journal):
++    if args.start >= args.end or not (args.codex_root or args.claude_root or args.journal or args.delegated_journal or args.launch_journal):
+         parser.error("specify an increasing UTC date window and at least one source root")
+     try:
+         snapshot = build_snapshot(args)
+-        if args.delegated_journal:
++        if args.delegated_journal or args.launch_journal:
+             validate_snapshot(snapshot)
+         snapshot = write_private(args.snapshot, snapshot)
+     except (ValueError, KeyError, OSError, TypeError, IndexError, AttributeError, RuntimeError, OverflowError,
+             subprocess.CalledProcessError) as error:
+-        detail = "invalid delegated import or private destination" if args.delegated_journal else str(error)
++        detail = "invalid delegated import or private destination" if args.delegated_journal or args.launch_journal else str(error)
+         print(f"usage accounting: {detail}", file=sys.stderr)
+         return 1
+     sys.stdout.buffer.write(serialize(report(snapshot)))
+diff --git a/skills/coders/scripts/usage_capture.py b/skills/coders/scripts/usage_capture.py
+index db4667de..04d8fa93 100644
+--- a/skills/coders/scripts/usage_capture.py
++++ b/skills/coders/scripts/usage_capture.py
+@@ -10,9 +10,12 @@ import json
+ import os
+ from pathlib import Path
+ import re
++import selectors
++import signal
+ import subprocess
+ import sys
+ import tempfile
++import time
+ 
+ import usage_accounting as history
+ 
+@@ -42,7 +45,8 @@ def private_path(path, worktree=None):
+ 
+ 
+ @contextmanager
+-def transaction(location, worktree, *, delegated=False):
++def transaction(location, worktree, *, delegated=False, launches=False):
++    delegated = delegated or launches
+     path = private_path(location, worktree)
+     path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+     if path.parent.stat().st_mode & 0o077:
+@@ -59,15 +63,35 @@ def transaction(location, worktree, *, delegated=False):
+         if os.fstat(lock.fileno()).st_mode & 0o077:
+             raise ValueError("usage journal lock must be private")
+         fcntl.flock(lock, fcntl.LOCK_EX)
+-        state = history.read_delegated(path, create=True) if delegated else history.read_capture_state(path)
++        if launches:
++            state = history.read_launches(path, create=True)
++        else:
++            state = history.read_delegated(path, create=True) if delegated else history.read_capture_state(path)
+         yield state
++        if launches:
++            history.validate_launches(state)
++        atomic_json(path, state, delegated=delegated, recoverable=launches)
++
++
++def atomic_json(path, state, *, delegated, recoverable=False):
++    if recoverable:
++        # A crash before replace leaves only this claim's locked staging file.
++        pending = path.with_name(".launch-stage-" + history.digest(str(path)))
++        flags = os.O_CREAT | os.O_WRONLY | os.O_NOFOLLOW | os.O_NONBLOCK
++        if os.path.lexists(pending):
++            history.private_regular(pending.lstat())
++        fd = os.open(pending, flags, 0o600)
++    else:
+         fd, name = tempfile.mkstemp(prefix=".usage-capture-", dir=path.parent)
+         pending = Path(name)
++    with os.fdopen(fd, "wb") as stream:
++        if recoverable:
++            history.private_regular(os.fstat(fd))
++            stream.truncate(0)
+         try:
+-            with os.fdopen(fd, "wb") as stream:
+-                stream.write(history.serialize(state))
+-                stream.flush()
+-                os.fsync(stream.fileno())
++            stream.write(history.serialize(state))
++            stream.flush()
++            os.fsync(stream.fileno())
+             if delegated:
+                 history.private_directory(path.parent)
+                 if path.exists() or path.is_symlink():
+@@ -573,6 +597,522 @@ def delegate(location, repo, scope, event, *, trace_root):
+         raise ValueError("unbound delegated completion")
+ 
+ 
++LAUNCH_ERRORS = (OSError, ValueError, KeyError, TypeError, RuntimeError, OverflowError,
++                 subprocess.CalledProcessError)
++
++
++def launch_path(path, worktree):
++    target = private_path(Path(path), worktree)
++    if str(path) != str(target):
++        raise ValueError("expected a canonical launch path")
++    history.private_directory(target.parent)
++    if (target.name in {"controller.json", "controller.lock", "qualification.json", "implementation.json"}
++            or target.name.endswith(".lock") or target.name.startswith((".launch-stage-", ".launch-receipt-"))
++            or history.git_owner(target.parent) is not None
++            or any(os.path.lexists(folder / marker) for folder in target.parents
++                   for marker in ("controller.lock", "controller.json"))):
++        raise ValueError("invalid launch location")
++    return target
++
++
++def launch_parent(consent, driver, native):
++    keys = ("project", "worktree", "milestone", "phase", "activation")
++    def matches(row):
++        return all(row.get(k) == consent[k] for k in keys)
++
++    parent = consent["parent"]
++    if parent is not None:
++        delegated_label(parent)
++    parents = set()
++    if driver:
++        state = history.private_object(driver)
++        if (type(state.get("version")) is not int or state["version"] != 1
++                or not isinstance(state.get("runs"), list) or not isinstance(state.get("worktrees"), dict)):
++            raise ValueError("invalid independent driver source")
++        bound = state["worktrees"].get(consent["worktree"], {})
++        runs = [r for r in state["runs"] if matches(r) and r.get("role") == "implementation"]
++        if not runs and (bound.get("role") != "implementation" or
++                         not matches({**bound, "worktree": consent["worktree"]})):
++            raise ValueError("unrelated driver source")
++        if parent and any(r.get("id") == parent for r in runs):
++            parents.add(parent)
++    if native:
++        state = history.read_delegated(native)
++        scopes = [s for s in state["scopes"] if matches(s) and
++                  (not driver or s["source"] == history.digest(str(driver)))]
++        if not scopes:
++            raise ValueError("unrelated native source")
++        for s in scopes:
++            local = {a["id"]: a["parent"] for a in state["attempts"] if a["scope"] == s["id"]}
++            for candidate in (parent, identifier(s["harness"], parent)):
++                ancestor, visited = candidate, set()
++                while ancestor in local and ancestor not in visited:
++                    visited.add(ancestor)
++                    ancestor = local[ancestor]
++                if visited and ancestor == s["root"]:
++                    parents.add(candidate)
++    if parent is not None and len(parents) != 1:
++        raise ValueError("unconfirmed launch parent")
++    return next(iter(parents), None)
++
++
++def review_scope_bytes(path):
++    """Read the exact private bytes bound by the review parent and the registration."""
++    history.private_directory(path.parent)
++    history.private_regular(path.lstat())
++    with os.fdopen(os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW), "rb") as stream:
++        history.private_regular(os.fstat(stream.fileno()))
++        return stream.read()
++
++
++def launch_consent(path, expected_sha256):
++    if expected_sha256 is None:
++        return history.private_object(path)
++    raw = review_scope_bytes(path)
++    if history.digest(raw) != expected_sha256:
++        raise ValueError("changed launch consent")
++    return history.decode(raw)
++
++
++@contextmanager
++def launch_state(repo, scope, *, register=False, expected_sha256=None):
++    worktree = history.git_owner(Path(repo).resolve())
++    if worktree is None:
++        raise ValueError("expected a launch worktree")
++    path = launch_path(Path(scope).absolute(), worktree)
++    consent = launch_consent(path, expected_sha256)
++    history.shape(consent, ("version", "project", "worktree", "milestone", "phase", "activation",
++                            "journal", "driver_journal", "native_journal", "parent", "sources"))
++    journal = launch_path(consent["journal"], worktree)
++    inputs = {k: launch_path(consent[k], worktree) if consent[k] is not None else None
++              for k in ("driver_journal", "native_journal")}
++    if (type(consent["version"]) is not int or consent["version"] != 1 or path == journal
++            or any(p and p.parent == journal.parent for p in inputs.values())
++            or consent["project"] != history.project_identity(worktree)
++            or consent["worktree"] != history.digest(str(worktree))):
++        raise ValueError("invalid launch consent")
++    binding = {k: consent[k] for k in ("worktree", "project", "milestone", "phase", "activation", "sources")}
++    binding.update(id=history.digest(history.serialize(consent)), scope_file=history.digest(str(path)),
++                   journal=history.digest(str(journal)), close=None,
++                   **{k: history.digest(str(p)) if p else None for k, p in inputs.items()})
++    with transaction(journal, worktree, launches=True) as state:
++        if launch_consent(path, expected_sha256) != consent:
++            raise ValueError("launch consent changed")
++        binding["parent"] = launch_parent(consent, inputs["driver_journal"], inputs["native_journal"])
++        stored = next((s for s in state["scopes"] if s["id"] == binding["id"]), None)
++        if stored is None:
++            if not register:
++                raise ValueError("unregistered launch scope")
++            state["scopes"].append(binding)
++        elif {**stored, "close": None} != binding:
++            raise ValueError("changed launch binding")
++        yield state, stored or binding, journal
++
++
++def launch_id(binding, key):
++    return history.digest(history.serialize([binding["id"], delegated_label(key)]))
++
++
++def register_launch(repo, scope, source, *, attempt, at, expected_sha256=None):
++    """Claim one dispatch. The returned private handle binds stream evidence and settlement."""
++    with launch_state(repo, scope, register=True, expected_sha256=expected_sha256) as (state, binding, journal):
++        key = launch_id(binding, attempt)
++        if (binding["close"] is not None or source not in binding["sources"]
++                or any(a["id"] == key for a in state["attempts"])
++                or os.path.lexists(journal.with_name(".launch-receipt-" + key))):
++            raise ValueError("launch already claimed or outside consent")
++        row = dict(scope=binding["id"], id=key, source=source, started=history.delegated_time(at),
++                   ended=None, status="pending", observations=[], issues={})
++        state["attempts"].append(row)
++        return {**row, "milestone": binding["milestone"], "phase": binding["phase"]}
++
++
++def claimed_attempt(state, binding, attempt):
++    if isinstance(attempt, dict):
++        if attempt["scope"] != binding["id"]:
++            raise ValueError("changed launch consent")
++        key = attempt["id"]
++    else:
++        key = launch_id(binding, attempt)
++    for row in state["attempts"]:
++        if row["scope"] == binding["id"] and row["id"] == key:
++            return row
++    raise ValueError("unknown launch attempt")
++
++
++def launch_close(repo, scope, inventory):
++    with launch_state(repo, scope, register=True) as (_, binding, journal):
++        path = launch_path(Path(inventory).absolute(), history.git_owner(repo.resolve()))
++        if path in (journal, Path(scope).absolute()):
++            raise ValueError("aliased inventory")
++        data = history.private_object(path)
++        history.shape(data, ("version", "expected", "at"))
++        if type(data["version"]) is not int or data["version"] != 1 or not isinstance(data["expected"], list):
++            raise ValueError("invalid launch inventory")
++        close = dict(at=history.delegated_time(data["at"]),
++                     expected=sorted(launch_id(binding, key) for key in data["expected"]))
++        if binding["close"] not in (None, close):
++            raise ValueError("changed launch inventory")
++        binding["close"] = close
++
++
++def original_times(rows, previous):
++    # The observer timestamp belongs to the first delivery of the same evidence.
++    retained = {row["id"]: row for row in previous}
++    result = []
++    for row in rows:
++        old = retained.get(row["id"])
++        result.append(old if old and {**row, "timestamp": old["timestamp"]} == old else row)
++    return result
++
++
++def launch_progress(repo, scope, attempt, observations, issues):
++    with launch_state(repo, scope) as (state, binding, journal):
++        row = claimed_attempt(state, binding, attempt)
++        if row["status"] != "pending" or os.path.lexists(journal.with_name(".launch-receipt-" + row["id"])):
++            raise ValueError("launch already settled")
++        row.update(observations=original_times(observations, row["observations"]), issues=dict(issues))
++
++
++def settle_receipt(repo, scope, attempt, terminal=None):
++    """Commit an adapter result, or recover only the durable receipt for this claim."""
++    with launch_state(repo, scope) as (state, binding, journal):
++        row = claimed_attempt(state, binding, attempt)
++        path = journal.with_name(".launch-receipt-" + row["id"])
++        try:
++            saved = history.private_object(path)
++        except FileNotFoundError:
++            saved = None
++        if terminal is None and saved is None:
++            if row["status"] == "pending":
++                raise ValueError("missing terminal receipt")
++            return
++        key = dict(version=1, scope=binding["id"], id=row["id"])
++        receipt = saved if terminal is None else {**key, **terminal}
++        history.shape(receipt, (*key, "ended", "outcome", "observations", "issues"))
++        if (type(receipt["version"]) is not int or any(receipt[k] != v for k, v in key.items())
++                or receipt["outcome"] not in ("completed", "interrupted", "failed")):
++            raise ValueError("conflicting launch receipt")
++        if terminal is not None:
++            gaps = dict(receipt["issues"])
++            if row["source"] == "review-agy":
++                gaps["unsupported"] = 1
++            elif receipt["outcome"] == "completed" and not receipt["observations"] and not gaps.get("unsupported"):
++                gaps["missing"] = 1
++            receipt = {**receipt, "issues": gaps,
++                       "observations": original_times(receipt["observations"], row["observations"])}
++        if saved is not None and saved != receipt:
++            raise ValueError("conflicting launch receipt")
++        result = dict(ended=receipt["ended"], status=receipt["outcome"],
++                      observations=receipt["observations"], issues=receipt["issues"])
++        if row["status"] != "pending" and any(row[k] != v for k, v in result.items()):
++            raise ValueError("conflicting launch completion")
++        if any(r not in result["observations"] for r in row["observations"]):
++            raise ValueError("receipt differs from retained progress")
++        row.update(result)
++        history.validate_launches(state)
++        if saved is None:
++            atomic_json(path, receipt, delegated=True, recoverable=True)
++    path.unlink(missing_ok=True)
++
++
++def finish_launch(repo, scope, attempt, *, at, outcome, observations, issues):
++    """Write terminal proof before journal settlement. Recovery never calls the adapter."""
++    settle_receipt(repo, scope, attempt, dict(ended=history.delegated_time(at), outcome=outcome,
++                                              observations=observations, issues=dict(issues)))
++
++
++class LaunchStream:
++    """One delivery. Only completed increments or explicitly covered totals carry counters."""
++
++    def __init__(self, source, attempt, declared_model):
++        if source != attempt["source"] or source not in history.LAUNCH_SOURCES:
++            raise ValueError("stream source differs from claim")
++        self.attempt = attempt
++        self.harness = "claude" if source == "review-claude" else "codex"
++        self.declared = None if declared_model == "codex default" else declared_model
++        self.session = self.turn = None
++        self.ordinal = 0
++        self.boundary = self.recognized = self.invalid_session = False
++        self.turns, self.rows, self.issues = {}, {}, Counter()
++        self.disputed = set()
++
++    def bind_session(self, session):
++        if not isinstance(session, str) or not session:
++            raise ValueError("missing stream identity")
++        if self.session is not None and self.session != session:
++            self.invalid_session = True
++            self.rows.clear()
++            self.issues["conflicting_binding"] = 1
++        self.session = session
++        self.recognized = True
++
++    def local_key(self, kind, key):
++        return history.digest(history.serialize([self.attempt["id"], self.session, kind, key]))
++
++    def retain(self, identity, model, basis, amounts, *, inclusive=None, covers=None, confirmed_response=False):
++        if self.invalid_session or identity in self.disputed:
++            return
++        helper = self.attempt["source"] == "codex-exec"
++        claude = self.harness == "claude"
++        provider = "anthropic" if claude else "openai"
++        row = history.normalized(self.harness, ("", self.session, model, basis, provider, amounts),
++                                 now(), "helper_launch" if helper else "review_launch")
++        row.update(id=identity, run=self.attempt["id"], milestone=self.attempt["milestone"],
++                   phase=self.attempt["phase"], role="helper" if helper else "review", scope="phase",
++                   source_version="claude-stream-result-v1" if claude else "codex-exec-json-v1")
++        if confirmed_response:
++            row["response_proof"] = history.launch_response_proof(row)
++        if inclusive is not None and amounts[1] is None:
++            row["inclusive_input"] = inclusive
++        if covers is not None:
++            row["covers"] = covers
++        row = history.delegated_model(row)
++        model = row["model"]
++        if model and not model.startswith("alias-") and ("claude-" in model) != claude:
++            row.update(model=None, model_basis="unknown")
++        previous = self.rows.setdefault(identity, row)
++        if {**row, "timestamp": previous["timestamp"]} != previous:
++            del self.rows[identity]
++            self.disputed.add(identity)
++            self.issues["conflicting_identity"] += 1
++
++    def codex_usage(self, item, identity, covers=None):
++        usage = item.get("usage")
++        if not isinstance(usage, dict):
++            self.issues["unavailable_usage"] += 1
++            return
++        payload = dict(response_id=identity, usage=usage, thread_id=self.session)
++        observation = history.codex_observation(payload, dict(cli_version=history.WRITERS["codex"],
++                                               model_provider="openai"), self.issues, partial=True)
++        if observation:
++            model = item.get("model")
++            if model is not None and not isinstance(model, str):
++                raise ValueError("invalid stream model")
++            self.retain(identity, model or self.declared, "reported" if model else "declared",
++                        observation[-1], inclusive=usage.get("input_tokens"), covers=covers,
++                        confirmed_response=covers is None and item.get("response_id") is not None)
++
++    def codex(self, item):
++        kind = item.get("type")
++        if kind == "thread.started":
++            self.ordinal, self.turn, self.boundary = 0, None, False
++            self.bind_session(item.get("thread_id"))
++            return
++        if kind not in ("turn.started", "turn.completed", "usage.summary"):
++            if any(k in item for k in ("usage", "total_usage")):
++                self.issues["uncertain_overlap"] = 1
++            return
++        if self.session is None:
++            self.issues["conflicting_binding"] = 1
++            return
++        if "thread_id" in item:
++            self.bind_session(item["thread_id"])
++        turn = item.get("turn_id")
++        if turn is not None and (not isinstance(turn, str) or not turn):
++            raise ValueError("invalid turn identity")
++        if kind == "turn.started":
++            if self.boundary:
++                self.issues["truncated"] = 1
++            self.turn, self.boundary = turn, True
++            return
++        usage = item.get("usage")
++        if kind == "usage.summary" or item.get("usage_basis", "increment") != "increment" or "covers" in item:
++            members = item.get("covers")
++            if (kind == "usage.summary" or item.get("usage_basis") == "cumulative") and (
++                    isinstance(members, list) and members and all(isinstance(k, str) and k in self.turns
++                                                                  for k in members)
++                    and len(set(members)) == len(members)):
++                covers = sorted(self.turns[k] for k in members)
++                if len(set(covers)) != len(covers) or self.disputed.intersection(covers):
++                    self.issues["uncertain_overlap"] = 1
++                else:
++                    self.codex_usage(item, self.local_key("summary", covers), covers)
++            else:
++                self.issues["uncertain_overlap"] = 1
++            return
++        if (set(item) - {"type", "thread_id", "turn_id", "response_id", "model", "usage", "usage_basis", "timestamp"}
++                or isinstance(usage, dict) and set(usage) - set(history.SUMMARY_FIELDS)):
++            self.issues["uncertain_overlap"] = 1
++            return
++        if self.boundary and self.turn and turn and self.turn != turn:
++            self.issues["conflicting_binding"] = 1
++            return
++        turn = turn or self.turn
++        response = item.get("response_id")
++        if response is not None and (not isinstance(response, str) or not response):
++            raise ValueError("invalid call identity")
++        if (self.ordinal and not turn and not self.boundary
++                and identifier("codex", response) not in self.rows):
++            self.issues["uncertain_overlap"] = 1
++            return
++        self.ordinal += 1
++        key = (identifier("codex", response) if response else self.local_key("turn", turn) if turn else
++               self.local_key("ordinal", self.ordinal))
++        if turn:
++            old = self.turns.get(turn)
++            if key in self.turns.values() and old != key:
++                self.rows.pop(key, None)
++                self.disputed.add(key)
++                self.issues["conflicting_identity"] = 1
++            if old is not None and old != key and (old in self.rows or old != self.local_key("turn", turn)):
++                self.rows.pop(old, None)
++                self.disputed.update((old, key))
++                self.issues["conflicting_identity"] = 1
++            self.turns[turn] = key
++        self.turn, self.boundary = None, False
++        self.codex_usage(item, key)
++
++    def claude(self, item):
++        if item.get("type") != "result":
++            return
++        self.bind_session(item.get("session_id"))
++        models = item.get("modelUsage", {})
++        if not isinstance(models, dict):
++            raise ValueError("invalid result usage")
++        for model, record in models.items():
++            try:
++                if not model or not isinstance(record, dict):
++                    raise ValueError("invalid result model")
++                amounts = tuple(history.counter(record, k) for k in
++                                ("inputTokens", "cacheReadInputTokens", "cacheCreationInputTokens", "outputTokens"))
++                if any(n is not None for n in amounts):
++                    self.retain(self.local_key("result", model), model, "review_result_model", (*amounts, None))
++            except ValueError:
++                self.issues["invalid_usage"] += 1
++
++
++def read_launch_events(stream, *, source, attempt, declared_model, progress=None):
++    """Read newline-terminated byte records. A progress callback receives normalized evidence only."""
++    reader = LaunchStream(source, attempt, declared_model)
++    if source == "review-agy":
++        return [], {"unsupported": 1}
++    seen = False
++    for raw in stream:
++        seen = True
++        if not raw.endswith(b"\n"):
++            reader.issues["truncated"] = 1
++            break
++        previous = len(reader.rows), reader.issues.copy()
++        try:
++            event = history.decode(raw)
++            if reader.harness == "codex":
++                reader.codex(event)
++            else:
++                reader.claude(event)
++        except (ValueError, UnicodeError, RecursionError):
++            reader.issues["invalid_usage"] += 1
++        if progress and previous != (len(reader.rows), reader.issues):
++            progress(list(reader.rows.values()), dict(reader.issues))
++    if reader.boundary:
++        reader.issues["truncated"] = 1
++    if seen and not reader.recognized:
++        reader.issues["unsupported"] = 1
++    return list(reader.rows.values()), dict(reader.issues)
++
++
++def launch_lines(chunks):
++    pending = bytearray()
++    for chunk in chunks:
++        parts = chunk.split(b"\n")
++        for part in parts[:-1]:
++            pending.extend(part)
++            yield bytes(pending) + b"\n"
++            pending.clear()
++        pending.extend(parts[-1])
++    if pending:
++        yield bytes(pending)
++
++
++def tee_launch_lines(stream, output):
++    def chunks():
++        while chunk := stream.read1(65536):
++            output.write(chunk)
++            output.flush()
++            yield chunk
++
++    yield from launch_lines(chunks())
++
++
++def codex_exec_model(argv, repo):
++    """Check the actual exec options, excluding option values and the literal prompt."""
++    if len(argv) < 2 or Path(argv[0]).name != "codex" or argv[1] != "exec":
++        raise ValueError("expected Codex exec")
++    values = {"-m", "--model", "-i", "--image", "-c", "--config", "-s", "--sandbox",
++              "-p", "--profile", "-C", "--cd", "-o", "--output-last-message", "--output-schema",
++              "--color", "--add-dir", "--local-provider", "--enable", "--disable"}
++    tokens, modes, model = iter(argv[2:]), set(), None
++    for arg in tokens:
++        if arg == "--":
++            break
++        flag, equal, value = arg.partition("=")
++        if len(arg) > 2 and arg[:2] in values:
++            flag, equal, value = arg[:2], True, arg[2:].removeprefix("=")
++        if flag in values:
++            if not equal:
++                value = next(tokens, None)
++            if not value or value.startswith("-"):
++                raise ValueError("missing exec option value")
++            if flag in ("-m", "--model"):
++                model = value
++            if flag in ("-C", "--cd") and (Path(repo) / value).resolve() != Path(repo).resolve():
++                raise ValueError("exec directory differs from binding")
++        elif arg in ("--ephemeral", "--json"):
++            if arg in modes:
++                raise ValueError("duplicate exec mode")
++            modes.add(arg)
++        elif arg in ("resume", "help", "review", "--help", "-h", "--version", "-V"):
++            raise ValueError("expected a fresh Codex exec")
++    if modes != {"--ephemeral", "--json"}:
++        raise ValueError("expected ephemeral JSON mode")
++    return model
++
++
++def launch_codex(argv, repo, scope, *, attempt, stdout, stderr):
++    model = codex_exec_model(argv, repo)
++    claim = register_launch(repo, scope, "codex-exec", attempt=attempt, at=now())
++    warned = False
++
++    def diagnostic():
++        nonlocal warned
++        if not warned:
++            warned = True
++            try:
++                stderr.write(b"usage capture: launch evidence unavailable\n")
++                stderr.flush()
++            except OSError:
++                pass
++
++    def progress(rows, gaps):
++        try:
++            launch_progress(repo, scope, claim, rows, gaps)
++        except LAUNCH_ERRORS:
++            diagnostic()
++
++    rows, gaps = [], {}
++    try:
++        process = subprocess.Popen(argv, cwd=repo, stdout=subprocess.PIPE, stderr=stderr)
++    except OSError:
++        finish_launch(repo, scope, claim, at=now(), outcome="failed", observations=[], issues={})
++        raise
++    with process.stdout as stream:
++        lines = tee_launch_lines(stream, stdout)
++        try:
++            rows, gaps = read_launch_events(lines, source="codex-exec", attempt=claim,
++                                            declared_model=model, progress=progress)
++        except LAUNCH_ERRORS:
++            diagnostic()
++            for _ in lines:
++                pass
++    code = process.wait()
++    try:
++        finish_launch(repo, scope, claim, at=now(), outcome="interrupted" if code < 0 else
++                      "failed" if code else "completed", observations=rows, issues=gaps)
++    except LAUNCH_ERRORS:
++        diagnostic()
++    return code
++
++
+ def review_argv(argv, harness):
+     if harness == "codex":
+         return [*argv[:2], "--json", *argv[2:]]
+@@ -640,8 +1180,104 @@ def review_result(events, run, declared_model, sink):
+     return identifier(harness, session), rows
+ 
+ 
+-def capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout):
++REVIEW_CAPTURE_ERRORS = LAUNCH_ERRORS + (AttributeError,)
++
++
++def claim_review(cwd, harness, launch):
++    try:
++        return register_launch(cwd, launch["scope"], "review-" + harness, attempt=launch["attempt"],
++                               at=now(), expected_sha256=launch["scope_sha256"])
++    except REVIEW_CAPTURE_ERRORS as error:
++        raise JournalSetupError("review usage setup unavailable") from error
++
++
++def finish_review(cwd, launch, claim, code, failure, rows, gaps):
++    interrupted = isinstance(failure, subprocess.TimeoutExpired) or (code is not None and code < 0)
++    outcome = "interrupted" if interrupted else "completed" if code == 0 else "failed"
++    try:
++        finish_launch(cwd, launch["scope"], claim, at=now(), outcome=outcome, observations=rows, issues=gaps)
++    except REVIEW_CAPTURE_ERRORS:
++        return "write_unavailable"
++    if gaps.get("unsupported") or claim["source"] == "review-agy":
++        return "unsupported"
++    return "observed" if rows else "measurement_unavailable"
++
++
++def scoped_review(argv, cwd, harness, declared_model, sink, log, timeout, launch):
++    command = review_argv(argv, harness)
++    claim = claim_review(cwd, harness, launch)
++    rows, gaps = [], {}
++    answer = failure = code = None
++    write_failed = False
++
++    def progress(observations, issues):
++        nonlocal rows, gaps, write_failed
++        rows, gaps = observations, issues
++        try:
++            launch_progress(cwd, launch["scope"], claim, rows, gaps)
++        except REVIEW_CAPTURE_ERRORS:
++            write_failed = True
++
++    def chunks(process, ready, deadline):
++        while True:
++            remaining = deadline - time.monotonic()
++            if (remaining <= 0 and process.poll() is None) or not ready.select(max(0, remaining)):
++                raise subprocess.TimeoutExpired(command, timeout)
++            chunk = process.stdout.read1(65536)
++            if not chunk:
++                return
++            yield chunk
++
++    def review_lines(lines):
++        nonlocal answer
++        for line in lines:
++            if harness == "claude":
++                try:
++                    event = history.decode(line)
++                except (ValueError, RecursionError):
++                    pass
++                else:
++                    if event.get("type") == "result":
++                        answer = event.get("result")
++            yield line
++
++    try:
++        with selectors.DefaultSelector() as ready, subprocess.Popen(
++            command, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=log
++        ) as process:
++            try:
++                deadline = time.monotonic() + timeout
++                ready.register(process.stdout, selectors.EVENT_READ)
++                lines = review_lines(launch_lines(chunks(process, ready, deadline)))
++                try:
++                    rows, gaps = read_launch_events(lines, source=claim["source"], attempt=claim,
++                                                    declared_model=declared_model, progress=progress)
++                except REVIEW_CAPTURE_ERRORS:
++                    gaps["invalid_usage"] = gaps.get("invalid_usage", 0) + 1
++                # Finish extracting the answer even if collection stopped early.
++                for _ in lines:
++                    pass
++                code = process.wait(timeout=max(0, deadline - time.monotonic()))
++            finally:
++                if process.poll() is None:
++                    process.kill()
++    except (OSError, subprocess.TimeoutExpired) as error:
++        failure = error
++    status = finish_review(cwd, launch, claim, code, failure, rows, gaps)
++    if write_failed:
++        status = "write_unavailable"
++    if isinstance(answer, str):
++        sink.write(answer.encode() + b"\n")
++    if failure:
++        failure.usage_capture = status
++        raise failure
++    return code, status
++
++
++def capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout, *, launch=None):
+     """Run the opted-in reviewer without passing its free-form stream into the journal."""
++    if launch is not None:
++        return scoped_review(argv, cwd, harness, declared_model, sink, log, timeout, launch)
+     key = history.digest(str(cwd.resolve()))
+     try:
+         with transaction(journal, cwd) as state:
+@@ -702,13 +1338,44 @@ def main(argv=None):
+     delegated = sub.add_parser("delegate")
+     for name in ("repo", "journal", "scope", "trace-root"):
+         delegated.add_argument("--" + name, type=Path, required=True)
++    for name in ("launch", "launch-recover", "launch-close"):
++        launcher = sub.add_parser(name)
++        launcher.add_argument("--repo", type=Path, required=True)
++        launcher.add_argument("--launch-scope", type=Path, required=True)
++        if name == "launch-close":
++            launcher.add_argument("--inventory", type=Path, required=True)
++        else:
++            launcher.add_argument("--attempt", required=True)
++        if name == "launch":
++            launcher.add_argument("argv", nargs=argparse.REMAINDER)
+     observer = sub.add_parser("hook")
+     observer.add_argument("--journal", type=Path, default=default_journal)
+     observer.add_argument("--harness", choices=history.HARNESSES, required=True)
+     observer.add_argument("--trace-root", type=Path)
+     args = parser.parse_args(argv)
+     try:
+-        if args.command == "arm":
++        if args.command.startswith("launch"):
++            try:
++                if args.command == "launch-close":
++                    launch_close(args.repo, args.launch_scope, args.inventory)
++                elif args.command == "launch-recover":
++                    settle_receipt(args.repo, args.launch_scope, args.attempt)
++                else:
++                    if args.argv[:1] != ["--"]:
++                        raise ValueError("missing launch command separator")
++                    code = launch_codex(args.argv[1:], args.repo, args.launch_scope, attempt=args.attempt,
++                                        stdout=sys.stdout.buffer, stderr=sys.stderr.buffer)
++                    if code < 0:
++                        signum = -code
++                        if signum not in (signal.SIGKILL, signal.SIGSTOP):
++                            signal.signal(signum, signal.SIG_DFL)
++                        os.kill(os.getpid(), signum)
++                        return 128 + signum
++                    return code
++            except LAUNCH_ERRORS:
++                print("usage capture: launch refused or private evidence unavailable", file=sys.stderr)
++                return 1
++        elif args.command == "arm":
+             arm(args.journal, args.repo, args.milestone, args.phase, args.role)
+         elif args.command == "delegate":
+             try:
+diff --git a/skills/milestone/process-phase/scripts/review_tool.py b/skills/milestone/process-phase/scripts/review_tool.py
+index 430372b8..4f5e64b3 100755
+--- a/skills/milestone/process-phase/scripts/review_tool.py
++++ b/skills/milestone/process-phase/scripts/review_tool.py
+@@ -81,6 +81,7 @@ import urllib.error
+ import urllib.parse
+ import urllib.request
+ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
++from functools import partial
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ from pathlib import Path
+ from threading import Lock, Thread
+@@ -808,10 +809,39 @@ def dispatch_local(adapter, host, request, checks, packet, recheck):
+     return adapter["_generate"](host, request["approved"], checks, packet, recheck).encode()
+ 
+ 
+-def _launch_digest(root, out, run, journal, settings):
++def capture_module(*, scoped=False):
++    if sys.version_info >= (3, 11):
++        for parent in Path(__file__).resolve().parents:
++            scripts = parent / "coders" / "scripts"
++            if (scripts / "usage_capture.py").is_file():
++                sys.path.insert(0, str(scripts))
++                try:
++                    import usage_capture
++                    return usage_capture
++                finally:
++                    sys.path.pop(0)
++            if scoped and parent.name == "skills":
++                break
++    return None
++
++
++def scoped_capture():
++    try:
++        module = capture_module(scoped=True)
++    except (ImportError, SyntaxError, OSError):
++        module = None
++    if not all(callable(getattr(module, name, None)) for name in
++               ("claim_review", "finish_review", "capture_review", "review_scope_bytes", "launch_path", "JournalSetupError")):
++        raise Stop("review usage setup unavailable")
++    return module
++
++
++def _launch_digest(root, out, run, journal, settings, *, launch=None):
+     """Compare the legacy parent and watcher inputs. This checksum supplies no authority."""
+     values = [str(root.resolve()), str(out.resolve()), run, str(journal.resolve()) if journal else None,
+               settings, sha256(out / "brief.json")]
++    if launch is not None:
++        values.append(launch)
+     return hashlib.sha256(json.dumps(values, sort_keys=True).encode()).digest()
+ 
+ 
+@@ -819,11 +849,30 @@ def _launch_digest(root, out, run, journal, settings):
+ # cannot take launch authority from stdin, an environment variable or a file.
+ _BACKGROUND = """
+ import runpy, sys
+-main = runpy.run_path(sys.argv[1])["main"]
+-raise SystemExit(main(sys.argv[2:], pending=sys.stdin.buffer.read(33)))
++main = runpy.run_path(sys.argv[1])["background_main"]
++raise SystemExit(main(sys.argv[2:], sys.stdin.buffer))
+ """
+ 
+ 
++LAUNCH_FRAME_LIMIT = 16384
++
++
++def background_main(argv, pipe):
++    digest = pipe.read(32)
++    payload = pipe.read(LAUNCH_FRAME_LIMIT + 1)
++    if len(digest) != 32 or len(payload) > LAUNCH_FRAME_LIMIT:
++        return 1
++    launch = None
++    if payload:
++        try:
++            launch = json.loads(payload)
++        except (ValueError, RecursionError):
++            return 1
++        if not isinstance(launch, dict) or set(launch) != {"scope", "scope_sha256", "attempt"}:
++            return 1
++    return main(argv, pending=digest, launch=launch)
++
++
+ def cmd_run(args, settings) -> int:
+     require_legacy_review(settings)
+     root = repo_root()
+@@ -834,6 +883,13 @@ def cmd_run(args, settings) -> int:
+     name = pick_reviewer(args, settings)
+     if name not in REVIEWERS or hasattr(args, "automatic"):
+         raise Stop("unsupported review launch")
++    scope, attempt = getattr(args, "launch_scope", None), getattr(args, "attempt", None)
++    if (scope is None) != (attempt is None):
++        print("--launch-scope and --attempt are required together")
++        return 1
++    if scope is not None and name not in ("codex", "claude", "agy"):
++        print("unsupported scoped reviewer")
++        return 1
+     if not args.dry_run and (problems := plan_dispatch(root, out, brief, name)):
+         print("\n".join(problems))
+         return 1
+@@ -878,45 +934,61 @@ def cmd_run(args, settings) -> int:
+                    packet_brief_sha256=sha256(out / "brief.json"))
+     elif name == "claude" and settings["max_review_effort"]:
+         run["effort"] = "high"
++    launch, payload = None, b""
++    if scope is not None:
++        try:
++            capture = scoped_capture()
++            path = capture.launch_path(scope.absolute(), root)
++            launch = dict(scope=str(path), attempt=attempt,
++                          scope_sha256=hashlib.sha256(capture.review_scope_bytes(path)).hexdigest())
++            payload = json.dumps(launch).encode()
++            if len(payload) > LAUNCH_FRAME_LIMIT:
++                raise Stop("review launch description too large")
++        except (Stop, OSError, ValueError, RuntimeError, subprocess.CalledProcessError):
++            run.update(state="failed", exit=1, finished=now(), review_sha256=None,
++                       usage_capture="setup_unavailable", note="review usage setup unavailable")
++            write_json(out / "run.json", run)
++            return 1
+     write_json(out / "run.json", run)
+     journal = getattr(args, "usage_journal", None)
+-    pending = _launch_digest(root, out, run, journal, settings)
++    pending = _launch_digest(root, out, run, journal, settings, launch=launch)
+     if args.wait:
+-        return watch(root, out, journal, pending=pending)
++        return watch(root, out, journal, pending=pending, launch=launch)
+     capture_args = ["--usage-journal", str(journal.resolve())] if journal else []
+     child = subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", _BACKGROUND,
+                               str(Path(__file__).resolve()), "_watch", str(out.resolve()), *capture_args],
+                              cwd=root, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                              start_new_session=True)
+     with child.stdin:
+-        child.stdin.write(pending)
++        child.stdin.write(pending + payload)
+     print(f"started {name} on {args.dir} in the background; review_tool.py status {args.dir}")
+     return 0
+ 
+ 
+-def reviewer_command(argv, root, journal, run, sink, log):
++def reviewer_command(argv, root, journal, run, sink, log, *, launch=None):
+     if not argv or run["reviewer"] not in ("claude", "codex"):
+         raise Stop("no pending reviewer command")
+     timeout = run["timeout_minutes"] * 60
+-    if journal is not None and sys.version_info >= (3, 11):
+-        for parent in Path(__file__).resolve().parents:
+-            scripts = parent / "coders" / "scripts"
+-            if not (scripts / "usage_capture.py").is_file():
+-                continue
+-            sys.path.insert(0, str(scripts))
++    if launch is not None or journal is not None:
++        options = {}
++        if launch is not None:
++            run["usage_capture"] = "setup_unavailable"
++            options["launch"] = launch
++        capture = scoped_capture() if launch is not None else capture_module()
++        if capture:
+             try:
+-                from usage_capture import JournalSetupError, capture_review
+-                try:
+-                    code, capture_status = capture_review(
+-                        argv, root, journal, run["reviewer"], run["model"], sink, log, timeout
+-                    )
+-                except JournalSetupError:
+-                    break
+-                run["usage_capture"] = capture_status
++                code, status = capture.capture_review(argv, root, journal, run["reviewer"], run["model"],
++                                                      sink, log, timeout, **options)
++            except capture.JournalSetupError:
++                if launch is not None:
++                    raise Stop("review usage setup unavailable") from None
++            except (OSError, subprocess.TimeoutExpired) as error:
++                if launch is not None:
++                    run["usage_capture"] = getattr(error, "usage_capture", "measurement_unavailable")
++                raise
++            else:
++                run["usage_capture"] = status
+                 return code
+-            finally:
+-                sys.path.pop(0)
+-    if journal is not None:
+         run["usage_capture"] = "setup_unavailable"
+     return subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=sink, stderr=log,
+                           timeout=timeout, check=False).returncode
+@@ -1220,7 +1292,26 @@ def kimi_result(run: dict, home: Path, output: str) -> str:
+     )
+ 
+ 
+-def packet_cli_review(run: dict, packet: str) -> str:
++def scoped_agy_command(root, run, launch, argv, **options):
++    run["usage_capture"] = "setup_unavailable"
++    capture = scoped_capture()
++    try:
++        claim = capture.claim_review(root, "agy", launch)
++    except capture.JournalSetupError:
++        raise Stop("review usage setup unavailable") from None
++    code = failure = None
++    try:
++        result = subprocess.run(argv, **options)
++        code = result.returncode
++        return result
++    except (OSError, subprocess.TimeoutExpired) as error:
++        failure = error
++        raise
++    finally:
++        run["usage_capture"] = capture.finish_review(root, launch, claim, code, failure, [], {"unsupported": 1})
++
++
++def packet_cli_review(run: dict, packet: str, *, dispatch=None) -> str:
+     name = run["reviewer"]
+     if name not in ("agy", "kimi"):
+         raise Stop("unsupported packet client")
+@@ -1239,8 +1330,8 @@ def packet_cli_review(run: dict, packet: str) -> str:
+             env = {"PATH": os.environ.get("PATH", os.defpath), "HOME": str(home), "TMPDIR": folder}
+             message = {"event": "user", "message": {"content": PACKET_RULES + "\n\n" + packet}}
+             wire = (json.dumps(message, ensure_ascii=False) + "\n").encode("utf-8")
+-            result = subprocess.run(argv, cwd=scratch, env=env, input=wire, capture_output=True,
+-                                    timeout=timeout, check=False)
++            result = (dispatch or subprocess.run)(argv, cwd=scratch, env=env, input=wire, capture_output=True,
++                                                  timeout=timeout, check=False)
+             if result.returncode:
+                 raise Stop(f"agy exited {result.returncode} before completing the review")
+             response = agy_result(run, result.stdout.decode("utf-8"), require_agent=True)
+@@ -1279,12 +1370,18 @@ def review_log(out, brief):
+     return out / "review.log"
+ 
+ 
+-def packet_review(root: Path, out: Path, run: dict, brief: dict) -> None:
++def packet_review(root: Path, out: Path, run: dict, brief: dict, *, launch=None) -> None:
+     if (sha256(out / "BRIEF.md") != run["brief_sha256"]
+             or sha256(out / "brief.json") != run["packet_brief_sha256"]):
+         raise Stop("the review brief changed before launch")
+     packet = bound_packet(root, out, brief)
+-    text = api_review(run, packet) if run["reviewer"] in API_ROUTES else packet_cli_review(run, packet)
++    if launch is not None:
++        if run["reviewer"] != "agy":
++            run["usage_capture"] = "setup_unavailable"
++            raise Stop("unsupported scoped reviewer")
++        text = packet_cli_review(run, packet, dispatch=partial(scoped_agy_command, root, run, launch))
++    else:
++        text = api_review(run, packet) if run["reviewer"] in API_ROUTES else packet_cli_review(run, packet)
+     if run["observed_model"] != run["model"] or not run["effort_control"]:
+         raise Stop("the requested model and high effort could not be established")
+     if terminal_verdict(text) not in VERDICTS:
+@@ -1298,7 +1395,7 @@ def packet_review(root: Path, out: Path, run: dict, brief: dict) -> None:
+     (out / "review.md").write_text(text, encoding="utf-8")
+ 
+ 
+-def watch(root: Path, out: Path, journal=None, *, pending=None) -> int:
++def watch(root: Path, out: Path, journal=None, *, pending=None, launch=None) -> int:
+     run = read_json(out / "run.json")
+     name = run.get("reviewer")
+     if name not in REVIEWERS or "automatic" in run or "reservation" in run:
+@@ -1308,7 +1405,7 @@ def watch(root: Path, out: Path, journal=None, *, pending=None) -> int:
+     settings = load_runtime_settings(root)
+     require_legacy_review(settings)
+     expected = ([], "review.md") if name in API_ROUTES else command(name, settings)
+-    if (pending != _launch_digest(root, out, run, journal, settings)
++    if (pending != _launch_digest(root, out, run, journal, settings, launch=launch)
+             or (run.get("argv"), run.get("stdout")) != expected
+             or sha256(out / "BRIEF.md") != run.get("brief_sha256")):
+         raise Stop("no matching pending review")
+@@ -1329,13 +1426,14 @@ def watch(root: Path, out: Path, journal=None, *, pending=None) -> int:
+             if run["reviewer"] == "gemini":
+                 raise Stop(AGY_MIGRATION)
+             if run["reviewer"] in MODELS:
+-                if journal is not None:
++                if journal is not None and launch is None:
+                     run["usage_capture"] = "setup_unavailable"
+-                packet_review(root, out, run, read_json(out / "brief.json"))
++                packet_review(root, out, run, read_json(out / "brief.json"), launch=launch)
+                 code = 0
+             else:
+                 sink = log if run["stdout"] == "review.log" else files.enter_context(open(out / run["stdout"], "wb"))
+-                code = reviewer_command(argv, root, journal, run, sink, log)
++                options = {"launch": launch} if launch is not None else {}
++                code = reviewer_command(argv, root, journal, run, sink, log, **options)
+         except subprocess.TimeoutExpired:
+             note = "stopped after {} minutes".format(run["timeout_minutes"])
+         except Stop as error:
+@@ -3592,7 +3690,7 @@ def cmd_sanitize(args, settings) -> int:
+     return 0
+ 
+ 
+-def main(argv=None, *, pending=b"") -> int:
++def main(argv=None, *, pending=b"", launch=None) -> int:
+     def reviewer_choice(value):
+         if value == "gemini":
+             raise argparse.ArgumentTypeError(AGY_MIGRATION)
+@@ -3617,6 +3715,8 @@ def main(argv=None, *, pending=b"") -> int:
+     run.add_argument("--wait", action="store_true", help="run in the foreground")
+     run.add_argument("--dry-run", action="store_true", help="print the command and start nothing")
+     run.add_argument("--usage-journal", type=Path, help="retain normalized usage in an armed private journal")
++    run.add_argument("--launch-scope", type=Path, help="private scope authorizing reviewer usage capture")
++    run.add_argument("--attempt", help="unique reviewer attempt within the launch scope")
+     status = sub.add_parser("status", help="report rounds, ledgers and unreviewed files")
+     status.add_argument("paths", nargs="+")
+     status.add_argument("--format", choices=("text", "json"), default="text")
+@@ -3650,7 +3750,7 @@ def main(argv=None, *, pending=b"") -> int:
+         settings = load_runtime_settings(historical=args.command == "status")
+         if args.command == "_watch":
+             require_legacy_review(settings)
+-            return watch(repo_root(), Path(args.dir), args.usage_journal, pending=pending)
++            return watch(repo_root(), Path(args.dir), args.usage_journal, pending=pending, launch=launch)
+         if args.command in ("panel-prepare", "panel-gate"):
+             return cmd_panel_caller(args, settings)
+         if args.command == "panel-synthesis":

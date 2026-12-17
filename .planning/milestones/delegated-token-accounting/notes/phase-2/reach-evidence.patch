@@ -1,0 +1,4041 @@
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 66ec7c17..55c27417 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -51,6 +51,23 @@
+         "stdout": ""
+       }
+     },
++    "0019098433b7aa4a1e77e42bc08f69fc23329b27e05d3266c046d7369c908a31": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 875, subject coders.scripts.usage_accounting:build_snapshot (unproved). Allow explicit launch import with optional matched native or driver input, retaining old defaults. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "0019a6cf13882826676d21cd51d1aff8ef13e800a588f6b28a42899ad5dee5aa": {
+       "disposition": "locations at 270, sources.update. Add attribution, observer and coder pool scripts to source and sync discovery. Authorized plugin files are resolved separately. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+       "head": {
+@@ -149,6 +166,16 @@
+         "stdout": ""
+       }
+     },
++    "00685808c15179b2a7758249762209af20c9b66f71bbbe48701b28742fa8147f": {
++      "disposition": "Delegated usage phase 2. devtools/plugin_parity.py Probes.usage_accounting line 1189, dependency unresolved:native.relative_to (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "00692da65d6a348df8a4b70beb86d8ba7c156271cc75a31aa595e1fa5c37a769": {
+       "base": {
+         "argv": [
+@@ -1101,6 +1128,23 @@
+         "stdout": ""
+       }
+     },
++    "0249d49be2d0316926d47d8c6029d93ce98edb5ff1abf431a296e24b99a54b1e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 747, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "025406a4fef5c4d8052a2470d71fadfbcf49ad0633bf26336a3cdd928da10236": {
+       "disposition": "Probes.install at 862, diagnostic.strip. Normalize surrounding diagnostic whitespace before comparing the invalid-target refusal to its fixed wording. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+       "head": {
+@@ -1494,6 +1538,23 @@
+         "stdout": ""
+       }
+     },
++    "03218544f69c2682794bd5d5b0a720ccac456ca14e31961f88a1f03d182285f8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py read_snapshot line 669, subject coders.scripts.usage_accounting:read_snapshot (unproved). Delegate version, window and nested validation to validate_snapshot after checking digest. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "032704dfbcc762a297f7eb912d50951b4e08a40c8142a80f96094e2e14740145": {
+       "base": {
+         "argv": [
+@@ -3170,6 +3231,23 @@
+         "stdout": ""
+       }
+     },
++    "06bb7d47126fa9b1b707e7482b81389d7f7c86590d24d883187874bdb4852824": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py capture_review line 425, subject coders.scripts.usage_capture:capture_review (unproved). Delegate opt-in dispatch to the launch adapter and preserve the legacy path otherwise. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "06c3c6c660721a907ac9bcd707d3000ef9f2e2ad00a92f978ffa4524833f0f69": {
+       "disposition": "Phase 2. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (subject, line 215). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -3271,6 +3349,16 @@
+         "stdout": ""
+       }
+     },
++    "07062c1a313018716dc8f34697456cc1af5aa71a08cc69162fadb242f5bed184": {
++      "disposition": "Delegated usage phase 2. devtools/plugin_parity.py Probes.usage_accounting line 1189, dependency unresolved:after.pop (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "071ad0fe25c8ce89f6c6b90f7652155a68d041a3ccc08ad551bcf85c33854c8e": {
+       "base": {
+         "argv": [
+@@ -3288,6 +3376,16 @@
+         "stdout": ""
+       }
+     },
++    "071e41b1573e64af27cac91d47ce9232a44dfbb1b51c82327dbd7c07b889c722": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:launch_inputs (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "0721c1157e702dd88b06069d0cb0314b8d6e16f5fd4d5c066bfeb9d6eb8f6b2e": {
+       "base": {
+         "argv": [
+@@ -3854,6 +3952,23 @@
+         "stdout": ""
+       }
+     },
++    "0814cb5abbec5edfbaf92bc323d01cea5cf5f05beca9817ff8d44431777ea86f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py read_snapshot line 667, subject coders.scripts.usage_accounting:read_snapshot (unproved). Delegate version, window and nested validation to validate_snapshot after checking digest. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "0816fd73ee0e0aa2057078ba0a07218833572a6aa47f692452ed28746130c141": {
+       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 250). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -3986,6 +4101,16 @@
+         "stdout": ""
+       }
+     },
++    "0855b21639db3978b9f8c9e8d7c3403b535705b3462ea455cbab1d8b7326065a": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:digest (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "085b006af842f4dfcd4f08771c248971c3bfdd1eebe4849a0f4e416829c38184": {
+       "base": {
+         "argv": [
+@@ -4521,6 +4646,23 @@
+         "stdout": ""
+       }
+     },
++    "0962badd68b6939ce386fa54f5ec90fc4ad6d879976d3969662620c8dd5972d7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 740, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "096b5239d6a4e0d4bc756fcf73ca4d9177d0519e802e204dad18f5a56ada721d": {
+       "base": {
+         "argv": [
+@@ -4597,6 +4739,23 @@
+         "stdout": ""
+       }
+     },
++    "0994694946622263993845fbc020431a7edbab9794ba6811e874f5880651b285": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py transaction line 58, subject coders.scripts.usage_capture:transaction (unproved). Share atomic persistence with the launch reader. Lock one private journal and validate it before replacing it. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "099bbf2b69c655d6f3161daa4ac0a5db3c3f5aca28df285defd438177a5575ce": {
+       "base": {
+         "argv": [
+@@ -4648,6 +4807,23 @@
+         "stdout": ""
+       }
+     },
++    "09ca5f9552be482917adbe68b43fbd90d7f2e3b87ff6713c3c36e4fed1a7656b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 742, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "09cf5544c9d3eb61f4fbb65badf06b5275e655f2c1c33e4d5e71431b1f0c19fb": {
+       "base": {
+         "argv": [
+@@ -5509,6 +5685,23 @@
+         "stdout": ""
+       }
+     },
++    "0b94b908d45d934968a7b709a3909eed8ec9aff4c046e71bebebb847142d73b3": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 722, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "0b9866f6d13ac5cde7d7ae84d12ea4250e53f30ca2401b48d4000551069ffea8": {
+       "base": {
+         "argv": [
+@@ -5590,6 +5783,16 @@
+         "stdout": ""
+       }
+     },
++    "0bcd4065771c9dc475d574f7642783ac22bd1a1d54e2a6741bae80eb041654c9": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:getattr (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "0bcd56216ebf70ed1f6da6371bd1eb312202d87f337fc8ea36708fab2070b6e0": {
+       "base": {
+         "argv": [
+@@ -6236,6 +6439,23 @@
+         "stdout": ""
+       }
+     },
++    "0d9b555e4358f0f999b535e4caf759bdd863b772d0e60a451350255c00561123": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py read_snapshot line 671, subject coders.scripts.usage_accounting:read_snapshot (unproved). Delegate version, window and nested validation to validate_snapshot after checking digest. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "0dacef41c982fe358dd2dd02ec756f225af6937056495696d75686c2f97f73c1": {
+       "base": {
+         "argv": [
+@@ -6632,6 +6852,23 @@
+         "stdout": ""
+       }
+     },
++    "0e6478571c2e75b52b690300c0d1660891f7db797318064bdc2916e421bd161b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py watch line 1333, subject milestone.process-phase.scripts.review_tool:watch (unproved). Bind launch options to the watcher and preserve existing review results. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "0e6f0a65015dd414f55bf8813e41ea06d8076bbd9809163aa22e5f5cab8d15ac": {
+       "base": {
+         "argv": [
+@@ -6998,6 +7235,16 @@
+         "stdout": ""
+       }
+     },
++    "0f84cc52f5c401f08ed119a1ebd50b4a8163aa612b8809081896700a8d211fbe": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:args.journal.expanduser().absolute (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "0f85f471937319abf5210cf451757a14bcd6c2ee03467e37219b9ca6fb8a0ca3": {
+       "base": {
+         "argv": [
+@@ -7279,6 +7526,16 @@
+         "stdout": ""
+       }
+     },
++    "1011ef1468c91063e0e945560e63210b48605b98d163879e1c02ccc080bac1bb": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency unresolved:os.getpid (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "102d7823790a7b13b147dde8fbd8e8c53e452826f5237e83a63698977477eb17": {
+       "base": {
+         "argv": [
+@@ -7394,6 +7651,23 @@
+         "stdout": ""
+       }
+     },
++    "107f36d6d895f10d6b7f7da573544eb372476d50b65c105f810483077e67a4d3": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 714, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "108106de524c4eed60708251ebc3a4d95a7c6c0a39826fc7ceb34647de8cdaad": {
+       "base": {
+         "argv": [
+@@ -7787,6 +8061,23 @@
+         "stdout": ""
+       }
+     },
++    "110b6e17301a0b6a209f96e651f98c64e09aa901a6c54408e8519e76b766c502": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py transaction line 83, subject coders.scripts.usage_capture:transaction (unproved). Share atomic persistence with the launch reader. Lock one private journal and validate it before replacing it. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "110d40e65616c7a3a211bc2f725f153248190403bcf8aefa9620eef03a2e1d92": {
+       "disposition": "Phase 2. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -8270,6 +8561,23 @@
+         "stdout": ""
+       }
+     },
++    "1254b67711e4224e855e8ebf06645cfb40370059c84de63436302d366d50bda8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 908, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "125d4583b7e2d2521ca54531c6779a15a584e7c2ecd0eb3ff97143223fddeebd": {
+       "base": {
+         "argv": [
+@@ -8558,6 +8866,23 @@
+         "stdout": ""
+       }
+     },
++    "133ff4e14e8bde285a03f21313602256f5ca2ed952fbce2e7a67aba4f28ce7f5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 914, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "13410ba81b76f3acbd914020840abba3d444799cd0262d165a60687282457ba0": {
+       "base": {
+         "argv": [],
+@@ -8899,6 +9224,29 @@
+         "stdout": ""
+       }
+     },
++    "13fb783c7b5b66571541bb50b7f9c70dc05529655e5b071115e34f36c13cb20b": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, subject coders.scripts.usage_accounting:build_snapshot (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "focus": {
++        "entry": {
++          "name": "preview_launch",
++          "path": "devtools/plugin_parity.py"
++        },
++        "head": {
++          "args": [],
++          "expect": [
++            1,
++            1
++          ]
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "140c883677527a5a56381f74c35a4bd915a1223307f2087473673759f992a907": {
+       "base": {
+         "argv": [
+@@ -11876,6 +12224,23 @@
+         "stdout": ""
+       }
+     },
++    "1a7b6a18b21b4c6b21b66e4d430e2f44e9a75e0c18d7a719063607a547aecdc5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 697, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "1a80de14bb7c496e7d59436ecf6f1b45e21fbdd490830627cff7a36c74bb9ee7": {
+       "base": {
+         "argv": [
+@@ -13579,6 +13944,16 @@
+         "stdout": ""
+       }
+     },
++    "1e44505a489c6aaf2739f93a8d59a4b20539a308888d18b008ed3186326f2db9": {
++      "disposition": "Delegated usage phase 2. devtools/plugin_parity.py Probes.usage_accounting line 1189, dependency unresolved:self._launch_accounting (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "1e45082c7d10fa61341e13a1ac6d2ccc4b69f70239fc545e7840394412e1d653": {
+       "base": {
+         "argv": [
+@@ -14493,6 +14868,16 @@
+         "stdout": ""
+       }
+     },
++    "206355abec3eae7630cf51184726ba2730685e8b433e30a671a2ee249e48e513": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:p.resolve (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "20767065a9ec9b558c0865c7d326a988287baef4426dcd21e464995db587fa8d": {
+       "base": {
+         "argv": [
+@@ -14964,6 +15349,16 @@
+         "stdout": ""
+       }
+     },
++    "21f5c3aed4ee681b5442b5b5ed9f3af8d4474fb6a0061b16f9384165eee294ae": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:merge_launches (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "2205375c2730321130976894edb3c348b684bcf3945e3feecd0383011731067d": {
+       "base": {
+         "argv": [
+@@ -15130,6 +15525,23 @@
+         "stdout": ""
+       }
+     },
++    "222ea4d1b2161c09cbeaa635660108460af9a32352543714ef9cbf6c4d2cb5d1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 691, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "2236b19d0411e38c89483d8c52223af9c2aa3158f1c14ce103ab6e7f7cd291bc": {
+       "base": {
+         "argv": [
+@@ -15218,6 +15630,16 @@
+         "stdout": ""
+       }
+     },
++    "2293bd93e452a5361c86f5531189e31395ca3a3d5a05ab5f22bc2dfbb09d4aed": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency unresolved:launcher.add_argument (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "22a6f21726f0ae54873d6526cb58e450dc1674b744b1a9cb5e6925fdb236ebb0": {
+       "base": {
+         "argv": [
+@@ -15768,6 +16190,23 @@
+         "stdout": ""
+       }
+     },
++    "23b943a6155b143364dfcb3069d6539de1612e13e703350b1c6d2a36cf4bd43c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 721, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "23c07bc3456960365ed366d0620fcdfa657745e4cd9b73585f73306493c34bb4": {
+       "base": {
+         "argv": [
+@@ -16426,6 +16865,23 @@
+         "stdout": ""
+       }
+     },
++    "251c52c5b74e0730c57aa19d6deb26658e083045877607a31c989668f50335c8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 681, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "251fa41dc5c4e5cec0b9303279166e0877e2b5878e8c2bd33b203a0b4b093ac8": {
+       "base": {
+         "argv": [
+@@ -16617,6 +17073,16 @@
+         "stdout": ""
+       }
+     },
++    "25a2ad3467f3c785c646679eead426d1000b76e1717f829b3b9d758203ffed2e": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency unresolved:signal.signal (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "25a3602fe63665d2e6f77c6d701a343dd76ecba7f173489c57a2b486c5337897": {
+       "disposition": "Phase 5. Probes.install line 1137, column 90, environment. Give the doctor an isolated environment rooted in the disposable home. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -17368,6 +17834,16 @@
+         "stdout": ""
+       }
+     },
++    "274f33306c658c63d0deb90eab2c8affbaa4132695cd0622b0f19e3eeff7351e": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency unresolved:args.command.startswith (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "275b19a972563856532b90cfdcfe25838d1a61b7526e7e1941a0012c72550b74": {
+       "base": {
+         "argv": [
+@@ -17975,6 +18451,16 @@
+         "stdout": ""
+       }
+     },
++    "2871ccbb32f505922829f5104883ebbce7fa57a130b84e83c527925e7f09af87": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:bool (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "2879de7976da7ff360e6d53cc5eb818a3a55f05c17c2ebfd32a22250f5a66c91": {
+       "disposition": "Probes.install at 960-962, dict. Construct a phase route that enables the installed provider for Claude and disables Codex. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+       "head": {
+@@ -18426,6 +18912,23 @@
+         "stdout": ""
+       }
+     },
++    "294ffd21106adb2c16007ce1aad4f3a1f6cac96e4d7010b54418a1f6d5bde860": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 902, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "295e320806d0dc00209a84210fbdabfe4c55b30f5768832b4df1903924feeb85": {
+       "base": {
+         "argv": [
+@@ -18514,6 +19017,16 @@
+         "stdout": ""
+       }
+     },
++    "299254a493f1d3c2a23e20029e71fd9cd0206abf5292c791eb9a91d8c2b18d02": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:digest (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "299a6c1a5cda0f0290a64bbff1f22ec86aeefc71f37e929d8592a30022239b42": {
+       "base": {
+         "argv": [
+@@ -19354,6 +19867,16 @@
+         "stdout": ""
+       }
+     },
++    "2b821072f6c070dc08e080ec3014881a59e35b925007ffc3875726df4edd6151": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency coders.scripts.usage_capture:settle_receipt (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "2b8e8ce65ae66bce2edefd69426acef6ca939f71758c150a94b08b3f11e1d8db": {
+       "base": {
+         "argv": [
+@@ -19592,6 +20115,23 @@
+         "stdout": ""
+       }
+     },
++    "2c18d0d254b13bc51c1706bf8e8deb82bb687fe6903346846575cf96ad767448": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py combine_coverage line 820, subject coders.scripts.usage_accounting:combine_coverage (unproved). Separate per-source coverage from phase rollups. Combine driver state only at phase level. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "2c322b00ef6d039eecc8580d86725181f2ab38e3b2e36beac5c0cc7c9de90fb1": {
+       "base": {
+         "argv": [
+@@ -20270,6 +20810,16 @@
+         "stdout": ""
+       }
+     },
++    "2d7f9af223923c5e7477c2334997e34e9cde8857c849625ed420df6587b678c5": {
++      "disposition": "Delegated usage phase 2. devtools/plugin_parity.py Probes.usage_accounting line 1189, dependency unresolved:shutil.copyfile (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "2d847649369ac4e28a5d196977cd1a61947cc88e7f2118cbd6e277cd7d299a50": {
+       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 239). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -20324,6 +20874,16 @@
+         "stdout": ""
+       }
+     },
++    "2da8402ab47e4b0d48cba676ac8a2dafe597c4d7d281fe56b856f0c6cbf9fba6": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:private_regular (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "2db057a6a8036f379b626b633e552e8f044f21c31f4b9d4eaecc2d5c64d75e9b": {
+       "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 239). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -22435,6 +22995,16 @@
+         "stdout": ""
+       }
+     },
++    "325ba756097fcce3184f4364a981265fc0d2ee2b1878cbb6c3307d25f97c1d2f": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency unresolved:launcher.add_argument (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "326e158ab2f17b04e411c673dd552d30a717da593f00a6258c301573f0c95512": {
+       "base": {
+         "argv": [
+@@ -22885,6 +23455,16 @@
+         "stdout": ""
+       }
+     },
++    "3359c057d9bfe8cb5c6bef5fcb706290c2d0cc2317f6d88e7ff1c704f2d72588": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:getattr (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "335edbcacedc9fe7249655d6a11394a1b00d6babf9e075f18bef483e62de3596": {
+       "base": {
+         "argv": [
+@@ -23911,6 +24491,16 @@
+         "stdout": ""
+       }
+     },
++    "355ac87d5d06afd0b9cb9a5467fb889a558151cafd81776cb2d62a2482079803": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:str (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "355c8b29c05b89c6172bf06ecd686d7533817d31b6a0809e43d8fb3888f750b7": {
+       "base": {
+         "argv": [
+@@ -24225,6 +24815,23 @@
+         "stdout": ""
+       }
+     },
++    "3638d74e7d620eceafd52f70388a5c7d356ccdb8e09dfb3234128bbe0a1231d4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 741, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "364007d68acf5b1d55ab06cd53aece5ba00e5174758b7a277dce2309baea3871": {
+       "base": {
+         "argv": [
+@@ -24899,6 +25506,23 @@
+         "stdout": ""
+       }
+     },
++    "37ae4544caa8e524adfab31124d5f2aeb243b4e1f59f953434bcda8eac4830c1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 729, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "37b39deaaa38e45b15ba7aaa8c6df0904896f018f521c195f95849c2bcd54b45": {
+       "base": {
+         "argv": [
+@@ -25143,6 +25767,23 @@
+         "stdout": ""
+       }
+     },
++    "37fbd8d77df656177c50648b94994be5de2b1f2748956a24d61ed983edf24a6c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_capture line 442, subject coders.scripts.usage_accounting:merge_capture (unproved). Join the validated driver journal without granting helper or reviewer authority. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "38002e7cfb458ba0b4a0d514ceb918b8c4770e63fa6dc817347fb1dda583d3bc": {
+       "base": {
+         "argv": [
+@@ -25874,6 +26515,23 @@
+         "stdout": ""
+       }
+     },
++    "39adf8ec8ede002e7d04b2f66f4d9140c0cabe002d3e91950693fbf5a1df3ba4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py packet_cli_review line 1258, subject milestone.process-phase.scripts.review_tool:packet_cli_review (unproved). Wrap only the opted-in agy dispatch while retaining packet and answer verification. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "39afc32cff2334681be318c60940e620fef467f14eaba4f4be71fb190e5f7dc1": {
+       "base": {
+         "argv": [
+@@ -26843,6 +27501,23 @@
+         "stdout": ""
+       }
+     },
++    "3bb6e378f74d7cc9a6a947af4ee53cda912bc9c40e1d7dc84f2f1c887b713d44": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py validate_observations line 1085, subject coders.scripts.usage_accounting:validate_observations (unproved). Restrict the new helper origin and fields to launch evidence. Preserve legacy validation. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "3bb878ac61af1c4618a2447e964486e5168f3d890f3bdcb3aacef963cbe08a03": {
+       "base": {
+         "argv": [
+@@ -28818,6 +29493,23 @@
+         "stdout": ""
+       }
+     },
++    "4045bff34709b5eb31aa3dcf87702570e46a8574f9c1f65e2c9b4603e8b6b200": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py codex_observation line 172, subject coders.scripts.usage_accounting:codex_observation (unproved). Reject inconsistent known inclusive counts while preserving partial observations. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "404a2531d66bd5104d7a1f72ef7d2b2f29d0e878a2b6c3c6f08a24caf7ecd4fa": {
+       "base": {
+         "argv": [
+@@ -28869,6 +29561,23 @@
+         "stdout": ""
+       }
+     },
++    "406e7fb4eee5ed18574968a201e98dfb46c01b97d3c63fc474d931affc1c283b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py validate_observations line 1064, subject coders.scripts.usage_accounting:validate_observations (unproved). Restrict the new helper origin and fields to launch evidence. Preserve legacy validation. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "406fa76a9f7e30892375247e5eb02feaedb06bdbc118e786b69055cc7901d5d7": {
+       "base": {
+         "argv": [
+@@ -29008,6 +29717,40 @@
+         "stdout": ""
+       }
+     },
++    "40c1dbda28c9211b5b00d34135063ebc8fab0aa5d7da3991b29c7c267540884d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py read_snapshot line 644, subject coders.scripts.usage_accounting:read_snapshot (unproved). Delegate version, window and nested validation to validate_snapshot after checking digest. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "40d74afb60d02cc1304c5c9053d8c836302540c6fa8b851fc6727bd2b77a00a6": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py read_file line 291, subject coders.scripts.usage_accounting:read_file (unproved). Validate native identity and preserve partial evidence separately from legacy parsing. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "40db56266be10a4673be3932238cefceb8affe115eb4dfa2dccb12ac166409e9": {
+       "base": {
+         "argv": [
+@@ -32021,6 +32764,16 @@
+         "stdout": ""
+       }
+     },
++    "46e2d74d13fe73a21131f6fa66da480c97c7bdb2ef028110a8881c3e167b57c7": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:merge_delegated (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "46e584a26a285f42a444ad8e4dfe026d842833614c58632c392b741e1daea275": {
+       "base": {
+         "argv": [
+@@ -32879,6 +33632,23 @@
+         "stdout": ""
+       }
+     },
++    "4857342f335bc4c05826090f151614720106aba61f49c4d4496dbad19f22af6e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated.in_window line 709, subject coders.scripts.usage_accounting:merge_delegated.in_window (unsupported_target). Move window selection into native_coverage. Registration and observation times still have half-open UTC boundaries. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "48577723f022347eb03ccd098a4c686e851328977505536c000807c22ece6691": {
+       "base": {
+         "argv": [
+@@ -34499,6 +35269,16 @@
+         "stdout": ""
+       }
+     },
++    "4baf99a4805da22290673f0e25d3fd820c1237da4aec34fde045f50c15d65c88": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:p.expanduser().absolute (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "4bb09f1d267e6e348221dcd5ee746e02931f6de50d90d33b913d0fe80dbb364d": {
+       "base": {
+         "argv": [
+@@ -36334,6 +37114,23 @@
+         "stdout": ""
+       }
+     },
++    "503404da268ab27283ec95dc715152c75101dc5778b84cb5d64e21420492a321": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py transaction line 77, subject coders.scripts.usage_capture:transaction (unproved). Share atomic persistence with the launch reader. Lock one private journal and validate it before replacing it. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "50479ab32d0720b5993943d5d4d12c9066e73068752788d45fd5175328c9007d": {
+       "base": {
+         "argv": [
+@@ -36581,6 +37378,23 @@
+         "stdout": ""
+       }
+     },
++    "50dcb1add34e394382717b979031f35a3d92df41cecccd06d1a4a2baf5a17c6f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 469, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "50fc17fde2a819e3b5c5621aca77c49566b583f1173f99ce548611aa6b05ef40": {
+       "disposition": "Probes.install at 1046, invoke. Ask Git for the synthetic checkout's HEAD to bind the report to the actual fixture revision. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+       "head": {
+@@ -37229,6 +38043,16 @@
+         "stdout": ""
+       }
+     },
++    "527bbf9178c3134dc2dc1a76d2e17230bc923993fbb52fd9b5e596f2910da44a": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency coders.scripts.usage_capture:launch_codex (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "527efa31ebf06e27d8e5f60d401e25a8273b55244007ef40163d1feb9b5e9534": {
+       "base": {
+         "argv": [
+@@ -37643,6 +38467,16 @@
+         "stdout": ""
+       }
+     },
++    "536663f2692c249309c220c6a415ee47c78218a7bb015ca98c26cfed9cb0e060": {
++      "disposition": "Delegated usage phase 2. devtools/plugin_parity.py Probes.usage_accounting line 1189, dependency plugin_parity:digest (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5368080c5b7a26399887b93362bfd8c8547e472db6aa13a67c0b42a905637fad": {
+       "base": {
+         "argv": [
+@@ -38308,6 +39142,16 @@
+         "stdout": ""
+       }
+     },
++    "54869d1c257837ec348d9ab51cdeeadc3ccc55df30acb758790b281a02bccfb1": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:digest (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "54870568e42e98ae296c9516af5a7ae567af82d99e58aa374fc54aa247985d32": {
+       "base": {
+         "argv": [
+@@ -38379,6 +39223,16 @@
+         "stdout": ""
+       }
+     },
++    "549a34296168d7307da727907d948faa41b306cba2c860ca9850abd5b83d1edb": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency unresolved:launcher.add_argument (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "549ddae612462abfc814af670ac3457c7972d869700f2aef8609e05fec434a9c": {
+       "disposition": "Phase 5. locations line 334, column 15, (root / name if route is None else locate(root, name)).is_file. Use the checked catalog path for passive default discovery. Static result unsupported target. dvtm preview_install compares shared and installed workflow results for the enclosing growth subject. Call execution is unverified.",
+       "head": {
+@@ -38823,6 +39677,23 @@
+         "stdout": ""
+       }
+     },
++    "55b184f1982813eff52276bb51366686a9782517d69271b5b0d75940162aced0": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py validate_observations line 628, subject coders.scripts.usage_accounting:validate_observations (unproved). Restrict the new helper origin and fields to launch evidence. Preserve legacy validation. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "55b4c59320181964b7addeebaae76bdaa502f0fff898c0b1419fbe4c4398c099": {
+       "base": {
+         "argv": [
+@@ -40190,6 +41061,16 @@
+         "stdout": ""
+       }
+     },
++    "58756e88ae59be7fc57ff85643b061c4c8c98f9ad48020ca21b2fa3548dd1f24": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:project_identity (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5882a52c4a3daccac0ae38c61ad40c5e21c05d5358fc6b63ce88e04d0f112ad3": {
+       "disposition": "Phase 5. Probes.install line 1161, column 16, hook.unlink. Restore managed hook selection and fixture files after the no-consent case. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
+       "head": {
+@@ -40467,6 +41348,23 @@
+         "stdout": ""
+       }
+     },
++    "58e8f72d7e69d6293a3be2b0771fce4046bfeb7ac875755137ada9b270343b0a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py capture_review line 647, subject coders.scripts.usage_capture:capture_review (unproved). Delegate opt-in dispatch to the launch adapter and preserve the legacy path otherwise. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "58ec26c65d91dac450a879ef51b4d998361a73b6bc7d37493bf438b69ec67020": {
+       "disposition": "Probes.install at 965, column 65, len. Use the same row count as the start of guidance so missing or extra action lines are visible. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+       "head": {
+@@ -40697,6 +41595,23 @@
+         "stdout": ""
+       }
+     },
++    "59c8c2fbce8af68c5307ff991939384dd4d417cbb17c804126f8ebe87d380712": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 918, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "59c9b5c299cf8d5f5055efe4891f7cfedd973fdea4a4d8532f43488cefab2b5b": {
+       "base": {
+         "argv": [
+@@ -40731,6 +41646,23 @@
+         "stdout": ""
+       }
+     },
++    "59d57a44197f7034bd558cb40dc78fedc0f4bd44fb8798a6301a2e9e58e1523e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 746, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "59d7c002eb7753b4fa390660ff5505d463aa1b0e17b8a435cc70126566c6ba8a": {
+       "base": {
+         "argv": [
+@@ -41373,6 +42305,23 @@
+         "stdout": ""
+       }
+     },
++    "5b4ef0fa1aafc70cd6f8151ed2000629b84691f3b5d899e1f752a1179b0beb85": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 713, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5b582c1841981ac7b3be9f5718b9fccea6d08a796e7ca6b573400872d6aeaa4f": {
+       "base": {
+         "argv": [
+@@ -42063,6 +43012,23 @@
+         "stdout": ""
+       }
+     },
++    "5cc2f19630e7b8890c2f55a12fe56eb38b39b8125758fdbbbe0263c26fb9c4d2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py watch line 1314, subject milestone.process-phase.scripts.review_tool:watch (unproved). Bind launch options to the watcher and preserve existing review results. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5cc7926d4b8f836030188d475f4f2aecbf1761067bb3293bf86dd47151bacd1e": {
+       "base": {
+         "argv": [
+@@ -42824,6 +43790,23 @@
+         "stdout": ""
+       }
+     },
++    "5e65eb664e5359b7c9a9023970b1869da4faf3fcdb78b5b36ca8f0dc76b60950": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py transaction line 74, subject coders.scripts.usage_capture:transaction (unproved). Share atomic persistence with the launch reader. Lock one private journal and validate it before replacing it. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5e7ae90408adebae464e0f42ac13b3986f3dfac8a27a9acf5b3d1f8a920e935b": {
+       "disposition": "Probes.install at 1098-1099, hook.write_text. Write the exact manual pre-commit dispatch line into the disposable default hook without executing it. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+       "head": {
+@@ -42851,6 +43834,23 @@
+         "stdout": ""
+       }
+     },
++    "5e826d052f2ac21be18d8ee108784a5dea73f35393bc57ec02134cf9f44111c7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py transaction line 66, subject coders.scripts.usage_capture:transaction (unproved). Share atomic persistence with the launch reader. Lock one private journal and validate it before replacing it. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5e844789b10ec51984e07b88df908bbdd34b9b904d8ddca3be25453e526c6e41": {
+       "disposition": "Phase 5. locations line 364, column 41, locate. Consult the native phase destination before choosing a workflow fallback. Static result unsupported target. dvtm preview_install compares shared and installed workflow results for the enclosing growth subject. Call execution is unverified.",
+       "head": {
+@@ -43339,6 +44339,16 @@
+         "stdout": ""
+       }
+     },
++    "5f2233e3258112cfb4acda92699c7d99f33c70e877caa40f2654666031181fa0": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency coders.scripts.usage_capture:launch_close (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5f2429dd8a4aba84b74a2b050d739a275e2706fad1e9450587f6ca2bdcfd31c5": {
+       "disposition": "Phase 6. The locations function at lines 264\u2013406 selects ordinary or passive path resolution. The dvtm preview_install scenario reaches the shared locator choice at line 268 and compares shared and installed checkers in both workflows. Require phase-only tool selection, passive GND status and the invalid project_rules refusal. Build --check separately checks the packaged files.",
+       "focus": {
+@@ -43621,6 +44631,23 @@
+         "stdout": ""
+       }
+     },
++    "5fb136ae37615b2de0490f07b56c51f84a0f6ae4bbff5c6aa691bdb4955a8c66": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py packet_cli_review line 1269, subject milestone.process-phase.scripts.review_tool:packet_cli_review (unproved). Wrap only the opted-in agy dispatch while retaining packet and answer verification. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5fb86f2d75789bae89f2566776d40ce0985f953471c84c539eb4608d77ba0a53": {
+       "base": {
+         "argv": [
+@@ -43841,6 +44868,23 @@
+         "stdout": ""
+       }
+     },
++    "605c7ee5685d1a98b756857df7034b82311b9c0fedfaccc63793dee661c3acf5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 686, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "605f3787c5ab6b4a897f54b806d269fe97abfdf12276f8f84568ef5d1ed14ecf": {
+       "base": {
+         "argv": [
+@@ -45015,6 +46059,23 @@
+         "stdout": ""
+       }
+     },
++    "62a3f25ef7da3460d4fe71f3d247ce66eee02a15e0e9958c2dadab589cb0dc95": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 920, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "62ae74d56f404a7c6e27de73c36e8e5c072dae9ee8718950eee0a940c7e8fa42": {
+       "disposition": "locations at 270, sources.update. Add attribution, observer and coder pool scripts to source and sync discovery. Authorized plugin files are resolved separately. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+       "head": {
+@@ -45357,6 +46418,23 @@
+         "stdout": ""
+       }
+     },
++    "635862697abd6635285bb4a872f4545febf21de2aa215f8c09272867145ec595": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 678, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "635b1e89f79e935977d249f9bfcad0f86bcccf2a9c5f64eb5c720630f536c5a6": {
+       "base": {
+         "argv": [
+@@ -46987,6 +48065,23 @@
+         "stdout": ""
+       }
+     },
++    "6693a4c04d74e9e660c5ea371df6a0df8bcc5c6ec38828424ced46775fcbc121": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 903, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "669955b060f08d8b0122e8b8306383c1b602a3692fcbc91e99e591c3c4542b06": {
+       "base": {
+         "argv": [
+@@ -47116,6 +48211,16 @@
+         "stdout": ""
+       }
+     },
++    "66f9aad94dd72f5d1dc45411009091fd352d2b72a7c9caf783707e8bf7e07e96": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency unresolved:delegated.add_argument (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "6702a50931202ceb1c6c22eb983837dc6d933bda8e70838b4bbc74e0d5429b29": {
+       "base": {
+         "argv": [
+@@ -47408,6 +48513,16 @@
+         "stdout": ""
+       }
+     },
++    "679be2ceedc94a5af11e090757b2dfc35d29627dc03da225a174fb3228ae4251": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:len (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "67a6ceff09bda59ea56718b7182c6273c2a86f29182d650b230a33b7a356d845": {
+       "base": {
+         "argv": [
+@@ -47653,6 +48768,29 @@
+         "stdout": ""
+       }
+     },
++    "6814242d6689ac4e9d9b2137c7f4bdba75b93c6c4d3b5da951c0e1a4c4b9ef66": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, subject coders.scripts.usage_capture:main (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "focus": {
++        "entry": {
++          "name": "preview_launch",
++          "path": "devtools/plugin_parity.py"
++        },
++        "head": {
++          "args": [],
++          "expect": [
++            1,
++            1
++          ]
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "6814fdd5646ddaeab425ce7318224caeab5ca647ee37c1dc04296e1767532b3a": {
+       "disposition": "Probes.install at 1075, gaps.append. Retain the actual feature, setup and evidence for each verified capture or milestone gap in catalog order. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+       "head": {
+@@ -47826,6 +48964,23 @@
+         "stdout": ""
+       }
+     },
++    "6897e918d527a4221c82dcd241ad5362c7d7f198940d4bfc4493d4be8516fe61": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py validate_snapshot line 1139, subject coders.scripts.usage_accounting:validate_snapshot (unproved). Keep old versions readable and add strict launch validation for v3. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "6898e5fcb1958fecc81cff0534d96b063b1361db11004002f1e7e831bdd87a7e": {
+       "base": {
+         "argv": [
+@@ -48872,6 +50027,16 @@
+         "stdout": ""
+       }
+     },
++    "6ad56465eff742449f7e401dabcc5a478f47a60f1589a6df5c70719db12d50a9": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:os.path.lexists (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "6adefb21f43e2911831c8dce27872c84d01944ba01be2a776adb3ade2406e479": {
+       "base": {
+         "argv": [
+@@ -49958,6 +51123,23 @@
+         "stdout": ""
+       }
+     },
++    "6d384014baa4fdd04b81238ca411597c620cf04d438edeecfda10215f8056eb7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py capture_review line 420, subject coders.scripts.usage_capture:capture_review (unproved). Delegate opt-in dispatch to the launch adapter and preserve the legacy path otherwise. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "6d426b5d4199a918feb9c98f67e4bcb374a19f203ab2bbf9c36a8de5d500865f": {
+       "base": {
+         "argv": [
+@@ -50094,6 +51276,23 @@
+         "stdout": ""
+       }
+     },
++    "6d682b0364861a7165fd45f3ef63f30c58ebb096e872ddc71638f1e6bf462de3": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py transaction line 81, subject coders.scripts.usage_capture:transaction (unproved). Share atomic persistence with the launch reader. Lock one private journal and validate it before replacing it. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "6d7a679b7c53df1c9e48525f0f89ebb14cbd97fd0a287ba85604c3413cf21636": {
+       "base": {
+         "argv": [
+@@ -53100,6 +54299,23 @@
+         "stdout": ""
+       }
+     },
++    "746cee946f09b76d10cde1b50c971dc8ff69c01a8f17a403c46c89024ab39b3d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py transaction line 79, subject coders.scripts.usage_capture:transaction (unproved). Share atomic persistence with the launch reader. Lock one private journal and validate it before replacing it. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "746f73a684ad74000c63e21db9932d4e6e866409245bf7f6d45dd260699e56cf": {
+       "base": {
+         "argv": [
+@@ -53499,6 +54715,23 @@
+         "stdout": ""
+       }
+     },
++    "7505a54aa2e47b9b5671edb05a996f42d9ab092c46c548a4f6cbf1fc4e23fece": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 714, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "751d1f1b4826d5c8e80ece74f14e96c656f731a878ba7bccabbd1b609240f382": {
+       "base": {
+         "argv": [
+@@ -54012,6 +55245,16 @@
+         "stdout": ""
+       }
+     },
++    "768d2d0dd55b7e5624ca39fe6c69a6ce25c71219dc26eb953bc8f39a156721df": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:len (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "769211f6ec2d04386cf344b8a7105658897caf44d96b1417d649d4345a4ca98b": {
+       "base": {
+         "argv": [
+@@ -54165,6 +55408,23 @@
+         "stdout": ""
+       }
+     },
++    "76a7b31ba35be8fab699d2c005f498a625e59bfeb30d9869fd9580b84a1f6e60": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 910, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "76a949b86b2aa5cfef70d6e63450d1d3048d68577691f5788fbc6c274d829242": {
+       "disposition": "Probes.install at 986, hooks.values. Visit both event groups to change the command harness consistently from Codex to Claude. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+       "head": {
+@@ -54382,6 +55642,23 @@
+         "stdout": ""
+       }
+     },
++    "7715f011ef63bf4532aa964023bde2800d2a668e27197bad01cc79edc8a7e02d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 918, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "771c0a8bd18b9462b951f313156c9e0c66dc3058365fe514535043e0b29f9637": {
+       "base": {
+         "argv": [
+@@ -55219,6 +56496,23 @@
+         "stdout": ""
+       }
+     },
++    "78a70648699a3a12f23688f7c05f721085915112f51fee0173737e03f2ba66f8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 726, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "78aba6ac1b56575e013a98f8e93c6675252c229b60948839416bc20892eee54d": {
+       "base": {
+         "argv": [
+@@ -56097,6 +57391,23 @@
+         "stdout": ""
+       }
+     },
++    "7a91ee97f1c97b275040809407a96ac9e5711717c3a84d03e9cab77210531a5f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py validate_snapshot line 1147, subject coders.scripts.usage_accounting:validate_snapshot (unproved). Keep old versions readable and add strict launch validation for v3. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "7a92fbf53afbfcec5d0f5de6bb555b2234a85d2cd8238f9e38204b596fb804b3": {
+       "base": {
+         "argv": [
+@@ -56385,6 +57696,23 @@
+         "stdout": ""
+       }
+     },
++    "7b65adbfbd9535c2c8bf15f01cf20c4d3e87e6b7b6b7c846b7477b0831076feb": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 468, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "7b69286cb417f30ead09a25056d55691f034cd3f12b5755a3f6c367f73bb2d9a": {
+       "base": {
+         "argv": [
+@@ -56653,6 +57981,23 @@
+         "stdout": ""
+       }
+     },
++    "7be63425bdd59b40e8d33c39a28f2d277529e5091cbf0fdd0fe9ee59a2f09c1a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py capture_review line 414, subject coders.scripts.usage_capture:capture_review (unproved). Delegate opt-in dispatch to the launch adapter and preserve the legacy path otherwise. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "7be7411095c075ded040d6581284398c8abf828f507687cf85b3954b4e05c4bf": {
+       "disposition": "Phase 5. Probes.install line 1216, column 64, json.dumps. Prepare Claude project and local declarations, including the local override of disabled project hooks. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
+       "head": {
+@@ -56877,6 +58222,104 @@
+         "stdout": ""
+       }
+     },
++    "7c5776c8705b6eceb21d03233a7f7a4702281b024bb2c8cea85373baad7a6549": {
++      "disposition": "Delegated usage phase 2. devtools/plugin_parity.py Probes.usage_accounting line 1189, subject plugin_parity:Probes.usage_accounting (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "focus": {
++        "entry": {
++          "name": "preview_accounting",
++          "path": "devtools/plugin_parity.py"
++        },
++        "head": {
++          "args": [
++            "dvtm"
++          ],
++          "expect": [
++            [
++              [
++                8,
++                3,
++                null,
++                7,
++                2
++              ],
++              0,
++              {
++                "coverage": [
++                  {
++                    "attempts": 1,
++                    "carried_in": 0,
++                    "coverage": "partial",
++                    "driver_measured": false,
++                    "gaps": {
++                      "unknown_counters": 1
++                    },
++                    "inventory_closed": false,
++                    "measured": 1,
++                    "milestone": "fixture",
++                    "phase": "phase-1",
++                    "resolved_later": 0
++                  }
++                ],
++                "observations": 1,
++                "roles": [
++                  "subagent"
++                ],
++                "tokens": {
++                  "cache_read": {
++                    "known": 3,
++                    "unknown_rows": 0
++                  },
++                  "cache_write": {
++                    "known": 2,
++                    "unknown_rows": 0
++                  },
++                  "fresh_input": {
++                    "known": 8,
++                    "unknown_rows": 0
++                  },
++                  "output": {
++                    "known": 0,
++                    "unknown_rows": 1
++                  },
++                  "reasoning_output": {
++                    "known": 0,
++                    "unknown_rows": 1
++                  }
++                },
++                "version": 2
++              },
++              [
++                3,
++                "codex-exec",
++                1,
++                1,
++                "completed",
++                11,
++                8,
++                3,
++                7,
++                2
++              ]
++            ],
++            [
++              "usage accounting: invalid private snapshot or digest",
++              [
++                "",
++                "usage accounting: invalid delegated import or private destination\n"
++              ],
++              "usage accounting: invalid delegated import or private destination"
++            ]
++          ]
++        }
++      },
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "7c584ff46905a8684d686ade875aceaef1fa765609d33429ad70ea9bbe25f5a1": {
+       "base": {
+         "argv": [
+@@ -58596,6 +60039,23 @@
+         "stdout": ""
+       }
+     },
++    "7ffdeb11d176075ca1fa02831a801f3fc6f474daf76643b68d90b024f2c93a15": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_capture line 422, subject coders.scripts.usage_accounting:merge_capture (unproved). Join the validated driver journal without granting helper or reviewer authority. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "8012099dfac93f69c3fcdc246492032c46b8a9bac02bb294eddcf5a7bf95aaba": {
+       "base": {
+         "argv": [
+@@ -59375,6 +60835,16 @@
+         "stdout": ""
+       }
+     },
++    "81c7e55ebf3d1173f28769c64371f2115244c00ff86ba6ea9e63388ebb5747dd": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:driver_state.get (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "81cafdcec08c2f66908bb42dcfb4a39fb4f8c4d0afefe75fdced14b977f63b1d": {
+       "base": {
+         "argv": [
+@@ -61933,6 +63403,23 @@
+         "stdout": ""
+       }
+     },
++    "86b861afea642071d0125dc6876716b1f0fc40532e7c960a97946db5c53d87c4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 860, subject coders.scripts.usage_accounting:build_snapshot (unproved). Allow explicit launch import with optional matched native or driver input, retaining old defaults. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "86df37417ab437759970bf58e756260b10a3f630391d64e639e2e46ad170f233": {
+       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -62041,6 +63528,23 @@
+         "stdout": ""
+       }
+     },
++    "87184dbc4ef40f8637fae25355e69ea1356bc9d434991526f8029eb7c49c04d1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 744, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "871a4469f629d50d8cd57dc1afcf140029bbed50fc89e3cdcfd04b32e064e36d": {
+       "base": {
+         "argv": [
+@@ -62473,6 +63977,23 @@
+         "stdout": ""
+       }
+     },
++    "884d14fee513a5ff9acb3be1b5ef1dbfb01083ceb858c553bb6298106a6e298d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py capture_review line 667, subject coders.scripts.usage_capture:capture_review (unproved). Delegate opt-in dispatch to the launch adapter and preserve the legacy path otherwise. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "884e49714d44ee48aea2b9b27371761070789e71ca24ce500e590c4b480ffcd1": {
+       "base": {
+         "argv": [
+@@ -62570,6 +64091,23 @@
+         "stdout": ""
+       }
+     },
++    "88767707d19d2d4329492794ce9674b8a6e74104b0a66698823a5846ac38341b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py main line 1503, subject coders.scripts.usage_accounting:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "887ad9ec6dbe29c599f412d63165c9add5889ad42c15b6ad21aebc9113a3c6ea": {
+       "disposition": "Phase 6. locations line 284, column 13, locate. Resolve the public sync configuration through the selected path reader. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -64369,6 +65907,23 @@
+         "stdout": ""
+       }
+     },
++    "8c70ae441872832c2acb69041fed2206ef9ade8afd126429eb17c1e427728a5b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py watch line 1314, subject milestone.process-phase.scripts.review_tool:watch (unproved). Bind launch options to the watcher and preserve existing review results. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "8c712c9bf53fbc24772d6cc8ee133ac57531ca17cd87ad8471e031dd6e07be7f": {
+       "base": {
+         "argv": [
+@@ -64403,6 +65958,23 @@
+         "stdout": ""
+       }
+     },
++    "8c7f15ef2fc160c49c6a6eae5d90663bbc47ef4755d945c923cce631fad5c983": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 722, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "8c92e78438b70dc3445737124a343c08289905e3371575762389e8e0e4122dea": {
+       "base": {
+         "argv": [
+@@ -64532,6 +66104,23 @@
+         "stdout": ""
+       }
+     },
++    "8cddda938abb7aca4e2210891153e50c6242cf845e0d3e760cdcc71762f77d62": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 910, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "8d015023829adbae934004564f7f90d4f2fefe217a91954a14c5078a5723e82c": {
+       "base": {
+         "argv": [
+@@ -64964,6 +66553,23 @@
+         "stdout": ""
+       }
+     },
++    "8e1f7fa90ebb40fcd6248982f25e1e4a3175d4aad749c1fb6ddab753fae826c1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 905, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "8e22d5e03a0c5bcddde6a6520c2032580ef997d97878c812464b2a17efa9a136": {
+       "base": {
+         "argv": [
+@@ -66402,6 +68008,23 @@
+         "stdout": ""
+       }
+     },
++    "90b19a6986c7fa39b8e75a03d7331fdfb8b5715f37a48e97696a339478e5f919": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 689, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "90b28af4f639bf0e70e3c55d1ae7242702be365cd2214aadad14fe49ae706854": {
+       "disposition": "Phase 2. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 223). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -66653,6 +68276,23 @@
+         "stdout": ""
+       }
+     },
++    "9154133885a4ca960cdf728c76ff24198b1f14cbc3c0d1c2b0134e6b8a5731ac": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 472, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "915423075e4585df176d39c75dfdf549f233d4d4745b9d4464926ced502ebb5b": {
+       "base": {
+         "argv": [
+@@ -67480,6 +69120,23 @@
+         "stdout": ""
+       }
+     },
++    "934851db85de1333c5f8359af84323b9cf7dd4c97e260d6fff8a3c00231e75fd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py capture_review line 405, subject coders.scripts.usage_capture:capture_review (unproved). Delegate opt-in dispatch to the launch adapter and preserve the legacy path otherwise. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "935b8731fa9265cf993c2c6f1a9bafcd7554f5f4767ee2a533e8e8f49a04f055": {
+       "disposition": "Phase 6. locations line 273, column 12, sources.update. Include coder, observer and pool tools for source and sync inspection. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -67612,6 +69269,16 @@
+         "stdout": ""
+       }
+     },
++    "9392f01a83f0fde571f7ae41e73a1593d3e6d4848e44c6a2dcb2032fd23953b1": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:private_object (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "93a8f7ca77fe4b2e8be46280bc1b68bc2ef772ba99bd962806fc647df1d54791": {
+       "disposition": "locations at 311, locate. Locate the project index settings before considering a script label or bundled index. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+       "head": {
+@@ -68141,6 +69808,23 @@
+         "stdout": ""
+       }
+     },
++    "948ae01403444b70e05df8a50a4933465f772865093fc6a0db37ee843558e277": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 905, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "948be766a79406ff62cc64b039d4c72ef78345231fb7348a239a7c4153f3c60e": {
+       "disposition": "locations line 327, Path.is_file. Preserve explicit rules and existing scripts before falling back to bundled rules. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+       "head": {
+@@ -69487,6 +71171,16 @@
+         "stdout": ""
+       }
+     },
++    "979f0ab979b8dcafda38af0bb1dafe2a1fcdacfe187016fa385db2da0bbf10e7": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency coders.scripts.usage_capture:delegate (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "97af39b1a087f1d5bf2f55426bed0f1058a954e8f787c827c7eddce064f9d7aa": {
+       "base": {
+         "argv": [
+@@ -69799,6 +71493,16 @@
+         "stdout": ""
+       }
+     },
++    "9833f45d19c78caf558c77233fa2bbf2aeedfe3e71075e158d711c8f332fa9c8": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency coders.scripts.usage_capture:ValueError (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "983a2f53d376b2e2b8eddd5d6db189b362b2614a85916617bea136b6b542e041": {
+       "base": {
+         "argv": [
+@@ -71812,6 +73516,23 @@
+         "stdout": ""
+       }
+     },
++    "9c3639cbb6394a13e2a9dfd2f026836683095c3c79a284ab26a0a5514e1f74a6": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 701, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "9c3918beb4c8c800a2c9e6147a9829acdda8a41673ae380f7f3c65b319bdd65b": {
+       "base": {
+         "argv": [
+@@ -72066,6 +73787,23 @@
+         "stdout": ""
+       }
+     },
++    "9cc675bec75e9a090740b3c22b17ad1c256df3ee74922925e937e7dc3a4df299": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py transaction line 52, subject coders.scripts.usage_capture:transaction (unproved). Share atomic persistence with the launch reader. Lock one private journal and validate it before replacing it. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "9cce1d04e441ddb044f6c781e663324c8244ea503b4717e90414dba1378847b1": {
+       "base": {
+         "argv": [
+@@ -72815,6 +74553,23 @@
+         "stdout": ""
+       }
+     },
++    "9e6c61ca1539af7ac919966c65eaf02b5d1cf2e546ad8ea5cfd4cd070948e0c4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py read_snapshot line 655, subject coders.scripts.usage_accounting:read_snapshot (unproved). Delegate version, window and nested validation to validate_snapshot after checking digest. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "9e732c64a31434ccb8f6796e16ecf754137921a86d05ef266da7d97292ebb1b5": {
+       "disposition": "locations at 334, locate. Use the validated project path for the default catalog in feature mode. Ordinary checks retain their direct lookup. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+       "head": {
+@@ -74271,6 +76026,23 @@
+         "stdout": ""
+       }
+     },
++    "a1a3b72ea84b6cd02ee205f8ed62114de42414d30e6bc1d9b0f0981bfc694b6f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py main line 1499, subject coders.scripts.usage_accounting:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "a1b008d16c1dd6a9b8b920ff2546d4bf74b36e027876fcce874f9c78d83e429c": {
+       "disposition": "Phase 5. Probes.install line 1222, column 69, dict. Require duplicate Claude capture declarations to produce a broken partial result. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
+       "head": {
+@@ -74664,6 +76436,23 @@
+         "stdout": ""
+       }
+     },
++    "a28be942ca5970c33ece0e3e3f05d60d9664cf109e4c8c74fca1a49235a4b3e6": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py capture_review line 662, subject coders.scripts.usage_capture:capture_review (unproved). Delegate opt-in dispatch to the launch adapter and preserve the legacy path otherwise. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "a28e53592d40c5e6bb2d70ce8fa1d4f14d8f9083a5b7543ea732c71d50771f9d": {
+       "base": {
+         "argv": [
+@@ -74766,6 +76555,23 @@
+         "stdout": ""
+       }
+     },
++    "a297df717430efe6e296d7f3d3eb31c15c7166a63a0721f2724fbbff0d7a6082": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 679, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "a29d05a2141e4157c720c7ca167fad82db373eac6e20747e7436eb164b7e15f5": {
+       "disposition": "Phase 6. Probes.install line 1486, column 23, expected.copy. Copy the healthy expectation before introducing public gaps and unread private features. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -75424,6 +77230,16 @@
+         "stdout": ""
+       }
+     },
++    "a3e132e5d69b1562e77102cc34e50f0709810da2f3d1abc818362b68645df6b3": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:digest (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "a3e8a38730cf28e3d11161c3d350c5311827242d279d21910c2221f2fece0803": {
+       "base": {
+         "argv": [
+@@ -75749,6 +77565,23 @@
+         "stdout": ""
+       }
+     },
++    "a483c4b7df68a175da7635479972c2f67e862c910673263c9e7e8c70549d7410": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py capture_review line 656, subject coders.scripts.usage_capture:capture_review (unproved). Delegate opt-in dispatch to the launch adapter and preserve the legacy path otherwise. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "a486361d15f90987955af9b6b8340e8f10a73ec131b7fb9c3cc24888f4d9c11c": {
+       "disposition": "Probes.install at 968, expected.copy. Start each Codex case from a fresh list of healthy rows so later cases do not inherit a gap. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+       "head": {
+@@ -76641,6 +78474,16 @@
+         "stdout": ""
+       }
+     },
++    "a6102880b474d5568b7bfae2d7a02e31459ba06a08a4cfb33b78bff1a72d7609": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency unresolved:launcher.add_argument (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "a6301f2eef5f353946ee3d8805d00cf89570f1fb9a9760931b623908e38be1cf": {
+       "base": {
+         "argv": [
+@@ -77404,6 +79247,16 @@
+         "stdout": ""
+       }
+     },
++    "a7b1dfacfab1d014ef7817c36eb5b0e4ee180e2b983042cb12b27e48734491af": {
++      "disposition": "Delegated usage phase 2. devtools/plugin_parity.py Probes.usage_accounting line 1189, dependency unresolved:other_driver.chmod (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "a7c497d1f32af79e115a6ce229c3991178909f3e56b15662a31ddf389a44f404": {
+       "base": {
+         "argv": [
+@@ -79000,6 +80853,23 @@
+         "stdout": ""
+       }
+     },
++    "ab74e0cd92768e03fd482c2d96e167586ca3ba8373a9f6cce6a102d3bb785e3e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 750, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "ab7ca7e9abdcea6ef4beb82b32052746a345a1ab1d4b3382fa54e450e9016f7f": {
+       "base": {
+         "argv": [
+@@ -79508,6 +81378,16 @@
+         "stdout": ""
+       }
+     },
++    "aca39b7dfcf9c867c710834c6b4db3cc91b5173ce217527bdae1c361b16383d4": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:git_owner (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "acaffabae99e729ab08475ce01c7100cb4762a62a25dfabc3ffa33c4824096f6": {
+       "base": {
+         "argv": [
+@@ -79576,6 +81456,16 @@
+         "stdout": ""
+       }
+     },
++    "ace766cbde9e62cbafae177de7cdb6766cea5c9a1ba5a94cc8a7fb5be77ea49a": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:git_owner (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "acf2b2372b5be31e4cd0dc11850dbd34d804c484e000a998a70319a68b4b36a3": {
+       "base": {
+         "argv": [
+@@ -80077,6 +81967,23 @@
+         "stdout": ""
+       }
+     },
++    "ae83172e8c918d2d53aa839452c464161766e99b8cf00795ac7d1f0d98e588b5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py packet_cli_review line 1269, subject milestone.process-phase.scripts.review_tool:packet_cli_review (unproved). Wrap only the opted-in agy dispatch while retaining packet and answer verification. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "ae85f7b78775e3353c448a0a26986d164be96b9108d19909bba59ac1b233cdb1": {
+       "disposition": "Phase 6. locations line 373, column 37, locate(root, sources[INDEX]).is_file. Use the conventional Claude index only if the unselected default is absent and the conventional file exists. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -81618,6 +83525,33 @@
+         "stdout": ""
+       }
+     },
++    "b1e2e09ab3ec29f8cc10a9e132c615ba1ffdb04fbaf193e03701a0c39cc90589": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py transaction line 72, subject coders.scripts.usage_capture:transaction (unproved). Share atomic persistence with the launch reader. Lock one private journal and validate it before replacing it. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
++    "b1e71cb426e71d1489dd2f4bfd5350663547a0dcf9db043fa640d0a961886d7a": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:driver_state.get (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "b1efc6e3f525d40c27791b7f7347228c4a9a542f285b25443e7c3c0def6b6774": {
+       "base": {
+         "argv": [
+@@ -82511,6 +84445,23 @@
+         "stdout": ""
+       }
+     },
++    "b3f5311e61313d9a58fcc4af967b2240d27ecf0cb539855aacd5b081153f29e6": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 467, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "b3f88768915fa31a4ae311be0ed3a74a6cbdba28f8f56549169d05448ad5b7b7": {
+       "base": {
+         "argv": [
+@@ -84027,6 +85978,23 @@
+         "stdout": ""
+       }
+     },
++    "b70d843165c81ca2e0268251e3b1f05aa2f11489aa244ea4b759123717fa89bf": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py read_snapshot line 662, subject coders.scripts.usage_accounting:read_snapshot (unproved). Delegate version, window and nested validation to validate_snapshot after checking digest. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "b70dde24258db50a3eeb597aad3f7920e6fceaa890631fdd0cdd50a873acec0c": {
+       "base": {
+         "argv": [
+@@ -84302,6 +86270,23 @@
+         "stdout": ""
+       }
+     },
++    "b79599f408e17590c98bb1f2036682925d54d9a48170f416e70ea69233b61419": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py validate_observations line 1042, subject coders.scripts.usage_accounting:validate_observations (unproved). Restrict the new helper origin and fields to launch evidence. Preserve legacy validation. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "b7991feef311a50b884701dc9ea51b2aec2efa1e2a1c81233be4d35220bd2071": {
+       "base": {
+         "argv": [
+@@ -84519,6 +86504,23 @@
+         "stdout": ""
+       }
+     },
++    "b8430146da17f02e5bdd8d8251f70cbb2c2e9308fe23e419cbc4c364c8eae42c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 712, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "b848795cb8af5c5299a8292e25c2bfd69f47978727ce4680f85adf6d5a9cf373": {
+       "base": {
+         "argv": [
+@@ -84651,6 +86653,23 @@
+         "stdout": ""
+       }
+     },
++    "b88addf5dd04d409c87e767aa226ff0ca50f235adf8d4c9c157085f8267436bf": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 738, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "b891166044a3bbe395a48d7b719de8c8d4ccd8169e4ab7cb1f305c6aaf2c0783": {
+       "base": {
+         "argv": [
+@@ -85485,6 +87504,23 @@
+         "stdout": ""
+       }
+     },
++    "ba453a38fb053acdaaf2c72ee3df8a4fc2ea9aaaebabbadf78513ac7ddbf0c65": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py transaction line 60, subject coders.scripts.usage_capture:transaction (unproved). Share atomic persistence with the launch reader. Lock one private journal and validate it before replacing it. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "ba47a634b180ae25ecf5f330c7d7fa1a47f7b789e146a79ecc70f7d0dd9c1c36": {
+       "base": {
+         "argv": [
+@@ -87696,6 +89732,23 @@
+         "stdout": ""
+       }
+     },
++    "bee7261e691f57c53a85d95bf8ebfbe43b099d5699a512b342efe8df7cdf74d8": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py packet_cli_review line 1258, subject milestone.process-phase.scripts.review_tool:packet_cli_review (unproved). Wrap only the opted-in agy dispatch while retaining packet and answer verification. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "beeb850c91e7fd3e6c1b79e69e846882eedd8b8580c16644b4b9591cce7b0eaf": {
+       "base": {
+         "argv": [
+@@ -88302,6 +90355,23 @@
+         "stdout": ""
+       }
+     },
++    "c0bfce8156bf0601d96f5cbfa5f6c22dba007e784403eb9e99c47b3bf4fd5442": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 719, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c0cc93080672b2d3ee217e8d730b2cfe34a3fee9019a514fb50c514aa68bcf23": {
+       "base": {
+         "argv": [
+@@ -88977,6 +91047,23 @@
+         "stdout": ""
+       }
+     },
++    "c20bcc86e169d891760e86dc63fa38a32551256ab206eceb62ff3b5a0d1cf8d4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py report line 958, subject coders.scripts.usage_accounting:report (unproved). Keep private attempt rows out of the report and include v3 launch coverage. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c20e8725a2c44db6d9561168c0ac7624b685769c4614a526bb7ff4569d08cd41": {
+       "disposition": "locations at 268, sources.update. For source delivery, use the repository paths of the index, rules reader and phase tool as initial candidates. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+       "head": {
+@@ -89156,6 +91243,23 @@
+         "stdout": ""
+       }
+     },
++    "c2b085f787580b8bc661221a7f0901dbed85f2e595906566d18f016c196deafb": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 903, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c2bb8c867ac834317ad35a219aca29e04eaa0ab3b78b0850376f5cf9a047ef45": {
+       "base": {
+         "argv": [
+@@ -89264,6 +91368,23 @@
+         "stdout": ""
+       }
+     },
++    "c2f900d10d33ecd5ab1b97d5d6629cdeafc73ebde237d1d0907c06c85925837d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 765, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c2fb71b87cdf464c883cdb63396e1bfbe338d9df4f1bfec2025a6843b57c90dc": {
+       "base": {
+         "argv": [
+@@ -90419,6 +92540,23 @@
+         "stdout": ""
+       }
+     },
++    "c598ba7e39661e1f1221325fd25d69ca5b63eb2169dfd83f20c341d0a10303ff": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py read_file line 263, subject coders.scripts.usage_accounting:read_file (unproved). Validate native identity and preserve partial evidence separately from legacy parsing. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c5a57c2ce02044153609dab390218971c3d1628ab775f7366c99e2e0c6e7656e": {
+       "disposition": "Probes.install at 1143-1145, items. Iterate through the expected envelope so the check includes the checkout revision and route fields alongside client and version. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+       "head": {
+@@ -90463,6 +92601,23 @@
+         "stdout": ""
+       }
+     },
++    "c5d2e625d67bb2eb8f2507734a9f36b5089f45dcd2c8c743f12795b28484d06f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 735, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c5d82dd86653d332ae688039aeb93699bec3b0f4b858204bf1e9ffec6ff607eb": {
+       "base": {
+         "argv": [
+@@ -91315,6 +93470,23 @@
+         "stdout": ""
+       }
+     },
++    "c742cb59984d2751c9f0698b6f0253e94cfcfa6bd0689f5b2fd1f893bf9f8746": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py main line 979, subject coders.scripts.usage_accounting:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c7496443954af445cdf6b25d63f54ce9c3782c299d7ad5b8f7fa02d9e1dfeab2": {
+       "disposition": "Phase 5. Probes.install line 1190, column 42, int. Check the expected doctor exit and compare workflow, release, provider and revision fields. Static result unsupported target. dvtp preview_install checks the installed doctor for the enclosing growth subject. Call execution is unverified.",
+       "head": {
+@@ -91986,6 +94158,23 @@
+         "stdout": ""
+       }
+     },
++    "c8acc17265d7475d021ff91ca2c975d83d8598a5515b928ded1a5c41bbec1b9c": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 761, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c8ae25bb8a347f2b39180a60fc5b3a58d31d73731151a3bce0bb7c8f3b2384e1": {
+       "base": {
+         "argv": [
+@@ -93519,6 +95708,23 @@
+         "stdout": ""
+       }
+     },
++    "cbe92861a4da6784b75831cac00bec183c12f9cda3420b957a0b573ac8d28ad6": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 715, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "cbec11aa3cd47be4ff7a65667f11322c37d94394eb1640d18f35bfc34bbccb23": {
+       "base": {
+         "argv": [
+@@ -93672,6 +95878,23 @@
+         "stdout": ""
+       }
+     },
++    "cc512163cbd198ef8a06496a2f19a4f31f107475c47cc9dbb81942bc659a6d4d": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 725, subject coders.scripts.usage_capture:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "cc58ee33959119ea1dc13f48c773de4aeedd9da0ac5266689fd4c6023dcb5db3": {
+       "disposition": "Probes.install at 1096, trials.write_text. Put invalid TOML in local trial settings so an unauthorized parse would turn an unresolved report into a refusal. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+       "head": {
+@@ -94355,6 +96578,23 @@
+         "stdout": ""
+       }
+     },
++    "ce05f0c25b35582b862bae469dd601d76e5d6af9bbdd31ed48debbb535863846": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 757, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "ce097015eed8e9d8a2fd339747635a7c7efc6e8e77ef8982b46ca24ea6978b16": {
+       "base": {
+         "argv": [
+@@ -94710,6 +96950,23 @@
+         "stdout": ""
+       }
+     },
++    "cece92a6d7a62b3eb37eb23dd708346f1eb6d1a9a79cb4575accda637011b542": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py transaction line 67, subject coders.scripts.usage_capture:transaction (unproved). Share atomic persistence with the launch reader. Lock one private journal and validate it before replacing it. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "ced2d8c7f39b8517968c3373ac1027db42f6e53c50ab9e850f71487c8c8d8502": {
+       "base": {
+         "argv": [
+@@ -94944,6 +97201,16 @@
+         "stdout": ""
+       }
+     },
++    "cf3dacadd911dd9aef3455aa29c941f1b2a1f8e7345c6d09ffd0d1616b4a08ae": {
++      "disposition": "Delegated usage phase 2. devtools/plugin_parity.py Probes.usage_accounting line 1189, dependency unresolved:self._delegated_child (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "cf452601484b2fcc535a22d1f9ea1f448a29ede4fa67cfcca69c9e68546aea9c": {
+       "base": {
+         "argv": [
+@@ -96595,6 +98862,16 @@
+         "stdout": ""
+       }
+     },
++    "d2364de5050e2bd7665c891eb3677cc475b3844639164f0705b792d3dc195149": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:delegated.expanduser().absolute (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "d247eb33966da6b5ab88675fa1387440df9e6474cca5670325b2e5b90f382f36": {
+       "base": {
+         "argv": [
+@@ -98096,6 +100373,23 @@
+         "stdout": ""
+       }
+     },
++    "d5efb6a01f29878e3e63231ad70ea188fd9b0ff32e3b37e0dee9d46632a7412f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py read_snapshot line 649, subject coders.scripts.usage_accounting:read_snapshot (unproved). Delegate version, window and nested validation to validate_snapshot after checking digest. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "d5f499f4f4a120d4c021869e3f22e7fca35978afa742ac361bee75e240055080": {
+       "disposition": "Probes.install at 864, diagnostic.strip. Return the verified refusal text without its trailing newline for the catalog comparison. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+       "head": {
+@@ -99048,6 +101342,16 @@
+         "stdout": ""
+       }
+     },
++    "d84eebb87f0633fd149d9c6442ddbe33bd99b64517299a0a80b1c6874d9ef3e6": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency unresolved:os.kill (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "d852aa43f5a402e88f190791cd832fb0ffd151bb18fb4967932821f21f0acda7": {
+       "base": {
+         "argv": [
+@@ -99654,6 +101958,23 @@
+         "stdout": ""
+       }
+     },
++    "d9ab8bc959a4b5e5d1220b966d04f82146577cef6034711062155f851a786fbb": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 908, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "d9b6461dfbd488da6331dc284d530b826d4ba312b12f9fc14278eb8d9166d47f": {
+       "base": {
+         "argv": [
+@@ -100341,6 +102662,16 @@
+         "stdout": ""
+       }
+     },
++    "db3f24851e153bb49b9c48b70da18b22386b5da18acf010428b696c2922267d2": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:args.journal.expanduser (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "db560ab612bb4644b14fb5d18e50c2748940f2366c16f889214e816e4bb7b08b": {
+       "base": {
+         "argv": [
+@@ -100581,6 +102912,23 @@
+         "stdout": ""
+       }
+     },
++    "dbdb0c0ad3342c8981df61ce38bb824d63918bef7269bfc477a6ee0057cea68e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py report line 954, subject coders.scripts.usage_accounting:report (unproved). Keep private attempt rows out of the report and include v3 launch coverage. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "dbf767d7721eaf6910d11554b4b8648c419e0fed4a22350a3927064d09c0aa65": {
+       "disposition": "locations line 344, Path.is_file. Prefer selected or existing native rules over bundled rules. test_paired_mode_commit_sources checks the explicit rules destination. The build verifies packaging. The dvtm preview exercises locations without proving each branch.",
+       "head": {
+@@ -101341,6 +103689,16 @@
+         "stdout": ""
+       }
+     },
++    "ddb2c80284535a5b3456931394192a67a0ab1e86d848a29d1ed2d01d0870b19d": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:args.snapshot.expanduser().lstat (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "ddb910af9ec1217981ce52602999bffc1899833cbe55beacd57c43d0487c6daf": {
+       "base": {
+         "argv": [
+@@ -101602,6 +103960,23 @@
+         "stdout": ""
+       }
+     },
++    "de415622e87a96e4025869d0e4d4465ee5bd85339f6f7eaa5d8f5f184ba448ae": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py main line 974, subject coders.scripts.usage_accounting:main (unproved). Accept explicitly scoped launches alongside native and legacy routes. Refuse missing or unrelated journal inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "de64b89dbb1aa5c82af4ac91157554b6f03ed8ea8d5bea228e6a13676e990a46": {
+       "base": {
+         "argv": [
+@@ -102345,6 +104720,23 @@
+         "stdout": ""
+       }
+     },
++    "dfddb0510c4e352954cc06dadcbdf1d9d5677014068caba85f8339a06ed816e2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 920, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "dfe3371549051de6c84468cad6b5d7543433a612762bedbc675b794324106fbf": {
+       "base": {
+         "argv": [
+@@ -103374,6 +105766,23 @@
+         "stdout": ""
+       }
+     },
++    "e21f352c6b463c1ff0c39dadd43b40602357214871f1a511985f6d7fc38e436f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py read_snapshot line 658, subject coders.scripts.usage_accounting:read_snapshot (unproved). Delegate version, window and nested validation to validate_snapshot after checking digest. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e22c38c627ab91dc8413d3ce28adf0b595df2eb6edd49a77a749870347cb1c62": {
+       "base": {
+         "argv": [
+@@ -103635,6 +106044,16 @@
+         "stdout": ""
+       }
+     },
++    "e2d91a07df6200a0121d68b32fc6959513c8d9336abd180e955ebb9188eb5765": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:str (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e2e06ac6ea0459a31f3c5281422c8c6c8b9c9d8df9b71484d5a18d775bd8e8b5": {
+       "disposition": "Probes.install at 1109, diagnose. Run the Claude text case without local consent or a delivery grant. Require exit 1, nine rows, route guidance and the five row actions. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+       "head": {
+@@ -104163,6 +106582,16 @@
+         "stdout": ""
+       }
+     },
++    "e39901206491294b9ea414fec582a8d2cb05378d20f35f5dfc41e7ea632bac00": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:str (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e39c9e0f4ca49774983ca6f455b3fee731a69c81a84bfea31feaad24516669bc": {
+       "disposition": "Phase 5. locations line 339, column 74, default_catalog. Consult the default catalog when the index is unselected and a bundle is present. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -104173,6 +106602,16 @@
+         "stdout": ""
+       }
+     },
++    "e3c89058c0c09ce4c6fb9f75b635010989130abd2820ec3fa3dde09697273625": {
++      "disposition": "Delegated usage phase 2. devtools/plugin_parity.py Probes.usage_accounting line 1189, dependency unresolved:replayed.pop (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e3cd9e56eb46bafdded8bda3f6920766bbef3448058c7c33427e8877358be72f": {
+       "base": {
+         "argv": [
+@@ -104905,6 +107344,23 @@
+         "stdout": ""
+       }
+     },
++    "e5453a36735b75cf75d31ac963226086524014d4ea1b7e7a7a89554e9638642a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 748, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e546a44797456e4c4b862dd4c5367481840d45cbb0b3aead878dd0add5519ad9": {
+       "disposition": "Phase 5. Probes.install line 1239, column 61, dict. Select Claude plugin delivery and disable the Codex route for this comparison. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -104915,6 +107371,23 @@
+         "stdout": ""
+       }
+     },
++    "e5578d5c00e72f1d0370425f2173b821844fad5d75945cc66df2d68c98b8b095": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py read_snapshot line 664, subject coders.scripts.usage_accounting:read_snapshot (unproved). Delegate version, window and nested validation to validate_snapshot after checking digest. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e5612ea5636e0602831e592e7efac082a695794b4bd834c392f0bd086f3f0435": {
+       "base": {
+         "argv": [
+@@ -104949,6 +107422,23 @@
+         "stdout": ""
+       }
+     },
++    "e57f531a5aa0dfb39167025e072c983ab17b3f650e52ac3bd9bb2a9b1f690f36": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py watch line 1333, subject milestone.process-phase.scripts.review_tool:watch (unproved). Bind launch options to the watcher and preserve existing review results. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e583d558321c040902982f6aea3811a9b2a117c3316247cd6451f08c65aff510": {
+       "base": {
+         "argv": [
+@@ -105275,6 +107765,23 @@
+         "stdout": ""
+       }
+     },
++    "e5fbb96eecf9048d8548ed79b346243d1aeb264a4837f8ec7e0650886c036c6a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py validate_observations line 610, subject coders.scripts.usage_accounting:validate_observations (unproved). Restrict the new helper origin and fields to launch evidence. Preserve legacy validation. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e5fe80fb4b85aa99440c1d1f9d89532d4e9216d18473a34d624cb6c86640fe80": {
+       "disposition": "Phase 3. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 240). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -105441,6 +107948,23 @@
+         "stdout": ""
+       }
+     },
++    "e680df0d80d757d6e294053da52d84e8d1cf5c857b4e432826052b85bb6aea29": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 914, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e681dbcd11517858fd274729b75d2adfef01e4e59d5ead05ff66bf6b12163723": {
+       "base": {
+         "argv": [
+@@ -106550,6 +109074,16 @@
+         "stdout": ""
+       }
+     },
++    "e8943795cfe603be2eb896647ed467d2549974b8934826acce2d68e7f272995b": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:project_identity (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e897684ed949e5c0b486fc448ec53c73fbbb2932e14ad52524aa8c28dd6a18ba": {
+       "base": {
+         "argv": [
+@@ -107082,6 +109616,16 @@
+         "stdout": ""
+       }
+     },
++    "e9960da6116368c9e50128ec55b1084c0869b4a8d8436e149c5a581e9c5bec9d": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py main line 1318, dependency unresolved:launcher.add_argument (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e9ac0c17ae630800381033cc4e0b99356a5fb65816bd6e9647a61698198b845b": {
+       "base": {
+         "argv": [
+@@ -108503,6 +111047,16 @@
+         "stdout": ""
+       }
+     },
++    "ece8fe8a07e3b701eeea8659d53dd55078635b929aca2e77f3769a24f0d73e94": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:p.expanduser (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "ecf664c3a7e292d8a1bd5ac623850a83ec1297d4729931a746deb56de8838d83": {
+       "base": {
+         "argv": [
+@@ -110383,6 +112937,23 @@
+         "stdout": ""
+       }
+     },
++    "f0feced7e9270839085daa1dfbbae113df0a5767e46bdab2cd95e53e4b219522": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py combine_coverage line 818, subject coders.scripts.usage_accounting:combine_coverage (unproved). Separate per-source coverage from phase rollups. Combine driver state only at phase level. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f1057b2d8acd0e6cbfa569f597de2674c1f0f60f9ea6e162dfe7b6751994a76c": {
+       "disposition": "Probes.install at 1058, hooks.values. Visit both event groups to change the command harness consistently from Codex to Claude. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+       "head": {
+@@ -110488,6 +113059,23 @@
+         "stdout": ""
+       }
+     },
++    "f130f6e2330b28633cefaf61ac60519123c00ee1867b9d5638e2a06ff81499c7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 773, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f134ffefe69d79ad1618d633dff3c90b479de56840dd5d7198ae835df78d298a": {
+       "base": {
+         "argv": [
+@@ -110762,6 +113350,23 @@
+         "stdout": ""
+       }
+     },
++    "f1d784aa401d3033a62e60ae62fd58ca78e594a4b68c9ebd43edf4c2c3d424f9": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 675, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f1db2ab44804f35c4124527eb8720b55ceff46137c4c76ac11474aea7ba0ebb2": {
+       "base": {
+         "argv": [
+@@ -111256,6 +113861,16 @@
+         "stdout": ""
+       }
+     },
++    "f31dd44a37aa80a082899394b04b13f1dd64c001554ba856e507c10c4f939383": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:read_launches (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f32f1822c015911e6a97e35de07f8b30bb31898996f2070d613ab67e8c7044df": {
+       "base": {
+         "argv": [
+@@ -113097,6 +115712,16 @@
+         "stdout": ""
+       }
+     },
++    "f678dff7fef2e7e50af7b854ccfedcfefdc345ffa09cf86fd9b38f7c2f319cbe": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:read_delegated (unproved). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f688dcbe4855b8378cb1b2023b59495ef488f164c98dc8196c107c23a2be3027": {
+       "base": {
+         "argv": [
+@@ -113598,6 +116223,23 @@
+         "stdout": ""
+       }
+     },
++    "f7e5fad77e076639f4e255b2f7181df539591d81e98b88543242864945ac5ac4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 902, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f7ed2d292a53166890de5f9291362787f1722b8a2f9f04952b1cfd2539ee0767": {
+       "base": {
+         "argv": [
+@@ -113642,6 +116284,23 @@
+         "stdout": ""
+       }
+     },
++    "f7fbbc449da3070dfbfb3ded55fb60e45dab73f6f42bc3307ba717b4703bdc34": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py rollup line 1302, subject coders.scripts.usage_accounting:rollup (unproved). Carry launch totals without combining incompatible inclusive inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f802280d0e92bff32768e741a7916b05e4a7099d3c8b76c4c2387043c539394c": {
+       "base": {
+         "argv": [
+@@ -113990,6 +116649,16 @@
+         "stdout": ""
+       }
+     },
++    "f8c217b4a0b1f3835f64ca34c9f2f3cffbd0bba324b92d98df74eacb708d9f84": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:str (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f8c44e0aa62578aefc18905e91a10cfc325ac503d2739ecc1191cf836ccf2465": {
+       "base": {
+         "argv": [
+@@ -114024,6 +116693,16 @@
+         "stdout": ""
+       }
+     },
++    "f8eb9efd625118304198e78c760e401707deb91ca5f4f3898e2d219b15c967c9": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:path.is_relative_to (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f8eefce913ec8ad0b26515bb7424139b3fd95ac50872059ecf1d5326cccab598": {
+       "base": {
+         "argv": [
+@@ -114092,6 +116771,23 @@
+         "stdout": ""
+       }
+     },
++    "f90bdf35a4f863d5002352edfd7a56cf025a40687101981dc4aa5fec8563c065": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py merge_delegated line 723, subject coders.scripts.usage_accounting:merge_delegated (unproved). Factor native selection and coverage so a shared driver contributes once alongside separately registered calls. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f911df5f38308f386feb999e4dc8870ec11c7d6e3571d945cb9debd35c325158": {
+       "base": {
+         "argv": [
+@@ -114741,6 +117437,23 @@
+         "stdout": ""
+       }
+     },
++    "fa58f61358321dcb37f698644fcdef7b24356f7612d947f68914ee7e58501ae7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py rollup line 1317, subject coders.scripts.usage_accounting:rollup (unproved). Carry launch totals without combining incompatible inclusive inputs. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "fa5be49d639b556491f3bd1d1456b5e16a1828ac8205efa739520d85df8a0c46": {
+       "base": {
+         "argv": [
+@@ -115494,6 +118207,16 @@
+         "stdout": ""
+       }
+     },
++    "fba8336b1ebbd8d4f7b6913196b04aa2e1b1c9364c63c81a1211fc2050c3bc98": {
++      "disposition": "Delegated usage phase 2. devtools/plugin_parity.py Probes.usage_accounting line 1189, dependency unresolved:path.with_name (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "fba9c7625e8961da76e53b5bdcfbb062b4de34332b8118eca76fc97ff025beda": {
+       "disposition": "Phase 5. Probes.install line 1253, column 58, json.dumps. Repeat the local capture declarations in project settings to create a duplicate. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -115590,6 +118313,23 @@
+         "stdout": ""
+       }
+     },
++    "fbcc9703fb73b5181b2b279ea3829d62112581b3aa195491885c6c04db94f77e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 857, subject coders.scripts.usage_accounting:build_snapshot (unproved). Allow explicit launch import with optional matched native or driver input, retaining old defaults. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "fbcd90f358b98f66daf2d9311c1d28fd07a2f091ced5f41a2ae89fecffe6a01b": {
+       "base": {
+         "argv": [
+@@ -116292,6 +119032,16 @@
+         "stdout": ""
+       }
+     },
++    "fd12bc5874d76feb774e9b24856c14de0eeae3c9dc70d49e1a3d536bde0fcd41": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:delegated.expanduser (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "fd13b4f57dabe1fabf7c9114737eee4824301c25e5eb3a8a90e327586c126afd": {
+       "disposition": "Probes.install at 1095, invoke. Unset the fixture's explicit local hooks path so the default hook cannot be treated as confirmed wiring. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+       "head": {
+@@ -116781,6 +119531,16 @@
+         "stdout": ""
+       }
+     },
++    "fdd68a9c1b3006c3e86bfde37bc3814b7b38dbfaa86a40923b39a8039aa0ff8a": {
++      "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:isinstance (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "fddd4b3189ea8a7c88dec57e121344d79179fced698832a32c880bd64b67e01b": {
+       "base": {
+         "argv": [
+@@ -116971,6 +119731,16 @@
+         "stdout": ""
+       }
+     },
++    "fe1cae9755d87c4e98b6ca1a9c8fe0cbb81289e07a89565bde78cfa0a0324bfd": {
++      "disposition": "Delegated usage phase 2. devtools/plugin_parity.py Probes.usage_accounting line 1189, dependency unresolved:native.read_bytes (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "fe34f3c5d7b47cf5e53c3625b04d66a5cd00827d512145cd02567738e0dc10c3": {
+       "base": {
+         "argv": [
