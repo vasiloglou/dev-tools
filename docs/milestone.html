@@ -968,6 +968,17 @@ PY</pre>
     unknown count. A merge or incomplete evidence can hide a historical close.
     See <a href="adopt.html#workflow-routing">workflow routing setup</a> for
     opt-in and upgrade instructions.</p>
+  <p>For a procedural exception, commit the numbered close and
+    <code>notes/close-ruling.md</code> together. The record needs a successful
+    command, matching evidence digests, the heading <code># Procedural close of NAME</code>,
+    a link <code>[owner ruling](notes/close-ruling.md)</code> and the plan SHA-256.
+    The ruling starts with <code># Owner ruling on DATE</code>, quotes
+    <code>&gt; Approve the procedural close</code> (optionally followed by
+    <code> and merge on green checks</code>) and includes
+    <code>Plan SHA-256 was DIGEST.</code> on its own line.
+    Resume reports <code>basis: procedural</code> even through a merge that
+    preserves the closing tip's milestone tree. This supplies no native
+    attestation or permission to work.</p>
   <p>Completion checks every prerequisite at its original record commit and
     compares retained evidence with the checkout. It reconstructs the raw
     Git diff, brief, configured review command or panel packet and checks
