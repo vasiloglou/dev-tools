@@ -2853,20 +2853,26 @@ def declarations(answer):
     competing_list = False
     fence = None
     for line in answer.splitlines():
-        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        marker = re.match(r"([ \t]*)(`{3,}|~{3,})", line)
         if fence:
-            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
+            delimiter, indent = fence
+            # A nested example ends when the answer returns to the outer list.
+            if indent and line.strip() and not line.startswith(indent):
                 fence = None
-            continue
-        if marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
-            fence = marker[1]
+            else:
+                if marker and marker[2].startswith(delimiter) and not line[marker.end():].strip():
+                    fence = None
+                continue
+        if marker and not (marker[2][0] == "`" and "`" in line[marker.end():]):
+            indent = marker[1] if len(marker[1].expandtabs(4)) >= 4 else ""
+            fence = marker[2], indent
             continue
         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
         if not label:
             # Plain steps can accompany explicit IDs or an empty approval. They
             # compete only when this seat also uses implicit finding numbers.
-            ordinal = re.match(r"[+-]?\d+[.)](?!\d)[ \t]*", line)
+            ordinal = re.match(r"[+-]?\d+(?:[.)](?:[ \t]+|$)|\.(?=\*\*|__))", line)
             if ordinal and line.startswith(("**", "__"), ordinal.end()):
                 expected = str(len(numbered) + 1)
                 title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)

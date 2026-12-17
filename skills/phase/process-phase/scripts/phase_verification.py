@@ -137,12 +137,16 @@ def begin(m, pl, receipt, args):
 def findings(helper, db, ledger, answer, reviewed, tested):
     code = "FINDINGS"
     rows, problems = helper["check_ledger"](db.root, ledger, True)
+    try:
+        declared = helper["declarations"](answer)
+    except ValueError as exc:
+        raise Refusal(code, str(exc)) from exc
     ids = [row.get("Id") for row in rows]
     verdict = helper["terminal_verdict"](answer)
     verdicts = {helper["terminal_verdict"](line.lstrip("# ")) for line in answer.splitlines()}
     require(not problems and verdict in helper["VERDICTS"] and len(set(ids)) == len(ids)
             and verdicts & helper["VERDICTS"] == {verdict}
-            and sorted(ids) == sorted(helper["declarations"](answer))
+            and sorted(ids) == sorted(declared)
             and (rows or verdict == "VERDICT: APPROVE") and bool(rows) != helper["says_none"](ledger),
             code, "require a terminal verdict and one closed ledger row per finding, or No findings.")
     for row in rows:

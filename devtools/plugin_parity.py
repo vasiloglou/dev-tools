@@ -3174,7 +3174,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         observed(problems, [])
         ids = observed([r["Id"] for r in rows], ["F1", "F2"])
         missing = check(self.root, header + first, True, plan_answers=replies)[1]
-        numbered = {"agy": "1. **Missing case**\n- - -\n2. **Missing flag**\nVERDICT: CHANGES_REQUESTED\n"}
+        numbered = {"agy": "1. **Missing case**\n3.x fails\n    ~~~\n    F9. Example\n    ~~~\n- - -\n2. **Missing flag**\nVERDICT: CHANGES_REQUESTED\n"}
         observed(check(self.root, complete.replace("| codex |", "| agy |"), True, plan_answers=numbered)[1], [])
         partial = header + first.replace("| codex |", "| agy |")
         observed(check(self.root, partial, True, plan_answers=numbered)[1], ["agy: missing F2"])
@@ -3189,8 +3189,13 @@ runpy.run_path(sys.argv[0], run_name="__main__")
 
     def phase_verification(self, path):
         state = load(path.with_name("milestone_state.py"))
-        tool = load(path, require=state["require"], run_command=state["run_command"], digest=digest)
+        tool = load(path, require=state["require"], run_command=state["run_command"], digest=digest,
+                    Refusal=state["Refusal"])
         review = load(self.plugin / "skills/process-phase/scripts/review_tool.py")
+        candidate = SimpleNamespace(root=self.root)
+        tool["findings"](review, candidate, "No findings.", "1. Checked\nVERDICT: APPROVE", None, None)
+        refused("ambiguous numbered findings", tool["findings"], review, candidate, "No findings.",
+                "2. **Gap**\nVERDICT: APPROVE", None, None, error=state["Refusal"])
         settings = dict(review["DEFAULT_SETTINGS"], kimi_model="k3.1-pro")
         argv, stdout = review["command"]("kimi", settings)
         raw, rendered, answer = b"packet brief", b"rendered brief", "VERDICT: APPROVE"

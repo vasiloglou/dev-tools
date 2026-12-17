@@ -3416,6 +3416,7 @@ def test_verified_native_declarations(tmp_path, side):
     _, _, out = verified_candidate(p)
     private = fixture_driver(p)
     for answer in ("- **F1.** An omitted finding.", "### F1: Missing row", "1. **Missing row**",
+                   "2. **Missing row**", "1. **Missing row**\n2. Plain step",
                    "VERDICT: CHANGES_REQUESTED"):
         fixture_answer(out, answer + "\nVERDICT: APPROVE\n")
         commit(p.root, "inconsistent approval")
@@ -3676,7 +3677,8 @@ def test_plan_triage_numbered_findings_status_and_replay(project, panel, count):
     lines = ["## Blocking", "1. **Missing boundary check**", "   1. **Suggested fix**",
              "The empty input reaches the reader.", "2. **Incorrect total**"]
     if count == 12:
-        lines += ["## Hardening", *(f"{n}. **Missing case {n}**" for n in range(3, 13))]
+        lines += ["## Hardening", *(f"{n}. **Missing case {n}**" for n in range(3, 11))]
+        lines += ["    ~~~md", "    F9. Example", "    ~~~", "11. **Eleven**", "12. **Twelve**"]
     answer = "\n".join([*lines, "VERDICT: CHANGES_REQUESTED", ""])
     assert plan_brief(project, folder)[0] == 0
     assert review(project, "run", folder, "--wait", FAKE_REVIEW=answer)[0] == 0
@@ -3755,6 +3757,10 @@ def test_plan_triage_numbered_findings_ambiguity(tmp_path, panel, items, ids):
     ("F7a. Check\n1) First step\n2) Second step", ["F7a"]),
     ("1. Findings: none.\n2. Checked tests.\n3. Could not run live calls.", []),
     ("F1. Overflow\n2**31 wraps to negative.", ["F1"]),
+    ("F1. Precedence bug\n2)**3 differs from (1 + 2)**3.", ["F1"]),
+    ("1. **First**\n3.x rejects bytes.\n1.py fails.\n2. **Second**", ["F1", "F2"]),
+    ("1. **First**\n    ```md\n    F9. Example\n    ```\n2. **Second**", ["F1", "F2"]),
+    ("1. **First**\n    ~~~\n    F9. Example\n2. **Second**", ["F1", "F2"]),
     ("0 **errors**\n2026: **Note**", []),
     ("1. **First**\n- - -\n2. **Second**\n* * *", ["F1", "F2"]),
     ("1. **First**\n2**31 wraps\n0 **errors**\n2. __Second__", ["F1", "F2"]),
