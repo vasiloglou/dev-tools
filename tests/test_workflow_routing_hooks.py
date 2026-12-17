@@ -803,3 +803,88 @@ def test_roadmap_file_limits(project, install):
         bounded_file(root, state_rel)
     with pytest.raises(ValueError):
         commit_file(root, "HEAD", state_rel)
+
+
+@pytest.mark.parametrize(("planning", "delivery"), [(".planning", "plugin"), ("my plans", "sync")])
+@pytest.mark.parametrize("correction_count", [1, 2])
+def test_verified_close_resume(project, install, planning, delivery, correction_count):
+    """Case A from the phase-1 corpus, with the plan §2 context at each revision."""
+    args, _ = install("milestone", delivery, delivery, planning_dir=planning)
+    check_exit(setup(project, "apply", *args), 0)
+    assert json.loads((project / RECEIPT).read_bytes())["current"]["planning_dir"] == planning
+    milestone = f"{planning}/milestones/demo"
+    plan = f"{milestone}/notes/demo-plan.md"
+    plan_file = write(project, plan, "# Demo plan\n\nDeliver the example in phase 1.\n")
+    plan_digest = hashlib.sha256(plan_file.read_bytes()).hexdigest()
+    write(project, "example.py", "enabled = False\n")
+    commit(project, "Set up milestone routing and the demo plan")
+
+    event = {"cwd": str(project), "hook_event_name": EVENT, "prompt": "resume"}
+    unknown = {
+        "source": "dev-tools/workflow-routing", "workflow": "milestone",
+        "worktree": hashlib.sha256(bytes(project.resolve())).hexdigest()[:16],
+        "phase": "unknown", "gate": "unknown",
+    }
+
+    def observe(expected):
+        before = snapshot(project)
+        head = git(project, "rev-parse", "HEAD")
+        outputs = {client: callback(project, client, event=event, shell=True) for client in FILES}
+        assert snapshot(project) == before
+        assert git(project, "rev-parse", "HEAD") == head
+        for client, output in outputs.items():
+            actual = facts(output)
+            assert actual == expected, (head, client, command(project, client), output)
+            if "corrections" in expected.get("completion", {}):
+                assert type(actual["completion"]["corrections"]["count"]) is int
+
+    def record(number, scope, subject, gates_and_evidence, body):
+        path = f"{milestone}/{number:03d}-{scope}.md"
+        skill = "process-phase" if scope == "phase-1" else "process-milestone"
+        write(project, path, f"---\nmilestone: demo\nstation: {scope}\nskill: {skill}\n"
+              f"scope: {scope}\ndate: 2026-12-16\n{gates_and_evidence}---\n\n{body}\n")
+        commit(project, f"docs({scope}): {subject}", path)
+        return git(project, "rev-parse", "HEAD")
+
+    gate = 'gate:\n  command: "git diff --check"\n  exit: 0\n'
+    phase_revision = record(1, "phase-1", "record the phase", gate, "Phase 1 is complete.")
+    observe({**unknown, "phase": "phase-1", "gate": "recorded",
+             "milestone": "demo", "revision": phase_revision})
+
+    record(2, "AB2", "record review status", gate, "review pending")
+    observe(unknown)
+
+    close_revision = record(
+        3, "close", "record the owner-approved close",
+        'gates:\n  - command: "git diff --check"\n    exit: 0\n'
+        f'  - command: "ruling: owner approved {plan} sha256 {plan_digest}"\n'
+        '    exit: "n/a -- ruling"\n'
+        f"evidence:\n  - path: {plan}\n    sha256: {plan_digest}\n",
+        "## Accepted residuals\n\nThe owner accepts the missing offline example.",
+    )
+    close_path = "milestones/demo/003-close.md"
+    closed = {
+        "milestone": "demo", "state": "closed", "record": close_path, "revision": close_revision,
+        "residuals": {"count": "unknown", "source": close_path},
+    }
+    observe({**unknown, "completion": closed})
+
+    original = f"{planning}/{close_path}"
+    close_digest = hashlib.sha256((project / original).read_bytes()).hexdigest()
+    citation = f"evidence:\n  - path: {original}\n    sha256: {close_digest}\n"
+    corrections = [(4, "Clarify the close date.", "milestones/demo/004-close-records.md"),
+                   (5, "Clarify the residual description.", "milestones/demo/005-close-records.md")]
+    for count, (number, explanation, latest) in enumerate(corrections[:correction_count], start=1):
+        record(number, "close-records", explanation, gate + citation, explanation)
+        corrected = {**unknown, "completion": {**closed, "corrections": {"count": count, "latest": latest}}}
+        observe(corrected)
+
+    commit(project, "chore: empty maintenance commit")
+    observe(corrected)
+    if correction_count == 2:
+        write(project, "example.py", "enabled = True\n")
+        commit(project, "chore: update the example")
+        observe(corrected)
+        for number in range(3, 101):
+            commit(project, f"chore: maintenance {number}")
+        observe(corrected)

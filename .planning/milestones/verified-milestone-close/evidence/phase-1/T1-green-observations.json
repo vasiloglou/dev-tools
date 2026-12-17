@@ -1,0 +1,202 @@
+[
+  {
+    "fixture": "test_verified_close_resume_1__0",
+    "planning": ".planning",
+    "head": "8f62ac26c56fd64dd97134c4a05c884f1baf108f",
+    "maintenance_commits": 1,
+    "contexts": {
+      "codex": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "1e9724daac28fff8",
+        "phase": "unknown",
+        "gate": "unknown",
+        "completion": {
+          "milestone": "demo",
+          "state": "closed",
+          "revision": "0efd71d039f0ee2d461c685db9c40bec56cd9e62",
+          "record": "milestones/demo/003-close.md",
+          "residuals": {
+            "count": "unknown",
+            "source": "milestones/demo/003-close.md"
+          },
+          "corrections": {
+            "count": 1,
+            "latest": "milestones/demo/004-close-records.md"
+          }
+        }
+      },
+      "claude": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "1e9724daac28fff8",
+        "phase": "unknown",
+        "gate": "unknown",
+        "completion": {
+          "milestone": "demo",
+          "state": "closed",
+          "revision": "0efd71d039f0ee2d461c685db9c40bec56cd9e62",
+          "record": "milestones/demo/003-close.md",
+          "residuals": {
+            "count": "unknown",
+            "source": "milestones/demo/003-close.md"
+          },
+          "corrections": {
+            "count": 1,
+            "latest": "milestones/demo/004-close-records.md"
+          }
+        }
+      }
+    }
+  },
+  {
+    "fixture": "test_verified_close_resume_1_m0",
+    "planning": "my plans",
+    "head": "24c41d92581f609ac39ae53fa05d825463e5de38",
+    "maintenance_commits": 1,
+    "contexts": {
+      "codex": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "3763f31afe5b9d66",
+        "phase": "unknown",
+        "gate": "unknown",
+        "completion": {
+          "milestone": "demo",
+          "state": "closed",
+          "revision": "eaa52b26c72878afef6f6571d0ce13d2b6e4b4c7",
+          "record": "milestones/demo/003-close.md",
+          "residuals": {
+            "count": "unknown",
+            "source": "milestones/demo/003-close.md"
+          },
+          "corrections": {
+            "count": 1,
+            "latest": "milestones/demo/004-close-records.md"
+          }
+        }
+      },
+      "claude": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "3763f31afe5b9d66",
+        "phase": "unknown",
+        "gate": "unknown",
+        "completion": {
+          "milestone": "demo",
+          "state": "closed",
+          "revision": "eaa52b26c72878afef6f6571d0ce13d2b6e4b4c7",
+          "record": "milestones/demo/003-close.md",
+          "residuals": {
+            "count": "unknown",
+            "source": "milestones/demo/003-close.md"
+          },
+          "corrections": {
+            "count": 1,
+            "latest": "milestones/demo/004-close-records.md"
+          }
+        }
+      }
+    }
+  },
+  {
+    "fixture": "test_verified_close_resume_2__0",
+    "planning": ".planning",
+    "head": "857c66f1b33e1596d58c6cc1afa4c78d128a8ad0",
+    "maintenance_commits": 100,
+    "contexts": {
+      "codex": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "7993c5bf30ba3c9f",
+        "phase": "unknown",
+        "gate": "unknown",
+        "completion": {
+          "milestone": "demo",
+          "state": "closed",
+          "revision": "5e7905e227829d32b79c125ed1bb82a7993a09ea",
+          "record": "milestones/demo/003-close.md",
+          "residuals": {
+            "count": "unknown",
+            "source": "milestones/demo/003-close.md"
+          },
+          "corrections": {
+            "count": 2,
+            "latest": "milestones/demo/005-close-records.md"
+          }
+        }
+      },
+      "claude": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "7993c5bf30ba3c9f",
+        "phase": "unknown",
+        "gate": "unknown",
+        "completion": {
+          "milestone": "demo",
+          "state": "closed",
+          "revision": "5e7905e227829d32b79c125ed1bb82a7993a09ea",
+          "record": "milestones/demo/003-close.md",
+          "residuals": {
+            "count": "unknown",
+            "source": "milestones/demo/003-close.md"
+          },
+          "corrections": {
+            "count": 2,
+            "latest": "milestones/demo/005-close-records.md"
+          }
+        }
+      }
+    }
+  },
+  {
+    "fixture": "test_verified_close_resume_2_m0",
+    "planning": "my plans",
+    "head": "d69b7249ad1193c7d10ef0a4e9c40db02f9466aa",
+    "maintenance_commits": 100,
+    "contexts": {
+      "codex": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "0611b5bd68eb87f0",
+        "phase": "unknown",
+        "gate": "unknown",
+        "completion": {
+          "milestone": "demo",
+          "state": "closed",
+          "revision": "e5d5bf9619aa065ba2457219c4426164c01e5919",
+          "record": "milestones/demo/003-close.md",
+          "residuals": {
+            "count": "unknown",
+            "source": "milestones/demo/003-close.md"
+          },
+          "corrections": {
+            "count": 2,
+            "latest": "milestones/demo/005-close-records.md"
+          }
+        }
+      },
+      "claude": {
+        "source": "dev-tools/workflow-routing",
+        "workflow": "milestone",
+        "worktree": "0611b5bd68eb87f0",
+        "phase": "unknown",
+        "gate": "unknown",
+        "completion": {
+          "milestone": "demo",
+          "state": "closed",
+          "revision": "e5d5bf9619aa065ba2457219c4426164c01e5919",
+          "record": "milestones/demo/003-close.md",
+          "residuals": {
+            "count": "unknown",
+            "source": "milestones/demo/003-close.md"
+          },
+          "corrections": {
+            "count": 2,
+            "latest": "milestones/demo/005-close-records.md"
+          }
+        }
+      }
+    }
+  }
+]

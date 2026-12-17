@@ -2,15 +2,19 @@
 # dev-tools routing-providers-v1
 """Read worktree-bound context and guard supported native write requests."""
 
+from collections import namedtuple
+from contextlib import closing
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import selectors
 import signal
 import stat
 import subprocess
 import sys
+import time
 import tomllib
 
 
@@ -56,11 +60,15 @@ def unique_object(pairs):
     return values
 
 
-def git(cwd, *args):
+def git_environment():
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     env.update(GIT_OPTIONAL_LOCKS="0", GIT_NO_REPLACE_OBJECTS="1", GIT_NO_LAZY_FETCH="1")
+    return env
+
+
+def git(cwd, *args):
     return subprocess.run(
-        ["git", *args], cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        ["git", *args], cwd=cwd, env=git_environment(), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
         check=True, timeout=0.4,
     ).stdout
 
@@ -266,6 +274,499 @@ def milestone_facts(root, planning):
     return scope, "recorded", milestone, head
 
 
+# Completion is historical display data. Its Git reads have a shared budget
+# separate from the HEAD-only phase reader and the write guard.
+class _CloseBudget:
+    def __init__(self):
+        remaining, _ = signal.getitimer(signal.ITIMER_REAL)
+        self.deadline = time.monotonic() + min(1.6, remaining - 0.1 if remaining else 1.6)
+        self.remaining = 8 * 1024 * 1024
+
+    def charge(self, size):
+        self.remaining -= size
+        if self.remaining < 0 or time.monotonic() >= self.deadline:
+            raise ValueError("close lookup budget exhausted")
+
+    def chunks(self, root, args, request=b""):
+        self.charge(0)
+        end = min(self.deadline, time.monotonic() + 0.4)
+        cmd = ["git", "--literal-pathspecs", "-c", "core.fsmonitor=false",
+               "-c", "core.commitGraph=false", *args]
+        env = git_environment()
+        env["GIT_GRAFT_FILE"] = os.devnull
+        with subprocess.Popen(cmd, cwd=root, env=env,
+                              stdin=subprocess.PIPE if request else subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as child:
+            try:
+                with selectors.DefaultSelector() as ready:
+                    ready.register(child.stdout, selectors.EVENT_READ)
+                    if request:
+                        os.set_blocking(child.stdin.fileno(), False)
+                        ready.register(child.stdin, selectors.EVENT_WRITE)
+                    while ready.get_map():
+                        left = end - time.monotonic()
+                        if left <= 0:
+                            raise TimeoutError
+                        for key, _ in ready.select(left):
+                            if key.fileobj is child.stdin:
+                                n = os.write(key.fd, request[:4096])
+                                request = request[n:]
+                                if not request:
+                                    ready.unregister(key.fd)
+                                    child.stdin.close()
+                            else:
+                                chunk = os.read(key.fd, min(65536, self.remaining + 1))
+                                self.charge(len(chunk))
+                                if chunk:
+                                    yield chunk
+                                else:
+                                    ready.unregister(key.fd)
+                if child.wait(timeout=max(0, end - time.monotonic())):
+                    raise ValueError("incomplete Git observation")
+            finally:
+                if child.poll() is None:
+                    child.kill()
+
+    def git(self, root, *args, request=b""):
+        with closing(self.chunks(root, args, request)) as chunks:
+            return b"".join(chunks)
+
+
+def _close_tokens(chunks):
+    """Split a streamed Git result at NULs, retaining raw path bytes."""
+    pending = bytearray()
+    for chunk in chunks:
+        fields = chunk.split(b"\0")
+        pending.extend(fields[0])
+        if len(fields) > 1:
+            yield bytes(pending)
+            yield from fields[1:-1]
+            pending = bytearray(fields[-1])
+    if pending:
+        raise ValueError("truncated Git field")
+
+
+_CloseEdge = namedtuple("_CloseEdge", "revision parent changes")
+_CloseCandidate = namedtuple("_CloseCandidate", "edge path corrections later_paths")
+_FileEntry = namedtuple("_FileEntry", "mode oid")
+_OID = rb"(?:[0-9a-f]{40}|[0-9a-f]{64})"
+_REGULAR = {b"100644", b"100755"}
+
+
+def _close_edges(root, head, budget):
+    """Read the unfiltered first-parent walk, explicitly joining each edge."""
+    args = ["log", "--first-parent", "--max-count=512", "--raw", "-r", "-z", "--no-abbrev",
+            "--format=C%H %P", "--no-decorate", "--no-notes", "--no-color", "--no-relative", "--no-show-signature",
+            "--no-ext-diff", "--no-textconv", "--ignore-submodules=none", "-M", "-l0", head, "--"]
+    expected = head.encode("ascii")
+    edge = None
+    with closing(budget.chunks(root, args)) as chunks:
+        tokens = iter(_close_tokens(chunks))
+        for token in tokens:
+            if not token:
+                continue
+            if token.startswith(b"C"):
+                revision, _, parents = token[1:].partition(b" ")
+                if revision != expected:
+                    raise ValueError("disconnected first-parent history")
+                if edge:
+                    yield edge
+                if not re.fullmatch(_OID, parents):
+                    raise ValueError("close interval requires a single real parent")
+                expected = parents
+                edge = _CloseEdge(revision.decode(), parents.decode(), {})
+                continue
+            metadata = token.removeprefix(b"\n").split(b" ")
+            if edge is None or len(metadata) != 5 or not metadata[0].startswith(b":"):
+                raise ValueError("invalid raw diff")
+            _, mode, _, oid, status = metadata
+            for _ in range(2 if status.startswith((b"R", b"C")) else 1):
+                raw = next(tokens, None)
+                if not raw:
+                    raise ValueError("missing path in raw diff")
+                path = Path(os.fsdecode(raw))
+                if path in edge.changes:
+                    raise ValueError("ambiguous edge")
+                edge.changes[path] = (status, _FileEntry(mode, oid))
+        if edge:
+            yield edge
+
+
+def _close_history(root, planning, *, head, budget):
+    shallow, common_dir = budget.git(root, "rev-parse", "--is-shallow-repository",
+                                     "--git-common-dir").removesuffix(b"\n").split(b"\n")
+    if (shallow != b"false" or not common_dir
+            or os.path.lexists(root / os.fsdecode(common_dir) / "info" / "grafts")):
+        return None
+    subtree = planning / "milestones"
+    later_paths = set()
+    corrections = []
+    with closing(_close_edges(root, head, budget)) as edges:
+        for edge in edges:
+            budget.charge(0)
+            events = [path for path in edge.changes if path.is_relative_to(subtree)]
+            if events:
+                records = [path for path in events if path.parent.parent == subtree
+                           and re.fullmatch(MILESTONE, path.parent.name)
+                           and re.fullmatch(r"[0-9]{3}-close(?:-records)?\.md", path.name)]
+                if len(records) != 1:
+                    return None
+                path, = records
+                status, entry = edge.changes[path]
+                if status != b"A" or entry.mode not in _REGULAR:
+                    return None
+                if path.name.endswith("-close.md"):
+                    return _CloseCandidate(edge, path, list(reversed(corrections)), later_paths)
+                if len(edge.changes) != 1:
+                    return None
+                corrections.append((edge.revision, path, entry))
+            later_paths.update(edge.changes)
+    return None
+
+
+def _close_tree(root, revision, paths, budget):
+    raw = budget.git(root, "ls-tree", "-r", "-z", "--full-tree", revision, "--", *map(str, paths))
+    entries = {}
+    for row in raw.split(b"\0")[:-1]:
+        header, name = row.split(b"\t", 1)
+        mode, kind, oid = header.split()
+        if mode not in _REGULAR or kind != b"blob" or not re.fullmatch(_OID, oid):
+            raise ValueError("ambiguous or nonregular evidence tree")
+        entries[Path(os.fsdecode(name))] = _FileEntry(mode, oid)
+    return entries
+
+
+def _close_objects(root, ids, kind, budget):
+    """Preflight object sizes and types before asking for the batch payload."""
+    ids = list(dict.fromkeys(ids))
+    if not ids:
+        return {}
+    request = b"".join(oid + b"\n" for oid in ids)
+    rows = budget.git(root, "cat-file", "--batch-check", request=request).splitlines()
+    if len(rows) != len(ids):
+        raise ValueError("incomplete object inventory")
+    sizes = []
+    for row, oid in zip(rows, ids):
+        actual, obj_type, size = row.split()
+        if actual != oid or obj_type != kind or not size.isdigit() or int(size) > MAX_FILE:
+            raise ValueError("unsupported evidence object")
+        sizes.append(int(size))
+    if sum(sizes) + sum(len(row) + 2 for row in rows) > budget.remaining:
+        raise ValueError("oversized evidence batch")
+    raw = budget.git(root, "cat-file", "--batch", request=request)
+    offset = 0
+    objects = {}
+    for oid, size, row in zip(ids, sizes, rows):
+        if not raw.startswith(row + b"\n", offset):
+            raise ValueError("object identity changed")
+        offset += len(row) + 1
+        objects[oid] = raw[offset:offset + size]
+        offset += size
+        if raw[offset:offset + 1] != b"\n":
+            raise ValueError("truncated object")
+        offset += 1
+    if offset != len(raw):
+        raise ValueError("unexpected batch result")
+    return objects
+
+
+def _close_scalar(value):
+    if value.startswith('"'):
+        scalar, end = json.JSONDecoder().raw_decode(value)
+        if not isinstance(scalar, str) or not re.fullmatch(r"(?: +#.*)?", value[end:]):
+            raise ValueError("invalid quoted field")
+        return scalar
+    if value.startswith("'"):
+        match = re.fullmatch(r"'((?:''|[^'])*)'(?: +#.*)?", value)
+        if not match:
+            raise ValueError("invalid quoted field")
+        return match[1].replace("''", "'")
+    value = re.split(r" +#", value, 1)[0]
+    if not value or value[0] in "&*!|>{[#" or ": " in value:
+        raise ValueError("unsupported plain scalar")
+    return value
+
+
+def _close_record(raw, path, scope):
+    text = raw.decode("utf-8-sig").replace("\r\n", "\n")
+    header, sep, body = text.partition("\n---\n")
+    if not sep or not header.startswith("---\n") or not body.strip():
+        raise ValueError("incomplete close record")
+    fields = {}
+    blocks = {"gate", "gates", "evidence"}
+    section = None
+    lines = header.split("\n")[1:]
+    i = 0
+    while i < len(lines):
+        line = lines[i].rstrip()
+        i += 1
+        if not line or line.lstrip().startswith("#"):
+            continue
+        field = re.fullmatch(r"( *)(- )?([A-Za-z_][A-Za-z0-9_.-]*):(?: +(.+))?", line)
+        if not field:
+            raise ValueError("unsupported record mapping")
+        indent, item, key, value = field.groups()
+        if not indent:
+            if item or key in fields:
+                raise ValueError("duplicate or misplaced record field")
+            section = key
+            if key in blocks:
+                if value and not value.startswith("#"):
+                    raise ValueError("expected block")
+                fields[key] = [{}] if key == "gate" else []
+                continue
+            row = fields
+        else:
+            listed = section in ("gates", "evidence")
+            if (section not in blocks or (item and not listed)
+                    or len(indent) != (4 if listed and not item else 2)):
+                raise ValueError("invalid mapping indentation")
+            if item:
+                fields[section].append({})
+            if not fields[section]:
+                raise ValueError("missing list item")
+            row = fields[section][-1]
+        if not value or key in row:
+            raise ValueError("missing or duplicate value")
+        if key in ("note", "output") and re.fullmatch(r"[>|][+-]?(?: +#.*)?", value):
+            start = i
+            prefix = indent + ("    " if item else "  ")
+            while i < len(lines) and (not lines[i].strip() or lines[i].startswith(prefix)):
+                i += 1
+            value = "\n".join(lines[start:i]).strip()
+            if not value:
+                raise ValueError("empty block scalar")
+        else:
+            scalar = _close_scalar(value)
+            if key == "exit" and scalar != "n/a -- ruling" and not re.fullmatch(r"0(?: +#.*)?", value):
+                raise ValueError("unsuccessful or malformed gate exit")
+            value = scalar
+        row[key] = value
+    gate_key = "gate" if "gate" in fields else "gates"
+    if (set(fields) != {"milestone", "station", "scope", "skill", "date", "evidence", gate_key}
+            or fields["milestone"] != path.parent.name or fields["station"] != scope
+            or fields["scope"] != scope or not fields["skill"].strip() or not fields["date"].strip()):
+        raise ValueError("unexpected record fields or identity")
+    citations = {}
+    for pair in fields["evidence"]:
+        if set(pair) != {"path", "sha256"} or not re.fullmatch(r"[0-9a-f]{64}", pair["sha256"]):
+            raise ValueError("invalid evidence pair")
+        name = pair["path"]
+        cited = Path(name)
+        if (not cited.parts or cited.as_posix() != name or cited.is_absolute() or ".." in cited.parts
+                or any(part.casefold() == ".git" for part in cited.parts)
+                or any(ord(c) < 32 or ord(c) == 127 for c in name) or cited in citations):
+            raise ValueError("invalid or duplicate evidence path")
+        citations[cited] = pair["sha256"]
+    gates = []
+    for row in fields[gate_key]:
+        if not {"command", "exit"} <= row.keys() <= {"command", "exit", "output", "note"}:
+            raise ValueError("invalid gate fields")
+        command = row["command"]
+        if not command.strip() or any(ord(c) < 32 for c in command):
+            raise ValueError("invalid command")
+        gates.append((command, row["exit"]))
+    return gates, citations
+
+
+def _close_message(raw, path, scope, planning):
+    _, sep, message = raw.partition(b"\n\n")
+    lines = message.decode().rstrip("\n").split("\n")
+    types = "docs" if scope == "close-records" else "(?:feat|docs|fix|chore)"
+    if not sep or not re.fullmatch(rf"{types}\({scope}\): \S.*", lines[0]):
+        raise ValueError("record subject disagrees with scope")
+    prefix = re.escape((planning / "milestones").as_posix())
+    trailer = re.compile(rf"{prefix}/[^/]+/[0-9]{{3}}-[^/]+\.md")
+    references = [line for line in lines[1:]
+                  if line.lstrip().lower().startswith("record:") or trailer.fullmatch(line.strip())]
+    allowed = {"Record: " + path.as_posix()}
+    if scope == "close":
+        allowed.add(path.as_posix())
+    if len(references) != 1 or references[0] not in allowed:
+        raise ValueError("missing or conflicting record reference")
+
+
+def _native_path(path):
+    name = path.name.casefold()
+    return (name.startswith(("close-ruling.", "close-delegation.", "close-decision."))
+            or re.search(r"(?:^|[-_.])(?:verification|attestation|sweep|decision)(?:[-_.]|$)", name)
+            or re.fullmatch(r"phase-[0-9]+[a-z]?-(?:approval|ruling|delegation)\..+", name))
+
+
+def _structured_decision(value):
+    if isinstance(value, list):
+        return any(_structured_decision(item) for item in value)
+    if isinstance(value, dict):
+        return (bool({"decision", "sweep", "attestation", "question_sweep"} & value.keys())
+                or any(_structured_decision(item) for item in value.values()))
+    return False
+
+
+def _native_text(path, raw):
+    if path.suffix.lower() == ".json" or raw.lstrip().startswith(b"{"):
+        return _structured_decision(json.loads(raw, object_pairs_hook=unique_object))
+    text = raw.decode("utf-8-sig")
+    fence = ""
+    for line in re.split(r"\r\n?|\n", text):
+        marker = line.lstrip(" ")
+        fence_indent = len(line) - len(marker) <= 3
+        if fence:
+            if fence_indent and marker.startswith(fence) and not marker.rstrip().strip(fence[0]):
+                fence = ""
+            continue
+        if fence_indent and (opening := re.match(r"(?:`{3,}|~{3,})", marker)):
+            fence = opening[0]
+            if fence[0] == "`" and fence[0] in marker[opening.end():]:
+                raise ValueError("ambiguous declaration fence")
+            continue
+        if (re.search(r"dvt-(?:close|obligation|mvp|plan-review|decision|sweep)", line, re.I)
+                or re.search(r"(?:^|[/\s(])(?:verification\.json|attestation\.json|close-ruling\.md|"
+                             r"close-delegation\.md|(?:question|close)-sweep\.[\w.-]+)\b", line, re.I)
+                or re.search(r'"(?:sweep|question_sweep|decision|attestation)"\s*:', line, re.I)
+                or re.match(r"(?:sweep|question_sweep)\s*:", marker, re.I)):
+            return True
+    if fence:
+        raise ValueError("incomplete declaration scan")
+    return False
+
+
+def _ordinary_gate(command, status):
+    return status == "0" and not re.match(r"\s*ruling\s*:", command, re.I)
+
+
+def _close_evidence(root, planning, candidate, *, budget):
+    edge, path, corrections, later_paths = candidate
+    directory = path.parent
+    plan = directory / "notes" / (directory.name + "-plan.md")
+    tree = _close_tree(root, edge.revision, [directory], budget)
+    if plan not in tree or path not in tree:
+        raise ValueError("missing close or canonical plan")
+    inspected = set(tree).union(name for _, name, _ in corrections)
+    if len(inspected) > 256:
+        raise ValueError("too many milestone evidence files")
+    for name in tree:
+        if name.is_relative_to(directory / "evidence") or _native_path(name):
+            raise ValueError("native proof required")
+        if name != path and name.parent == directory and re.match(r"[0-9]{3}-", name.name):
+            if name.name[:3] >= path.name[:3]:
+                raise ValueError("ambiguous record number")
+    if path.name.startswith("000-"):
+        raise ValueError("invalid record number")
+    for changed, (status, entry) in edge.changes.items():
+        if changed.is_relative_to(planning / "milestones"):
+            if changed not in (path, plan) or status != b"A" or entry != tree[changed]:
+                raise ValueError("unsupported close introduction")
+
+    revisions = [edge.revision, *(rev for rev, _, _ in corrections)]
+    commits = _close_objects(root, [rev.encode() for rev in revisions], b"commit", budget)
+    _close_message(commits[edge.revision.encode()], path, "close", planning)
+    originals = _close_objects(root, [entry.oid for entry in tree.values()], b"blob", budget)
+    close = originals[tree[path].oid]
+    gates, citations = _close_record(close, path, "close")
+    if (plan not in citations or path in citations or len(inspected.union(citations)) > 256
+            or later_paths.intersection(citations)):
+        raise ValueError("incomplete or discontinuous close citations")
+    ruling = (f"ruling: owner approved {plan.as_posix()} sha256 {citations[plan]}", "n/a -- ruling")
+    if len(gates) < 2 or [row for row in gates if not _ordinary_gate(*row)] != [ruling]:
+        raise ValueError("missing or conflicting owner ruling")
+
+    external = citations.keys() - tree.keys()
+    if external:
+        entries = _close_tree(root, edge.revision, external, budget)
+        if entries.keys() != external:
+            raise ValueError("unresolved cited path")
+        tree.update(entries)
+        originals.update(_close_objects(root, [row.oid for row in entries.values()
+                                               if row.oid not in originals], b"blob", budget))
+    for name, entry in tree.items():
+        raw = originals[entry.oid]
+        if _native_path(name) or _native_text(name, raw):
+            raise ValueError("native proof required")
+        if name in citations:
+            if name != plan and name in edge.changes:
+                raise ValueError("cited earlier evidence changed at introduction")
+            if hashlib.sha256(raw).hexdigest() != citations[name]:
+                raise ValueError("citation digest mismatch")
+    result = {"milestone": directory.name, "state": "closed", "revision": edge.revision,
+              "record": path.relative_to(planning).as_posix()}
+    result["residuals"] = {"count": "unknown", "source": result["record"]}
+    return result, citations, hashlib.sha256(close).hexdigest(), commits
+
+
+def _close_workspace(root, head, paths, budget):
+    # Compare the index directly to the pinned tree, then hash the disk bytes.
+    # Status can trust stat-cache hits, assume-unchanged bits and clean filters.
+    tree = _close_tree(root, head, paths, budget)
+    if len(tree) > 256:
+        raise ValueError("worktree evidence exceeds lookup limit")
+    names = list(map(str, paths))
+    if budget.git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", *names):
+        raise ValueError("untracked milestone or evidence file")
+    index = budget.git(root, "ls-files", "--stage", "-z", "--", *names)
+    seen = set()
+    for row in index.split(b"\0")[:-1]:
+        metadata, name = row.split(b"\t", 1)
+        mode, oid, stage = metadata.split()
+        path = Path(os.fsdecode(name))
+        if stage != b"0" or tree.get(path) != _FileEntry(mode, oid) or path in seen:
+            raise ValueError("staged evidence change")
+        seen.add(path)
+        disk = root / path
+        if disk.resolve() != disk:
+            raise ValueError("linked evidence")
+        info = disk.stat()
+        if (not stat.S_ISREG(info.st_mode) or bool(info.st_mode & stat.S_IXUSR) != (mode == b"100755")
+                or info.st_size > min(file_limit(path), budget.remaining)):
+            raise ValueError("changed evidence mode or oversized file")
+        content = bounded_file(root, path)
+        budget.charge(len(content))
+        algorithm = "sha1" if len(oid) == 40 else "sha256"
+        blob = hashlib.new(algorithm, b"blob %d\0" % len(content))
+        blob.update(content)
+        if blob.hexdigest().encode() != oid:
+            raise ValueError("worktree bytes differ")
+    if tree.keys() != seen:
+        raise ValueError("staged evidence removal")
+
+
+def _close_continuity(root, planning, candidate, evidence, *, head, budget):
+    result, citations, digest, commits = evidence
+    corrections = candidate.corrections
+    blobs = _close_objects(root, [entry.oid for _, _, entry in corrections], b"blob", budget)
+    start = int(candidate.path.name[:3])
+    for count, (rev, path, entry) in enumerate(corrections, 1):
+        if path != candidate.path.with_name(f"{start + count:03d}-close-records.md"):
+            raise ValueError("correction sequence is discontinuous")
+        _close_message(commits[rev.encode()], path, "close-records", planning)
+        raw = blobs[entry.oid]
+        gates, refs = _close_record(raw, path, "close-records")
+        if (refs != {candidate.path: digest} or len(gates) != 1
+                or not _ordinary_gate(*gates[0]) or _native_text(path, raw)):
+            raise ValueError("unsupported correction")
+        result["corrections"] = {"count": count, "latest": path.relative_to(planning).as_posix()}
+
+    subtree = planning / "milestones"
+    paths = [subtree, *(path for path in citations if not path.is_relative_to(subtree))]
+    for _ in range(2):
+        _close_workspace(root, head, paths, budget)
+    if budget.git(root, "rev-parse", "--verify", "HEAD").decode().strip() != head:
+        raise ValueError("HEAD changed")
+    budget.charge(0)
+    return result
+
+
+def _completion(root, planning, *, head):
+    budget = _CloseBudget()
+    try:
+        candidate = _close_history(root, planning, head=head, budget=budget)
+        if candidate:
+            evidence = _close_evidence(root, planning, candidate, budget=budget)
+            return _close_continuity(root, planning, candidate, evidence, head=head, budget=budget)
+    except LOOKUP_ERRORS:
+        pass
+    return None
+
+
 def provider_active(root, harness, config):
     """Recheck project enablement locally, without loading a plugin or executing project code."""
     if config["delivery"][harness] == "sync":
@@ -367,8 +868,20 @@ def context(event, harness, script):
     if binding is None:
         return None
     workflow, planning = binding
+    completion = None
     try:
-        phase, gate, *record = (roadmap_facts if workflow == "phase" else milestone_facts)(root, planning)
+        if workflow == "phase":
+            phase, gate = roadmap_facts(root, planning)
+            record = []
+        else:
+            head = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
+            phase, gate, *record = milestone_facts(root, planning)
+            if record:
+                if record[1] != head or git(root, "rev-parse", "--verify", "HEAD").decode().strip() != head:
+                    phase, gate = UNKNOWN
+                    record = []
+            else:
+                completion = _completion(root, planning, head=head)
     except LOOKUP_ERRORS:
         phase, gate = UNKNOWN
         record = []
@@ -377,7 +890,13 @@ def context(event, harness, script):
             "phase": phase, "gate": gate}
     if record:
         data["milestone"], data["revision"] = record
-    return {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": json.dumps(data)}}
+    output = {"hookEventName": EVENT, "additionalContext": json.dumps(data)}
+    envelope = {"hookSpecificOutput": output}
+    if completion:
+        output["additionalContext"] = json.dumps(dict(data, completion=completion))
+        if len(json.dumps(envelope).encode()) + 1 > 2048:
+            output["additionalContext"] = json.dumps(data)
+    return envelope
 
 
 def commit_file(root, revision, path):
