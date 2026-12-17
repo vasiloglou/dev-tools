@@ -1,0 +1,191 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index f7cd411a..412bbae9 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -726,7 +726,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +14 more (graph.md)
+ - run_by: plugins.release
+ - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
+-- reread: 2026-12-15. Rechecked the installed guide digests for single-journal import, partial rollups and recovery. Probe behavior is unchanged.
++- reread: 2026-12-15. The corrected roadmap selection link now survives the synced skill checker. Rechecked both guide digests.
+ 
+ ### plugins.release
+ - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax.
+@@ -740,7 +740,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-15. Runner and guide digests now cover the CODERS replay instructions. The release procedure is unchanged.
++- reread: 2026-12-15. Only reviewed document and runner digests changed for the synced selection reference.
+ 
+ ## Taking the skills into a project
+ 
+@@ -1085,7 +1085,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-15. Accounting usage guidance updates only the reviewed pins.
++- reread: 2026-12-15. The reviewed guide no longer refers to an absent file under coders. Release behavior stays the same.
+ 
+ ### subsystem.rule_check
+ - does: Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
+diff --git a/.planning/milestones/desktop-usage-capture/notes/repair-gate.md b/.planning/milestones/desktop-usage-capture/notes/repair-gate.md
+index a8173f6e..a5be3771 100644
+--- a/.planning/milestones/desktop-usage-capture/notes/repair-gate.md
++++ b/.planning/milestones/desktop-usage-capture/notes/repair-gate.md
+@@ -5,3 +5,9 @@ The owner delegated the milestone gates with auto=true. The plan, phase-2-spec.m
+ The full macOS run found a blocking synced-layout regression. tests/test_from_gsd.py::test_a_converted_project_passes_the_phase_tools_check exited 1 on a29cffd0 with a missing references/verify.md relative to coders, and 0 on 31a88c74. check_skill interprets backticked relative reference paths locally. The target belongs to the roadmap skill instead. Searches for check_skill, references and sync confirmed the existing check and conversion corpus. Keep both.
+ 
+ Delegated approval (auto=true) covers replacing that sentence in skills/coders/SKILL.md, retaining the canonical link and the opt-in decision requirement, rebuilding both installations and refreshing the catalog and pins. No new capability or change to the checker. Use the approved measured route and prior ceilings. Expected cost is one sentence plus packaging. Require the existing red test, conversion, sync, installed guides, usage and parity gates, fresh entry and observed stop. Recheck the corrected source in a new independent integrated review. Keep the slow run on its recorded commit and check impacted cases against the correction. No claim of a clean slow run if any case fails.
++
++## 2026-12-16 compatibility test
++
++The macOS run exposed one further blocking compatibility assertion in test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch. It exited 0 at 31a88c74 and 1 at 73b0008e. A verbose diff confirmed only the new usage object was additional. The old invocation runs an unsynced source script against a separate legacy checkout. The settings file cannot be resolved inside the target, so retaining pending is correct for that layout.
++
++Delegated approval (auto=true) under O1 and O5 covers only an exact assertion of all four new fields for status in this test, followed by the existing equality check for every prior output and transition. No runtime relaxation or change of authority. Use a fresh measured turn in phase 1. Keep the same gate set and check the changed test, both installed status matrices, both guide examples and synced status. Include this change and the corrected selection reference in the combined repair review.
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 16eb842d..f5ab2b1d 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.48
++0.2.49
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index d093383b..0160b34b 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -40,8 +40,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "eaa3476cc5f8fd54bd2a5e856788efeb2ec65ca980b0450589c8a19ec7310c0c",
+-    "tests/fixtures/plugin-parity/cells.json": "ebbf592cd9a4a7c386817ae30d3b949db20abab18702285559864d88f07d775b",
++    "devtools/plugin_parity.py": "5fe1574a64a47a589cb51422a67a9e54acb970dcf3c0ed67566a22dccb47b3fe",
++    "tests/fixtures/plugin-parity/cells.json": "2601d6cb74d00415456b92a57013826b796f377ef7a9ad868afbf3b1c69ec306",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 46a2844f..6baf12b8 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -91,7 +91,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "5ed776a390f4a7bc6b879a65f03afc829ec1cda114eae4b6b0b293c705d95841"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "ebbf592cd9a4a7c386817ae30d3b949db20abab18702285559864d88f07d775b"
++CASE_SHA256 = "2601d6cb74d00415456b92a57013826b796f377ef7a9ad868afbf3b1c69ec306"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 7d200391..8beccae9 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "eaa3476cc5f8fd54bd2a5e856788efeb2ec65ca980b0450589c8a19ec7310c0c",
+-        "tests/fixtures/plugin-parity/cells.json": "ebbf592cd9a4a7c386817ae30d3b949db20abab18702285559864d88f07d775b",
++        runner: "5fe1574a64a47a589cb51422a67a9e54acb970dcf3c0ed67566a22dccb47b3fe",
++        "tests/fixtures/plugin-parity/cells.json": "2601d6cb74d00415456b92a57013826b796f377ef7a9ad868afbf3b1c69ec306",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 2511bb35..c5222b94 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.48",
++  "version": "0.2.49",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/coders/SKILL.md b/plugins/dvtm/skills/coders/SKILL.md
+index 810628b3..14f1a6c4 100644
+--- a/plugins/dvtm/skills/coders/SKILL.md
++++ b/plugins/dvtm/skills/coders/SKILL.md
+@@ -244,7 +244,7 @@ For an enrolled milestone with a verified identical installation move, follow th
+ 
+ Submit and stop hooks receive event JSON on stdin in a separate process. Reading a turn ID there cannot export `DVT_CURRENT_TURN` into the Desktop skill's shell. Native Desktop delivery is unverified. For native capture the trusted launcher must supply the fresh binding independently. With an external supervisor, the Desktop chat requests the work and a separate Codex CLI turn performs it.
+ 
+-If optional capture is declined, continue the ordinary roadmap without launching a controller. For opt-in, save `NN-DVT-VERIFICATION.json` and its matching owner decision as described under **Installed selection** in the roadmap skill's `references/verify.md`. [Installed selection](https://github.com/vasiloglou/dev-tools/blob/main/skills/phase/process-phase/references/verify.md#installed-selection)
++If optional capture is declined, continue the ordinary roadmap without launching a controller. For opt-in, save `NN-DVT-VERIFICATION.json` and its matching owner decision as described in the roadmap skill under [Installed selection](https://github.com/vasiloglou/dev-tools/blob/main/skills/phase/process-phase/references/verify.md#installed-selection).
+ 
+ From the approved checkout root run the passive check with the selected installation.
+ 
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 96ec9c9f..bd174806 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.48",
++  "version": "0.2.49",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/coders/SKILL.md b/plugins/dvtp/skills/coders/SKILL.md
+index d7cacf52..89076fcc 100644
+--- a/plugins/dvtp/skills/coders/SKILL.md
++++ b/plugins/dvtp/skills/coders/SKILL.md
+@@ -244,7 +244,7 @@ For an enrolled milestone with a verified identical installation move, follow th
+ 
+ Submit and stop hooks receive event JSON on stdin in a separate process. Reading a turn ID there cannot export `DVT_CURRENT_TURN` into the Desktop skill's shell. Native Desktop delivery is unverified. For native capture the trusted launcher must supply the fresh binding independently. With an external supervisor, the Desktop chat requests the work and a separate Codex CLI turn performs it.
+ 
+-If optional capture is declined, continue the ordinary roadmap without launching a controller. For opt-in, save `NN-DVT-VERIFICATION.json` and its matching owner decision as described under **Installed selection** in the roadmap skill's `references/verify.md`. [Installed selection](https://github.com/vasiloglou/dev-tools/blob/main/skills/phase/process-phase/references/verify.md#installed-selection)
++If optional capture is declined, continue the ordinary roadmap without launching a controller. For opt-in, save `NN-DVT-VERIFICATION.json` and its matching owner decision as described in the roadmap skill under [Installed selection](https://github.com/vasiloglou/dev-tools/blob/main/skills/phase/process-phase/references/verify.md#installed-selection).
+ 
+ From the approved checkout root run the passive check with the selected installation.
+ 
+diff --git a/skills/coders/SKILL.md b/skills/coders/SKILL.md
+index 9d88e795..9f61abc1 100644
+--- a/skills/coders/SKILL.md
++++ b/skills/coders/SKILL.md
+@@ -242,7 +242,7 @@ For an enrolled milestone with a verified identical installation move, follow th
+ 
+ Submit and stop hooks receive event JSON on stdin in a separate process. Reading a turn ID there cannot export `DVT_CURRENT_TURN` into the Desktop skill's shell. Native Desktop delivery is unverified. For native capture the trusted launcher must supply the fresh binding independently. With an external supervisor, the Desktop chat requests the work and a separate Codex CLI turn performs it.
+ 
+-If optional capture is declined, continue the ordinary roadmap without launching a controller. For opt-in, save `NN-DVT-VERIFICATION.json` and its matching owner decision as described under **Installed selection** in the roadmap skill's `references/verify.md`. [Installed selection](https://github.com/vasiloglou/dev-tools/blob/main/skills/phase/process-phase/references/verify.md#installed-selection)
++If optional capture is declined, continue the ordinary roadmap without launching a controller. For opt-in, save `NN-DVT-VERIFICATION.json` and its matching owner decision as described in the roadmap skill under [Installed selection](https://github.com/vasiloglou/dev-tools/blob/main/skills/phase/process-phase/references/verify.md#installed-selection).
+ 
+ From the approved checkout root run the passive check with the selected installation.
+ 
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 7517b992..83f13d4d 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -396,8 +396,8 @@
+     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
+     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
+     "skills/coders/SKILL.md": {
+-      "dvtp": "d54c5c603a9aa176d4235e12bb8031fe198344f47f3d7730b3365063728c15bb",
+-      "dvtm": "2616f93fcefa3b52e443ba530aa254a696bf698109a7ac2b9d6734a1b9e09755"
++      "dvtp": "683914ea9020a17b7061f5964bcb9b2f469844b5abd105ff9f08aff792a32bff",
++      "dvtm": "83775ba39e79ce0d9176686c7c8c38e11d6fdc22e3de48bffca511919758cbbe"
+     },
+     "skills/commit-checks/SKILL.md": {
+       "dvtp": "63cad71709da51f78ab7c632ef342e1dd51f5baeb3a5e9436115d0519ef90545",
+diff --git a/tests/test_tools.py b/tests/test_tools.py
+index cf059a62..93da44db 100644
+--- a/tests/test_tools.py
++++ b/tests/test_tools.py
+@@ -4046,6 +4046,13 @@ def test_off_mode_matches_pre_milestone_phase_commands_with_a_side_branch(tmp_pa
+                 assert data.pop("hook_exception", None) is None, envelope
+                 if args == ("status",):
+                     assert readiness is not None, envelope
++                    # The unsynced script's settings path is outside the legacy project, leaving policy unresolved.
++                    assert data.pop("usage") == {
++                        "policy": "pending",
++                        "verification": "unverified",
++                        "action": "resolve_policy",
++                        "binding": "present" if os.environ.get("DVT_CURRENT_TURN") else "missing",
++                    }
+             outcomes.append((result.returncode, envelope, result.stderr, state_file.read_bytes(),
+                              (checkout / ".planning/ROADMAP.md").read_bytes()))
+         assert outcomes[0] == outcomes[1], args

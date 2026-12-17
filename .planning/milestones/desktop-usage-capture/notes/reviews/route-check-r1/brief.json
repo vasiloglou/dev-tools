@@ -1,0 +1,49 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-16T05:52:27.271545+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/reviews/phase-2-r1/FINDINGS.md",
+      "sha256": "4240a3587618768026debc6e9ce50f15d1df780f26c041495b4e2c4ffd3071d2"
+    },
+    {
+      "path": ".planning/milestones/desktop-usage-capture/005-repair.md",
+      "sha256": "f1df69d7a9764aa0ba856a30eb2836f8cd105364f1317b9db46da3559447e2ea"
+    },
+    {
+      "path": "tests/test_usage_progress.py",
+      "sha256": "d3d00e75945261ab6edfd2837646abfc729e2f0aa4272d45c5341fbe8316d255"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "3927b1c9a16d63f7a225f4ed9f690a7a719b603f3d52975fad878fe94530480b"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "4a65da88d68fb722577dbae604bb934021492070c23fc30837a8855bb00239ed"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "afade857a4a8c872a6b79d434754c9b39d6fc268dc382bd8da173064824ceead"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "1f9e0424cbb9eee2fc5036c0ab099213a5d0ff5eaf984ee4cfd4068e1c7d516c"
+    },
+    {
+      "path": "skills/phase/process-phase/references/verify.md",
+      "sha256": "24aa7513fcc25e021cef3640afff217d456fe1f639fd01ab79f917543f4d86d0"
+    }
+  ],
+  "head": "fe24891ba124d91e8f843599cf0fb54bf3c3ae4c",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Focused close review of phase 2 repairs for #172. Check both fixes from phase-2-r1 against the current source, published layouts in the checkout and replay of the guide example. Check if the repair in 005 breaks these fixes. Report observable defects only. Begin each finding on its own line with F1: then F2: etc exactly once per ID. State checks and limitations and end with exactly one VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "close",
+  "version": 1
+}

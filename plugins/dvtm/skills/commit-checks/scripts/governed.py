@@ -240,6 +240,33 @@ def decision_map(tree, workflow, client, day, exception):
     return selected
 
 
+def roadmap_capture(db, phase, driver, retained):
+    """Resolve the capture decision against the same commit as the native selection."""
+    for path in (CHOICES, SETTINGS, ROUTE, OWNERSHIP, REACH, PREFERENCE, RULES):
+        retained(path)
+    tree = Tree(db.root, db.head)
+    folder = tree.folder()
+    need(tree.enabled() and folder == db.tool.PLANNING)
+    state = db.tool.parse_frontmatter(db.read(folder + "/STATE.md").decode())
+    exception = state.get("phase_hook_exception") if db.tool.norm_phase(state["current_phase"]) == phase else None
+    if exception and exception != "null":
+        db.read(folder + "/DECISIONS.md")
+        roadmap_exception(tree, folder, phase, exception)
+    else:
+        exception = None
+
+    if driver:
+        clients = [driver]
+    elif ROUTE in tree.files:
+        clients = [client for client, mode in tree.doc(ROUTE)["delivery"].items() if mode != "disabled"]
+    else:
+        clients = [ack["client"] for ack in tree.doc(CHOICES)["acknowledgements"] if ack["workflow"] == "phase"]
+    need(clients and set(clients) <= {"codex", "claude"})
+    day = datetime.now(timezone.utc).date()
+    capture, = {decision_map(tree, "phase", client, day, exception)["capture"] for client in clients}
+    return capture == "enable"
+
+
 def comparison(tree, base, revision):
     """Bind the strict component judgment to the actual phase diff, including modes."""
     raw = git(tree.root, "diff-tree", "--no-commit-id", "--no-renames", "--no-abbrev", "-r", "-z", base, revision)
@@ -265,6 +292,13 @@ def exception_row(tree, folder, key):
             if line.startswith("|") and line.split("|")[1].strip() == key]
     need(re.fullmatch(r"DEC-\d{3}", key) and len(rows) == 1, "unauthorized hook exception")
     return rows[0]
+
+
+def roadmap_exception(tree, folder, phase, exception):
+    row = exception_row(tree, folder, exception).split("|")
+    need(len(row) >= 6 and re.findall(HOOK_MARKER, row[3]) == [phase]
+         and not re.search(r"~~|<|>", row[3]) and "owner" in row[-2].lower(),
+         "unauthorized hook exception")
 
 
 class Unit:
@@ -339,10 +373,7 @@ class Unit:
                 need(not self.procedural and data.get("hook_exception") == exception == "owner approved")
             else:
                 self.inputs.append(self.folder + "/DECISIONS.md")
-                row = exception_row(tree, self.folder, exception).split("|")
-                need(len(row) >= 6 and re.findall(HOOK_MARKER, row[3]) == [self.phase]
-                     and not re.search(r"~~|<|>", row[3]) and "owner" in row[-2].lower(),
-                     "unauthorized hook exception")
+                roadmap_exception(tree, self.folder, self.phase, exception)
         need(client in ("codex", "claude"))
         ancestor(tree.root, base, tree.rev)
         self.required = sorted(set(required.values()))
