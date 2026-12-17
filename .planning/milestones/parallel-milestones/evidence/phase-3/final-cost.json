@@ -1,0 +1,133 @@
+{
+  "base": "aa57ab6ee80d02c5b3b71cea4070e6fa6218553e",
+  "candidate": "08b9a9830a5d10c1645290880d8a78fb2a65426c",
+  "estimate_sha256": "546c81afd17c39f42c711b9da7e29e864333a4c3448bd9cabe8d4110dc9738bf",
+  "original_sha256": "546c81afd17c39f42c711b9da7e29e864333a4c3448bd9cabe8d4110dc9738bf",
+  "approvals": [
+    {
+      "revision": "aa57ab6ee80d02c5b3b71cea4070e6fa6218553e",
+      "sha256": "546c81afd17c39f42c711b9da7e29e864333a4c3448bd9cabe8d4110dc9738bf",
+      "estimates": {
+        "source": [
+          850,
+          4500
+        ],
+        "tests": [
+          300,
+          1500
+        ],
+        "fixtures": [
+          1,
+          280
+        ],
+        "generated": [
+          500,
+          3400
+        ]
+      }
+    }
+  ],
+  "categories": {
+    "source": {
+      "estimate": [
+        850,
+        4500
+      ],
+      "original": [
+        850,
+        4500
+      ],
+      "paths": {
+        ".devtools/components/COMPONENTS.md": 4,
+        ".devtools/components/decisions/1bfe41e6aaab4550b1484bfa756b3f4a.json": 14,
+        ".devtools/components/decisions/a528524b262346caa66ffc8c082a9fd3.json": 14,
+        ".devtools/components/modules/skills.md": 54,
+        ".devtools/components/receipts/0d36af0837904416b6ceb8de9fa2e914.json": 70,
+        ".devtools/components/receipts/4c36e56e2bcc4f7dbe6e0b20e126d11d.json": 70,
+        ".devtools/components/receipts/708b10b8dd9e48f2bd7662273b4ee611.json": 77,
+        ".devtools/components/receipts/7bfb50628f7b4ea5b422f2d76be6e3c9.json": 70,
+        "devtools/PLUGIN_VERSION": 1,
+        "devtools/ci_local.sh": 2,
+        "devtools/plugin_parity.py": 1,
+        "devtools/release_plugins.py": 2,
+        "docs/milestone.html": 4,
+        "skills/milestone/process-roadmap/references/dispatch.md": 15,
+        "skills/milestone/process-roadmap/references/preview.md": 23,
+        "skills/milestone/process-roadmap/scripts/dispatch.py": 50,
+        "skills/milestone/process-roadmap/scripts/roadmap.py": 130
+      },
+      "added": 601,
+      "ratio": 0.13355555555555557,
+      "status": "measured"
+    },
+    "tests": {
+      "estimate": [
+        300,
+        1500
+      ],
+      "original": [
+        300,
+        1500
+      ],
+      "paths": {
+        "tests/test_process_roadmap.py": 724
+      },
+      "added": 724,
+      "ratio": 0.4826666666666667,
+      "status": "measured"
+    },
+    "fixtures": {
+      "estimate": [
+        1,
+        280
+      ],
+      "original": [
+        1,
+        280
+      ],
+      "paths": {
+        "tests/fixtures/plugin-parity/cells.json": 2
+      },
+      "added": 2,
+      "ratio": 0.007142857142857143,
+      "status": "measured"
+    },
+    "generated": {
+      "estimate": [
+        500,
+        3400
+      ],
+      "original": [
+        500,
+        3400
+      ],
+      "paths": {
+        "plugins/dvtm/.claude-plugin/plugin.json": 1,
+        "plugins/dvtm/skills/process-roadmap/references/dispatch.md": 15,
+        "plugins/dvtm/skills/process-roadmap/references/preview.md": 23,
+        "plugins/dvtm/skills/process-roadmap/scripts/dispatch.py": 50,
+        "plugins/dvtm/skills/process-roadmap/scripts/roadmap.py": 130,
+        "plugins/dvtp/.claude-plugin/plugin.json": 1,
+        "plugins/dvtp/skills/process-roadmap/references/dispatch.md": 15,
+        "plugins/dvtp/skills/process-roadmap/references/preview.md": 23,
+        "plugins/dvtp/skills/process-roadmap/scripts/dispatch.py": 50,
+        "plugins/dvtp/skills/process-roadmap/scripts/roadmap.py": 130
+      },
+      "added": 438,
+      "ratio": 0.1288235294117647,
+      "status": "measured"
+    }
+  },
+  "unknown": [],
+  "planning": {
+    ".planning/milestones/parallel-milestones/notes/auto-intake.md": 6,
+    ".planning/milestones/parallel-milestones/notes/reviews/phase-3-r1/BRIEF.md": 75,
+    ".planning/milestones/parallel-milestones/notes/reviews/phase-3-r1/FINDINGS.md": 8,
+    ".planning/milestones/parallel-milestones/notes/reviews/phase-3-r1/brief.json": 33,
+    ".planning/milestones/parallel-milestones/notes/reviews/phase-3-r1/diff.patch": 1132,
+    ".planning/milestones/parallel-milestones/notes/reviews/phase-3-r1/review.md": 31,
+    ".planning/milestones/parallel-milestones/notes/reviews/phase-3-r1/run.json": 42
+  },
+  "questions": [],
+  "reason": null
+}
