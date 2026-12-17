@@ -1,0 +1,39 @@
+{
+  "base": "d3b539d9",
+  "base_commit": "d3b539d9596c2886cea3d67af4cc00cf01871996",
+  "claims": [],
+  "created": "2026-12-17T06:09:50.302524+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/reviews/phase-2-r2/diff.patch",
+      "sha256": "6342e60d4cb63070431908a0f9851371124f9713b6fbae9682c80e8f567c9a6d"
+    },
+    {
+      "path": "skills/coders/scripts/usage_accounting.py",
+      "sha256": "93b1db7f837556e9680a6713af4791a52ffa85a95f869255ed205204eccfa8a4"
+    },
+    {
+      "path": "skills/coders/scripts/usage_capture.py",
+      "sha256": "25487df772f08a32a5887b6402c5f94564f99ecc4e1e58865a5a9423b7199350"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "43206d14d4995f9627a1c2b2020e676cc861f245a0ce27cfd7a8a0302a0b80c8"
+    },
+    {
+      "path": ".planning/milestones/delegated-token-accounting/notes/phase-2-spec.md",
+      "sha256": "19146acdd37691b2045c8bfe857d509dc4cb9c8112c9d9efb878c758853be334"
+    }
+  ],
+  "head": "d3b539d9596c2886cea3d67af4cc00cf01871996",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/delegated-token-accounting/notes/phase-2-spec.md (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Try to refute the phase 2 spec on this source-only projection of 2167cfd7 from d3b539d9. Check registration before dispatch, durable partial usage, independent driver, single reviewer writer, identity and overlap, privacy and legacy compatibility. The combined story expects 158 fresh, 42 cached and 28 output across 4 of 7 attempts. Focus on concrete reproducible errors. Limit answer to 500 words. Report any truncation. Start each finding with literal F1:, F2:, etc and give path, input, expected and actual. Finish with exactly VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "phase",
+  "version": 1
+}
