@@ -261,8 +261,8 @@ its item makes the review ambiguous. Keep the original review and request
 a fresh round with explicit IDs if needed.
 Continuation prose, indented fixes and fenced examples
 consume no numbers. Plain numbered steps can accompany explicit IDs or an
-empty approval. Use unnumbered headings for report sections because a
-numbered bold heading declares a finding even under APPROVE.
+empty approval. Use unnumbered headings for report sections. A numbered bold title
+with a heading prefix such as `## 2. **Title**` is ambiguous even under APPROVE.
 A numbered explicit label such as `1. F7a. Missing check` keeps its ID.
 Mixed explicit and implicit findings, gaps, repeats, malformed items and
 competing lists make the answer ambiguous even under `APPROVE`.

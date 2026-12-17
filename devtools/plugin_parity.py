@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "9b4cff636f6b328c870d892fb3a98ef4dbb56c07aacef2e499b93074ac3e79a6"
+CASE_SHA256 = "cb42473fa3c268def94d893829b86f501d8f48a65e387f9a567b095240d1486d"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -3188,7 +3188,8 @@ runpy.run_path(sys.argv[0], run_name="__main__")
                            "      ~~~\n  - F2. Second\nVERDICT: CHANGES_REQUESTED\n"}
         observed(check(self.root, complete, True, plan_answers=nested)[1], [])
         observed(check(self.root, header + first, True, plan_answers=nested)[1], ["codex: missing F2"])
-        for body in ("1. **First**\n 2. **Second**", "- F1. First\n  ~~~\n  example\n~~~\n- F2. Second"):
+        for body in ("1. **First**\n 2. **Second**", "1. **First**\n- - -\n  2. **Second**",
+                     "1. **First**\n## 2. **Second**", "- F1. First\n  ~~~\n  example\n~~~\n- F2. Second"):
             answers = {"codex": body + "\nVERDICT: CHANGES_REQUESTED\n"}
             require(any("ambiguous numbered findings" in problem
                         for problem in check(self.root, header + first, True, plan_answers=answers)[1]),

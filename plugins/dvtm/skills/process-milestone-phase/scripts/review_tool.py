@@ -2871,6 +2871,9 @@ def _review_lines(answer):
         # context. Markers inside a fence never change the list stack.
         while columns[-1] > indent:
             columns.pop()
+        # A thematic break ends a list and cannot start a new item.
+        if re.fullmatch(r"([-*])(?: *\1){2,} *", line[indent:]):
+            continue
         nested = columns[-1] > 0
         item = re.match(r"(?:[0-9]{1,9}[.)]|[-*+]) +", line[indent:])
         if item and indent < columns[-1] + 4:
@@ -2897,7 +2900,7 @@ def declarations(answer):
             # Plain steps can accompany explicit IDs or an empty approval. They
             # compete only when this seat also uses implicit finding numbers.
             # Recognize indented candidates, but only assign IDs at column zero.
-            candidate = line if nested else line.lstrip()
+            candidate = line if nested else re.sub(r"^#{1,6}\s+", "", line.lstrip())
             ordinal = re.match(r"[+-]?\d+(?:[.)](?:[ \t]+|$)|\.(?=\*\*|__))", candidate)
             if ordinal and candidate.startswith(("**", "__"), ordinal.end()):
                 expected = str(len(numbered) + 1)
@@ -2906,8 +2909,7 @@ def declarations(answer):
                     raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
                 numbered.append(f"F{expected}")
             elif (ordinal and candidate == line) or re.match(r"[-*+]\s+", line):
-                if not re.fullmatch(r"([-*])(?:[ \t]*\1){2,}[ \t]*", line):
-                    competing_list = True
+                competing_list = True
             continue
         fid = label[1]
         # A code span in prose needs a label delimiter to introduce a finding.
