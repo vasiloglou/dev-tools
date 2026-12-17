@@ -2850,30 +2850,34 @@ def says_none(text: str) -> bool:
 def _review_lines(answer):
     """Ignore fenced examples, measuring nested fences from the list content column."""
     fence = None
-    content = 0
+    columns = [0]
     for raw in answer.splitlines():
         line = raw.expandtabs(4)
         indent = len(line) - len(line.lstrip(" "))
-        marker = re.match(r"(`{3,}|~{3,})(.*)", line[indent:])
         if fence:
             delimiter, base = fence
             if not line.strip() or indent >= base:
-                if (indent < base + 4 and marker and marker[1].startswith(delimiter)
-                        and not marker[2].strip()):
+                if (indent < base + 4 and line.startswith(delimiter, indent)
+                        and not line[indent:].rstrip().strip(delimiter[0])):
                     fence = None
                 continue
             # Dedenting out of a list ends an unclosed example inside it.
             fence = None
-        if marker and not (marker[1][0] == "`" and "`" in marker[2]):
-            if content and indent >= content:
-                base = content
-            else:
-                base = indent if indent >= 4 else 0
-            fence = marker[1], base
+        if not line.strip():
             continue
-        if line and not indent:
-            item = re.match(r"(?:[0-9]+[.)]|[-*+]) +", line)
-            content = item.end() if item else 0
+        # Keep the enclosing list columns so a sibling restores its parent's
+        # context. Markers inside a fence never change the list stack.
+        while columns[-1] > indent:
+            columns.pop()
+        item = re.match(r"(?:[0-9]{1,9}[.)]|[-*+]) +", line[indent:])
+        if item and indent < columns[-1] + 4:
+            indent += item.end()
+            columns.append(indent)
+        marker = re.match(r"(`{3,}|~{3,})(.*)", line[indent:])
+        if marker and not (marker[1][0] == "`" and "`" in marker[2]):
+            base = columns[-1]
+            fence = marker[1], base if indent < base + 4 else indent
+            continue
         yield raw
 
 

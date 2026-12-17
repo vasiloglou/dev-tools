@@ -3797,6 +3797,33 @@ def test_plan_triage_numbered_findings_fence_columns(tmp_path, panel, example):
     assert set(replay(tmp_path, complete.encode(), answers, set(), True)) == {("agy", "F1"), ("agy", "F2")}
 
 
+@pytest.mark.parametrize(("body", "ids"), [
+    ("- Blocking\n  - F1. First bug\n    - Reproduction:\n      ```sh\n      cmd\n      ```\n  - F2. Second bug",
+     ["F1", "F2"]),
+    ("- Blocking\n  10. F10. First\n      ~~~\n      F9. Example\n      ~~~\n  11. F11. Second",
+     ["F10", "F11"]),
+    ("- Blocking\n    - F1. First\n      ~~~\n      F9. Example\n      ~~~\n    - F2. Second",
+     ["F1", "F2"]),
+    ("- Blocking\n  - F1. First\n    - Repro\n      ~~~\n      F9. Example\n  - F2. Second",
+     ["F1", "F2"]),
+    ("- Blocking\n  - F1. First\n    - ```md\n      F9. Example\n      ```\n  - F2. Second",
+     ["F1", "F2"]),
+    ("- Blocking\n~~~\nexample\n~~~\n      ~~~\n      F9. Example\n      ~~~\n  - F2. Second",
+     ["F2"]),
+])
+def test_plan_triage_numbered_findings_nested_lists(tmp_path, panel, body, ids):
+    answers = {"agy": body + "\nVERDICT: APPROVE\n"}
+    rows = [plan_row("agy", fid) for fid in ids]
+    complete = plan_ledger(*rows)
+    partial = plan_ledger(*rows[:-1]) if len(rows) > 1 else "No findings.\n"
+    check, replay = panel[0]["check_ledger"], panel[0]["plan_ledger"]
+    assert f"agy: missing {ids[-1]}" in check(tmp_path, partial, True, plan_answers=answers)[1]
+    with pytest.raises(panel[0]["Stop"], match=f"missing {ids[-1]}"):
+        replay(tmp_path, partial.encode(), answers, set(), True)
+    assert not check(tmp_path, complete, True, plan_answers=answers)[1]
+    assert set(replay(tmp_path, complete.encode(), answers, set(), True)) == {("agy", fid) for fid in ids}
+
+
 def test_plan_triage_numbered_findings_compatibility_and_seats(tmp_path, panel):
     check = panel[0]["check_ledger"]
     answers = {

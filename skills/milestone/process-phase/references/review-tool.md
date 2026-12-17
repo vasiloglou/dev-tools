@@ -146,8 +146,8 @@ are prose.
   final round's reviewer. A project requiring a Full panel still uses its panel gate.
 - **Compact Kimi phase packets.** For a clean milestone phase, add
   `--compact-kimi-phase` to the `brief` command and name the corresponding
-  `notes/phase-N-spec.md` with `--file`. Repeat `--file` for additional phase
-  specs in those notes. Kimi receives the question, claims, full committed
+  `notes/phase-N-spec.md` with `--file`. For native verification, additional
+  phase specs named with `--file` must also be part of the reviewed diff. Kimi receives the question, claims, full committed
   diff, complete named specs, deleted paths and every verified path and hash.
   The helper checks even the files represented only by digest. A close round
   sends the plan, records and exit evidence in full.

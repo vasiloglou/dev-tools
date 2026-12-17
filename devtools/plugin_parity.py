@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "e2cd1b9a7b1126347cb1c1e528861d4a21999d8d28e826be6ab0dc1a99bda4e2"
+CASE_SHA256 = "b737bd34280b31e954dd6ab0051fcf23b5007a0ac8e7abad694c9aebb04ca9d5"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -3184,6 +3184,10 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         require(any("ambiguous numbered findings" in problem
                     for problem in check(self.root, partial, True, plan_answers=mixed)[1]),
                 "competing top-level steps accepted as findings")
+        nested = {"codex": "- Blocking\n  - F1. First\n    - Repro\n      ~~~\n      F9. Example\n"
+                           "      ~~~\n  - F2. Second\nVERDICT: CHANGES_REQUESTED\n"}
+        observed(check(self.root, complete, True, plan_answers=nested)[1], [])
+        observed(check(self.root, header + first, True, plan_answers=nested)[1], ["codex: missing F2"])
         diff, non_diff = repair_brief_probe(tool, self.root)
         return [observed(choices, ["claude", "codex"]), ids, diff], [err, observed(missing, ["codex: missing F2"]), non_diff]
 
