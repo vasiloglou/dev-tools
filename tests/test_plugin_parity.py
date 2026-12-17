@@ -35,7 +35,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 206 paths, 60 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 207 paths, 61 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -78,6 +78,20 @@ def test_parity_preview_accounting(repo, provider):
     assert preview(provider) == expected
 
 
+@pytest.mark.parametrize("side", SIDES)
+def test_codex_hooks_pair_rejects_unapproved_writes(repo, side):
+    path = "skills/coders/scripts/codex_hooks.py"
+    expected = json.loads((repo / CELLS).read_bytes())["observations"]["codex_hooks"]
+    done = run_installed_probe(repo, side, path, "codex_hooks", expected)
+    assert done.returncode == 0, done.stderr
+    installed = repo / "plugins" / side / path
+    original = installed.read_text()
+    installed.write_text(original.replace("args.confirm_sources and ", ""))
+    assert installed.read_text() != original
+    done = run_installed_probe(repo, side, path, "codex_hooks", expected)
+    assert done.returncode == 1 and path in done.stderr, done.stderr
+
+
 def test_parity_preview_launch():
     preview = runpy.run_path(str(ROOT / RUNNER))["preview_launch"]
     assert preview() == [1, 1]
@@ -90,9 +104,9 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 206
+    assert len(paths) == len(set(paths)) == 207
     assert len(cases["features"]) == 24
-    assert len(cases["documents"]) == 145 and len(cases["observations"]) == 47
+    assert len(cases["documents"]) == 145 and len(cases["observations"]) == 48
     for name, pair in {
         "dispatch": ["released-after-stop", "run-authority-wait"],
         "worker": ["verified-worker-close", "close-reconciliation-wait"],

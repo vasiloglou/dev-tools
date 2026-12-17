@@ -3220,7 +3220,7 @@ def sync_sources(root):
 SYNC_SCRIPTS = {
     f'skills/{skill}/scripts/{script}.py'
     for skill, names in {
-        'coders': 'coders_tool trial_comparison usage_accounting usage_capture usage_controller',
+        'coders': 'coders_tool codex_hooks trial_comparison usage_accounting usage_capture usage_controller',
         'commit-checks': ('audit check feature_choices governed install python_contracts reach_adopt '
                           'reach_changes reach_evidence reach_gate reach_probe reach_upgrade regex_review'),
         'components': 'components_index ontology_admission ontology_snapshot python_reach rules_check',

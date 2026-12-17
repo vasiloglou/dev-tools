@@ -1,0 +1,27 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The pair follows the verified installed dvt revision without changing project settings, preserves a previous snapshot during a broken install, and requires an explicit initial opt-in. New projects on either supported provider can use it. No live client qualification claim."
+  ],
+  "created": "2026-12-17T18:22:55.949995+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/codex-hook-updates/notes/phase-1-spec.md",
+      "sha256": "4b71bcb422f6430fca07fd082ccc25809fd3f163b117d77fe98117e01ce3f426"
+    },
+    {
+      "path": ".planning/milestones/codex-hook-updates/notes/phase-1-source.diff",
+      "sha256": "522b8a8bde1e7899f39f531cb43e328f562a6fd9c95136eabe10eecfa7bc00f4"
+    }
+  ],
+  "head": "78d5978367036cb0078f1d6cb38da0d0406d2335",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Perform an independent phase 1 implementation DIFF review against the approved spec. The explicit file packet contains the full source diff including tests, packaging and instructions, omitting generated mirrors and repository bookkeeping. Review correctness, trust boundaries, interruption and upgrade, data and consent, passive diagnosis, tests and code fitted to fixtures. Give concrete reproducible inputs and precise file locations. Classify blocking, hardening and completeness, with an explicit verdict. This is a read-only packet, do not use tools.",
+  "subject": "spec",
+  "version": 1
+}

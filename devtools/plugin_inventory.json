@@ -9,6 +9,7 @@
     "bin/dvt-python",
     "skills/coders/SKILL.md",
     "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/codex_hooks.py",
     "skills/coders/scripts/trial_comparison.py",
     "skills/coders/scripts/usage_accounting.py",
     "skills/coders/scripts/usage_capture.py",

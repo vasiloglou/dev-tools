@@ -332,6 +332,11 @@ command structures such as shell wrappers, redirections and unresolved
 journal or trace expressions leave capture unknown. Check effective
 declarations before taking any action.
 
+For new installed Codex capture, the doctor also recognizes the exact stable
+pair written by `codex_hooks.py` for the selected provider. This checks
+declarations only. Inspect the private active revision and verify a fresh
+turn with the coders skill before relying on capture.
+
 For `stale_reference`, replace both old version paths with the selected
 observer and review trust. For `observer_missing`, inspect or repair that
 delivery. For `handlers_disabled`, preserve the user's choice to keep capture

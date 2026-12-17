@@ -252,6 +252,47 @@ the local refusal and require fresh admission at implementation entry.
 
 At setup and after upgrades, authenticate the active installation and absolute Python 3.11+ independently. Inspect existing commands as text. Never run a discovered command or select the newest cache folder. Check `hook --help` only on the verified copy of `skills/coders/scripts/usage_capture.py`. Resolve the paths before writing the settings. Replace each angle-bracket placeholder with its actual value. Quote literal arguments for the client's shell, then JSON-escape the command. On POSIX use Python's `shlex.join` on the argument list and put `-E -s -S -B` between the interpreter and script to suppress environment overrides, site imports and bytecode writes.
 
+#### New Codex projects with an installed plugin
+
+After the owner opts into native capture, use the stable pair by default on
+POSIX with the standard Git marketplace at `~/.codex`, dvtm or dvtp, and an
+ordinary Git checkout. Versioned cache paths disappear on upgrades. Set
+`P` to the verified installed plugin root, `DVT_PYTHON` to a trusted stable
+absolute interpreter, `JOURNAL` to the private journal and `TRACES` to the
+authorized sessions directory. Export `DVT_PYTHON`. From the project root run
+
+```sh
+"$P/bin/dvt-python" -I -S -B "$P/skills/coders/scripts/codex_hooks.py" preview --project "$PWD" --journal "$JOURNAL" --trace-root "$TRACES"
+```
+
+Review both events, the exact command, source and automatic update permission
+with the owner. Inspect all effective sources, including user, managed,
+inherited, inline, plugin and external controllers. Require a single producer
+and exclusive settings access. Keep settings untracked. Honor **Skip setup**.
+Use the printed token only with approval covering this proposal.
+
+```sh
+"$P/bin/dvt-python" -I -S -B "$P/skills/coders/scripts/codex_hooks.py" apply --project "$PWD" --journal "$JOURNAL" --trace-root "$TRACES" --approve TOKEN --confirm-sources
+```
+
+On refusal inspect the sources again. Never append the manual template to
+work around a conflict. On success review and trust both definitions in Codex
+and perform the fresh checks below. Leave trust and disabled states to the owner.
+
+The first event after an update checks the local dvt Git revision, provider
+manifest and installed capture and accounting files. The private launcher
+keeps project commands unchanged across compatible releases. Inspect
+`~/.local/share/dev-tools/codex-hooks/PROVIDER/active.json` for the revision.
+An interrupted or incompatible update leaves the previous pair running with
+`update-pending.txt` beside it. Repair the installation and verify a fresh turn.
+A damaged active pair stops capture. Review launcher replacement separately
+across every project using that provider. To withdraw, disable or remove only
+this pair in the client and remove private copies only after the last user.
+
+#### Direct setup and client review
+
+For synced delivery, Claude Code or another unsupported installation, use the
+reviewed direct setup below. For enrolled repairs follow the signed procedure.
 Merge the two synchronous command handlers into the existing `hooks` object in the active worktree's settings file. Substitute `codex` or `claude` for `<HARNESS>`.
 
 ```json

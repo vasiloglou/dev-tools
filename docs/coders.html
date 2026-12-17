@@ -187,7 +187,33 @@ qwen/qwen4-max	1	1/1 (100.0%)	1	4	7	0</pre></div>
       original file. Keep all other settings. Review new code or permissions separately.
       Reload, verify trust and repeat both driver checks below.</li>
   </ol>
-  <h3>Local command hooks</h3>
+  <h3 id="stable-codex-hooks">Stable Codex hooks for new projects</h3>
+  <p>Choose native capture separately from workflow routing. With either
+    installed plugin on POSIX, the standard Git marketplace in <code>~/.codex</code>
+    and an ordinary Git checkout, use the coders skill’s preview. Keep
+    <code>.codex/hooks.json</code> local and untracked. Select a stable Python
+    3.11+ path and export it as <code>DVT_PYTHON</code>. Set <code>P</code> to the verified plugin directory and choose
+    the private journal and authorized trace directory.</p>
+  <pre class="code">"$P/bin/dvt-python" -I -S -B "$P/skills/coders/scripts/codex_hooks.py" preview --project "$PWD" --journal "$JOURNAL" --trace-root "$TRACES"</pre>
+  <p>Inspect all effective sources first, including inherited and disabled
+    hooks and any stream controller. Only with the owner’s approval of the
+    exact commands, data access and future updates, repeat with
+    <code>apply</code> in place of <code>preview</code> and append
+    <code>--approve TOKEN --confirm-sources</code> using the printed token.
+    Review and trust both events in Codex, then verify a fresh turn.
+    On refusal, investigate before changing any settings.</p>
+  <p>On the first event after a compatible update the private launcher checks
+    the installed files against the local dvt Git revision. The project’s
+    commands stay the same. Inspect <code>active.json</code> in
+    <code>~/.local/share/dev-tools/codex-hooks/PROVIDER/</code> for the selected
+    revision. If <code>update-pending.txt</code> appears, the previous copy
+    remains in use. Repair the installation and verify again. A damaged
+    active copy stops capture. Review any launcher replacement separately.
+    To opt out, remove only the pair you approved. Other projects may share
+    the same private launcher.</p>
+  <h3>Direct local command hooks</h3>
+  <p>Use this alternative for synced delivery, Claude Code or other unsupported
+    installations. Never add it alongside a stable pair.</p>
   <p>For a new pair on POSIX, insert <code>-E -s -S -B</code> after the Python
     path in both commands. Use Python's <code>shlex.join</code> on the argument
     list before JSON encoding. This keeps paths literal and suppresses bytecode writes.</p>

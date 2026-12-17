@@ -240,10 +240,11 @@
     },
     "usage": {
       "mode": "both",
-      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Record a delegated child and replay its partial phase totals by digest. Measure a scoped Codex helper and replay its launch totals from a private snapshot. Inspect the Codex target with qualification pending. Advance and resume one ordinary roadmap through local close for each harness.",
-      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Reject a child event claiming implementation authority and a different independent journal without changing private state. Refuse a duplicate helper dispatch and a relocated launch journal. Refuse controller inspection for an unsupported client. Stop before a revoked local close for each harness. Refuse the opposite provider before authorization or workflow effects on each harness.",
+      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Record a delegated child and replay its partial phase totals by digest. Measure a scoped Codex helper and replay its launch totals from a private snapshot. Inspect the Codex target with qualification pending. Advance and resume one ordinary roadmap through local close for each harness. Install one stable Codex pair from the verified provider.",
+      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Reject a child event claiming implementation authority and a different independent journal without changing private state. Refuse a duplicate helper dispatch and a relocated launch journal. Refuse controller inspection for an unsupported client. Stop before a revoked local close for each harness. Refuse the opposite provider before authorization or workflow effects on each harness. Refuse setup without a single-source confirmation.",
       "owners": {
         "skills/coders/scripts/usage_accounting.py": "@usage_accounting",
+        "skills/coders/scripts/codex_hooks.py": "@codex_hooks",
         "skills/coders/scripts/usage_capture.py": "@usage_capture",
         "skills/coders/scripts/usage_controller.py": "@usage_controller"
       }
@@ -421,12 +422,12 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "bf99bc47ca7b03d9a3f5ded11d00178c726f60a4ebcf78ba1a0dfe2f4f5dfa5b",
-      "dvtm": "f4df26f9bdcf8498ab40dd6c2df3ccce8ccc5b9bfa098f31465a82e8284902d0"
+      "dvtp": "3d9ce302a65eb4e56583d6252dc44eef2390646ea9f57acf012c56be321c8eba",
+      "dvtm": "c1fa5f022f76d3a426e0b8366012caef67f996c67ea7eae92d3bbcc1abcf0c5c"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "65acff9f371d24d536f33467c877f82b557e5af1d46514109efa14369e87be73",
-      "dvtm": "cf0b6f2afa3a98c4dc1d3d8d1153fe09273ccec3c626d89ea1a656cecbde8a81"
+      "dvtp": "d4112dd55d95bc38b0caf8eb1a6833571c7756a880bae9797ee1ff5960c28850",
+      "dvtm": "8341147139981477fc5850d6bab7802c4d087950e19f8322afed1a26f065bc8b"
     },
     "skills/commit-checks/references/components-check.yml": "418a54d98879ca7aad0525ac5c4a44c45ecf658ba3dc3186e4dd8cce4baa7cf9",
     "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
@@ -640,8 +641,8 @@
       "dvtm": "178e48d2cb5cc0c79704d2b297f268ce588fec2627740b7bf7e0463982142684"
     },
     "skills/workflow-routing/SKILL.md": {
-      "dvtp": "ed4801a2fb6ba0715b343c443279328b89dff56b7626e6396723798b8e96af76",
-      "dvtm": "d6729a1bd79cfa4b3b74810ec2c60849ecc6e80178860235c3e171e963e1165a"
+      "dvtp": "b8beea5940f576284d0065e40efa3139ef3484a555ea292a6341a91264766ddc",
+      "dvtm": "7fcc10b35c1667f72a01a45bf053d2e81b30e2eccc4123e34f67776ce44f0098"
     },
     "skills/commit-checks/references/feature-inventory.json": "8b27875f16a1c619d85790611e8821631f0819e6f25c3a2f13c7eed2c0679ca7"
   },
@@ -1055,6 +1056,10 @@
         ["", "usage accounting: invalid delegated import or private destination\n"],
         "usage accounting: invalid delegated import or private destination"
       ]
+    ],
+    "codex_hooks": [
+      2,
+      "Review the current preview and confirm a single capture source."
     ],
     "usage_capture": [
       [

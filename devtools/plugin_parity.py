@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "2e7abc77da2df18b092fa641cc622a7b6512dd331f9746ca97d11a52c8c57f8d"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "c23ddd8b61562926c70d4bd8e913dd7cbebd092e82fb5613b0343347f15af025"
+CASE_SHA256 = "692dd5efa4a92abb4b0a7a38ee3dfecefa80c3fcd0c0b2cd2c92498c4ec5c9ff"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -122,6 +122,7 @@ ADDITIONS |= {f"skills/{entry}/scripts/{name}.py"
               for name in ("milestone_permissions", "milestone_grants", "milestone_intake", "local_review")}
 ADDITIONS.add("skills/components/references/phase-prerequisite-rules.json")
 ADDITIONS.add("skills/coders/scripts/usage_controller.py")
+ADDITIONS.add("skills/coders/scripts/codex_hooks.py")
 ADDITIONS.update({"skills/gnd-existing-applications/SKILL.md", "skills/gnd-existing-applications/agents/openai.yaml"})
 ADDITIONS.update({"skills/dependency-exposure/SKILL.md", "skills/dependency-exposure/agents/openai.yaml",
                   "skills/dependency-exposure/scripts/partition_forecast.py",
@@ -1712,6 +1713,51 @@ print(sys.argv[1])
         listing = command(path, *args, "--repo", sibling, "--runs")
         require(_snapshot(journal.parent) == before, "checkout check changed the synthetic fixture")
         return dict(local=local, foreign=foreign, listing=listing)
+
+    def codex_hooks(self, path):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            project = project_at(home)
+            env = environment(home)
+            provider = self.plugin.name
+            codex = home / ".codex"
+            market = codex / ".tmp/marketplaces/dvt"
+            package = market / "plugins" / provider
+            source = "https://github.com/vasiloglou/dev-tools.git"
+            manifest = Path(".claude-plugin/plugin.json")
+            script = path.relative_to(self.plugin)
+            for name in (manifest, script, script.with_name("usage_capture.py"),
+                         script.with_name("usage_accounting.py")):
+                (package / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(self.plugin / name, package / name)
+            version = json.loads((package / manifest).read_bytes())["version"]
+            cache = shutil.copytree(package, codex / "plugins/cache/dvt" / provider / version)
+            invoke(market, "git", "init", "-q", "--template=", env=env)
+            invoke(market, "git", "remote", "add", "origin", source, env=env)
+            invoke(market, "git", "add", "plugins", env=env)
+            invoke(market, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                   "commit", "-qm", "Plugin", env=env)
+            rev = invoke(market, "git", "rev-parse", "HEAD", env=env)[0].strip()
+            (market / ".codex-marketplace-install.json").write_text(json.dumps(
+                dict(source_type="git", source=source, revision=rev)))
+            (codex / "config.toml").write_text(
+                f'[marketplaces.dvt]\nsource_type="git"\nsource="{source}"\n'
+                f'[plugins."{provider}@dvt"]\nenabled=true\n')
+            traces = codex / "sessions"
+            traces.mkdir()
+            args = ["--project", project, "--journal", home / "private/journal", "--trace-root", traces]
+            preview = json.loads(command(cache / script, "preview", *args, env=env)[0])
+            approve = ["apply", *args, "--approve", preview["token"]]
+            _, err = command(cache / script, *approve, env=env, code=1)
+            settings = project / ".codex/hooks.json"
+            require(not settings.exists(), "unconfirmed hook setup changed the checkout")
+            command(cache / script, *approve, "--confirm-sources", env=env)
+            hooks = json.loads(settings.read_bytes())["hooks"]
+            pair = [hooks[event][0]["hooks"][0]["command"] for event in ("UserPromptSubmit", "Stop")]
+            observed(pair, [preview["command"]] * 2)
+            require(str(cache) not in pair[0] and f"codex-hooks/{provider}/" in pair[0],
+                    "expected a stable provider launcher")
+            return len(pair), err.strip()
 
     def usage_controller(self, path):
         args = ["inspect", "--repo", str(self.root), "--client"]
@@ -4129,7 +4175,7 @@ def verified_probe_paths(requests, observations, tools):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 60, "coverage: expected 60 executable probes")
+    require(len(requests) == 61, "coverage: expected 61 executable probes")
     batches = probe_batches(requests)
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {(p, mode): pool.submit(installed_probes, p, batch)

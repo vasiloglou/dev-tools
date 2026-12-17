@@ -1,0 +1,35 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "These changes address phase 1 initial review findings on the approved new-project path without weakening the source or owner checks."
+  ],
+  "created": "2026-12-17T18:30:48.587869+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/codex-hook-updates/notes/phase-1-spec.md",
+      "sha256": "4b71bcb422f6430fca07fd082ccc25809fd3f163b117d77fe98117e01ce3f426"
+    },
+    {
+      "path": ".planning/milestones/codex-hook-updates/notes/phase-1-repairs.diff",
+      "sha256": "fc0dd60c400858da888027cfb2fe49fbd39ea75700d71ccd6d7cde47c1c009ee"
+    },
+    {
+      "path": "skills/coders/scripts/codex_hooks.py",
+      "sha256": "ed0a10596f08e32bcdf8c29761e95d01349281988a26488f712e0453e1d98164"
+    },
+    {
+      "path": "tests/test_codex_hooks.py",
+      "sha256": "ed775bce1f8d21a81b953e1b1a6d7f7f93ec3b39c651e3a3a2dfdc6ed60cf674"
+    }
+  ],
+  "head": "736e6e141b3bc1e4ee3d0c0898f4c2f44f862867",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review only the repair diff for phase 1 against the spec. Check for residual blocking defects in the repaired passive detector, journal boundary, NUL Git worktree records, concurrent fallback measurements, settings recheck and safe writes. The complete installer and fixture are supplied. Treat the client trust and complete inventory as separate owner duties. Read-only, no tools. Keep your answer within 350 words. Use explicit F1, F2 IDs only for actual findings and finish with VERDICT: APPROVE or CHANGES_REQUESTED.",
+  "subject": "spec",
+  "version": 1
+}
