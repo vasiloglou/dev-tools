@@ -1,0 +1,37 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-17T07:05:30.769311+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/verified-milestone-close-plan.md",
+      "sha256": "2768bcfed2b1985af989892d59c18bcb764fb8c47f54330d2f5c4587f622d0f5"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/001-plan.md",
+      "sha256": "6bf272681aa5356851ef459b0d0d7cca578d9b80790de47fbc766a32a3d9424d"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/002-phase-1.md",
+      "sha256": "505b0f5050c2faf905093831069d9e1ca92bcec5f9ce5aed81682ceee6fad889"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/phase-1-spec.md",
+      "sha256": "a02348eadcb8daeb3c8043e8ba39d871a99db834e64cad2ef7bec232c05c463b"
+    },
+    {
+      "path": ".planning/milestones/verified-milestone-close/notes/auto-intake.md",
+      "sha256": "df8caaf702606c9dce9e5c050470ede6bb76ee37fdbcdf217c4d44caf71ec315"
+    }
+  ],
+  "head": "7662091b48a76d26b0c6220641236213fe4429a0",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Check #176 against the simplified plan, phase evidence and documented boundaries. Identify any unsupported completion claim or concrete unmet obligation. Use F1, F2 etc. Do not run tests or change files.",
+  "subject": "close",
+  "version": 1
+}
