@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse coders.capture and coders.usage unchanged for event processing. Isolate Codex project setup, verified private release selection and installed lifecycle tests from signed grant repair.",
+  "files": [
+    "skills/coders/scripts/codex_hooks.py"
+  ],
+  "receipts": [
+    "39878d67f3e348cbbc3e5fe5dc7967be"
+  ],
+  "version": 1,
+  "id": "3aba2388ab7146848c726cdb4d7c1110"
+}

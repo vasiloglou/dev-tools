@@ -29681,6 +29681,23 @@
         "stdout": ""
       }
     },
+    "3b74fb9e73c82843378bb7700f9bc4cf876787ee7b28d2b0c2cbe959ed71fed9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Codex hook updates, phase 1. Select the fixed home and provider path for the new pair. Direct observer mismatch and stale versions still use the existing branch. The focused doctor fixtures cover both routes. The configured build root checks the generated exports on each side. It does not invoke capture_setup.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3b817b91bd798434f51a4223a339339f1932366046c25e807146e10686747915": {
       "base": {
         "argv": [
@@ -44264,6 +44281,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:main line 988. The new capture operations precede the original inspect, revoke, signed apply, prepare and unknown-command refusal branches. Each old branch retains its original parsing, effect and failure behavior. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "577debb452e5538e02724ae9f3ee4962c2cb528c68a73734fa6408e2c7a22e43": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Codex hook updates, phase 1. Preserve the direct command parser and handle the exact stable Codex prefix separately. Both plugin fixtures exercise the passive parser. The configured build root checks the generated exports on each side. It does not invoke capture_command.",
       "head": {
         "argv": [
           "--check"
@@ -92499,6 +92533,23 @@
         "stdout": ""
       },
       "disposition": "Integration #174. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 958, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b4725a5514ea5e715b1ebb97298501385421fdc16b05945d725f4db1d0140169": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Codex hook updates, phase 1. Require the new release summary with 207 paths and 61 executable pairs. The paired installed probe and release refusal tests cover that separate command. The configured build root checks the generated exports on each side. It does not invoke check_behavior.",
       "head": {
         "argv": [
           "--check"

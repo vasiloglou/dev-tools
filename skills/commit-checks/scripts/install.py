@@ -753,8 +753,15 @@ def capture_command(handler, harness, *, effective, delivery_root=None):
             or any(re.search(r"[\x00\r\n$\x60;|&<>*?\[\]]", word) for word in words)):
         return UNSUPPORTED_COMMAND
     args = words[1:]
-    while args and args[0] in ("-I", "-B", "-u"):
-        args.pop(0)
+    stable = args[:4] == ["-E", "-s", "-S", "-B"]
+    if stable:
+        args = args[4:]
+        if (harness != "codex" or command != shlex.join(words) or len(args) != 8
+                or args[2:5] != ["--harness", "codex", "--journal"] or args[6] != "--trace-root"):
+            return UNSUPPORTED_COMMAND
+    else:
+        while args and args[0] in ("-I", "-B", "-u"):
+            args.pop(0)
     if len(args) < 2 or args[1] != "hook" or not Path(args[0]).is_absolute():
         return UNSUPPORTED_COMMAND
     flags = {}
@@ -772,7 +779,8 @@ def capture_command(handler, harness, *, effective, delivery_root=None):
         return UNSUPPORTED_COMMAND
     if any(not Path(v).is_absolute() or ".." in Path(v).parts for k, v in flags.items() if k != "--harness"):
         return ()
-    return (Path(args[0]), flags.get("--journal"), flags.get("--trace-root"), handler.get("enabled", True))
+    parsed = (Path(args[0]), flags.get("--journal"), flags.get("--trace-root"), handler.get("enabled", True))
+    return (*parsed, command) if stable else parsed
 
 
 def stale_observer(target, context):
@@ -843,7 +851,7 @@ def capture_setup(root, context, inspect_local):
         return "unknown", "unsupported", "selected"
     if pair[0] != pair[1] or not pair[0][0]:
         return PARTIAL
-    target, _, _, enabled = pair[0][0]
+    target, _, _, enabled, *stable = pair[0][0]
     if disabled or not enabled:
         return "broken", "handlers_disabled", "selected"
     observer = context["observer"]
@@ -851,7 +859,13 @@ def capture_setup(root, context, inspect_local):
         if context["delivery"] == "sync":
             return PARTIAL
         return "unknown", "unread", "selected"
-    if target != observer:
+    if stable:
+        provider = context["provider"]
+        if (context["delivery"] != "plugin" or provider not in ("dvtm", "dvtp")
+                or target != Path.home() / ".local/share/dev-tools/codex-hooks" / provider
+                / "skills/coders/scripts/usage_capture.py"):
+            return "unknown", "unsupported", "selected"
+    elif target != observer:
         evidence = "stale_reference" if stale_observer(target, context) else "unsupported"
         return "unknown", evidence, "selected"
     if not observer.is_file():

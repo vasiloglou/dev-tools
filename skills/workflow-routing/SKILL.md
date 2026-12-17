@@ -91,6 +91,12 @@ and native group agree. Restore any edited definition before retrying.
 The managed SessionStart command adds no capture producer. Follow the separate
 choices, catalog validation, hook and CI instructions before relying on setup.
 
+During fresh adoption, if the owner selects native Codex usage capture, continue
+with **Native phase capture setup** in the installed coders skill. For the standard
+dvt Git installation, preview its stable pair with `codex_hooks.py`. Do this
+separately from routing, even without the monitor. Honor **Skip setup** and
+existing sources. Do not add hooks for a stream controller.
+
 ### Developer permission
 
 Configure the trusted launcher to supply an absolute `DVT_PYTHON` (3.11+)
