@@ -1,0 +1,540 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index a030e864..6c0f99f3 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -768,7 +768,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +14 more (graph.md)
+ - run_by: plugins.release
+ - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
+-- reread: 2026-12-16. The parity inventory pins the catalog that recognizes the component index from 0.1.96 and 0.2.0. 2026-12-16. The catalog pins the guidance in both installations and the workflow for the two-pass regex reader. The installed probe checks both script digests against that workflow and distinguishes managed dispatch from a substituted checker.
++- reread: 2026-12-16. Probe the installed regex checker along with the separate provider batches and keep historical component index upgrades in the catalog.
+ 
+ ### plugins.release
+ - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax.
+@@ -782,7 +782,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-16. The release check uses the updated runner and catalog fixture digests for supported upgrades. 2026-12-16. Release and local CI pin the same runner and catalog for managed and stale regex dispatch. The required counts and release procedure are unchanged.
++- reread: 2026-12-16. The release gate and CI both require 198 exported paths, 57 executable pairs and zero skipped checks. Both use the same pinned runner and upgrade catalog.
+ 
+ ## Taking the skills into a project
+ 
+@@ -1127,7 +1127,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-16. CI and release agree on the reviewed parity inputs after the historical component index digest update. 2026-12-16. The 0.2.58 build adds the same commit-checks reader to both exports. The release gate checks the installed behavior and independent catalog before tagging.
++- reread: 2026-12-16. Version 0.2.58 combines the new commit checker with batched parity checks for both providers. The feature mutation targets the JSON feature output and leaves readiness output alone.
+ 
+ ### subsystem.rule_check
+ - does: For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index c66e61d2..b6fe98ef 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -25787,7 +25787,7 @@
+         "stdout": ""
+       }
+     },
+-    "377760e8aa0abb67a9c89994ab374127ac3603e8493c8cacc8986aaaf198c7f7": {
++    "376cca4d442688acfc627b7960c8891a4442fbc64048af685a036447c8d9ef60": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -25795,7 +25795,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:companions directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
++      "disposition": "Python regex review phase 3 (cumulative). The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in readiness_report (subject commit-checks.scripts.install:readiness_report, line 142). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -25804,7 +25804,7 @@
+         "stdout": ""
+       }
+     },
+-    "377e06fe364aab2e60905b6eb4b2b9f9e64dbd01c3e56ebfa9bed3540853d5d8": {
++    "377760e8aa0abb67a9c89994ab374127ac3603e8493c8cacc8986aaaf198c7f7": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -25812,7 +25812,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations line 137. Retained. The equipment copy supplies the rules checker only if the native path is absent and no explicit mapping selected it. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
++      "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:companions directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -25821,7 +25821,7 @@
+         "stdout": ""
+       }
+     },
+-    "3784a3ef468542badd560351b83f192862152f489c572c4c39ad02c4d9593d5a": {
++    "377e06fe364aab2e60905b6eb4b2b9f9e64dbd01c3e56ebfa9bed3540853d5d8": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -25829,7 +25829,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
++      "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations line 137. Retained. The equipment copy supplies the rules checker only if the native path is absent and no explicit mapping selected it. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -25838,7 +25838,7 @@
+         "stdout": ""
+       }
+     },
+-    "3784b6fbac3204d09b8dc8aaf4276f62312f6dcd019355f92367a8e397f00220": {
++    "3784a3ef468542badd560351b83f192862152f489c572c4c39ad02c4d9593d5a": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -25846,7 +25846,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "Workflow routing, roadmap_facts at base line 141. Preserve decoding of double-quoted registration maps in phase_registrations. Replay the build for packaging at both endpoints. test_primary_phase_ownership_and_registrations and test_branch_prefix_settings_worktree_and_committed exercise the reader.",
++      "disposition": "The shipped builder check is replayed against both snapshots. The plugin layout and pin-generation tests inspect the output directly.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -25855,7 +25855,7 @@
+         "stdout": ""
+       }
+     },
+-    "378617f214c8d5181aada9a30672ef5b9c3001a25112db8993f5b83b0bb9de47": {
++    "3784b6fbac3204d09b8dc8aaf4276f62312f6dcd019355f92367a8e397f00220": {
+       "base": {
+         "argv": [
+           "--check"
+@@ -25863,7 +25863,7 @@
+         "expect": 0,
+         "stdout": ""
+       },
+-      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 230). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
++      "disposition": "Workflow routing, roadmap_facts at base line 141. Preserve decoding of double-quoted registration maps in phase_registrations. Replay the build for packaging at both endpoints. test_primary_phase_ownership_and_registrations and test_branch_prefix_settings_worktree_and_committed exercise the reader.",
+       "head": {
+         "argv": [
+           "--check"
+@@ -27128,23 +27128,6 @@
+         "stdout": ""
+       }
+     },
+-    "3a16ecf12ededb3e662a32edffa8840beae1ed03121148e8fecae4fbb2acd0ce": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review phase 2. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base lines 3004\u20133014), the solo and dual routing loop remains intact. It still validates each cell and compares both providers after the new regex probe.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "3a1855bfcff39743a2e6cee16f4ab4a8b4a877253b88649d84dd3f1b5c4929d8": {
+       "base": {
+         "argv": [
+@@ -42497,23 +42480,6 @@
+         "stdout": ""
+       }
+     },
+-    "592e8861aceea8cdbea339f6f4f8e64d060c4f3fc1ffd9d8b2412ab011a74009": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review phase 2. Replay the build root with the inventory on both revisions. In devtools/plugin_parity.py check (base line 3017), the skip count still includes every missing solo or dual matrix cell. The new executable probe expands the verified paths and leaves the zero-skip requirement intact.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "592ec49144e8848bf55a776ff78a73912bd71b1c2633fc70536556319754c823": {
+       "base": {
+         "argv": [
+@@ -70151,6 +70117,23 @@
+         "stdout": ""
+       }
+     },
++    "91cc6ee6785269f267310ed68792c1536c96aab0c59cd554e0bfa57c2282de7e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 3 (cumulative). The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 230). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "91d54cf135e6c260dcf90de1536001fe5429957e2a22ee2ea03110e93850d77c": {
+       "base": {
+         "argv": [
+@@ -72586,23 +72569,6 @@
+         "stdout": ""
+       }
+     },
+-    "9737fc061b61772168ccf3dc7247245090a2f76856b063a039b0ae4449a5ea22": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in readiness_report (subject commit-checks.scripts.install:readiness_report, line 142). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "97453a9c9c50630fec3d3bfd8f219cbd1748a4dd5c3ab92018ca0158b4832dc7": {
+       "base": {
+         "argv": [
+@@ -94218,23 +94184,6 @@
+         "stdout": ""
+       }
+     },
+-    "c437cebca0c4046757abc14a90b4688f466e0db8dd734e7139fdc0bf30565304": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 230). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "c4435c3ef12dc18ab8ffdf802c5324534f68ff281fca3efd6be29ea06e071782": {
+       "base": {
+         "argv": [
+@@ -103322,23 +103271,6 @@
+         "stdout": ""
+       }
+     },
+-    "d6d4f8498c081e85652393148c697cf8cfda27e13e3fb3ce0a83eef22b13919f": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in readiness_report (subject commit-checks.scripts.install:readiness_report, line 142). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "d6d57f636ebd057e0b63d06d1a79598ac9b6d53bd71f9dcb13c77dcc1a0edfe5": {
+       "base": {
+         "argv": [
+@@ -105290,23 +105222,6 @@
+         "stdout": ""
+       }
+     },
+-    "dafd671aa628ee3bf31f1e919f4d5cf587b97f9c43bb395d402621eab405d014": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review phase 2. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 238). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "db077089c0a4451c68a305ad2c3a5d21f2852c539dcf3f411ef84a539fe932b5": {
+       "base": {
+         "argv": [
+@@ -105429,23 +105344,6 @@
+         "stdout": ""
+       }
+     },
+-    "db29b8c2e231024fb221d03688c8699bbbaafc68b42572b4a7dbe095ebe77a4c": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review phase 2. Replay the build root with the inventory on both revisions. In devtools/release_plugins.py check_behavior (base line 222), the release still stops on failed or incomplete parity output. The regex companion raises the required totals to 197 paths and 57 executable pairs with zero skips.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "db2bdefbfef59b42ee0c88eab32865ec02c3b3109590f470da35b426c20009ac": {
+       "base": {
+         "argv": [
+@@ -109655,6 +109553,23 @@
+         "stdout": ""
+       }
+     },
++    "e424122e0d2a2e79c5013d3e529d3677c0937a8661aa2ac00d44cd9367a1be5a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 3 (cumulative). Replay the build check with the export inventory on both revisions. The refusal in devtools/release_plugins.py check_behavior at line 222 still rejects failed and incomplete probes. The combined catalog now requires 198 paths, 57 executable pairs and zero skipped cases.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e428b9df1788795b50f85c205465a356d45026848a498dcb079fdec0bb3193b1": {
+       "base": {
+         "argv": [
+@@ -111225,6 +111140,23 @@
+         "stdout": ""
+       }
+     },
++    "e71ddf6f80c49d4a3691536da77a598de7167fbdc176efbb2bfcbe4758e477f3": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 3 (cumulative). Replay the build root with the inventory on both revisions. In skills/commit-checks/scripts/check.py snapshot (base line 743), per-parent validation replaces the aggregate merge ID check. Each parent must match the HEAD hash length, contain lowercase hex and resolve to a commit.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e72814804cf6ace5dd055958326d14b17c9a4830569927173edb1fa0d31131b0": {
+       "disposition": "Probes.install at 818, len. Include the verified number of table rows in the returned observation without counting guidance as rows. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+       "head": {
+@@ -112310,23 +112242,6 @@
+         "stdout": ""
+       }
+     },
+-    "e942e55655a49f0761ef9ec7113f6860d137c75d69c2dc13f7d84676ccaa9422": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review phase 2. Replay the build root with the inventory on both revisions. In skills/commit-checks/scripts/check.py snapshot (base line 743), per-parent validation replaces the aggregate merge ID check. Each parent must match the HEAD hash length, contain lowercase hex and resolve to a commit.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "e943fb092942f76a74da86c435ef22421e12207183819dde598b2e2414d39c7b": {
+       "base": {
+         "argv": [
+@@ -114094,6 +114009,23 @@
+         "stdout": ""
+       }
+     },
++    "ed22dc8e7d0035dfb185cbe79d2d1f88df5fb3e8f59e134e60f63c3ef4fba045": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 3 (cumulative). The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 238). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "ed2f0f94d7a8b6e31f324f1f04d3f95ca96605cb13678822650075cb5522e487": {
+       "disposition": "Probes.install at 1135, gaps.append. Record the duplicate handler evidence after checking the complete Claude report. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+       "head": {
+@@ -118241,6 +118173,23 @@
+         "stdout": ""
+       }
+     },
++    "f57430fdb8aa24da4dfb7bccf73b9c536aa296f734518c60ac3891032e30a220": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 3 (local). Replay the build check with the export inventory on both revisions. The refusal in devtools/release_plugins.py check_behavior at line 222 still rejects failed and incomplete probes. The combined catalog now requires 198 paths, 57 executable pairs and zero skipped cases.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f57501b7db861d2e4b8df8fa9025492693bed0d95b00fa6fd4d9822c5edcfaac": {
+       "disposition": "locations line 295, Path.is_relative_to. Confine passive plugin discovery to the project and exclude client discovery roots as installations. The build checks packaged scripts. The checker preview exercises locations, with delivery-specific cases in test_feature_corpus.",
+       "head": {
+diff --git a/.planning/milestones/python-regex-review/notes/phase-3-REACH-START.json b/.planning/milestones/python-regex-review/notes/phase-3-REACH-START.json
+new file mode 100644
+index 00000000..9f6eb180
+--- /dev/null
++++ b/.planning/milestones/python-regex-review/notes/phase-3-REACH-START.json
+@@ -0,0 +1 @@
++{"base": "993c0a212b0c892756b33d65f3cc0c53cc4bc9c4", "start": "63ffcc192662cb6dc29f3c4c658524d4cc4f7e90", "target": "origin/main", "target_sha": "993c0a212b0c892756b33d65f3cc0c53cc4bc9c4", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/python-regex-review/notes/phase-3-progress.json b/.planning/milestones/python-regex-review/notes/phase-3-progress.json
+new file mode 100644
+index 00000000..3fd68ddd
+--- /dev/null
++++ b/.planning/milestones/python-regex-review/notes/phase-3-progress.json
+@@ -0,0 +1,10 @@
++{
++  "action": "start",
++  "approval_sha256": "ab901e6d5e62703784a76171b972f6c28b42d11f138595ad4a6d78d1f507b52a",
++  "head": "63ffcc192662cb6dc29f3c4c658524d4cc4f7e90",
++  "milestone": "python-regex-review",
++  "phase": "phase-3",
++  "planning_dir": ".planning",
++  "previous": null,
++  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
++}
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 5d467511..7512607d 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -47,7 +47,7 @@ for name, expected in {
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+         sys.exit(f"plugin parity: missing or unreviewed {name}")
+ PY
+-  expected='^plugin parity: 8 solo, 12 dual, 197 paths, 57 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
++  expected='^plugin parity: 8 solo, 12 dual, 198 paths, 57 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+   if ! report=$(python3 -I -S -B devtools/plugin_parity.py) || ! [[ $report =~ $expected ]]; then
+     echo "plugin parity failed or returned incomplete evidence" >&2
+     exit 1
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 1184f20e..3ae55768 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -217,7 +217,7 @@ def check_behavior(head: str) -> None:
+         done = subprocess.run([sys.executable, "-I", "-S", "-B", runner], cwd=folder, env=env,
+                               capture_output=True, text=True)
+         if done.returncode or not re.fullmatch(
+-                r"plugin parity: 8 solo, 12 dual, 197 paths, 57 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
++                r"plugin parity: 8 solo, 12 dual, 198 paths, 57 executable pairs, 0 skipped, sha256=[0-9a-f]{64}\n",
+                 done.stdout):
+             raise Stop("plugin parity: " + (done.stderr.strip() or "missing or incomplete evidence"))
+         print(done.stdout, end="")
+diff --git a/tests/test_plugin_parity.py b/tests/test_plugin_parity.py
+index c9104c5d..c7f18846 100644
+--- a/tests/test_plugin_parity.py
++++ b/tests/test_plugin_parity.py
+@@ -35,7 +35,7 @@ def gate(root):
+ 
+ def check_summary(done):
+     assert done.returncode == 0, done.stderr
+-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 197 paths, 57 executable pairs, "
++    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 198 paths, 57 executable pairs, "
+                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
+ 
+ 
+@@ -76,7 +76,7 @@ def test_offline_parity():
+ def test_independent_cases_cover_the_verified_union():
+     cases = json.loads((ROOT / CELLS).read_bytes())
+     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
+-    assert len(paths) == len(set(paths)) == 197
++    assert len(paths) == len(set(paths)) == 198
+     assert len(cases["features"]) == 23
+     assert len(cases["documents"]) == 140 and len(cases["observations"]) == 44
+     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
+@@ -1919,7 +1919,7 @@ def test_parity_pool_overlaps_and_validates_in_canonical_order(tmp_path, monkeyp
+         for lane in ("solo", "dual"):
+             evidence[lane] = {cell: cell.split("/")[1:] for cell in cases[lane]}
+         checksum = hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()
+-        assert summary == ("8 solo, 12 dual, 196 paths, 56 executable pairs, "
++        assert summary == ("8 solo, 12 dual, 196 paths, 57 executable pairs, "
+                            f"0 skipped, sha256={checksum}")
+         assert validated == [(lane, cell) for lane in ("solo", "dual") for cell in cases[lane]]
+     assert sorted(submitted) == sorted((side, mode) for side in SIDES for mode in runner["MODES"])
+diff --git a/tests/test_release_plugins.py b/tests/test_release_plugins.py
+index 2555418e..75fabdee 100644
+--- a/tests/test_release_plugins.py
++++ b/tests/test_release_plugins.py
+@@ -304,7 +304,7 @@ def test_the_first_release_tags_the_version_in_the_tree(repo):
+     preview = release(repo, "tag", "--dry-run")
+     assert preview.returncode == 0 and not git(repo, "tag"), preview.stderr
+     evidence = preview.stdout.splitlines()[0]
+-    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 197 paths, 57 executable pairs, 0 skipped, sha256=")
++    assert evidence.startswith("plugin parity: 8 solo, 12 dual, 198 paths, 57 executable pairs, 0 skipped, sha256=")
+     # The history before the first release predates the plugins: the notes do not list it.
+     assert preview.stdout.rstrip().endswith("- First release.") and "start" not in preview.stdout.split("\n\n", 2)[-1]
+     done = release(repo, "tag")
+@@ -561,7 +561,7 @@ def corrupt_behavior(repo, fault):
+         cases["features"]["usage"]["positive"] = "Skipped until later"
+         fixture.write_text(json.dumps(cases, indent=2) + "\n")
+     else:
+-        summary = "plugin parity: 8 solo, 12 dual, 197 paths, 57 executable pairs, 0 skipped, sha256=" + "0" * 64
++        summary = "plugin parity: 8 solo, 12 dual, 198 paths, 57 executable pairs, 0 skipped, sha256=" + "0" * 64
+         if fault == "skipped":
+             summary = summary.replace("0 skipped", "1 skipped")
+         elif fault == "incomplete":

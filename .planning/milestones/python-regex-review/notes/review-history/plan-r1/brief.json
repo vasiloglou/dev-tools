@@ -1,0 +1,25 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The first example demonstrates same-change inventory expansion while the inventory test exits 0.",
+    "Neither order of split commits can supply an independent decision. Unchanged calls and line moves remain clean.",
+    "Existing projects retain their behavior and owners can distinguish the installed release, effective checker and rule coverage."
+  ],
+  "created": "2026-12-16T04:15:00.000082+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-regex-review/notes/python-regex-review-plan.md",
+      "sha256": "f2f0795b40dc85618a6256ca4075c54688ffb25e654617c5e5351f90eef4c318"
+    }
+  ],
+  "head": "4d48e3f54b8282ae3448ee362ee47f3f402405fd",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can both phases be implemented and verified as written for issue #173, including a trusted opt-in baseline, independent owner decisions, staged and cumulative checks in linked worktrees, and truthful diagnostics for missing or stale enforcement? Identify any concrete contradictions or missing acceptance cases.",
+  "subject": "plan",
+  "version": 1
+}

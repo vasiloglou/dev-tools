@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "55568c58e989acf61bab1adceb5de4c1519581d98d131b228279922ede703dd2"
+CASE_SHA256 = "9e7520e9617322ef69a4ed37ac59226baf3330bd8485e15ad96175aea4df4cd9"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -113,7 +113,7 @@ ADDITIONS = {f"skills/{entry}/scripts/{name}.py"
              for entry in ("process-phase", "process-roadmap-phase")
              for name in ("milestone_execution", "milestone_state", "milestone_tests", "phase_verification")}
 ADDITIONS.update({"skills/coders/scripts/trial_comparison.py",
-                  "skills/commit-checks/scripts/governed.py",
+                  "skills/commit-checks/scripts/governed.py", "skills/commit-checks/scripts/regex_review.py",
                   "skills/commit-checks/scripts/audit.py", "skills/commit-checks/scripts/feature_choices.py",
                   "skills/commit-checks/references/feature-inventory.json"})
 
@@ -1361,9 +1361,128 @@ print(sys.argv[1])
         bad.write_text('{"project_rules":0}')
         try:
             _, err = command(path, *args, code=2, reason="project_rules must be true or false")
-            return [active, info], err.strip()
+            with tempfile.TemporaryDirectory() as tmp:
+                home = Path(tmp).resolve()
+                project = project_at(home)
+                partial = shutil.copyfile(path, home / "check.py")
+                args = ["--root", project, "--staged"]
+                legacy = command(partial, *args)[0]
+                require("regex review exited 0" in legacy, "legacy check skipped")
+                (project / ".devtools/regex-review.json").write_text("{}")
+                invoke(project, "git", "add", ".devtools/regex-review.json")
+                unavailable = command(partial, *args, code=2)[0]
+                require("regex review exited 2" in unavailable and "restore regex_review.py" in unavailable,
+                        "missing required companion diagnostic")
+                return [active, info, observed(legacy.splitlines()[1], "regex review unselected")], [
+                    err.strip(), unavailable.split(": ", 2)[-1].split(" from ")[0]]
         finally:
             bad.unlink()
+
+    def regex_review(self, path):
+        """Run the installed checker against a candidate that would accept itself."""
+        require(path.is_file(), "missing regex_review.py")
+        checker = path.with_name("check.py")
+        installer = path.with_name("install.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp).resolve()
+            project = project_at(home)
+            source = project / "src/parser.py"
+            inventory = project / "tests/test_patterns.py"
+            policy = project / ".devtools/regex-review.json"
+            source.parent.mkdir()
+            inventory.parent.mkdir()
+            header = "import re\ndef parse(s):\n    return "
+            addition = header + r're.compile(r"\bexample\b")' + "\n"
+            source.write_text(header + "s\n")
+            inventory.write_text("expected = []\n")
+            empty = dict(version=1, roots=["src"], inventory=["tests/test_patterns.py"], decisions=[])
+            decision = dict(path="src/parser.py", symbol="parse", operation="compile",
+                            pattern={"str": r"\bexample\b"}, flags={"int": 0}, max_count=1,
+                            owner="Example", rationale="One flat token", review="EX-17")
+            approved = json.dumps(dict(empty, decisions=[decision]))
+            policy.write_text(json.dumps(empty))
+
+            def git(*args):
+                return invoke(project, "git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                              *args)[0].strip()
+
+            def bind():
+                command(installer, "--root", project, "--bind-regex-target", "refs/heads/main")
+
+            def check(code, *signals, replay=False):
+                args = ("--range", "refs/heads/main..HEAD") if replay else ("--staged",)
+                out, _ = command(checker, "--root", project, *args, code=code)
+                require(out.count(f"regex review exited {code}") == 1, "missing regex verdict")
+                if code == 0 and not replay:
+                    require("occurrence" not in out, "unexpected clean finding")
+                for signal in signals:
+                    require(out.count(signal) == 1, f"missing or repeated {signal}")
+                return [out[out.index(signal):out.index(signal) + len(signal)] for signal in signals]
+
+            git("add", ".")
+            git("commit", "-qm", "protected")
+            git("switch", "-qc", "topic")
+            bind()
+            clean = check(0, "regex review exited 0")
+            source.write_text(addition)
+            inventory.write_text(r'expected = [("compile", r"\bexample\b")]' + "\n")
+            git("add", ".")
+            site = "src/parser.py:3:12 parse compile occurrence 1 of 1"
+            notice = "tests/test_patterns.py"
+            staged = check(1, site, notice)
+            policy.write_text(approved)
+            git("add", ".")
+            check(1, site, notice)
+            policy.unlink()
+            substitute = project / ".devtools/commit-checks/scripts/check.py"
+            substitute.parent.mkdir(parents=True)
+            substitute.write_text("raise SystemExit(0)\n")
+            git("add", "-A")
+            check(1, site, notice)
+            git("commit", "-qm", "candidate")
+            check(1, site, notice, replay=True)
+            git("restore", "--staged", "--worktree", "--source=main", "--", ".devtools/regex-review.json")
+            git("commit", "-qam", "restore policy")
+            git("switch", "-q", "main")
+            git("commit", "--allow-empty", "-qm", "advance")
+            git("switch", "-q", "topic")
+            stale = "stale or mismatched regex target binding"
+            refusal = check(2, stale)
+            git("switch", "-q", "main")
+            policy.write_text(approved)
+            git("commit", "-qam", "owner decision")
+            git("switch", "-q", "topic")
+            bind()
+            drift = "reconcile .devtools/regex-review.json"
+            changed = check(2, drift, replay=True)
+            git("merge", "-q", "--no-edit", "main")
+            review = "covered by EX-17"
+            covered = check(0, review, notice, replay=True)
+            git("branch", "-f", "main", "HEAD")
+            bind()
+            source.write_text(addition * 2)
+            git("add", ".")
+            excess = "occurrence 2 of 2"
+            duplicate = check(1, excess)
+
+            workflow = (path.parents[1] / "references/components-check.yml").read_text()
+            for script in (checker, path):
+                pin = f'"{script.name}": "{digest(script.read_bytes())}"'
+                require(workflow.count(pin) == 1, f"stale release pin for {script.name}")
+
+            substitute.parents[1].rename(home / "candidate")
+            command(installer, "--root", project, "--prepare-manual")
+            git("config", "core.hooksPath", ".devtools/commit-checks/hooks")
+            args = ["--root", project, "--phase-readiness", "--target", "refs/heads/main"]
+            ready = json.loads(command(installer, *args)[0])
+            require(ready["checker"]["verified"] and ready["checker"]["sha256"] == digest(checker.read_bytes())
+                    and ready["checks"]["regex_review"]["selection"] == "protected"
+                    and ready["checks"]["project_rules"]["result"] == "unknown", "missing dispatch evidence")
+            substitute.write_text("raise SystemExit(0)\n")
+            stale = json.loads(command(installer, *args, code=1)[0])
+            require(not stale["checker"]["verified"] and stale["hook"]["fix"], "missing dispatch remedy")
+            return ([*clean, *covered, ready["hook"]["state"]],
+                    [staged[0], *refusal, *changed, *duplicate, stale["hook"]["state"]])
 
     def pre_commit(self, path):
         # Call the installed executable directly. No hook is installed or activated.
@@ -3386,7 +3505,7 @@ def verified_probe_paths(requests, observations, tools):
 def check():
     cases, owners, inputs = catalog()
     requests = probe_requests(cases)
-    require(len(requests) == 56, "coverage: expected 56 executable probes")
+    require(len(requests) == 57, "coverage: expected 57 executable probes")
     batches = probe_batches(requests)
     with ThreadPoolExecutor(max_workers=4) as pool:
         workers = {(p, mode): pool.submit(installed_probes, p, batch)

@@ -286,6 +286,45 @@ changed against d92a4b798d34e82caf998e17a13fbbd9123a3350 (d92a4b7): 3 file(s) di
 component index exited 0
 exit 1</pre></div>
   <p class="caption">Captured from the installed hook and the range command in the delivered workflow. Command trace lines containing temporary checkout paths are omitted.</p>
+  <h3 id="regex-review">Enable Python regex review</h3>
+  <p>A test that accepts a new pattern can still leave a review obligation.
+    The optional <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#python-regex-review">Python regex review guide</a>
+    gives the policy format and the commands for both clients. Installing a plugin
+    or syncing its files leaves this check unselected.</p>
+  <p>Use an interpreter that accepts the project's syntax and can build its Python
+    symbol tables. A failure in either stage exits 2 and identifies the source file.
+    A new uncertain binding exits 1. Use a dedicated import alias before seeking
+    a literal approval.</p>
+  <p>First deliver the hook, checker and <code>regex_review.py</code>. Require an independent
+    check of the target and actual hook before protected use. Run the range job from
+    a trusted workflow with full history, independently supplied base and tip commits,
+    and reviewed SHA-256 pins for both scripts. A candidate can replace its own checker.
+    A fresh clone can miss protection entirely.</p>
+  <p>From the project root on a topic branch, replace <code>RELEASE</code> with the absolute
+    path to a trusted plugin installation. In Claude Code use <code>${CLAUDE_PLUGIN_ROOT}</code>.
+    Refresh the owner's integration ref first. These commands assume <code>refs/heads/main</code>.
+    Bind each linked worktree before proposing <code>.devtools/regex-review.json</code>
+    and refresh the binding whenever the target advances.</p>
+  <pre class="code">"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
+"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --phase-readiness --target refs/heads/main
+"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --staged
+"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD</pre>
+  <p>Check readiness from outside the checkout. Compare the inspecting release with
+    Git’s hook path, dispatch and checker SHA-256. Read the target selection and
+    binding separately. A current plugin can leave an older local hook in place.
+    Exit 1 gives a repair in <code>hook.fix</code>. Preserve local edits, refresh the
+    delivered unit from a trusted release and repeat. Exit 2 requires fixing the
+    named input or target. A manual hook must use exactly <code>#!/bin/sh</code>
+    and the single line printed by <code>--prepare-manual</code>, including its
+    status handling. An earlier exit can silently bypass that line.</p>
+  <p>In a disposable linked worktree, follow the
+    <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-hook-in-a-linked-worktree">hook recovery example</a>.
+    A known old hook can accept the staged pattern while the inspector refuses
+    the bundle. After refresh the hook should reject the pattern and accept the correction.</p>
+  <p>The hook checks the selected index. The range command compares committed changes
+    cumulatively. A new policy remains pending until it lands on the target.
+    <a href="rules.html#regex-review">How the checker counts calls and applies decisions</a></p>
+  <h3>Project commands</h3>
   <p>To run your own checks, add named argument lists to the <code>commands</code> object in <code>.devtools/commit-checks.settings.json</code>. A project command can be excused by staging a record under <code>.devtools/commit-overrides/</code> with the command name, the affected files and the reason. The check reports the override when it uses it.</p>
   <p>Roadmap projects also name an existing decision. The same requirement applies when the
     planning folder contains <code>DECISIONS.md</code> or <code>STATE.md</code>.

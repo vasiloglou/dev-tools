@@ -1,0 +1,110 @@
+{
+  "format": "milestone-phase/2",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "python-regex-review",
+  "phase": "phase-2",
+  "branch": "codex/python-regex-review",
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "plan_record": "001-plan.md",
+  "plan_record_sha256": "55d1307194b11267f1763b3a86e3f6a979a44c968db8add4f166777f74d00ba9",
+  "plan_sha256": "dd60fba2d8e5b424ed2225534138624d6eba8397091037b303bf04c6ec35b7c4",
+  "base_branch": "main",
+  "paths": [
+    ".devtools/components/COMPONENTS.md",
+    ".devtools/components/graph.md",
+    ".devtools/components/modules/_root.md",
+    ".devtools/components/modules/skills.md",
+    ".devtools/reach-evidence.json",
+    "devtools/PLUGIN_VERSION",
+    "devtools/ci_local.sh",
+    "devtools/plugin_inventory.json",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "docs/adopt.html",
+    "docs/commit-checks.html",
+    "docs/rules.html",
+    "examples/components-check.yml",
+    "plugins/dvtm/.claude-plugin/plugin.json",
+    "plugins/dvtm/skills/commit-checks/SKILL.md",
+    "plugins/dvtm/skills/commit-checks/references/components-check.yml",
+    "plugins/dvtm/skills/commit-checks/references/upgrade-prior.json",
+    "plugins/dvtm/skills/commit-checks/scripts/check.py",
+    "plugins/dvtm/skills/commit-checks/scripts/install.py",
+    "plugins/dvtm/skills/commit-checks/scripts/regex_review.py",
+    "plugins/dvtp/.claude-plugin/plugin.json",
+    "plugins/dvtp/skills/commit-checks/SKILL.md",
+    "plugins/dvtp/skills/commit-checks/references/components-check.yml",
+    "plugins/dvtp/skills/commit-checks/references/upgrade-prior.json",
+    "plugins/dvtp/skills/commit-checks/scripts/check.py",
+    "plugins/dvtp/skills/commit-checks/scripts/install.py",
+    "plugins/dvtp/skills/commit-checks/scripts/regex_review.py",
+    "skills/commit-checks/SKILL.md",
+    "skills/commit-checks/references/components-check.yml",
+    "skills/commit-checks/references/upgrade-prior.json",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/regex_review.py",
+    "tests/fixtures/plugin-parity/cells.json",
+    "tests/test_ci_local.py",
+    "tests/test_commit_checks.py",
+    "tests/test_commit_install.py",
+    "tests/test_governed_completion.py",
+    "tests/test_own_index.py",
+    "tests/test_plugin_parity.py",
+    "tests/test_plugins.py",
+    "tests/test_reach_upgrade.py",
+    "tests/test_release_plugins.py",
+    "tests/test_sync.py"
+  ],
+  "spec_sha256": "a381c8e0e64179046c7a8e2d31bbe3f85426d69fe43634cd874febddd48ffe47",
+  "ruling_sha256": "73a7bf3f75d569fe5258e71ce50f68db2a608b8d2e31d3bc73445e5be812df66",
+  "decision": "delegated (auto=true) approved",
+  "delegation_sha256": "6e1e5d6088d6ad0b16ce4d030ccd7497ecc04ba4d21d4e4c7dd20d4623bf0b38",
+  "hook_exception": null,
+  "previous": null,
+  "dependencies": {
+    "phase-1": "9139c2a632a7cfb85afe34211a0e2b3f021c9bca41a7ceef5752fb7b8242d1fb"
+  },
+  "obligations": {
+    "O3": [
+      "HOOK"
+    ],
+    "O4": [
+      "GUIDE"
+    ],
+    "O6": [
+      "SHIP",
+      "BUILD",
+      "EXPORT",
+      "PARITY",
+      "INDEX",
+      "CHANGED",
+      "STAGED",
+      "RANGE",
+      "REACH"
+    ]
+  },
+  "requirements": {
+    "HOOK": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_install.py tests/test_commit_checks.py -k 'regex_review or phase_readiness or manual_hook' -q",
+    "GUIDE": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_install.py -k regex_review_guide -q",
+    "SHIP": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_sync.py tests/test_reach_upgrade.py tests/test_release_plugins.py -k 'regex_review or parity_upgrade or upgrade_prior_catalog or toolchain_pin_regenerates' -q",
+    "BUILD": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+    "EXPORT": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base \"$(git merge-base origin/main HEAD)\"",
+    "PARITY": "bash devtools/ci_local.sh parity",
+    "INDEX": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+    "CHANGED": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main",
+    "STAGED": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged",
+    "RANGE": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+    "REACH": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/python-regex-review/notes/phase-2-REACH-START.json"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests -q",
+      "trigger": "milestone close on beast-3",
+      "reason": "Run the full local suite once at close with pinned GND"
+    }
+  }
+}

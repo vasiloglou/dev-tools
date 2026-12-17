@@ -1,0 +1,43 @@
+{
+  "argv": [
+    "agy",
+    "--agent",
+    "dvt-review",
+    "--model",
+    "gemini-4-neon-high",
+    "--effort",
+    "high",
+    "--sandbox",
+    "--disable-slash-commands",
+    "--settings",
+    "{\"permissions\":{\"deny\":[\"read_file(*)\",\"write_file(*)\",\"command(*)\",\"read_url(*)\",\"execute_url(*)\",\"download_url(*)\",\"mcp(*)\"]}}",
+    "--input-format",
+    "stream-json",
+    "--output-format",
+    "stream-json",
+    "--print-timeout",
+    "8m"
+  ],
+  "brief_sha256": "8f87fda3ebf4967c97181b2961f8b57d4069d244a28bbb5a171d488fb08383cb",
+  "driver": "codex",
+  "effort": "high",
+  "effort_control": {
+    "argv": [
+      "--effort",
+      "high"
+    ]
+  },
+  "exit": 0,
+  "finished": "2026-12-17T04:43:31+00:00",
+  "model": "gemini-4-neon-high",
+  "observed_model": "gemini-4-neon-high",
+  "packet_brief_sha256": "af2875d0c54f0ecfb4cf2de5de12b0bc6ddb4a295ea8dc72f915bb5eb25f8c7d",
+  "pid": 97614,
+  "review_sha256": "e46b65740d127df29e80da352b185ac0c9dd944f4ad848e55b7eef02715dc4ec",
+  "reviewer": "agy",
+  "started": "2026-12-17T04:41:54+00:00",
+  "state": "done",
+  "stdout": "review.md",
+  "timeout_minutes": 60,
+  "transport": "agy"
+}

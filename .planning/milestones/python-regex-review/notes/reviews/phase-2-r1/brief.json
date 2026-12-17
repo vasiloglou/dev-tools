@@ -1,0 +1,114 @@
+{
+  "base": "cb1128f2f354722e3a609399c6fee490f21a2ecf",
+  "base_commit": "cb1128f2f354722e3a609399c6fee490f21a2ecf",
+  "claims": [
+    "Inspection distinguishes the active hook and checker from the inspecting installation without executing consumer hooks."
+  ],
+  "created": "2026-12-17T02:58:48.713813+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "4e5ec9b38a0ae9fc23700b9da7a166865e157204722d2c546e336a985d25bbb4"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "dd36e359ba8dbb5a740fffc33775b66235f0d50f888d9fe5736834de07d250c0"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "223559efd45a538d86a54fba1e5d565589302e95a9da35a40ec5e7081d837c55"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "616a25f652e2ef2b2589913adb4fce506f47ff227f454336d33ddf2138ec3186"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "69529d0f2888f394352b2e5054d3a56d5399a0baf7b9c2f168f0075ab700245b"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-2-REACH-START.json",
+      "sha256": "053a0ad0a9af6cb316cc0fd0231a31b98252184f729aef44dc1d9ee7c4570a5f"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-2-progress.json",
+      "sha256": "c2147db38af68901a119a7ecdd8b50c502fe9320472b56f93cb692e31968a0cd"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "ebb15147cf474423ecfa6755194d18d3a17d2f53df90e1037013cc799503b75a"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "7d04cf968bd32dce9f320055f92bc8722086f03e91d45e7c6401fbf16080df8b"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "8e5910bc96ba287e82a0f10c9cae22d7fec64240c469bf17ffbe06f6f640558e"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "93e364f94aeb6e82829a3b64d1ec61e1d68ccd082c70a291002bfaed8d28af5d"
+    },
+    {
+      "path": "docs/rules.html",
+      "sha256": "b6e1d5efbda1b8a6295b4b974aace21b53e249ef15cb8993e63340fb0158c686"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/SKILL.md",
+      "sha256": "cf0b6f2afa3a98c4dc1d3d8d1153fe09273ccec3c626d89ea1a656cecbde8a81"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/install.py",
+      "sha256": "9d2dda4df5d03e02564c64f88a0ec97ad64a55af6c0f828b854ad85f64ed25a2"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/SKILL.md",
+      "sha256": "65acff9f371d24d536f33467c877f82b557e5af1d46514109efa14369e87be73"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/install.py",
+      "sha256": "9d2dda4df5d03e02564c64f88a0ec97ad64a55af6c0f828b854ad85f64ed25a2"
+    },
+    {
+      "path": "skills/commit-checks/SKILL.md",
+      "sha256": "72122c7e5dfec1680b36c145104c72c8bb6455b88e03aef4e4b5499086d74a58"
+    },
+    {
+      "path": "skills/commit-checks/scripts/install.py",
+      "sha256": "9d2dda4df5d03e02564c64f88a0ec97ad64a55af6c0f828b854ad85f64ed25a2"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "ab6996c05c9eac0e9b662e998e5373c46b03786a4e0161ea7afd6b2397276e06"
+    },
+    {
+      "path": "tests/test_commit_checks.py",
+      "sha256": "9f9a912fd753d8f66daa38e4e519e9663dad998512e823fea8d2da93f2b196f2"
+    },
+    {
+      "path": "tests/test_commit_install.py",
+      "sha256": "ad4f1a7b4dc331029898541bdd2d4ced05d44ad07fd25ecbe0d182478d52ec9b"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "59feaf8b6b7116e0fcf404711343b35df489fe8859318c2cb9f271bdc3e6e1eb"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-2-spec.md",
+      "sha256": "a381c8e0e64179046c7a8e2d31bbe3f85426d69fe43634cd874febddd48ffe47"
+    }
+  ],
+  "head": "1448a53340481a7728beab9946365950f710c1e8",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently check the phase 2 changes against the spec. Inspect actual hook coverage, opt-in compatibility and trusted versus local evidence. The phase 1 reader is best effort as agreed by the owner. Report concrete regressions with IDs.",
+  "separate": [
+    ".planning/milestones/python-regex-review/notes/phase-2-spec.md"
+  ],
+  "subject": "phase",
+  "version": 1
+}

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Share the selected index tree and resolved range endpoints with the cumulative comparison and preserve existing per-commit checks.",
+  "files": [
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "4ab9c576bd3e49bdb4db89d5c7f0531b",
+    "f92c9fa2b3a947908ed80248246e10aa"
+  ],
+  "version": 1,
+  "id": "f3e328d0f4244f6e8d673b610a21f91b"
+}

@@ -1,0 +1,101 @@
+{
+  "head": "d261c24166c0c364612860144fe68d2fc0c19b39",
+  "approval_sha256": "f729c7dfc20fdd82fc5d0d254e2a3eac2ecace22825fbbd4a218c738b924c107",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py::test_regex_review_staged_inventory -q",
+      "exit": 0,
+      "output": "1 passed in 21.67s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py -k regex_review -q",
+      "exit": 0,
+      "output": "210 passed in 600.07s (0:10:00)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py tests/test_commit_install.py tests/test_reach_gate.py tests/test_python_safety_workflow.py -q",
+      "exit": 0,
+      "output": "494 passed in 563.37s (0:09:23)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_release_plugins.py -q",
+      "exit": 0,
+      "output": "339 passed in 2295.51s (0:38:15)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_sync.py tests/test_reach_upgrade.py -k parity_upgrade -q",
+      "exit": 0,
+      "output": "25 passed in 481.14s (0:08:01)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugins.py tests/test_ci_local.py -k 'paired or parity_wiring' -q",
+      "exit": 0,
+      "output": "106 passed in 21.62s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base \"$(git merge-base origin/main HEAD)\"",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 197 paths, 57 executable pairs, 0 skipped, sha256=e627a11e4e6d7456fff397a7ff007570cdb8e8cd69e21e5451a8a2fc6b9c72a6"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base 31a88c748421527cfab973edaedd1bf3bc7d737a --strict",
+      "exit": 0,
+      "output": "changed against 31a88c748421527cfab973edaedd1bf3bc7d737a (31a88c7): 145 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main",
+      "exit": 0,
+      "output": "changed against origin/main (31a88c7): 145 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged",
+      "exit": 0,
+      "output": "Staged tree 757c0ec4616969bc59ea15555036967eac98ba9d. Component search exited 0."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 0,
+      "output": "Checked origin/main through d261c241. Component search exited 0."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/python-regex-review/notes/phase-1-reach-start.json",
+      "exit": 0,
+      "output": "Both comparisons enforced with no missing evidence. Native state also exited 0."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_governed_completion.py -k 'delivered_pr_judges_with_target_reader or r1_governed_pr_with_python_safety' -q",
+      "exit": 0,
+      "output": "3 passed in 11.21s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_reach_upgrade.py::test_upgrade_prior_catalog -q",
+      "exit": 0,
+      "output": "1 passed in 7.14s"
+    }
+  ],
+  "slow": {
+    "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests -q",
+    "trigger": "milestone close on beast-3",
+    "reason": "Run the full local suite once at close with pinned GND"
+  },
+  "round": 7,
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Replaced pending transfers and execution-path simulation with a lexical scope index and one call classification pass. Both use shared scope and write handling. Kept identity, counts and protected decisions independent of diagnostics."
+  }
+}

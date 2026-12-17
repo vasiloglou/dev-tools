@@ -2115,3 +2115,33 @@ def test_choice_sync_noop_routing_evidence(source, project, capsys, case):
     assert run("check", "--project", project, "--receipt-only") == 0
     assert "Feature" not in capsys.readouterr().out
     assert (project / sync.RECEIPT).read_bytes() == before
+
+
+def test_parity_upgrade_sync_regex(project, tmp_path, capsys):
+    from test_commit_checks import exercise_regex_delivery
+    from test_reach_upgrade import REGEX_PREVIOUS
+    from test_workflow_routing_setup import snapshot
+
+    prior = tmp_path / "previous"
+    prior.mkdir()
+    archive = subprocess.check_output(["git", "--no-replace-objects", "archive", REGEX_PREVIOUS,
+                                       "skills/commit-checks", "devtools/dvt-python"], cwd=sync.SOURCE_ROOT)
+    subprocess.run(["tar", "-xf", "-"], input=archive, cwd=prior, check=True)
+    git(project, "init", "-qb", "main")
+    write(project / ".devtools.toml", '[[sync]]\nsource="skills/commit-checks"\ndest=".devtools/commit-checks"\n')
+    assert apply(prior, project, "--as-is") == 0
+    unit = project / ".devtools/commit-checks"
+    checker = unit / "scripts/check.py"
+    reader = unit / "scripts/regex_review.py"
+    assert not reader.exists()
+    stock = checker.read_bytes()
+    assert stock == (prior / "skills/commit-checks/scripts/check.py").read_bytes()
+    checker.write_bytes(stock + b"# local edit\n")
+    before = snapshot(project)
+    assert apply(sync.SOURCE_ROOT, project, "--as-is") == 3
+    assert "refused: .devtools/commit-checks/scripts/check.py" in capsys.readouterr().err
+    assert snapshot(project) == before
+    checker.write_bytes(stock)
+    assert apply(sync.SOURCE_ROOT, project, "--as-is") == 0
+    assert str(reader.relative_to(project)) in json.loads((project / ".devtools-receipt.json").read_bytes())["files"]
+    exercise_regex_delivery(tmp_path, unit)

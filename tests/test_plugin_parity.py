@@ -35,7 +35,7 @@ def gate(root):
 
 def check_summary(done):
     assert done.returncode == 0, done.stderr
-    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 197 paths, 56 executable pairs, "
+    assert re.fullmatch(r"plugin parity: 8 solo, 12 dual, 198 paths, 57 executable pairs, "
                         r"0 skipped, sha256=[0-9a-f]{64}\n", done.stdout), done.stdout
 
 
@@ -76,9 +76,9 @@ def test_offline_parity():
 def test_independent_cases_cover_the_verified_union():
     cases = json.loads((ROOT / CELLS).read_bytes())
     paths = [path for feature in cases["features"].values() for path in feature["owners"]]
-    assert len(paths) == len(set(paths)) == 197
+    assert len(paths) == len(set(paths)) == 198
     assert len(cases["features"]) == 23
-    assert len(cases["documents"]) == 140 and len(cases["observations"]) == 43
+    assert len(cases["documents"]) == 140 and len(cases["observations"]) == 44
     assert len(cases["solo"]) == 8 and len(cases["dual"]) == 12
     for side in SIDES:
         minimum = git(ROOT, "ls-tree", "-r", "--name-only", f"{MIGRATION}:plugins/{side}").splitlines()
@@ -1024,7 +1024,8 @@ def test_feature_install_preview(repo, provider, monkeypatch):
 
 
 @pytest.mark.parametrize("old,new,reason", [
-    ("print(json.dumps(report))", 'print(json.dumps(dict(report, features=report["features"][:-1])))',
+    ('if as_json:\n        print(json.dumps(report))',
+     'if as_json:\n        print(json.dumps(dict(report, features=report["features"][:-1])))',
      "feature rows"),
     ("except FeatureError as exc:\n        error = str(exc)",
      "except FeatureError:\n        return 0", "expected exit 2"),
@@ -1728,6 +1729,83 @@ def test_parity_prove_numeric_and_advisory(repo, provider, anchor, change, diagn
     assert done.returncode == 1 and diagnostic in done.stderr, done.stderr
 
 
+REGEX_PATH = "skills/commit-checks/scripts/regex_review.py"
+REGEX_RESULTS = [
+    ["regex review exited 0", "covered by EX-17", "tests/test_patterns.py", "managed"],
+    ["src/parser.py:3:12 parse compile occurrence 1 of 1", "stale or mismatched regex target binding",
+     "reconcile .devtools/regex-review.json", "occurrence 2 of 2", "outdated"],
+]
+
+
+@pytest.mark.parametrize("provider", SIDES)
+def test_regex_review_install(repo, provider):
+    from test_commit_checks import exercise_regex_delivery
+
+    plugin = repo / "plugins" / provider
+    done = run_installed_probe(repo, provider, REGEX_PATH, "regex_review", REGEX_RESULTS)
+    assert done.returncode == 0, done.stderr
+    assert json.loads((repo / CELLS).read_bytes())["observations"]["regex_review"] == REGEX_RESULTS
+    exercise_regex_delivery(repo, plugin / "skills/commit-checks")
+    # Execute the documented shell forms with a release path containing spaces.
+    release = repo / "installed release"
+    shutil.copytree(plugin, release)
+    project = repo / "topic"
+    for client, prefix in (("claude", "${CLAUDE_PLUGIN_ROOT}"), ("codex", "RELEASE")):
+        env = dict(os.environ, DVT_PYTHON=sys.executable)
+        env.pop("CLAUDE_PLUGIN_ROOT", None)
+        if client == "claude":
+            env["CLAUDE_PLUGIN_ROOT"] = str(release)
+        for script, args, code in (("install", "--root . --bind-regex-target refs/heads/main", 0),
+                                   ("install", "--root . --phase-readiness --target refs/heads/main", 1),
+                                   ("check", "--staged", 1), ("check", "--range refs/heads/main..HEAD", 0)):
+            line = f'"{prefix}/bin/dvt-python" -I -B "{prefix}/skills/commit-checks/scripts/{script}.py" {args}'
+            assert line in (release / "skills/commit-checks/SKILL.md").read_text()
+            if client == "codex":
+                assert line in (ROOT / "docs/adopt.html").read_text()
+            done = subprocess.run(["sh", "-ec", line.replace("RELEASE", str(release))], cwd=project,
+                                  capture_output=True, text=True, env=env)
+            assert done.returncode == code, (done.stdout, done.stderr)
+            if "--phase-readiness" in args:
+                assert json.loads(done.stdout)["hook"]["state"] == "missing"
+            else:
+                assert ("Bound regex" if script == "install" else f"regex review exited {code}") in done.stdout
+
+
+@pytest.mark.parametrize("provider", SIDES)
+@pytest.mark.parametrize("fault,reason", [
+    ("missing", "missing regex_review.py"), ("stale-pin", "release pin"),
+    ("stale-checker-pin", "release pin"), ("stale-binding", "expected exit 2"),
+    ("false-success", "expected exit 1"), ("ignore-dispatch", "expected exit 1"),
+    ("omit-approval", "covered by EX-17"), ("ignore-ceiling", "expected exit 1"),
+])
+def test_regex_review_mutations(repo, provider, fault, reason):
+    reader = repo / "plugins" / provider / REGEX_PATH
+    if fault == "missing":
+        reader.unlink()
+    elif fault == "ignore-dispatch":
+        installer = reader.with_name("install.py")
+        original = "if strict and (issue or repair):"
+        assert installer.read_text().count(original) == 1
+        installer.write_text(installer.read_text().replace(original, "if strict and repair:"))
+    elif fault in {"stale-pin", "stale-checker-pin"}:
+        script = reader if fault == "stale-pin" else reader.with_name("check.py")
+        workflow = reader.parents[1] / "references/components-check.yml"
+        pin = hashlib.sha256(script.read_bytes()).hexdigest()
+        assert pin in workflow.read_text()
+        workflow.write_text(workflow.read_text().replace(pin, "0" * 64))
+    else:
+        original, replacement = {
+            "stale-binding": ("if selected != current or read_record(binding) != current:", "if False:"),
+            "false-success": ("status = 1", "status = 0"),
+            "omit-approval": ('"covered by " + review', '"accepted"'),
+            "ignore-ceiling": ("status = 1", "status = int(row['ordinal'] == 1)"),
+        }[fault]
+        assert reader.read_text().count(original) == 1
+        reader.write_text(reader.read_text().replace(original, replacement))
+    done = run_installed_probe(repo, provider, REGEX_PATH, "regex_review", REGEX_RESULTS)
+    assert done.returncode == 1 and reason in done.stderr, done.stderr
+
+
 @pytest.mark.parametrize("provider", SIDES)
 def test_parity_capture_status(repo, provider):
     script = repo / "skills/phase/process-phase/scripts/phase_tool.py"
@@ -1841,7 +1919,7 @@ def test_parity_pool_overlaps_and_validates_in_canonical_order(tmp_path, monkeyp
         for lane in ("solo", "dual"):
             evidence[lane] = {cell: cell.split("/")[1:] for cell in cases[lane]}
         checksum = hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()
-        assert summary == ("8 solo, 12 dual, 196 paths, 56 executable pairs, "
+        assert summary == ("8 solo, 12 dual, 196 paths, 57 executable pairs, "
                            f"0 skipped, sha256={checksum}")
         assert validated == [(lane, cell) for lane in ("solo", "dual") for cell in cases[lane]]
     assert sorted(submitted) == sorted((side, mode) for side in SIDES for mode in runner["MODES"])

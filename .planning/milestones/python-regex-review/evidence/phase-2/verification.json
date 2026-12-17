@@ -1,0 +1,71 @@
+{
+  "head": "1448a53340481a7728beab9946365950f710c1e8",
+  "approval_sha256": "a4e2fa8ea30569a6e0e25ba2c38c9a3e84b43edec57ef441121cf95f1af80f32",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_install.py tests/test_commit_checks.py -k 'regex_review or phase_readiness or manual_hook' -q",
+      "exit": 0,
+      "output": "246 passed in 97.01s (0:01:37)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_install.py -k regex_review_guide -q",
+      "exit": 0,
+      "output": "2 passed in 5.34s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_sync.py tests/test_reach_upgrade.py tests/test_release_plugins.py -k 'regex_review or parity_upgrade or upgrade_prior_catalog or toolchain_pin_regenerates' -q",
+      "exit": 0,
+      "output": "45 passed in 109.96s (0:01:49)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base \"$(git merge-base origin/main HEAD)\"",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 197 paths, 57 executable pairs, 0 skipped, sha256=79a47831fcca0921e64fe49c76542137c3db265a4c0852343fa9dd9b4642201c"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main",
+      "exit": 0,
+      "output": "changed against origin/main (31a88c7): 159 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged",
+      "exit": 0,
+      "output": "Staged tree 10b13633a16ebd906e552b6c029e0a44753374f4. Component search exited 0."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 0,
+      "output": "Checked origin/main through 1448a533. Component search exited 0."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/python-regex-review/notes/phase-2-REACH-START.json",
+      "exit": 0,
+      "output": "Both comparisons enforced with no missing evidence."
+    }
+  ],
+  "slow": {
+    "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests -q",
+    "trigger": "milestone close on beast-3",
+    "reason": "Run the full local suite once at close with pinned GND"
+  },
+  "round": 1,
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Separated dispatch identity and recovery advice from rule reporting. The installer composes the evidence without running the hook."
+  }
+}
