@@ -133,6 +133,10 @@ def stdio_server(options):
                 second = bool(params.get("cursor"))
                 effective = bool(params.get("threadId"))
                 names = ["local-b"] if second else ["local-a", "from-plugin"]
+                if fault == "mcp-reordered":
+                    names = ["from-plugin", "local-a"] if second else ["local-b"]
+                if fault == "mcp-changed" and second:
+                    names = [options["private"]]
                 data = []
                 for name in names:
                     server = dict(name=name, pluginId="example@fixtures" if name == "from-plugin" else None,
@@ -360,7 +364,7 @@ def test_t01_passive_inspect(case, side, capsys, monkeypatch):
 @pytest.mark.parametrize("key,value", [
     ("branch", "different"), ("producer", "hooks+controller"), ("version", "unknown"),
     ("max_turns", 0), ("timeout", 0), ("timeout", 3601), ("monetary_ceiling", 1),
-    ("reviews", -1), ("model", ""),
+    ("reviews", -1), ("model", ""), ("max_startups", 0), ("max_startups", True),
 ])
 def test_t02_invalid_route(case, key, value):
     case.route[key] = value
@@ -383,8 +387,11 @@ def test_t02_current_authority(case, denial):
         assert not case.events("launch")
 
 
-def test_t03_competing_final_reservation(case):
+@pytest.mark.parametrize("startups", [None, 2])
+def test_t03_competing_final_reservation(case, startups):
     case.route["max_turns"] = 1
+    if startups:
+        case.route["max_startups"] = startups
     ctx = multiprocessing.get_context("fork")
     blocked = case.controller.Blocked
     start = ctx.Event()
@@ -819,6 +826,64 @@ def test_t11_wrong_header_blocks_completion_without_edit(case):
 
 def review_attempts(case):
     return json.loads((case.state / "controller.json").read_bytes())["attempts"]
+
+
+def test_preflight_reordered_catalog(case):
+    case.fault = "mcp-disabled"
+    case.drive()
+    case.fault = "mcp-reordered"
+    assert case.drive("implementation")["status"] == "completed"
+
+
+@pytest.mark.parametrize("fault,category", [("mcp-changed", "registrations"), ("live-features", "flags")])
+def test_preflight_drift_and_resume(case, fault, category):
+    case.route.update(max_turns=2, max_startups=3)
+    case.fault = "mcp-disabled"
+    case.drive()
+    case.fault = fault
+    with pytest.raises(case.controller.Blocked, match=category) as failure:
+        case.drive("implementation")
+    before = review_attempts(case)
+    assert before[-1]["status"] == "refused" and before[-1]["charge"] == "startup"
+    assert len(case.events("turn/start")) == 1
+    case.verify_private(str(failure.value))
+    assert PRIVATE not in (case.state / "controller.json").read_text()
+    case.fault = "mcp-disabled"
+    assert case.drive("implementation")["status"] == "completed"
+    assert review_attempts(case)[:-1] == before
+    with pytest.raises(case.controller.Blocked, match="cap"):
+        case.drive("implementation")
+
+
+@pytest.mark.parametrize("startups", [None, 3])
+def test_preflight_limits_survive_restart(case, startups):
+    case.route.update(max_turns=2)
+    if startups:
+        case.route["max_startups"] = startups
+    case.drive()
+    case.fault = "mcp-disabled"
+    for _ in range((startups or 2) - 1):
+        with pytest.raises(case.controller.Blocked, match="registrations"):
+            case.drive("implementation")
+    before = review_attempts(case)
+    case.fault = ""
+    case.route.update(max_turns=50, max_startups=50)
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation")
+    assert review_attempts(case) == before and len(case.events("turn/start")) == 1
+
+
+def test_preflight_uncertain_still_charged(case):
+    case.route.update(max_turns=2, max_startups=8)
+    case.drive()
+    case.fault = "unknown-dispatch"
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation")
+    assert review_attempts(case)[-1]["status"] == "uncertain"
+    review_settle(case, review_confirmation(case))
+    with pytest.raises(case.controller.Blocked, match="cap"):
+        case.drive("recovery")
+    assert len(case.events("turn/start")) == 2
 
 
 def review_confirmation(case):

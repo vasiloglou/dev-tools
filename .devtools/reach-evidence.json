@@ -33081,6 +33081,23 @@
         "stdout": ""
       }
     },
+    "4224987470ca47356857a11ceeae1390899bc8aa30ab2f51b78e0e4d6e86e614": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-roadmap/scripts/worker.py Supervisor.controller_capacity at base line 396. The worker still waits at the limit. The shared capacity check enforces both ceilings and retains the original reservation count for legacy grants. test_preflight_limits_survive_restart covers both modes. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "423f4fb0893ddefb9bad5566c396db563e465ba626425d36de72173f9f7a4b9b": {
       "disposition": "Probes.install line 808, columns.split. Require the six text column names in report order. The build verifies packaging. The dvtp preview runs this probe separately.",
       "head": {
@@ -41335,6 +41352,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "51fab9b3f50426695ea054e07757fa31f7f8afc6494e48daed8ca7362b3cdbbf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_controller.py verified_thread at base line 440. Compare the account on requalification as well as on work and recovery. test_desktop_preflight_retry stops a changed account before dispatch. Replay both plugin builds.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -71089,6 +71123,23 @@
         "stdout": ""
       },
       "disposition": "Prove configuration, read_trials line 2905 (local). Use _trial_id on log entries. Preserve refusal of invalid IDs and duplicates before accepting a registration. Replay the build on both revisions to verify packaging independently of the command tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8af807f7e5bf67a93729d76124d5d336aa23946a76a5d0f099b699a1026dac6b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_controller.py _Progress.worker.authorized at base line 947. The authorization callback moved inside launch so it checks the exact request and stage before requalification and again for the pinned work. test_desktop_preflight_retry covers denial and restart. Replay both plugin builds.",
       "head": {
         "argv": [
           "--check"

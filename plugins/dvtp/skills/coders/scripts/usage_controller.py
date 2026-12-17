@@ -48,6 +48,10 @@ class Blocked(Exception):
     """A public, redacted pending condition."""
 
 
+class ConfigurationDrift(Blocked):
+    """Only verified, disabled configurations can reach this comparison."""
+
+
 def require(ok, correction):
     if not ok:
         raise Blocked(correction)
@@ -90,13 +94,15 @@ def safe_name(name):
 
 
 def _route_fields(route):
-    require(type(route) is dict and route.keys() == ROUTE, "Supply the supported route and work fields.")
+    require(type(route) is dict and route.keys() - {"max_startups"} == ROUTE,
+            "Supply the supported route and work fields.")
     require(all(isinstance(route[k], str) and route[k].strip() for k in ROUTE - {"reviews", "max_turns", "timeout"})
             and history.MODEL.fullmatch(route["model"]) and route["model"].startswith(("gpt-", "codex-", "o"))
             and "/" not in route["model"] and route["version"] == VERSION and route["producer"] == "controller"
             and Path(route["executable"]).is_absolute()
             and type(route["reviews"]) is int and route["reviews"] >= 0
             and type(route["max_turns"]) is int and route["max_turns"] > 0
+            and type(route.get("max_startups", 1)) is int and route.get("max_startups", 1) > 0
             and type(route["timeout"]) in (int, float) and 0 < route["timeout"] <= 3600,
             "Select a supported bounded controller route.")
 
@@ -201,8 +207,15 @@ def save(state, book):
     replace_file(state, "controller.json", history.serialize(book))
 
 
+def capacity(book):
+    """Every attempt consumes a startup. Older grants charge every attempt as a turn too."""
+    rows = book["attempts"]
+    return (len(rows) < book.get("max_startups", book["limit"])
+            and sum(r.get("charge") != "startup" for r in rows) < book["limit"])
+
+
 @contextmanager
-def ledger(state, limit, *, settling=False):
+def ledger(state, limit, *, settling=False, max_startups=None):
     lock = state / "controller.lock"
     fd = os.open(lock, (0 if settling else os.O_CREAT) | os.O_NOFOLLOW | os.O_RDWR, 0o600)
     with os.fdopen(fd, "rb+") as stream:
@@ -223,11 +236,14 @@ def ledger(state, limit, *, settling=False):
             stream.flush()
             os.fsync(stream.fileno())
             book = dict(version=1, limit=limit, attempts=[])
+            if max_startups is not None:
+                book["max_startups"] = max_startups
             save(state, book)
         else:
             require(marker == b"1", "Inspect the retained launch marker.")
             book = history.decode((state / "controller.json").read_bytes())
-        require(book.keys() == {"version", "limit", "attempts"} and book["version"] == 1
+        require(book.keys() - {"max_startups"} == {"version", "limit", "attempts"} and book["version"] == 1
+                and type(book.get("max_startups", 1)) is int and book.get("max_startups", 1) > 0
                 and type(book["limit"]) is int and type(book["attempts"]) is list,
                 "Inspect the retained launch ledger.")
         # Account for every retained run. A truncated ledger cannot open a new
@@ -250,6 +266,10 @@ def ledger(state, limit, *, settling=False):
                         "Reconcile inconsistent settlement evidence.")
                 check_audit(settlement["receipt"], number, original)
             status = row["status"]
+            if row.get("charge") == "startup":
+                require("max_startups" in book and (status == "refused" or
+                        row["purpose"] == "qualification" and "requalifies" in row),
+                        "Reconcile the startup charge.")
             pending = status in INCONCLUSIVE
             require(status in {"qualified", "completed", "gap", "refused"}
                     or (pending and settling and row is book["attempts"][-1]),
@@ -278,9 +298,10 @@ def ledger(state, limit, *, settling=False):
                         and all(r["model"] == row["model"] for r in run["observations"]),
                         "Reconcile missing completion evidence.")
         require(not runs, "Reconcile the retained journal with the launch ledger.")
-        if not settling:
-            require(len(book["attempts"]) < min(limit, book["limit"]), "Controller launch cap reached.")
         book["limit"] = min(limit, book["limit"])
+        if not settling:
+            require(book.get("max_startups") == max_startups, "Restore the original startup cap.")
+            require(capacity(book), "Controller launch cap reached.")
         yield book
 
 
@@ -436,7 +457,7 @@ def verified_thread(peer, route, qualification, previous, row, persist):
     require(account["type"] == "chatgpt" and isinstance(account.get("email"), str) and account["email"],
             "Select the approved ChatGPT account.")
     row["account"] = history.digest(account["email"])
-    if not qualification or (row["purpose"] == "recovery" and previous.get("account")):
+    if not qualification or "requalifies" in row or (row["purpose"] == "recovery" and previous.get("account")):
         require(previous["account"] == row["account"], "Qualify the current account.")
     # The global catalog supplies override names only. Verify effective values on
     # the new thread below, including capabilities inherited from the checkout.
@@ -474,11 +495,20 @@ def verified_thread(peer, route, qualification, previous, row, persist):
                                                           for key, on in effective.items()),
             "Unconfirmed effective feature restrictions.")
     servers = server_list(peer, session, discovered)
+    # Preserve the original sorted fingerprint for existing qualifications.
     row["features"] = history.digest(json.dumps([effective, discovered, servers], sort_keys=True))
+    row["configuration"] = {k: history.digest(history.serialize(v)) for k, v in
+                            (("flags", effective), ("registrations", discovered), ("capabilities", servers))}
     if qualification and row["purpose"] == "qualification" and previous.get("status") == "gap":
         require(any(previous.get(k) != row[k] for k in ("route", "account", "features")),
                 "Recover the pending qualification on this route.")
-    require(qualification or previous["features"] == row["features"], "Qualify the effective configuration.")
+    if (not qualification or "requalifies" in row) and previous["features"] != row["features"]:
+        old = previous.get("configuration", {})
+        row["drift"] = [k for k, v in row["configuration"].items() if old and old.get(k) != v]
+        changed = ", ".join(row["drift"]) or "effective configuration"
+        repeated = "requalifies" in row or previous.get("requalifies") == row["work_sha256"]
+        action = "Stop and stabilize the inventory." if repeated else "Requalify before dispatch."
+        raise ConfigurationDrift(f"Configuration drift in {changed}. {action}")
     return session, trace
 
 
@@ -500,9 +530,9 @@ def measured_turn(peer, route, work, row, trace, journal, persist, authorize_now
     binding = (journal, repo, work["milestone"], work["phase"])
     check_location(route, row["project"])
     capture.arm(*binding, "implementation")
+    authorize_now()
     row["status"] = "uncertain"
     persist()
-    authorize_now()
     turn = peer.call("turn/start", threadId=session, input=[dict(type="text", text=work["prompt"])])["turn"]
     require(turn["status"] == "inProgress" and capture.SLUG.fullmatch(turn["id"]), "Unconfirmed turn entry.")
     key = history.digest(json.dumps([history.digest(str(repo)), "codex", capture.identifier("codex", session),
@@ -661,12 +691,12 @@ def settle(route, work, confirm, *, prior_route=None):
         raise Blocked("Inspect the pending reservation and private settlement evidence.") from None
 
 
-def drive(route, work, authorize, *, prior_route=None):
+def drive(route, work, authorize, *, prior_route=None, requalify_for=None, deadline=None):
     """Reserve one launch, mediate its writes and return only measured public evidence."""
     try:
         project = validate(route, work)
         repo, state = Path(route["repo"]), Path(route["state"])
-        deadline = time.monotonic() + route["timeout"]
+        deadline = min(time.monotonic() + route["timeout"], deadline if deadline is not None else float("inf"))
 
         def authorize_now(parent=None):
             try:
@@ -683,12 +713,12 @@ def drive(route, work, authorize, *, prior_route=None):
         cli = Path(route["executable"]).resolve(strict=True)
         env = {key: os.environ[key] for key in ENV if key in os.environ}
         version = subprocess.check_output([cli, "--version"], env=env, stdin=subprocess.DEVNULL,
-                                          stderr=subprocess.DEVNULL, timeout=route["timeout"])
+                                          stderr=subprocess.DEVNULL, timeout=deadline - time.monotonic())
         require(version.strip() == f"codex-cli {VERSION}".encode(), "Select the approved executable version.")
         fingerprint = route_id(route, cli, project)
         purpose = work["purpose"]
         check_directories(route)
-        with ledger(state, route["max_turns"]) as book:
+        with ledger(state, route["max_turns"], max_startups=route.get("max_startups")) as book:
             rows = book["attempts"]
             # Each journal retains its pending unit across activity in the other.
             latest = {r["journal"]: r for r in rows if r["status"] != "refused"}
@@ -707,7 +737,21 @@ def drive(route, work, authorize, *, prior_route=None):
             row = dict(reservation=secrets.token_hex(16), purpose=purpose, route=fingerprint,
                        work_sha256=history.digest(history.serialize(work)), milestone=work["milestone"],
                        phase=work["phase"], repo=str(repo), branch=route["branch"], project=project,
-                       trace_root=route["trace_root"], model=route["model"], journal=name, status="reserved")
+                       trace_root=route["trace_root"], model=route["model"], journal=name, status="reserved",
+                       charge="turn")
+            if requalify_for is not None:
+                previous = rows[-1]
+                require(work == dict(requalify_for, purpose="qualification", files=[], prompt="Reply ready without editing.")
+                        and previous.get("drift") and previous["status"] == "refused"
+                        and previous["journal"] == "implementation.json" and previous["route"] == fingerprint
+                        and bound_unit(previous, route, work, project, fingerprint, None)
+                        and previous["work_sha256"] == history.digest(history.serialize(requalify_for))
+                        and len(rows) + 2 <= book.get("max_startups", 0),
+                        "Restore the refused unit and reserve two remaining startups.")
+                row.update(requalifies=previous["work_sha256"], charge="startup")
+            elif not qualification and previous.get("requalifies") and previous is next(
+                    r for r in reversed(rows) if r["status"] != "refused"):
+                require(row["work_sha256"] == previous["requalifies"], "Resume the pinned work after requalification.")
             authorize_now()
             rows.append(row)
 
@@ -724,6 +768,8 @@ def drive(route, work, authorize, *, prior_route=None):
                 except Exception:
                     if row["status"] == "reserved":
                         row["status"] = "refused"
+                        if "max_startups" in book:
+                            row["charge"] = "startup"
                         persist()
                     raise
             row["status"] = result["status"]
@@ -761,7 +807,7 @@ def _progress_route(route, measured):
         _route_fields(route)
         paths = ("repo", "state", "trace_root", "executable")
     require(all(type(value) is str and value and value == value.strip() and "\0" not in value
-                for key, value in route.items() if key not in {"reviews", "max_turns", "timeout"})
+                for key, value in route.items() if key not in {"reviews", "max_turns", "max_startups", "timeout"})
             and all(Path(route[k]).is_absolute() and str(Path(route[k])) == route[k]
                     and ".." not in Path(route[k]).parts for k in paths),
             "Supply canonical route strings.")
@@ -917,7 +963,8 @@ class _Progress:
             latest = {r["journal"]: r for r in rows if r["status"] != "refused"}
             qual = latest.get("qualification.json", {})
             require(qual.get("status") == "qualified" and qual["route"] == fingerprint
-                    and len(rows) < book["limit"] and all(r["status"] not in INCONCLUSIVE for r in rows),
+                    and book.get("max_startups") == route.get("max_startups") and capacity(book)
+                    and all(r["status"] not in INCONCLUSIVE for r in rows),
                     "Reconcile qualification and remaining controller capacity.")
             last = latest.get("implementation.json", {})
             require((last.get("status") == "gap") == recovery, "Reconcile the pending measured unit.")
@@ -944,17 +991,42 @@ class _Progress:
                 "Restore the authorized measured unit.")
         validate(self.route, work)
 
-        def authorized(route, proposed):
-            require(route == self.route and proposed == work, "Restore the authorized measured work.")
-            self.authorize(unit, stage, work)
-            self.eligible(repair=stage == "repair")
-            return True
+        deadline = time.monotonic() + self.route["timeout"]
 
-        authorized(self.route, work)
-        require(self.host.reconcile(unit) is True, "Reconcile the workflow before dispatch.")
-        self.eligible(repair=stage == "repair")
+        def launch(action, request):
+            def authorized(route, proposed):
+                require(route == self.route and proposed == request, "Restore the authorized measured work.")
+                self.authorize(unit, action, request)
+                self.eligible(repair=stage == "repair")
+                return True
+
+            authorized(self.route, request)
+            require(self.host.reconcile(unit) is True, "Reconcile the workflow before dispatch.")
+            self.eligible(repair=stage == "repair")
+            return drive(deepcopy(self.route), deepcopy(request), authorized, deadline=deadline,
+                         requalify_for=work if action == "requalification" else None)
+
         before = self.runway(unit, stage == "recovery")
-        result = drive(deepcopy(self.route), deepcopy(work), authorized)
+        key = history.digest(history.serialize(work))
+        # A previous process may already have recorded this exact refusal.
+        retry = ("max_startups" in self.route and before[-1]["status"] == "refused"
+                 and before[-1].get("drift") and before[-1]["work_sha256"] == key)
+        if not retry:
+            try:
+                result = launch(stage, work)
+            except ConfigurationDrift as drift:
+                if "max_startups" not in self.route:
+                    raise
+                if len(before) + 3 > self.route["max_startups"]:
+                    raise ConfigurationDrift(f"{drift} Insufficient startups for requalification and work.") from None
+                retry = True
+        if retry:
+            if any(r.get("requalifies") == key for r in before):
+                raise ConfigurationDrift("Repeated configuration drift. Stop and stabilize the inventory.")
+            check = dict(work, purpose="qualification", files=[], prompt="Reply ready without editing.")
+            launch("requalification", check)
+            before = self.runway(unit, stage == "recovery")
+            result = launch(stage, work)
         self.current()
         evidence = self.route, work, self.project, before, result
         _measured_proof(*evidence)
@@ -1027,6 +1099,8 @@ def advance(route, selection, supervisor):
         walk = _Progress(route, selection, supervisor)
         walk.run()
         return dict(status="completed")
+    except ConfigurationDrift:
+        raise
     except Exception:
         stage = walk.boundary if walk else "admission"
         raise Blocked(f"Progress pending at {stage}. Reconcile the checkpoint and current authority.") from None

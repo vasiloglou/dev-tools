@@ -1,6 +1,7 @@
 """Offline contract for the installed supervisor. All private state belongs to the fixture."""
 import importlib.util
 import json
+import multiprocessing
 from pathlib import Path
 import re
 import shutil
@@ -200,6 +201,52 @@ def test_desktop_route_guide_example(desktop_route, case, monkeypatch):
     assert env["result"] == {"status": "completed"}
     assert (case.b / "01.1.txt").read_text() == EDIT
     assert host.completed == ["01.1"]
+
+
+@pytest.mark.parametrize("outcome", ["stable", "restart", "alternating", "denied", "account", "exhausted"])
+def test_desktop_preflight_retry(case, desktop_route, outcome):
+    _, host = desktop_route
+    case.route["max_startups"] = 3 if outcome == "exhausted" else 4
+    case.drive(milestone="roadmap.01.1", phase="phase-01")
+    case.fault = "mcp-disabled"
+    original = host.authorize
+
+    def authorize(route, selected, unit, stage, work=None):
+        if stage == "requalification":
+            assert work["purpose"] == "qualification" and not work["files"]
+            case.edit = False
+            if outcome == "account":
+                case.account = "other@example.invalid"
+            if outcome == "alternating":
+                case.fault = ""
+            return outcome != "denied"
+        if stage == "implementation":
+            case.edit, case.edit_path = True, "01.1.txt"
+        return original(route, selected, unit, stage, work)
+
+    host.authorize = authorize
+    if outcome == "restart":
+        def refuse():
+            with pytest.raises(case.controller.Blocked, match="registrations"):
+                case.controller.drive(case.route, host.work("01.1", "implementation"), lambda *_: True)
+
+        process = multiprocessing.get_context("fork").Process(target=refuse)
+        process.start()
+        process.join(20)
+        assert process.exitcode == 0
+    if outcome in ("stable", "restart"):
+        assert case.controller.advance(case.route, host.selected, host) == {"status": "completed"}
+        rows = review_attempts(case)
+        assert [r["status"] for r in rows] == ["qualified", "refused", "qualified", "completed"]
+        assert [r["charge"] for r in rows] == ["turn", "startup", "startup", "turn"]
+        assert rows[1]["work_sha256"] == rows[2]["requalifies"] == rows[3]["work_sha256"]
+        assert len(case.events("turn/start")) == 3 and (case.b / "01.1.txt").read_text() == EDIT
+    else:
+        with pytest.raises(case.controller.Blocked) as error:
+            case.controller.advance(case.route, host.selected, host)
+        if outcome == "alternating":
+            assert "stabilize" in str(error.value) and "registrations" in str(error.value)
+        assert len(case.events("turn/start")) == 1 and not host.completed
 
 
 def test_desktop_route_measured(case, desktop_route):
