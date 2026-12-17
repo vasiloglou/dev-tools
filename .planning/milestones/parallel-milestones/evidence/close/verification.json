@@ -1,0 +1,30 @@
+{
+  "candidate": "c173d2ad2bddf901750ccdeacc6e372e5077963f",
+  "plan_sha256": "90c7db935b365558ba15f147d73f696660a46c49bd14641bbb7234432bbd5973",
+  "host": "beast-3",
+  "scope": "Owner-selected focused closure only. Earlier Mac trace and both final installation traces agree on all 24 public event names, milestones and units in order. Disposable revisions differ.",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_process_roadmap.py --tb=short -q -k \"resume_journey or resume_commit_before or refresh_unique_successor or early_duckdb_preview\"",
+      "exit": 0
+    }
+  ],
+  "output": "8 passed, 291 deselected in 207.24s (0:03:27)",
+  "omitted": [
+    "broad journey and usage selection",
+    "full parity command",
+    "full suite",
+    "reach replay",
+    "hosted CI"
+  ],
+  "sweep": "notes/close-question-sweep.md",
+  "journey_sha256": "37bc67a182e418fb2de4b9785a4a1588854e2c7a1b087e00c0e1ca495f67766b"
+}
