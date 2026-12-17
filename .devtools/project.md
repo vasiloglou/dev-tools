@@ -211,8 +211,15 @@ adoption, integration and publication under their separate owner gates.
    Setting the switch to `false` pauses collection and snapshot updates.
 
    The same command refreshes [the public snapshot](../.planning/coder-results.json)
-   after each ten distinct, eligible jobs for a model pair. It stores only
-   model labels and two pass-rate bands in that file. If it changes, include
+   after each ten distinct, eligible jobs for a model pair. It publishes
+   model labels, pass-rate bands and rounded per-job averages. Record elapsed
+   seconds and the observed token buckets privately for each candidate.
+   Keep unavailable counters unknown. Count fresh input, cache reads, cache
+   writes and output once. Output already includes reasoning. For each
+   metric, both models need complete values for all ten jobs, including
+   failed solutions. Round average usage to the nearest 100 tokens and
+   average execution time to the nearest 5 seconds. Leave sealed batches
+   unchanged, even when late observations fill gaps. If the file changes, include
    that exact path with the next phase record on the branch. Keep the ledger
    local and preserve it across sessions. If a published pair is missing from
    the ledger, restore the original ledger before continuing. Never combine

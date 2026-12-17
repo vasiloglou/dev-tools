@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing private batch ledger and public dashboard. Use the installed report\u2019s normalized usage and elapsed seconds without reading raw sessions or counting reasoning twice.",
+  "files": [
+    "devtools/comparison_dashboard.py",
+    "tests/test_comparison_dashboard.py"
+  ],
+  "receipts": [
+    "7909c2b5bde04a2692766fe9548e0708",
+    "8152f841272e448298a284f6accdfacc"
+  ],
+  "version": 1,
+  "id": "440f2454c1ce4503809761134e5e43dd"
+}
