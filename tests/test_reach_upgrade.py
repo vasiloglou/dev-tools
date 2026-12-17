@@ -442,7 +442,23 @@ def test_upgrade_prior_catalog():
         for path in (".claude-plugin/plugin.json", "skills/commit-checks/SKILL.md", PRIOR,
                      "skills/commit-checks/references/components-check.yml",
                      "skills/commit-checks/scripts/check.py", "skills/commit-checks/scripts/governed.py",
-                     "skills/commit-checks/scripts/install.py"):
+                     "skills/commit-checks/scripts/install.py",
+                     "skills/components/scripts/rules_check.py",
+                     "skills/process-phase/references/implement.md",
+                     "skills/process-phase/references/milestone-record-format.md",
+                     "skills/process-phase/references/plan.md",
+                     "skills/process-phase/references/review-and-record.md",
+                     "skills/process-phase/references/review-convergence.md",
+                     "skills/process-phase/references/review-tool.md",
+                     "skills/process-phase/references/spec-note-contract.md",
+                     "skills/process-phase/references/specify.md",
+                     "skills/process-phase/references/verification-selection.md",
+                     "skills/process-phase/references/verify.md",
+                     "skills/process-phase/scripts/milestone_state.py",
+                     "skills/process-phase/scripts/phase_tool.py",
+                     "skills/process-phase/scripts/phase_verification.py",
+                     "skills/process-phase/scripts/review_tool.py",
+                     "skills/workflow-routing/scripts/setup.py"):
             expected.setdefault(path, set()).add(hashlib.sha256(released(REGEX_PREVIOUS, provider, path)).hexdigest())
     catalog = (ROOT / PRIOR).read_bytes()
     assert {k: sorted(v) for k, v in json.loads(catalog).items()} == {k: sorted(v) for k, v in expected.items()}
