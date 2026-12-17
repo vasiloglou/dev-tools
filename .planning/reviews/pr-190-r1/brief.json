@@ -1,0 +1,33 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Adds `process-roadmap` to both plugins.",
+    "Preview and status show which milestones can proceed.",
+    "A trusted supervisor can run independent milestones concurrently and resume interrupted work while preserving phase order, reservations, verified inputs and usage charges.",
+    "The six-milestone example covers a failed PyRel gate, early entry into rule-backends after DuckDB completes, and resumption once both backend decisions are available.",
+    "Both installed examples produced identical read-only status output."
+  ],
+  "created": "2026-12-17T07:15:20.770198+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-190-r1/diff.patch",
+      "sha256": "aada6a8d35b87ed09202c5db0977f12153239d628d8a4b94a72a3f09f8c5015b"
+    }
+  ],
+  "head": "566337c1fe09eaedd4849746e81e062c5ed654b7",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "6b7b68af8865c8a3867b4c734e5c99053680ffcf",
+    "head": "566337c1fe09eaedd4849746e81e062c5ed654b7",
+    "number": 190,
+    "title": "Run independent roadmap milestones in parallel",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/190"
+  },
+  "question": "Does PR #190 implement #171 correctly across both plugins? What happens when work overlaps, a dependency fails, or a supervisor resumes after interruption? Identify concrete regressions, missing evidence and any limits of the supplied diff.",
+  "subject": "pr",
+  "version": 1
+}
