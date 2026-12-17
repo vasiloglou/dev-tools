@@ -56,12 +56,17 @@ ship in several.
 
 ## Gates
 
-Run from the repository root. The commands select Python 3.11. Use the pinned GND executable on `PATH` for the full suite and GND gates. [CONTRIBUTING.md](../CONTRIBUTING.md) gives the install command.
+Run only the tests and command gates relevant to the change, including at milestone
+close. Run them via SSH from the repository root on `beast-3`. “Run checks” and
+“run CI” mean focused checks only. Never run the full suite locally or trigger it
+on GitHub unless the owner explicitly requests the full suite for that run.
+
+The commands select Python 3.11. Use the pinned GND executable on `PATH` for the full suite and GND gates. [CONTRIBUTING.md](../CONTRIBUTING.md) gives the install command.
 
 | Gate | Command |
 |---|---|
-| All tests (milestone close) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests -q` |
 | One test file (a focused gate) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests/<file>.py -q` |
+| Full suite (explicit owner request for this run only) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests -q` |
 | The plugins match the skills | `uv run --no-project --python 3.11 python devtools/build_plugins.py --check` |
 | The packages preserve the merge base's exports | `uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"` |
 | Both installations exercise the required behavior offline | `bash devtools/ci_local.sh parity` |
@@ -76,7 +81,7 @@ Run from the repository root. The commands select Python 3.11. Use the pinned GN
 | Every commit in the proposed branch satisfies those requirements | `uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD` |
 | Check generated plugins and the component index on macOS | `devtools/ci_local.sh` |
 
-For a phase, run the focused tests for the change and the applicable command gates. The automatic Phase checks job checks plugin exports, generated files and the component index on macOS. Commit replay and installed behavior checks are manual. Merges do not launch the full suite. See CONTRIBUTING.md for manual runs.
+Monitor the required macOS PR checks. The automatic Phase checks job verifies plugin exports, generated files and the component index. Commit replay and installed behavior checks are manual. Merges do not launch the full suite. See CONTRIBUTING.md for manual runs.
 
 
 ## Review instrument
