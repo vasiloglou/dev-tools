@@ -7841,15 +7841,19 @@ def test_progress_r1_literal_evidence(native_progress):
 class LockedUnit:
     """The project selects one obligation, a failing contract and an already-green guard."""
 
-    def __init__(self, project, name="reader", delegated=False, goldens=None, execution=None, verification=None):
+    def __init__(self, project, name="reader", delegated=False, goldens=None, execution=None, verification=None,
+                 *, indexed=False):
         self.p, self.name = project, name
         root = project.root
-        project.settings.write_text(json.dumps(dict(planning_dir="my plans", acceptance_dir="checks",
+        acceptance_dir = "tests/acceptance" if indexed else "checks"
+        project.settings.write_text(json.dumps(dict(planning_dir="my plans", acceptance_dir=acceptance_dir,
                                                     golden_dir="expected")))
-        shutil.copyfile(project.plugin / "skills/process-phase/pytest/phase_selection.py", root / "conftest.py")
-        (root / "pytest.ini").write_text("[pytest]\nphase_acceptance_dir = checks\nphase_planning_dir = my plans\n")
-        self.test = root / f"checks/milestones/{name}/phase-1/test_{name}.py"
+        self.test = root / acceptance_dir / f"milestones/{name}/phase-1/test_{name}.py"
         self.test.parent.mkdir(parents=True)
+        shutil.copyfile(project.plugin / "skills/process-phase/pytest/phase_selection.py",
+                        (root / acceptance_dir).parent / "conftest.py")
+        (root / "pytest.ini").write_text(
+            f"[pytest]\nphase_acceptance_dir = {acceptance_dir}\nphase_planning_dir = my plans\n")
         self.helper = self.test.with_name("helper.txt")
         self.fixture = root / f"data/{name}/original"
         self.golden = root / f"expected/{name}.txt"
@@ -7858,6 +7862,13 @@ class LockedUnit:
             path.parent.mkdir(exist_ok=True, parents=True)
             path.write_text("42\n")
         self.source.write_text("answer = 0\n")
+        if indexed:
+            # The wave must start from the verified source in the approval commit.
+            from test_ontology_admission import verify_entry_fixture
+            with (root / "docs/components/COMPONENTS.md").open("a") as catalog:
+                catalog.write(entry(f"demo.{name}", "Provide the fixture answer.", f"src/{name}.py"))
+            verify_entry_fixture(root, project.plugin / "skills/components/scripts", workflow="milestone",
+                                 target=f"{name}/phase-01", component=f"demo.{name}", positive="fixture answer")
         self.code = f"""from pathlib import Path
 
 def test_answer():
@@ -7872,7 +7883,7 @@ def test_guard():
         self.node = f"{self.test.relative_to(root)}::test_answer"
         self.guard = f"{self.test.relative_to(root)}::test_guard"
         base = git_in(project.root, "rev-parse", "main") if verification else project.project
-        self.contract = dict(base=base, acceptance_dir="checks", golden_dir="expected",
+        self.contract = dict(base=base, acceptance_dir=acceptance_dir, golden_dir="expected",
                              cases={self.node: dict(requirement="REQ-1", red="wrong total"),
                                     self.guard: dict(requirement="REQ-1", red=None)},
                              fixtures=[f"data/{name}"], goldens=goldens or [f"expected/{name}.txt"])
