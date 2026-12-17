@@ -1,0 +1,23 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "O1 through O5 can be proved with disposable installations while protecting existing users."
+  ],
+  "created": "2026-12-17T18:06:55.472394+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/codex-hook-updates/notes/codex-hook-updates-plan.md",
+      "sha256": "b5b883cac1e6fe366457fd52cbe9059884ae6055c849cdacc530233277acf5e9"
+    }
+  ],
+  "head": "7159981272c0896c0f3688c28d95798ae66c5214",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can this one phase give new Codex projects a stable verified upgrade path within the existing opt-in and provider rules? Use only the listed plan and read-only inspection. Do not run tests or write files.",
+  "subject": "plan",
+  "version": 1
+}
