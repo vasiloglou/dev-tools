@@ -1,0 +1,34 @@
+{
+  "head": "b5aa47487b61f5aa427327941eadef9fbc50ae74",
+  "approval_sha256": "573e9cfb993bb75f5043b6400d4f749fe09602b07bc68f3afdfe4757853bc96b",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py tests/test_commit_install.py -k regex_review -q",
+      "exit": 0,
+      "output": "242 passed in 121.13s (0:02:01)"
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 198 paths, 57 executable pairs, 0 skipped, sha256=d3699adef5050c045ee95563f9143d9ca61a8251a98cf32aa5e711edda7b0985"
+    }
+  ],
+  "slow": {
+    "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests -q",
+    "trigger": "milestone close on beast-3",
+    "reason": "Run the full local suite once at close with pinned GND"
+  },
+  "round": 1,
+  "sweep": {
+    "Which pattern changes can static analysis miss?": {
+      "answer": "Phase 1 record 002 and its round 7 ledger document missed effects from helper-installed global imports and loop-carried closure cells. Unchanged dynamic expressions, wrappers, wildcard-only imports and reflection may also hide changes. The owner accepts best-effort detection. Record 002 reports 17 existing sites and 14 new rows becoming uncertain, one additional site losing a definite flag value and 12 extra post-jump sites. Python 3.14 rejected eight annotation examples, yielding an explicit exit 2 on both routes. See docs/rules.html. Prefer a direct dedicated import. A same-branch inventory edit cannot authorize a reported call."
+    },
+    "Which evidence distinguishes a working checkout from an installed release?": {
+      "answer": "Phase 2 record 003 and its GUIDE controls distinguish the inspector from the hook and bundled checker. Both provider examples observed a stale hook exiting 0, an external readiness refusal, repair, then a real refusal for an added call. The GUIDE fixtures distinguish source or release identity, hook resolution, checker and reader hashes, protected target and policy, selected rule and unknowns. Removing dispatch from a working release changes readiness from 0 to 1. A past execution remains unknown from inspection alone. Publishing a plugin and refreshing a consumer installation are separate owner actions. Evidence for delivery comes from records 005 and 007. The first close review at 428da021 is retained under notes/review-history/two-phase-close-r1. Its F1 mutation is covered in SHIP at cd8da210. For F2 see record 007 for both full exits, commands, skip accounting and affected reruns under ruling 006. F3 was rejected on the recorded measured evidence and explicit delegation. F4 is addressed here. Both integrated commands ran on beast-3 at cd8da210 against 020fde87. The subsequent changes are confined to planning files."
+    }
+  },
+  "refactoring": {
+    "decision": "none needed",
+    "reason": "The lexical reader and the separate dispatch diagnostics have distinct responsibilities. Exact released digests use the existing adoption mechanism. No further product changes at close."
+  }
+}
