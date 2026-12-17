@@ -44,7 +44,7 @@ later fix leaves an earlier failing commit visible in that range.
 4. **Open a pull request against `main`.** Say what changed and why, and link the issue
    if there is one. One purpose per pull request. The macOS Phase checks job compares plugin exports, checks generated files and verifies the component index. Changes to governed files must include current ownership evidence and reviewed rulings. Run focused tests locally.
 
-   In GitHub Actions, run `gates` on the PR branch with its number for installed behavior checks and commit replay. Leave the number blank to run the full macOS suite on the selected revision. Grant fixtures have a separate manual workflow. On macOS, `devtools/ci_local.sh` checks generated plugins and the index. Use `devtools/ci_local.sh macos-3.14` for the full suite.
+   In GitHub Actions, run `gates` on the PR branch with its number for installed behavior checks and commit replay. Leave the number blank to run the full macOS suite with Python 3.11 and 3.14 on the selected revision. Grant fixtures have a separate manual workflow. On macOS, `devtools/ci_local.sh` checks generated plugins and the index. Use `devtools/ci_local.sh macos-3.11` or `devtools/ci_local.sh macos-3.14` to run the full suite for one Python version.
 5. **Review.** You may be asked for changes before it is merged.
 
 ## dev-tools is developed with dev-tools

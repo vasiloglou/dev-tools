@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # No arguments checks generated plugins and the component index on macOS.
 # Use parity for offline installed behavior checks on the current tree.
-# Use macos-3.14 for the full suite in a fresh clone of HEAD with pinned GND.
+# Use macos-3.11 or macos-3.14 for the full suite in a fresh clone of HEAD with pinned GND.
 #
 # The base the index is checked against is origin/main as this checkout last fetched it:
 # run `git fetch origin` first. The tests that need the claude CLI run here when it is on
@@ -33,7 +33,7 @@ from pathlib import Path
 import sys
 
 for name, expected in {
-    "devtools/plugin_parity.py": "ddc2a023fc4858a2066221b6143f8fbc7b44a1cba420691accf08fa6e1e22ead",
+    "devtools/plugin_parity.py": "4fc5ae821504bd90bb3f40d1b63172f48c1f37b7fbc0f4c02470e39e3038492f",
     "tests/fixtures/plugin-parity/cells.json": "9e7520e9617322ef69a4ed37ac59226baf3330bd8485e15ad96175aea4df4cd9",
 }.items():
     path = Path(name)
@@ -53,10 +53,10 @@ if [ "$#" -eq 0 ]; then
   python3 devtools/build_plugins.py --check || exit 1
   exec python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
 fi
-if [ "$#" -ne 1 ] || [ "$1" != macos-3.14 ]; then
-  echo "usage: devtools/ci_local.sh [parity|macos-3.14]" >&2
-  exit 2
-fi
+case "$*" in
+  macos-3.11|macos-3.14) PY="${1#macos-}" ;;
+  *) echo "usage: devtools/ci_local.sh [parity|macos-3.11|macos-3.14]" >&2; exit 2 ;;
+esac
 set -e
 HEAD=$(git rev-parse HEAD) || exit 2
 BASE=$(git rev-parse --verify -q origin/main) || { echo "ci_local: no origin/main here: git fetch origin" >&2; exit 2; }
@@ -68,6 +68,7 @@ git -C "$OUT/src" checkout -q --detach "$HEAD"
 git -C "$OUT/src" update-ref refs/remotes/origin/main "$BASE"
 echo "ci_local: head $(git rev-parse --short "$HEAD"), base origin/main $(git rev-parse --short "$BASE"), in $OUT"
 
-UV_TOOL_DIR="$OUT/tools" UV_TOOL_BIN_DIR="$OUT/bin" uv tool install -q --python 3.14 "$GND_PIN"
+uv venv -q --python "$PY" "$OUT/venv"
+UV_TOOL_DIR="$OUT/tools" UV_TOOL_BIN_DIR="$OUT/bin" uv tool install -q --python "$PY" "$GND_PIN"
 cd "$OUT/src"
-env -u PYTHONDONTWRITEBYTECODE -u GND_COMMAND PATH="$OUT/bin:$PATH" PY=3.14 bash -c "$GATES"
+env -u PYTHONDONTWRITEBYTECODE -u GND_COMMAND PATH="$OUT/venv/bin:$OUT/bin:$PATH" PY="$PY" bash -c "$GATES"
