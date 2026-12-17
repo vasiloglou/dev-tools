@@ -61,10 +61,19 @@ ruling), "another pass" (a review round), "the fix list" (the findings ledger).
 
 ## Commands
 
-Run focused tests during a phase. PRs run minimal macOS checks. Full CI runs only on manual request. Run the full local suite with Python 3.11 or newer and the pinned GND executable on `PATH`. [CONTRIBUTING.md](CONTRIBUTING.md) gives the GND install command.
+Run only checks focused on the change, via SSH on `beast-3`, including at milestone
+close. Never run the full suite locally or trigger it on GitHub unless the owner
+explicitly requests the full suite for that run. A request to “run checks” or
+“run CI” means focused checks only. Monitor the required macOS PR checks.
+
+For an explicitly requested full run on `beast-3`, use Python 3.11 or newer and
+the pinned GND executable on `PATH`. [CONTRIBUTING.md](CONTRIBUTING.md) gives
+the GND install command.
+
+For a focused test on `beast-3`, replace `<file>` with the relevant test file.
 
 ```bash
-uv run --no-project --python 3.11 --with pytest python -m pytest tests -q
+uv run --no-project --python 3.11 --with pytest python -m pytest tests/<file>.py -q
 ```
 
 ```bash
