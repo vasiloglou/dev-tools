@@ -757,6 +757,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - part_of: subsystem.measured_turn
 - tests: tests/test_usage_controller.py, tests/test_usage_progress.py
 - notes: Uses the sibling usage_capture and usage_accounting scripts for phase entry, completion and private native observations.
+- reread: 2026-12-17. Separate approved startup capacity from work turns and requalify the same unit once after configuration drift.
 
 ### coders.dashboard
 - does: Run the installed wave report, deduplicate private scores and show test results, average token usage, execution time and estimated API cost per job in disjoint batches of ten jobs per model pair. Withhold incomplete averages.
@@ -1049,7 +1050,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: plugins.parity
 - also_runs: phase.state, routing.setup, coders.controller
 - tests: tests/test_process_roadmap.py, tests/test_plugin_parity.py, tests/test_plugins.py, tests/test_sync.py, tests/test_process_roadmap_dispatch.py, tests/test_dispatch_delivery.py
-- reread: 2026-12-17. Retain reservations after partial charges and unaccepted measured turns. Show held milestones and their reserved paths in status even when capacity is available.
+- reread: 2026-12-17. Check controller capacity against both approved limits and authorize requalification through the existing worker debits.
 
 ### milestone.permissions
 - does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.
@@ -1165,7 +1166,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: coders.controller -> coders.usage -> coders.capture
 - notes: The controller uses the accounting helpers to verify the checkout and read the journal. Capture arms the worktree, records the matching events and uses the accounting reader for native model observations.
-- reread: 2026-12-17. Stable native hooks reuse the existing event observer independently of the stream controller. Settlement checks the exact last reservation and records a real interruption for an open run. Qualification and implementation gaps use separate journals. Workflow recovery requires an audited gap for the pending measured unit. A diff finding opens one repair followed by affected gates.
+- reread: 2026-12-17. Stable hooks and requalification share the existing journals. Require measured work completion after requalification and preserve uncertain dispatch charges through settlement.
 
 ### subsystem.release
 - does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag. Require complete results from the pinned parity runner for both plugins, including the offline plan review fixture, before tagging. The installed probes cover both approval and refusal when a decision relies on existing behavior. Check the installed Prove workflow and its case inventory in both release and CI gates. The paired checks include native child usage and refusal cases. Paired probes check single-writer review dispatch and helper recovery boundaries.

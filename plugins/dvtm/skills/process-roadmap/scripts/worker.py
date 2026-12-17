@@ -369,7 +369,7 @@ class Supervisor:
         self.current()
         self.permit(unit, stage, work)
         if work is not None:
-            dispatch.need(self.inputs_ready and stage in ("implementation", "repair", "recovery")
+            dispatch.need(self.inputs_ready and stage in ("implementation", "repair", "recovery", "requalification")
                           and unit == work["phase"] and self.t["slug"] == work["milestone"],
                           "implementation", dispatch.Held)
             files = work["files"]
@@ -392,7 +392,7 @@ class Supervisor:
             rows = book["attempts"]
             dispatch.need(not any(row["status"] in self.api.INCONCLUSIVE for row in rows),
                           "uncertain capture", dispatch.Held)
-            if len(rows) >= book["limit"]:
+            if not self.api.capacity(book):
                 self.wait("controller")
 
     def prepare_inputs(self, unit):
