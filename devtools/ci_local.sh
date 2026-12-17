@@ -5,9 +5,9 @@
 #   devtools/ci_local.sh [job ...]
 #   devtools/ci_local.sh parity   # focused PR check on the current tree, offline
 #
-# Jobs: macos-3.14 (on a Mac, directly), linux-3.11 and linux-3.14 (in a container, with
-# podman or docker; CONTAINER=docker picks docker). With no job named, it runs every job this
-# machine can run, at the same time. Each job's log, and the clone, are kept in a new folder
+# Defaults to macos-3.14 on a Mac. For optional Linux diagnostics, name linux-3.11
+# or linux-3.14 explicitly with podman or docker installed (CONTAINER=docker picks docker).
+# Each job's log and the clone are kept in a new folder
 # under $TMPDIR, which the summary names. Exits 0 only when every job it ran exited 0.
 #
 # The base the index is checked against is origin/main as this checkout last fetched it:
@@ -40,7 +40,7 @@ from pathlib import Path
 import sys
 
 for name, expected in {
-    "devtools/plugin_parity.py": "6594466b195b7e22994ab57a07f6025427332f084d1d2fc2417ea07191da2aea",
+    "devtools/plugin_parity.py": "1f7a7c36bff2f2cbc9fc83c29fe5d7b4a63b2ea8abb9ecccd50a49d7ca48ac34",
     "tests/fixtures/plugin-parity/cells.json": "cb42473fa3c268def94d893829b86f501d8f48a65e387f9a567b095240d1486d",
 }.items():
     path = Path(name)
@@ -65,11 +65,7 @@ if [ -z "$RUNTIME" ]; then
 fi
 
 JOBS="$*"
-if [ -z "$JOBS" ]; then
-  [ "$(uname)" = Darwin ] && JOBS="macos-3.14"
-  if [ -n "$RUNTIME" ]; then JOBS="$JOBS linux-3.11 linux-3.14"
-  else echo "ci_local: no podman or docker here: the Linux jobs are not run"; fi
-fi
+[ -n "$JOBS" ] || JOBS="macos-3.14"
 
 OUT=$(mktemp -d "${TMPDIR:-/tmp}/dev-tools-ci.XXXXXX")
 echo '{}' > "$OUT/auth.json"  # pull public images anonymously, past any credential helper

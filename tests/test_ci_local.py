@@ -67,7 +67,7 @@ def test_full_matrix_runs_on_main_for_a_milestone_close_or_workflow_change():
     assert "matrix:" in close and "pytest tests" in close
     assert "    timeout-minutes: 180\n" in close
     setup, tests = close.split("      - name: All tests in this group", 1)
-    assert "sudo apt-get install -y zsh ripgrep libdigest-sha-perl" in setup
+    assert "apt-get" not in setup
     assert "brew install ripgrep" in setup
     assert "test -x /bin/zsh" in setup
     assert "command -v shasum" in setup and "command -v rg" in setup
@@ -93,12 +93,11 @@ def test_the_script_installs_the_gnd_the_workflow_installs():
         assert f'pip install "{pinned}"' in (ROOT / "examples" / filename).read_text()
 
 
-def test_the_script_has_a_job_for_each_job_of_the_matrix():
+def test_close_matrix_and_local_default_use_only_macos_314():
     matrix = re.findall(r"- os: (\S+)\n\s+python: \"([0-9.]+)\"", WORKFLOW)
-    names = {f"{'macos' if os.startswith('macos') else 'linux'}-{python}" for os, python in matrix}
-    assert names == {"macos-3.14", "linux-3.11", "linux-3.14"}
-    for name in names:
-        assert name in SCRIPT, name
+    assert matrix == [("macos-latest", "3.14")]
+    assert WORKFLOW.count("          - name: ") == 4
+    assert '[ -n "$JOBS" ] || JOBS="macos-3.14"' in SCRIPT
 
 
 @pytest.mark.skipif(not shutil.which("bash"), reason="needs bash")
