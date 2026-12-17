@@ -1,0 +1,1272 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index cb010a3b..667b5fc2 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -736,13 +736,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - modules: devtools/plugin_parity.py
+ - uses: (none)
+ - used_by: (none)
+ - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +14 more (graph.md)
+ - run_by: plugins.release
+ - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
+-- reread: 2026-12-16. Checked the governance release matching instructions for both phase layouts and providers.
++- reread: 2026-12-16. Checked the governance release matching instructions for both phase layouts and providers. The installed ledger probe exercises complete numbered rows and a missing F2 in both packages. The native Kimi probe accepts a configured run and refuses an altered command in both plugins. PR 179 adds installed checks for numbered steps with explicit findings, separators and a competing list.
+ 
+ ### plugins.release
+ - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax.
+ - verbs: release plugins, plugin version, bump version, raise version, patch version, minor version, major version, tag release, plugins-v tag, release notes, is a release due, release status, push release tag, github release, dry run tag, PLUGIN_VERSION, release preflight, plugin release parity, preflight behavior, verify offline runner, verify committed workflow
+ - status: canonical
+ - modules: devtools/release_plugins.py
+@@ -750,13 +750,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - used_by: (none)
+ - runs: plugins.build, plugins.parity
+ - part_of: subsystem.release
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-16. The release gate pins the updated parity runner and reviewed governance guide inventory.
++- reread: 2026-12-16. The release gate pins the updated parity runner and reviewed governance guide inventory. The reviewed runner and case digests include the numbered review checks. The hand-off inventory inspects ignored files and cannot verify committed release inputs. The reviewed parity pins include Kimi evidence and the compact phase brief reference. Both release checks pin the reviewed PR 179 probe and reference updates.
+ 
+ ## Taking the skills into a project
+ 
+ ### sync.copies
+ - does: Copy dev-tools skills, agents and scripts into a project from its .devtools.toml and keep the copies honest with a receipt: apply writes, updates and deletes them, check finds drift and, against a dev-tools source, says whether the project is current. By default, resolve_source fetches the configured remote. If the checkout is only behind and has no local work in the paths sync reads, it reads the upstream commit's tree with Git's file modes. Untracked files and paths marked assume-unchanged or skip-worktree count as local work. Use --as-is to read the checkout directly. Both commands name the shipped units the config does not take that a delivered file names or that are new since the last sync, unless declined; survey finds a project's own copies and prints a starter config, compare shows what an apply would replace. Successful sync checks Python projects for missing reachability against the release it delivered (sync.py). Report malformed JSON, invalid UTF-8, invalid receipt shapes, parser depth or integer limits, and receipt paths that cannot encode as UTF-8 as input errors while preserving receipt bytes. Reject unencodable strings in receipt metadata as well as paths. Reject explicit null source metadata before drift checks. Render workflow skill tokens using the selected harness discovery destination, with the legacy Claude path for conventional existing configurations. Derive the discovery root for workflow folders, skill directories, subdirectories and individual files. Keep workflow-relative commands valid when copying the entire skills tree. Resolve workflow directories as well as files in full-tree copies. Report an outdated release acknowledgement for a synced client even when all managed files stay unchanged.
+ - verbs: sync skills, copy skills into project, install skills, apply sync, devtools.toml, receipt, devtools-receipt, check copies, hand edit, adopt existing copies, survey project, starter config, compare before replacing, settings files, after_apply, fill tokens, delete files no longer shipped, interrupted apply, dry run sync, force overwrite, file mode drift, exclude files, git ignores delivered files, lines only the project has, units not taken, declined units, named by a delivered file, new units since last sync, project behind dev-tools, not current, check strict, receipt only, fetch latest dev-tools, upstream commit, as-is, read the upstream tree, untracked files are own work, assume-unchanged, skip-worktree, symbolic link in upstream, source not a folder, wrong type in config
+@@ -995,13 +995,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - uses: (none)
+ - used_by: (none)
+ - runs: milestone.grants
+ - run_by: coders.attribution, milestone.grants, milestone.intake, phase.state, plugins.parity
+ - tests: tests/test_review_tool.py, tests/test_milestone_actions.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). A brief refuses a credential file it is asked to name and leaves out one (or a rename of one) a diff would bring in. run refuses when a file changed since the brief, and a round is never run twice. post's preview already calls gh. A settings file it cannot use (an unknown key, not a JSON object) exits 2, as the docstring says (since issue-sweep phase 3). Since vasiloglou/dev-tools#35 the brief of a phase or pr subject also carries a standing check, whatever the question: look for code fitted to its examples, and report it only with an input that breaks it (the diff of that change was read beside this entry on 2026-11-23).
+-- reread: 2026-12-15. Phase and PR diff briefs request separate input and model challenges. Plan, spec and close keep their former scope.
++- reread: 2026-12-16. Phase and PR diff briefs request separate input and model challenges. Plan, spec and close keep their former scope. Map an unambiguous numbered review to seat-specific finding IDs in status and retained evidence. Reject mixed declarations. Disk cleanup reads removal plans and cannot validate a findings ledger. Check the complete inventory before sending Kimi a phase patch, named specs and file digests. Retain the compact selection in the hashed brief. PR 179 preserves plain numbered steps with explicit IDs and ignores thematic breaks between implicit findings.
+ 
+ ## The phase workflow
+ 
+ ### phase.state
+ - does: Parse physical record sections and inspect named Python readers with cmd_reader_audit and ReaderAudit. Preview GND adoption and resolve an explicitly permitted application route with cmd_adoption. Bind the original adoption scope across approval and resume. Collect and recheck first-result prerequisite evidence from a milestone plan or roadmap CONTEXT against its approved inputs. Use explicit milestone actions for native plan and spec bindings, branch and obligation checks, admission, pause, amendment, resume and completion without a roadmap. Own a phase’s state in the planning folder (STATE.md, ROADMAP.md, REQUIREMENTS.md) and its planning checks: setup, init, status, roadmap, activate, advance, complete, branch, check, req-coverage, testlock, golden-diff, evidence-check, migration-check and facts (phase_tool.py). Register trials, observe their GND experiments, check receipts and probes before paid launches, register local phase branches and check branch ownership before advance and complete. Admit isolated waves and conditionally fast-forward the registered branch after individual and combined checks. Reopen planning for additions to an approved plan set and recognize committed additions between waves by their manifests. Replay the active phase’s verification report, discussion log appends and search receipts bound to the added plan at the historical boundary. Admit a supervisor re-lock of another phase’s test lock that appends relock rows naming DEC rows, and new, unchanged search receipts that an approved gap plan names on its searched: line without a binding. Between waves, admit append-only edits to the phase's context, tests, inventory and discussion notes, and re-approval of an edited plan whose wave is not admitted. Let an owner DEC waive branch movement limited to planning, test-lock and acceptance-test paths at advance, recorded in the output and STATE. Adopt completed phase work with a committed DEC bound to exact reviewed branch and plan-set evidence. Require the retained adoption receipt at verification and completion. Inventory product changes for independent duplication reviews and check their dispositions. Dedup briefs instruct reviewers to return the embedded identifier. The checker also accepts the SHA-256 of the exact published packet bytes. Pin the planning base, verify capabilities, order numeric phase segments and lock each phase’s acceptance files. Capture phase reachability at entry and completion; replay required Python safety contracts against the original phase anchor with an optional project test interpreter. For required review panels, the dedup audit consumes the current coordinator answer and preserves existing audit validation. Invoke shared ontology admission for policy-enabled phase starts. Close a verified phase without admitting its successor. Phase entry under grace records admission before planning writes and attaches the resulting artifact afterward. Report a current advisory warning once on phase entry. Resolve the ontology companion beside the delivered workflow in plugin and relocated sync layouts. Validate the native dvt-mvp core declaration against the close selection. Verify the core contract and recorded dependency chain before additions, and authenticate legacy approvals at the original project pin. Require roadmap contract coverage and observe one locked prototype case on the integrated or adopted candidate before expansion. Bind plan review and the repair delta to the native milestone ruling or the selected roadmap plan set. Check the committed roadmap ruling against the index and working tree at initial and gap approval. Preserve unchanged approvals at the owner’s legacy pin. Require authorized observations for declared spec and roadmap test lock dependencies. Replay historical spec evidence at approval, retain the selected observations through re-locks and use the candidate’s ancestry for prototype checks. Keep the first plan fixed at gap approval when wave admission, acceptance or integration evidence remains. Use unfenced_lines to skip fenced examples when reading declarations and gates. Use planning_headings to locate phase and spec §10 boundaries in the original bytes. Use status --planning to compare first and previous Git drafts, count gates and track stable obligation IDs. Replay native approval history, retained prose bindings and roadmap plan sets to measure actual added lines against approved estimates without changing state. Surface cost questions and scope decisions separately from authority. Preview directed dependencies in a committed roadmap wave and compare the first candidate or a repair with the original plans and track changes. Apply governed entry and completion checks to opted-in work. Preserve measured implementation evidence across administrative prompts. Validate claim controls, frozen challenges, measured faults and inherited scope. Propose reduced replays for approval under the existing test lock. Validate a substitute review receipt for a scoped owner decision and replay that evidence before admitting another wave. Parse flat Prove settings once per document and command. Share trial paths, track quote closure separately from escape validity and preserve complete metadata keys with spaces. Reject damaged delimiters and exclude invalid fields from resolved settings. Isolate conflicting evidence pins by trial and report errors against the offending pin family. Share visible sections and validated pipe tables across Prove checks and trial facts. Stop before judging malformed goal tables and preserve draft facts without method exports. Keep outer goal scope through nested labels and recognize heading markers before comment removal. Read trial decisions, SHA-256, revisions, branch counters and replay indices with explicit scalar validators. Require ASCII phase arguments on Prove commands and physical decision rows. Report roadmap capture policy, binding presence and action without reading the usage journal. Check the scoped selection before entry while retaining the verified-state condition for completion. Check that synced and plugin settings agree on the planning directory for capture.
+ - verbs: phase state, phase status, ownership warning, next phase, roadmap, roadmap lint, init phase folder, advance phase, complete phase, activate phase, gate problems, check plans, plan order, plan scope drift, normative document ownership, normative_for frontmatter, requirements coverage, test lock, golden diff, evidence check, deferred ledger, migration check, skill lint, template citations, capabilities stale, phase branch, branch registration, unregistered phase work, plan facts, state md, json envelope, native milestone progress, verify milestone approvals, pause milestone phase, verify milestone dependencies, milestone testlock, verify locked acceptance evidence, replay milestone acceptance, admit milestone wave, resume native track, verify phase evidence, attest phase checks, check question sweep, replay verified completion, governed phase entry, approve roadmap prototype, trace contract coverage, observe pytest candidate, verify wave adoption, verify gate premises, bind measured observations, replay prototype evidence, planning growth, compare retained drafts, obligation transfers, estimate actual, count added lines, approval history, wave exposure, dependency preview, import sites, declared symbols, unowned reads, shared scopes, compare first candidate, track attribution, repair manifest, new imported definitions
+@@ -1012,13 +1012,13 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: coders.attribution, coders.capture, coders.usage, commits.check, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
+ - run_by: commits.check, components.rules, milestone.grants, phase.codex_gate, plugins.parity
+ - part_of: subsystem.phase_status, subsystem.rule_check
+ - also_runs: coders.attribution, coders.capture, coders.usage, commits.check, components.index, components.rules, phase.coder_pool, phase.codex_gate, review.rounds, routing.setup
+ - tests: tests/test_tools.py, tests/test_phase_branches.py, tests/test_governed_completion.py, tests/test_dependency_exposure.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). Every command prints one envelope (--format json|md); status exits 0 even on a usage error, and a phase_tool.settings.json it cannot use is reported in one envelope with error code SETTINGS and exit 2, status included (since issue-sweep phase 3; the module still loads, on the defaults). check --plans runs coder_pool.py show --json for a wave of more than one plan, only to warn (subsystem.phase_status); check runs the project's capabilities_script with runpy. rules_check.py loads this file for its fact types (subsystem.rule_check).
+-- reread: 2026-12-16. For passive governed status from a synced or source tool, compare the release phase tool and verify the standalone reader digest before loading its bytes.
++- reread: 2026-12-16. For passive governed status from a synced or source tool, compare the release phase tool and verify the standalone reader digest before loading its bytes. Native phase and close replay check each independent Kimi run under protected settings and credit the latest reviewer. Required panels still use the panel gate.
+ 
+ ### phase.coder_pool
+ - does: Say which coding assistants Implement may use and how many tracks at once: merge the team's and the developer's TOML files, keep the coders on PATH, fall back to claude, resolve tool/model entries across accounts, share each account’s capacity across its models, expose configured models including unavailable tools, and resolve developer-local trial consent (coder_pool.py show)
+ - verbs: coder pool, coding assistants, how many coders, parallel tracks, effective tracks, max tracks, sessions per account, coder accounts, codex home, agy coder, qwen coder, kimi coder, claude fallback, trial policy, coder model, coder effort, merge toml settings, which coders are on path, toml without tomllib, Antigravity CLI coder
+ - status: canonical
+ - modules: skills/phase/process-phase/scripts/coder_pool.py
+@@ -1095,27 +1095,27 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - verbs: release flow, bump and rebuild plugins, paired release gate, pinned behavior checks, require reviewed workflow
+ - status: canonical
+ - components: plugins.release, plugins.build
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-16. Reviewed the CI and release pins for the guidance on matching policy readers.
++- reread: 2026-12-16. Reviewed the CI and release pins for the guidance on matching policy readers. The parity command and release preflight pin identical runner and catalog bytes for numbered findings. Both release preflight and local parity enforce the same updated Kimi probes. PR 179 refreshes the reference and both parity pins together.
+ 
+ ### subsystem.rule_check
+ - does: For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
+ - verbs: rule check flow, judge rules over facts
+ - status: canonical
+ - components: components.rules, components.index, phase.state
+ - members_uses: (none)
+ - flow: components.rules -> phase.state -> components.index
+ - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
+-- reread: 2026-12-16. Release matching applies to passive status. The prerequisite and rule judgments are unchanged.
++- reread: 2026-12-16. Release matching applies to passive status. The prerequisite and rule judgments are unchanged. Report setup failures and incomplete IDs without blaming a previously verified decision. Preserve the prerequisite response. The index still reports each receipt and every eligibility decision to the same search rules. The verification change keeps the existing branch and policy checks while accepting Kimi evidence.
+ 
+ ### subsystem.phase_status
+ - does: Check selected prerequisites before approval and on entry to an addition alongside the existing prototype proof. Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Check the selected measurements at test lock and approval. Preserve the original prototype at gap approval while first-wave evidence survives. Read planning growth and approved costs on request without running readiness or changing dispatch. Report remaining assumptions and measurement gaps separately from local trial status. Keep passive roadmap usage guidance separate from managed Git readiness and live usage evidence.
+ - verbs: track cap, plan waves, coder tracks, planning status
+ - status: canonical
+ - components: phase.state, phase.coder_pool
+ - members_uses: (none)
+ - flow: phase.state -> phase.coder_pool
+ - notes: A run-time call: for a wave of more than one plan, phase_tool.py runs coder_pool.py show --json as a subprocess, reads effective_tracks and warns when more plans can start at once.
+-- reread: 2026-12-16. A mismatched external phase tool or governance reader leaves the policy pending and calls for resolving it.
++- reread: 2026-12-16. A mismatched external phase tool or governance reader leaves the policy pending and calls for resolving it. Attestation and public replay share the native single-reviewer check for each phase and close round.
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index d29c5cec..b72de914 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -27925,12 +27925,29 @@
+           "--check"
+         ],
+         "expect": 0,
+         "stdout": ""
+       }
+     },
++    "3bc0020f71c63d5d3ab7ba7f4b0495710f51582951de9d3905bc02908c40078f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Issue #178 against 0ca95c18. cmd_brief hashes the patch bytes in memory and delays writing diff.patch until the brief validates. The build root packages the review helper without invoking it. Compare generated exports on both revisions with --check. test_native_kimi_compact_phase_packet exercises the patch and inventory checks. PR 179 also corrects numbered prose in declarations, leaving the cmd_brief change intact.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "3bc40b939ef3b4d66cc214cb30e0aead02d0282a54bfbd4c591bf5607033f762": {
+       "base": {
+         "argv": [
+           "--check"
+         ],
+         "expect": 0,
+@@ -39840,12 +39857,29 @@
+           "--check"
+         ],
+         "expect": 0,
+         "stdout": ""
+       }
+     },
++    "53e5ca3a2b12b5b157265279c6d2eac1fd08a8db4e19ff254a59704677f9d917": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Issue #178 against 0ca95c18. cmd_brief hashes the patch bytes in memory and delays writing diff.patch until the brief validates. The build root packages the review helper without invoking it. Compare generated exports on both revisions with --check. test_native_kimi_compact_phase_packet exercises the patch and inventory checks.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "53f09c9c939956a82aeb652ebc9a7c3456089f3450ff9b7e62a97712a9e864eb": {
+       "base": {
+         "argv": [
+           "--check"
+         ],
+         "expect": 0,
+@@ -111354,12 +111388,29 @@
+           "--check"
+         ],
+         "expect": "devtools/plugin_inventory.json: missing inventory",
+         "stdout": ""
+       }
+     },
++    "e78151a232466cba0ebd15229512a0c909461ed2ba133e0ecae5fc4efd3def5a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Issue 178. cmd_brief now renders and validates the brief before creating its directory. The build root packages the reviewer unchanged by invocation. Require matching exports on both trees and exercise phase packet behavior separately through test_native_kimi_compact_phase_packet.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "e7831bc36b324af7e922c333caf23720b33a9de52be70d3113df2185a680ae7e": {
+       "base": {
+         "argv": [
+           "--check"
+         ],
+         "expect": 0,
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index df8332cd..56c76c35 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.56
++0.2.58
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 5a468a61..bc6f139f 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -37,14 +37,14 @@ if [ "$#" -eq 1 ] && [ "$1" = parity ]; then
+   python3 -I -S -B - <<'PY' || exit 1
+ from hashlib import sha256
+ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "2f3690a2424c87417b0e223f82f1733cc9147bfb581ae0e58323223e161742d6",
+-    "tests/fixtures/plugin-parity/cells.json": "4d2520fc58af5fe00177b9a0b53a18ef949747a69c42fb3709cb241c6218989b",
++    "devtools/plugin_parity.py": "495c40cfa7acbc8f2f0f856b04873ea85ed3827b7e348b4a5057e95b440fe1a4",
++    "tests/fixtures/plugin-parity/cells.json": "e7a6d29b960ce7274bc39230a1a6ae4f5e36e9e84349b1b94e245a29bbb45264",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+         sys.exit(f"plugin parity: missing or unreviewed {name}")
+ PY
+   expected='^plugin parity: 8 solo, 12 dual, 197 paths, 56 executable pairs, 0 skipped, sha256=[0-9a-f]{64}$'
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 74be62d5..1397a79a 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -89,13 +89,13 @@ def preview(provider, workflow, harness, *, both=False) -> int:
+ 
+ CASES = "tests/fixtures/plugin-parity/cells.json"
+ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "4d2520fc58af5fe00177b9a0b53a18ef949747a69c42fb3709cb241c6218989b"
++CASE_SHA256 = "e7a6d29b960ce7274bc39230a1a6ae4f5e36e9e84349b1b94e245a29bbb45264"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+     "milestone": {"milestone"},
+     "both": {"identity", "routing", "acceptance", "execution", "roles", "attribution", "usage", "review",
+              "components", "existing-applications", "ownership", "audit", "choices", "governance", "commits",
+@@ -3171,18 +3171,40 @@ runpy.run_path(sys.argv[0], run_name="__main__")
+         replies = {"codex": "F1. Missing case\nF2. Missing flag\nVERDICT: CHANGES_REQUESTED\n"}
+         complete = header + first + first.replace("F1", "F2").replace("case", "flag")
+         rows, problems = check(self.root, complete, True, plan_answers=replies)
+         observed(problems, [])
+         ids = observed([r["Id"] for r in rows], ["F1", "F2"])
+         missing = check(self.root, header + first, True, plan_answers=replies)[1]
++        numbered = {"agy": "1. **Missing case**\n- - -\n2. **Missing flag**\nVERDICT: CHANGES_REQUESTED\n"}
++        observed(check(self.root, complete.replace("| codex |", "| agy |"), True, plan_answers=numbered)[1], [])
++        partial = header + first.replace("| codex |", "| agy |")
++        observed(check(self.root, partial, True, plan_answers=numbered)[1], ["agy: missing F2"])
++        steps = {"codex": "F1. Overflow\n1. Run the check\n2**31 wraps\nVERDICT: CHANGES_REQUESTED\n"}
++        observed(check(self.root, header + first, True, plan_answers=steps)[1], [])
++        mixed = {"agy": "1. **Missing case**\n2. Run the check\nVERDICT: APPROVE\n"}
++        require(any("ambiguous numbered findings" in problem
++                    for problem in check(self.root, partial, True, plan_answers=mixed)[1]),
++                "competing top-level steps accepted as findings")
+         diff, non_diff = repair_brief_probe(tool, self.root)
+         return [observed(choices, ["claude", "codex"]), ids, diff], [err, observed(missing, ["codex: missing F2"]), non_diff]
+ 
+     def phase_verification(self, path):
+         state = load(path.with_name("milestone_state.py"))
+-        tool = load(path, require=state["require"], run_command=state["run_command"])
++        tool = load(path, require=state["require"], run_command=state["run_command"], digest=digest)
++        review = load(self.plugin / "skills/process-phase/scripts/review_tool.py")
++        settings = dict(review["DEFAULT_SETTINGS"], kimi_model="k3.1-pro")
++        argv, stdout = review["command"]("kimi", settings)
++        raw, rendered, answer = b"packet brief", b"rendered brief", "VERDICT: APPROVE"
++        run = dict(reviewer="kimi", state="done", exit=0, model="k3.1-pro", observed_model="k3.1-pro",
++                   transport="kimi", effort="high", effort_control={"thinkingEffort": "high"}, argv=argv,
++                   stdout=stdout, brief_sha256=digest(rendered), packet_brief_sha256=digest(raw),
++                   review_sha256=digest(answer.encode()))
++        proof = ("claude", settings, raw, rendered, answer)
++        observed(tool["single_review"](review, run, *proof), "kimi")
++        refused("configured read-only command", tool["single_review"], review, dict(run, argv=argv[:-1]),
++                *proof, error=review["Stop"])
+         slow = {"command": "pytest tests"}
+         valid = observed(tool["validate_commands"]({"A": "pytest tests/test_sample.py"}, slow), None)
+         refusal = refused("collection alone", tool["validate_commands"], {"A": "pytest --collect-only"}, slow)
+         sweep = tool["question_sweep"]
+         answered = observed(sweep({"Q"}, {"Q": {"answer": "See record 001"}}), None)
+         return [valid, answered], [refusal, refused("OPEN_QUESTIONS", sweep, {"Q"}, {})]
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index a7c350fa..b06cded7 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -190,14 +190,14 @@ def check_exports(checker: bytes, base: str, exports: dict[str, tuple[bytes, int
+ 
+ 
+ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "2f3690a2424c87417b0e223f82f1733cc9147bfb581ae0e58323223e161742d6",
+-        "tests/fixtures/plugin-parity/cells.json": "4d2520fc58af5fe00177b9a0b53a18ef949747a69c42fb3709cb241c6218989b",
++        runner: "495c40cfa7acbc8f2f0f856b04873ea85ed3827b7e348b4a5057e95b440fe1a4",
++        "tests/fixtures/plugin-parity/cells.json": "e7a6d29b960ce7274bc39230a1a6ae4f5e36e9e84349b1b94e245a29bbb45264",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+     packages, inventory = build_plugins.git_packages(ROOT, head)
+     if not inventory:
+         raise Stop("plugin parity: missing committed inventory")
+diff --git a/docs/milestone.html b/docs/milestone.html
+index 1d95b5a5..39095fb7 100644
+--- a/docs/milestone.html
++++ b/docs/milestone.html
+@@ -844,12 +844,21 @@ PY</pre>
+     workflow the driver checks the ruling, command, exit and actual output manually.</p>
+   <p id="plan-review">New native plans include <code>dvt-plan-review {"driver":"codex"}</code>
+     or the equivalent for Claude Code. Commit the draft and any review settings
+     for one independent review. Retain <code>notes/reviews/plan-r1</code> with the brief, completed
+     review and findings ledger. One Full panel counts as one round. Keep each
+     seat’s original finding IDs, including duplicates across seats.</p>
++  <p>Ask for explicit finding IDs. AGY returned twelve numbered findings in the
++    review reported in <a href="https://github.com/vasiloglou/dev-tools/issues/178">issue #178</a>.
++    The two-item excerpt illustrates how to record <code>1. **Title**</code> as
++    <code>F1</code> and <code>2. **Title**</code> as <code>F2</code> for that seat.
++    Keep the review as received. Numbering starts at 1 in column zero and continues
++    across severity headings and thematic breaks. Keep each bold title on one line.
++    Use unnumbered headings for report sections. Plain numbered steps can accompany
++    explicit IDs or an empty approval. Mixed IDs, gaps, restarts, malformed items and competing
++    lists make the numbering ambiguous even under <code>APPROVE</code>.</p>
+   <p>A synced helper uses its own review settings. The project can also
+     require a panel and select its coordinator. The review history uses the
+     settings committed with each draft.</p>
+   <p>Before editing, reproduce and classify the findings. Record whether to
+     add, simplify, cut, defer or reject each proposal. Cite an existing obligation
+     for additions and a destination for deferrals. Commit the classification,
+@@ -1131,12 +1140,13 @@ Counts: 1 finding, 1 blocking, 0 hardening,
+     </div>
+   </div>
+   <div class="feature flip">
+     <div>
+       <h3>The same review every time</h3>
+       <p>A helper script, <code>review_tool.py</code>, ships with the skills. It writes the brief: the question without the author's answer, each file to read with its fingerprint, and a rule against opening credential files. For a phase's diff or a pull request the brief also tells the reviewer to look for code that fits its tests and not the general case (a regular expression over text a parser already reads, a branch on one literal name) and to show each case with an input the tests lack. It then starts the reviewer in the other tool (Codex, read-only, when Claude Code does the work; Claude Code in plan mode when Codex does) in the background, and keeps its answer word for word. When Codex drives, the helper passes the brief to Claude Code as a positional prompt after <code>--</code>.</p>
++      <p>A project can select Kimi for a native phase or close review through its protected review settings. Each round binds the completed command, observed model and high effort to the brief and answer. The attestation names the final reviewer. For a clean milestone phase, use <code>brief --compact-kimi-phase</code> and name the phase spec with <code>--file</code>. Kimi receives the question, claims, full diff, named specs and a verified inventory of paths and hashes. Close reviews carry the complete close inputs.</p>
+       <p>Projects that require <code>review-panel</code> prepare a single pinned input. Full reviews use the current different-harness answer from the coordinator. Light reviews report the panel's advisory findings. Activation requires all seven routes to qualify under their read-only controls and high effort ceiling. Projects select panel mode through their review tool settings.</p>
+       <p>Each finding goes in a ledger: reproduced or not, its class, what was done, and the commit that holds the repair. <strong>A repaired file counts as unreviewed until a later round reads its new bytes</strong>, and the helper's <code>status</code> says which files those are. For a pull request (ask for one with <code>review-pr</code>) it reviews the diff at the PR's head, and posts the result as a comment only when you approve.</p>
+     </div>
+     <div>
+ <pre class="code"><span class="dim"># one review round, one folder</span>
+ review_tool.py brief notes/reviews/phase-3-r1 \
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index a71be748..b34cfce1 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,9 +1,9 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.56",
++  "version": "0.2.58",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+     "url": "https://github.com/vasiloglou"
+   },
+   "repository": "https://github.com/vasiloglou/dev-tools",
+diff --git a/plugins/dvtm/skills/process-phase/references/review-tool.md b/plugins/dvtm/skills/process-phase/references/review-tool.md
+index d92eb7c7..7b45761f 100644
+--- a/plugins/dvtm/skills/process-phase/references/review-tool.md
++++ b/plugins/dvtm/skills/process-phase/references/review-tool.md
+@@ -134,12 +134,26 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <skill>/scripts/review_tool.py run <dir>
+ - **Explicit provider routes.** Use `--reviewer kimi`, `glm`, `qwen`,
+   `agy`, or `deepseek` to send only the listed, digest-verified text to one reviewer.
+   Kimi Code and Antigravity CLI run from private temporary directories.
+   GLM uses the Z.ai Coding Plan API with `ZAI_API_KEY`. Qwen and
+   DeepSeek use OpenRouter with `OPENROUTER_API_KEY`. Supply secrets through the invoking
+   environment. The helper does not read a repository dotenv file or record keys.
++- **Native phase and close reviews.** Under single-reviewer policy, set
++  `kimi_model` to `k3.1-pro` and select Kimi in the protected settings, or
++  use `--reviewer kimi` with `reviewer` set to `auto`. Each round needs a
++  completed Kimi run with the configured command and output destination,
++  matching requested and observed model, session evidence of high effort,
++  and hashes for both briefs and the answer. The attestation credits the
++  final round's reviewer. A project requiring a Full panel still uses its panel gate.
++- **Compact Kimi phase packets.** For a clean milestone phase, add
++  `--compact-kimi-phase` to the `brief` command and name the corresponding
++  `notes/phase-N-spec.md` with `--file`. Repeat `--file` for additional phase
++  specs in those notes. Kimi receives the question, claims, full committed
++  diff, complete named specs, deleted paths and every verified path and hash.
++  The helper checks even the files represented only by digest. A close round
++  sends the plan, records and exit evidence in full.
+ - **Effort and identity.** Kimi `k3.1-pro`, GLM `glm-5.4`, Qwen
+   `qwen/qwen4-max`, Antigravity CLI `gemini-4-neon-high`, and DeepSeek
+   `deepseek/deepseek-v4.1-flash-1017` use the provider's `high` setting. These routes
+   require model evidence and a terminal verdict. Antigravity records the model selected
+   in the CLI's init event and the effort requested in the launch arguments.
+   `max_review_effort =
+@@ -231,12 +245,26 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
+ | Disposition | `fixed`, `deferred`, `rejected` or `open` |
+ | Repaired at | for `fixed`: the commit or tag that holds the repaired bytes |
+ | Notes | the regression test (`fixed`), the target (`deferred`), the reason (`rejected`) |
+ 
+ Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+ and Prior repair. Commit these classifications against the unchanged draft.
++
++Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
++illustrates two of the twelve numbered findings AGY returned. Record
++`1. **Title**` as `F1` and `2. **Title**` as `F2` for that seat. Retain the original answer.
++Numbered findings start at 1 in column zero, with a dot, a space and a
++nonempty bold title on one line. Continue across severity headings and
++thematic breaks. Continuation prose, indented fixes and fenced examples
++consume no numbers. Plain numbered steps can accompany explicit IDs or an
++empty approval. Use unnumbered headings for report sections because a
++numbered bold heading declares a finding even under APPROVE.
++A numbered explicit label such as `1. F7a. Missing check` keeps its ID.
++Mixed explicit and implicit findings, gaps, repeats, malformed items and
++competing lists make the answer ambiguous even under `APPROVE`.
++
+ A review that found nothing gets the line `No findings.` in place of the table.
+ The ledger is per round; across rounds over one artifact the convergence ledger
+ of `review-convergence.md` still decides whether another round pays.
+ 
+ ## What is reviewed, and what is not
+ 
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 39232909..ee59d1f9 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,9 +1,9 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.56",
++  "version": "0.2.58",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+     "url": "https://github.com/vasiloglou"
+   },
+   "repository": "https://github.com/vasiloglou/dev-tools",
+diff --git a/skills/milestone/process-phase/references/review-tool.md b/skills/milestone/process-phase/references/review-tool.md
+index b45233fa..3fbde121 100644
+--- a/skills/milestone/process-phase/references/review-tool.md
++++ b/skills/milestone/process-phase/references/review-tool.md
+@@ -134,12 +134,26 @@ are prose.
+ - **Explicit provider routes.** Use `--reviewer kimi`, `glm`, `qwen`,
+   `agy`, or `deepseek` to send only the listed, digest-verified text to one reviewer.
+   Kimi Code and Antigravity CLI run from private temporary directories.
+   GLM uses the Z.ai Coding Plan API with `ZAI_API_KEY`. Qwen and
+   DeepSeek use OpenRouter with `OPENROUTER_API_KEY`. Supply secrets through the invoking
+   environment. The helper does not read a repository dotenv file or record keys.
++- **Native phase and close reviews.** Under single-reviewer policy, set
++  `kimi_model` to `k3.1-pro` and select Kimi in the protected settings, or
++  use `--reviewer kimi` with `reviewer` set to `auto`. Each round needs a
++  completed Kimi run with the configured command and output destination,
++  matching requested and observed model, session evidence of high effort,
++  and hashes for both briefs and the answer. The attestation credits the
++  final round's reviewer. A project requiring a Full panel still uses its panel gate.
++- **Compact Kimi phase packets.** For a clean milestone phase, add
++  `--compact-kimi-phase` to the `brief` command and name the corresponding
++  `notes/phase-N-spec.md` with `--file`. Repeat `--file` for additional phase
++  specs in those notes. Kimi receives the question, claims, full committed
++  diff, complete named specs, deleted paths and every verified path and hash.
++  The helper checks even the files represented only by digest. A close round
++  sends the plan, records and exit evidence in full.
+ - **Effort and identity.** Kimi `k3.1-pro`, GLM `glm-5.4`, Qwen
+   `qwen/qwen4-max`, Antigravity CLI `gemini-4-neon-high`, and DeepSeek
+   `deepseek/deepseek-v4.1-flash-1017` use the provider's `high` setting. These routes
+   require model evidence and a terminal verdict. Antigravity records the model selected
+   in the CLI's init event and the effort requested in the launch arguments.
+   `max_review_effort =
+@@ -231,12 +245,26 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
+ | Disposition | `fixed`, `deferred`, `rejected` or `open` |
+ | Repaired at | for `fixed`: the commit or tag that holds the repaired bytes |
+ | Notes | the regression test (`fixed`), the target (`deferred`), the reason (`rejected`) |
+ 
+ Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+ and Prior repair. Commit these classifications against the unchanged draft.
++
++Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
++illustrates two of the twelve numbered findings AGY returned. Record
++`1. **Title**` as `F1` and `2. **Title**` as `F2` for that seat. Retain the original answer.
++Numbered findings start at 1 in column zero, with a dot, a space and a
++nonempty bold title on one line. Continue across severity headings and
++thematic breaks. Continuation prose, indented fixes and fenced examples
++consume no numbers. Plain numbered steps can accompany explicit IDs or an
++empty approval. Use unnumbered headings for report sections because a
++numbered bold heading declares a finding even under APPROVE.
++A numbered explicit label such as `1. F7a. Missing check` keeps its ID.
++Mixed explicit and implicit findings, gaps, repeats, malformed items and
++competing lists make the answer ambiguous even under `APPROVE`.
++
+ A review that found nothing gets the line `No findings.` in place of the table.
+ The ledger is per round; across rounds over one artifact the convergence ledger
+ of `review-convergence.md` still decides whether another round pays.
+ 
+ ## What is reviewed, and what is not
+ 
+diff --git a/skills/milestone/process-phase/scripts/review_tool.py b/skills/milestone/process-phase/scripts/review_tool.py
+index 623c92cb..25cae896 100755
+--- a/skills/milestone/process-phase/scripts/review_tool.py
++++ b/skills/milestone/process-phase/scripts/review_tool.py
+@@ -458,12 +458,14 @@ def cmd_brief(args, settings) -> int:
+     root = repo_root()
+     out = Path(args.dir)
+     if out.exists() and (not out.is_dir() or any(out.iterdir())):
+         raise Stop(f"{args.dir} already exists: a round is never rewritten; start the next round in a new folder")
+     if not args.question.strip():
+         raise Stop("--question is empty")
++    if args.compact_kimi_phase and args.subject != "phase":
++        raise Stop("--compact-kimi-phase requires --subject phase")
+     if args.base and args.pr is not None:
+         raise Stop("--base and --pr are two different diffs: pass one")
+     if args.subject == "dedup" and (len(args.file) != 1 or args.base or args.pr or args.claim):
+         raise Stop("a duplication audit needs exactly one packet file")
+     if args.subject == "pr" and args.pr is None:
+         raise Stop("--subject pr needs --pr N")
+@@ -547,17 +549,17 @@ def cmd_brief(args, settings) -> int:
+         current_pr = pr_view(args.pr)
+         if any(current_pr[key] != pr[key] for key in ("base", "head")):
+             raise Stop(f"PR #{args.pr} moved while the brief was written: write it again")
+     for rel in args.file:
+         add(rel, named=True)
+ 
+-    out.mkdir(parents=True, exist_ok=True)
+     if diff is not None:
+         left_out += [p for p in tainted if p not in left_out]
+-        (out / "diff.patch").write_bytes(diff if isinstance(diff, bytes) else diff.encode("utf-8"))
+-        files.insert(0, {"path": shown(root, out / "diff.patch"), "sha256": sha256(out / "diff.patch")})
++        if isinstance(diff, str):
++            diff = diff.encode("utf-8")
++        files.insert(0, {"path": shown(root, out / "diff.patch"), "sha256": hashlib.sha256(diff).hexdigest()})
+     brief = {
+         "version": 1,
+         "subject": args.subject,
+         "question": args.question.strip(),
+         "claims": [c.strip() for c in args.claim if c.strip()],
+         "created": now(precise=True),
+@@ -568,24 +570,55 @@ def cmd_brief(args, settings) -> int:
+         "pr": pr,
+         "files": files,
+         "deleted": deleted,
+         "left_out": left_out,
+         "notes": notes,
+     }
+-    (out / "BRIEF.md").write_text(brief_text(root, out, brief), encoding="utf-8")
++    if args.compact_kimi_phase:
++        brief["kimi_phase_specs"] = [shown(root, root / name) for name in args.file]
++    rendered = brief_text(root, out, brief)
++    out.mkdir(parents=True, exist_ok=True)
++    if diff is not None:
++        (out / "diff.patch").write_bytes(diff)
++    (out / "BRIEF.md").write_text(rendered, encoding="utf-8")
+     write_json(out / "brief.json", brief)
+     (out / "FINDINGS.md").write_text(ledger_text(out, plan=bool(plan_subject(root, out, brief))), encoding="utf-8")
+     for rel in left_out:
+         print(f"left out: {rel} (a credential file, or a rename of one)")
+     print(f"wrote {args.dir}/BRIEF.md: {len(files):d} files, SHA-256 {sha256(out / 'BRIEF.md')}")
+     next_command = "panel-prepare" if settings.get("panel_policy") == "required" else "run"
+     print(f"next: review_tool.py {next_command} {args.dir}")
+     return 0
+ 
+ 
++def kimi_phase_inputs(root, out, brief):
++    """Bind compact delivery to a clean milestone round and its explicitly named specs."""
++    folder = out.resolve()
++    notes = folder.parent.parent
++    round_name = re.fullmatch(r"(phase-[1-9][0-9]{0,3}[a-z]?)-r[1-9][0-9]*", folder.name)
++    if (brief["subject"] != "phase" or brief["dirty"] is not False or not brief["base_commit"]
++            or brief["pr"] is not None or brief["left_out"] or brief["notes"]
++            or not folder.is_relative_to(root) or folder.parent.name != "reviews" or notes.name != "notes"
++            or notes.parent.parent.name != "milestones" or not round_name):
++        raise Stop("compact Kimi delivery requires a clean milestone phase round with complete inputs")
++    specs = brief["kimi_phase_specs"]
++    expected = (notes / (round_name[1] + "-spec.md")).relative_to(root).as_posix()
++    if (not isinstance(specs, list) or expected not in specs
++            or any(not isinstance(name, str) or (root / name).parent != notes
++                   or not re.fullmatch(r"phase-[1-9][0-9]{0,3}[a-z]?-spec\.md", Path(name).name)
++                   for name in specs)):
++        raise Stop("name this phase's spec and any other phase specs with --file")
++    full = {shown(root, folder / "diff.patch"), *specs}
++    files = {entry["path"] for entry in brief["files"] if "git_mode" not in entry}
++    if not full <= files:
++        raise Stop("compact Kimi phase brief is missing the patch or a named spec")
++    return full
++
++
+ def brief_text(root: Path, out: Path, brief: dict, *, pr_head_available: bool | None = None) -> str:
++    full = kimi_phase_inputs(root, out, brief) if "kimi_phase_specs" in brief else None
+     if brief["subject"] == "dedup":
+         packet, = brief["files"]
+         return ("# Independent duplication audit\n\n" + brief["question"] +
+                 "\n\nRead the packet at `" + packet["path"] + "`. Verify its SHA-256 is `" + packet["sha256"] +
+                 "` before relying on it. Inspect only this packet and source definitions needed to identify "
+                 "counterparts, using git show at the named candidate commit. Do not read planning records other than the named packet, "
+@@ -632,12 +665,15 @@ def brief_text(root: Path, out: Path, brief: dict, *, pr_head_available: bool |
+               "| File | SHA-256 |", "|---|---|"]
+     lines += ["| `{}` | `{}` |".format(f["path"], f["sha256"]) for f in brief["files"]]
+     for entry in brief["files"]:
+         if "git_mode" in entry:
+             lines += ["", f"Read `{entry['path']}` only as Git mode {entry['git_mode']}. "
+                       "Hash the link blob or gitlink object ID without a newline. Never follow it."]
++    if full:
++        lines += ["", "For Kimi, send these files in full and the verified path and SHA-256 for every file:"]
++        lines += [f"- `{path}`" for path in sorted(full)]
+     lines += ["", "You may read anything else in the repository that helps you answer.", ""]
+     if brief["subject"] in DIFF_SUBJECTS:
+         lines += FITTED_CHECK
+     lines += ["## Rules", "",
+               "- Read only. Do not edit, create, stage, commit, push or post anything.",
+               "- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do",
+@@ -872,13 +908,13 @@ def cmd_run(args, settings) -> int:
+             if not os.environ.get(key, "").strip():
+                 problems.append(f"{key} is not available in the environment")
+         else:
+             problems = preconditions(name)
+         if not problems:
+             try:
+-                bound_packet(root, out, brief)
++                bound_packet(root, out, brief, reviewer=name)
+             except Stop as error:
+                 problems.append(str(error))
+     elif not problems:
+         problems = preconditions(name)
+     if problems:
+         print("\n".join(problems))
+@@ -935,27 +971,47 @@ def reviewer_command(argv, root, journal, run, sink, log):
+                 sys.path.pop(0)
+     if journal is not None:
+         run["usage_capture"] = "setup_unavailable"
+     return subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=sink, stderr=log,
+                           timeout=timeout, check=False).returncode
+ 
+-def bound_packet(root: Path, out: Path, brief: dict) -> str:
++def bound_packet(root: Path, out: Path, brief: dict, *, reviewer=None) -> str:
+     """The model must receive the represented question, claims, and file inventory."""
+     represented = (out / "BRIEF.md").read_text(encoding="utf-8")
+     try:
+         availability = (False, True) if brief.get("pr") else (None,)
+         matches = any(represented == brief_text(root, out, brief, pr_head_available=available)
+                       for available in availability)
+     except (KeyError, TypeError, AttributeError) as error:
+         raise Stop("BRIEF.md and brief.json disagree") from error
+     if not matches:
+         raise Stop("BRIEF.md and brief.json disagree")
+-    return review_packet(root, brief)
+-
+-
+-def review_packet(root: Path, brief: dict, *, blobs=None) -> str:
++    full = None
++    if reviewer == "kimi" and "kimi_phase_specs" in brief:
++        full = kimi_phase_inputs(root, out, brief)
++        base, head = brief["base_commit"], brief["head"]
++        if not all(isinstance(oid, str) and re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid) for oid in (base, head)):
++            raise Stop("compact Kimi phase review requires pinned commits")
++        listing = git(root, "--no-replace-objects", "diff", "--no-renames", "--no-ext-diff", "--no-textconv",
++                      "--ignore-submodules=none", "--name-status", "-z", base, head, "--", check=False)
++        if listing.returncode:
++            raise Stop("cannot read the compact Kimi phase revisions")
++        entries = listing.stdout.split("\0")
++        changed, deleted = set(), set()
++        for status, path in zip(entries[::2], entries[1::2]):
++            (deleted if status == "D" else changed).add(path)
++        files = {entry["path"]: entry["sha256"] for entry in brief["files"]}
++        patch = shown(root, out / "diff.patch")
++        if (len(files) != len(brief["files"]) or files.keys() != full | changed
++                or sorted(deleted) != sorted(brief["deleted"]) or any(map(looks_secret, deleted))
++                or files[patch] != hashlib.sha256(review_diff(root, base, head)).hexdigest()):
++            raise Stop("compact Kimi phase inventory or patch differs from the reviewed commits")
++    return review_packet(root, brief, full=full)
++
++
++def review_packet(root: Path, brief: dict, *, blobs=None, full=None) -> str:
+     """Read only allowlisted text and require that its bytes still match the brief."""
+     files = []
+     for entry in brief["files"]:
+         label = entry["path"]
+         path = root / label
+         if blobs is None and "git_mode" not in entry:
+@@ -977,13 +1033,16 @@ def review_packet(root: Path, brief: dict, *, blobs=None) -> str:
+                 raise Stop(f"changed since the brief: {label}")
+             if b"\0" in data:
+                 raise UnicodeError
+             content = data.decode("utf-8")
+         except (UnicodeError, OSError) as error:
+             raise Stop(f"cannot read review packet file as text: {label}") from error
+-        files.append({"path": label, "sha256": entry["sha256"], "text": content})
++        file = {"path": label, "sha256": entry["sha256"]}
++        if full is None or label in full:
++            file["text"] = content
++        files.append(file)
+     return json.dumps({"question": brief["question"], "claims": brief["claims"],
+                        "subject": brief["subject"], "deleted": brief["deleted"],
+                        "standing_check": "\n".join(FITTED_CHECK) if brief["subject"] in DIFF_SUBJECTS else "",
+                        "files": files},
+                       ensure_ascii=False)
+ 
+@@ -1297,13 +1356,13 @@ def review_log(out, brief):
+ 
+ 
+ def packet_review(root: Path, out: Path, run: dict, brief: dict) -> None:
+     if (sha256(out / "BRIEF.md") != run["brief_sha256"]
+             or sha256(out / "brief.json") != run["packet_brief_sha256"]):
+         raise Stop("the review brief changed before launch")
+-    packet = bound_packet(root, out, brief)
++    packet = bound_packet(root, out, brief, reviewer=run["reviewer"])
+     text = api_review(run, packet) if run["reviewer"] in API_ROUTES else packet_cli_review(run, packet)
+     if run["observed_model"] != run["model"] or not run["effort_control"]:
+         raise Stop("the requested model and high effort could not be established")
+     if terminal_verdict(text) not in VERDICTS:
+         if isinstance(text, str) and text.strip():
+             with review_log(out, brief).open("a", encoding="utf-8") as log:
+@@ -2786,29 +2845,55 @@ def ledger_rows(text: str) -> list[dict]:
+ 
+ def says_none(text: str) -> bool:
+     return any(line.strip() == NO_FINDINGS for line in text.splitlines())
+ 
+ 
+ def declarations(answer):
+-    """Read finding labels at the start of Markdown items, never arbitrary prose references."""
+-    labels, summaries = [], []
++    """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
++    labels, summaries, numbered = [], [], []
++    competing_list = False
++    fence = None
+     for line in answer.splitlines():
++        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
++        if fence:
++            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
++                fence = None
++            continue
++        if marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
++            fence = marker[1]
++            continue
+         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
+         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
+         if not label:
++            # Plain steps can accompany explicit IDs or an empty approval. They
++            # compete only when this seat also uses implicit finding numbers.
++            ordinal = re.match(r"[+-]?\d+[.)](?!\d)[ \t]*", line)
++            if ordinal and line.startswith(("**", "__"), ordinal.end()):
++                expected = str(len(numbered) + 1)
++                title = re.match(r"([0-9]+)\.[ \t]+(\*\*|__)(.*?)\2", line)
++                if not title or title[1] != expected or not re.search(r"[^\s*_]", title[3]):
++                    raise ValueError(f"ambiguous numbered findings: expected {expected}. with a bold title")
++                numbered.append(f"F{expected}")
++            elif ordinal or re.match(r"[-*+]\s+", line):
++                if not re.fullmatch(r"([-*])(?:[ \t]*\1){2,}[ \t]*", line):
++                    competing_list = True
+             continue
+         fid = label[1]
+         # A code span in prose needs a label delimiter to introduce a finding.
+         code = f"`{fid}`"
+         if line.lstrip().startswith(code) and not re.match(r"[.):|–—-]|$", item[len(code):].lstrip()):
+             continue
+         cells = split_row(line) if "|" in line else []
+         if len(cells) == 2 and cells[0].strip("*_`") == fid and cells[1].lower() in CLASSES:
+             summaries.append(fid)
+         else:
+             labels.append(fid)
++    if numbered:
++        if labels or summaries or competing_list:
++            raise ValueError("ambiguous numbered findings: competing list or explicit finding IDs")
++        return numbered
+     # A class table can stand alone or summarize declarations anywhere in the report.
+     declared = set(labels)
+     return labels + [fid for fid in summaries if fid not in declared]
+ 
+ 
+ def plan_convergence(history):
+@@ -3343,13 +3428,17 @@ def panel_plan_problem(packet, grant):
+ 
+ 
+ def plan_rows(text, rows, answers, obligations):
+     """Compare each seat separately, even when a synthesis groups duplicate reports."""
+     expected, problems = set(), []
+     for seat, answer in answers.items():
+-        labels = declarations(answer)
++        try:
++            labels = declarations(answer)
++        except ValueError as exc:
++            problems.append(f"{seat}: {exc}")
++            continue
+         verdict = terminal_verdict(answer)
+         if (verdict not in VERDICTS or sum(terminal_verdict(line.lstrip("# ")) in VERDICTS
+                                            for line in answer.splitlines()) != 1
+                 or not labels and verdict != "VERDICT: APPROVE" or len(set(labels)) != len(labels)):
+             problems.append(f"{seat}: require unique finding IDs and one terminal verdict")
+         expected.update((seat, label) for label in labels)
+@@ -3619,12 +3708,14 @@ def main(argv=None, *, pending=b"") -> int:
+     sub = parser.add_subparsers(dest="command", required=True)
+     brief = sub.add_parser("brief", help="write a round's brief and ledger")
+     brief.add_argument("dir")
+     brief.add_argument("--subject", choices=sorted(SUBJECTS), required=True)
+     brief.add_argument("--question", required=True)
+     brief.add_argument("--file", action="append", default=[])
++    brief.add_argument("--compact-kimi-phase", action="store_true",
++                       help="send Kimi the full phase patch, named phase specs and verified file digests")
+     brief.add_argument("--claim", action="append", default=[])
+     brief.add_argument("--base")
+     brief.add_argument("--pr", type=int)
+     role = sub.add_parser("reviewer", help="show the effective reviewer role as JSON")
+     role.add_argument("--driver", choices=("codex", "claude"))
+     role.add_argument("--reviewer", type=reviewer_choice, choices=REVIEWERS)
+diff --git a/skills/phase/process-phase/scripts/phase_verification.py b/skills/phase/process-phase/scripts/phase_verification.py
+index c30d4246..df73c823 100644
+--- a/skills/phase/process-phase/scripts/phase_verification.py
++++ b/skills/phase/process-phase/scripts/phase_verification.py
+@@ -156,12 +156,34 @@ def findings(helper, db, ledger, answer, reviewed, tested):
+             revision = git(db.root, "rev-parse", "--verify", "--end-of-options", repaired + "^{commit}")
+             repair = revision.decode().strip()
+             require(reviewed != repair and ancestor(db, reviewed, repair) and ancestor(db, repair, tested),
+                     code, "a repair must follow its reviewed head and be included in the later tested revision")
+ 
+ 
++def single_review(helper, run, peer, settings, raw, rendered, answer):
++    """Validate the completed run and return the reviewer credited for this round."""
++    name = run.get("reviewer")
++    require(name in (peer, "kimi") and settings["reviewer"] in ("auto", name)
++            and run.get("state") == "done" and type(run.get("exit")) is int and run["exit"] == 0
++            and run.get("brief_sha256") == digest(rendered)
++            and digest(answer.encode()) in (run.get("review_sha256"), run.get("sanitized_sha256")),
++            REVIEW, "require a finished independent review bound to the brief and answer")
++    packet_hash = run.get("packet_brief_sha256")
++    if name == "kimi" or packet_hash:
++        require(packet_hash == digest(raw), REVIEW, "bind the run to the exact packet brief")
++    if name == "kimi":
++        helper["plan_run"](run, peer, settings)
++    else:
++        model = settings[name + "_model"] or "codex default"
++        effort = settings["codex_effort"] if name == "codex" else settings["max_review_effort"]
++        require(run.get("model") == model and run.get("effort") == effort
++                and (run.get("argv"), run.get("stdout")) == helper["command"](name, settings),
++                REVIEW, "the review run must use the configured read-only command, model and effort")
++    return name
++
++
+ class Verification:
+     """Bind both structures to their own selection, tested revision and retained artifacts."""
+ 
+     def __init__(self, db, unit, approval, scope, base, folder, reviews, selection, required, files,
+                  branch, anchor_prefix):
+         self.db, self.unit, self.approval = db, unit, approval
+@@ -224,25 +246,27 @@ class Verification:
+                   and name.rsplit(b"-r", 1)[-1].isdigit()}
+         require(rounds == {f"{self.scope}-r{i}" for i in range(1, number + 1)}, REVIEW,
+                 "retain all rounds in order and use the latest for the tested revision")
+         script = installed(db, "process-phase/scripts/review_tool.py")
+         helper = runpy.run_path(str(script))
+         reviewer = "claude" if self.selection["driver"] == "codex" else "codex"
++        final_reviewer = reviewer
+         prior = self.base
+         for index in range(1, number + 1):
+             prefix = f"{self.reviews}/{self.scope}-r{index}"
+             latest = index == number
+             if not latest:
+                 self.prior_rounds.add(prefix)
+             try:
+-                prior = self.review_round(helper, script, prefix, prior, reviewer, panel, latest, live and latest)
++                prior, final_reviewer = self.review_round(helper, script, prefix, prior, reviewer, panel,
++                                                          latest, live and latest)
+             except Refusal:
+                 raise
+             except Exception as exc:
+                 raise Refusal(REVIEW, "verify installed review settings, brief, ledger and current panel evidence") from exc
+-        return reviewer
++        return final_reviewer
+ 
+     def review_round(self, helper, script, prefix, prior, reviewer, panel, latest, live):
+         """Rebuild the reviewed inputs from Git, including each earlier repair's actual starting point."""
+         db = self.db
+         folder = safe(db.root, prefix)
+         raw = self.read(prefix + "/brief.json", REVIEW)
+@@ -281,13 +305,14 @@ class Verification:
+                 REVIEW, "review the full diff and spec or all close inputs in the exact rendered brief")
+         # An earlier refused attempt describes its own command. Only the latest
+         # may satisfy the protected project policy and live independent gate.
+         settings_at = self.rev if latest else reviewed
+         source = db.historical(settings_at, SETTINGS, BAD) if db.tree(settings_at, SETTINGS) else b"{}"
+         settings = helper["load_settings"](raw=source)
+-        require(settings["reviewer"] in ("auto", reviewer) and (settings["panel_policy"] == "required") == panel
++        require((not panel or settings["reviewer"] in ("auto", reviewer))
++                and (settings["panel_policy"] == "required") == panel
+                 and (not live or settings == helper["load_runtime_settings"](db.root)),
+                 REVIEW, "resolve the project reviewer or panel selection conflict")
+         superseded = None
+         if not self.close and self.path in inventory:
+             superseded = (self.path, inventory[self.path]["sha256"])
+         if panel:
+@@ -297,30 +322,24 @@ class Verification:
+                     REVIEW, "bind a configured panel round")
+             full = helper["panel_brief"](brief, "full", refs)
+             packet = helper["freeze_panel_packet"](db.root, folder, full, blobs=blobs)
+             require(packet.sha256 == binding["packet_sha256"], REVIEW, "retain the exact reviewed panel packet")
+         else:
+             run = document(self.read(prefix + "/run.json", REVIEW), REVIEW)
+-            model = settings[reviewer + "_model"] or "codex default"
+-            effort = settings["codex_effort"] if reviewer == "codex" else settings["max_review_effort"]
+-            require(run.get("state") == "done" and type(run.get("exit")) is int and run["exit"] == 0
+-                    and run.get("reviewer") == reviewer and run.get("brief_sha256") == digest(rendered)
+-                    and (not run.get("packet_brief_sha256") or run["packet_brief_sha256"] == digest(raw))
+-                    and digest(answer.encode()) in (run.get("review_sha256"), run.get("sanitized_sha256")),
+-                    REVIEW, "require a finished independent review bound to the brief and answer")
+-            require(run.get("model") == model and run.get("effort") == effort
+-                    and (run.get("argv"), run.get("stdout")) == helper["command"](reviewer, settings),
+-                    REVIEW, "the review run must use the configured read-only command, model and effort")
++            if run.get("reviewer") == "kimi":
++                require(db.tree(settings_at, SETTINGS) == db.tree(self.rev, SETTINGS), REVIEW,
++                        "the Kimi round requires the protected review settings")
++            reviewer = single_review(helper, run, reviewer, settings, raw, rendered, answer)
+         findings(helper, db, ledger, answer, reviewed, self.head)
+         if live and panel:
+             result = helper["read_panel_gate"](settings, packet, binding["round_id"], self.selection["driver"],
+                                                binding["packet_sha256"], superseded=superseded)
+             require(result["answer"] == answer, REVIEW, "retain the current gate seat answer")
+         elif live:
+             self.status(script, prefix, superseded)
+-        return reviewed
++        return reviewed, reviewer
+ 
+     def review_inputs(self, helper, prefix, base, reviewed):
+         db = self.db
+         blobs = {p: db.historical(reviewed, p, REVIEW) for p in self.files}
+         if self.close:
+             blobs[self.path] = db.historical(reviewed, self.path, REVIEW)
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 80f4a604..e7f52093 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -471,13 +471,13 @@
+     },
+     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
+     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
+     "skills/process-milestone-phase/references/milestone-record-format.md": "5b6bc47a431f4d678acf0000542a424f22f679199ea7cd36486ffa96ccd6bd46",
+     "skills/process-milestone-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
+     "skills/process-milestone-phase/references/review-convergence.md": "9ca92c52d37ccfe5aee4037e1f1d9e8b12a291f09a06adfa954702b93eec4253",
+-    "skills/process-milestone-phase/references/review-tool.md": "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01",
++    "skills/process-milestone-phase/references/review-tool.md": "a604038443a60094070d6197ec9eedf901a81e5fed49b5439c0d2a93b1f48112",
+     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+     "skills/process-milestone-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
+     "skills/process-milestone-phase/references/standing-rules.md": "91dd2fd953ef81e00bdd1775684298ce901254f9e4b9fe9ef0b39a5b2484a007",
+     "skills/process-milestone-phase/references/verification-selection.md": "b7c8d51b4613dd0a00f17404b35173631b72d280b7d4e872133725239e131f22",
+     "skills/process-milestone/SKILL.md": {
+       "dvtp": "48dd39051df75a4ea4449c6ff3e021f835f615e16d01cc36482e13af8e49af9d",
+@@ -506,13 +506,13 @@
+     "skills/process-phase/references/plan.md": {
+       "dvtp": "0afeb4cf6464f7b0959f7f0d47b99d4e8b74e9c5411855e42d3c6a473ac0a4d4",
+       "dvtm": "ab660569b59ae8b01f3a75460be662c749c41b0c5b6769f65916b94c8dfb47ab"
+     },
+     "skills/process-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
+     "skills/process-phase/references/review-convergence.md": "9ca92c52d37ccfe5aee4037e1f1d9e8b12a291f09a06adfa954702b93eec4253",
+-    "skills/process-phase/references/review-tool.md": "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01",
++    "skills/process-phase/references/review-tool.md": "a604038443a60094070d6197ec9eedf901a81e5fed49b5439c0d2a93b1f48112",
+     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
+     "skills/process-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
+     "skills/process-phase/references/specify.md": {
+       "dvtp": "67a24b8c993941cc917179900133ac85253d2477051b9534d6b592e9bbd63000",
+       "dvtm": "1ce3ebf2c60cda278e70ea53131cca603688f49226e73b912aa54cab2bb4b658"
+     },
+diff --git a/tests/test_review_tool.py b/tests/test_review_tool.py
+index 63af1456..40470e15 100644
+--- a/tests/test_review_tool.py
++++ b/tests/test_review_tool.py
+@@ -3412,13 +3412,14 @@ def test_verified_native_raw_patch(tmp_path, side, content):
+ def test_verified_native_declarations(tmp_path, side):
+     from test_tools import ProgressProject, verified_candidate, attest
+     from test_usage_capture import fixture_driver
+     p = ProgressProject(tmp_path, side, "milestone")
+     _, _, out = verified_candidate(p)
+     private = fixture_driver(p)
+-    for answer in ("- **F1.** An omitted finding.", "### F1: Missing row", "VERDICT: CHANGES_REQUESTED"):
++    for answer in ("- **F1.** An omitted finding.", "### F1: Missing row", "1. **Missing row**",
++                   "VERDICT: CHANGES_REQUESTED"):
+         fixture_answer(out, answer + "\nVERDICT: APPROVE\n")
+         commit(p.root, "inconsistent approval")
+         attest(p, private, error="FINDINGS")
+     fixture_answer(out, "**VERDICT: APPROVE**\nNo findings. The F1 score and F401 are unchanged.\n"
+                         "Round 1's F2 is resolved.\nVERDICT: APPROVE\n")
+     commit(p.root, "prose and repeated summary")
+@@ -3663,6 +3664,305 @@ def test_verified_native_panel_retry(panel, tmp_path, side):
+     verified_record(p, notes, path, result)
+     commit(p.root, "retain both rounds")
+     git_in(p.root, "update-ref", "-d", binding["ref"])
+     coordinator.database.unlink()
+     assert p.unit("complete")["verification"]["panel"]
+     assert not seen
++
++
++
++@pytest.mark.parametrize("count", [2, 12])
++def test_plan_triage_numbered_findings_status_and_replay(project, panel, count):
++    folder = Path("notes/reviews/plan-r1")
++    lines = ["## Blocking", "1. **Missing boundary check**", "   1. **Suggested fix**",
++             "The empty input reaches the reader.", "2. **Incorrect total**"]
++    if count == 12:
++        lines += ["## Hardening", *(f"{n}. **Missing case {n}**" for n in range(3, 13))]
++    answer = "\n".join([*lines, "VERDICT: CHANGES_REQUESTED", ""])
++    assert plan_brief(project, folder)[0] == 0
++    assert review(project, "run", folder, "--wait", FAKE_REVIEW=answer)[0] == 0
++
++    out = project / folder
++    saved = out / "review.md"
++    run = (out / "run.json").read_bytes()
++    assert saved.read_bytes() == answer.encode()
++    assert json.loads(run)["review_sha256"] == sha(saved)
++    answers = {"codex": saved.read_text()}
++    rows = [plan_row(fid=f"F{n}") for n in range(1, count + 1)]
++    replay = panel[0]["plan_ledger"]
++    ledger = out / "FINDINGS.md"
++    ledger.write_text(plan_ledger(*rows[:-1]))
++    code, output = review(project, "status", folder, "--format", "json")
++    assert code == 1 and f"F{count}" in str(json.loads(output)["rounds"][0]["problems"]), output
++    with pytest.raises(panel[0]["Stop"], match=f"F{count}"):
++        replay(project, ledger.read_bytes(), answers, set(), True)
++
++    ledger.write_text(plan_ledger(*rows))
++    code, output = review(project, "status", folder)
++    assert code == 0, output
++    assert set(replay(project, ledger.read_bytes(), answers, set(), True)) == {
++        ("codex", row["Id"]) for row in rows}
++    assert saved.read_bytes() == answer.encode()
++    assert (out / "run.json").read_bytes() == run
++
++    saved.write_text(answer.replace("Incorrect total", "Incorrect sum"))
++    assert review(project, "status", folder)[0] == 1
++
++
++def test_plan_triage_numbered_findings_mixed_answer_status_and_replay(project, panel):
++    folder = Path("notes/reviews/plan-r1")
++    answer = "F2. Explicit finding\n1. **Numbered finding**\nVERDICT: APPROVE\n"
++    assert plan_brief(project, folder)[0] == 0
++    assert review(project, "run", folder, "--wait", FAKE_REVIEW=answer)[0] == 0
++    out = project / folder
++    ledger = out / "FINDINGS.md"
++    ledger.write_text(plan_ledger(plan_row(fid="F2")))
++    assert review(project, "status", folder)[0] == 1
++    with pytest.raises(panel[0]["Stop"]):
++        panel[0]["plan_ledger"](project, ledger.read_bytes(), {"codex": (out / "review.md").read_text()}, set(), True)
++
++
++@pytest.mark.parametrize(("items", "ids"), [
++    ("1. **First**\nF2. Second", ["F1", "F2"]),
++    ("F2. Second\n1. **First**", ["F1", "F2"]),
++    ("1. **First**\n## Hardening\n1. **Restart**", ["F1"]),
++    ("1. **First**\n2. **Second**\n2. **Duplicate**", ["F1", "F2"]),
++    ("1. **First**\n3. **Skipped**", ["F1", "F3"]),
++    ("1. **First**\n2. Plain list item", ["F1"]),
++    ("1. Plain list item\n1. **First**", ["F1"]),
++    ("1. **First**\n* * list item", ["F1"]),
++    ("1. **Wrapped\ntitle**", []),
++    ("1) **Wrong delimiter**", []),
++    ("1. ****", []),
++    ("1. *****", []),
++    ("1. ** * **", ["F1"]),
++    ("1. **Fix**\n2. **F2** Second", ["F1", "F2"]),
++    ("1. **First**\n| F1 | hardening |", ["F1"]),
++    ("- Other item\n1. **First**", ["F1"]),
++    ("1. **First**\n- Other item", ["F1"]),
++    ("2. **Starts at two**", []),
++])
++def test_plan_triage_numbered_findings_ambiguity(tmp_path, panel, items, ids):
++    answers = {"agy": items + "\nVERDICT: APPROVE\n"}
++    ledger = plan_ledger(*(plan_row("agy", fid) for fid in ids)) if ids else "No findings.\n"
++    problems = panel[0]["check_ledger"](tmp_path, ledger, True, plan_answers=answers)[1]
++    assert any("ambiguous numbered findings" in problem for problem in problems), problems
++    with pytest.raises(panel[0]["Stop"], match="ambiguous numbered findings"):
++        panel[0]["plan_ledger"](tmp_path, ledger.encode(), answers, set(), True)
++
++
++@pytest.mark.parametrize(("body", "ids"), [
++    ("- F1: Invalid input\n1. Run the command\n2. Observe exit 0", ["F1"]),
++    ("F7a. Check\n1) First step\n2) Second step", ["F7a"]),
++    ("1. Findings: none.\n2. Checked tests.\n3. Could not run live calls.", []),
++    ("F1. Overflow\n2**31 wraps to negative.", ["F1"]),
++    ("0 **errors**\n2026: **Note**", []),
++    ("1. **First**\n- - -\n2. **Second**\n* * *", ["F1", "F2"]),
++    ("1. **First**\n2**31 wraps\n0 **errors**\n2. __Second__", ["F1", "F2"]),
++])
++def test_plan_triage_numbered_findings_prose(tmp_path, panel, body, ids):
++    answer = body + "\nVERDICT: " + ("CHANGES_REQUESTED" if ids else "APPROVE") + "\n"
++    answers = {"agy": answer}
++    ledger = plan_ledger(*(plan_row("agy", fid) for fid in ids)) if ids else "No findings.\n"
++    assert not panel[0]["check_ledger"](tmp_path, ledger, True, plan_answers=answers)[1]
++    replay = panel[0]["plan_ledger"](tmp_path, ledger.encode(), answers, set(), True)
++    assert set(replay) == {("agy", fid) for fid in ids}
++
++
++def test_plan_triage_numbered_findings_compatibility_and_seats(tmp_path, panel):
++    check = panel[0]["check_ledger"]
++    answers = {
++        "agy": ("1. **Missing input**\n```md\n1. **Example**\nF9. Example\n"
++                "- Other item\n| F1 | hardening |\n```\n"
++                "2. **Incorrect total**\nVERDICT: CHANGES_REQUESTED\n"),
++        "codex": ("1. **F1. Missing input**\n2. F7a. Extra check\n`F8` is a code mention.\n"
++                  "| F7a | hardening |\nVERDICT: CHANGES_REQUESTED\n"),
++    }
++    rows = [plan_row("agy"), plan_row("agy", "F2"), plan_row(), plan_row(fid="F7a")]
++    assert not check(tmp_path, plan_ledger(*rows), True, plan_answers=answers)[1]
++    for invalid in (rows[1:], [*rows, rows[0]]):
++        assert check(tmp_path, plan_ledger(*invalid), True, plan_answers=answers)[1]
++    for verdict in ("", "VERDICT: MAYBE", "VERDICT: APPROVE\nVERDICT: CHANGES_REQUESTED"):
++        replies = dict(answers, agy=answers["agy"].replace("VERDICT: CHANGES_REQUESTED", verdict))
++        assert check(tmp_path, plan_ledger(*rows), True, plan_answers=replies)[1]
++    assert not check(tmp_path, "No findings.\n", True,
++                     plan_answers={"agy": "No findings.\nVERDICT: APPROVE\n"})[1]
++
++
++def test_plan_triage_numbered_findings_open_blocker(tmp_path, panel):
++    answers = {"agy": "1. **Incorrect total**\nVERDICT: CHANGES_REQUESTED\n"}
++    row = plan_row("agy", Class="blocking", Disposition="open", Action="add", Obligation="O1", Target="")
++    ledger = plan_ledger(row).encode()
++    replay = panel[0]["plan_ledger"]
++    assert replay(tmp_path, ledger, answers, {"O1"}, False)["agy", "F1"]["Disposition"] == "open"
++    with pytest.raises(panel[0]["Stop"]):
++        replay(tmp_path, ledger, answers, {"O1"}, True)
++
++
++
++def test_native_kimi_compact_phase_packet(project, monkeypatch):
++    import runpy
++
++    tool = runpy.run_path(str(project / SCRIPT))
++    notes = project / ".planning/milestones/totals/notes"
++    notes.mkdir(parents=True)
++    specs = [notes / f"phase-{number}-spec.md" for number in (1, 2)]
++    for spec in specs:
++        spec.write_text(f"Acceptance criteria for {spec.stem}.\n")
++    base = commit(project, "approve phase specs")
++    source = project / "notes/example.txt"
++    source.write_bytes(b"def total():\r\n    return 2\r\n")
++    commit(project, "implement totals")
++    folder = notes / "reviews/phase-1-r1"
++    args = ["brief", str(folder), "--subject", "phase", "--base", base, "--compact-kimi-phase",
++            "--question", "Does total meet the spec?", "--claim", "It returns two."]
++    code, output = review(project, *args)
++    assert code == 2 and "name this phase's spec" in output and not folder.exists()
++    for spec in specs:
++        args.extend(["--file", str(spec.relative_to(project))])
++    code, output = review(project, *args)
++    assert code == 0, output
++    brief = json.loads((folder / "brief.json").read_bytes())
++    run = dict(reviewer="kimi", model="k3.1-pro", brief_sha256=sha(folder / "BRIEF.md"),
++               packet_brief_sha256=sha(folder / "brief.json"))
++    packets = []
++
++    def receive(run, packet):
++        packets.append(json.loads(packet))
++        run.update(observed_model=run["model"], effort_control={"thinkingEffort": "high"})
++        return "VERDICT: APPROVE"
++
++    send = tool["packet_review"]
++    monkeypatch.setitem(send.__globals__, "packet_cli_review", receive)
++    send(project, folder, run, brief)
++    packet, = packets
++    assert (packet["subject"], packet["question"], packet["claims"]) == (
++        "phase", "Does total meet the spec?", ["It returns two."])
++    expected = {}
++    for path in [folder / "diff.patch", *specs, source]:
++        label = path.relative_to(project).as_posix()
++        expected[label] = {"path": label, "sha256": sha(path)}
++        if path != source:
++            expected[label]["text"] = path.read_bytes().decode()
++    assert {row["path"]: row for row in packet["files"]} == expected
++    other = json.loads(tool["bound_packet"](project, folder, brief, reviewer="agy"))
++    assert all("text" in row for row in other["files"])
++
++    original = source.read_bytes()
++    source.write_bytes(original + b"# changed\n")
++    with pytest.raises(tool["Stop"], match=r"changed since the brief: notes/example\.txt"):
++        send(project, folder, run, brief)
++    assert len(packets) == 1
++    source.write_bytes(original)
++    brief["files"] = [row for row in brief["files"] if row["path"] != source.relative_to(project).as_posix()]
++    (folder / "BRIEF.md").write_text(tool["brief_text"](project, folder, brief))
++    with pytest.raises(tool["Stop"], match="inventory or patch"):
++        tool["bound_packet"](project, folder, brief, reviewer="kimi")
++
++
++def native_kimi_candidate(tmp_path, side, **policy):
++    from test_tools import CLOSE, VERIFICATION, ProgressProject, git_in, verified_candidate
++
++    p = ProgressProject(tmp_path, side, "milestone")
++    notes = p.prepare(verification=VERIFICATION, close=CLOSE)
++    settings = {"kimi_model": "k3.1-pro", **policy}
++    (p.root / ".devtools/review_tool.settings.json").write_text(json.dumps(settings))
++    commit(p.root, "set the protected review policy before phase entry")
++    git_in(p.root, "branch", "-f", "main", "HEAD")
++    return p, *verified_candidate(p, notes=notes)
++
++
++def native_kimi_run(p, out):
++    """Retain an offline Kimi completion for the installed brief."""
++    import runpy
++
++    helper = runpy.run_path(str(p.plugin / "skills/process-phase/scripts/review_tool.py"))
++    model = "k3.1-pro"
++    argv, stdout = helper["command"]("kimi", {"kimi_model": model})
++    run = dict(state="done", exit=0, reviewer="kimi", transport="kimi", model=model,
++               observed_model=model, effort="high", effort_control={"thinkingEffort": "high"},
++               argv=argv, stdout=stdout, brief_sha256=sha(out / "BRIEF.md"),
++               packet_brief_sha256=sha(out / "brief.json"), review_sha256=sha(out / "review.md"))
++    (out / "run.json").write_text(json.dumps(run))
++    return run
++
++
++@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
++def test_native_kimi_phase_and_close_replay(tmp_path, side):
++    from test_tools import EXIT_CHECK, attest, verification_fixture, verified_record
++    from test_usage_capture import fixture_driver
++
++    p, notes, path, out = native_kimi_candidate(tmp_path, side, reviewer="kimi")
++    native_kimi_run(p, out)
++    commit(p.root, "retain Kimi phase review")
++    private = fixture_driver(p)
++    phase = attest(p, private)
++    assert phase["reviewer"] == "kimi"
++    record = verified_record(p, notes, path, phase)
++    commit(p.root, "record phase attestation")
++    Path(private["journal"]).unlink()
++    assert p.unit("complete")["verification"]["reviewer"] == "kimi"
++
++    path = notes.parent / "evidence/close/verification.json"
++    plan = notes / "reader-plan.md"
++    sweep = {"Who archives the result?": {"answer": "The owner."},
++             "Keep the fixture?": {"answer": "Yes."}}
++    verification_fixture(p, plan, path, [EXIT_CHECK], sweep=sweep)
++    commit(p.root, "retain close exit and question sweep")
++    inputs = [plan, notes.parent / "001-plan.md", record, path]
++    out = notes / "reviews/close-r1"
++    fixture_round(p, out, files=inputs)
++    native_kimi_run(p, out)
++    commit(p.root, "retain Kimi close review")
++    close = attest(p, close=True)
++    assert close["reviewer"] == "kimi"
++
++    receipt = p.root / close["attestation"]
++    ruling = notes / "close-ruling.md"
++    decision = dict(scope="close", decision="owner approved", milestone="reader", project=p.project,
++                    planning_dir="my plans", plan_sha256=sha(plan), attestation_sha256=sha(receipt))
++    ruling.write_text("dvt-decision " + json.dumps(decision) + "\n")
++    p.record("reader", "close", 3, EXIT_CHECK, [*inputs, *sorted(out.iterdir()), receipt, ruling], output="false")
++    commit(p.root, "record close attestation and ruling")
++    closed = p.unit("close")
++    assert closed["status"] == "closed" and closed["verification"]["reviewer"] == "kimi"
++
++
++@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
++def test_native_kimi_run_proof(tmp_path, side):
++    from test_tools import attest
++    from test_usage_capture import fixture_driver
++
++    p, _, _, out = native_kimi_candidate(tmp_path, side)
++    private = fixture_driver(p)
++    run = native_kimi_run(p, out)
++    for field, value in (
++        ("model", "other"), ("observed_model", "other"), ("effort", "low"),
++        ("effort_control", {"thinkingEffort": "low"}), ("packet_brief_sha256", None),
++        ("packet_brief_sha256", "0" * 64), ("transport", "agy"), ("argv", run["argv"][1:]),
++        ("stdout", "review.log"), ("state", "starting"), ("exit", 1),
++        ("brief_sha256", "0" * 64), ("review_sha256", "0" * 64),
++    ):
++        damaged = dict(run)
++        if value is None:
++            del damaged[field]
++        else:
++            damaged[field] = value
++        (out / "run.json").write_text(json.dumps(damaged))
++        commit(p.root, f"damage Kimi {field}")
++        attest(p, private, error="BAD_REVIEW")
++    (out / "run.json").write_text(json.dumps(run))
++    commit(p.root, "restore Kimi proof under automatic reviewer policy")
++    assert attest(p, private)["reviewer"] == "kimi"
++
++
++@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
++@pytest.mark.parametrize("policy", [{"reviewer": "claude"}, {"kimi_model": ""}, {"panel_policy": "required"}],
++                         ids=["other-reviewer", "unconfigured-model", "full-panel"])
++def test_native_kimi_protected_policy(tmp_path, side, policy):
++    from test_tools import attest
++    from test_usage_capture import fixture_driver
++
++    p, _, _, out = native_kimi_candidate(tmp_path, side, **policy)
++    native_kimi_run(p, out)
++    commit(p.root, "retain single Kimi run under the selected policy")
++    attest(p, fixture_driver(p), error="BAD_REVIEW")

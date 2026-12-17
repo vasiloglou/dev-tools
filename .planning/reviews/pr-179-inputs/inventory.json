@@ -1,0 +1,84 @@
+{
+  "base": "0ca95c183329b2dd78c159eab6f0e44e54c13c51",
+  "head": "d04e30f757f288efeb4f16ee45973999da123516",
+  "paths": [
+    ".devtools/components/COMPONENTS.md",
+    ".devtools/reach-evidence.json",
+    "devtools/PLUGIN_VERSION",
+    "devtools/ci_local.sh",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "docs/milestone.html",
+    "plugins/dvtm/.claude-plugin/plugin.json",
+    "plugins/dvtm/skills/process-phase/references/review-tool.md",
+    "plugins/dvtp/.claude-plugin/plugin.json",
+    "skills/milestone/process-phase/references/review-tool.md",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "tests/fixtures/plugin-parity/cells.json",
+    "tests/test_review_tool.py"
+  ],
+  "exports": {
+    "plugins/dvtm/skills/process-milestone-phase/references/review-tool.md": {
+      "source": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "a604038443a60094070d6197ec9eedf901a81e5fed49b5439c0d2a93b1f48112",
+      "identical": false
+    },
+    "plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py": {
+      "source": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "ab34e23ca572aed371e106095073411b9997d01c4452f67403c9c508085564eb",
+      "identical": true
+    },
+    "plugins/dvtm/skills/process-phase/references/review-tool.md": {
+      "source": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "a604038443a60094070d6197ec9eedf901a81e5fed49b5439c0d2a93b1f48112",
+      "identical": false
+    },
+    "plugins/dvtm/skills/process-phase/scripts/phase_verification.py": {
+      "source": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "26506497c1c62b685ae9f66b7b761070d8576180e91550f1080c6172b26cd62d",
+      "identical": true
+    },
+    "plugins/dvtm/skills/process-phase/scripts/review_tool.py": {
+      "source": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "ab34e23ca572aed371e106095073411b9997d01c4452f67403c9c508085564eb",
+      "identical": true
+    },
+    "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_verification.py": {
+      "source": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "26506497c1c62b685ae9f66b7b761070d8576180e91550f1080c6172b26cd62d",
+      "identical": true
+    },
+    "plugins/dvtp/skills/process-milestone-phase/references/review-tool.md": {
+      "source": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "a604038443a60094070d6197ec9eedf901a81e5fed49b5439c0d2a93b1f48112",
+      "identical": false
+    },
+    "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py": {
+      "source": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "ab34e23ca572aed371e106095073411b9997d01c4452f67403c9c508085564eb",
+      "identical": true
+    },
+    "plugins/dvtp/skills/process-phase/references/review-tool.md": {
+      "source": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "a604038443a60094070d6197ec9eedf901a81e5fed49b5439c0d2a93b1f48112",
+      "identical": false
+    },
+    "plugins/dvtp/skills/process-phase/scripts/phase_verification.py": {
+      "source": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "26506497c1c62b685ae9f66b7b761070d8576180e91550f1080c6172b26cd62d",
+      "identical": true
+    },
+    "plugins/dvtp/skills/process-phase/scripts/review_tool.py": {
+      "source": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "ab34e23ca572aed371e106095073411b9997d01c4452f67403c9c508085564eb",
+      "identical": true
+    },
+    "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_verification.py": {
+      "source": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "26506497c1c62b685ae9f66b7b761070d8576180e91550f1080c6172b26cd62d",
+      "identical": true
+    }
+  },
+  "patch_sha256": "02943fae326f83d2ef6d0a6419b8783c9a2b4fd629db186a8be85881611758b9"
+}
