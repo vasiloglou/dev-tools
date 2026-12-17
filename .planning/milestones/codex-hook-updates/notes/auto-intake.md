@@ -19,3 +19,14 @@ and inventory hashes for the same generated plugin roots and CI shell runner
 after rebuild. No new exclusions. Milestone admission exited 0 on the approved
 base. The existing project ownership grace applies. This choice confers no
 authority to install or trust capture in a consumer project.
+
+## 2026-12-17 · Reviewer unavailable
+
+At the committed plan draft `ebec90f1`, Claude Code exited 1 before producing
+a review because of its weekly limit. The attempt stays private and consumes
+one Claude call. It supplied no review opinion. The plan gate requires an
+independent answer on the committed bytes before any implementation.
+
+The owner chose Gemini instead for the same review packets on 2026-12-17.
+Use the configured Antigravity CLI route, Gemini 4 Neon High, up to four
+replacement calls in total. The original Claude attempt supplied no findings.
