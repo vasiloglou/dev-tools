@@ -52,6 +52,12 @@ Check `ok` even on exit 0. Without this reader use the same comparison by hand.
 
 ## Plan rounds and approval
 
+With `auto=true`, use the first plan or spec gate where a real design
+choice arises. Compare the proposal with the simplest alternative that
+meets the same acceptance criteria. Choose the simpler approach unless
+a requirement or demonstrated cost rules it out. Give the reason in the
+existing ruling. Skip the comparison when only one approach fits.
+
 A new milestone plan needs one independent review. Roadmap plans need none
 unless the owner selects one. Keep the existing permissions for the tool,
 packet and cost. A selection records scope. It cannot authorize a launch.
@@ -121,6 +127,12 @@ A ruling can accept a repair within scope. Only the original bytes have
 that reviewer's opinion. Native milestone setup reports the measured stop
 separately from approval. Sync-only milestone users inspect the same Git
 history and ruling manually.
+
+A phase or PR repair uses the authorized diff round. Enter a reproduced input
+failure and a reproduced model failure as separate findings in its ledger.
+Link the observed and expected results and the regression for each. A round
+budget exhausted with an open blocker leaves the affected decision held.
+Only the owner can authorize further review.
 
 ## The stop rule
 
@@ -239,6 +251,13 @@ dispositions it, not by the reviewer:
 | **blocking** | unfixed, the software does not demonstrably do what it claims — it crashes, computes a wrong answer, silently accepts bad input, or the claim cannot be run at all | fixed in-phase |
 | **hardening** | a real defect with a real consequence, but the demonstration still stands: an unexercised branch, a reader untotal over bytes nobody sends yet, a race under conditions not yet reached | fixed in-phase **only** when this phase's own deliverable is the thing it hardens; otherwise an open-questions row with a named target |
 | **completeness** | the artifact becomes more complete or more consistent, and no user-observable behaviour changes: wording normalized, a table restated, a census recounted, a boundary rephrased in the contract's exact words | **deferred by default**, batched to milestone close; fixing one in-phase costs a sentence saying why it could not wait |
+
+With `auto=true`, if the findings ledger shows that a repair introduced a
+new blocker, reconsider the design before patching again, including during
+PR review. Could removing or replacing the mechanism resolve the blocker
+while preserving required behavior? Use the existing disposition to explain
+the choice. Resolve every blocker and respect the review stop rule. Work
+within delegated scope and ask only if the decision exceeds it.
 
 Three consequences:
 

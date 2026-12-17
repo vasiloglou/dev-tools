@@ -1,0 +1,34 @@
+{
+  "head": "43b9b1082b00bf4b0efe547b6215a64310ece4ce",
+  "approval_sha256": "dd60fba2d8e5b424ed2225534138624d6eba8397091037b303bf04c6ec35b7c4",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py tests/test_commit_install.py -k regex_review -q",
+      "exit": 0,
+      "output": "242 passed in 132.14s (0:02:12)"
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 197 paths, 57 executable pairs, 0 skipped, sha256=79a47831fcca0921e64fe49c76542137c3db265a4c0852343fa9dd9b4642201c"
+    }
+  ],
+  "slow": {
+    "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests -q",
+    "trigger": "milestone close on beast-3",
+    "reason": "Run the full local suite once at close with pinned GND"
+  },
+  "round": 1,
+  "sweep": {
+    "Which pattern changes can static analysis miss?": {
+      "answer": "Phase 1 record 002 and its round 7 ledger document missed effects from helper-installed global imports and loop-carried closure cells. Unchanged dynamic expressions, wrappers, wildcard-only imports and reflection may also hide changes. The owner accepts best-effort detection. Prefer a direct dedicated import. A same-branch inventory edit cannot authorize a reported call."
+    },
+    "Which evidence distinguishes a working checkout from an installed release?": {
+      "answer": "Phase 2 record 003 and its GUIDE controls distinguish the inspector from the hook and bundled checker. Both provider examples observed a stale hook exiting 0, an external readiness refusal, repair, then a real refusal for an added call. A past execution remains unknown from inspection alone. Publishing a plugin and refreshing a consumer installation are separate owner actions. On beast-3 the full suite exited 1 with 6694 passed, 4 skipped and 5 failed in 3202.40s. Two nested pytest summaries changed with inherited parallel options. Both tests exited 0 without those options. Two shell probes lacked rg on PATH. All 15 provenance cases exited 0 with ripgrep 15.2.0 on PATH. The feature mutation in tests/test_plugin_parity.py matched both readiness and feature output. A separate test-only fast lane correction scopes both strings to the if as_json branch, retaining the uniqueness assertion and the expected feature rows refusal. The corrected case exited 0 on beast-3 with test file SHA-256 04b415c15327dcdf52b60e8fbb8fd2ccba8d8a61a2373d55d6fdadcb3e9b7df6. Commit that tested fixture separately after close. No second full run or clean full-suite exit is claimed."
+    }
+  },
+  "refactoring": {
+    "decision": "none needed",
+    "reason": "The lexical reader and the separate dispatch diagnostics have distinct responsibilities. No further product changes at close."
+  }
+}

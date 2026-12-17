@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Reuse prerequisite selection and approval snapshots for project defaults and retained policy",
+  "files": [
+    "skills/phase/process-phase/scripts/milestone_state.py"
+  ],
+  "receipts": [
+    "05d9675bf353427f9e3f462819dd779d",
+    "39dfe86f71d74b84a2448dce3e433e92",
+    "24c8882f462c45e99068235f3c987057"
+  ],
+  "version": 1,
+  "id": "6f2f80027bae41399e9b4cbc76a94932"
+}

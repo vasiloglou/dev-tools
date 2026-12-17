@@ -1,0 +1,41 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The route requires explicit first permission for the selected library and consumes delivered instructions.",
+    "The frozen cases precede a narrow reservation change with renewal owned by GND.",
+    "Application and prospective setting rollback are exercised separately with drift and residue controls."
+  ],
+  "created": "2026-12-16T04:03:23.209386+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-5/authored.patch",
+      "sha256": "f4fda84c33a447ca83381d606d4bbef21fe14b8a22c286e9a5308657c9b41941"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-5-spec.md",
+      "sha256": "51ad2855a3953a793d6176aef9a80474e4d101a519c2e360696624df8b20dbae"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-5/generated.sha256",
+      "sha256": "37f5d82f83e4233a9df8de0666f8e7ed0ec4e6409d516ff130566201368cfcf5"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-5/project-evidence.patch",
+      "sha256": "f17f196a4fa7a2a9c14dd1e6a5d4cc8ef689df356cd4c63ef5352669c2c2d355"
+    },
+    {
+      "path": ".planning/milestones/gnd-first-mvp-first/notes/phase-5/results.md",
+      "sha256": "5a5d9853f900f56a2bb56189743c083e29edc36ce7a48172d79e14967c2d4f14"
+    }
+  ],
+  "head": "74c6656da9fe7a9f25cac9f71c67719678987b54",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the complete authored phase 5 implementation DIFF against the approved spec via explicit files. Confirm receipt with the exact end marker in results.md or report INCOMPLETE. Judge route and input binding, the explicit permission boundary, both installed and offline delivery, the order of recovery and evolution, model ownership, negative controls, rollback and scope. Seek example-specific workarounds and distinguish real defects from the stated limits of this disposable worked example. Give any concrete findings an F-number, severity, path, changed line, reproduction, impact and general remedy. State coverage, limits and verdict. Do not claim to have run commands.",
+  "subject": "spec",
+  "version": 1
+}

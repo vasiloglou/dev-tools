@@ -1,0 +1,26 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The initial example, either order of split commits and independent decisions can be verified without relying on candidate approval.",
+    "Each staged enrollment and policy state, merge-base drift and recovery have a predictable result.",
+    "Checker, readiness and combined command exits can be distinguished, including stale bundles, manual dispatch and unselected compatibility.",
+    "The two phases assign the necessary positive and negative controls to observable gates."
+  ],
+  "created": "2026-12-16T04:23:39.120413+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-regex-review/notes/python-regex-review-plan.md",
+      "sha256": "ff8f0761964363cf3b17bebaf6ffd4246dd0bc3afdca0b6809bc35294b41a1b4"
+    }
+  ],
+  "head": "0fd7b8aa9dc4789869d4b81e114026b6309c950d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can a team implement and falsify this revised plan for #173 as written? Check staged selection, policy drift, exit ownership and phase coverage against concrete counterexamples. Review only the supplied plan. Report each distinct finding exactly once on its own line beginning with a unique literal ID followed by a colon, such as F1: or F2: in ascending order. Do not number findings with plain digits. Include the plan location, observable consequence and reproduction. With no findings write No findings. Summarize checks and limits. End with exactly one standalone verdict line using the required tokens.",
+  "subject": "plan",
+  "version": 1
+}

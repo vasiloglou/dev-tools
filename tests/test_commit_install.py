@@ -36,6 +36,31 @@ def install(root, *args, script=None):
                           cwd=root, capture_output=True, text=True)
 
 
+def test_required_index_diagnostic(tmp_path, feature_releases):
+    root = tmp_path / "consumer"
+    root.mkdir()
+    feature_project(root, 1, "phase", "codex", "dvtp", feature_releases)
+    release = feature_releases / "dvtp"
+    args = [release / "bin/dvt-python", "-I", "-B", release / FEATURE_COMMAND, "--doctor", "--features",
+            "--root", root, "--target", "HEAD", "--harness", "codex", "--inspect-local", "--delivery-root", release]
+    installation = feature_snapshot(release)
+    for present in (True, False):
+        if not present:
+            (root / "guide/catalog/modules/_root.md").unlink()
+        before = feature_snapshot(tmp_path)
+        def report(*options):
+            done = subprocess.run([*args, *options], cwd=root, capture_output=True, text=True,
+                                  env={**os.environ, "DVT_PYTHON": sys.executable, "GIT_OPTIONAL_LOCKS": "0"})
+            assert done.returncode in (0, 1), done.stderr
+            return done.stdout
+        row, = [r for r in json.loads(report("--json"))["features"] if r["feature"] == "index"]
+        assert (row["evidence"], row["verification"], row["action"]) == (
+            ("pages", "unverified", None) if present else ("partial", "unverified", "inspect_index"))
+        assert "workflow-check" in report()
+        assert feature_snapshot(tmp_path) == before
+    assert feature_snapshot(release) == installation
+
+
 def test_repeatable_install_fresh_clone_and_hook_dispatch(repo, tmp_path):
     result = install(repo)
     assert result.returncode == 0, result.stderr
@@ -1494,3 +1519,300 @@ def test_r2_git_metadata_hooks(review_project, case):
     else:
         p.denied.append(hook)
         review_report(p, "hook", unsafe=True)
+
+
+def test_regex_review_enrollment(repo):
+    git(repo, "-c", "user.name=Fixture", "-c", "user.email=test@invalid", "commit", "--allow-empty", "-qm", "base")
+    git(repo, "branch", "target")
+    git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/heads/target")
+    flag = "--bind-regex-target"
+    for ref in ("HEAD", "target", "refs/heads/target~0", "refs/remotes/origin/HEAD", "refs/heads/main",
+                "refs/heads/missing", "refs/tags/other"):
+        assert install(repo, flag, ref).returncode == 2
+    for extra in ("--doctor", "--prepare-manual", "--after-sync", "--passive", "--features"):
+        assert install(repo, flag, "refs/heads/target", extra).returncode == 2
+    assert install(repo, flag, "refs/heads/target").returncode == 0
+    assert not (repo / DEST).exists()
+    git(repo, "branch", "-D", "target")
+    check = UNIT / "scripts/check.py"
+    result = subprocess.run([sys.executable, check, "--staged"], cwd=repo, capture_output=True, text=True)
+    assert result.returncode == 2 and flag in result.stdout
+
+
+def test_regex_review_delivery(repo):
+    assert install(repo, "--prepare-manual").returncode == 0
+    scripts = repo / DEST / "scripts"
+    reader = scripts / "regex_review.py"
+    assert reader.read_bytes() == (UNIT / "scripts/regex_review.py").read_bytes()
+    reader.unlink()
+    command = [sys.executable, scripts / "check.py", "--staged"]
+    subprocess.run(command, cwd=repo, check=True)
+    policy = repo / ".devtools/regex-review.json"
+    policy.write_text("{}")
+    git(repo, "add", str(policy))
+    result = subprocess.run(command, cwd=repo, capture_output=True, text=True)
+    assert result.returncode == 2 and reader.name in result.stdout
+    assert install(repo, "--prepare-manual").returncode == 2
+
+
+MAIN = "refs/heads/main"
+REGEX_POLICY = ".devtools/regex-review.json"
+REGEX_CONFIG = dict(version=1, roots=["src"], inventory=["tests/test_patterns.py"], decisions=[])
+
+
+def regex_topic(repo, *, protected=True):
+    git(repo, "config", "user.name", "Fixture")
+    git(repo, "config", "user.email", "fixture@example.invalid")
+    (repo / "src").mkdir()
+    (repo / "src/parser.py").write_text("def parse(s):\n    return s\n")
+    (repo / "tests").mkdir()
+    (repo / "tests/test_patterns.py").write_text("expected = []\n")
+    if protected:
+        put_json(repo / REGEX_POLICY, REGEX_CONFIG)
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "base")
+    git(repo, "branch", "sibling")
+    topic = repo.parent / "linked worktree"
+    git(repo, "worktree", "add", "-qb", "topic", str(topic))
+    return topic
+
+
+def preflight(topic, code, *, script=None, target=MAIN):
+    result = install(topic, "--phase-readiness", "--target", target, script=script)
+    assert result.returncode == code, result.stdout + result.stderr
+    if code == 2:
+        assert result.stderr and "Traceback" not in result.stderr
+        return
+    report = json.loads(result.stdout)
+    if code:
+        assert report["hook"]["fix"]
+    return report
+
+
+@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+def test_regex_review_guide(repo, provider):
+    topic = regex_topic(repo)
+    script = ROOT / "plugins" / provider / FEATURE_COMMAND
+    assert install(topic, script=script).returncode == 0
+    assert install(topic, "--bind-regex-target", MAIN, script=script).returncode == 0
+    unit = topic / DEST
+    checker = unit / "scripts/check.py"
+    reader = checker.with_name("regex_review.py")
+    previous = "31a88c748421527cfab973edaedd1bf3bc7d737a"
+    checker.write_bytes(subprocess.check_output(["git", "show", f"{previous}:skills/commit-checks/scripts/check.py"],
+                                                cwd=ROOT))
+    reader.unlink()
+    source = topic / "src/parser.py"
+    source.write_text('import re\ndef parse(s):\n    return re.compile(r"token")\n')
+    git(topic, "add", "src/parser.py")
+
+    def hook(code):
+        result = subprocess.run(["git", "hook", "run", "pre-commit"], cwd=topic, text=True, capture_output=True)
+        assert result.returncode == code, result.stderr
+        return result.stdout + result.stderr
+
+    assert "regex review" not in hook(0)
+    stale = preflight(topic, 1, script=script)
+    assert stale["inspector"]["provider"] == provider
+    assert stale["inspector"]["version"] == (ROOT / "devtools/PLUGIN_VERSION").read_text().strip()
+    assert stale["hook"]["path"] == str(unit / "hooks/pre-commit")
+    assert stale["checker"]["path"] == str(checker)
+    assert stale["checker"]["sha256"] == file_hash(checker)
+    assert not stale["checker"]["verified"]
+    assert stale["checks"]["regex_review"]["selection"] == "protected"
+    assert stale["checks"]["regex_review"]["result"] == "unknown"
+    unit.rename(topic.parent / "saved unit")
+    assert install(topic, script=script).returncode == 0
+    for inspector in (script, None):
+        ready = preflight(topic, 0, script=inspector)
+        assert ready["inspector"]["provider"] == (provider if inspector else "source")
+        assert ready["checker"]["verified"] and ready["checker"]["sha256"] == file_hash(checker)
+        assert ready["checks"]["project_rules"]["configured"] is False
+        assert ready["checks"]["project_rules"]["result"] == "unknown"
+    assert "src/parser.py:3:12 parse compile" in hook(1)
+    source.write_text("def parse(s):\n    return s\n")
+    git(topic, "add", "src/parser.py")
+    assert "regex review exited 0" in hook(0)
+    (unit / "hooks/pre-commit").unlink()
+    assert preflight(topic, 1, script=script)["checker"]["path"] == "unknown"
+
+
+def staged_regex(topic, code, signal):
+    run = subprocess.run([sys.executable, "-I", UNIT / "scripts/check.py", "--staged"],
+                         cwd=topic, text=True, capture_output=True)
+    assert run.returncode == code and signal in run.stdout, run.stdout + run.stderr
+
+
+@pytest.mark.parametrize("record", ["selection", "binding"])
+@pytest.mark.parametrize("field", ["repository", "prefix", "ref", "commit", "version", "missing", "malformed"])
+def test_regex_review_records(repo, record, field):
+    topic = regex_topic(repo)
+    assert install(topic).returncode == 0
+    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
+    directory = git(topic, "rev-parse", "--path-format=absolute",
+                    "--git-dir" if record == "binding" else "--git-common-dir")
+    path, = (Path(directory) / "devtools/regex-review").glob(f"*/{record}.json")
+    if field == "missing":
+        path.unlink()
+    elif field == "malformed":
+        path.write_text("{")
+    else:
+        value = json.loads(path.read_bytes())
+        value[field] = "refs/heads/sibling" if field == "ref" else "other"
+        put_json(path, value)
+    assert "--bind-regex-target" in preflight(topic, 1)["hook"]["fix"]
+    staged_regex(topic, 2, "--bind-regex-target")
+
+
+@pytest.mark.parametrize("proposed", ["index", "head", "neither"])
+def test_regex_review_unselected(repo, proposed):
+    topic = regex_topic(repo, protected=False)
+    assert install(topic).returncode == 0
+    if proposed != "neither":
+        put_json(topic / REGEX_POLICY, REGEX_CONFIG)
+        git(topic, "add", REGEX_POLICY)
+        if proposed == "head":
+            git(topic, "commit", "--no-verify", "-qm", "proposal")
+        preflight(topic, 1)
+        staged_regex(topic, 2, "trusted target")
+    else:
+        preflight(topic, 0)
+        staged_regex(topic, 0, "unselected")
+    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
+    preflight(topic, 1, target="refs/heads/sibling")
+    preflight(topic, 1, target="main")
+    selection = "unselected" if proposed == "neither" else "pending"
+    assert preflight(topic, 0)["checks"]["regex_review"]["selection"] == selection
+    staged_regex(topic, 0, selection)
+    binding, = Path(git(topic, "rev-parse", "--git-dir")).glob("devtools/regex-review/*/binding.json")
+    put_json(binding, dict(json.loads(binding.read_bytes()), ref="refs/heads/sibling"))
+    preflight(topic, 1)
+    staged_regex(topic, 2, "mismatched")
+
+
+def test_regex_review_remote_only(repo):
+    topic = regex_topic(repo, protected=False)
+    assert install(topic).returncode == 0
+    put_json(repo / REGEX_POLICY, REGEX_CONFIG)
+    git(repo, "add", REGEX_POLICY)
+    git(repo, "commit", "--no-verify", "-qm", "activate")
+    assert preflight(topic, 1)["checks"]["regex_review"]["selection"] == "protected"
+    staged_regex(topic, 0, "unselected locally")
+    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
+    preflight(topic, 1, target="refs/heads/sibling")
+    put_json(repo / REGEX_POLICY, {})
+    git(repo, "commit", "--no-verify", "-qam", "invalid policy")
+    preflight(topic, 2)
+    preflight(topic, 2, target="refs/heads/missing")
+
+
+@pytest.mark.parametrize("protected", [False, True])
+def test_regex_review_manual_hook(repo, protected):
+    topic = regex_topic(repo, protected=protected)
+    hook = repo / ".git/hooks/pre-commit"
+    line = install(topic, "--prepare-manual").stdout.strip()
+    if protected:
+        assert install(topic, "--bind-regex-target", MAIN).returncode == 0
+    preflight(topic, 1)
+    hook.write_text(f"#!/bin/sh\ntouch ran\nexit 0\n{line}\n")
+    hook.chmod(0o755)
+    report = preflight(topic, int(protected))
+    assert report["checker"]["path"] == "unknown" and not (topic / "ran").exists()
+    hook.write_text(f"#!/bin/sh\n{line}\n")
+    assert preflight(topic, 0)["hook"]["state"] == "manual"
+    (topic / DEST / "hooks/dvt-python").write_text("#!/bin/sh\ntouch ran\n")
+    assert not preflight(topic, int(protected))["checker"]["verified"]
+    assert not (topic / "ran").exists()
+
+
+@pytest.mark.parametrize("file", ["hooks/pre-commit", "hooks/dvt-python", "scripts/check.py", "scripts/regex_review.py"])
+def test_regex_review_dispatch(repo, file):
+    topic = regex_topic(repo)
+    assert install(topic).returncode == 0
+    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
+    unit = topic / DEST
+    path = unit / file
+    path.write_text("#!/bin/sh\ntouch ran\n" if file.startswith("hooks/") else "open('ran', 'w').close()\n")
+    assert not preflight(topic, 1)["checker"]["verified"]
+    assert not (topic / "ran").exists()
+    path.unlink()
+    preflight(topic, 1)
+    path.symlink_to(UNIT / file)
+    preflight(topic, 1)
+
+
+def test_regex_review_independent_inspector(repo):
+    topic = regex_topic(repo)
+    local = topic / "skills/commit-checks"
+    shutil.copytree(UNIT, local)
+    assert install(topic).returncode == 0
+    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
+    assert preflight(topic, 0)["checker"]["verified"]
+    (local / "scripts/check.py").write_text("open('ran', 'w').close()\n")
+    preflight(topic, 1, script=local / "scripts/install.py")
+    assert not (topic / "ran").exists()
+
+
+def test_regex_review_sibling_advance(repo):
+    topic = regex_topic(repo)
+    assert install(topic).returncode == 0
+    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
+    binding, = Path(git(topic, "rev-parse", "--git-dir")).glob("devtools/regex-review/*/binding.json")
+    forged = dict(json.loads(binding.read_bytes()), ref="refs/heads/sibling")
+    put_json(binding, forged)
+    preflight(topic, 1)
+    staged_regex(topic, 2, "mismatched")
+    git(repo, "switch", "-q", "sibling")
+    put_json(repo / REGEX_POLICY, dict(REGEX_CONFIG, roots=["elsewhere"]))
+    git(repo, "commit", "--no-verify", "-qam", "remove guarded root")
+    put_json(binding, dict(forged, commit=git(repo, "rev-parse", "HEAD")))
+    (topic / "src/parser.py").write_text("import re\nre.compile('new')\n")
+    git(topic, "add", "src/parser.py")
+    preflight(topic, 1)
+    staged_regex(topic, 2, "mismatched")
+    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
+    preflight(topic, 0)
+    staged_regex(topic, 1, "src/parser.py")
+
+
+def test_regex_review_nested_dispatch(repo):
+    topic = regex_topic(repo, protected=False)
+    root = topic / "app"
+    root.mkdir()
+    config = '[[sync]]\nsource="skills/commit-checks"\ndest="custom/unit"\n'
+    (root / ".devtools.toml").write_text(config)
+    put_json(root / REGEX_POLICY, REGEX_CONFIG)
+    git(topic, "add", "app")
+    assert install(root).returncode == 0
+    assert install(root, "--bind-regex-target", MAIN).returncode == 0
+    assert preflight(root, 0)["checks"]["regex_review"]["policy"] == "app/" + REGEX_POLICY
+    (root / "custom/.devtools.toml").write_text("")
+    assert preflight(root, 1)["hook"]["dispatch"] == "unknown"
+
+
+def test_regex_review_passive(repo, monkeypatch):
+    topic = regex_topic(repo)
+    assert install(topic).returncode == 0
+    assert install(topic, "--bind-regex-target", MAIN).returncode == 0
+    put_json(topic / ".devtools/commit-checks.settings.json", {"project_rules": True})
+    trap = topic / "python3"
+    trap.write_text("#!/bin/sh\ntouch ran\n")
+    trap.chmod(0o755)
+    monkeypatch.setenv("PATH", str(topic) + os.pathsep + os.environ["PATH"])
+    before = (topic / DEST / "hooks/pre-commit").read_bytes()
+    monkeypatch.delenv("DVT_PYTHON", raising=False)
+    assert "DVT_PYTHON" in preflight(topic, 1)["hook"]["fix"]
+    monkeypatch.setenv("DVT_PYTHON", sys.executable)
+    report = preflight(topic, 0)
+    assert report["checks"]["project_rules"] == dict(configured=True, installed=False, result="unknown")
+    assert report["hook"]["launcher"] == str(topic / DEST / "hooks/dvt-python")
+    reader = topic / DEST / "scripts/regex_review.py"
+    assert report["checker"]["reader_sha256"] == file_hash(reader)
+    assert not (topic / "ran").exists()
+    assert before == (topic / DEST / "hooks/pre-commit").read_bytes()
+    reader.chmod(0)
+    try:
+        if not os.access(reader, os.R_OK):
+            preflight(topic, 2)
+    finally:
+        reader.chmod(0o644)

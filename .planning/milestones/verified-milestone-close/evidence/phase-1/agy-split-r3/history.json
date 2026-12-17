@@ -1,0 +1,49 @@
+{
+  "diffs": [],
+  "effort_control": {
+    "argv": [
+      "--effort",
+      "high"
+    ]
+  },
+  "events": 56,
+  "exit": 0,
+  "finished": "2026-12-17T06:25:52+00:00",
+  "input_bytes": 56288,
+  "input_sha256": "1043b4578cdde508e69085ae1521fe42d95fe7d6136dd20d1061641dc8ba1dcb",
+  "marker": "END-176-history-59d98bb5b1",
+  "marker_received": true,
+  "model": "gemini-4-neon-high",
+  "observed_model": "gemini-4-neon-high",
+  "part": "history",
+  "reader_ranges": [
+    [
+      1,
+      122
+    ],
+    [
+      241,
+      741
+    ],
+    [
+      1363,
+      1577
+    ],
+    [
+      1661,
+      1709
+    ],
+    [
+      1989,
+      2024
+    ]
+  ],
+  "review_sha256": "8f37cede5e9196186356195886b93e2d558ce52e349b53c03cbc5efd3238e2c6",
+  "reviewer": "agy",
+  "started": "2026-12-17T06:14:53+00:00",
+  "state": "done",
+  "task": "Check archived file normalization, symlinks, correction decisions and external citations. Review phase 1 part 1/4 on its own merits. Record-format approval, Git traversal, evidence continuity, corrections, resource ceilings and races. Native proof internals are reviewed separately. Static review only. No tests or tools. Give concrete file/line counterexamples and expected vs actual behavior. No speculation about omitted files. Prioritize material errors, at most four findings, under 550 words total. Use IDs F1, F2, etc. Do not report chunking as a defect. Only if the last field is visible, copy its value exactly before your terminal verdict. Finish promptly.",
+  "verdict": "VERDICT: CHANGES_REQUESTED",
+  "wire_bytes": 60060,
+  "wire_sha256": "4fa99b01eb67c2f9140d3579255f4f1d8c7220d4113b5211ed6f588c48ee37a4"
+}

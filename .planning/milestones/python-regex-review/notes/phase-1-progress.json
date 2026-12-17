@@ -1,0 +1,10 @@
+{
+  "action": "amend",
+  "approval_sha256": "f729c7dfc20fdd82fc5d0d254e2a3eac2ecace22825fbbd4a218c738b924c107",
+  "head": "fd40ee333e2c18f7e2463b4de15df6245f6e5483",
+  "milestone": "python-regex-review",
+  "phase": "phase-1",
+  "planning_dir": ".planning",
+  "previous": "36a6720268a724723a7ae5a59e218cf24018f7670f401f5caa1ffafd297cd511",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
+}

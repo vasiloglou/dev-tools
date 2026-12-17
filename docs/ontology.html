@@ -110,6 +110,7 @@
 
 <section id="start"><div class="wrap prose">
   <h2>Start, repair or resume</h2>
+  <p>A milestone start, roadmap setup or phase initialization first checks the component catalog and then checks tracked files for changes. These checks also apply under advisory, disabled and grace policies. An index hold identifies the catalog and the recovery action. Retry the original target after <a href="components.html#workflow-verification">component verification</a>.</p>
   <p>Use the same kind and target for the whole operation. This example uses a standalone phase ID. Direct and coordinated milestone phases use <code>MILESTONE/phase-NN</code>.</p>
   <pre>python3 scripts/ontology_admission.py --root . start --kind phase --target 01
 python3 scripts/ontology_admission.py --root . status --kind phase --target 01</pre>

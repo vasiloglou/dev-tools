@@ -135,7 +135,13 @@ the staged tree before the commit, and the PR job judges each commit against its
 Both check the index and run the strict change comparison. Older modules still awaiting
 assignment can stay in place when the change is unrelated. Assign new modules as part
 of the same change, answer component reread requests and correct new calls to retired components.
-Choose the indexed source folders with the project. The phase example enables the
+Choose the indexed source folders with the project. At the first milestone
+start or roadmap setup or init, require verified coverage and a clean tracked
+tree even if monitoring is off or ownership is disabled. Follow the workflow
+entry contract in `{{devtools:skill_root}}/components/references/build.md` for
+the original target. Report the paths on a clean hold and obtain the owner's
+decision before committing a tracked repair. A standalone baseline may still
+record partial coverage. The phase example enables the
 phase-branch check. That check, required searches and enabled project rules need
 GND 0.6.0 or later on the machines that commit. The delivered PR job installs the pin.
 

@@ -158,7 +158,7 @@ a remaining budget, a stop criterion and evidence that no stop has fired.
 
 Before writing a new workflow start, run the shared ontology admission command. Use the `ontology_admission.py` script in the installed components skill, or the synced copy named in `.devtools-receipt.json`. Run it from the project root as `python3 SCRIPT --root . start --kind KIND --target TARGET`. Supply `--exporter` if the installed component exporter is elsewhere. For a milestone use the milestone ID. For a phase use `MILESTONE/phase-NN` in both the direct and coordinated paths. On exit 0 report the ownership warning once if present and continue to the ordinary owner gate. Read only `current_warning` on reuse and only `warning` on first admission. Only verified ownership supplies a current snapshot for lookup. On exit 3 keep the request pending and perform no start writes. Report the request ID and recovery action. Resume with the same kind and target after repairs. An admitted duplicate supplies the existing start ID. If the planned artifact already exists, continue from it without allocating another. A phase started under an earlier release can retain its recorded state and report the pending ontology when it resumes.
 
-Use the same phase target as the direct phase workflow for each dispatched phase. Check its admission immediately before dispatch.
+Use the same phase target as the direct phase workflow for each dispatched phase. Check admission before each dispatch or resume. On an index hold, follow the components [workflow entry]({{devtools:skill_root}}/components/references/build.md) procedure and retry that same phase only after verification.
 
 ## Run the ready phases
 
@@ -176,6 +176,11 @@ execution pending. After both approvals, run `check` and `branch`, then
 Observe `complete` after the record commit before dispatching dependents.
 Keep all independent admission, capture, review and close gates. Installation
 alone changes no existing project or synced workflow.
+
+When the approved plan selects `dvt-prerequisites`, recheck the selected
+milestone with `phase_tool.py check --prerequisites --milestone NAME` before
+an addition. Hold entry if the approved selection, input or evidence changed.
+Verify the terminal core proof and execution authority separately.
 
 Start or resume with the approved `dvt-mvp` core. Finish plan review and
 the plan ruling before detailing the first spec. Preserve prior drafts.

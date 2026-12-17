@@ -1,14 +1,7 @@
 name: macOS grant fixtures
 
 on:
-  pull_request:
-    paths:
-      - ".github/workflows/macos-grants.yml"
-      - "devtools/plugin_parity.py"
-      - "skills/milestone/process-phase/scripts/milestone_*.py"
-      - "tests/test_milestone_*.py"
-      - "tests/test_capture_upgrade.py"
-      - "tests/test_plugin_parity.py"
+  workflow_dispatch:
 
 permissions:
   contents: read

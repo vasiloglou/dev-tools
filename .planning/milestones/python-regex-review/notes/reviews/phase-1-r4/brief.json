@@ -1,0 +1,398 @@
+{
+  "base": "a3e35e04ca09ddc5e83d0a2255cafbc094016f10",
+  "base_commit": "a3e35e04ca09ddc5e83d0a2255cafbc094016f10",
+  "claims": [
+    "The reader preserves possible imports across context managers and stops at loop transfers."
+  ],
+  "created": "2026-12-16T21:02:30.160273+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r4/diff.patch",
+      "sha256": "f8d2407b3762c1444a5e9c9130efd0891aa019f7c3bb5a82c049c51b208f61c6"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "db7ce89f21e93dcb55395d71c5825e277c23ccb4c976ee25cf7aab808da9c3d3"
+    },
+    {
+      "path": ".devtools/components/decisions/41d0e2250f3141f68a0e15696ad75d2d.json",
+      "sha256": "9049e3dc1b5fed318bdf05284c19ff18f772e204bc9c4371290a032af3c53668"
+    },
+    {
+      "path": ".devtools/components/decisions/6d9a3bd182fa46d98950bf8e4c0cf87d.json",
+      "sha256": "e1f88720e139ffcff2d553f98e01448af700f74c57a384b12ab8036367b3474f"
+    },
+    {
+      "path": ".devtools/components/decisions/e0ac6d50f58744afa99953291b02a5f9.json",
+      "sha256": "0aa688319044d46ade1f2d6f06cf3c961b7417034aac91f3546d24939d471e65"
+    },
+    {
+      "path": ".devtools/components/decisions/f3e328d0f4244f6e8d673b610a21f91b.json",
+      "sha256": "f08aeddccc373aa93593be629ce96a5562636f72527bd99d550926c8c0203da0"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "32f5196d27669f54f49a70718da244014275ca153b027668027dc6ee03470a92"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "6ce8cb67ca9699005fda9186084ddc6dd918bc2139342e332863eaa63d429e10"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "a6265002ab70189878456af3b26a002ce5d540b951b207c06bfa49972ed290d6"
+    },
+    {
+      "path": ".devtools/components/receipts/1510873bddbb409592f21a672bf57bd4.json",
+      "sha256": "1893d34096ec758c10304f2781edf501003641d51d1bcbaad14404db4f7775c0"
+    },
+    {
+      "path": ".devtools/components/receipts/2905efdd2589460ab71871baaf22607f.json",
+      "sha256": "6475c6c67a69b6b51828038850d8976aab1621abbfe26efabbc3b255b75a5606"
+    },
+    {
+      "path": ".devtools/components/receipts/4ab9c576bd3e49bdb4db89d5c7f0531b.json",
+      "sha256": "7345903c3ff5c3ead4ac5f35a62176e9778fefa21af8259fa90d81c593965657"
+    },
+    {
+      "path": ".devtools/components/receipts/a8e4a89936b843828259de4a0374e085.json",
+      "sha256": "a909ea2836c7f8723d0a6305a063edf7241d44118d456fc305fc5cf29c1a86de"
+    },
+    {
+      "path": ".devtools/components/receipts/b4138d307b8d400cb879beb084b4b567.json",
+      "sha256": "e9a7c9268477bf3132b0bca34c74f65af143f4aff51cf4eb62402a1d6ec3cebc"
+    },
+    {
+      "path": ".devtools/components/receipts/c8828002640b4ec0bc32974bffe1e731.json",
+      "sha256": "2ea67a51cffa292d0772edd3b187b7b0ac82d320700d5719d4cb2c6a72401e43"
+    },
+    {
+      "path": ".devtools/components/receipts/cca03201939a45b8b172ce46281c4366.json",
+      "sha256": "f9565eaabcbe5a765c69737f71fa8704b06ce6f218363b37f3b3f795474a1528"
+    },
+    {
+      "path": ".devtools/components/receipts/f92c9fa2b3a947908ed80248246e10aa.json",
+      "sha256": "2de868fe50adce8546a12c654f24a3ec3b3dc2f4edf25dfd726712d66ff62a37"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "8fac126c42c779d402e8a99c28539d3fb345832150bc05af3d082ef9e513fb8a"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/evidence/phase-1/focused.md",
+      "sha256": "6422497b6cbdc71cf17783f4533415242c6f67334fc663272aa22eea3f5b1d18"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/evidence/phase-1/gate-results.json",
+      "sha256": "adb5a151aa77fb16acf31c5425742eb1dea6ed1cb8ed405caef9557414277e75"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/evidence/phase-1/gemini-handoff.md",
+      "sha256": "22e64f03d75e728e62350833ffe03ad70d080fad5caa058b4c207d822c10edf4"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/evidence/phase-1/mvp.md",
+      "sha256": "e82991b34e638242c9692479359fac98d6ce4775b0a223583376043e9973722e"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/evidence/phase-1/phase-1-reach.json",
+      "sha256": "f9b020e08164dc38b117fc565d603a14e7910d30de11cc75fbd82b2861985341"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/auto-intake.md",
+      "sha256": "128c5f89d4016041e7199d90cd435fcabc0726e104031e9f0b1fd72728e09fa5"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/dispatch-preparation.md",
+      "sha256": "f9952baf1b32c3f63e882bb2d34b5e2284a44d010c6313cda82b49d3051b3e2b"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/failed-attempts/agy-phase-1-20261216T162137Z/BRIEF.md",
+      "sha256": "bebb4df2966e31345effb13e7b57996bca20e60ee312d790902b899a60f59317"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/failed-attempts/agy-phase-1-20261216T162137Z/brief.json",
+      "sha256": "876d05ca0c1eef920fe40f4c4768b2d536b8703b97ce08e8b7532f5ccb1ae440"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/failed-attempts/agy-phase-1-20261216T162137Z/run.json",
+      "sha256": "b69a5303654f9d046506e1ef167f6dd90f0e55c5ab6407a2000f3964e82d03b7"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/failed-attempts/agy-phase-1-20261216T164044Z/BRIEF.md",
+      "sha256": "bebb4df2966e31345effb13e7b57996bca20e60ee312d790902b899a60f59317"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/failed-attempts/agy-phase-1-20261216T164044Z/brief.json",
+      "sha256": "d92bb46e981fdb657bc1e9f36a845f20782193df42cf2f535fbd16638d734bc5"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/failed-attempts/agy-phase-1-20261216T164044Z/run.json",
+      "sha256": "3fc6ab384c2683521863ce525584819439ac235f8815836963ffd1dedfad5a24"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/failed-attempts/claude-phase-1-20261216T062614Z/BRIEF.md",
+      "sha256": "4890d937089eb4cd0431671c40982e52ceb1f923b2da6ffb9a7bff7e32d8f311"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/failed-attempts/claude-phase-1-20261216T062614Z/brief.json",
+      "sha256": "2987d4970df8717c6fc02412ed502750ac47c17104ad78c71c4feab9178734ed"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/failed-attempts/claude-phase-1-20261216T062614Z/review.md",
+      "sha256": "6b713761854558fa690a9edaf646517c7a4008fb2ff77729ea1db4e4ff9994f7"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/failed-attempts/claude-phase-1-20261216T062614Z/run.json",
+      "sha256": "36bc6f51e60e3ee1435e4b521b546973951ff90c78e77b0047a7869b6b2e40a5"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-1-REACH-START.json",
+      "sha256": "7a573c7067b65bea757c4e96e702e00456b93816b39e1aab7e0d95c818ac1887"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-1-approval.json",
+      "sha256": "53391c56d97e3ff4a56f33d9ceac2002a75872b03968f53d786accfb051bb19b"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-1-progress.json",
+      "sha256": "36a6720268a724723a7ae5a59e218cf24018f7670f401f5caa1ffafd297cd511"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-1-ruling.md",
+      "sha256": "4544ac58397b446a418a8b344a97539d9a532317a7300d947d46f2bcd82dbf4e"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/phase-1-spec.md",
+      "sha256": "adb90d062fa0de6799cf868ba3edb5a25476676f6ed8a59dbc95254d66200d38"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "9ef671551ba141dcf2ee5b897450621c1468ff633c47a4f6dff1e972791f49ac"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "252803b28999097f09741602e9b0acf561bbaecfbe071f6fee96d19cec5ecdd8"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "d220a5826c166f006adc9b4e7477c47cb244da6c9efcc9befbf30b79dacd4b65"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "c7fabb04c42778f05e571d2f3e906b97c58910202993eb1940f7eaf800b13196"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r1/review.md",
+      "sha256": "68345d243091e16f4acddc1202da1f5d5b6e768938a3f60b991919a34560b910"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r1/run.json",
+      "sha256": "8dcd5967c39cb5e491dc009eb7e374b4009bfd18abb2f7f5930f1600528670a9"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r2/BRIEF.md",
+      "sha256": "3576d2e73435d83862a16dd54cb132b71948a6b3a05c25a21d5495bcb795747d"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r2/FINDINGS.md",
+      "sha256": "68556a51e5011da843f702001695a503aae87bf5e27339a7eef6c239988df8eb"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r2/brief.json",
+      "sha256": "18d3604cc6428cf433e67614b92d8259ce8d4d584e3a7553932d042bbbce300e"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "6dd53b7304e078637d08e55cd0e7e1b5325ff7e63b04347fbcd68ac03e6b19dd"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r2/review.md",
+      "sha256": "822861c1353b1f67ce15b883a08d0d166257275a1d7f63669bd5acb714bf8d69"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r2/run.json",
+      "sha256": "5100eea83de489dd2993649a3d3c9f859886cb03b36e800a1c4ffd245e8febff"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r3/BRIEF.md",
+      "sha256": "8c2514a3eefe92c1711bef3b0ba7d015710bef505857c949891dfcb628cc5ce9"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r3/FINDINGS.md",
+      "sha256": "ce09be20f9c2fb0ba6b88b3d995c4f38cd2529fbd007655588ae427a064105bd"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r3/brief.json",
+      "sha256": "5bfd5a883d922a4cba2a37433a0d6d260fd29304bddbaaf8eec144c475036ec7"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r3/diff.patch",
+      "sha256": "f1874d6c0f34935e4ebbe2ec6f9924846832e98dbc9f3c61400483340a3bf55f"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r3/review.md",
+      "sha256": "60c609d2a073bdde7f164802fce3fb5e204335c98cbf6a5f8110bb083b065cfb"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/notes/reviews/phase-1-r3/run.json",
+      "sha256": "f83af0641b5cf22dd599774f54e75a4416a90c3903c6134473423c0ceeba46e1"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "4d10f78def1356585ecaae965e823e499cb0fc11ffe03aa5cb54c9ac41c8a0a5"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "f866c4db97810d5c5dbf6d60309dbacfe02dd969e4b8698cc704fc54ee3f0ce9"
+    },
+    {
+      "path": "devtools/plugin_inventory.json",
+      "sha256": "11d4bba8ec525fa690b7e95afbd5a84fbdc39004e4417b007b3954090dbf18c0"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "5f2ab1e6ec6d2cbab3ccd43ab932ee08b4be66c75f525ac2dbc1e5cce25ec9cb"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "7e7f62d4fec1e19f05ee0b7c03232af45f69e62f5457a95444d22fda6b5a4edf"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "5994a2ea2970e715473df45336d8362395a5fba2b5ed110941a2bbd78591ab8e"
+    },
+    {
+      "path": "docs/rules.html",
+      "sha256": "d7c83ce1640c73eaaaa3c70f98c978fb701ba2d33a415149b642ae4a0125f4f5"
+    },
+    {
+      "path": "examples/components-check.yml",
+      "sha256": "23f794f417f6554aff07930d02cdcadd8097694f00f1220c39d99274a6e0c678"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "9498065970c42d3283073e783bcc93a2fb67dba4afa5c716dc3019a68e8e86d8"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/SKILL.md",
+      "sha256": "19350facdb697d006628d03490a6386eb5de49bc87b2bfee21b4b684702c0f5c"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/components-check.yml",
+      "sha256": "23f794f417f6554aff07930d02cdcadd8097694f00f1220c39d99274a6e0c678"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "36d496674c8e37a09e206aa08f3d7cee24aa482b4ae90130771e6a2ef1f79fc6"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/check.py",
+      "sha256": "636aca5eec37a4bbe0e22cf9d2d6acec72d8700778a5bd9eeceb08c1f2f93c3f"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/install.py",
+      "sha256": "6f65aaac88f0c210e907c6664b027591e35c42a2f1035fa3b123f978e66d93ca"
+    },
+    {
+      "path": "plugins/dvtm/skills/commit-checks/scripts/regex_review.py",
+      "sha256": "123dad6024019e87f5272c4784f002646c42a165a482ad91ddba4cc2e7dae701"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "3344dd54e73fe380ddfc9fc0cdaa0cea3ecf4ae85b989fe697db6f2e13bd3173"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/SKILL.md",
+      "sha256": "1badb718edb530b4f51d4162039db36a9bf27d99e60f72460e583d1d198e7b00"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/components-check.yml",
+      "sha256": "23f794f417f6554aff07930d02cdcadd8097694f00f1220c39d99274a6e0c678"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "36d496674c8e37a09e206aa08f3d7cee24aa482b4ae90130771e6a2ef1f79fc6"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/check.py",
+      "sha256": "636aca5eec37a4bbe0e22cf9d2d6acec72d8700778a5bd9eeceb08c1f2f93c3f"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/install.py",
+      "sha256": "6f65aaac88f0c210e907c6664b027591e35c42a2f1035fa3b123f978e66d93ca"
+    },
+    {
+      "path": "plugins/dvtp/skills/commit-checks/scripts/regex_review.py",
+      "sha256": "123dad6024019e87f5272c4784f002646c42a165a482ad91ddba4cc2e7dae701"
+    },
+    {
+      "path": "skills/commit-checks/SKILL.md",
+      "sha256": "73258b630ff22443067da134414191e1e50ad95d7ab05259ace0acb6a2173b1f"
+    },
+    {
+      "path": "skills/commit-checks/references/components-check.yml",
+      "sha256": "23f794f417f6554aff07930d02cdcadd8097694f00f1220c39d99274a6e0c678"
+    },
+    {
+      "path": "skills/commit-checks/references/upgrade-prior.json",
+      "sha256": "36d496674c8e37a09e206aa08f3d7cee24aa482b4ae90130771e6a2ef1f79fc6"
+    },
+    {
+      "path": "skills/commit-checks/scripts/check.py",
+      "sha256": "636aca5eec37a4bbe0e22cf9d2d6acec72d8700778a5bd9eeceb08c1f2f93c3f"
+    },
+    {
+      "path": "skills/commit-checks/scripts/install.py",
+      "sha256": "6f65aaac88f0c210e907c6664b027591e35c42a2f1035fa3b123f978e66d93ca"
+    },
+    {
+      "path": "skills/commit-checks/scripts/regex_review.py",
+      "sha256": "123dad6024019e87f5272c4784f002646c42a165a482ad91ddba4cc2e7dae701"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "aa5b3ac269ea3a35ae8875f3b44323f8b420d31c3762f5c2b3471608ef67bb78"
+    },
+    {
+      "path": "tests/test_commit_checks.py",
+      "sha256": "d4e8fb6158fb4834812dc02125a29d76b86f06bcda7ae8b2a0248342662e7eb4"
+    },
+    {
+      "path": "tests/test_commit_install.py",
+      "sha256": "090a26feb3331136e3ddd7dd5e6398f7710efa386fd62aaa496dff9a846974eb"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "513bc3ff1888d818c3cef260c9a3734f24ac4c56722301db47e58fa7218b6f6c"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "6d16e501a079e8ccabef0316161a62ee04821fcfa5a4152609bd533d7f1f987a"
+    },
+    {
+      "path": "tests/test_reach_upgrade.py",
+      "sha256": "4bbb3ad01f5e89a98b43533ccc7dcd5e93d2293aeb31b75945587ccd4db7c8f4"
+    },
+    {
+      "path": "tests/test_release_plugins.py",
+      "sha256": "3c6fa458ab4a46956c3b27a5929b910f3cf6058e8a3ee48b722afeda2830c499"
+    },
+    {
+      "path": "tests/test_sync.py",
+      "sha256": "ee0cbbfbebe498d2a52c9033ba48b358d45d95e27cfc875994ca944913c021d5"
+    }
+  ],
+  "head": "e95f031dc771703be72448bc0e58c667d754e333",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the current phase meet the spec after the suppression repair? Check round 3 F1. Prior reviews are historical data.",
+  "separate": [
+    ".planning/milestones/python-regex-review/notes/phase-1-spec.md"
+  ],
+  "subject": "phase",
+  "version": 1
+}

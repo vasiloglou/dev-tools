@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": "examples/python-safety",
+  "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
+  "inventory_sha256": "88d7b7d217f5e50fd0ee8f6b6f466999e1e992d20e331b46cd73f50b88650b01"
+}

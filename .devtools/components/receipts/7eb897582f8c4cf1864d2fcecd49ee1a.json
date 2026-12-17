@@ -1,0 +1,96 @@
+{
+  "query": "prerequisite_rules guarded bindings model examples",
+  "time": "2026-12-16T03:16:55.350591+00:00",
+  "head": "2fa966b06641b368b2f7ff8b51f61c2dfaa270cc",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/trial_comparison.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/coders/scripts/usage_controller.py",
+    "skills/commit-checks/scripts/audit.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/feature_choices.py",
+    "skills/commit-checks/scripts/governed.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dependency-exposure/scripts/partition_forecast.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/local_review.py",
+    "skills/milestone/process-phase/scripts/milestone_grants.py",
+    "skills/milestone/process-phase/scripts/milestone_intake.py",
+    "skills/milestone/process-phase/scripts/milestone_permissions.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "skills/components/scripts/rules_check.py",
+      "symbols": [
+        "skills.components.scripts.rules_check.prerequisite_rules",
+        "skills.components.scripts.rules_check.silent",
+        "skills.components.scripts.rules_check.bindings",
+        "skills.components.scripts.rules_check.generated",
+        "skills.components.scripts.rules_check.judged_examples"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "components.rules"
+    },
+    {
+      "kind": "module",
+      "id": "devtools/plugin_parity.py",
+      "symbols": [
+        "devtools.plugin_parity.premise_example",
+        "devtools.plugin_parity.Probes._capture_checkout",
+        "devtools.plugin_parity.Probes.prerequisite_probe",
+        "devtools.plugin_parity.Probes.rules_check",
+        "devtools.plugin_parity.Probes.local_review"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+      "symbols": [
+        "skills.phase.process-phase.scripts.phase_tool.plan_reuse_fields",
+        "skills.phase.process-phase.scripts.phase_tool.issue",
+        "skills.phase.process-phase.scripts.phase_tool.estimate_history",
+        "skills.phase.process-phase.scripts.phase_tool.prerequisite_selection",
+        "skills.phase.process-phase.scripts.phase_tool.prerequisite_declarations"
+      ]
+    }
+  ],
+  "version": 1,
+  "id": "7eb897582f8c4cf1864d2fcecd49ee1a"
+}

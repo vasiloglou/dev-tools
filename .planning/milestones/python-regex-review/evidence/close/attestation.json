@@ -1,0 +1,31 @@
+{
+  "approval_sha256": "573e9cfb993bb75f5043b6400d4f749fe09602b07bc68f3afdfe4757853bc96b",
+  "base": "7e6301c5709982d52a78398e83daecd189d909b7",
+  "checks": {
+    "reach": 0
+  },
+  "driver": "codex",
+  "evidence": {
+    ".planning/milestones/python-regex-review/evidence/close/verification.json": "c8cf4c45656d7adac33b31c10d47e7703daf44c5a3ad96e61e97d2facb9191e5",
+    ".planning/milestones/python-regex-review/notes/reviews/close-r1/BRIEF.md": "9e8825c3798db4ad46f25ca09f86b960df2a6657a265d3a05a6508333104e7dd",
+    ".planning/milestones/python-regex-review/notes/reviews/close-r1/FINDINGS.md": "6451c353e19d8ddc048ea4967b79ec1b8b1092d308d2ad97366bce5209bf016d",
+    ".planning/milestones/python-regex-review/notes/reviews/close-r1/brief.json": "2436ff64bb2321aa112d37adf6594d49045c109dc762b7d1f493e1fe105fddac",
+    ".planning/milestones/python-regex-review/notes/reviews/close-r1/review.md": "2d52d505b42f558c6a6b4fd9d41c7be8bc0fcd3460123770b451ea27fca88912",
+    ".planning/milestones/python-regex-review/notes/reviews/close-r1/run.json": "cc3bced85ebc00144736484b2d42d127c78c0a2f45413a6b66fd14daf1b105cf",
+    ".planning/milestones/python-regex-review/notes/reviews/close-r2/BRIEF.md": "602479de0535049e2cfffbc1e457d3ba1e90cc315b7819bc9ea4cf698a4c9805",
+    ".planning/milestones/python-regex-review/notes/reviews/close-r2/FINDINGS.md": "cbda01078636d9fdbe07ea02bcdd7d2aa2c6d46e9b4b36d9bfa90e4b5293a47c",
+    ".planning/milestones/python-regex-review/notes/reviews/close-r2/brief.json": "597966dc89f0fbc9bc4dadf4620ec2410460062f3619fbca8cd89ebbeb84bc03",
+    ".planning/milestones/python-regex-review/notes/reviews/close-r2/review.md": "dea8897b51701d0d60e633bcc135837ecee6374f99244d68037c8fa96df2a4c3",
+    ".planning/milestones/python-regex-review/notes/reviews/close-r2/run.json": "ac445430109c2a7a08d82b675f215c6cb3f7e69346f93cdc63bc49e7a60497bc"
+  },
+  "format": "phase-verification/1",
+  "milestone": "python-regex-review",
+  "panel": false,
+  "planning_dir": ".planning",
+  "policy_base": "020fde875e0d7f2e784163dd6815f57e5c8ca5c7",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "reviewer": "agy",
+  "revision": "807259c6ac3f57565889a02de5f334344cfe0ca8",
+  "scope": "close",
+  "tested": "b8d4afaa46077deb2b9e18e0a7d7f16b1cc895b4"
+}

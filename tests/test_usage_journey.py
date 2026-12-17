@@ -19,7 +19,7 @@ SUCCESS = "Public reports are consistent. The supervisor must verify the private
 REFUSAL = "Check both redacted reports against the phase 4 trial card and retry."
 SUPPORT = (
     "Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout.",
-    "The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified.",
+    "The owner chat can stay in its original checkout. Native Desktop hook delivery and unattended Claude Code remain unverified.",
     "If qualification fails, leave the gate pending. The owner can explicitly select manual capture.",
     "Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase.",
     "Roadmap approval covers one selected phase. The next pointer grants no launch authority.",

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Check readiness on setup and initialization even where ontology admission is optional.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "3d32da17937b4331a3d1d7fb6d0a1472",
+    "770eba35679a489d9af924e890f79a1e"
+  ],
+  "version": 1,
+  "id": "e6de005b04f54bb89fa43b5a3ec50c4b"
+}

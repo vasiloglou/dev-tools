@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-16T20:55:01.181020+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/numbered-findings/notes/numbered-findings-plan.md",
+      "sha256": "627aa0be636869ff8c9b5b3a54d6d62f48cf37f24d867328ea4acb2b86974e50"
+    }
+  ],
+  "head": "c6498f32eb2d1178274f306c2753a4c01bc766ba",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the proposed mapping satisfy issue 178 while preserving evidence and rejecting ambiguity?",
+  "subject": "plan",
+  "version": 1
+}

@@ -151,12 +151,12 @@ Recover bounded project token observations from authorized local traces.
 | `usd(amount)` | function | 753 | (no docstring) |
 | `price_summary(events, rates)` | function | 757 | (no docstring) |
 | `scope_totals(events, rates)` | function | 779 | (no docstring) |
-| `rollup(events, rates)` | function | 794 | (no docstring) |
-| `replay(args)` | function | 817 | (no docstring) |
-| `backfill_settings(repo, path)` | function | 838 | Read the owner's bounded settings outside every project worktree. |
-| `backfill_coverage(settings, verified_report)` | function | 873 | (no docstring) |
-| `verified_backfill(settings)` | function | 924 | Retain immutable backfill versions and replay using the saved digest. |
-| `main(argv) -> int` | function | 941 | (no docstring) |
+| `rollup(events, rates)` | function | 810 | (no docstring) |
+| `replay(args)` | function | 833 | (no docstring) |
+| `backfill_settings(repo, path)` | function | 854 | Read the owner's bounded settings outside every project worktree. |
+| `backfill_coverage(settings, verified_report)` | function | 889 | (no docstring) |
+| `verified_backfill(settings)` | function | 940 | Retain immutable backfill versions and replay using the saved digest. |
+| `main(argv) -> int` | function | 957 | (no docstring) |
 
 ## skills.coders.scripts.usage_capture — `skills/coders/scripts/usage_capture.py`
 Components: coders.capture
@@ -279,28 +279,30 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `inside(root, name)` | function | 39 | (no docstring) |
-| `read_object(path)` | function | 46 | (no docstring) |
-| `git(root, *args, env, data)` | function | 55 | (no docstring) |
-| `skill_target(root, link)` | function | 63 | Resolve a skill directory link without probing a target outside the checkout. |
-| `feature_path(root, name, *, directory, local, skill_links)` | function | 79 | Validate each component before looking below it, including missing leaves. |
-| `project_path(root, name, **options)` | function | 109 | Allow the shared skills convention only inside the inspected checkout. |
-| `feature_sources(root)` | function | 114 | Validate both mappings, even when a receipt would hide an unsafe config entry. |
-| `feature_context(root, *, harness, inspect_local, delivery_root, setup_route) -> dict` | function | 143 | Resolve public intent first. A setup projection cannot authorize local inspection. |
-| `routing_reader(*, passive_root)` | function | 232 | Use our own resolver, never Python selected by the snapshot being judged. |
-| `project_route(root)` | function | 252 | (no docstring) |
-| `locations(root, *, route)` | function | 264 | Find installed tools from the sync map, plugin settings or conventional destinations. |
-| `requirements(root, *, route)` | function | 409 | (no docstring) |
-| `public_gnd_source(value)` | function | 446 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
-| `gnd_revision(root, command, env, passive)` | function | 456 | Resolve the selected entry point's VCS provenance, when it is observable. |
-| `readiness(root, required, command, env, passive, *, provenance)` | function | 505 | (no docstring) |
-| `reachability_status(root, revisions, *, working, reader)` | function | 530 | Report whether the checked snapshots select reachability and why. |
-| `run_check(root, env, label, argv)` | function | 578 | (no docstring) |
-| `command_overrides(root, paths, phase, planning)` | function | 592 | (no docstring) |
-| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 617 | (no docstring) |
-| `governed(root, action, *args, others)` | function | 705 | Run the installed verifier before any checkout-provided commands. |
-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 722 | (no docstring) |
-| `main()` | function | 765 | (no docstring) |
+| `inside(root, name)` | function | 40 | (no docstring) |
+| `read_object(path)` | function | 47 | (no docstring) |
+| `git(root, *args, env, data, optional)` | function | 56 | (no docstring) |
+| `skill_target(root, link)` | function | 66 | Resolve a skill directory link without probing a target outside the checkout. |
+| `feature_path(root, name, *, directory, local, skill_links)` | function | 82 | Validate each component before looking below it, including missing leaves. |
+| `project_path(root, name, **options)` | function | 112 | Allow the shared skills convention only inside the inspected checkout. |
+| `feature_sources(root)` | function | 117 | Validate both mappings, even when a receipt would hide an unsafe config entry. |
+| `feature_context(root, *, harness, inspect_local, delivery_root, setup_route) -> dict` | function | 146 | Resolve public intent first. A setup projection cannot authorize local inspection. |
+| `routing_reader(*, passive_root)` | function | 235 | Use our own resolver, never Python selected by the snapshot being judged. |
+| `project_route(root)` | function | 255 | (no docstring) |
+| `locations(root, *, route)` | function | 267 | Find installed tools from the sync map, plugin settings or conventional destinations. |
+| `requirements(root, *, route)` | function | 412 | (no docstring) |
+| `public_gnd_source(value)` | function | 449 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
+| `gnd_revision(root, command, env, passive)` | function | 459 | Resolve the selected entry point's VCS provenance, when it is observable. |
+| `readiness(root, required, command, env, passive, *, provenance)` | function | 508 | (no docstring) |
+| `reachability_status(root, revisions, *, working, reader)` | function | 533 | Report whether the checked snapshots select reachability and why. |
+| `run_check(root, env, label, argv)` | function | 581 | (no docstring) |
+| `command_overrides(root, paths, phase, planning)` | function | 595 | (no docstring) |
+| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 620 | (no docstring) |
+| `governed(root, action, *args, others)` | function | 708 | Run the installed verifier before any checkout-provided commands. |
+| `regex_selected(repo, prefix, *, tree, head, target)` | function | 725 | Only absence at every authority permits a legacy delivery without the reader. |
+| `regex_status(repo, prefix, *, tree, head, target, parents) -> int` | function | 746 | Judge the frozen tree before any checkout-provided commands. |
+| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 780 | (no docstring) |
+| `main()` | function | 846 | (no docstring) |
 
 ## skills.commit-checks.scripts.feature_choices — `skills/commit-checks/scripts/feature_choices.py`
 Components: commits.choices
@@ -377,27 +379,29 @@ Governed phase entry, public completion and independent Git replay.
 | `completed(tree, folder)` | function | 159 | (no docstring) |
 | `roadmap_done(tree, folder)` | function | 183 | (no docstring) |
 | `decision_map(tree, workflow, client, day, exception)` | function | 193 | Reconstruct dispositions from committed decisions, including inherited settings. |
-| `comparison(tree, base, revision)` | function | 243 | Bind the strict component judgment to the actual phase diff, including modes. |
-| `attribution(tree, commit, paths)` | function | 249 | (no docstring) |
-| `exception_row(tree, folder, key)` | function | 263 | (no docstring) |
-| `Unit` | class | 270 | Derive scope and paths from the protected layout, never from the companion. |
-| `Unit.scope(self, day, exception)` | method | 301 | (no docstring) |
-| `Unit.proof(self, after, record, scope, usage, day)` | method | 355 | (no docstring) |
-| `Unit.replay(self, after, record)` | method | 427 | (no docstring) |
-| `Unit.outputs(self, record)` | method | 440 | (no docstring) |
-| `changes(before, after)` | function | 449 | (no docstring) |
-| `companion(name)` | function | 453 | (no docstring) |
-| `retain(before, after, folder)` | function | 458 | Keep the actual parent evidence, including the authority for an exception. |
-| `choice_renewal(before, after)` | function | 481 | Permit only forward dates and releases on otherwise unchanged decisions. |
-| `preserves_policy(before, after)` | function | 514 | (no docstring) |
-| `judge(root, previous, proposed, protected, *, others, staged)` | function | 525 | Policy follows the target and merge bases. Evidence follows actual ancestry. |
-| `replay_range(root, start, stop)` | function | 580 | (no docstring) |
-| `observed(unit, scope, private, finishing)` | function | 594 | Bind the private run to its admitted scope. Never serialize private input in a proof. |
-| `live(unit, scope, args)` | function | 631 | Use the release's resolver and installer. Read no client configuration. |
-| `reviewed(tree, allowed)` | function | 671 | A working-tree comparison is valid only for the reviewed inputs. |
-| `produce(unit, scope, day, usage, record)` | function | 681 | (no docstring) |
-| `diagnostic(error)` | function | 706 | (no docstring) |
-| `main()` | function | 710 | (no docstring) |
+| `roadmap_capture(db, phase, driver, retained)` | function | 243 | Resolve the capture decision against the same commit as the native selection. |
+| `comparison(tree, base, revision)` | function | 270 | Bind the strict component judgment to the actual phase diff, including modes. |
+| `attribution(tree, commit, paths)` | function | 276 | (no docstring) |
+| `exception_row(tree, folder, key)` | function | 290 | (no docstring) |
+| `roadmap_exception(tree, folder, phase, exception)` | function | 297 | (no docstring) |
+| `Unit` | class | 304 | Derive scope and paths from the protected layout, never from the companion. |
+| `Unit.scope(self, day, exception)` | method | 335 | (no docstring) |
+| `Unit.proof(self, after, record, scope, usage, day)` | method | 386 | (no docstring) |
+| `Unit.replay(self, after, record)` | method | 458 | (no docstring) |
+| `Unit.outputs(self, record)` | method | 471 | (no docstring) |
+| `changes(before, after)` | function | 480 | (no docstring) |
+| `companion(name)` | function | 484 | (no docstring) |
+| `retain(before, after, folder)` | function | 489 | Keep the actual parent evidence, including the authority for an exception. |
+| `choice_renewal(before, after)` | function | 512 | Permit only forward dates and releases on otherwise unchanged decisions. |
+| `preserves_policy(before, after)` | function | 545 | (no docstring) |
+| `judge(root, previous, proposed, protected, *, others, staged)` | function | 556 | Policy follows the target and merge bases. Evidence follows actual ancestry. |
+| `replay_range(root, start, stop)` | function | 611 | (no docstring) |
+| `observed(unit, scope, private, finishing)` | function | 625 | Bind the private run to its admitted scope. Never serialize private input in a proof. |
+| `live(unit, scope, args)` | function | 662 | Use the release's resolver and installer. Read no client configuration. |
+| `reviewed(tree, allowed)` | function | 702 | A working-tree comparison is valid only for the reviewed inputs. |
+| `produce(unit, scope, day, usage, record)` | function | 712 | (no docstring) |
+| `diagnostic(error)` | function | 737 | (no docstring) |
+| `main()` | function | 741 | (no docstring) |
 
 ## skills.commit-checks.scripts.install — `skills/commit-checks/scripts/install.py`
 Components: commits.install
@@ -411,36 +415,39 @@ Install the local Git hook, or report this checkout's hook and GND readiness.
 | `delivery_sources(origin, adoption)` | function | 83 | (no docstring) |
 | `deliver(unit, adoption)` | function | 102 | (no docstring) |
 | `readiness_target(root, target, *, reader, head)` | function | 121 | Resolve the checkout, a commit target and every merge base without fetching. |
-| `readiness_report(root, target, hook_state, detail, fix)` | function | 136 | Inspect a working clone without running its checks or changing Git configuration. |
-| `managed_hook_readiness(hook, legacy_works)` | function | 157 | Only acknowledge a known launcher or legacy hook that can dispatch its checker. |
-| `update_hint(root, target, adoption)` | function | 166 | (no docstring) |
-| `report_hook(root, hook, checker, *, target, passive, adoption, managed, manual, conflict, legacy_wo…` | function | 177 | Report the observed hook using the doctor or phase-entry result contract. |
-| `manual_lines(root, top, checker, hooks)` | function | 205 | (no docstring) |
-| `install(root, *, doctor, passive, after_sync, prepare_manual, target)` | function | 214 | (no docstring) |
-| `feature_git(root, *args, optional)` | function | 301 | Run plumbing with no ambient repository selection, helpers, fetch or locks. |
-| `git_text(root, *args, optional)` | function | 316 | (no docstring) |
-| `unique_fields(pairs)` | function | 321 | (no docstring) |
-| `tracked_document(root, head, name)` | function | 328 | (no docstring) |
-| `referenced_pages(catalog)` | function | 342 | Read local Markdown module links, ignoring examples in code spans. |
-| `module_pages(root, context, catalog)` | function | 356 | Mirror components_index.module_inventory groups using filenames alone. |
-| `component_pages(root, context)` | function | 403 | (no docstring) |
-| `ownership_setup(root, head, today)` | function | 427 | (no docstring) |
-| `hook_setup(root, context)` | function | 474 | (no docstring) |
-| `reach_setup(root, context)` | function | 521 | (no docstring) |
-| `capture_words(command, delivery_root)` | function | 535 | Match the quoted home prefix lexically, only for a selected plugin under this home. |
-| `capture_command(handler, harness, *, effective, delivery_root)` | function | 570 | Parse literal lifecycle arguments. Never resolve or open a command-supplied path. |
-| `stale_observer(target, context)` | function | 622 | (no docstring) |
-| `capture_setup(root, context, inspect_local)` | function | 634 | (no docstring) |
-| `attribution_setup(context)` | function | 706 | (no docstring) |
-| `local_trials(root, context, inspect_local)` | function | 721 | (no docstring) |
-| `milestone_trials(root, context)` | function | 766 | Only a unique committed active phase can supply a matched trial. |
-| `feature_rows(root, *, context, inspect_local) -> list[dict]` | function | 819 | (no docstring) |
-| `FeatureError` | class(ValueError) | 846 | Only fixed, non-consumer diagnostics may cross the CLI boundary. |
-| `feature_report(root, *, target, harness, effective_hooks, inspect_local, delivery_root, setup_route…` | function | 850 | (no docstring) |
-| `feature_exit(report) -> int` | function | 905 | (no docstring) |
-| `print_features(report, *, as_json) -> None` | function | 910 | (no docstring) |
-| `feature_cli(args)` | function | 936 | (no docstring) |
-| `main()` | function | 966 | (no docstring) |
+| `regex_readiness(top, prefix, target, head, revision)` | function | 136 | Judge the supplied target independently of either local record, without writing a tree. |
+| `managed_project(unit, top)` | function | 188 | Mirror the project selection in the byte-checked shell launcher. |
+| `dispatch_identity(root, top, existing, checker, managed, line)` | function | 196 | Recognize only known control flow. A command buried in a script proves no dispatch. |
+| `readiness_report(root, target, hook, *, top, existing, checker, managed, line, adoption)` | function | 289 | Report dispatch evidence separately from selection and actual check results. |
+| `managed_hook_readiness(hook, legacy_works)` | function | 308 | Only acknowledge a known launcher or legacy hook that can dispatch its checker. |
+| `update_hint(root, target, adoption)` | function | 317 | (no docstring) |
+| `report_hook(root, hook, checker, *, top, target, passive, adoption, managed, manual, conflict, lega…` | function | 328 | Report the observed hook using the doctor or phase-entry result contract. |
+| `manual_lines(root, top, checker, hooks)` | function | 359 | (no docstring) |
+| `install(root, *, doctor, passive, after_sync, prepare_manual, target)` | function | 368 | (no docstring) |
+| `feature_git(root, *args, optional)` | function | 457 | Run plumbing with no ambient repository selection, helpers, fetch or locks. |
+| `git_text(root, *args, optional)` | function | 472 | (no docstring) |
+| `unique_fields(pairs)` | function | 477 | (no docstring) |
+| `tracked_document(root, head, name)` | function | 484 | (no docstring) |
+| `referenced_pages(catalog)` | function | 498 | Read local Markdown module links, ignoring examples in code spans. |
+| `module_pages(root, context, catalog)` | function | 512 | Mirror components_index.module_inventory groups using filenames alone. |
+| `component_pages(root, context)` | function | 559 | (no docstring) |
+| `ownership_setup(root, head, today)` | function | 583 | (no docstring) |
+| `hook_setup(root, context)` | function | 630 | (no docstring) |
+| `reach_setup(root, context)` | function | 677 | (no docstring) |
+| `capture_words(command, delivery_root)` | function | 691 | Match the quoted home prefix lexically, only for a selected plugin under this home. |
+| `capture_command(handler, harness, *, effective, delivery_root)` | function | 726 | Parse literal lifecycle arguments. Never resolve or open a command-supplied path. |
+| `stale_observer(target, context)` | function | 778 | (no docstring) |
+| `capture_setup(root, context, inspect_local)` | function | 790 | (no docstring) |
+| `attribution_setup(context)` | function | 862 | (no docstring) |
+| `local_trials(root, context, inspect_local)` | function | 877 | (no docstring) |
+| `milestone_trials(root, context)` | function | 922 | Only a unique committed active phase can supply a matched trial. |
+| `feature_rows(root, *, context, inspect_local) -> list[dict]` | function | 975 | (no docstring) |
+| `FeatureError` | class(ValueError) | 1002 | Only fixed, non-consumer diagnostics may cross the CLI boundary. |
+| `feature_report(root, *, target, harness, effective_hooks, inspect_local, delivery_root, setup_route…` | function | 1006 | (no docstring) |
+| `feature_exit(report) -> int` | function | 1061 | (no docstring) |
+| `print_features(report, *, as_json) -> None` | function | 1066 | (no docstring) |
+| `feature_cli(args)` | function | 1093 | (no docstring) |
+| `main()` | function | 1123 | (no docstring) |
 
 ## skills.commit-checks.scripts.python_contracts — `skills/commit-checks/scripts/python_contracts.py`
 Components: commits.check
@@ -596,139 +603,201 @@ Inspect a project's reachability installation using a trusted dev-tools release.
 | `token_backfill(project)` | function | 341 | Require verified usage replay when the local owner opted in. |
 | `main()` | function | 368 | (no docstring) |
 
+## skills.commit-checks.scripts.regex_review — `skills/commit-checks/scripts/regex_review.py`
+Components: commits.check
+Review staged or cumulative Python regex calls against a protected target.
+
+| Symbol | Kind | Line | Summary |
+| --- | --- | --- | --- |
+| `Pending` | class(NamedTuple) | 24 | (no docstring) |
+| `git(repo, *args, optional)` | function | 29 | (no docstring) |
+| `staged_compare(repo, prefix, *, target, head, tree, parents)` | function | 44 | Keep the synthetic tip private, including for pending octopus merges. |
+| `unique_fields(pairs)` | function | 57 | (no docstring) |
+| `locations(repo, prefix)` | function | 64 | (no docstring) |
+| `target_record(repo, common, prefix, ref)` | function | 73 | (no docstring) |
+| `read_record(path)` | function | 86 | (no docstring) |
+| `present(path)` | function | 98 | (no docstring) |
+| `bind_target(repo, prefix, *, ref)` | function | 106 | (no docstring) |
+| `resolve_target(repo, prefix, *, head, tree)` | function | 120 | (no docstring) |
+| `read_policy(data) -> dict` | function | 135 | (no docstring) |
+| `validate_decision(row, roots)` | function | 164 | (no docstring) |
+| `identity(row)` | function | 197 | (no docstring) |
+| `resolved(node, bindings)` | function | 213 | (no docstring) |
+| `argument_key(node, *, kind, bindings) -> tuple` | function | 221 | (no docstring) |
+| `arguments(node, operation)` | function | 241 | Select argument expressions before evaluating any of their bindings. |
+| `resolve_calls(tree, *, path)` | function | 694 | Resolve a supplied AST, preserving its original byte coordinates. |
+| `calls(path, data) -> list[dict]` | function | 721 | (no docstring) |
+| `increases(before, after, *, decisions)` | function | 733 | (no docstring) |
+| `findings(before, after, *, decisions) -> list[dict]` | function | 747 | (no docstring) |
+| `entries(repo, rev, *paths, recursive)` | function | 751 | (no docstring) |
+| `regular(files, name)` | function | 762 | (no docstring) |
+| `blob(repo, oid, name)` | function | 769 | (no docstring) |
+| `scan(repo, prefix, rev, policy)` | function | 776 | (no docstring) |
+| `inventory_entry(repo, rev, path)` | function | 805 | (no docstring) |
+| `ancestry(repo, *revisions)` | function | 815 | (no docstring) |
+| `historical_entry(repo, bases, *, path)` | function | 822 | Return the last shared inventory value or mark incomparable changes. |
+| `merge_bases(repo, target, commit)` | function | 843 | (no docstring) |
+| `inventory_events(repo, *, target, tip, base, paths) -> list[dict]` | function | 848 | (no docstring) |
+| `compare(repo, prefix, *, target, tip, tree) -> int` | function | 866 | (no docstring) |
+
 ## skills.components.scripts.components_index — `skills/components/scripts/components_index.py`
 Components: components.index
 Generate and search the component catalog using source ASTs, never package imports.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `settings_error(message)` | function | 97 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
-| `read_settings_file(path) -> dict` | function | 104 | The settings a file holds, or `settings_error` when it is not a JSON object. |
-| `load_settings(path) -> dict` | function | 115 | (no docstring) |
-| `validated_settings(path, loaded) -> dict` | function | 120 | (no docstring) |
-| `plugin_root(script)` | function | 142 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 151 | The git checkout that holds the working directory, or the working directory. |
-| `configure_index(settings) -> None` | function | 164 | (no docstring) |
-| `working_settings()` | function | 176 | (no docstring) |
-| `catalog(root) -> Path` | function | 231 | (no docstring) |
-| `external_config(root) -> dict` | function | 238 | Libraries to index, from the optional external.toml. |
-| `layers_config(root, areas) -> tuple[dict[str, int], list[tuple[str, str]]]` | function | 244 | Area ranks and forbidden (from, to) area pairs, from the optional layers.toml. |
-| `read_components(root) -> list[dict]` | function | 270 | Read component headings and single-line fields, retaining duplicate ids. |
-| `parse_components(text) -> list[dict]` | function | 275 | The entries of a catalog (ENTRY): each field line as a key, with the three keys of NOT_FIELDS. |
-| `values(entry, key) -> list[str]` | function | 294 | (no docstring) |
-| `answered(old, entry) -> bool` | function | 298 | Whether an entry says it was read since `old`, the same entry at an earlier commit: one of its DATING |
-| `module_paths(modules) -> tuple[frozenset, tuple]` | function | 306 | A `modules:` value as (the files it names, the folders it names), each path in one spelling: |
-| `covers(entry, path) -> bool` | function | 314 | (no docstring) |
-| `counted_source(relative) -> bool` | function | 319 | (no docstring) |
-| `sources(root, directory)` | function | 325 | (no docstring) |
-| `counted_modules(root) -> list[str]` | function | 331 | The repo-relative paths every module must have a component for: the package's, and |
-| `counted_dirs() -> str` | function | 341 | (no docstring) |
-| `coverage(root, entries) -> tuple[list[str], int]` | function | 345 | (no docstring) |
-| `validate(root, entries, external_names) -> list[str]` | function | 350 | (no docstring) |
-| `validate_subsystem(entry, entries) -> list[str]` | function | 414 | (no docstring) |
-| `docstring(node) -> str` | function | 427 | The whole docstring, or '' when there is none; a docstring of spaces is none. |
-| `summary(node) -> str` | function | 432 | (no docstring) |
-| `shorten(text, length) -> str` | function | 436 | (no docstring) |
-| `signature(node, name) -> str` | function | 440 | (no docstring) |
-| `tool_kind(node) -> str` | function | 459 | (no docstring) |
-| `symbols(tree, prefix, methods, private, hidden, *, shapes)` | function | 468 | Public definitions in source order; never descend into function bodies. |
-| `parse(path) -> ast.Module` | function | 500 | (no docstring) |
-| `public_names(data, name) -> set[str]` | function | 504 | The public top-level names Python source defines; none for no source. |
-| `name_words(text) -> set[str]` | function | 512 | The words of an identifier, or of prose that may name one, as `tokens` reads them once the capital |
-| `source_text(data) -> str` | function | 519 | Python source as text, in the encoding it declares; bytes that are in no such encoding are kept as |
-| `parse_source(data, name) -> ast.Module` | function | 529 | (no docstring) |
-| `cell(text) -> str` | function | 544 | (no docstring) |
-| `table(rows) -> list[str]` | function | 548 | (no docstring) |
-| `module_inventory(root, entries, cache) -> tuple[dict, list[dict]]` | function | 555 | The generated module pages and one search hit per module. |
-| `file_facts(root, relative, trust) -> list` | function | 596 | [summary, has a docstring, public symbol rows, imports, whole docstring, private symbol rows, run-time |
-| `top_level(rows) -> list[dict]` | function | 629 | The symbol rows without the methods: what `symbols(tree, methods=False)` gives. |
-| `cache_path(root) -> Path` | function | 634 | Where the facts read from the source files are kept: outside the checkout, one file per checkout. |
-| `cache_stamp() -> list` | function | 640 | What the kept facts depend on besides the content of a file. |
-| `cache_state(root) -> dict` | function | 646 | What earlier runs kept for this checkout, read once per run. |
-| `save_caches() -> None` | function | 667 | (no docstring) |
-| `write_cache(root, state) -> None` | function | 674 | (no docstring) |
-| `external_source(dist, dotted) -> Path` | function | 692 | Locate metadata-owned source first, or probe only the top-level package spec. |
-| `external_inventory(root) -> tuple[dict, list[dict], dict, list[str]]` | function | 714 | (no docstring) |
-| `verb_block(entries) -> str` | function | 749 | (no docstring) |
-| `subsystem(entry) -> bool` | function | 760 | (no docstring) |
-| `import_nodes(tree)` | function | 764 | Walk runtime imports, excluding TYPE_CHECKING bodies but retaining else arms. |
-| `raw_imports(tree) -> list` | function | 776 | The runtime imports of a module as [level, module, names]; level -1 is a plain `import`. |
-| `text_imports(text, name) -> list` | function | 784 | The imports of source that is not a file here (a file as it was at another commit). |
-| `resolve_imports(tree, path, available) -> set[str]` | function | 789 | Resolve only the project's own modules; from-import symbols fall back to their base. |
-| `scope_parameters(scope) -> set[str]` | function | 836 | (no docstring) |
-| `bind_names(node, table) -> None` | function | 848 | Add to a scope's table what one node of its body binds: name -> [(kind, what)]. |
-| `run_loads(tree) -> list` | function | 905 | The scripts a module loads or runs by path: [line, how, steps], steps None when unread. |
-| `text_loads(text, name) -> list` | function | 1151 | The run-time loads of source that is not a file here (a file as it was at another commit). |
-| `resolve_loads(rows, path, available) -> tuple[dict[str, list], list]` | function | 1156 | (each module of `available` the rows reach from `path`, with the [line, how] of the calls that reach |
-| `module_graph(root, entries, overrides) -> tuple[dict, dict, dict, dict]` | function | 1192 | The files of the package, optionally at a base revision: the components that hold each |
-| `component_graph(root, entries, overrides, files) -> dict` | function | 1226 | Map component pairs to sorted module evidence, optionally at a base revision. |
-| `run_graph(root, entries, overrides, files) -> dict` | function | 1239 | Map component pairs to the run-time loads between them, optionally at a base revision: for each |
-| `private(path) -> bool` | function | 1261 | Whether a package file is private by its name: the file, or a folder above it inside the |
-| `relations(entries, edges, runs) -> dict` | function | 1268 | (no docstring) |
-| `direct_edges(edges) -> dict` | function | 1287 | The edges without the imports a package __init__ makes: re-exporting its own modules is not a tangle. |
-| `cycle_groups(pairs) -> list[list[str]]` | function | 1292 | The groups of two or more names that reach each other along (caller, callee) pairs, largest first. |
-| `listing(ids, cap) -> str` | function | 1327 | (no docstring) |
-| `rewrite(text, entries, edges, runs) -> str` | function | 1334 | Replace only generated fields, preserving the authored catalog content. |
-| `graph_text(entries, edges, runs) -> str` | function | 1359 | (no docstring) |
-| `components_text(root, entries, edges, runs) -> str` | function | 1384 | (no docstring) |
-| `build_index(root) -> tuple[dict[str, str], list[str]]` | function | 1396 | (no docstring) |
-| `tokens(text) -> set[str]` | function | 1407 | (no docstring) |
-| `recorded_external(root) -> tuple[list[dict], dict[str, str]]` | function | 1415 | Search the recorded catalog even without the dependency installed. |
-| `tree_search_settings(root, tree) -> dict` | function | 1436 | Configuration belongs to the same Git view as its module and evidence files. |
-| `search_inputs(root, tree, settings) -> dict[str, bytes]` | function | 1453 | Read counted modules and structured evidence from one tree, index tree, or checkout. |
-| `SearchFinding` | class(ValueError) | 1483 | A readable search record violates a mandatory requirement. |
-| `SearchInputError` | class(ValueError) | 1487 | The supplied evidence or rule document could not be read. |
-| `search_json(path, raw)` | function | 1491 | (no docstring) |
-| `project_search_rules(files, docs)` | function | 1498 | (no docstring) |
-| `validate_search_record(kind, identifier, row)` | function | 1508 | (no docstring) |
-| `search_records(files, kind, docs, *, baseline)` | function | 1540 | Only a complete valid record can supply evidence, even in the comparison's parent. |
-| `record_strings(record, key)` | function | 1558 | (no docstring) |
-| `view_file(root, tree, name) -> bytes \| None` | function | 1565 | (no docstring) |
-| `phase_register(root, tree)` | function | 1582 | (no docstring) |
-| `ontology_receipt_current(root, tree, head, catalogue, binding)` | function | 1603 | Check the bound snapshot, catalogue and cited source in the selected view. |
-| `search_facts(root, files, revision, docs, *, tree, baseline)` | function | 1635 | (no docstring) |
-| `search_comparison(root, parent, tree, revision, label, staged)` | function | 1689 | (no docstring) |
-| `search_views(root, base, staged, revision_range)` | function | 1736 | (no docstring) |
-| `lead_names(data, path)` | function | 1759 | Optional duplicate leads can only use sources with readable definitions. |
-| `judge_search(root, comparisons, *, stdout)` | function | 1767 | (no docstring) |
-| `search_file_paths(root, names)` | function | 1784 | Give the two evidence writers the same project-relative spelling as Git. |
-| `check_search_brief(root, args)` | function | 1797 | (no docstring) |
-| `record_search(root, query, hits, ontology) -> str` | function | 1855 | Publish a complete receipt under an independent id for each explicit search. |
-| `write_record(root, kind, record)` | function | 1866 | (no docstring) |
-| `search(root, query, limit, *, entries, modules, external, cache, exclude_terms) -> list[dict]` | function | 1885 | The hits that share a word with the query, best first, each with its ``matched`` words. |
-| `ontology_search(root, path, query, entries, limit)` | function | 1925 | Look up exact IDs in current reviewed assertions and show their source provenance. |
-| `coverage_line(root, entries) -> str` | function | 2033 | (no docstring) |
-| `generated_paths(root) -> set[str]` | function | 2040 | (no docstring) |
-| `external_skips(root) -> dict[str, str]` | function | 2045 | Explain recorded inventories that cannot be reproduced by this installation. |
-| `generated_bytes(text) -> bytes` | function | 2062 | A generated file's text as it is written and checked: UTF-8, with a module name that is not UTF-8 (held as |
-| `stale_files(root, files) -> list[str]` | function | 2068 | Return sorted stale or missing index paths without writing or printing. |
-| `write_or_check(root, check, strict) -> int` | function | 2078 | (no docstring) |
-| `git(root, *args, check) -> str` | function | 2111 | Output of a git command run in `root`; '' when it fails and `check` is off. |
-| `shown(text) -> str` | function | 2124 | Text as one line of output or of a generated page holds it: a backslash doubled, and each character that is |
-| `git_bytes(root, *args) -> bytes` | function | 2132 | The output of a git command run in `root`, as the bytes git wrote: no newline translated, no name decoded. |
-| `git_paths(root, *args) -> list[str]` | function | 2143 | The fields of a git command run with -z, each a name as the file system spells it. |
-| `tree_files(root, tree)` | function | 2152 | Regular blob paths at an immutable tree, relative to the project's root. |
-| `files_at(root, commit, paths) -> dict[str, bytes]` | function | 2159 | The bytes each path (relative to `root`) had at a commit, read with one git process. |
-| `package_imports(root) -> dict[str, set[str]]` | function | 2196 | Each package module -> the package modules it imports at run time. |
-| `draft(root, entries, only, by_importers) -> list[str]` | function | 2202 | Stub entries for the modules no component covers: a starting point, never a catalog. |
-| `resolve_base(root, base) -> tuple[str, str]` | function | 2261 | The ref to compare with for `base`, and a line to print when it is not the one asked for ('' otherwise). |
-| `base_snapshot(root, base) -> tuple[str, str, dict, list[dict], dict, str, dict]` | function | 2293 | The checkout as it was at the merge base with `base`. |
-| `capability_functions(data, path) -> list[dict]` | function | 2329 | The public callable shapes and query text in an indexed Python module. |
-| `prior_capabilities(root, anchor, entries)` | function | 2346 | Read indexed module capabilities from the same base that the check judges. |
-| `capability_leads(root, anchor, paths, entries, blobs)` | function | 2360 | Rank the strongest prior counterpart for each changed public callable. |
-| `changed(root, base, strict) -> int` | function | 2389 | Check the index against the files that differ from the merge base with `base`. |
-| `attribute_stores(root, modules, base_blobs)` | function | 2560 | Direct attribute stores in these modules, from the same bytes as the facts view. |
-| `facts(root, base, modules, notes) -> dict` | function | 2573 | The catalog, the import graph and the run-time loads as rows of facts, for a rule checker. |
-| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 2659 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
-| `is_retired(entry) -> bool` | function | 2692 | (no docstring) |
-| `outside_importers(root, package) -> dict[str, list[str]]` | function | 2696 | Package module -> the files in tests/ and the extra source directories that import it. |
-| `some(items, cap) -> str` | function | 2714 | (no docstring) |
-| `review(root, areas, everything) -> list[str]` | function | 2719 | Leads for a review of the index. Each one is a place to look, not a finding. |
-| `show(root, name) -> list[str]` | function | 2921 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
-| `reach_relative(value)` | function | 2977 | (no docstring) |
-| `pinned_reach_view(root, dest, commit, payload)` | function | 2984 | Write the immutable inputs read by the source-only worker. |
-| `run_reach_query(args)` | function | 3005 | (no docstring) |
-| `main(argv) -> int` | function | 3048 | (no docstring) |
+| `settings_error(message)` | function | 98 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
+| `read_settings_file(path) -> dict` | function | 105 | The settings a file holds, or `settings_error` when it is not a JSON object. |
+| `load_settings(path) -> dict` | function | 116 | (no docstring) |
+| `validated_settings(path, loaded) -> dict` | function | 121 | (no docstring) |
+| `plugin_root(script)` | function | 143 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 152 | The git checkout that holds the working directory, or the working directory. |
+| `configure_index(settings) -> None` | function | 165 | (no docstring) |
+| `working_settings()` | function | 177 | (no docstring) |
+| `catalog(root) -> Path` | function | 232 | (no docstring) |
+| `external_config(root) -> dict` | function | 239 | Libraries to index, from the optional external.toml. |
+| `layers_config(root, areas) -> tuple[dict[str, int], list[tuple[str, str]]]` | function | 245 | Area ranks and forbidden (from, to) area pairs, from the optional layers.toml. |
+| `read_components(root) -> list[dict]` | function | 271 | Read component headings and single-line fields, retaining duplicate ids. |
+| `parse_components(text) -> list[dict]` | function | 276 | The entries of a catalog (ENTRY): each field line as a key, with the three keys of NOT_FIELDS. |
+| `values(entry, key) -> list[str]` | function | 295 | (no docstring) |
+| `answered(old, entry) -> bool` | function | 299 | Whether an entry says it was read since `old`, the same entry at an earlier commit: one of its DATING |
+| `module_paths(modules) -> tuple[frozenset, tuple]` | function | 307 | A `modules:` value as (the files it names, the folders it names), each path in one spelling: |
+| `covers(entry, path) -> bool` | function | 315 | (no docstring) |
+| `counted_source(relative) -> bool` | function | 320 | (no docstring) |
+| `sources(root, directory)` | function | 326 | (no docstring) |
+| `counted_modules(root) -> list[str]` | function | 332 | The repo-relative paths every module must have a component for: the package's, and |
+| `counted_dirs() -> str` | function | 342 | (no docstring) |
+| `coverage(root, entries) -> tuple[list[str], int]` | function | 346 | (no docstring) |
+| `validate(root, entries, external_names) -> list[str]` | function | 351 | (no docstring) |
+| `validate_subsystem(entry, entries) -> list[str]` | function | 415 | (no docstring) |
+| `docstring(node) -> str` | function | 428 | The whole docstring, or '' when there is none; a docstring of spaces is none. |
+| `summary(node) -> str` | function | 433 | (no docstring) |
+| `shorten(text, length) -> str` | function | 437 | (no docstring) |
+| `signature(node, name) -> str` | function | 441 | (no docstring) |
+| `tool_kind(node) -> str` | function | 460 | (no docstring) |
+| `symbols(tree, prefix, methods, private, hidden, *, shapes)` | function | 469 | Public definitions in source order; never descend into function bodies. |
+| `parse(path) -> ast.Module` | function | 501 | (no docstring) |
+| `public_names(data, name) -> set[str]` | function | 505 | The public top-level names Python source defines; none for no source. |
+| `name_words(text) -> set[str]` | function | 513 | The words of an identifier, or of prose that may name one, as `tokens` reads them once the capital |
+| `source_text(data) -> str` | function | 520 | Python source as text, in the encoding it declares; bytes that are in no such encoding are kept as |
+| `parse_source(data, name) -> ast.Module` | function | 530 | (no docstring) |
+| `cell(text) -> str` | function | 545 | (no docstring) |
+| `table(rows) -> list[str]` | function | 549 | (no docstring) |
+| `module_inventory(root, entries, cache) -> tuple[dict, list[dict]]` | function | 556 | The generated module pages and one search hit per module. |
+| `file_facts(root, relative, trust) -> list` | function | 597 | [summary, has a docstring, public symbol rows, imports, whole docstring, private symbol rows, run-time |
+| `top_level(rows) -> list[dict]` | function | 630 | The symbol rows without the methods: what `symbols(tree, methods=False)` gives. |
+| `cache_path(root) -> Path` | function | 635 | Where the facts read from the source files are kept: outside the checkout, one file per checkout. |
+| `cache_stamp() -> list` | function | 641 | What the kept facts depend on besides the content of a file. |
+| `cache_state(root) -> dict` | function | 647 | What earlier runs kept for this checkout, read once per run. |
+| `save_caches() -> None` | function | 668 | (no docstring) |
+| `write_cache(root, state) -> None` | function | 675 | (no docstring) |
+| `DependencyDiagnostic` | class(str) | 693 | An unavailable distribution or module, still printable by standalone commands. |
+| `external_source(dist, dotted) -> Path` | function | 697 | Locate metadata-owned source first, or probe only the top-level package spec. |
+| `external_inventory(root) -> tuple[dict, list[dict], dict, list[str]]` | function | 719 | (no docstring) |
+| `verb_block(entries) -> str` | function | 757 | (no docstring) |
+| `subsystem(entry) -> bool` | function | 768 | (no docstring) |
+| `import_nodes(tree)` | function | 772 | Walk runtime imports, excluding TYPE_CHECKING bodies but retaining else arms. |
+| `raw_imports(tree) -> list` | function | 784 | The runtime imports of a module as [level, module, names]; level -1 is a plain `import`. |
+| `text_imports(text, name) -> list` | function | 792 | The imports of source that is not a file here (a file as it was at another commit). |
+| `resolve_imports(tree, path, available) -> set[str]` | function | 797 | Resolve only the project's own modules; from-import symbols fall back to their base. |
+| `scope_parameters(scope) -> set[str]` | function | 844 | (no docstring) |
+| `bind_names(node, table) -> None` | function | 856 | Add to a scope's table what one node of its body binds: name -> [(kind, what)]. |
+| `run_loads(tree) -> list` | function | 913 | The scripts a module loads or runs by path: [line, how, steps], steps None when unread. |
+| `text_loads(text, name) -> list` | function | 1159 | The run-time loads of source that is not a file here (a file as it was at another commit). |
+| `resolve_loads(rows, path, available) -> tuple[dict[str, list], list]` | function | 1164 | (each module of `available` the rows reach from `path`, with the [line, how] of the calls that reach |
+| `module_graph(root, entries, overrides) -> tuple[dict, dict, dict, dict]` | function | 1200 | The files of the package, optionally at a base revision: the components that hold each |
+| `component_graph(root, entries, overrides, files) -> dict` | function | 1234 | Map component pairs to sorted module evidence, optionally at a base revision. |
+| `run_graph(root, entries, overrides, files) -> dict` | function | 1247 | Map component pairs to the run-time loads between them, optionally at a base revision: for each |
+| `private(path) -> bool` | function | 1269 | Whether a package file is private by its name: the file, or a folder above it inside the |
+| `relations(entries, edges, runs) -> dict` | function | 1276 | (no docstring) |
+| `direct_edges(edges) -> dict` | function | 1295 | The edges without the imports a package __init__ makes: re-exporting its own modules is not a tangle. |
+| `cycle_groups(pairs) -> list[list[str]]` | function | 1300 | The groups of two or more names that reach each other along (caller, callee) pairs, largest first. |
+| `listing(ids, cap) -> str` | function | 1335 | (no docstring) |
+| `rewrite(text, entries, edges, runs) -> str` | function | 1342 | Replace only generated fields, preserving the authored catalog content. |
+| `graph_text(entries, edges, runs) -> str` | function | 1367 | (no docstring) |
+| `components_text(root, entries, edges, runs) -> str` | function | 1392 | (no docstring) |
+| `build_index(root) -> tuple[dict[str, str], list[str]]` | function | 1404 | (no docstring) |
+| `tokens(text) -> set[str]` | function | 1415 | (no docstring) |
+| `recorded_external(root) -> tuple[list[dict], dict[str, str]]` | function | 1423 | Search the recorded catalog even without the dependency installed. |
+| `tree_search_settings(root, tree) -> dict` | function | 1444 | Configuration belongs to the same Git view as its module and evidence files. |
+| `search_inputs(root, tree, settings) -> dict[str, bytes]` | function | 1461 | Read counted modules and structured evidence from one tree, index tree, or checkout. |
+| `SearchFinding` | class(ValueError) | 1491 | A readable search record violates a mandatory requirement. |
+| `SearchInputError` | class(ValueError) | 1495 | The supplied evidence or rule document could not be read. |
+| `search_json(path, raw)` | function | 1499 | (no docstring) |
+| `project_search_rules(files, docs)` | function | 1506 | (no docstring) |
+| `validate_search_record(kind, identifier, row)` | function | 1516 | (no docstring) |
+| `search_records(files, kind, docs, *, baseline)` | function | 1548 | Only a complete valid record can supply evidence, even in the comparison's parent. |
+| `record_strings(record, key)` | function | 1566 | (no docstring) |
+| `view_file(root, tree, name) -> bytes \| None` | function | 1573 | (no docstring) |
+| `phase_register(root, tree)` | function | 1590 | (no docstring) |
+| `ontology_receipt_current(root, tree, head, catalogue, binding)` | function | 1611 | Check the bound snapshot, catalogue and cited source in the selected view. |
+| `receipt_ancestors(root, revision, heads, *, limit)` | function | 1643 | Share a bounded history walk. Resolve older or missing heads individually. |
+| `search_facts(root, files, revision, docs, *, tree, baseline)` | function | 1656 | (no docstring) |
+| `search_comparison(root, parent, tree, revision, label, staged)` | function | 1709 | (no docstring) |
+| `search_views(root, base, staged, revision_range)` | function | 1756 | (no docstring) |
+| `lead_names(data, path)` | function | 1779 | Optional duplicate leads can only use sources with readable definitions. |
+| `judge_search(root, comparisons, *, stdout)` | function | 1787 | (no docstring) |
+| `search_file_paths(root, names)` | function | 1804 | Give the two evidence writers the same project-relative spelling as Git. |
+| `check_search_brief(root, args)` | function | 1817 | (no docstring) |
+| `record_search(root, query, hits, ontology) -> str` | function | 1875 | Publish a complete receipt under an independent id for each explicit search. |
+| `write_record(root, kind, record)` | function | 1886 | (no docstring) |
+| `search(root, query, limit, *, entries, modules, external, cache, exclude_terms) -> list[dict]` | function | 1905 | The hits that share a word with the query, best first, each with its ``matched`` words. |
+| `ontology_search(root, path, query, entries, limit)` | function | 1945 | Look up exact IDs in current reviewed assertions and show their source provenance. |
+| `coverage_line(root, entries) -> str` | function | 2053 | (no docstring) |
+| `generated_paths(root) -> set[str]` | function | 2060 | (no docstring) |
+| `external_skips(root) -> dict[str, str]` | function | 2065 | Explain recorded inventories that cannot be reproduced by this installation. |
+| `generated_bytes(text) -> bytes` | function | 2082 | A generated file's text as it is written and checked: UTF-8, with a module name that is not UTF-8 (held as |
+| `stale_files(root, files) -> list[str]` | function | 2088 | Return sorted stale or missing index paths without writing or printing. |
+| `write_or_check(root, check, strict) -> int` | function | 2098 | (no docstring) |
+| `git(root, *args, check) -> str` | function | 2131 | Output of a git command run in `root`; '' when it fails and `check` is off. |
+| `shown(text) -> str` | function | 2144 | Text as one line of output or of a generated page holds it: a backslash doubled, and each character that is |
+| `git_bytes(root, *args, repository_view) -> bytes` | function | 2152 | The output of a git command run in `root`, as the bytes git wrote: no newline translated, no name decoded. |
+| `git_paths(root, *args) -> list[str]` | function | 2164 | The fields of a git command run with -z, each a name as the file system spells it. |
+| `tree_files(root, tree)` | function | 2173 | Regular blob paths at an immutable tree, relative to the project's root. |
+| `files_at(root, commit, paths) -> dict[str, bytes]` | function | 2180 | The bytes each path (relative to `root`) had at a commit, read with one git process. |
+| `package_imports(root) -> dict[str, set[str]]` | function | 2217 | Each package module -> the package modules it imports at run time. |
+| `draft(root, entries, only, by_importers) -> list[str]` | function | 2223 | Stub entries for the modules no component covers: a starting point, never a catalog. |
+| `resolve_base(root, base) -> tuple[str, str]` | function | 2282 | The ref to compare with for `base`, and a line to print when it is not the one asked for ('' otherwise). |
+| `base_snapshot(root, base) -> tuple[str, str, dict, list[dict], dict, str, dict]` | function | 2314 | The checkout as it was at the merge base with `base`. |
+| `capability_functions(data, path) -> list[dict]` | function | 2352 | The public callable shapes and query text in an indexed Python module. |
+| `prior_capabilities(root, anchor, entries)` | function | 2369 | Read indexed module capabilities from the same base that the check judges. |
+| `capability_leads(root, anchor, paths, entries, blobs)` | function | 2383 | Rank the strongest prior counterpart for each changed public callable. |
+| `changed(root, base, strict) -> int` | function | 2412 | Check the index against the files that differ from the merge base with `base`. |
+| `attribute_stores(root, modules, base_blobs)` | function | 2583 | Direct attribute stores in these modules, from the same bytes as the facts view. |
+| `facts(root, base, modules, notes) -> dict` | function | 2596 | The catalog, the import graph and the run-time loads as rows of facts, for a rule checker. |
+| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 2682 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
+| `is_retired(entry) -> bool` | function | 2715 | (no docstring) |
+| `outside_importers(root, package) -> dict[str, list[str]]` | function | 2719 | Package module -> the files in tests/ and the extra source directories that import it. |
+| `some(items, cap) -> str` | function | 2737 | (no docstring) |
+| `review(root, areas, everything) -> list[str]` | function | 2742 | Leads for a review of the index. Each one is a place to look, not a finding. |
+| `show(root, name) -> list[str]` | function | 2944 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
+| `reach_relative(value)` | function | 3000 | (no docstring) |
+| `pinned_reach_view(root, dest, commit, payload)` | function | 3007 | Write the immutable inputs read by the source-only worker. |
+| `run_reach_query(args)` | function | 3028 | (no docstring) |
+| `IndexHold` | class(ValueError) | 3071 | (no docstring) |
+| `wire(value)` | function | 3077 | (no docstring) |
+| `index_json(raw)` | function | 3082 | (no docstring) |
+| `index_result(workflow, target, catalog_name, cause, detail)` | function | 3091 | (no docstring) |
+| `safe_index_path(root, name, *, kind)` | function | 3114 | (no docstring) |
+| `workflow_route(root, requested)` | function | 3135 | Use the selected delivery's resolver without using a plugin name as a workflow default. |
+| `sync_sources(root)` | function | 3207 | Match individual receipt entries to the project's selected sync source and destination. |
+| `delivered_source(root, name, records, units)` | function | 3238 | (no docstring) |
+| `verified_routing_companion(root, routing, records, units)` | function | 3266 | Bind the project prompt hook to the current route and the selected setup's own sibling. |
+| `committed_scope_file(root, name)` | function | 3297 | (no docstring) |
+| `authorized_exclusions(root, docs, candidates, modules)` | function | 3311 | (no docstring) |
+| `workflow_scope(root, routing)` | function | 3365 | (no docstring) |
+| `index_inventory(root, scope)` | function | 3450 | (no docstring) |
+| `index_digest(value)` | function | 3467 | (no docstring) |
+| `version_one(value, *fields)` | function | 3471 | (no docstring) |
+| `read_proof(raw)` | function | 3476 | (no docstring) |
+| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3503 | (no docstring) |
+| `workflow_index(root, *, workflow, target, probes, routing)` | function | 3549 | Return the same decision for entry, lookup and explicit proof publication. |
+| `WorkflowArgumentError` | class(ValueError) | 3656 | (no docstring) |
+| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3660 | (no docstring) |
+| `IndexArgumentParser.error(self, message)` | method | 3661 | (no docstring) |
+| `workflow_selectors(workflow, target)` | function | 3668 | (no docstring) |
+| `workflow_entry(args, root, unknown)` | function | 3676 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
+| `main(argv) -> int` | function | 3717 | (no docstring) |
 
 ## skills.components.scripts.ontology_admission — `skills/components/scripts/ontology_admission.py`
 Components: components.ontology
@@ -736,28 +805,30 @@ Build and verify a repository's ontology before a governed start.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Pending` | class(ValueError) | 25 | The start has no current verified ontology. |
-| `OwnershipFailure` | class(Pending) | 29 | A valid policy lacks independently verified ownership coverage. |
-| `object_json(data) -> dict` | function | 33 | (no docstring) |
-| `unique_object(pairs) -> dict` | function | 40 | (no docstring) |
-| `nonblank(value, field) -> str` | function | 47 | (no docstring) |
-| `members(value, kind, field)` | function | 53 | (no docstring) |
-| `policy_path(value, *, allow_root) -> str` | function | 59 | (no docstring) |
-| `validate_policy(policy) -> None` | function | 67 | (no docstring) |
-| `tracked_bytes(root, revision, name, *, evidence) -> bytes` | function | 105 | (no docstring) |
-| `state_dir(root) -> Path` | function | 115 | (no docstring) |
-| `repository_id(state) -> str` | function | 120 | (no docstring) |
-| `selected_scope(root, policy) -> tuple[list[str], set[str], set[str]]` | function | 127 | (no docstring) |
-| `require_reviewer(policy, reviewer, author) -> None` | function | 157 | Check the owner-approved reviewer and its validity window. |
-| `validate_ruling(ruling) -> None` | function | 170 | (no docstring) |
-| `verify_review(policy, mapping, reviewed) -> None` | function | 180 | (no docstring) |
-| `verify(root, state, exporter, identity) -> dict` | function | 194 | Evaluate the committed policy and return the receipt for this start. |
-| `runtime_inputs(root, revision, exporter) -> dict` | function | 240 | (no docstring) |
-| `read_evidence(root, revision, policy) -> tuple[list, dict]` | function | 273 | Read every supplied record before a coverage warning can admit this request. |
-| `verify_ownership(root, state, exporter, policy, inputs, today) -> dict` | function | 316 | (no docstring) |
-| `check_revision(root, revision) -> None` | function | 413 | (no docstring) |
-| `operate(root, exporter, action, kind, target, *, defer_start, artifact, admit_grace_at_start) -> tu…` | function | 419 | (no docstring) |
-| `main() -> None` | function | 523 | (no docstring) |
+| `Pending` | class(ValueError) | 29 | The start has no current verified ontology. |
+| `OwnershipFailure` | class(Pending) | 33 | A valid policy lacks independently verified ownership coverage. |
+| `object_json(data) -> dict` | function | 37 | (no docstring) |
+| `unique_object(pairs) -> dict` | function | 44 | (no docstring) |
+| `nonblank(value, field) -> str` | function | 51 | (no docstring) |
+| `members(value, kind, field)` | function | 57 | (no docstring) |
+| `policy_path(value, *, allow_root) -> str` | function | 63 | (no docstring) |
+| `validate_policy(policy) -> None` | function | 71 | (no docstring) |
+| `tracked_bytes(root, revision, name, *, evidence) -> bytes` | function | 109 | (no docstring) |
+| `state_dir(root) -> Path` | function | 119 | (no docstring) |
+| `repository_id(state) -> str` | function | 124 | (no docstring) |
+| `selected_scope(root, policy) -> tuple[list[str], set[str], set[str]]` | function | 131 | (no docstring) |
+| `require_reviewer(policy, reviewer, author) -> None` | function | 161 | Check the owner-approved reviewer and its validity window. |
+| `validate_ruling(ruling) -> None` | function | 174 | (no docstring) |
+| `verify_review(policy, mapping, reviewed) -> None` | function | 184 | (no docstring) |
+| `verify(root, state, exporter, identity) -> dict` | function | 198 | Evaluate the committed policy and return the receipt for this start. |
+| `runtime_inputs(root, revision, exporter) -> dict` | function | 244 | (no docstring) |
+| `read_evidence(root, revision, policy) -> tuple[list, dict]` | function | 277 | Read every supplied record before a coverage warning can admit this request. |
+| `verify_ownership(root, state, exporter, policy, inputs, today) -> dict` | function | 320 | (no docstring) |
+| `check_revision(root, revision) -> None` | function | 417 | (no docstring) |
+| `start_hold(root, kind, target, workflow, *, clean) -> tuple[dict, int]` | function | 423 | Check the selected reader and tracked tree before any first-entry state change. |
+| `clean_hold(root, kind, target) -> tuple[dict, int]` | function | 498 | (no docstring) |
+| `operate(root, exporter, action, kind, target, *, defer_start, artifact, admit_grace_at_start, roadm…` | function | 521 | (no docstring) |
+| `main() -> None` | function | 665 | (no docstring) |
 
 ## skills.components.scripts.ontology_snapshot — `skills/components/scripts/ontology_snapshot.py`
 Components: components.ontology
@@ -906,53 +977,67 @@ Check the project's own rules about its components. Optional: it needs GND insta
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Problem` | class(Exception) | 222 | The check could not run. |
-| `SearchFinding` | class(Exception) | 226 | The facts command reported a mandatory search finding. |
-| `settings_error(message)` | function | 233 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
-| `read_settings_file(path) -> dict` | function | 240 | The settings a file holds, or `settings_error` when it is not a JSON object. |
-| `load_settings(path, *, plans) -> dict` | function | 251 | (no docstring) |
-| `plugin_root(script)` | function | 281 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 290 | The git checkout that holds the working directory, or the working directory. |
-| `index_script(root) -> Path` | function | 305 | Use the project's index before inferring a standalone synced companion. |
-| `places(root) -> tuple[str, str]` | function | 317 | The rules file and the layers file: beside the catalog, where the index script reads the layers. |
-| `load_rules(root) -> list[dict]` | function | 330 | (no docstring) |
-| `example_sets(rule)` | function | 364 | A rule's examples as [(kind, number, facts)], or None when they are not written as `test` reads them. |
-| `domains(types, facts) -> list[dict]` | function | 380 | The value lists the vocabulary fixes, for the roles the types have: a rule naming another value is a |
-| `model(types, rules, facts) -> dict` | function | 404 | The GND model: fact types as the facts file describes them, the project's rules, and the value |
-| `population(doc) -> dict` | function | 426 | (no docstring) |
-| `named_facts(value) -> set` | function | 432 | Every fact type a rule names, wherever in it. |
-| `run(command, what, **options) -> subprocess.CompletedProcess` | function | 439 | (no docstring) |
-| `read_facts(root, base, modules, view) -> dict` | function | 446 | (no docstring) |
-| `features(gnd, command, flags) -> set` | function | 466 | Which flags of GND 0.3.1 this one has, read from `gnd <command> --help`. |
-| `judge(gnd, folder, head, base, diagnose) -> dict` | function | 472 | The report of `gnd check` on the head facts, against the base facts when given. With `diagnose`, |
-| `findings(report, rules) -> tuple[list, list]` | function | 501 | What is broken, as (level, rule, binding, new), and the rules gnd could not decide, as (level, rule, why). |
-| `silent(report, rules) -> list[str]` | function | 528 | `reread:` notes for the rules a report shows judged nothing: an antecedent that no binding gets |
-| `outside(report, built, rules) -> list[str]` | function | 545 | `reread:` notes for a literal in a rule that no fact of its kind can hold, from GND's warnings. |
-| `hidden(comparison) -> list[str]` | function | 571 | `reread:` notes from `gnd check --baseline-model`: what the edited rules stop reporting on this code. |
-| `base_rules(root, revision) -> list[dict] \| None` | function | 598 | The rules about components as `rules.json` held them at a commit, or None when it had none. |
-| `compare(gnd, folder, head_model, base_model) -> dict` | function | 612 | `gnd check` of today's facts under today's rules, against the base edition of the rules. |
-| `used_pair(rule, binding) -> tuple \| None` | function | 624 | The (caller, callee) a broken rule is about: what its first `component_uses` atom binds. |
-| `describe(binding) -> str` | function | 633 | (no docstring) |
-| `changed_rules(root, commit) -> list[str]` | function | 639 | The rules files that differ from a commit, untracked ones included. |
-| `check(root, base, strict, require, as_json) -> int` | function | 650 | (no docstring) |
-| `read_plan_facts(root, phase) -> dict` | function | 723 | What the plans of a phase say, from the phase tool. |
-| `names(entry, path) -> bool` | function | 743 | Whether an entry of a task's files (a path, a folder ending in /, or a pattern with *) names a file. |
-| `plans_with_components(root, code, plans) -> dict` | function | 748 | One set of facts from the two: the component facts, the plan facts, and the JOINED ones. |
-| `bindings(report) -> dict` | function | 787 | {rule id: how many bindings its antecedent had}, for the guarded rules GND counted. |
-| `check_phase(root, phase, strict, require, as_json) -> int` | function | 795 | Judge the rules about plans over the plans of one phase. No base: a plan is judged as written. |
-| `vocabulary(root) -> dict` | function | 849 | Every fact type a rule can name: the component facts, the file facts, and, where the phase tool is |
-| `generated(gnd, types, rules, noted) -> list[tuple]` | function | 867 | What `gnd synth --guarded-cases` finds about the rules as written: a rule it could build no failing, |
-| `test(root, require, as_json) -> int` | function | 893 | Judge each rule alone on the examples it carries: each `fails` set must break it, each `passes` set |
-| `search_requirement(root, packet, as_json) -> int` | function | 986 | Judge each pair of populations in its view, or exercise the shipped examples. |
-| `judged_examples(rules, evaluate)` | function | 1058 | Exercise both judgments for every shipped rule against nonempty antecedent bindings. |
-| `trial_gnd_command()` | function | 1083 | The configured GND argument vector used by trial experiments and their rule checker. |
-| `phase_rules(kind, pop_path, as_json) -> int` | function | 1091 | Judge the supplied phase observations or exercise the installed rules' examples. |
-| `handoff_rules(pop_path, as_json) -> int` | function | 1139 | Judge observed hand-off facts or check every required rule on both its examples. |
-| `joined(gnd, head) -> dict` | function | 1174 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
-| `area_pair(constraint) -> tuple \| None` | function | 1197 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
-| `suggest(root, require, form) -> int` | function | 1209 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
-| `init(root, show) -> int` | function | 1285 | (no docstring) |
-| `main(argv) -> int` | function | 1300 | (no docstring) |
+| `Problem` | class(Exception) | 223 | The check could not run. |
+| `SearchFinding` | class(Exception) | 227 | The facts command reported a mandatory search finding. |
+| `settings_error(message)` | function | 234 | A settings file this script cannot use: say why on standard error and exit 2, the code for a command |
+| `read_settings_file(path) -> dict` | function | 241 | The settings a file holds, or `settings_error` when it is not a JSON object. |
+| `load_settings(path, *, plans) -> dict` | function | 252 | (no docstring) |
+| `plugin_root(script)` | function | 282 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 291 | The git checkout that holds the working directory, or the working directory. |
+| `index_script(root) -> Path` | function | 306 | Use the project's index before inferring a standalone synced companion. |
+| `places(root) -> tuple[str, str]` | function | 318 | The rules file and the layers file: beside the catalog, where the index script reads the layers. |
+| `load_rules(root) -> list[dict]` | function | 331 | (no docstring) |
+| `example_sets(rule)` | function | 365 | A rule's examples as [(kind, number, facts)], or None when they are not written as `test` reads them. |
+| `domains(types, facts) -> list[dict]` | function | 381 | The value lists the vocabulary fixes, for the roles the types have: a rule naming another value is a |
+| `model(types, rules, facts) -> dict` | function | 405 | The GND model: fact types as the facts file describes them, the project's rules, and the value |
+| `population(doc) -> dict` | function | 427 | (no docstring) |
+| `named_facts(value) -> set` | function | 433 | Every fact type a rule names, wherever in it. |
+| `run(command, what, **options) -> subprocess.CompletedProcess` | function | 440 | (no docstring) |
+| `read_facts(root, base, modules, view) -> dict` | function | 447 | (no docstring) |
+| `features(gnd, command, flags) -> set` | function | 467 | Which flags of GND 0.3.1 this one has, read from `gnd <command> --help`. |
+| `judge(gnd, folder, head, base, diagnose, *, match_exit) -> dict` | function | 473 | The report of `gnd check` on the head facts, against the base facts when given. With `diagnose`, |
+| `findings(report, rules) -> tuple[list, list]` | function | 505 | What is broken, as (level, rule, binding, new), and the rules gnd could not decide, as (level, rule, why). |
+| `silent(report, rules) -> list[str]` | function | 532 | `reread:` notes for the rules a report shows judged nothing: an antecedent that no binding gets |
+| `outside(report, built, rules) -> list[str]` | function | 549 | `reread:` notes for a literal in a rule that no fact of its kind can hold, from GND's warnings. |
+| `hidden(comparison) -> list[str]` | function | 575 | `reread:` notes from `gnd check --baseline-model`: what the edited rules stop reporting on this code. |
+| `base_rules(root, revision) -> list[dict] \| None` | function | 602 | The rules about components as `rules.json` held them at a commit, or None when it had none. |
+| `compare(gnd, folder, head_model, base_model) -> dict` | function | 616 | `gnd check` of today's facts under today's rules, against the base edition of the rules. |
+| `used_pair(rule, binding) -> tuple \| None` | function | 628 | The (caller, callee) a broken rule is about: what its first `component_uses` atom binds. |
+| `describe(binding) -> str` | function | 637 | (no docstring) |
+| `changed_rules(root, commit) -> list[str]` | function | 643 | The rules files that differ from a commit, untracked ones included. |
+| `check(root, base, strict, require, as_json) -> int` | function | 654 | (no docstring) |
+| `read_plan_facts(root, phase) -> dict` | function | 727 | What the plans of a phase say, from the phase tool. |
+| `names(entry, path) -> bool` | function | 747 | Whether an entry of a task's files (a path, a folder ending in /, or a pattern with *) names a file. |
+| `plans_with_components(root, code, plans) -> dict` | function | 752 | One set of facts from the two: the component facts, the plan facts, and the JOINED ones. |
+| `bindings(report) -> dict` | function | 791 | {rule id: how many bindings its antecedent had}, for the guarded rules GND counted. |
+| `check_phase(root, phase, strict, require, as_json) -> int` | function | 799 | Judge the rules about plans over the plans of one phase. No base: a plan is judged as written. |
+| `vocabulary(root) -> dict` | function | 853 | Every fact type a rule can name: the component facts, the file facts, and, where the phase tool is |
+| `generated(gnd, types, rules, noted) -> list[tuple]` | function | 871 | What `gnd synth --guarded-cases` finds about the rules as written: a rule it could build no failing, |
+| `test(root, require, as_json) -> int` | function | 897 | Judge each rule alone on the examples it carries: each `fails` set must break it, each `passes` set |
+| `search_requirement(root, packet, as_json) -> int` | function | 990 | Judge each pair of populations in its view, or exercise the shipped examples. |
+| `judged_examples(rules, evaluate)` | function | 1062 | Exercise both judgments for every shipped rule against nonempty antecedent bindings. |
+| `trial_gnd_command()` | function | 1087 | The configured GND argument vector used by trial experiments and their rule checker. |
+| `phase_rules(kind, pop_path, as_json) -> int` | function | 1095 | Judge the supplied phase observations or exercise the installed rules' examples. |
+| `prerequisite_counts(facts, types)` | function | 1143 | Validate the supplied inventory before comparing GND's binding counts. |
+| `prerequisite_rules(pop_path, *, as_json)` | function | 1163 | Require both installed guarded rules and a verdict over every supplied binding. |
+| `repair_fields(value, fields, *, optional)` | function | 1208 | (no docstring) |
+| `repair_text(value, field)` | function | 1215 | (no docstring) |
+| `repair_json(data)` | function | 1221 | (no docstring) |
+| `repair_file(root, name)` | function | 1236 | Read a regular file through a project-relative path without link traversal. |
+| `repair_asset(root, ref)` | function | 1249 | (no docstring) |
+| `repair_result(result)` | function | 1257 | A completed public judgment: exit 0 or 1 and its raw JSON output. |
+| `repair_case(root, decision, challenge, case)` | function | 1267 | (no docstring) |
+| `repair_external(root, decision, models)` | function | 1284 | (no docstring) |
+| `repair_population(root, decision)` | function | 1309 | (no docstring) |
+| `repair_model(challenges)` | function | 1344 | Agreement and discrimination are guarded constraints over the recorded public facts. |
+| `repair_judgment(gnd, folder, decision, facts)` | function | 1366 | (no docstring) |
+| `check_repairs(root, path, as_json)` | function | 1403 | (no docstring) |
+| `handoff_rules(pop_path, as_json) -> int` | function | 1437 | Judge observed hand-off facts or check every required rule on both its examples. |
+| `joined(gnd, head) -> dict` | function | 1472 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
+| `area_pair(constraint) -> tuple \| None` | function | 1495 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
+| `suggest(root, require, form) -> int` | function | 1507 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
+| `init(root, show) -> int` | function | 1583 | (no docstring) |
+| `main(argv) -> int` | function | 1598 | (no docstring) |
 
 ## skills.dependency-exposure.scripts.partition_forecast — `skills/dependency-exposure/scripts/partition_forecast.py`
 Components: phase.forecast
@@ -1260,174 +1345,175 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | --- | --- | --- | --- |
 | `plugin_root(script)` | function | 90 | The plugin install that holds this script, or None. A plugin keeps it in |
 | `checkout_root(start) -> Path` | function | 99 | Find the repository containing a path, or use the path outside Git. |
-| `Stop` | class(Exception) | 203 | The command cannot run; exit 2 with this message. |
-| `load_settings(path, *, defaults, historical, raw) -> dict` | function | 207 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
-| `load_runtime_settings(root, *, historical, project_raw, synced_raw) -> dict` | function | 255 | Apply the same overlay to the live files or their retained Git blobs. |
-| `require_legacy_review(settings) -> None` | function | 270 | (no docstring) |
-| `now(precise) -> str` | function | 275 | (no docstring) |
-| `sha256(path) -> str` | function | 280 | (no docstring) |
-| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 284 | (no docstring) |
-| `repo_root() -> Path` | function | 289 | (no docstring) |
-| `looks_secret(path) -> bool` | function | 297 | (no docstring) |
-| `review_diff(root, base, head, paths)` | function | 304 | Retain raw Git bytes, with no external diff driver or text conversion. |
-| `git_links(root, revision, paths)` | function | 313 | Return only link payloads. Never open a target or enter a submodule. |
-| `current_link(root, label, mode)` | function | 337 | (no docstring) |
-| `write_json(path, data) -> None` | function | 346 | (no docstring) |
-| `read_json(path) -> dict` | function | 352 | (no docstring) |
-| `shown(root, path) -> str` | function | 356 | A path as a brief names it: relative to the repository when inside it. |
-| `unquote(path) -> str` | function | 364 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
-| `strip_prefix(path) -> str` | function | 384 | (no docstring) |
-| `header_paths(line) -> list[str]` | function | 388 | Both paths of a 'diff --git' line, quoted or not. |
-| `split_diff(text) -> list[tuple[list[str], str]]` | function | 401 | (paths, block) for each file of a unified git diff. The paths come from the block's |
-| `without_secrets(text) -> tuple[str, list[str]]` | function | 426 | The diff without any block that names a credential file on either side, and every |
-| `cmd_brief(args, settings) -> int` | function | 440 | (no docstring) |
-| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 568 | (no docstring) |
-| `ledger_text(out, *, plan) -> str` | function | 640 | (no docstring) |
-| `load_brief(path) -> tuple[Path, dict]` | function | 663 | (no docstring) |
-| `changed_files(root, out, brief) -> list[str]` | function | 671 | (no docstring) |
-| `pick_reviewer(args, settings) -> str` | function | 686 | (no docstring) |
-| `cmd_reviewer(args, settings) -> int` | function | 700 | Print the effective reviewer role without starting a reviewer. |
-| `command(name, settings) -> tuple[list[str], str]` | function | 715 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
-| `preconditions(name) -> list[str]` | function | 746 | (no docstring) |
-| `run_automatic(request, *, session, response) -> dict` | function | 757 | Private synchronous call from the independently verified launcher. No CLI fallback. |
-| `local_packet(host, request, checks)` | function | 765 | Rebuild the packet in memory from bounded regular files. Never consult run commands. |
-| `dispatch_local(adapter, host, request, checks, packet, recheck)` | function | 806 | No journal, watcher, legacy reviewer, panel or project output for this transport. |
-| `cmd_run(args, settings) -> int` | function | 827 | (no docstring) |
-| `reviewer_command(argv, root, journal, run, sink, log)` | function | 897 | (no docstring) |
-| `bound_packet(root, out, brief) -> str` | function | 924 | The model must receive the represented question, claims, and file inventory. |
-| `review_packet(root, brief, *, blobs) -> str` | function | 938 | Read only allowlisted text and require that its bytes still match the brief. |
-| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 974 | Keep provider credentials and packets on the configured endpoint. |
-| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 977 | (no docstring) |
-| `api_review(run, packet) -> str` | function | 981 | (no docstring) |
-| `kimi_profile(scratch, packet, env) -> Path` | function | 1004 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
-| `unique_json_fields(fields)` | function | 1058 | (no docstring) |
-| `agy_json(raw)` | function | 1065 | (no docstring) |
-| `agy_home(home) -> None` | function | 1072 | Allow only stock policy under the active Antigravity CLI configuration roots. |
-| `agy_profile(scratch) -> None` | function | 1118 | Give both launch recipes the same packet-only agent. |
-| `terminal_verdict(text) -> str` | function | 1156 | (no docstring) |
-| `agy_result(run, output, *, require_agent) -> str` | function | 1160 | Validate one complete, action-free Antigravity conversation. |
-| `kimi_result(run, home, output) -> str` | function | 1202 | (no docstring) |
-| `packet_cli_review(run, packet) -> str` | function | 1223 | (no docstring) |
-| `review_log(out, brief)` | function | 1274 | (no docstring) |
-| `packet_review(root, out, run, brief) -> None` | function | 1282 | (no docstring) |
-| `watch(root, out, journal, *, pending) -> int` | function | 1301 | (no docstring) |
-| `panel_json(value) -> bytes` | function | 1372 | (no docstring) |
-| `panel_digest(value) -> str` | function | 1377 | (no docstring) |
-| `PanelRefusal` | class(Stop) | 1381 | Stable refusal reason, optionally tied to one roster seat. |
-| `FrozenPacket` | class(NamedTuple) | 1390 | (no docstring) |
-| `FrozenPacket.verify(self, *, superseded) -> None` | method | 1399 | (no docstring) |
-| `panel_answer_contract(contract) -> bytes` | function | 1415 | (no docstring) |
-| `panel_answer_instruction(contract) -> str` | function | 1434 | (no docstring) |
-| `ReviewedPlan` | class(NamedTuple) | 1443 | (no docstring) |
-| `panel_subject(root, inventory, *, superseded) -> None` | function | 1448 | (no docstring) |
-| `freeze_panel_packet(root, round_dir, brief, *, blobs) -> FrozenPacket` | function | 1485 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
-| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1536 | (no docstring) |
-| `RoutePin` | class(NamedTuple) | 1546 | (no docstring) |
-| `RoutePin.driver(self) -> str` | method | 1561 | A replacement can reuse a native CLI while preserving the seat's history. |
-| `RoutePin.effort(self, profile) -> str` | method | 1565 | (no docstring) |
-| `RoutePin.digest(self) -> str` | method | 1570 | (no docstring) |
-| `RoutePin.validate(self) -> None` | method | 1578 | (no docstring) |
-| `PanelRecipient` | class(NamedTuple) | 1593 | (no docstring) |
-| `PanelAuthorization` | class(NamedTuple) | 1604 | (no docstring) |
-| `QualificationAuthorization` | class(NamedTuple) | 1613 | (no docstring) |
-| `SeatAdmission` | class(NamedTuple) | 1622 | (no docstring) |
-| `PanelSeatOutcome` | class(NamedTuple) | 1632 | (no docstring) |
-| `PreflightResult` | class(NamedTuple) | 1638 | (no docstring) |
-| `PanelTransport` | class(NamedTuple) | 1643 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
-| `PanelProjection` | class(NamedTuple) | 1652 | (no docstring) |
-| `PanelGateEvidence` | class(NamedTuple) | 1662 | (no docstring) |
-| `PanelResponse` | class(NamedTuple) | 1670 | (no docstring) |
-| `PanelCoordinator` | class | 1682 | Serialize one project's admissions and seat holds with a separate rollback witness. |
-| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 1694 | (no docstring) |
-| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 1734 | (no docstring) |
-| `PanelCoordinator.write_witness(self, value) -> None` | method | 1737 | (no docstring) |
-| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 1748 | (no docstring) |
-| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 1754 | Advance only an authenticated one-commit interruption, without erasing holds. |
-| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification) -> None` | method | 1778 | Persist the approved packet and exact purpose at the trusted owner boundary. |
-| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 1792 | (no docstring) |
-| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 1804 | Only the coordinator's owner channel may select or readmit a pin. |
-| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 1831 | (no docstring) |
-| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 1848 | (no docstring) |
-| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 1856 | (no docstring) |
-| `panel_check(state, admission, packet, qualification) -> None` | function | 1861 | (no docstring) |
-| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 1959 | (no docstring) |
-| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1966 | (no docstring) |
-| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1977 | (no docstring) |
-| `panel_answer(packet, raw) -> bool` | function | 1984 | (no docstring) |
-| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 2007 | (no docstring) |
-| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 2033 | (no docstring) |
-| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 2119 | (no docstring) |
-| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose, superseded) -> PanelG…` | function | 2145 | Return a gate-bearing result only while every admitted generation is current. |
-| `panel_api_request(projection, seat) -> bytes` | function | 2170 | Build a single-content, tool-free API request for the pinned endpoint. |
-| `panel_api_effort_contract(pin) -> str` | function | 2187 | Bind the accepted cap contract to the exact provider controls and backend. |
-| `panel_api_transport(pin) -> PanelTransport` | function | 2195 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
-| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2267 | Check the CLI's actual serialized request before it can reach the provider. |
-| `PanelWireAdmission` | class | 2311 | Forward one exact, independently approved request, including on CLI retry. |
-| `PanelWireAdmission.close(self) -> None` | method | 2325 | (no docstring) |
-| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2329 | (no docstring) |
-| `panel_wire_gateway(admission, forward)` | function | 2344 | Expose the one-use validator on an ephemeral, private loopback URL. |
-| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2399 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
-| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2428 | Limit files and exec to the runtime and egress to a single local gateway. |
-| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2456 | (no docstring) |
-| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2470 | (no docstring) |
-| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2483 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
-| `panel_synthesis(report, clusters) -> dict` | function | 2559 | Validate citations and derive the summary labels and coverage from retained answers. |
-| `current_panel_report(coordinator, round_id) -> dict` | function | 2613 | Read a finalized round from the authoritative coordinator. |
-| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 2626 | (no docstring) |
-| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 2633 | Derive a caller's frozen input from its brief and the current named revisions. |
-| `panel_brief(brief, profile, pinned, verdicts)` | function | 2661 | (no docstring) |
-| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose, *, superseded) -> dict` | function | 2672 | (no docstring) |
-| `cmd_panel_caller(args, settings) -> int` | function | 2684 | (no docstring) |
-| `cmd_panel_synthesis(args, settings) -> int` | function | 2698 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 2710 | (no docstring) |
-| `alive(pid) -> bool` | function | 2722 | (no docstring) |
-| `run_state(run) -> str` | function | 2730 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 2737 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 2745 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 2770 | (no docstring) |
-| `declarations(answer)` | function | 2774 | Read finding labels at the start of Markdown items, never arbitrary prose references. |
-| `numbered_findings(answer)` | function | 2797 | Read numeric subheadings only within an explicit findings or defects section. |
-| `plan_convergence(history)` | function | 2826 | Measure each seat independently. Missing evidence can establish no stop or permission. |
-| `plan_require(ok, message)` | function | 2862 | (no docstring) |
-| `plan_object(data)` | function | 2867 | (no docstring) |
-| `plan_marker(data, key)` | function | 2878 | (no docstring) |
-| `plan_grant(data, number, roadmap)` | function | 2887 | (no docstring) |
-| `plan_obligations(blobs)` | function | 2924 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
-| `plan_git(root, *args)` | function | 2956 | (no docstring) |
-| `selected_in_history(root, rev, pathspec)` | function | 2966 | (no docstring) |
-| `plan_subject(root, out, brief)` | function | 2971 | Recognize the input independently of round location or a removable selection line. |
-| `plan_run(run, reviewer, settings)` | function | 2989 | (no docstring) |
-| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3009 | (no docstring) |
-| `plan_ledger(root, data, answers, obligations, finished)` | function | 3034 | (no docstring) |
-| `PlanHistory` | class | 3040 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
-| `PlanHistory.git(self, *args)` | method | 3057 | (no docstring) |
-| `PlanHistory.ancestor(self, before, after)` | method | 3060 | (no docstring) |
-| `PlanHistory.tree(self, rev, *paths)` | method | 3065 | (no docstring) |
-| `PlanHistory.blobs(self, entries)` | method | 3072 | (no docstring) |
-| `PlanHistory.draft(self, rev)` | method | 3089 | (no docstring) |
-| `PlanHistory.check_live(self, files)` | method | 3100 | (no docstring) |
-| `PlanHistory.rounds(self)` | method | 3111 | Track original evidence even after deletion, replacement or renumbering. |
-| `PlanHistory.brief(self, out, files, number, prior)` | method | 3136 | (no docstring) |
-| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3159 | (no docstring) |
-| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3192 | (no docstring) |
-| `PlanHistory.retained(self, rounds, out)` | method | 3216 | (no docstring) |
-| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3230 | (no docstring) |
-| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3246 | (no docstring) |
-| `PlanHistory.roadmap_ruling(self)` | method | 3253 | Read the selected roadmap's ruling at the same revision as the plan set. |
-| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3265 | (no docstring) |
-| `PlanHistory.digest(self, blobs)` | method | 3291 | (no docstring) |
-| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3302 | Return an approval diagnostic without changing the project or coordinator. |
-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3324 | Refuse before preconditions, and again at the actual launch boundary. |
-| `panel_plan_problem(packet, grant)` | function | 3342 | (no docstring) |
-| `plan_rows(text, rows, answers, obligations)` | function | 3357 | Compare each seat separately, even when a synthesis groups duplicate reports. |
-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3404 | (no docstring) |
-| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3411 | Use the same ledger checks on a live file and its retained Git blob. |
-| `cmd_status(args, settings) -> int` | function | 3451 | (no docstring) |
-| `run_gh(args) -> str` | function | 3537 | (no docstring) |
-| `pr_view(number) -> dict` | function | 3547 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 3553 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 3599 | (no docstring) |
-| `main(argv, *, pending) -> int` | function | 3629 | (no docstring) |
+| `Stop` | class(Exception) | 220 | The command cannot run; exit 2 with this message. |
+| `load_settings(path, *, defaults, historical, raw) -> dict` | function | 224 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
+| `load_runtime_settings(root, *, historical, project_raw, synced_raw) -> dict` | function | 272 | Apply the same overlay to the live files or their retained Git blobs. |
+| `require_legacy_review(settings) -> None` | function | 287 | (no docstring) |
+| `now(precise) -> str` | function | 292 | (no docstring) |
+| `sha256(path) -> str` | function | 297 | (no docstring) |
+| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 301 | (no docstring) |
+| `repo_root() -> Path` | function | 306 | (no docstring) |
+| `looks_secret(path) -> bool` | function | 314 | (no docstring) |
+| `review_diff(root, base, head, paths)` | function | 321 | Retain raw Git bytes, with no external diff driver or text conversion. |
+| `git_links(root, revision, paths)` | function | 330 | Return only link payloads. Never open a target or enter a submodule. |
+| `current_link(root, label, mode)` | function | 354 | (no docstring) |
+| `write_json(path, data) -> None` | function | 363 | (no docstring) |
+| `read_json(path) -> dict` | function | 369 | (no docstring) |
+| `shown(root, path) -> str` | function | 373 | A path as a brief names it: relative to the repository when inside it. |
+| `unquote(path) -> str` | function | 381 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
+| `strip_prefix(path) -> str` | function | 401 | (no docstring) |
+| `header_paths(line) -> list[str]` | function | 405 | Both paths of a 'diff --git' line, quoted or not. |
+| `split_diff(text) -> list[tuple[list[str], str]]` | function | 418 | (paths, block) for each file of a unified git diff. The paths come from the block's |
+| `without_secrets(text) -> tuple[str, list[str]]` | function | 443 | The diff without any block that names a credential file on either side, and every |
+| `cmd_brief(args, settings) -> int` | function | 457 | (no docstring) |
+| `kimi_phase_inputs(root, out, brief)` | function | 593 | Bind compact delivery to a clean milestone round and its explicitly named specs. |
+| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 617 | (no docstring) |
+| `ledger_text(out, *, plan) -> str` | function | 693 | (no docstring) |
+| `load_brief(path) -> tuple[Path, dict]` | function | 716 | (no docstring) |
+| `changed_files(root, out, brief) -> list[str]` | function | 724 | (no docstring) |
+| `pick_reviewer(args, settings) -> str` | function | 739 | (no docstring) |
+| `cmd_reviewer(args, settings) -> int` | function | 753 | Print the effective reviewer role without starting a reviewer. |
+| `command(name, settings) -> tuple[list[str], str]` | function | 768 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
+| `preconditions(name) -> list[str]` | function | 799 | (no docstring) |
+| `run_automatic(request, *, session, response) -> dict` | function | 810 | Private synchronous call from the independently verified launcher. No CLI fallback. |
+| `local_packet(host, request, checks)` | function | 818 | Rebuild the packet in memory from bounded regular files. Never consult run commands. |
+| `dispatch_local(adapter, host, request, checks, packet, recheck)` | function | 859 | No journal, watcher, legacy reviewer, panel or project output for this transport. |
+| `cmd_run(args, settings) -> int` | function | 880 | (no docstring) |
+| `reviewer_command(argv, root, journal, run, sink, log)` | function | 950 | (no docstring) |
+| `bound_packet(root, out, brief, *, reviewer) -> str` | function | 977 | The model must receive the represented question, claims, and file inventory. |
+| `review_packet(root, brief, *, blobs, full) -> str` | function | 1011 | Read only allowlisted text and require that its bytes still match the brief. |
+| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 1050 | Keep provider credentials and packets on the configured endpoint. |
+| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 1053 | (no docstring) |
+| `api_review(run, packet) -> str` | function | 1057 | (no docstring) |
+| `kimi_profile(scratch, packet, env) -> Path` | function | 1080 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
+| `unique_json_fields(fields)` | function | 1134 | (no docstring) |
+| `agy_json(raw)` | function | 1141 | (no docstring) |
+| `agy_home(home) -> None` | function | 1148 | Allow only stock policy under the active Antigravity CLI configuration roots. |
+| `agy_profile(scratch) -> None` | function | 1194 | Give both launch recipes the same packet-only agent. |
+| `terminal_verdict(text) -> str` | function | 1232 | (no docstring) |
+| `agy_result(run, output, *, require_agent) -> str` | function | 1236 | Validate one complete, action-free Antigravity conversation. |
+| `kimi_result(run, home, output) -> str` | function | 1278 | (no docstring) |
+| `packet_cli_review(run, packet) -> str` | function | 1299 | (no docstring) |
+| `review_log(out, brief)` | function | 1350 | (no docstring) |
+| `packet_review(root, out, run, brief) -> None` | function | 1358 | (no docstring) |
+| `watch(root, out, journal, *, pending) -> int` | function | 1377 | (no docstring) |
+| `panel_json(value) -> bytes` | function | 1448 | (no docstring) |
+| `panel_digest(value) -> str` | function | 1453 | (no docstring) |
+| `PanelRefusal` | class(Stop) | 1457 | Stable refusal reason, optionally tied to one roster seat. |
+| `FrozenPacket` | class(NamedTuple) | 1466 | (no docstring) |
+| `FrozenPacket.verify(self, *, superseded) -> None` | method | 1475 | (no docstring) |
+| `panel_answer_contract(contract) -> bytes` | function | 1491 | (no docstring) |
+| `panel_answer_instruction(contract) -> str` | function | 1510 | (no docstring) |
+| `ReviewedPlan` | class(NamedTuple) | 1519 | (no docstring) |
+| `panel_subject(root, inventory, *, superseded) -> None` | function | 1524 | (no docstring) |
+| `freeze_panel_packet(root, round_dir, brief, *, blobs) -> FrozenPacket` | function | 1561 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
+| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1612 | (no docstring) |
+| `RoutePin` | class(NamedTuple) | 1622 | (no docstring) |
+| `RoutePin.driver(self) -> str` | method | 1637 | A replacement can reuse a native CLI while preserving the seat's history. |
+| `RoutePin.effort(self, profile) -> str` | method | 1641 | (no docstring) |
+| `RoutePin.digest(self) -> str` | method | 1646 | (no docstring) |
+| `RoutePin.validate(self) -> None` | method | 1654 | (no docstring) |
+| `PanelRecipient` | class(NamedTuple) | 1669 | (no docstring) |
+| `PanelAuthorization` | class(NamedTuple) | 1680 | (no docstring) |
+| `QualificationAuthorization` | class(NamedTuple) | 1689 | (no docstring) |
+| `SeatAdmission` | class(NamedTuple) | 1698 | (no docstring) |
+| `PanelSeatOutcome` | class(NamedTuple) | 1708 | (no docstring) |
+| `PreflightResult` | class(NamedTuple) | 1714 | (no docstring) |
+| `PanelTransport` | class(NamedTuple) | 1719 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
+| `PanelProjection` | class(NamedTuple) | 1728 | (no docstring) |
+| `PanelGateEvidence` | class(NamedTuple) | 1738 | (no docstring) |
+| `PanelResponse` | class(NamedTuple) | 1746 | (no docstring) |
+| `PanelCoordinator` | class | 1758 | Serialize one project's admissions and seat holds with a separate rollback witness. |
+| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 1770 | (no docstring) |
+| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 1810 | (no docstring) |
+| `PanelCoordinator.write_witness(self, value) -> None` | method | 1813 | (no docstring) |
+| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 1824 | (no docstring) |
+| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 1830 | Advance only an authenticated one-commit interruption, without erasing holds. |
+| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification) -> None` | method | 1854 | Persist the approved packet and exact purpose at the trusted owner boundary. |
+| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 1868 | (no docstring) |
+| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 1880 | Only the coordinator's owner channel may select or readmit a pin. |
+| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 1907 | (no docstring) |
+| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 1924 | (no docstring) |
+| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 1932 | (no docstring) |
+| `panel_check(state, admission, packet, qualification) -> None` | function | 1937 | (no docstring) |
+| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 2035 | (no docstring) |
+| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 2042 | (no docstring) |
+| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 2053 | (no docstring) |
+| `panel_answer(packet, raw) -> bool` | function | 2060 | (no docstring) |
+| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 2083 | (no docstring) |
+| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 2109 | (no docstring) |
+| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 2195 | (no docstring) |
+| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose, superseded) -> PanelG…` | function | 2221 | Return a gate-bearing result only while every admitted generation is current. |
+| `panel_api_request(projection, seat) -> bytes` | function | 2246 | Build a single-content, tool-free API request for the pinned endpoint. |
+| `panel_api_effort_contract(pin) -> str` | function | 2263 | Bind the accepted cap contract to the exact provider controls and backend. |
+| `panel_api_transport(pin) -> PanelTransport` | function | 2271 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
+| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2343 | Check the CLI's actual serialized request before it can reach the provider. |
+| `PanelWireAdmission` | class | 2387 | Forward one exact, independently approved request, including on CLI retry. |
+| `PanelWireAdmission.close(self) -> None` | method | 2401 | (no docstring) |
+| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2405 | (no docstring) |
+| `panel_wire_gateway(admission, forward)` | function | 2420 | Expose the one-use validator on an ephemeral, private loopback URL. |
+| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2475 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
+| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2504 | Limit files and exec to the runtime and egress to a single local gateway. |
+| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2532 | (no docstring) |
+| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2546 | (no docstring) |
+| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2559 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
+| `panel_synthesis(report, clusters) -> dict` | function | 2635 | Validate citations and derive the summary labels and coverage from retained answers. |
+| `current_panel_report(coordinator, round_id) -> dict` | function | 2689 | Read a finalized round from the authoritative coordinator. |
+| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 2702 | (no docstring) |
+| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 2709 | Derive a caller's frozen input from its brief and the current named revisions. |
+| `panel_brief(brief, profile, pinned, verdicts)` | function | 2737 | (no docstring) |
+| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose, *, superseded) -> dict` | function | 2748 | (no docstring) |
+| `cmd_panel_caller(args, settings) -> int` | function | 2760 | (no docstring) |
+| `cmd_panel_synthesis(args, settings) -> int` | function | 2774 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 2786 | (no docstring) |
+| `alive(pid) -> bool` | function | 2798 | (no docstring) |
+| `run_state(run) -> str` | function | 2806 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 2813 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 2821 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 2846 | (no docstring) |
+| `declarations(answer)` | function | 2892 | Read one seat's finding IDs, raising ValueError for ambiguous numbering. |
+| `numbered_findings(answer)` | function | 2933 | Read numeric subheadings only within an explicit findings or defects section. |
+| `plan_convergence(history)` | function | 2962 | Measure each seat independently. Missing evidence can establish no stop or permission. |
+| `plan_require(ok, message)` | function | 2998 | (no docstring) |
+| `plan_object(data)` | function | 3003 | (no docstring) |
+| `plan_marker(data, key)` | function | 3014 | (no docstring) |
+| `plan_grant(data, number, roadmap)` | function | 3023 | (no docstring) |
+| `plan_obligations(blobs)` | function | 3060 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
+| `plan_git(root, *args)` | function | 3092 | (no docstring) |
+| `selected_in_history(root, rev, pathspec)` | function | 3102 | (no docstring) |
+| `plan_subject(root, out, brief)` | function | 3107 | Recognize the input independently of round location or a removable selection line. |
+| `plan_run(run, reviewer, settings)` | function | 3125 | (no docstring) |
+| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3145 | (no docstring) |
+| `plan_ledger(root, data, answers, obligations, finished)` | function | 3170 | (no docstring) |
+| `PlanHistory` | class | 3176 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
+| `PlanHistory.git(self, *args)` | method | 3193 | (no docstring) |
+| `PlanHistory.ancestor(self, before, after)` | method | 3196 | (no docstring) |
+| `PlanHistory.tree(self, rev, *paths)` | method | 3201 | (no docstring) |
+| `PlanHistory.blobs(self, entries)` | method | 3208 | (no docstring) |
+| `PlanHistory.draft(self, rev)` | method | 3225 | (no docstring) |
+| `PlanHistory.check_live(self, files)` | method | 3236 | (no docstring) |
+| `PlanHistory.rounds(self)` | method | 3247 | Track original evidence even after deletion, replacement or renumbering. |
+| `PlanHistory.brief(self, out, files, number, prior)` | method | 3272 | (no docstring) |
+| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3295 | (no docstring) |
+| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3328 | (no docstring) |
+| `PlanHistory.retained(self, rounds, out)` | method | 3352 | (no docstring) |
+| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3366 | (no docstring) |
+| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3382 | (no docstring) |
+| `PlanHistory.roadmap_ruling(self)` | method | 3389 | Read the selected roadmap's ruling at the same revision as the plan set. |
+| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3401 | (no docstring) |
+| `PlanHistory.digest(self, blobs)` | method | 3427 | (no docstring) |
+| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3438 | Return an approval diagnostic without changing the project or coordinator. |
+| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3460 | Refuse before preconditions, and again at the actual launch boundary. |
+| `panel_plan_problem(packet, grant)` | function | 3478 | (no docstring) |
+| `plan_rows(text, rows, answers, obligations)` | function | 3493 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3544 | (no docstring) |
+| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3551 | Use the same ledger checks on a live file and its retained Git blob. |
+| `cmd_status(args, settings) -> int` | function | 3591 | (no docstring) |
+| `run_gh(args) -> str` | function | 3677 | (no docstring) |
+| `pr_view(number) -> dict` | function | 3687 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 3693 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 3739 | (no docstring) |
+| `main(argv, *, pending) -> int` | function | 3769 | (no docstring) |
 
 ## skills.milestone.process-roadmap.scripts.dispatch — `skills/milestone/process-roadmap/scripts/dispatch.py`
 Components: milestone.preview
@@ -1720,51 +1806,54 @@ Native milestone progress for phase_tool. Only transitions write a checkpoint.
 | `git(root, *args, data)` | function | 272 | (no docstring) |
 | `route(pl, args, tool, workflow)` | function | 279 | Use the invoking installation's existing provider and workflow checks. |
 | `Checkout` | class | 314 | One Git snapshot with byte checks independent of filters or assume-unchanged. |
-| `Checkout.history(self, rev, path)` | method | 337 | Follow the branch that introduced the file through ordinary merges. |
-| `Checkout.parent(self, rev, code)` | method | 346 | (no docstring) |
-| `Checkout.tree(self, rev, path)` | method | 351 | (no docstring) |
-| `Checkout.historical(self, rev, path, code)` | method | 365 | (no docstring) |
-| `Checkout.read(self, path, code, optional)` | method | 372 | (no docstring) |
-| `Checkout.crlf_checkout(self, path, data, work)` | method | 410 | Only the exact LF to CRLF expansion, without running Git filters. |
-| `Checkout.unchanged(self)` | method | 429 | (no docstring) |
-| `Checkout.publish_note(self, path, value, create, prefix, milestone)` | method | 437 | (no docstring) |
-| `scalar(text)` | function | 467 | Read one plain, single-quoted or JSON string, with an optional comment. |
-| `record_header(header)` | function | 485 | Parse the record's two levels of block mappings and lists. No YAML coercion. |
-| `check_sections(body, scope)` | function | 532 | (no docstring) |
-| `run_command(value)` | function | 560 | Recognize explicit collection options in quoted or compound commands. Never execute them. |
-| `record_fields(raw, name, scope)` | function | 573 | Recognize the block form of milestone-record-format.md and the phase extensions. |
-| `decision_note(raw, expected, *, decisions)` | function | 608 | Only a final, explicit machine decision can bind the surrounding native note. |
-| `verification()` | function | 620 | (no docstring) |
-| `roadmap(pl, args, tool, nn, state, path, replay)` | function | 626 | (no docstring) |
-| `Milestone` | class | 641 | (no docstring) |
-| `Milestone.companion(name, **extra)` | method | 666 | (no docstring) |
-| `Milestone.execution(self)` | method | 675 | (no docstring) |
-| `Milestone.tests(self)` | method | 681 | Load only the selected installation's helper, sharing this run's refusal type and Git API. |
-| `Milestone.read(self, rev, path, code)` | method | 687 | (no docstring) |
-| `Milestone.decision_row(self, rev, dec, marker)` | method | 695 | Return the unique human ruling for this exact re-lock, spend or adoption. |
-| `Milestone.owner_row(tool, register, dec, marker)` | method | 701 | (no docstring) |
-| `Milestone.legacy(self, rev, record, *, optional)` | method | 710 | Verify the first committed pin and the unchanged pair, including during replay. |
-| `Milestone.plan_review(self, revision, path, live)` | method | 745 | Verify the ruling at introduction. Later evidence cannot backfill it. |
-| `Milestone.ancestor(self, before, after)` | method | 760 | (no docstring) |
-| `Milestone.binding(self, rev, *, replay)` | method | 768 | (no docstring) |
-| `Milestone.inventory(self, rev, *, refresh)` | method | 793 | Check landing order on the base. Follow individual records through merges separately. |
-| `Milestone.latest(self, rev, scope, code)` | method | 816 | (no docstring) |
-| `Milestone.introduction(self, rev, path)` | method | 822 | (no docstring) |
-| `Milestone.record(self, revision, path, scope)` | method | 827 | (no docstring) |
-| `Milestone.original(self, landing, path, sha)` | method | 834 | A squash may retain the bytes but lose the parents. Require the actual proof. |
-| `Milestone.completion(self)` | method | 861 | Replay the same proof for a requested phase and each of its prerequisites. |
-| `Milestone.coverage(self, rev, receipt, spec)` | method | 920 | (no docstring) |
-| `Milestone.approval_at(self, rev)` | method | 975 | Validate a receipt against the plan gate, ruling and dependencies then present. |
-| `Milestone.approval_history(self, revision)` | method | 1033 | Validate the approval chain independently of later execution checkpoints. |
-| `Milestone.state(self, revision)` | method | 1077 | (no docstring) |
-| `Milestone.matches_previous(self, parent, path, previous)` | method | 1082 | (no docstring) |
-| `Milestone.other_goldens(self, rev, receipt, paths)` | method | 1087 | Account only for exact declarations approved for other units on this topic. |
-| `Milestone.checkpoint(self, revision, versions, latest)` | method | 1123 | (no docstring) |
-| `Milestone.branches(self, pl, tool, receipt, judge)` | method | 1151 | (no docstring) |
-| `Milestone.publish(self, checkpoint)` | method | 1168 | Serialize cooperating writers and replace only after rechecking the snapshot. |
-| `Milestone.publish_note(self, path, value, create, prefix)` | method | 1172 | (no docstring) |
-| `observe(pl, args, tool)` | function | 1176 | (no docstring) |
-| `run(pl, args, tool)` | function | 1304 | Check or advance exactly the requested milestone unit. |
+| `Checkout.history(self, rev, path)` | method | 339 | Follow the branch that introduced the file through ordinary merges. |
+| `Checkout.parent(self, rev, code)` | method | 348 | (no docstring) |
+| `Checkout.tree(self, rev, path)` | method | 353 | (no docstring) |
+| `Checkout.historical(self, rev, path, code)` | method | 367 | (no docstring) |
+| `Checkout.read(self, path, code, optional)` | method | 374 | (no docstring) |
+| `Checkout.crlf_checkout(self, path, data, work)` | method | 412 | Only the exact LF to CRLF expansion, without running Git filters. |
+| `Checkout.unchanged(self)` | method | 431 | (no docstring) |
+| `Checkout.publish_note(self, path, value, create, prefix, milestone)` | method | 439 | (no docstring) |
+| `scalar(text)` | function | 469 | Read one plain, single-quoted or JSON string, with an optional comment. |
+| `record_header(header)` | function | 487 | Parse the record's two levels of block mappings and lists. No YAML coercion. |
+| `check_sections(body, scope)` | function | 552 | (no docstring) |
+| `run_command(value)` | function | 577 | Recognize explicit collection options in quoted or compound commands. Never execute them. |
+| `record_fields(raw, name, scope)` | function | 590 | Recognize the block form of milestone-record-format.md and the phase extensions. |
+| `decision_note(raw, expected, *, decisions)` | function | 625 | Only a final, explicit machine decision can bind the surrounding native note. |
+| `verification()` | function | 637 | (no docstring) |
+| `roadmap(pl, args, tool, nn, state, path, replay)` | function | 643 | (no docstring) |
+| `Milestone` | class | 658 | (no docstring) |
+| `Milestone.companion(name, **extra)` | method | 683 | (no docstring) |
+| `Milestone.execution(self)` | method | 692 | (no docstring) |
+| `Milestone.tests(self)` | method | 698 | Load only the selected installation's helper, sharing this run's refusal type and Git API. |
+| `Milestone.read(self, rev, path, code)` | method | 704 | (no docstring) |
+| `Milestone.decision_row(self, rev, dec, marker)` | method | 712 | Return the unique human ruling for this exact re-lock, spend or adoption. |
+| `Milestone.owner_row(tool, register, dec, marker)` | method | 718 | (no docstring) |
+| `Milestone.legacy(self, rev, record, *, optional)` | method | 727 | Verify the first committed pin and the unchanged pair, including during replay. |
+| `Milestone.plan_review(self, revision, path, live)` | method | 762 | Verify the ruling at introduction. Later evidence cannot backfill it. |
+| `Milestone.ancestor(self, before, after)` | method | 777 | (no docstring) |
+| `Milestone.prerequisite_policy(self, rev)` | method | 785 | Follow plan rulings in order. Only the first ruling reads a project default. |
+| `Milestone.plan_prerequisites(self, plan, gate, rev)` | method | 804 | The plan ruling retains the declaration, input tree and transitive evidence digests. |
+| `Milestone.binding(self, rev, *, replay)` | method | 829 | (no docstring) |
+| `Milestone.inventory(self, rev, *, refresh)` | method | 855 | Check landing order on the base. Follow individual records through merges separately. |
+| `Milestone.latest(self, rev, scope, code)` | method | 878 | (no docstring) |
+| `Milestone.introduction(self, rev, path)` | method | 884 | (no docstring) |
+| `Milestone.cache_close(self, receipt)` | method | 889 | (no docstring) |
+| `Milestone.record(self, revision, path, scope)` | method | 912 | (no docstring) |
+| `Milestone.original(self, landing, path, sha)` | method | 919 | A squash may retain the bytes but lose the parents. Require the actual proof. |
+| `Milestone.completion(self)` | method | 946 | Replay the same proof for a requested phase and each of its prerequisites. |
+| `Milestone.coverage(self, rev, receipt, spec)` | method | 1005 | (no docstring) |
+| `Milestone.approval_at(self, rev)` | method | 1060 | Validate a receipt against the plan gate, ruling and dependencies then present. |
+| `Milestone.approval_history(self, revision)` | method | 1118 | Validate the approval chain independently of later execution checkpoints. |
+| `Milestone.state(self, revision)` | method | 1162 | (no docstring) |
+| `Milestone.matches_previous(self, parent, path, previous)` | method | 1167 | (no docstring) |
+| `Milestone.other_goldens(self, rev, receipt, paths)` | method | 1172 | Account only for exact declarations approved for other units on this topic. |
+| `Milestone.checkpoint(self, revision, versions, latest)` | method | 1208 | (no docstring) |
+| `Milestone.branches(self, pl, tool, receipt, judge)` | method | 1236 | (no docstring) |
+| `Milestone.publish(self, checkpoint)` | method | 1253 | Serialize cooperating writers and replace only after rechecking the snapshot. |
+| `Milestone.publish_note(self, path, value, create, prefix)` | method | 1257 | (no docstring) |
+| `observe(pl, args, tool)` | function | 1261 | (no docstring) |
+| `run(pl, args, tool)` | function | 1401 | Check or advance exactly the requested milestone unit. |
 
 ## skills.phase.process-phase.scripts.milestone_tests — `skills/phase/process-phase/scripts/milestone_tests.py`
 Components: phase.state
@@ -1813,306 +1902,337 @@ phase_tool.py: owns phase state and the planning checks (process-phase skill).
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `plugin_root(script)` | function | 80 | The plugin install that holds this script, or None. A plugin keeps it in |
-| `checkout_root() -> Path` | function | 89 | The git checkout that holds the working directory, or the working directory. |
-| `validate_paid_entries(entries)` | function | 141 | (no docstring) |
-| `load_settings(path) -> dict` | function | 169 | The settings; ValueError with the reason for a file this script cannot use. |
-| `ToolError` | class(Exception) | 267 | A domain (exit 1) or usage (exit 2) failure reported in the envelope. |
-| `Parser` | class(argparse.ArgumentParser) | 276 | ArgumentParser that raises instead of printing and exiting. |
-| `Parser.error(self, message)` | method | 279 | (no docstring) |
-| `today() -> str` | function | 286 | (no docstring) |
-| `norm_phase(value) -> str` | function | 290 | Normalise up to four numeric segments, padding the first to at least two digits. |
-| `phase_key(value) -> tuple` | function | 300 | Numeric segment ordering, with each parent before its insertions. |
-| `rel(root, path) -> str` | function | 305 | (no docstring) |
-| `issue(file, line, rule, message) -> dict` | function | 312 | (no docstring) |
-| `git(root, *args, env)` | function | 316 | Run git in root; return stdout or None when git is unavailable or fails. |
-| `find_root(explicit) -> Path` | function | 328 | (no docstring) |
-| `split_frontmatter(text)` | function | 341 | Return (frontmatter lines, body) or (None, text) when there is no frontmatter. |
-| `parse_frontmatter(text) -> dict` | function | 353 | (no docstring) |
-| `format_value(key, value) -> str` | function | 364 | (no docstring) |
-| `update_frontmatter(path, updates) -> None` | function | 370 | Rewrite flat keys in place, appending missing keys at the end of the block. |
-| `phase_list(raw) -> list` | function | 393 | (no docstring) |
-| `Planning` | class | 400 | Lazy accessors over the .planning/ directory of a repo root. |
-| `Planning.require(self) -> None` | method | 412 | (no docstring) |
-| `Planning.state(self) -> dict` | method | 417 | (no docstring) |
-| `Planning.roadmap_text(self) -> str` | method | 433 | (no docstring) |
-| `Planning.phases(self) -> list` | method | 437 | (no docstring) |
-| `Planning.phase(self, nn)` | method | 440 | (no docstring) |
-| `Planning.phase_dir(self, nn)` | method | 446 | (no docstring) |
-| `Planning.ensure_phase_dir(self, nn) -> Path` | method | 451 | (no docstring) |
-| `parse_roadmap(text) -> list` | function | 462 | Parse numbered roadmap sections and their '- **Field:** value' bullets. |
-| `public_phase(phase) -> dict` | function | 494 | (no docstring) |
-| `parse_requirements(text)` | function | 498 | Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]). |
-| `load_gates() -> dict` | function | 520 | (no docstring) |
-| `gates_for(nn) -> list` | function | 527 | (no docstring) |
-| `missing_artifacts(pl, nn, status) -> list` | function | 537 | (no docstring) |
-| `finished_elsewhere(phase, status) -> bool` | function | 563 | A complete phase whose roadmap block says it has no acceptance tests ("none: finished |
-| `open_phases(pl, completed) -> list` | function | 570 | Roadmap phases that are not complete, lowest first; those that can start come before blocked ones. |
-| `next_phase(pl, state) -> str` | function | 577 | Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one). |
-| `synced_commit_inspector(root) -> Path \| None` | function | 583 | Find the installer in the same delivered unit that manages the Git hook. |
-| `phase_readiness(pl, state)` | function | 601 | Observe project checks from the live checkout, using the delivered inspector. |
-| `retained_blobs(root, ids)` | function | 638 | Read the selected Git objects once, without checkout or index access. |
-| `retained_drafts(root, revision, paths)` | function | 656 | Replay path deltas in first-parent order, including deletions and reversions. |
-| `planning_fields(pairs)` | function | 687 | (no docstring) |
-| `unfenced_lines(text)` | function | 694 | Yield one entry per physical line, using None for fences and their contents. |
-| `planning_rows(text, marker)` | function | 710 | (no docstring) |
-| `obligation_map(text)` | function | 719 | (no docstring) |
-| `outside_scope(rows)` | function | 731 | (no docstring) |
-| `planning_headings(data)` | function | 735 | Locate real headings in the original bytes, including CRLF and non-ASCII text. |
-| `phase_sections(data)` | function | 746 | Level-three details and unnumbered verification headings stay in the phase. |
-| `roadmap_identity(files)` | function | 761 | (no docstring) |
-| `gate_count(text)` | function | 766 | (no docstring) |
-| `measure_draft(files, milestone, revision)` | function | 781 | Separate the plan total from each local section or file. Never fold specs into plan words. |
-| `obligation_changes(old, current)` | function | 812 | (no docstring) |
-| `growth_item(history, current)` | function | 823 | Keep the first retained bytes and the last version distinct from the current one. |
-| `producer_order(name)` | function | 837 | (no docstring) |
-| `planning_signals(items)` | function | 843 | (no docstring) |
-| `growth_view(pl, folder, phase, milestone)` | function | 862 | (no docstring) |
-| `estimate_ranges(data, spec)` | function | 896 | (no docstring) |
-| `frozen_estimate(revision, digest, files, *, spec)` | function | 923 | (no docstring) |
-| `roadmap_estimate(files, phase, revision)` | function | 935 | (no docstring) |
-| `prose_decision(ruling)` | function | 955 | Recognize an explicit decision immediately preceding the bound inputs. |
-| `prose_estimate(files, folder, milestone, phase, revision)` | function | 967 | (no docstring) |
-| `native_estimates(pl, milestone, phase, base)` | function | 985 | Replay the existing approval chain entirely at the chosen revision. |
-| `estimate_history(pl, milestone, phase, base)` | function | 1007 | Only a binding still present at base can supply the denominator. |
-| `cost_category(path)` | function | 1029 | (no docstring) |
-| `added_lines(root, base, candidate)` | function | 1042 | (no docstring) |
-| `actual_paths(root, base, candidate)` | function | 1056 | (no docstring) |
-| `measured_category(paths, estimate, original)` | function | 1066 | (no docstring) |
-| `cost_comparison(root, base, candidate, history, approved, reason)` | function | 1081 | (no docstring) |
-| `estimate_actual(pl, milestone, phase, base, candidate)` | function | 1097 | (no docstring) |
-| `planning_status(pl, args)` | function | 1116 | (no docstring) |
-| `cmd_status(pl, args) -> dict` | function | 1142 | (no docstring) |
-| `ontology_governed(root) -> bool` | function | 1217 | A repository opts in through its policy, including one removed only locally. |
-| `ontology_workflow_lock(pl, command)` | function | 1227 | Serialize the actual planning mutation as well as its admission record. |
-| `ontology_call(pl, *command) -> None` | function | 1239 | Use the shared admission command for repositories with an owner policy. |
-| `require_ontology_start(pl, kind, target) -> None` | function | 1272 | (no docstring) |
-| `cmd_setup(pl, args) -> dict` | function | 1278 | Create the planning files a new project needs; never overwrites an existing file. |
-| `roadmap_mvp(pl, nn)` | function | 1324 | Read the initialization receipt independently of the editable CONTEXT. |
-| `cmd_init(pl, args) -> dict` | function | 1350 | (no docstring) |
-| `cmd_roadmap(pl, args) -> dict` | function | 1404 | (no docstring) |
-| `check_top_level(pl) -> list` | function | 1422 | (no docstring) |
-| `check_state(pl) -> list` | function | 1427 | (no docstring) |
-| `check_roadmap(pl) -> list` | function | 1441 | (no docstring) |
-| `coverage(pl) -> dict` | function | 1492 | (no docstring) |
-| `check_requirements(pl) -> list` | function | 1506 | (no docstring) |
-| `check_docs(pl) -> list` | function | 1527 | (no docstring) |
-| `check_ignored(pl) -> list` | function | 1542 | (no docstring) |
-| `check_skill(root, skill_dir) -> list` | function | 1559 | (no docstring) |
-| `check_skills(pl) -> list` | function | 1587 | (no docstring) |
-| `hashable(path) -> bool` | function | 1610 | (no docstring) |
-| `acceptance_files(root, nn) -> dict` | function | 1615 | Hash acceptance files belonging to this exact phase. |
-| `fixture_files(root, declared) -> dict` | function | 1628 | sha256 of declared fixture files; a directory entry expands to every file under it. |
-| `current_fixture_hashes(root, locked) -> dict` | function | 1649 | (no docstring) |
-| `testlock_payload(lock)` | function | 1653 | (no docstring) |
-| `roadmap_premises(pl, nn, locked)` | function | 1702 | Read the shared declarations only when used, including in partial syncs. |
-| `premise_issues(pl, nn, payload)` | function | 1722 | (no docstring) |
-| `check_testlock(pl, nn) -> list` | function | 1736 | (no docstring) |
-| `check_all_testlocks(pl) -> list` | function | 1786 | (no docstring) |
-| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 1794 | (no docstring) |
-| `dedup_require(test, message)` | function | 1810 | (no docstring) |
-| `dedup_revision(root, value, explicit)` | function | 1815 | (no docstring) |
-| `dedup_path(value)` | function | 1824 | (no docstring) |
-| `dedup_digest(data)` | function | 1830 | (no docstring) |
-| `dedup_bytes(data)` | function | 1834 | The exact bytes dedup_publish writes for a record. |
-| `dedup_publish(root, path, data)` | function | 1839 | Link a complete temporary file into place. Existing identities can only be retried. |
-| `dedup_read(root, path)` | function | 1856 | (no docstring) |
-| `dedup_locations(pl, nn)` | function | 1876 | (no docstring) |
-| `dedup_init(pl, nn, approved, plan, base)` | function | 1882 | (no docstring) |
-| `dedup_lock(pl)` | function | 1918 | (no docstring) |
-| `cmd_dedup_init(pl, args)` | function | 1925 | (no docstring) |
-| `dedup_legacy(root, contract, path)` | function | 1934 | (no docstring) |
-| `dedup_unit(row)` | function | 1941 | (no docstring) |
-| `dedup_declarations(plan, *, unique)` | function | 1948 | (no docstring) |
-| `dedup_dependency(plans, consumer, producer)` | function | 1963 | (no docstring) |
-| `dedup_entry(root, rev, path)` | function | 1978 | Read a Git entry without resolving link targets or opening a submodule. |
-| `dedup_source(root, rev, path, entry)` | function | 1987 | (no docstring) |
-| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 1997 | (no docstring) |
-| `plan_index_settings(root, revision)` | function | 2090 | Read plugin or synced settings, including the delivery location at a historical revision. |
-| `receipt_version_one(receipt) -> bool` | function | 2117 | A search receipt object at version 1; a JSON boolean is not an integer version. |
-| `plan_reuse_fields(text, *, legacy) -> dict` | function | 2122 | The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section. |
-| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 2144 | Require component search evidence only for an explicitly checked plan. |
-| `plan_reuse_messages(root, text, filename, accepted, fields) -> list` | function | 2159 | The ## Reuse problems of one plan read with the given fields; appends accepted evidence. |
-| `scalar(text) -> str` | function | 2207 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
-| `frontmatter_list(text, key) -> list` | function | 2216 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
-| `listed(value, pattern) -> list` | function | 2236 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
-| `parse_plan(text, *, unique) -> dict` | function | 2249 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
-| `phase_plans(pl, nn) -> dict` | function | 2306 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
-| `overlap(a, b) -> bool` | function | 2316 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
-| `index_paths() -> tuple` | function | 2336 | The component index as (files, folders): the catalog and what is generated beside it. |
-| `inside(entry, entries) -> bool` | function | 2343 | Whether everything an entry names is named by one of `entries` too. |
-| `track_cap(root)` | function | 2349 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
-| `plan_order(nn, plans) -> tuple` | function | 2364 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
-| `wave_shared_paths()` | function | 2398 | Index outputs, the capabilities file and configured paths shared by plans. |
-| `check_plan_order(pl, nn, plans) -> tuple` | function | 2404 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
-| `traceability_ids(cell) -> list` | function | 2457 | Return every quoted ID in a strict cell, or none if any part is malformed. |
-| `traceability(text, *, strict) -> tuple` | function | 2485 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
-| `test_path(folder, name) -> str` | function | 2517 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
-| `locked_contracts(folder, rows, files, approved)` | function | 2523 | Read every declared contract before freezing or comparing the approved set. |
-| `prototype_inputs(pl, nn, approved)` | function | 2537 | Validate the same inputs at the tests gate and immediately before publication. |
-| `prototype_lock(pl, nn, contract)` | function | 2550 | Keep the test lock fixed from tests_approved through integration and replay. |
-| `prototype_node(first)` | function | 2562 | (no docstring) |
-| `check_prototype(pl, nn, plans, folder, rows)` | function | 2570 | Bind the first wave to a locked contract task. Independent leaves can share it. |
-| `check_plans(pl, nn) -> tuple` | function | 2590 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
-| `check_scope(pl, nn, base) -> tuple` | function | 2657 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
-| `check_capabilities(pl) -> list` | function | 2710 | Compare generated capability bytes without loading the product or writing files. |
-| `heading_words(title) -> set` | function | 2741 | (no docstring) |
-| `template_sections(path)` | function | 2745 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
-| `citation_words(rest)` | function | 2756 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
-| `check_template_citations(pl) -> list` | function | 2765 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
-| `merge_base(pl)` | function | 2795 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
-| `diff_entries(name_status)` | function | 2808 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
-| `changed_paths(name_status)` | function | 2819 | Paths in a name-status diff, including each endpoint of a rename or copy. |
-| `check_rule_decs(pl) -> list` | function | 2825 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
-| `markdown_tables(text) -> list` | function | 2857 | Return pipe tables as lists of (line number, cells), excluding separators. |
-| `FrontToken` | class(NamedTuple) | 2878 | (no docstring) |
-| `SettingError` | class(NamedTuple) | 2885 | (no docstring) |
-| `ProveSettings` | class(NamedTuple) | 2892 | (no docstring) |
-| `TrialPins` | class(NamedTuple) | 2900 | (no docstring) |
-| `trial_home(pl, nn)` | function | 3161 | (no docstring) |
-| `read_trials(home)` | function | 3178 | (no docstring) |
-| `trial_registration(pl, nn, trial_id)` | function | 3210 | (no docstring) |
-| `trial_gnd(pl)` | function | 3218 | Use the same configured command for experiments, status and rule judgments. |
-| `experiment_call(pl, *args)` | function | 3242 | (no docstring) |
-| `experiment_list(pl, home)` | function | 3253 | (no docstring) |
-| `experiment_outcomes(pl, folder)` | function | 3258 | Read individual experiment outcomes from GND's native schema. |
-| `trial_directory(home, ident)` | function | 3288 | (no docstring) |
-| `trial_folders(home)` | function | 3293 | Match GND's recursive experiment inventory, without descending directory links. |
-| `conclusions_digest(folder)` | function | 3303 | (no docstring) |
-| `is_trial_branch(name, nn)` | function | 3317 | (no docstring) |
-| `trial_branches(pl, nn)` | function | 3325 | (no docstring) |
-| `trial_branch(row, native, nn)` | function | 3332 | (no docstring) |
-| `trial_metadata(home, row, native)` | function | 3337 | (no docstring) |
-| `trial_status(pl, nn)` | function | 3351 | (no docstring) |
-| `literal_cell(cell)` | function | 3387 | The literal value of a plain cell or a complete Markdown inline code span. |
-| `trial_facts(pl, nn, methods)` | function | 3396 | (no docstring) |
-| `registration_lock(lock, error)` | function | 3492 | Keep the lock stable across replacements of a registration file. |
-| `save_trials(home, rows)` | function | 3508 | (no docstring) |
-| `cmd_trial(pl, args)` | function | 3519 | (no docstring) |
-| `ProveBlocks` | class(NamedTuple) | 3605 | (no docstring) |
-| `check_claim_controls(pl, nn, methods, *, facts, retained, text, path) -> list` | function | 3892 | Use the same trial facts even when the plain-folder rule judge is unavailable. |
-| `check_challenge(pl, nn, methods, *, facts, notes) -> list` | function | 4426 | Report supplied evidence by default. A frozen corpus has no subject observations. |
-| `ProveSelection` | class(NamedTuple) | 4548 | (no docstring) |
-| `check_prove(pl, nn, notes) -> list` | function | 4595 | (no docstring) |
-| `audit_scope(pl, scope)` | function | 4633 | (no docstring) |
-| `audit_definitions(data)` | function | 4645 | All definitions, including private, nested and conditional functions, with qualified names. |
-| `audit_commit(root, rev)` | function | 4659 | (no docstring) |
-| `audit_source_roots(pl, revision)` | function | 4667 | (no docstring) |
-| `audit_product(pl, roots, name)` | function | 4672 | Classify a committed path consistently for audit packets and wave boundaries. |
-| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 4686 | (no docstring) |
-| `audit_round(home, number)` | function | 4779 | (no docstring) |
-| `audit_review_settings(helper, root)` | function | 4786 | (no docstring) |
-| `cmd_dedup_audit(pl, args)` | function | 4793 | (no docstring) |
-| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 4827 | (no docstring) |
-| `audit_answer(raw, parse)` | function | 4850 | (no docstring) |
-| `audit_answer_rows(raw, packet, packet_file_sha256, helper, *, substitute)` | function | 4858 | Decode a reviewer answer, validate packet/candidate binding and coverage, and return rows by id. |
-| `audit_ordinary_file(root, base_dir, path, label)` | function | 4881 | (no docstring) |
-| `audit_decision_reuse(pl, nn, original_candidate, candidate, decision, decision_path)` | function | 4888 | Reuse an audited packet only when candidate is its direct child adding one validated DEC. |
-| `audit_receipt_inputs(pl, evidence_root, packet, packet_bytes, alt_brief, helper)` | function | 4905 | (no docstring) |
-| `audit_review_receipt(pl, nn, scope, packet, packet_bytes, review, expected_reviewer, helper, settin…` | function | 4947 | (no docstring) |
-| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain, review_receipt, decision, deci…` | function | 5028 | (no docstring) |
-| `cmd_wave_exposure(pl, args)` | function | 5726 | Preview or compare a committed roadmap wave without admitting it. |
-| `wave_layout(pl, nn)` | function | 5766 | (no docstring) |
-| `wave_home(home, plans, waves, w)` | function | 5818 | (no docstring) |
-| `wave_attempt(home, restart)` | function | 5824 | (no docstring) |
-| `wave_record(pl, folder, name)` | function | 5832 | (no docstring) |
-| `wave_decision(pl, nn, base, tip, dec)` | function | 5838 | Verify the decision at the reviewed revision and permit only its own addition. |
-| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 5856 | Allow an exact Markdown rename inside one other phase, away from evidence. |
-| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 5876 | (no docstring) |
-| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 5901 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
-| `decision_cells(row)` | function | 5914 | Read the cells of a decision row, preserving escaped pipes inside cells. |
-| `ApprovalText` | class(HTMLParser) | 5950 | Keep visible text and omit the contents of HTML strikethrough elements. |
-| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 5958 | (no docstring) |
-| `ApprovalText.handle_endtag(self, tag)` | method | 5965 | (no docstring) |
-| `ApprovalText.handle_data(self, data)` | method | 5970 | (no docstring) |
-| `ApprovalText.handle_comment(self, data)` | method | 5974 | (no docstring) |
-| `approval_link_end(cell, start)` | function | 5980 | Return the end of a complete inline link target, including its optional title. |
-| `approval_inline_text(cell, marker)` | function | 6014 | Protect literal code and omit Markdown link metadata before parsing HTML. |
-| `approval_markers(cell, pattern)` | function | 6056 | Recognize complete markers in visible, uncrossed text. |
-| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 6072 | (no docstring) |
-| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy, re…` | function | 6086 | (no docstring) |
-| `wave_registration_only(before, after, *, extra_fields)` | function | 6132 | (no docstring) |
-| `wave_supervisor_locks(pl, nn, changed)` | function | 6143 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
-| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 6154 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
-| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 6213 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
-| `wave_evidence_blob(root, revision, path)` | function | 6247 | (no docstring) |
-| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 6255 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
-| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 6291 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
-| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 6325 | Plans of the approved inventory at old whose wave has admission evidence at current. |
-| `wave_planning_appends(pl, nn, old, current, changed)` | function | 6356 | Admit append-only edits to the phase's own planning notes between waves (#134). |
-| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 6369 | Recognize committed additions between accepted waves by their plan-set manifests. |
-| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 6427 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
-| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 6449 | (no docstring) |
-| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 6453 | (no docstring) |
-| `prototype_proof(pl, nn, tip, receipt, run_pytest, *, prototype_base)` | function | 6471 | Observe the exact prototype call once, then verify its saved inputs and reports. |
-| `gap_prototype(pl, nn, plans, evidence)` | function | 6508 | A gap can change later plans, never the admitted prototype or its observation. |
-| `wave_recorded_receipts(findings)` | function | 6531 | (no docstring) |
-| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 6543 | Re-derive waived findings and bind them to the integration's original result. |
-| `WaveMoved` | class(ValueError) | 6559 | The phase branch moved after the last accepted integration; carries both commits. |
-| `wave_moved_waivable(pl, nn, last, head)` | function | 6569 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
-| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 6593 | (no docstring) |
-| `wave_context(pl, nn)` | function | 6614 | (no docstring) |
-| `wave_adoption(pl, nn, ref, tip, reviewed, decision, *, run_pytest)` | function | 6626 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
-| `require_retained_adoption(pl, nn, state)` | function | 6657 | Require the committed adoption receipt retained by the implementation gate. |
-| `cmd_wave_adopt(pl, args)` | function | 6675 | (no docstring) |
-| `wave_producers(pl, names, plans, head)` | function | 6692 | (no docstring) |
-| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 6728 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
-| `cmd_wave(pl, args)` | function | 6757 | (no docstring) |
-| `cmd_check(pl, args) -> dict` | function | 6899 | (no docstring) |
-| `cmd_req_coverage(pl, args) -> dict` | function | 6968 | (no docstring) |
-| `require_dec(pl, dec, *, hook_phase) -> str` | function | 6980 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
-| `cmd_testlock(pl, args) -> dict` | function | 7000 | (no docstring) |
-| `set_roadmap_status(pl, nn, status) -> bool` | function | 7048 | (no docstring) |
-| `evidence_problems(pl, nn) -> list` | function | 7060 | (no docstring) |
-| `roadmap_plan_review(pl, paths)` | function | 7068 | Reuse the installed alias or a synced copy beside phase_tool. |
-| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 7107 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
-| `cmd_advance(pl, args) -> dict` | function | 7198 | (no docstring) |
-| `advance_locked(pl, args) -> dict` | function | 7205 | (no docstring) |
-| `phase_registrations(state)` | function | 7310 | Explicit local branches by phase, including the single name in older state files. |
-| `switched_phase_branches(state, nn)` | function | 7330 | Save the departing phase's primary registration before an enabled project advances. |
-| `local_branch_tips(pl, base)` | function | 7339 | (no docstring) |
-| `branch_facts(pl, nn, state, trials)` | function | 7349 | Observe local commits relative to the base and the phase's other registered heads. |
-| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 7390 | Observe the supplied unit's paths, independently of its planning format. |
-| `check_phase_branches(pl, nn, state, trials)` | function | 7425 | (no docstring) |
-| `require_phase_branches(pl, nn, state)` | function | 7431 | (no docstring) |
-| `cmd_branch(pl, args) -> dict` | function | 7439 | Show the primary branch, set it, or register an existing local branch for the phase. |
-| `phase_branch_command(pl, args)` | function | 7451 | (no docstring) |
-| `validate_requirements(pl, completed) -> int` | function | 7486 | (no docstring) |
-| `cmd_activate(pl, args) -> dict` | function | 7502 | (no docstring) |
-| `protected_safety_tool(root, revision, directory)` | function | 7521 | Copy committed verifier modules before trusting code selected by a phase. |
-| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 7542 | Use the shared comparison at regular phase entry and completion. |
-| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 7579 | Capture the reach baseline on entry and verify it before marking completion. |
-| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 7632 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
-| `cmd_complete(pl, args) -> dict` | function | 7644 | (no docstring) |
-| `module_name(token)` | function | 7705 | (no docstring) |
-| `cmd_migration_check(pl, args) -> dict` | function | 7715 | (no docstring) |
-| `golden_base(pl, state, explicit)` | function | 7744 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
-| `rehearsal_json(value) -> str` | function | 7758 | (no docstring) |
-| `rehearsal_store(path, value) -> None` | function | 7762 | Publish a completed receipt or probe result without exposing a partial write. |
-| `rehearsal_folder(pl, nn) -> Path` | function | 7775 | (no docstring) |
-| `rehearsal_snapshot(root, paths) -> tuple` | function | 7785 | Hash tracked and nonignored untracked files, including Git's executable mode. |
-| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 7820 | Only committed, unmodified records for this exact launch are potential overrides. |
-| `cmd_rehearsal(pl, args) -> dict` | function | 7845 | (no docstring) |
-| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 7924 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
-| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 7969 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
-| `probe_rehearsals(pl, nn) -> list` | function | 8020 | (no docstring) |
-| `check_rehearsal_probes(pl, nn) -> list` | function | 8024 | (no docstring) |
-| `cmd_golden_diff(pl, args) -> dict` | function | 8028 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
-| `cmd_evidence_check(pl, args) -> dict` | function | 8048 | (no docstring) |
-| `trial_checker(pl) -> Path` | function | 8098 | (no docstring) |
-| `judge_phase_facts(pl, facts, family) -> list` | function | 8115 | (no docstring) |
-| `cmd_facts(pl, args) -> dict` | function | 8140 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
-| `native_adapter()` | function | 8197 | Keep partial syncs usable without the optional progress adapter. |
-| `governed_call(root, *command, private)` | function | 8205 | Only the operator-selected full release handles private driver input. |
-| `governed_target(root, branch)` | function | 8220 | (no docstring) |
-| `governed_phase(pl, args, action, phase, branch, milestone)` | function | 8228 | (no docstring) |
-| `governed_replay(root, rev, branch)` | function | 8246 | (no docstring) |
-| `cmd_milestone(pl, args)` | function | 8260 | (no docstring) |
-| `SingleValue` | class(argparse.Action) | 8264 | Reject conflicting unit selectors instead of silently using the last. |
-| `governed_options(parser)` | function | 8284 | (no docstring) |
-| `build_parser() -> Parser` | function | 8290 | (no docstring) |
-| `render_md(env) -> str` | function | 8444 | (no docstring) |
-| `main(argv) -> int` | function | 8464 | (no docstring) |
+| `plugin_root(script)` | function | 83 | The plugin install that holds this script, or None. A plugin keeps it in |
+| `checkout_root() -> Path` | function | 92 | The git checkout that holds the working directory, or the working directory. |
+| `validate_paid_entries(entries)` | function | 144 | (no docstring) |
+| `load_settings(path) -> dict` | function | 172 | The settings; ValueError with the reason for a file this script cannot use. |
+| `ToolError` | class(Exception) | 270 | A domain (exit 1) or usage (exit 2) failure reported in the envelope. |
+| `Parser` | class(argparse.ArgumentParser) | 279 | ArgumentParser that raises instead of printing and exiting. |
+| `Parser.error(self, message)` | method | 282 | (no docstring) |
+| `today() -> str` | function | 289 | (no docstring) |
+| `norm_phase(value) -> str` | function | 293 | Normalise up to four numeric segments, padding the first to at least two digits. |
+| `phase_key(value) -> tuple` | function | 303 | Numeric segment ordering, with each parent before its insertions. |
+| `rel(root, path) -> str` | function | 308 | (no docstring) |
+| `issue(file, line, rule, message) -> dict` | function | 315 | (no docstring) |
+| `git(root, *args, env)` | function | 319 | Run git in root; return stdout or None when git is unavailable or fails. |
+| `find_root(explicit) -> Path` | function | 331 | (no docstring) |
+| `split_frontmatter(text)` | function | 344 | Return (frontmatter lines, body) or (None, text) when there is no frontmatter. |
+| `parse_frontmatter(text) -> dict` | function | 356 | (no docstring) |
+| `format_value(key, value) -> str` | function | 367 | (no docstring) |
+| `update_frontmatter(path, updates) -> None` | function | 373 | Rewrite flat keys in place, appending missing keys at the end of the block. |
+| `phase_list(raw) -> list` | function | 396 | (no docstring) |
+| `Planning` | class | 403 | Lazy accessors over the .planning/ directory of a repo root. |
+| `Planning.require(self) -> None` | method | 415 | (no docstring) |
+| `Planning.state(self) -> dict` | method | 420 | (no docstring) |
+| `Planning.roadmap_text(self) -> str` | method | 436 | (no docstring) |
+| `Planning.phases(self) -> list` | method | 440 | (no docstring) |
+| `Planning.phase(self, nn)` | method | 443 | (no docstring) |
+| `Planning.phase_dir(self, nn)` | method | 449 | (no docstring) |
+| `Planning.ensure_phase_dir(self, nn) -> Path` | method | 454 | (no docstring) |
+| `parse_roadmap(text) -> list` | function | 465 | Parse numbered roadmap sections and their '- **Field:** value' bullets. |
+| `public_phase(phase) -> dict` | function | 497 | (no docstring) |
+| `parse_requirements(text)` | function | 501 | Return (u_ids {id: line}, reqs [{id, u, phases, status, line, raw}]). |
+| `load_gates() -> dict` | function | 523 | (no docstring) |
+| `gates_for(nn) -> list` | function | 530 | (no docstring) |
+| `missing_artifacts(pl, nn, status) -> list` | function | 540 | (no docstring) |
+| `finished_elsewhere(phase, status) -> bool` | function | 566 | A complete phase whose roadmap block says it has no acceptance tests ("none: finished |
+| `open_phases(pl, completed) -> list` | function | 573 | Roadmap phases that are not complete, lowest first; those that can start come before blocked ones. |
+| `next_phase(pl, state) -> str` | function | 580 | Lowest incomplete roadmap phase whose dependencies are complete (else the lowest incomplete one). |
+| `synced_commit_inspector(root) -> Path \| None` | function | 586 | Find the installer in the same delivered unit that manages the Git hook. |
+| `phase_readiness(pl, state)` | function | 604 | Observe project checks from the live checkout, using the delivered inspector. |
+| `retained_blobs(root, ids)` | function | 641 | Read the selected Git objects once, without checkout or index access. |
+| `retained_drafts(root, revision, paths)` | function | 659 | Replay path deltas in first-parent order, including deletions and reversions. |
+| `planning_fields(pairs)` | function | 690 | (no docstring) |
+| `unfenced_lines(text)` | function | 697 | Yield one entry per physical line, using None for fences and their contents. |
+| `planning_rows(text, marker)` | function | 713 | (no docstring) |
+| `obligation_map(text)` | function | 722 | (no docstring) |
+| `outside_scope(rows)` | function | 734 | (no docstring) |
+| `planning_headings(data)` | function | 738 | Locate real headings in the original bytes, including CRLF and non-ASCII text. |
+| `phase_sections(data)` | function | 749 | Level-three details and unnumbered verification headings stay in the phase. |
+| `roadmap_identity(files)` | function | 764 | (no docstring) |
+| `gate_count(text)` | function | 769 | (no docstring) |
+| `measure_draft(files, milestone, revision)` | function | 784 | Separate the plan total from each local section or file. Never fold specs into plan words. |
+| `obligation_changes(old, current)` | function | 815 | (no docstring) |
+| `growth_item(history, current)` | function | 826 | Keep the first retained bytes and the last version distinct from the current one. |
+| `producer_order(name)` | function | 840 | (no docstring) |
+| `planning_signals(items)` | function | 846 | (no docstring) |
+| `growth_view(pl, folder, phase, milestone)` | function | 865 | (no docstring) |
+| `estimate_ranges(data, spec)` | function | 899 | (no docstring) |
+| `frozen_estimate(revision, digest, files, *, spec)` | function | 926 | (no docstring) |
+| `roadmap_estimate(files, phase, revision)` | function | 938 | (no docstring) |
+| `prose_decision(ruling)` | function | 966 | Recognize an explicit decision immediately preceding the bound inputs. |
+| `prose_estimate(files, folder, milestone, phase, revision)` | function | 978 | (no docstring) |
+| `native_estimates(pl, milestone, phase, base)` | function | 996 | Replay the existing approval chain entirely at the chosen revision. |
+| `estimate_history(pl, milestone, phase, base)` | function | 1018 | Only a binding still present at base can supply the denominator. |
+| `cost_category(path)` | function | 1040 | (no docstring) |
+| `added_lines(root, base, candidate)` | function | 1053 | (no docstring) |
+| `actual_paths(root, base, candidate)` | function | 1067 | (no docstring) |
+| `measured_category(paths, estimate, original)` | function | 1077 | (no docstring) |
+| `cost_comparison(root, base, candidate, history, approved, reason)` | function | 1092 | (no docstring) |
+| `estimate_actual(pl, milestone, phase, base, candidate)` | function | 1108 | (no docstring) |
+| `planning_status(pl, args)` | function | 1127 | (no docstring) |
+| `cmd_status(pl, args) -> dict` | function | 1228 | (no docstring) |
+| `ontology_governed(root) -> bool` | function | 1304 | A repository opts in through its policy, including one removed only locally. |
+| `ontology_workflow_lock(pl, command)` | function | 1314 | Serialize the actual planning mutation as well as its admission record. |
+| `roadmap_delivery(root, target)` | function | 1326 | Resolve the admission module and its imports from the selected installation. |
+| `roadmap_hold(proc, command)` | function | 1363 | Translate a complete pending reply, leaving other failures to the caller. |
+| `ontology_call(pl, *command, delivery) -> None` | function | 1389 | Run the selected admission command and translate its hold into the planning envelope. |
+| `require_current_index(pl, target) -> None` | function | 1428 | Recheck ongoing work without requiring a clean tree or creating an ownership request. |
+| `require_ontology_start(pl, kind, target, *, roadmap_entry) -> None` | function | 1434 | (no docstring) |
+| `cmd_setup(pl, args) -> dict` | function | 1447 | Create the planning files a new project needs; never overwrites an existing file. |
+| `roadmap_mvp(pl, nn)` | function | 1493 | Read the initialization receipt independently of the editable CONTEXT. |
+| `cmd_init(pl, args) -> dict` | function | 1519 | (no docstring) |
+| `cmd_roadmap(pl, args) -> dict` | function | 1573 | (no docstring) |
+| `check_top_level(pl) -> list` | function | 1591 | (no docstring) |
+| `check_state(pl) -> list` | function | 1596 | (no docstring) |
+| `check_roadmap(pl) -> list` | function | 1610 | (no docstring) |
+| `coverage(pl) -> dict` | function | 1661 | (no docstring) |
+| `check_requirements(pl) -> list` | function | 1675 | (no docstring) |
+| `check_docs(pl) -> list` | function | 1696 | (no docstring) |
+| `check_ignored(pl) -> list` | function | 1711 | (no docstring) |
+| `check_skill(root, skill_dir) -> list` | function | 1728 | (no docstring) |
+| `check_skills(pl) -> list` | function | 1756 | (no docstring) |
+| `hashable(path) -> bool` | function | 1779 | (no docstring) |
+| `acceptance_files(root, nn) -> dict` | function | 1784 | Hash acceptance files belonging to this exact phase. |
+| `fixture_files(root, declared) -> dict` | function | 1797 | sha256 of declared fixture files; a directory entry expands to every file under it. |
+| `current_fixture_hashes(root, locked) -> dict` | function | 1818 | (no docstring) |
+| `testlock_payload(lock)` | function | 1822 | (no docstring) |
+| `adoption_setting(root, revision)` | function | 1871 | (no docstring) |
+| `adoption_policy(selected, expected)` | function | 1894 | Compare a declaration with a prospective mode or a previously approved scope. |
+| `prerequisite_selection(data, required)` | function | 1916 | (no docstring) |
+| `PrerequisiteCheck` | class(NamedTuple) | 1924 | (no docstring) |
+| `prerequisite_declarations(data, marker)` | function | 1929 | (no docstring) |
+| `prerequisite_blob(root, revision, name)` | function | 1940 | (no docstring) |
+| `prerequisite_tree(root, revision, name, helper)` | function | 1946 | (no docstring) |
+| `prerequisite_input(root, asset, revision, helper)` | function | 1961 | (no docstring) |
+| `omission_fact(proof, asset)` | function | 1989 | (no docstring) |
+| `prerequisite_observation(root, edge, scope, revision, helper, approval)` | function | 2003 | (no docstring) |
+| `prerequisite_facts(root, data, *, revision, approval)` | function | 2038 | (no docstring) |
+| `check_prerequisites(root, data, *, revision, required, verified, approval, policy)` | function | 2068 | (no docstring) |
+| `roadmap_prerequisites(pl, nn, *, required, revision, verified, approval, policy)` | function | 2088 | (no docstring) |
+| `plan_set_id(files, selection)` | function | 2104 | (no docstring) |
+| `pre_catalog_mode(pl, nn, mode, revision)` | function | 2109 | A future selection cannot change a phase already approved without a plan set. |
+| `roadmap_approval(pl, nn, catalog, verified)` | function | 2139 | Read the original mode at approval and the last declaration before an amendment. |
+| `retained_prerequisites(pl, nn, catalog, candidate, *, proposal, required, approving)` | function | 2183 | (no docstring) |
+| `prerequisite_catalog(pl, nn)` | function | 2206 | (no docstring) |
+| `prerequisite_proposal(pl, args)` | function | 2218 | (no docstring) |
+| `cmd_adoption(pl, args)` | function | 2237 | (no docstring) |
+| `roadmap_premises(pl, nn, locked)` | function | 2273 | Read the shared declarations only when used, including in partial syncs. |
+| `premise_issues(pl, nn, payload)` | function | 2293 | (no docstring) |
+| `check_testlock(pl, nn) -> list` | function | 2307 | (no docstring) |
+| `check_all_testlocks(pl) -> list` | function | 2357 | (no docstring) |
+| `check_doc_file(root, path, rule, needs_tests) -> list` | function | 2365 | (no docstring) |
+| `dedup_require(test, message)` | function | 2381 | (no docstring) |
+| `dedup_revision(root, value, explicit)` | function | 2386 | (no docstring) |
+| `dedup_path(value)` | function | 2395 | (no docstring) |
+| `dedup_digest(data)` | function | 2401 | (no docstring) |
+| `dedup_bytes(data)` | function | 2405 | The exact bytes dedup_publish writes for a record. |
+| `dedup_publish(root, path, data)` | function | 2410 | Link a complete temporary file into place. Existing identities can only be retried. |
+| `dedup_read(root, path)` | function | 2427 | (no docstring) |
+| `dedup_locations(pl, nn)` | function | 2447 | (no docstring) |
+| `dedup_init(pl, nn, approved, plan, base)` | function | 2453 | (no docstring) |
+| `dedup_lock(pl)` | function | 2489 | (no docstring) |
+| `cmd_dedup_init(pl, args)` | function | 2496 | (no docstring) |
+| `dedup_legacy(root, contract, path)` | function | 2505 | (no docstring) |
+| `dedup_unit(row)` | function | 2512 | (no docstring) |
+| `dedup_declarations(plan, *, unique)` | function | 2519 | (no docstring) |
+| `dedup_dependency(plans, consumer, producer)` | function | 2534 | (no docstring) |
+| `dedup_entry(root, rev, path)` | function | 2549 | Read a Git entry without resolving link targets or opening a submodule. |
+| `dedup_source(root, rev, path, entry)` | function | 2558 | (no docstring) |
+| `dedup_plan(pl, nn, path, text, index_settings, searches, decision)` | function | 2568 | (no docstring) |
+| `plan_index_settings(root, revision)` | function | 2661 | Read plugin or synced settings, including the delivery location at a historical revision. |
+| `receipt_version_one(receipt) -> bool` | function | 2688 | A search receipt object at version 1; a JSON boolean is not an integer version. |
+| `plan_reuse_fields(text, *, legacy) -> dict` | function | 2693 | The non-empty searched/external/reuse/new_component lines of a plan's ## Reuse section. |
+| `check_plan_reuse(root, text, filename, accepted) -> list` | function | 2715 | Require component search evidence only for an explicitly checked plan. |
+| `plan_reuse_messages(root, text, filename, accepted, fields) -> list` | function | 2730 | The ## Reuse problems of one plan read with the given fields; appends accepted evidence. |
+| `scalar(text) -> str` | function | 2778 | One YAML-ish value: the text inside its quotes, or the text before a trailing comment. |
+| `frontmatter_list(text, key) -> list` | function | 2787 | A frontmatter list: inline (``key: [a, "b, c"]``) or one ``- item`` a line, indented or not. |
+| `listed(value, pattern) -> list` | function | 2807 | The items of a task field: what is in backticks, or without any, what commas and lines separate. |
+| `parse_plan(text, *, unique) -> dict` | function | 2820 | What a plan declares: its wave, the plans it depends on, its requirements and the tests |
+| `phase_plans(pl, nn) -> dict` | function | 2877 | {repo-relative path: parsed plan} for every NN-MM-PLAN.md of a phase. A plan's id is the |
+| `overlap(a, b) -> bool` | function | 2887 | Whether two entries of tasks' `files` can name the same file. An entry is a path, a |
+| `index_paths() -> tuple` | function | 2907 | The component index as (files, folders): the catalog and what is generated beside it. |
+| `inside(entry, entries) -> bool` | function | 2914 | Whether everything an entry names is named by one of `entries` too. |
+| `track_cap(root)` | function | 2920 | How many tracks the coder pool runs at once here (coder_pool.py beside this script), or |
+| `plan_order(nn, plans) -> tuple` | function | 2935 | The order `depends_on` gives the plans of a phase, by plan id: the plans each one names, |
+| `wave_shared_paths()` | function | 2969 | Index outputs, the capabilities file and configured paths shared by plans. |
+| `check_plan_order(pl, nn, plans) -> tuple` | function | 2975 | How the plans of a phase are ordered and what they share; returns (issues, warnings). |
+| `traceability_ids(cell) -> list` | function | 3028 | Return every quoted ID in a strict cell, or none if any part is malformed. |
+| `traceability(text, *, strict) -> tuple` | function | 3056 | What NN-TESTS.md lists: its test_dir, and each row of the Traceability table that names |
+| `test_path(folder, name) -> str` | function | 3088 | A test id with its folder: one written as a bare file name is in the phase's test_dir. |
+| `locked_contracts(folder, rows, files, approved)` | function | 3094 | Read every declared contract before freezing or comparing the approved set. |
+| `prototype_inputs(pl, nn, approved)` | function | 3108 | Validate the same inputs at the tests gate and immediately before publication. |
+| `prototype_lock(pl, nn, contract)` | function | 3121 | Keep the test lock fixed from tests_approved through integration and replay. |
+| `prototype_node(first)` | function | 3133 | (no docstring) |
+| `check_prototype(pl, nn, plans, folder, rows)` | function | 3141 | Bind the first wave to a locked contract task. Independent leaves can share it. |
+| `check_plans(pl, nn, *, prerequisites) -> tuple` | function | 3161 | The plans of a phase together; returns (issues, warnings). Every contract test id in the |
+| `check_scope(pl, nn, base) -> tuple` | function | 3236 | What the phase branch changed against what its plans declared; returns (issues, warnings). |
+| `check_capabilities(pl) -> list` | function | 3289 | Compare generated capability bytes without loading the product or writing files. |
+| `heading_words(title) -> set` | function | 3320 | (no docstring) |
+| `template_sections(path)` | function | 3324 | Section number -> heading words, and heading titles, of a template (``## 3. Timeboxed prototype``). |
+| `citation_words(rest)` | function | 3335 | The two words after a citation when the first is a content word; () when it is a stopword or punctuation. |
+| `check_template_citations(pl) -> list` | function | 3344 | Each ``prove.md §N`` / ``templates/X.md §N`` (or quoted heading) in the skill exists, and the words |
+| `merge_base(pl)` | function | 3374 | (base branch name, merge-base sha with HEAD) using the STATE base branch or origin/<base>; sha None when unknown. |
+| `diff_entries(name_status)` | function | 3387 | Read NUL-delimited name-status records, preserving paired rename and copy paths. |
+| `changed_paths(name_status)` | function | 3398 | Paths in a name-status diff, including each endpoint of a rename or copy. |
+| `check_rule_decs(pl) -> list` | function | 3404 | In a git work tree, a working-tree diff against the base branch that changes process-phase rule text |
+| `markdown_tables(text) -> list` | function | 3436 | Return pipe tables as lists of (line number, cells), excluding separators. |
+| `FrontToken` | class(NamedTuple) | 3457 | (no docstring) |
+| `SettingError` | class(NamedTuple) | 3464 | (no docstring) |
+| `ProveSettings` | class(NamedTuple) | 3471 | (no docstring) |
+| `TrialPins` | class(NamedTuple) | 3479 | (no docstring) |
+| `trial_home(pl, nn)` | function | 3740 | (no docstring) |
+| `read_trials(home)` | function | 3757 | (no docstring) |
+| `trial_registration(pl, nn, trial_id)` | function | 3789 | (no docstring) |
+| `trial_gnd(pl)` | function | 3797 | Use the same configured command for experiments, status and rule judgments. |
+| `experiment_call(pl, *args)` | function | 3821 | (no docstring) |
+| `experiment_list(pl, home)` | function | 3832 | (no docstring) |
+| `experiment_outcomes(pl, folder)` | function | 3837 | Read individual experiment outcomes from GND's native schema. |
+| `trial_directory(home, ident)` | function | 3867 | (no docstring) |
+| `trial_folders(home)` | function | 3872 | Match GND's recursive experiment inventory, without descending directory links. |
+| `conclusions_digest(folder)` | function | 3882 | (no docstring) |
+| `is_trial_branch(name, nn)` | function | 3896 | (no docstring) |
+| `trial_branches(pl, nn)` | function | 3904 | (no docstring) |
+| `trial_branch(row, native, nn)` | function | 3911 | (no docstring) |
+| `trial_metadata(home, row, native)` | function | 3916 | (no docstring) |
+| `trial_status(pl, nn)` | function | 3930 | (no docstring) |
+| `literal_cell(cell)` | function | 3966 | The literal value of a plain cell or a complete Markdown inline code span. |
+| `trial_facts(pl, nn, methods)` | function | 3975 | (no docstring) |
+| `registration_lock(lock, error)` | function | 4071 | Keep the lock stable across replacements of a registration file. |
+| `save_trials(home, rows)` | function | 4087 | (no docstring) |
+| `cmd_trial(pl, args)` | function | 4098 | (no docstring) |
+| `ProveBlocks` | class(NamedTuple) | 4184 | (no docstring) |
+| `check_claim_controls(pl, nn, methods, *, facts, retained, text, path) -> list` | function | 4471 | Use the same trial facts even when the plain-folder rule judge is unavailable. |
+| `check_challenge(pl, nn, methods, *, facts, notes) -> list` | function | 5005 | Report supplied evidence by default. A frozen corpus has no subject observations. |
+| `ProveSelection` | class(NamedTuple) | 5127 | (no docstring) |
+| `check_prove(pl, nn, notes) -> list` | function | 5174 | (no docstring) |
+| `audit_scope(pl, scope)` | function | 5212 | (no docstring) |
+| `audit_definitions(data)` | function | 5224 | All definitions, including private, nested and conditional functions, with qualified names. |
+| `audit_commit(root, rev)` | function | 5238 | (no docstring) |
+| `audit_source_roots(pl, revision)` | function | 5246 | (no docstring) |
+| `audit_product(pl, roots, name)` | function | 5251 | Classify a committed path consistently for audit packets and wave boundaries. |
+| `audit_packet(pl, scope, base, tip, driver, frozen)` | function | 5265 | (no docstring) |
+| `audit_round(home, number)` | function | 5358 | (no docstring) |
+| `audit_review_settings(helper, root)` | function | 5365 | (no docstring) |
+| `cmd_dedup_audit(pl, args)` | function | 5372 | (no docstring) |
+| `audit_verdict(pl, packet, unit, row, key, plans, unresolved, retain)` | function | 5406 | (no docstring) |
+| `audit_answer(raw, parse)` | function | 5429 | (no docstring) |
+| `audit_answer_rows(raw, packet, packet_file_sha256, helper, *, substitute)` | function | 5437 | Decode a reviewer answer, validate packet/candidate binding and coverage, and return rows by id. |
+| `audit_ordinary_file(root, base_dir, path, label)` | function | 5460 | (no docstring) |
+| `audit_decision_reuse(pl, nn, original_candidate, candidate, decision, decision_path)` | function | 5467 | Reuse an audited packet only when candidate is its direct child adding one validated DEC. |
+| `audit_receipt_inputs(pl, evidence_root, packet, packet_bytes, alt_brief, helper)` | function | 5484 | (no docstring) |
+| `audit_review_receipt(pl, nn, scope, packet, packet_bytes, review, expected_reviewer, helper, settin…` | function | 5526 | (no docstring) |
+| `audit_check(pl, scope, base, candidate, frozen, *, findings, retain, review_receipt, decision, deci…` | function | 5607 | (no docstring) |
+| `cmd_wave_exposure(pl, args)` | function | 6305 | Preview or compare a committed roadmap wave without admitting it. |
+| `wave_layout(pl, nn, candidate)` | function | 6345 | (no docstring) |
+| `wave_home(home, plans, waves, w)` | function | 6399 | (no docstring) |
+| `wave_attempt(home, restart)` | function | 6405 | (no docstring) |
+| `wave_record(pl, folder, name)` | function | 6413 | (no docstring) |
+| `wave_decision(pl, nn, base, tip, dec)` | function | 6419 | Verify the decision at the reviewed revision and permit only its own addition. |
+| `wave_planning_rename(pl, nn, pdir, base, tip, paths)` | function | 6437 | Allow an exact Markdown rename inside one other phase, away from evidence. |
+| `wave_planning_changes(pl, nn, base, tip, decision_path, findings, *, legacy)` | function | 6457 | (no docstring) |
+| `wave_override_scope(pl, nn, w, base, tip, findings)` | function | 6482 | Bind the ruling to the admitted base and exact changed tree apart from the ruling row. |
+| `decision_cells(row)` | function | 6495 | Read the cells of a decision row, preserving escaped pipes inside cells. |
+| `ApprovalText` | class(HTMLParser) | 6531 | Keep visible text and omit the contents of HTML strikethrough elements. |
+| `ApprovalText.handle_starttag(self, tag, attrs)` | method | 6539 | (no docstring) |
+| `ApprovalText.handle_endtag(self, tag)` | method | 6546 | (no docstring) |
+| `ApprovalText.handle_data(self, data)` | method | 6551 | (no docstring) |
+| `ApprovalText.handle_comment(self, data)` | method | 6555 | (no docstring) |
+| `approval_link_end(cell, start)` | function | 6561 | Return the end of a complete inline link target, including its optional title. |
+| `approval_inline_text(cell, marker)` | function | 6595 | Protect literal code and omit Markdown link metadata before parsing HTML. |
+| `approval_markers(cell, pattern)` | function | 6637 | Recognize complete markers in visible, uncrossed text. |
+| `wave_override_result(pl, nn, w, base, tip, findings, decision, row)` | function | 6653 | (no docstring) |
+| `wave_audits(pl, nn, w, names, base, tip, tracks, frozen, *, decision, retained, propose, legacy, re…` | function | 6667 | (no docstring) |
+| `wave_registration_only(before, after, *, extra_fields)` | function | 6713 | (no docstring) |
+| `wave_supervisor_locks(pl, nn, changed)` | function | 6724 | Map each changed phase test lock, the phase's own or another phase's, to its phase. |
+| `wave_supervisor_relock(pl, mm, lock, old, current, changed, register, *, foreign)` | function | 6735 | Recognize one committed re-lock of phase mm and the acceptance files it hashes. |
+| `wave_supervisor_paths(pl, nn, old, current, changed)` | function | 6794 | Recognize DEC additions and committed acceptance-test corrections on the phase branch. |
+| `wave_evidence_blob(root, revision, path)` | function | 6828 | (no docstring) |
+| `wave_gap_receipts(pl, nn, old, current, changed, evidence, additions)` | function | 6836 | Verify every bound receipt at the committed boundary and allow new receipt paths. |
+| `wave_searched_receipts(pl, nn, old, current, changed, folder, name, approval, bound)` | function | 6872 | Admit new receipts an approved gap plan names on its searched: line but approval left unbound. |
+| `wave_admitted_plans(pl, nn, old, current, evidence, inventory)` | function | 6906 | Plans of the approved inventory at old whose wave has admission evidence at current. |
+| `wave_planning_appends(pl, nn, old, current, changed)` | function | 6937 | Admit append-only edits to the phase's own planning notes between waves (#134). |
+| `wave_approved_plan_additions(pl, nn, old, current, changed)` | function | 6950 | Recognize committed additions between accepted waves by their plan-set manifests. |
+| `wave_unadmitted(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 7008 | The paths changed from old to current that no between-wave rule admits; None when unreadable. |
+| `wave_unchanged(pl, nn, old, current, permitted, *, allow_approved_additions)` | function | 7030 | (no docstring) |
+| `wave_boundary(pl, nn, plans, waves, home, old, head, earlier, later)` | function | 7034 | (no docstring) |
+| `prototype_proof(pl, nn, tip, receipt, run_pytest, *, prototype_base)` | function | 7052 | Observe the exact prototype call once, then verify its saved inputs and reports. |
+| `gap_prototype(pl, nn, plans, evidence)` | function | 7089 | A gap can change later plans, never the admitted prototype or its observation. |
+| `wave_recorded_receipts(findings)` | function | 7112 | (no docstring) |
+| `wave_replay(pl, nn, w, names, accepted, folder)` | function | 7124 | Re-derive waived findings and bind them to the integration's original result. |
+| `WaveMoved` | class(ValueError) | 7140 | The phase branch moved after the last accepted integration; carries both commits. |
+| `wave_moved_waivable(pl, nn, last, head)` | function | 7150 | The unadmitted paths moved since the accepted integration, when an owner DEC may waive them (#134). |
+| `wave_previous(pl, nn, plans, waves, home, until, head)` | function | 7174 | (no docstring) |
+| `wave_context(pl, nn)` | function | 7195 | (no docstring) |
+| `wave_adoption(pl, nn, ref, tip, reviewed, decision, *, run_pytest)` | function | 7207 | Bind a retrospective adoption to approved plans, a branch tip and a committed DEC. |
+| `require_retained_adoption(pl, nn, state)` | function | 7238 | Require the committed adoption receipt retained by the implementation gate. |
+| `cmd_wave_adopt(pl, args)` | function | 7256 | (no docstring) |
+| `wave_producers(pl, names, plans, head)` | function | 7273 | (no docstring) |
+| `wave_apply(pl, ref, old, new, integration, pending, result_row)` | function | 7309 | Fast-forward the registered ref by compare-and-swap while keeping its checkout coherent. |
+| `cmd_wave(pl, args)` | function | 7338 | (no docstring) |
+| `cmd_check(pl, args) -> dict` | function | 7480 | (no docstring) |
+| `cmd_req_coverage(pl, args) -> dict` | function | 7559 | (no docstring) |
+| `require_dec(pl, dec, *, hook_phase) -> str` | function | 7571 | Resolve a decision row, enforcing phase scope for a missing-hook exception. |
+| `cmd_testlock(pl, args) -> dict` | function | 7591 | (no docstring) |
+| `set_roadmap_status(pl, nn, status) -> bool` | function | 7639 | (no docstring) |
+| `evidence_problems(pl, nn) -> list` | function | 7651 | (no docstring) |
+| `roadmap_plan_review(pl, paths)` | function | 7659 | Reuse the installed alias or a synced copy beside phase_tool. |
+| `gate_problems(pl, nn, target, accepted, waivable) -> list` | function | 7698 | Blocking prerequisites of a transition (empty list = the gate is satisfied). |
+| `cmd_advance(pl, args) -> dict` | function | 7800 | (no docstring) |
+| `advance_locked(pl, args) -> dict` | function | 7807 | (no docstring) |
+| `phase_registrations(state)` | function | 7916 | Explicit local branches by phase, including the single name in older state files. |
+| `switched_phase_branches(state, nn)` | function | 7936 | Save the departing phase's primary registration before an enabled project advances. |
+| `local_branch_tips(pl, base)` | function | 7945 | (no docstring) |
+| `branch_facts(pl, nn, state, trials)` | function | 7955 | Observe local commits relative to the base and the phase's other registered heads. |
+| `scan_branch_paths(pl, nn, tips, base, registered, trial_refs, paths)` | function | 7996 | Observe the supplied unit's paths, independently of its planning format. |
+| `check_phase_branches(pl, nn, state, trials)` | function | 8031 | (no docstring) |
+| `require_phase_branches(pl, nn, state)` | function | 8037 | (no docstring) |
+| `cmd_branch(pl, args) -> dict` | function | 8045 | Show the primary branch, set it, or register an existing local branch for the phase. |
+| `phase_branch_command(pl, args)` | function | 8057 | (no docstring) |
+| `validate_requirements(pl, completed) -> int` | function | 8092 | (no docstring) |
+| `cmd_activate(pl, args) -> dict` | function | 8108 | (no docstring) |
+| `protected_safety_tool(root, revision, directory)` | function | 8128 | Copy committed verifier modules before trusting code selected by a phase. |
+| `phase_safety_contracts(pl, nn, target, mode, python, *, folder)` | function | 8149 | Use the shared comparison at regular phase entry and completion. |
+| `phase_reach_evidence(pl, nn, state, mode, python, *, folder)` | function | 8186 | Capture the reach baseline on entry and verify it before marking completion. |
+| `roadmap_verification(pl, nn, state, args, *, replay)` | function | 8239 | Only a scoped selection opts in. Deleting it does not withdraw the decision. |
+| `cmd_complete(pl, args) -> dict` | function | 8251 | (no docstring) |
+| `module_name(token)` | function | 8313 | (no docstring) |
+| `cmd_migration_check(pl, args) -> dict` | function | 8323 | (no docstring) |
+| `golden_base(pl, state, explicit)` | function | 8352 | Ref the phase's goldens are compared against: --base, else merge-base(base_branch, HEAD). |
+| `rehearsal_json(value) -> str` | function | 8366 | (no docstring) |
+| `rehearsal_store(path, value) -> None` | function | 8370 | Publish a completed receipt or probe result without exposing a partial write. |
+| `rehearsal_folder(pl, nn) -> Path` | function | 8383 | (no docstring) |
+| `rehearsal_snapshot(root, paths) -> tuple` | function | 8393 | Hash tracked and nonignored untracked files, including Git's executable mode. |
+| `rehearsal_override(pl, folder, requested, paths, mode)` | function | 8428 | Only committed, unmodified records for this exact launch are potential overrides. |
+| `cmd_rehearsal(pl, args) -> dict` | function | 8453 | (no docstring) |
+| `rehearsal_launch_facts(pl, requested, mode, assets, dec, digest, config, receipt_file)` | function | 8532 | Gather one launch, its checked-out paths, and the evidence for its exact request. |
+| `rehearsal_probe_results(pl, nn, execute) -> list` | function | 8577 | Explicit probes may launch the declared fixtures; transitions only read previous results. |
+| `probe_rehearsals(pl, nn) -> list` | function | 8628 | (no docstring) |
+| `check_rehearsal_probes(pl, nn) -> list` | function | 8632 | (no docstring) |
+| `cmd_golden_diff(pl, args) -> dict` | function | 8636 | Golden files changed on this phase (committed since the base or uncommitted) must be declared. |
+| `cmd_evidence_check(pl, args) -> dict` | function | 8656 | (no docstring) |
+| `trial_checker(pl) -> Path` | function | 8706 | (no docstring) |
+| `judge_phase_facts(pl, facts, family) -> list` | function | 8723 | (no docstring) |
+| `cmd_facts(pl, args) -> dict` | function | 8749 | The plans of a phase as rows of facts, for a rule checker (`rules_check.py check --phase`). |
+| `native_adapter()` | function | 8806 | Keep partial syncs usable without the optional progress adapter. |
+| `governed_call(root, *command, private)` | function | 8814 | Only the operator-selected full release handles private driver input. |
+| `governed_target(root, branch)` | function | 8829 | (no docstring) |
+| `governed_phase(pl, args, action, phase, branch, milestone)` | function | 8837 | (no docstring) |
+| `governed_replay(root, rev, branch)` | function | 8855 | (no docstring) |
+| `ReaderAudit` | class | 9047 | Syntactic evidence for the named pair and direct local reader dependencies. |
+| `ReaderAudit.refuse(self, name, node, reason)` | method | 9057 | (no docstring) |
+| `ReaderAudit.function(self, name)` | method | 9062 | (no docstring) |
+| `ReaderAudit.calls(self, fn)` | method | 9074 | (no docstring) |
+| `ReaderAudit.inspect_reader(self, name)` | method | 9100 | (no docstring) |
+| `ReaderAudit.owner_call(self, fn, calls, reader, parameter)` | method | 9113 | (no docstring) |
+| `ReaderAudit.inspect_consumer(self, name, reader, parameter)` | method | 9152 | (no docstring) |
+| `cmd_reader_audit(pl, args)` | function | 9170 | (no docstring) |
+| `cmd_milestone(pl, args)` | function | 9192 | (no docstring) |
+| `SingleValue` | class(argparse.Action) | 9196 | Reject conflicting unit selectors instead of silently using the last. |
+| `governed_options(parser)` | function | 9218 | (no docstring) |
+| `build_parser() -> Parser` | function | 9224 | (no docstring) |
+| `render_md(env) -> str` | function | 9393 | (no docstring) |
+| `main(argv) -> int` | function | 9413 | (no docstring) |
 
 ## skills.phase.process-phase.scripts.phase_verification — `skills/phase/process-phase/scripts/phase_verification.py`
 Components: phase.state
@@ -2132,26 +2252,27 @@ Live finalization and public replay for selected native units.
 | `target_base(db, branch)` | function | 116 | (no docstring) |
 | `begin(m, pl, receipt, args)` | function | 126 | (no docstring) |
 | `findings(helper, db, ledger, answer, reviewed, tested)` | function | 137 | (no docstring) |
-| `Verification` | class | 162 | Bind both structures to their own selection, tested revision and retained artifacts. |
-| `Verification.read(self, path, code)` | method | 177 | (no docstring) |
-| `Verification.results(self, rev)` | method | 185 | (no docstring) |
-| `Verification.review(self, live, panel)` | method | 218 | (no docstring) |
-| `Verification.review_round(self, helper, script, prefix, prior, reviewer, panel, latest, live)` | method | 244 | Rebuild the reviewed inputs from Git, including each earlier repair's actual starting point. |
-| `Verification.review_inputs(self, helper, prefix, base, reviewed)` | method | 322 | (no docstring) |
-| `Verification.status(self, script, prefix, superseded)` | method | 346 | Only the old unit verification may have been replaced after its full diff was reviewed. |
-| `Verification.policy_checks(self, policy_base, target)` | method | 357 | Check committed gate selection and start bindings without executing a historical runner. |
-| `Verification.inspect(self, rev, policy_base, target)` | method | 383 | (no docstring) |
-| `Verification.live(self, pl, args, state, nn, folder, binding)` | method | 426 | (no docstring) |
-| `Verification.replay(self, rev, path, citations, extra)` | method | 453 | (no docstring) |
-| `phase_check(m, state)` | function | 489 | (no docstring) |
-| `replay(m, state, rev, path, citations)` | function | 496 | (no docstring) |
-| `question_sweep(questions, sweep)` | function | 505 | (no docstring) |
-| `close_check(m, state, rev)` | function | 514 | (no docstring) |
-| `attest(m, state, pl, args, close, reroute)` | function | 562 | (no docstring) |
-| `close_record(m, state)` | function | 580 | (no docstring) |
-| `roadmap_selection(db, pl, nn, path, rev)` | function | 610 | (no docstring) |
-| `roadmap(db, pl, args, nn, state, path)` | function | 644 | (no docstring) |
-| `roadmap_replay(db, pl, nn, path)` | function | 656 | Follow the original state transition, even if the project later changes settings. |
+| `single_review(helper, run, peer, settings, raw, rendered, answer)` | function | 166 | Validate the completed run and return the reviewer credited for this round. |
+| `Verification` | class | 188 | Bind both structures to their own selection, tested revision and retained artifacts. |
+| `Verification.read(self, path, code)` | method | 203 | (no docstring) |
+| `Verification.results(self, rev)` | method | 211 | (no docstring) |
+| `Verification.review(self, live, panel)` | method | 244 | (no docstring) |
+| `Verification.review_round(self, helper, script, prefix, prior, reviewer, panel, latest, live)` | method | 272 | Rebuild the reviewed inputs from Git, including each earlier repair's actual starting point. |
+| `Verification.review_inputs(self, helper, prefix, base, reviewed)` | method | 345 | (no docstring) |
+| `Verification.status(self, script, prefix, superseded)` | method | 369 | Only the old unit verification may have been replaced after its full diff was reviewed. |
+| `Verification.policy_checks(self, policy_base, target)` | method | 380 | Check committed gate selection and start bindings without executing a historical runner. |
+| `Verification.inspect(self, rev, policy_base, target)` | method | 406 | (no docstring) |
+| `Verification.live(self, pl, args, state, nn, folder, binding)` | method | 449 | (no docstring) |
+| `Verification.replay(self, rev, path, citations, extra)` | method | 476 | (no docstring) |
+| `phase_check(m, state)` | function | 512 | (no docstring) |
+| `replay(m, state, rev, path, citations)` | function | 519 | (no docstring) |
+| `question_sweep(questions, sweep)` | function | 528 | (no docstring) |
+| `close_check(m, state, rev)` | function | 537 | (no docstring) |
+| `attest(m, state, pl, args, close, reroute)` | function | 585 | (no docstring) |
+| `close_record(m, state, *, refresh)` | function | 603 | (no docstring) |
+| `roadmap_selection(db, pl, nn, path, rev, *, entry)` | function | 641 | (no docstring) |
+| `roadmap(db, pl, args, nn, state, path)` | function | 683 | (no docstring) |
+| `roadmap_replay(db, pl, nn, path)` | function | 695 | Follow the original state transition, even if the project later changes settings. |
 
 ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
 Components: review.rounds
@@ -2161,174 +2282,175 @@ review_tool.py: the independent review of the milestone workflow (process-phase 
 | --- | --- | --- | --- |
 | `plugin_root(script)` | function | 90 | The plugin install that holds this script, or None. A plugin keeps it in |
 | `checkout_root(start) -> Path` | function | 99 | Find the repository containing a path, or use the path outside Git. |
-| `Stop` | class(Exception) | 203 | The command cannot run; exit 2 with this message. |
-| `load_settings(path, *, defaults, historical, raw) -> dict` | function | 207 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
-| `load_runtime_settings(root, *, historical, project_raw, synced_raw) -> dict` | function | 255 | Apply the same overlay to the live files or their retained Git blobs. |
-| `require_legacy_review(settings) -> None` | function | 270 | (no docstring) |
-| `now(precise) -> str` | function | 275 | (no docstring) |
-| `sha256(path) -> str` | function | 280 | (no docstring) |
-| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 284 | (no docstring) |
-| `repo_root() -> Path` | function | 289 | (no docstring) |
-| `looks_secret(path) -> bool` | function | 297 | (no docstring) |
-| `review_diff(root, base, head, paths)` | function | 304 | Retain raw Git bytes, with no external diff driver or text conversion. |
-| `git_links(root, revision, paths)` | function | 313 | Return only link payloads. Never open a target or enter a submodule. |
-| `current_link(root, label, mode)` | function | 337 | (no docstring) |
-| `write_json(path, data) -> None` | function | 346 | (no docstring) |
-| `read_json(path) -> dict` | function | 352 | (no docstring) |
-| `shown(root, path) -> str` | function | 356 | A path as a brief names it: relative to the repository when inside it. |
-| `unquote(path) -> str` | function | 364 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
-| `strip_prefix(path) -> str` | function | 384 | (no docstring) |
-| `header_paths(line) -> list[str]` | function | 388 | Both paths of a 'diff --git' line, quoted or not. |
-| `split_diff(text) -> list[tuple[list[str], str]]` | function | 401 | (paths, block) for each file of a unified git diff. The paths come from the block's |
-| `without_secrets(text) -> tuple[str, list[str]]` | function | 426 | The diff without any block that names a credential file on either side, and every |
-| `cmd_brief(args, settings) -> int` | function | 440 | (no docstring) |
-| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 568 | (no docstring) |
-| `ledger_text(out, *, plan) -> str` | function | 640 | (no docstring) |
-| `load_brief(path) -> tuple[Path, dict]` | function | 663 | (no docstring) |
-| `changed_files(root, out, brief) -> list[str]` | function | 671 | (no docstring) |
-| `pick_reviewer(args, settings) -> str` | function | 686 | (no docstring) |
-| `cmd_reviewer(args, settings) -> int` | function | 700 | Print the effective reviewer role without starting a reviewer. |
-| `command(name, settings) -> tuple[list[str], str]` | function | 715 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
-| `preconditions(name) -> list[str]` | function | 746 | (no docstring) |
-| `run_automatic(request, *, session, response) -> dict` | function | 757 | Private synchronous call from the independently verified launcher. No CLI fallback. |
-| `local_packet(host, request, checks)` | function | 765 | Rebuild the packet in memory from bounded regular files. Never consult run commands. |
-| `dispatch_local(adapter, host, request, checks, packet, recheck)` | function | 806 | No journal, watcher, legacy reviewer, panel or project output for this transport. |
-| `cmd_run(args, settings) -> int` | function | 827 | (no docstring) |
-| `reviewer_command(argv, root, journal, run, sink, log)` | function | 897 | (no docstring) |
-| `bound_packet(root, out, brief) -> str` | function | 924 | The model must receive the represented question, claims, and file inventory. |
-| `review_packet(root, brief, *, blobs) -> str` | function | 938 | Read only allowlisted text and require that its bytes still match the brief. |
-| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 974 | Keep provider credentials and packets on the configured endpoint. |
-| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 977 | (no docstring) |
-| `api_review(run, packet) -> str` | function | 981 | (no docstring) |
-| `kimi_profile(scratch, packet, env) -> Path` | function | 1004 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
-| `unique_json_fields(fields)` | function | 1058 | (no docstring) |
-| `agy_json(raw)` | function | 1065 | (no docstring) |
-| `agy_home(home) -> None` | function | 1072 | Allow only stock policy under the active Antigravity CLI configuration roots. |
-| `agy_profile(scratch) -> None` | function | 1118 | Give both launch recipes the same packet-only agent. |
-| `terminal_verdict(text) -> str` | function | 1156 | (no docstring) |
-| `agy_result(run, output, *, require_agent) -> str` | function | 1160 | Validate one complete, action-free Antigravity conversation. |
-| `kimi_result(run, home, output) -> str` | function | 1202 | (no docstring) |
-| `packet_cli_review(run, packet) -> str` | function | 1223 | (no docstring) |
-| `review_log(out, brief)` | function | 1274 | (no docstring) |
-| `packet_review(root, out, run, brief) -> None` | function | 1282 | (no docstring) |
-| `watch(root, out, journal, *, pending) -> int` | function | 1301 | (no docstring) |
-| `panel_json(value) -> bytes` | function | 1372 | (no docstring) |
-| `panel_digest(value) -> str` | function | 1377 | (no docstring) |
-| `PanelRefusal` | class(Stop) | 1381 | Stable refusal reason, optionally tied to one roster seat. |
-| `FrozenPacket` | class(NamedTuple) | 1390 | (no docstring) |
-| `FrozenPacket.verify(self, *, superseded) -> None` | method | 1399 | (no docstring) |
-| `panel_answer_contract(contract) -> bytes` | function | 1415 | (no docstring) |
-| `panel_answer_instruction(contract) -> str` | function | 1434 | (no docstring) |
-| `ReviewedPlan` | class(NamedTuple) | 1443 | (no docstring) |
-| `panel_subject(root, inventory, *, superseded) -> None` | function | 1448 | (no docstring) |
-| `freeze_panel_packet(root, round_dir, brief, *, blobs) -> FrozenPacket` | function | 1485 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
-| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1536 | (no docstring) |
-| `RoutePin` | class(NamedTuple) | 1546 | (no docstring) |
-| `RoutePin.driver(self) -> str` | method | 1561 | A replacement can reuse a native CLI while preserving the seat's history. |
-| `RoutePin.effort(self, profile) -> str` | method | 1565 | (no docstring) |
-| `RoutePin.digest(self) -> str` | method | 1570 | (no docstring) |
-| `RoutePin.validate(self) -> None` | method | 1578 | (no docstring) |
-| `PanelRecipient` | class(NamedTuple) | 1593 | (no docstring) |
-| `PanelAuthorization` | class(NamedTuple) | 1604 | (no docstring) |
-| `QualificationAuthorization` | class(NamedTuple) | 1613 | (no docstring) |
-| `SeatAdmission` | class(NamedTuple) | 1622 | (no docstring) |
-| `PanelSeatOutcome` | class(NamedTuple) | 1632 | (no docstring) |
-| `PreflightResult` | class(NamedTuple) | 1638 | (no docstring) |
-| `PanelTransport` | class(NamedTuple) | 1643 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
-| `PanelProjection` | class(NamedTuple) | 1652 | (no docstring) |
-| `PanelGateEvidence` | class(NamedTuple) | 1662 | (no docstring) |
-| `PanelResponse` | class(NamedTuple) | 1670 | (no docstring) |
-| `PanelCoordinator` | class | 1682 | Serialize one project's admissions and seat holds with a separate rollback witness. |
-| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 1694 | (no docstring) |
-| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 1734 | (no docstring) |
-| `PanelCoordinator.write_witness(self, value) -> None` | method | 1737 | (no docstring) |
-| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 1748 | (no docstring) |
-| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 1754 | Advance only an authenticated one-commit interruption, without erasing holds. |
-| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification) -> None` | method | 1778 | Persist the approved packet and exact purpose at the trusted owner boundary. |
-| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 1792 | (no docstring) |
-| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 1804 | Only the coordinator's owner channel may select or readmit a pin. |
-| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 1831 | (no docstring) |
-| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 1848 | (no docstring) |
-| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 1856 | (no docstring) |
-| `panel_check(state, admission, packet, qualification) -> None` | function | 1861 | (no docstring) |
-| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 1959 | (no docstring) |
-| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1966 | (no docstring) |
-| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 1977 | (no docstring) |
-| `panel_answer(packet, raw) -> bool` | function | 1984 | (no docstring) |
-| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 2007 | (no docstring) |
-| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 2033 | (no docstring) |
-| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 2119 | (no docstring) |
-| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose, superseded) -> PanelG…` | function | 2145 | Return a gate-bearing result only while every admitted generation is current. |
-| `panel_api_request(projection, seat) -> bytes` | function | 2170 | Build a single-content, tool-free API request for the pinned endpoint. |
-| `panel_api_effort_contract(pin) -> str` | function | 2187 | Bind the accepted cap contract to the exact provider controls and backend. |
-| `panel_api_transport(pin) -> PanelTransport` | function | 2195 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
-| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2267 | Check the CLI's actual serialized request before it can reach the provider. |
-| `PanelWireAdmission` | class | 2311 | Forward one exact, independently approved request, including on CLI retry. |
-| `PanelWireAdmission.close(self) -> None` | method | 2325 | (no docstring) |
-| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2329 | (no docstring) |
-| `panel_wire_gateway(admission, forward)` | function | 2344 | Expose the one-use validator on an ephemeral, private loopback URL. |
-| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2399 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
-| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2428 | Limit files and exec to the runtime and egress to a single local gateway. |
-| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2456 | (no docstring) |
-| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2470 | (no docstring) |
-| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2483 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
-| `panel_synthesis(report, clusters) -> dict` | function | 2559 | Validate citations and derive the summary labels and coverage from retained answers. |
-| `current_panel_report(coordinator, round_id) -> dict` | function | 2613 | Read a finalized round from the authoritative coordinator. |
-| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 2626 | (no docstring) |
-| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 2633 | Derive a caller's frozen input from its brief and the current named revisions. |
-| `panel_brief(brief, profile, pinned, verdicts)` | function | 2661 | (no docstring) |
-| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose, *, superseded) -> dict` | function | 2672 | (no docstring) |
-| `cmd_panel_caller(args, settings) -> int` | function | 2684 | (no docstring) |
-| `cmd_panel_synthesis(args, settings) -> int` | function | 2698 | (no docstring) |
-| `rounds(paths) -> list[Path]` | function | 2710 | (no docstring) |
-| `alive(pid) -> bool` | function | 2722 | (no docstring) |
-| `run_state(run) -> str` | function | 2730 | (no docstring) |
-| `split_row(line) -> list[str]` | function | 2737 | The cells of a table row, with or without its outer pipes. |
-| `ledger_rows(text) -> list[dict]` | function | 2745 | The rows of the findings table: from its Id header to the next heading or table, |
-| `says_none(text) -> bool` | function | 2770 | (no docstring) |
-| `declarations(answer)` | function | 2774 | Read finding labels at the start of Markdown items, never arbitrary prose references. |
-| `numbered_findings(answer)` | function | 2797 | Read numeric subheadings only within an explicit findings or defects section. |
-| `plan_convergence(history)` | function | 2826 | Measure each seat independently. Missing evidence can establish no stop or permission. |
-| `plan_require(ok, message)` | function | 2862 | (no docstring) |
-| `plan_object(data)` | function | 2867 | (no docstring) |
-| `plan_marker(data, key)` | function | 2878 | (no docstring) |
-| `plan_grant(data, number, roadmap)` | function | 2887 | (no docstring) |
-| `plan_obligations(blobs)` | function | 2924 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
-| `plan_git(root, *args)` | function | 2956 | (no docstring) |
-| `selected_in_history(root, rev, pathspec)` | function | 2966 | (no docstring) |
-| `plan_subject(root, out, brief)` | function | 2971 | Recognize the input independently of round location or a removable selection line. |
-| `plan_run(run, reviewer, settings)` | function | 2989 | (no docstring) |
-| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3009 | (no docstring) |
-| `plan_ledger(root, data, answers, obligations, finished)` | function | 3034 | (no docstring) |
-| `PlanHistory` | class | 3040 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
-| `PlanHistory.git(self, *args)` | method | 3057 | (no docstring) |
-| `PlanHistory.ancestor(self, before, after)` | method | 3060 | (no docstring) |
-| `PlanHistory.tree(self, rev, *paths)` | method | 3065 | (no docstring) |
-| `PlanHistory.blobs(self, entries)` | method | 3072 | (no docstring) |
-| `PlanHistory.draft(self, rev)` | method | 3089 | (no docstring) |
-| `PlanHistory.check_live(self, files)` | method | 3100 | (no docstring) |
-| `PlanHistory.rounds(self)` | method | 3111 | Track original evidence even after deletion, replacement or renumbering. |
-| `PlanHistory.brief(self, out, files, number, prior)` | method | 3136 | (no docstring) |
-| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3159 | (no docstring) |
-| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3192 | (no docstring) |
-| `PlanHistory.retained(self, rounds, out)` | method | 3216 | (no docstring) |
-| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3230 | (no docstring) |
-| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3246 | (no docstring) |
-| `PlanHistory.roadmap_ruling(self)` | method | 3253 | Read the selected roadmap's ruling at the same revision as the plan set. |
-| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3265 | (no docstring) |
-| `PlanHistory.digest(self, blobs)` | method | 3291 | (no docstring) |
-| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3302 | Return an approval diagnostic without changing the project or coordinator. |
-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3324 | Refuse before preconditions, and again at the actual launch boundary. |
-| `panel_plan_problem(packet, grant)` | function | 3342 | (no docstring) |
-| `plan_rows(text, rows, answers, obligations)` | function | 3357 | Compare each seat separately, even when a synthesis groups duplicate reports. |
-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3404 | (no docstring) |
-| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3411 | Use the same ledger checks on a live file and its retained Git blob. |
-| `cmd_status(args, settings) -> int` | function | 3451 | (no docstring) |
-| `run_gh(args) -> str` | function | 3537 | (no docstring) |
-| `pr_view(number) -> dict` | function | 3547 | (no docstring) |
-| `cmd_post(args, settings) -> int` | function | 3553 | (no docstring) |
-| `cmd_sanitize(args, settings) -> int` | function | 3599 | (no docstring) |
-| `main(argv, *, pending) -> int` | function | 3629 | (no docstring) |
+| `Stop` | class(Exception) | 220 | The command cannot run; exit 2 with this message. |
+| `load_settings(path, *, defaults, historical, raw) -> dict` | function | 224 | The settings, or `Stop` (exit 2: the command could not run) for a file this script cannot use. |
+| `load_runtime_settings(root, *, historical, project_raw, synced_raw) -> dict` | function | 272 | Apply the same overlay to the live files or their retained Git blobs. |
+| `require_legacy_review(settings) -> None` | function | 287 | (no docstring) |
+| `now(precise) -> str` | function | 292 | (no docstring) |
+| `sha256(path) -> str` | function | 297 | (no docstring) |
+| `git(root, *args, check) -> subprocess.CompletedProcess` | function | 301 | (no docstring) |
+| `repo_root() -> Path` | function | 306 | (no docstring) |
+| `looks_secret(path) -> bool` | function | 314 | (no docstring) |
+| `review_diff(root, base, head, paths)` | function | 321 | Retain raw Git bytes, with no external diff driver or text conversion. |
+| `git_links(root, revision, paths)` | function | 330 | Return only link payloads. Never open a target or enter a submodule. |
+| `current_link(root, label, mode)` | function | 354 | (no docstring) |
+| `write_json(path, data) -> None` | function | 363 | (no docstring) |
+| `read_json(path) -> dict` | function | 369 | (no docstring) |
+| `shown(root, path) -> str` | function | 373 | A path as a brief names it: relative to the repository when inside it. |
+| `unquote(path) -> str` | function | 381 | A path as git prints it in a diff header: C-quoted when it holds a special byte. |
+| `strip_prefix(path) -> str` | function | 401 | (no docstring) |
+| `header_paths(line) -> list[str]` | function | 405 | Both paths of a 'diff --git' line, quoted or not. |
+| `split_diff(text) -> list[tuple[list[str], str]]` | function | 418 | (paths, block) for each file of a unified git diff. The paths come from the block's |
+| `without_secrets(text) -> tuple[str, list[str]]` | function | 443 | The diff without any block that names a credential file on either side, and every |
+| `cmd_brief(args, settings) -> int` | function | 457 | (no docstring) |
+| `kimi_phase_inputs(root, out, brief)` | function | 593 | Bind compact delivery to a clean milestone round and its explicitly named specs. |
+| `brief_text(root, out, brief, *, pr_head_available) -> str` | function | 617 | (no docstring) |
+| `ledger_text(out, *, plan) -> str` | function | 693 | (no docstring) |
+| `load_brief(path) -> tuple[Path, dict]` | function | 716 | (no docstring) |
+| `changed_files(root, out, brief) -> list[str]` | function | 724 | (no docstring) |
+| `pick_reviewer(args, settings) -> str` | function | 739 | (no docstring) |
+| `cmd_reviewer(args, settings) -> int` | function | 753 | Print the effective reviewer role without starting a reviewer. |
+| `command(name, settings) -> tuple[list[str], str]` | function | 768 | The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to. |
+| `preconditions(name) -> list[str]` | function | 799 | (no docstring) |
+| `run_automatic(request, *, session, response) -> dict` | function | 810 | Private synchronous call from the independently verified launcher. No CLI fallback. |
+| `local_packet(host, request, checks)` | function | 818 | Rebuild the packet in memory from bounded regular files. Never consult run commands. |
+| `dispatch_local(adapter, host, request, checks, packet, recheck)` | function | 859 | No journal, watcher, legacy reviewer, panel or project output for this transport. |
+| `cmd_run(args, settings) -> int` | function | 880 | (no docstring) |
+| `reviewer_command(argv, root, journal, run, sink, log)` | function | 950 | (no docstring) |
+| `bound_packet(root, out, brief, *, reviewer) -> str` | function | 977 | The model must receive the represented question, claims, and file inventory. |
+| `review_packet(root, brief, *, blobs, full) -> str` | function | 1011 | Read only allowlisted text and require that its bytes still match the brief. |
+| `NoReviewRedirect` | class(urllib.request.HTTPRedirectHandler) | 1050 | Keep provider credentials and packets on the configured endpoint. |
+| `NoReviewRedirect.redirect_request(self, req, fp, code, msg, headers, newurl)` | method | 1053 | (no docstring) |
+| `api_review(run, packet) -> str` | function | 1057 | (no docstring) |
+| `kimi_profile(scratch, packet, env) -> Path` | function | 1080 | Build a no-tools headless profile with only the confirmed managed OAuth route. |
+| `unique_json_fields(fields)` | function | 1134 | (no docstring) |
+| `agy_json(raw)` | function | 1141 | (no docstring) |
+| `agy_home(home) -> None` | function | 1148 | Allow only stock policy under the active Antigravity CLI configuration roots. |
+| `agy_profile(scratch) -> None` | function | 1194 | Give both launch recipes the same packet-only agent. |
+| `terminal_verdict(text) -> str` | function | 1232 | (no docstring) |
+| `agy_result(run, output, *, require_agent) -> str` | function | 1236 | Validate one complete, action-free Antigravity conversation. |
+| `kimi_result(run, home, output) -> str` | function | 1278 | (no docstring) |
+| `packet_cli_review(run, packet) -> str` | function | 1299 | (no docstring) |
+| `review_log(out, brief)` | function | 1350 | (no docstring) |
+| `packet_review(root, out, run, brief) -> None` | function | 1358 | (no docstring) |
+| `watch(root, out, journal, *, pending) -> int` | function | 1377 | (no docstring) |
+| `panel_json(value) -> bytes` | function | 1448 | (no docstring) |
+| `panel_digest(value) -> str` | function | 1453 | (no docstring) |
+| `PanelRefusal` | class(Stop) | 1457 | Stable refusal reason, optionally tied to one roster seat. |
+| `FrozenPacket` | class(NamedTuple) | 1466 | (no docstring) |
+| `FrozenPacket.verify(self, *, superseded) -> None` | method | 1475 | (no docstring) |
+| `panel_answer_contract(contract) -> bytes` | function | 1491 | (no docstring) |
+| `panel_answer_instruction(contract) -> str` | function | 1510 | (no docstring) |
+| `ReviewedPlan` | class(NamedTuple) | 1519 | (no docstring) |
+| `panel_subject(root, inventory, *, superseded) -> None` | function | 1524 | (no docstring) |
+| `freeze_panel_packet(root, round_dir, brief, *, blobs) -> FrozenPacket` | function | 1561 | Bind the canonical review brief, its pinned subject, and the caller's answer shape. |
+| `panel_fixture(fixture_id, profile) -> FrozenPacket` | function | 1612 | (no docstring) |
+| `RoutePin` | class(NamedTuple) | 1622 | (no docstring) |
+| `RoutePin.driver(self) -> str` | method | 1637 | A replacement can reuse a native CLI while preserving the seat's history. |
+| `RoutePin.effort(self, profile) -> str` | method | 1641 | (no docstring) |
+| `RoutePin.digest(self) -> str` | method | 1646 | (no docstring) |
+| `RoutePin.validate(self) -> None` | method | 1654 | (no docstring) |
+| `PanelRecipient` | class(NamedTuple) | 1669 | (no docstring) |
+| `PanelAuthorization` | class(NamedTuple) | 1680 | (no docstring) |
+| `QualificationAuthorization` | class(NamedTuple) | 1689 | (no docstring) |
+| `SeatAdmission` | class(NamedTuple) | 1698 | (no docstring) |
+| `PanelSeatOutcome` | class(NamedTuple) | 1708 | (no docstring) |
+| `PreflightResult` | class(NamedTuple) | 1714 | (no docstring) |
+| `PanelTransport` | class(NamedTuple) | 1719 | A trusted, pin-bound adapter owned by the coordinator, never by a review brief. |
+| `PanelProjection` | class(NamedTuple) | 1728 | (no docstring) |
+| `PanelGateEvidence` | class(NamedTuple) | 1738 | (no docstring) |
+| `PanelResponse` | class(NamedTuple) | 1746 | (no docstring) |
+| `PanelCoordinator` | class | 1758 | Serialize one project's admissions and seat holds with a separate rollback witness. |
+| `PanelCoordinator.transaction(self, *, initialize, read_only)` | method | 1770 | (no docstring) |
+| `PanelCoordinator.witness_bytes(self, state, raw) -> bytes` | method | 1810 | (no docstring) |
+| `PanelCoordinator.write_witness(self, value) -> None` | method | 1813 | (no docstring) |
+| `PanelCoordinator.initialize(self, *, owner_ruling) -> None` | method | 1824 | (no docstring) |
+| `PanelCoordinator.recover_witness(self, *, owner_ruling) -> None` | method | 1830 | Advance only an authenticated one-commit interruption, without erasing holds. |
+| `PanelCoordinator.authorize(self, grant, *, owner_ruling, qualification) -> None` | method | 1854 | Persist the approved packet and exact purpose at the trusted owner boundary. |
+| `PanelCoordinator.record_offline(self, pin, profile, evidence, *, owner_ruling) -> None` | method | 1868 | (no docstring) |
+| `PanelCoordinator.accept_pin(self, pin, generation, evidence_rounds, *, owner_ruling, incident) -> N…` | method | 1880 | Only the coordinator's owner channel may select or readmit a pin. |
+| `PanelCoordinator.activate(self, verification_rounds, *, owner_ruling) -> None` | method | 1907 | (no docstring) |
+| `PanelCoordinator.incident(self, state, round_id, seat_id, reason) -> None` | method | 1924 | (no docstring) |
+| `panel_recipient(pin, generation, profile) -> PanelRecipient` | function | 1932 | (no docstring) |
+| `panel_check(state, admission, packet, qualification) -> None` | function | 1937 | (no docstring) |
+| `preflight_panel_round(packet, *, settings, authorization) -> PreflightResult` | function | 2035 | (no docstring) |
+| `preflight_synthetic_qualification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 2042 | (no docstring) |
+| `preflight_panel_verification(fixture_id, *, settings, authorization) -> PreflightResult` | function | 2053 | (no docstring) |
+| `panel_answer(packet, raw) -> bool` | function | 2060 | (no docstring) |
+| `panel_response(packet, admission, result) -> PanelSeatOutcome` | function | 2083 | (no docstring) |
+| `review_frozen_packet(packet, *, admission, timeout_seconds) -> PanelSeatOutcome` | function | 2109 | (no docstring) |
+| `finalize_panel_round(coordinator, round_id, *, recover) -> dict` | function | 2195 | (no docstring) |
+| `panel_gate_evidence(coordinator, round_id, seat, *, packet, expected_purpose, superseded) -> PanelG…` | function | 2221 | Return a gate-bearing result only while every admitted generation is current. |
+| `panel_api_request(projection, seat) -> bytes` | function | 2246 | Build a single-content, tool-free API request for the pinned endpoint. |
+| `panel_api_effort_contract(pin) -> str` | function | 2263 | Bind the accepted cap contract to the exact provider controls and backend. |
+| `panel_api_transport(pin) -> PanelTransport` | function | 2271 | Use only the fixed HTTPS API and refuse unverified completion metadata. |
+| `panel_wire_request(pin, profile, packet, path, raw) -> bytes` | function | 2343 | Check the CLI's actual serialized request before it can reach the provider. |
+| `PanelWireAdmission` | class | 2387 | Forward one exact, independently approved request, including on CLI retry. |
+| `PanelWireAdmission.close(self) -> None` | method | 2401 | (no docstring) |
+| `PanelWireAdmission.send(self, path, raw, forward) -> tuple[int, str, bytes]` | method | 2405 | (no docstring) |
+| `panel_wire_gateway(admission, forward)` | function | 2420 | Expose the one-use validator on an ephemeral, private loopback URL. |
+| `panel_cli_recipe(pin, profile, scratch) -> tuple[list[str], dict]` | function | 2475 | Describe the isolated CLI launch, without inheriting configuration or granting egress. |
+| `panel_macos_boundary(executable, scratch, read_only, *, gateway_port) -> str` | function | 2504 | Limit files and exec to the runtime and egress to a single local gateway. |
+| `panel_boundary_run(executable, arguments, scratch, read_only, payload, timeout, *, gateway_port) ->…` | function | 2532 | (no docstring) |
+| `refuse_pending_panel_seats(coordinator, grant, seats, reason) -> None` | function | 2546 | (no docstring) |
+| `run_panel_round(packet, preflight, *, gate_seat, deadline_seconds) -> dict` | function | 2559 | Dispatch only a complete preflight, with at most three concurrent seat attempts. |
+| `panel_synthesis(report, clusters) -> dict` | function | 2635 | Validate citations and derive the summary labels and coverage from retained answers. |
+| `current_panel_report(coordinator, round_id) -> dict` | function | 2689 | Read a finalized round from the authoritative coordinator. |
+| `configured_panel_coordinator(settings) -> PanelCoordinator` | function | 2702 | (no docstring) |
+| `panel_caller_packet(root, out, brief, profile, refs, verdicts) -> FrozenPacket` | function | 2709 | Derive a caller's frozen input from its brief and the current named revisions. |
+| `panel_brief(brief, profile, pinned, verdicts)` | function | 2737 | (no docstring) |
+| `read_panel_gate(settings, packet, round_id, driver, expected_sha256, purpose, *, superseded) -> dict` | function | 2748 | (no docstring) |
+| `cmd_panel_caller(args, settings) -> int` | function | 2760 | (no docstring) |
+| `cmd_panel_synthesis(args, settings) -> int` | function | 2774 | (no docstring) |
+| `rounds(paths) -> list[Path]` | function | 2786 | (no docstring) |
+| `alive(pid) -> bool` | function | 2798 | (no docstring) |
+| `run_state(run) -> str` | function | 2806 | (no docstring) |
+| `split_row(line) -> list[str]` | function | 2813 | The cells of a table row, with or without its outer pipes. |
+| `ledger_rows(text) -> list[dict]` | function | 2821 | The rows of the findings table: from its Id header to the next heading or table, |
+| `says_none(text) -> bool` | function | 2846 | (no docstring) |
+| `declarations(answer)` | function | 2892 | Read one seat's finding IDs, raising ValueError for ambiguous numbering. |
+| `numbered_findings(answer)` | function | 2933 | Read numeric subheadings only within an explicit findings or defects section. |
+| `plan_convergence(history)` | function | 2962 | Measure each seat independently. Missing evidence can establish no stop or permission. |
+| `plan_require(ok, message)` | function | 2998 | (no docstring) |
+| `plan_object(data)` | function | 3003 | (no docstring) |
+| `plan_marker(data, key)` | function | 3014 | (no docstring) |
+| `plan_grant(data, number, roadmap)` | function | 3023 | (no docstring) |
+| `plan_obligations(blobs)` | function | 3060 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
+| `plan_git(root, *args)` | function | 3092 | (no docstring) |
+| `selected_in_history(root, rev, pathspec)` | function | 3102 | (no docstring) |
+| `plan_subject(root, out, brief)` | function | 3107 | Recognize the input independently of round location or a removable selection line. |
+| `plan_run(run, reviewer, settings)` | function | 3125 | (no docstring) |
+| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3145 | (no docstring) |
+| `plan_ledger(root, data, answers, obligations, finished)` | function | 3170 | (no docstring) |
+| `PlanHistory` | class | 3176 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
+| `PlanHistory.git(self, *args)` | method | 3193 | (no docstring) |
+| `PlanHistory.ancestor(self, before, after)` | method | 3196 | (no docstring) |
+| `PlanHistory.tree(self, rev, *paths)` | method | 3201 | (no docstring) |
+| `PlanHistory.blobs(self, entries)` | method | 3208 | (no docstring) |
+| `PlanHistory.draft(self, rev)` | method | 3225 | (no docstring) |
+| `PlanHistory.check_live(self, files)` | method | 3236 | (no docstring) |
+| `PlanHistory.rounds(self)` | method | 3247 | Track original evidence even after deletion, replacement or renumbering. |
+| `PlanHistory.brief(self, out, files, number, prior)` | method | 3272 | (no docstring) |
+| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3295 | (no docstring) |
+| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3328 | (no docstring) |
+| `PlanHistory.retained(self, rounds, out)` | method | 3352 | (no docstring) |
+| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3366 | (no docstring) |
+| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3382 | (no docstring) |
+| `PlanHistory.roadmap_ruling(self)` | method | 3389 | Read the selected roadmap's ruling at the same revision as the plan set. |
+| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3401 | (no docstring) |
+| `PlanHistory.digest(self, blobs)` | method | 3427 | (no docstring) |
+| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3438 | Return an approval diagnostic without changing the project or coordinator. |
+| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3460 | Refuse before preconditions, and again at the actual launch boundary. |
+| `panel_plan_problem(packet, grant)` | function | 3478 | (no docstring) |
+| `plan_rows(text, rows, answers, obligations)` | function | 3493 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3544 | (no docstring) |
+| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3551 | Use the same ledger checks on a live file and its retained Git blob. |
+| `cmd_status(args, settings) -> int` | function | 3591 | (no docstring) |
+| `run_gh(args) -> str` | function | 3677 | (no docstring) |
+| `pr_view(number) -> dict` | function | 3687 | (no docstring) |
+| `cmd_post(args, settings) -> int` | function | 3693 | (no docstring) |
+| `cmd_sanitize(args, settings) -> int` | function | 3739 | (no docstring) |
+| `main(argv, *, pending) -> int` | function | 3769 | (no docstring) |
 
 ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
 Components: phase.test_selection
@@ -2387,27 +2509,28 @@ Read worktree-bound context and guard supported native write requests.
 | `file_limit(path)` | function | 36 | (no docstring) |
 | `bounded_file(root, relative)` | function | 40 | (no docstring) |
 | `unique_object(pairs)` | function | 52 | (no docstring) |
-| `git(cwd, *args)` | function | 59 | (no docstring) |
-| `frontmatter(content, fields)` | function | 68 | Extract unambiguous flat fields from an existing workflow artifact. |
-| `phase_number(value)` | function | 113 | (no docstring) |
-| `branch_prefix(root, read)` | function | 120 | (no docstring) |
-| `phase_branch_owner(branch, prefix)` | function | 140 | (no docstring) |
-| `phase_registrations(state, phase, prefix)` | function | 156 | (no docstring) |
-| `roadmap_facts(root, planning, read, *, check_branch)` | function | 185 | (no docstring) |
-| `milestone_facts(root, planning)` | function | 231 | (no docstring) |
-| `provider_active(root, harness, config)` | function | 269 | Recheck project enablement locally, without loading a plugin or executing project code. |
-| `opt_in(root, harness, script, guard)` | function | 313 | (no docstring) |
-| `event_root(event, script, name)` | function | 352 | (no docstring) |
-| `context(event, harness, script)` | function | 364 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 383 | Read bounded regular blob bytes from a Git revision. |
-| `plan_approval_revision(root, planning, head, phase)` | function | 396 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
-| `roadmap_gate(root, planning, head)` | function | 432 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 496 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 549 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 581 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 617 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 662 | (no docstring) |
-| `main()` | function | 666 | (no docstring) |
+| `git_environment()` | function | 59 | (no docstring) |
+| `git(cwd, *args)` | function | 65 | (no docstring) |
+| `frontmatter(content, fields)` | function | 72 | Extract unambiguous flat fields from an existing workflow artifact. |
+| `phase_number(value)` | function | 117 | (no docstring) |
+| `branch_prefix(root, read)` | function | 124 | (no docstring) |
+| `phase_branch_owner(branch, prefix)` | function | 144 | (no docstring) |
+| `phase_registrations(state, phase, prefix)` | function | 160 | (no docstring) |
+| `roadmap_facts(root, planning, read, *, check_branch)` | function | 189 | (no docstring) |
+| `milestone_facts(root, planning)` | function | 235 | (no docstring) |
+| `provider_active(root, harness, config)` | function | 571 | Recheck project enablement locally, without loading a plugin or executing project code. |
+| `opt_in(root, harness, script, guard)` | function | 615 | (no docstring) |
+| `event_root(event, script, name)` | function | 654 | (no docstring) |
+| `context(event, harness, script)` | function | 666 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 700 | Read bounded regular blob bytes from a Git revision. |
+| `plan_approval_revision(root, planning, head, phase)` | function | 713 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
+| `roadmap_gate(root, planning, head)` | function | 749 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 813 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 866 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 898 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 934 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 979 | (no docstring) |
+| `main()` | function | 983 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup
@@ -2463,8 +2586,9 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 | `atomic_write(path, content, mode)` | function | 1106 | (no docstring) |
 | `readiness_plan(root, args, config, routes, inputs, hooks)` | function | 1142 | (no docstring) |
 | `approve_readiness(args, paths, before, after, inputs, revisions, transition, hooks)` | function | 1216 | Bind exact byte images. A retry permits only the approved old, pending or final image. |
-| `explicit_entry(root, release, client, requested)` | function | 1246 | Preserve the exact workflow selector on stdout. Never arm implementation. |
-| `configure(root, args)` | function | 1306 | (no docstring) |
-| `inspect_route(root, args)` | function | 1402 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 1422 | (no docstring) |
-| `main(argv)` | function | 1437 | (no docstring) |
+| `index_warning(root, release, workflow, client, config)` | function | 1246 | Inspect the selected components delivery without changing the selector's exit. |
+| `explicit_entry(root, release, client, requested)` | function | 1298 | Preserve the exact workflow selector on stdout. Never arm implementation. |
+| `configure(root, args)` | function | 1360 | (no docstring) |
+| `inspect_route(root, args)` | function | 1458 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 1478 | (no docstring) |
+| `main(argv)` | function | 1493 | (no docstring) |

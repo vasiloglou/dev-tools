@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "roots": ["src"],
+  "inventory": ["tests/test_patterns.py"],
+  "decisions": [
+    {
+      "path": "src/parser.py",
+      "symbol": "parse",
+      "operation": "compile",
+      "pattern": {"str": "\\bexample\\b"},
+      "flags": {"int": 0},
+      "max_count": 1,
+      "owner": "Example Maintainer",
+      "rationale": "Recognizes one fixed word in a flat token stream.",
+      "review": "EX-17"
+    }
+  ]
+}

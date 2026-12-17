@@ -3,10 +3,35 @@ without it, and after a file changed in a way that only its content shows."""
 import os
 import shutil
 
-from test_tools import INDEX, catalog, commit, entry, project, tool  # noqa: F401  (project is a fixture)
+from test_tools import INDEX, catalog, commit, entry, standalone_index as project, tool  # noqa: F401
 
 COMMANDS = (["--check"], ["review"], ["changed", "--base", "main"], ["show", "core.report"], ["draft"],
             ["search", "walk", "folder"], ["stats"])
+
+
+def test_workflow_index_uncached(tmp_path, monkeypatch):
+    import importlib.util
+    from test_tools import WORKFLOW_READER, index_fixture, inspect_fixture
+
+    root, docs, queries = index_fixture(tmp_path)
+    inspect_fixture(root, 0, "verified", queries)
+    proof = docs / "verification.json"
+    before = (proof.stat().st_ino, proof.stat().st_mtime_ns, proof.read_bytes())
+    monkeypatch.chdir(root)
+    spec = importlib.util.spec_from_file_location("workflow_reader", WORKFLOW_READER)
+    reader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    calls = []
+    search = reader.search
+
+    def observe(root, query, limit, **options):
+        calls.append((query, limit, options["cache"]))
+        return search(root, query, limit, **options)
+
+    monkeypatch.setattr(reader, "search", observe)
+    assert reader.main(["workflow-check", "--workflow", "milestone", "--target", "demo"]) == 0
+    assert calls == [("welcome visitor", None, False), ("rotate bitmap", None, False)]
+    assert (proof.stat().st_ino, proof.stat().st_mtime_ns, proof.read_bytes()) == before
 
 
 def kept(project):

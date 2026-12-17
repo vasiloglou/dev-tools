@@ -269,6 +269,15 @@ At the start of Implement, read the developer-local trials table from `coder_poo
 
 Give the trial the same frozen base, unchanged brief, allowlist, added-line budget and focused test as the primary. Use the trial invocation in the coders skill with this section's coder argv. For Qwen use `{model}` as the argument to `-m` and feed the brief on stdin. For Kimi's proved default use `{brief}` as its prompt argument. A trial may run beside the primary while its reservation counts against the phase cap. After the primary is between tasks, import the result with `trial --phase-dir FOLDER --import-result PATH` and record the manifest. Primary rounds and task commits use only retained primary work. The trial's patch is evidence and is never applied or merged.
 
+Apply the six duties selected in Specify to the actual changed paths. Start
+with the first public action and its checkpoint. Reuse the selected component,
+parse input once and pass the typed facts to the guarded rule. Exercise the
+public consumer on the original case, a legal changed input, and a changed
+model with the original input. Record observed outcomes against the locked
+expectations, including the bypass control. An external predicate needs the
+approved contracts and unavailable-case regression in **Selected repairs** in
+`{{devtools:skill_root}}/components/references/rules.md`.
+
 ### 2.3 Focused verification and scope
 
 For each fix, first reproduce the defect with a focused failing test. Run that
@@ -290,6 +299,14 @@ coders round --phase-dir "$phase_folder" --task "$task_id" --coder "$actual_tool
 ```
 
 Use a project-unique id such as NN-MM-T1 in every round and commit for that task. Choose accepted, scope-refused, test-failed or failed. Use `--discarded` when none of the round's edits survive. If later work discards an earlier round's edits, repeat that row with `--replace --discarded` before the task commit. If the supervisor edits the task itself, including when it takes over discarded work, treat that edit as the next primary round. Measure elapsed seconds, run the same scope gate and focused tests, and log the supervisor's actual tool/model and retention decision before committing. Include its trailer alongside any earlier coder whose edits survived. Stage the phase's coders-rounds.jsonl after collecting the track results. SUMMARY still records stuck-task approvals.
+
+When changing a structured Python reader, identify the reader and its direct
+consumer in the diff. Use one reader for the body. For example, exercise a
+heading inside captured output, then remove the fence to expose a duplicate.
+For an owner-selected pair, run the installed
+`phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME --format json`
+from the project root with the actual relative path and module function names.
+
 
 ### 2.4 Corrective work
 
@@ -319,6 +336,14 @@ Without such an input it is style. A reviewer must not create another full-suite
 replay, oracle-validation or evidence-review round.
 
 When a project uses coders, a commit fixing a reproduced review finding carries the trailer from `stamp --repairs ROUND/FN` alongside its coder trailer. Repeat the option for each finding repaired in the commit.
+
+In the ordinary diff inspection, and in any selected independent review,
+challenge all six duties against the approved baseline. Trace the first
+checkpoint, reader, reuse choice and single decision owner. Compare the
+changed-input and changed-model evidence with the independent expected
+results. Record each reproduced failure with its public consequence in the
+existing findings ledger when reviewing. Resolve missing proof, duplicate
+decisions and open blockers before accepting the affected change.
 
 ### 2.6 Commit
 

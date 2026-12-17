@@ -100,6 +100,8 @@ SKILLS = {
         "gnd-application", "gnd-existing-applications", "handle-issue", "dev-handoff", "dev-takeover", "disk-cleanup",
     )},
 }
+REVIEW_SOURCE = Path("skills/milestone/process-phase/scripts/review_tool.py")
+REVIEW_COPY = Path("skills/phase/process-phase/scripts/review_tool.py")
 PLUGINS = {
     name: {
         "description": f"Dev-tools for roadmap phases and milestones. Defaults to {default} in unbound projects. "
@@ -189,10 +191,8 @@ def rewrite(text: str, plugin: str, origin: str, hits: dict) -> str:
 def shipped(folder: Path):
     for path in sorted(folder.rglob("*")):
         relative = path.relative_to(folder)
-        # The synced roadmap skill links to the shared helper. The plugin
-        # ships its regular target via the explicit files mapping instead.
-        if (path == ROOT / "skills/phase/process-phase/scripts/review_tool.py"
-                and path.is_symlink() and path.resolve() == ROOT / "skills/milestone/process-phase/scripts/review_tool.py"):
+        # Directory sync needs this copy. Both plugin paths use the milestone source.
+        if path == ROOT / REVIEW_COPY:
             continue
         invocation_metadata = (
             relative.as_posix() == "agents/openai.yaml"
@@ -436,10 +436,10 @@ def source_errors(origins: dict[Path, Path], inv: Inventory) -> list[str]:
         elif path.startswith("skills/"):
             _, skill, suffix = path.split("/", 2)
             if skill == "process-phase":
-                # Legacy assets must come from the canonical source, including
-                # the milestone-owned review tool linked by the synced roadmap.
+                # The generated roadmap reviewer never owns the stable export.
                 roadmap = ROOT / SKILLS[CANONICAL["dvtp"]] / suffix
-                skill = CANONICAL["dvtp"] if roadmap.is_file() and not roadmap.is_symlink() else CANONICAL["dvtm"]
+                owned = roadmap != ROOT / REVIEW_COPY and roadmap.is_file() and not roadmap.is_symlink()
+                skill = CANONICAL["dvtp"] if owned else CANONICAL["dvtm"]
             expected = f"{SKILLS[skill]}/{suffix}"
         else:
             expected = path
@@ -739,15 +739,30 @@ def build(*, release: str | None = None) -> dict[Path, bytes]:
         raise SystemExit(f"plugin build: {exc}") from exc
 
 
+def check_reviewer_paths() -> None:
+    for relative in (REVIEW_SOURCE, REVIEW_COPY):
+        path = ROOT / relative
+        if path.resolve() != path or (path.exists() and not path.is_file()):
+            raise ValueError(f"{relative}: expected a regular reviewer path")
+    source, copy = ROOT / REVIEW_SOURCE, ROOT / REVIEW_COPY
+    if not source.is_file() or not source.stat().st_mode & 0o111:
+        raise ValueError(f"{REVIEW_SOURCE}: expected an executable reviewer")
+    if copy.exists() and copy.stat().st_nlink != 1:
+        raise ValueError(f"{REVIEW_COPY}: expected an independent copy")
+
+
 def render(release: str) -> dict[Path, bytes]:
     if set(PLUGINS) != set(SIDES):
         raise SystemExit("expected exactly the dvtp and dvtm plugins")
     reject_tracked_caches(ROOT)
+    check_reviewer_paths()
     MODES.clear()
     MODES.update(dict.fromkeys(GENERATED, 0o644))
     origins: dict[Path, Path] = {}
     hits: dict[str, int] = {}
     out = toolchain_outputs()
+    out[ROOT / REVIEW_COPY] = (ROOT / REVIEW_SOURCE).read_bytes()
+    MODES[ROOT / REVIEW_COPY] = (ROOT / REVIEW_SOURCE).stat().st_mode & 0o777
     for name, spec in PLUGINS.items():
         for dest, data in build_plugin(name, spec, hits, out, origins, release).items():
             out[OUT / name / dest] = data
@@ -997,6 +1012,7 @@ def main(argv=None) -> int:
 
 def write(wanted: dict[Path, bytes]) -> None:
     """Write exactly the render checked by preflight."""
+    check_reviewer_paths()
     changed = stale(wanted)
     for path in sorted(p for p in (OUT.rglob("*") if OUT.is_dir() else []) if p.is_file()):
         if path not in wanted and not SKIP.intersection(path.relative_to(OUT).parts):

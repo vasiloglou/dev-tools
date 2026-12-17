@@ -1,0 +1,39 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Both phases are complete locally. The owner accepts unusual detection misses. No publication, merge or consumer activation is claimed."
+  ],
+  "created": "2026-12-17T04:09:33.523184+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-regex-review/notes/python-regex-review-plan.md",
+      "sha256": "dd60fba2d8e5b424ed2225534138624d6eba8397091037b303bf04c6ec35b7c4"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/001-plan.md",
+      "sha256": "55d1307194b11267f1763b3a86e3f6a979a44c968db8add4f166777f74d00ba9"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/002-phase-1.md",
+      "sha256": "9139c2a632a7cfb85afe34211a0e2b3f021c9bca41a7ceef5752fb7b8242d1fb"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/003-phase-2.md",
+      "sha256": "cc2f774c8ec50a0a67d15d4188c9c2067c5c95f7b5c9da2996abf80ab8bd9dfc"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/evidence/close/verification.json",
+      "sha256": "5c1b4a9dd5d07c1fe65cc92472e2d0146ba0cf746d126b5616086aac002dd2b5"
+    }
+  ],
+  "head": "5f208e64ed409c51f508f56deb437623311f890e",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently check whether the phase records and integrated evidence justify local milestone close under the owner-approved best-effort scope. Verify treatment of findings, limitations and questions. Use F1, F2 etc for concrete findings.",
+  "subject": "close",
+  "version": 1
+}

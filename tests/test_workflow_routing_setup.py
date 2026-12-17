@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from test_ontology_admission import install_empty_policy
+from test_ontology_admission import install_empty_policy, verify_entry_fixture
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -185,6 +185,29 @@ def test_a2_preserves_existing_instructions_hooks_and_planning(
             assert after[name] == value, name
     assert original.encode() in after[Path("AGENTS.md")][1]
     assert (project / ".git/hooks/pre-commit").read_text() == "#!/bin/sh\nexit 0\n"
+
+
+@pytest.mark.parametrize("workflow", PLUGINS)
+@pytest.mark.parametrize("client,delivery", [("claude", "sync"), ("codex", "plugin"),
+                                             ("codex", "sync"), ("claude", "plugin")])
+def test_gnd_first_selection_setup_preview(project, install, workflow, client, delivery):
+    args, _ = install(workflow, *(delivery if harness == client else "disabled" for harness in DESTINATIONS))
+    selection = project / ".devtools/gnd-adoption.json"
+    write(project, ".planning/approved.md", "Original plan ruling\n").chmod(0o640)
+    for saved in (None, '{ "version": 1, "mode": "incremental" }\n'):
+        if saved:
+            selection.write_text(saved)
+            selection.chmod(0o600)
+        before = snapshot(project)
+        preview = setup(project, "preview", *args)
+        check_exit(preview, 0)
+        assert "phase_tool.py adoption --preview" in preview.stdout
+        assert snapshot(project) == before
+        check_exit(setup(project, "apply", *args), 0)
+        assert (selection.read_text() if selection.exists() else None) == saved
+        if saved:
+            assert selection.stat().st_mode == before[selection.relative_to(project)][0]
+        assert snapshot(project)[Path(".planning/approved.md")] == before[Path(".planning/approved.md")]
 
 
 @pytest.mark.parametrize("conflict", ["workflow", "duplicate_section", "ambiguous_import"])
@@ -438,6 +461,7 @@ def test_a7_roadmap_setup_and_routing_coexist_in_both_orders(project, install, r
     args, locators = install("phase", "plugin", "disabled")
     tool = Path(locators[1]) / "skills/process-phase/scripts/phase_tool.py"
     install_empty_policy(project)
+    verify_entry_fixture(project, Path(locators[1]) / "skills/components/scripts", target="phase-roadmap")
     if routing_first:
         check_exit(setup(project, "apply", *args), 0)
         check_exit(invoke(tool, project, "setup"), 0)
@@ -467,6 +491,7 @@ def test_inspect_reports_only_resolved_phase_as_json(project, install, delivery)
     folder = Path(roots[1]) / "skills" if roots else project / ".agents/skills"
     tool = folder / "process-phase/scripts/phase_tool.py"
     entry = folder / "workflow-routing/scripts/setup.py"
+    verify_entry_fixture(project, folder / "components/scripts", target="phase-roadmap")
     check_exit(invoke(tool, project, "setup"), 0)
     check_exit(setup(project, "apply", *args), 0)
     before = snapshot(project)
@@ -507,6 +532,7 @@ def test_codex_only_workflow_commands_resolve_from_synced_artifact(project, inst
     assert ".claude/skills/process-phase/scripts/phase_tool.py status" not in guide
     assert not (project / ".claude").exists()
     phase_tool = folder / "scripts/phase_tool.py"
+    verify_entry_fixture(project, folder.parent / "components/scripts", target="phase-roadmap")
     check_exit(invoke(phase_tool, project, "setup"), 0)
     check_exit(invoke(phase_tool, project, "status", "--format", "json"), 0)
 
@@ -692,6 +718,7 @@ def test_synced_rules_read_sibling_phase_facts(project, install, monkeypatch, pr
     monkeypatch.setitem(DESTINATIONS, "codex", prefix)
     install("phase", "sync", "disabled")
     folder = project / prefix
+    verify_entry_fixture(project, folder / "components/scripts", target="phase-roadmap")
     check_exit(invoke(folder / "process-phase/scripts/phase_tool.py", project, "setup", "--name", "example"), 0)
     write(project, ".planning/phases/01-example/01-01-PLAN.md", "---\nphase: 01\n---\n<tasks>\n</tasks>\n")
     rules = folder / "components/scripts/rules_check.py"
@@ -1110,6 +1137,61 @@ def old_project(project, plugin, workflow, client):
     check_exit(invoke(plugin / "skills/commit-checks/scripts/install.py", project,
                       "--root", project, "--prepare-manual"), 0)
     return planning
+
+
+def check_delivered_close(project, client, *, stale_companion=None):
+    from test_workflow_routing_hooks import (
+        CHECK_GATE, CLOSE_DIR, CLOSE_FILE, CLOSE_PLAN, FIRST, PRIOR, callback, close_context,
+        close_text, closed, commit, commit_record, facts, file_sha, git, record_text,
+    )
+
+    write(project, CLOSE_PLAN, "# Demo plan\n")
+    commit(project, "Configure milestone routing and record the plan")
+    for path, scope, body in ((FIRST, "phase-1", "Phase complete."), (PRIOR, "AB2", "review pending")):
+        commit_record(project, path, record_text(CLOSE_DIR, scope, CHECK_GATE, "", body))
+    content = close_text(project)
+    revision = commit_record(project, CLOSE_FILE, content)
+    expected = close_context(project, closed(revision))
+    assert facts(callback(project, client, shell=True)) == expected
+    if stale_companion is not None:
+        path = project / COMPANION
+        current = path.read_bytes()
+        path.write_bytes(stale_companion)
+        try:
+            assert callback(project, client, shell=True) == ""
+        finally:
+            path.write_bytes(current)
+        assert facts(callback(project, client, shell=True)) == expected
+
+    # Introduce the same close on the same parent, with a false but internally consistent digest.
+    git(project, "reset", "--hard", "HEAD^")
+    damaged = content.replace(file_sha(project, CLOSE_PLAN), "0" * 64)
+    assert damaged != content
+    commit_record(project, CLOSE_FILE, damaged)
+    assert facts(callback(project, client, shell=True)) == close_context(project)
+
+
+@pytest.mark.parametrize("client", DESTINATIONS)
+def test_verified_close_receipt_bound_upgrade(project, tmp_path, client):
+    from test_workflow_routing_hooks import file_sha
+
+    provider = "dvtm"
+    prior = prior_plugin(tmp_path, ORIGINAL_ROUTING, provider)
+    client_settings(project, client, **{provider: True})
+    args = ("--workflow", "milestone", f"--{client}", "plugin", f"--{client}-plugin-root")
+    check_exit(installed_setup(project, prior, "apply", *args, prior), 0)
+    receipt = project / HOOK_RECEIPT
+    previous = json.loads(receipt.read_bytes())["current"]["sha256"]
+    assert previous == file_sha(project, COMPANION)
+    stale = (project / COMPANION).read_bytes()
+    shutil.rmtree(prior)
+
+    plugin = paired_plugin(tmp_path, provider)
+    check_exit(installed_setup(project, plugin, "apply", *args, plugin, f"--{client}-provider", provider), 0)
+    current = json.loads(receipt.read_bytes())["current"]
+    assert current["config"]["providers"] == {client: provider}
+    assert current["sha256"] == file_sha(project, COMPANION) != previous
+    check_delivered_close(project, client, stale_companion=stale)
 
 
 def change_enablement(project, client, provider):
@@ -1735,6 +1817,7 @@ def test_paired_providers(tmp_path, project, harness, workflow, provider):
 @pytest.mark.parametrize("harness", DESTINATIONS)
 def test_paired_intake(project, tmp_path, provider, harness):
     plugin = paired_plugin(tmp_path, provider)
+    verify_entry_fixture(project, plugin / "skills/components/scripts", target="phase-roadmap")
     write(project, ".devtools/phase_tool.settings.json", '{"planning_dir":"my plans"}')
     check_exit(invoke(plugin / "skills/process-phase/scripts/phase_tool.py", project, "setup"), 0)
     check_exit(installed_setup(project, plugin, "apply", "--workflow", "phase", f"--{harness}", "plugin",
@@ -2000,3 +2083,350 @@ with patch('runpy.run_path', return_value={'main': broken}):
                             capture_output=True, text=True)
     check_exit(result, 1)
     assert reason in result.stderr
+
+
+def exercise_index_delivery(project, workflow, client, setup_script, reader, entry, launcher):
+    inputs = ROOT / ".planning/milestones/required-component-index/notes/phase-1-corpus/inputs"
+    shutil.copytree(inputs / "host", project / "host")
+    shutil.copytree(inputs / ".devtools", project / ".devtools", dirs_exist_ok=True)
+    subprocess.run(["git", "add", "-A"], cwd=project, check=True)
+    subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                    "commit", "-qm", "Bound greeting project"], cwd=project, check=True)
+
+    def run(script, *args, code=0):
+        result = subprocess.run([launcher, "-I", "-B", script, *args], cwd=project,
+                                env={**os.environ, "DVT_PYTHON": sys.executable},
+                                capture_output=True, text=True)
+        check_exit(result, code)
+        return result
+
+    target = "demo" if workflow == "milestone" else "phase-roadmap"
+    flags = ("--workflow", workflow, "--target", target)
+    resolve = ("resolve", "--project", ".", "--harness", client, "--requested", workflow)
+    admission = (("--root", ".", "--exporter", reader, "start", "--kind", workflow, "--target", target)
+                 if workflow == "milestone" else ("--format", "json", "setup"))
+    if workflow == "phase":
+        (project / ".planning").mkdir()
+    before = snapshot(project)
+    route = run(setup_script, *resolve)
+    assert route.stdout == workflow + "\n" and ".devtools/components/COMPONENTS.md: missing_catalog" in route.stderr
+    held = json.loads(run(entry, *admission, code=3).stdout)
+    request = held["index"] if workflow == "milestone" else held["data"]["index"]
+    assert (request["action"], request["cause"], request["target"]) == ("Build", "missing_catalog", target)
+    if workflow == "phase":
+        init = ("--format", "json", "init", "--phase", "01")
+        blocked = json.loads(run(entry, *init, code=3).stdout)
+        assert blocked["error"]["code"] == "INDEX_REQUIRED"
+        assert (blocked["data"]["index"]["target"], blocked["data"]["index"]["action"]) == ("01", "Build")
+    assert snapshot(project) == before
+    catalog = project / request["catalog"]
+    catalog.parent.mkdir(parents=True, exist_ok=True)
+    catalog.symlink_to(project / ".devtools/project.md")
+    before = snapshot(project)
+    assert json.loads(run(reader, "workflow-check", *flags, code=2).stdout)["cause"] == "unsafe_path"
+    assert snapshot(project) == before
+    catalog.unlink()
+    run(reader, "write")
+    with catalog.open("ab") as stream:
+        stream.write((inputs / "entry.md").read_bytes())
+    verify_entry_fixture(project, reader.parent, workflow=workflow, target=target,
+                         component="host.greeting", positive="welcome visitor")
+    assert run(setup_script, *resolve).stderr == ""
+    result = json.loads(run(entry, *admission).stdout)
+    if workflow == "milestone":
+        assert (result["status"], result["ownership"]) == ("admitted", "skipped")
+    else:
+        assert result["ok"] and (project / ".planning/STATE.md").is_file()
+        initialized = json.loads(run(entry, *init).stdout)
+        assert initialized["ok"] and (project / initialized["data"]["phase_dir"]).is_dir()
+    hits = run(reader, "search", *flags, "welcome", "visitor").stdout.splitlines()
+    assert next(line for line in hits if line.startswith("component ")).startswith("component host.greeting:")
+    # An old admission or an upgraded installation must not mask a stale catalog.
+    if workflow == "milestone":
+        phase = ("--root", ".", "--exporter", reader, "start", "--kind", "phase", "--target", "demo/phase-01")
+        admitted = json.loads(run(entry, *phase).stdout)
+        retry = (*phase[:4], "resume", *phase[5:])
+    else:
+        retry = ("--format", "json", "advance", "--to", "context_approved")
+    for path in (catalog, catalog.parent / "graph.md"):
+        saved = path.read_bytes()
+        if path == catalog:
+            path.unlink()
+        else:
+            path.write_bytes(saved + b"drift")
+        before = snapshot(project)
+        held = json.loads(run(entry, *retry, code=3).stdout)
+        request = held["index"] if workflow == "milestone" else held["data"]["index"]
+        assert request["action"] == ("Build" if path == catalog else "Update")
+        assert request["workflow"] == workflow and snapshot(project) == before
+        path.write_bytes(saved)
+    if workflow == "milestone":
+        assert json.loads(run(entry, *retry).stdout)["id"] == admitted["id"]
+    extra = write(project, ".devtools/workflow-routing/unrelated.py", "value = 1\n")
+    before = snapshot(project)
+    refused = json.loads(run(reader, "workflow-check", *flags, code=2).stdout)
+    assert refused["cause"] == "ambiguous_scope" and extra.name in refused["recovery"]
+    assert snapshot(project) == before
+
+
+@pytest.mark.parametrize("client", DESTINATIONS)
+@pytest.mark.parametrize("workflow", PHASE_ENTRIES)
+@pytest.mark.parametrize("provider", ("dvtp", "dvtm"))
+def test_required_index_delivery(tmp_path, project, provider, workflow, client, monkeypatch):
+    monkeypatch.setenv("XDG_CACHE_HOME", str(project / ".fixture-cache"))
+    plugin = paired_plugin(tmp_path, provider)
+    client_settings(project, client, **{provider: True})
+    check_exit(installed_setup(project, plugin, "apply", "--workflow", workflow, f"--{client}", "plugin",
+                               f"--{client}-plugin-root", plugin), 0)
+    scripts = plugin / "skills/components/scripts"
+    entry = (scripts / "ontology_admission.py" if workflow == "milestone"
+             else plugin / "skills/process-phase/scripts/phase_tool.py")
+    package_before = snapshot(plugin)
+    exercise_index_delivery(project, workflow, client, plugin / PLUGIN_ENTRY, scripts / "components_index.py",
+                            entry, plugin / "bin/dvt-python")
+    assert snapshot(plugin) == package_before
+    (project / ".devtools/workflow-routing/unrelated.py").unlink()
+    companion = project / COMPANION
+    companion.write_bytes(companion.read_bytes() + b"# drift\n")
+    # Even matching project-side hashes cannot establish an installed origin.
+    import hashlib
+    receipt = json.loads((project / HOOK_RECEIPT).read_bytes())
+    receipt["current"]["sha256"] = hashlib.sha256(companion.read_bytes()).hexdigest()
+    (project / HOOK_RECEIPT).write_text(json.dumps(receipt))
+    result = invoke(scripts / "components_index.py", project, "workflow-check", "--workflow", workflow,
+                    "--target", "search")
+    check_exit(result, 2)
+    assert json.loads(result.stdout)["cause"] == "ambiguous_scope"
+
+
+def test_workflow_index_empty_settings_receipt(project, install):
+    install("phase", "sync", "disabled")
+    receipt = project / ".devtools-receipt.json"
+    data = json.loads(receipt.read_bytes())
+    reader, = [p for p, row in data["files"].items() if row["origin"] == "skills/components/scripts/components_index.py"]
+    settings = Path(reader).with_suffix(".settings.json")
+    assert not (project / settings).exists()
+    data["files"][settings.as_posix()] = {}
+    receipt.write_text(json.dumps(data))
+    result = invoke(ENTRY, project, "resolve", "--project", ".", "--harness", "codex", "--requested", "phase")
+    check_exit(result, 0)
+    assert result.stdout == "phase\n" and "restore the synced components settings" in result.stderr
+
+
+def test_required_index_first_search(tmp_path, project):
+    import hashlib
+
+    corpus = ROOT / ".planning/milestones/required-component-index/notes/phase-1-corpus"
+    inputs, answers = corpus / "inputs", corpus / "answers"
+    for directory in ("host", ".devtools"):
+        shutil.copytree(inputs / directory, project / directory, dirs_exist_ok=True)
+    subprocess.run(["git", "add", "host", ".devtools"], cwd=project, check=True)
+    subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "-c", "commit.gpgSign=false", "commit", "-qm", "Greeting fixture"],
+                   cwd=project, check=True)
+    plugin = paired_plugin(tmp_path, "dvtm")
+    scripts = plugin / "skills/components/scripts"
+    selectors = ("--workflow", "milestone", "--target", "demo")
+    build_bytes = (answers / "build.json").read_bytes()
+    build = json.loads(build_bytes)
+    catalog = project / build["catalog"]
+    docs = catalog.parent
+    proof = docs / "verification.json"
+    check = ("workflow-check", *selectors)
+    start = ("--root", ".", "start", "--kind", "milestone", "--target", "demo")
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "CLAUDE_", "CODEX_", "PYTHON"))}
+
+    def run(script, *args, stdin=None):
+        return subprocess.run([plugin / "bin/dvt-python", "-I", "-B", script, *args],
+                              cwd=project, input=stdin, capture_output=True,
+                              env={**env, "DVT_PYTHON": sys.executable})
+
+    def index(*args, stdin=None):
+        return run(scripts / "components_index.py", *args, stdin=stdin)
+
+    def admit():
+        return run(scripts / "ontology_admission.py", *start)
+
+    def wire(value):
+        return (json.dumps(value, ensure_ascii=False, sort_keys=True,
+                           separators=(",", ":"), allow_nan=False) + "\n").encode()
+
+    def streams(result, code, stdout=b"", stderr=b""):
+        assert (result.returncode, result.stdout, result.stderr) == (code, stdout, stderr)
+
+    before = snapshot(project)
+    route = run(plugin / PLUGIN_ENTRY, "resolve", "--project", ".", "--harness", "codex",
+                "--requested", "milestone")
+    check_exit(route, 0)
+    assert route.stdout == b"milestone\n" and build["catalog"].encode() in route.stderr
+    assert snapshot(project) == before
+    streams(index(*check), 3, build_bytes)
+    search = ("search", "--record")
+    query = ("welcome", "visitor")
+    streams(index(*search, *selectors, *query), 3, stderr=build_bytes)
+
+    invalid = json.loads((answers / "invalid-request.json").read_bytes())
+    for flags, expected in [
+        (("--workflow", "unknown", "--target", ""), invalid),
+        (("--workflow", "milestone"), dict(invalid, workflow="milestone")),
+        (("--target", "demo"), dict(invalid, target="demo")),
+    ]:
+        streams(index("workflow-check", *flags), 2, wire(expected))
+        streams(index(*search, *flags, *query), 2, stderr=wire(expected))
+
+    odd = write(project, "two\nlines.py", "value = 1\n")
+    warning = run(plugin / PLUGIN_ENTRY, "resolve", "--project", ".", "--harness", "codex",
+                  "--requested", "milestone")
+    check_exit(warning, 0)
+    assert warning.stdout == b"milestone\n" and len(warning.stderr.splitlines()) == 1
+    assert br"two\nlines.py" in warning.stderr
+    odd.unlink()
+
+    alias = tmp_path / "alias"
+    alias.symlink_to(plugin, target_is_directory=True)
+    for base in (alias, plugin / "skills/.."):
+        held = run(base / "skills/components/scripts/ontology_admission.py", *start)
+        check_exit(held, 3)
+        assert wire(json.loads(held.stdout)["index"]) == build_bytes
+    reader = scripts / "components_index.py"
+    reader.rename(tmp_path / reader.name)
+    reader.symlink_to(tmp_path / reader.name)
+    held = admit()
+    check_exit(held, 2)
+    assert json.loads(held.stdout)["index"]["cause"] == "missing_reader"
+    reader.unlink()
+    (tmp_path / reader.name).rename(reader)
+
+    held = admit()
+    check_exit(held, 3)
+    assert held.stderr == b""
+    envelope = json.loads(held.stdout)
+    assert envelope["status"] == "pending" and envelope["kind"] == "milestone"
+    assert envelope["target"] == "demo" and "ownership" not in envelope
+    assert wire(envelope["index"]) == build_bytes
+    assert snapshot(project) == before
+    assert not (project / ".git/dvt-ontology").exists()
+
+    # A saved milestone binding must hold even a flagless recorded lookup.
+    binding = write(project, SETTINGS, json.dumps({
+        "version": 1, "workflow": "milestone", "providers": {"codex": "dvtm"},
+        "delivery": {"codex": "plugin", "claude": "disabled"},
+    }))
+    bound = snapshot(project)
+    streams(index("search"), 2, stderr=wire(invalid))
+    lookup_hold = dict(build, target="search", recovery=build["recovery"].replace("demo", "search"))
+    streams(index(*search, *query), 3, stderr=wire(lookup_hold))
+    assert snapshot(project) == bound
+    binding.unlink()
+
+    def dispatch(reply):
+        # The scripted author consumes only the current request for this exact start.
+        if (reply.get("status"), reply.get("kind"), reply.get("target")) != (
+                "pending", "milestone", "demo"):
+            return False
+        if wire(reply.get("index")) != build_bytes:
+            return False
+        current = index(*check)
+        if (current.returncode, current.stdout, current.stderr) != (3, build_bytes, b""):
+            return False
+        check_exit(index("write"), 0)
+        with catalog.open("ab") as stream:
+            stream.write((inputs / "entry.md").read_bytes())
+        check_exit(index("write"), 0)
+        return True
+
+    for refusal in ({}, {"status": "error"}, dict(envelope, index=None),
+                    dict(envelope, target="other"), dict(envelope, index=dict(build, target="other")),
+                    dict(envelope, index=dict(build, action="Blocked"))):
+        assert not dispatch(refusal)
+    assert snapshot(project) == before
+    assert dispatch(envelope)
+    assert "### host.greeting" in (docs / "graph.md").read_text().splitlines()
+    assert "| `greet(name)` | function | 1 |" in (docs / "modules/_root.md").read_text()
+    check_exit(index("--no-cache", "--check", "--strict"), 0)
+
+    generated = snapshot(project)
+    assert not dispatch(envelope)  # The original Build became stale after generation.
+    missing = index(*check)
+    check_exit(missing, 3)
+    update = json.loads(missing.stdout)
+    assert (update["action"], update["cause"], update["target"]) == ("Update", "missing_proof", "demo")
+    streams(missing, 3, wire(update))
+    streams(index(*search, *selectors, *query), 3, stderr=wire(update))
+    held = admit()
+    check_exit(held, 3)
+    assert json.loads(held.stdout)["index"] == update
+    assert snapshot(project) == generated and not proof.exists()
+
+    queries = (inputs / "queries.json").read_bytes()
+    ready = wire(dict(build, action="Ready", cause="verified", recovery=""))
+    streams(index(*check, "--verify-stdin", stdin=queries), 0, ready)
+    inventory = json.loads((answers / "greeting-inventory.json").read_bytes())
+    inventory["files"] = [[path, hashlib.sha256((project / path).read_bytes()).hexdigest()]
+                          for path, _ in inventory["files"]]
+    expected = json.loads((answers / "greeting-verification.json").read_bytes())
+    expected["inventory_sha256"] = hashlib.sha256(wire(inventory)).hexdigest()
+    assert proof.read_bytes() == wire(expected)
+    admitted = admit()
+    check_exit(admitted, 0)
+    result = json.loads(admitted.stdout)
+    assert (result["target"], result["status"], result["ownership"]) == ("demo", "admitted", "skipped")
+
+    positive = index("--no-cache", "search", *selectors, *query)
+    check_exit(positive, 0)
+    hits = [line for line in positive.stdout.splitlines() if line.startswith(b"component ")]
+    assert hits and hits[0].startswith(b"component host.greeting:")
+    assert b"coverage: 2/2 host modules assigned" in positive.stdout
+    negative = index("--no-cache", "search", *selectors, "rotate", "bitmap")
+    check_exit(negative, 0)
+    assert b"no component matched" in negative.stdout
+    assert not any(line.startswith(b"component ") for line in negative.stdout.splitlines())
+
+    def index_files():
+        return {p: (p.stat().st_ino, p.stat().st_mtime_ns, p.read_bytes())
+                for p in docs.rglob("*") if p.is_file()}
+
+    verified = index_files()
+    streams(index(*check, "--verify-stdin", stdin=queries), 0, ready)
+    streams(index(*check), 0, ready)
+    check_exit(admit(), 0)
+    streams(index("--no-cache", "search", *selectors, *query), 0, positive.stdout, positive.stderr)
+    assert index_files() == verified
+
+
+def test_required_index_lifecycle(tmp_path, project):
+    from test_ontology_admission import verify_entry_fixture
+
+    scripts = paired_plugin(tmp_path, "dvtm") / "skills/components/scripts"
+    reader = scripts / "components_index.py"
+    settings = write(project, ".devtools/components_index.settings.json", json.dumps(
+        dict(package_dir="host", docs_dir="map", extra_source_dirs=["tools"], count_extra_dirs=True)))
+    check = ("workflow-check", "--workflow", "phase", "--target", "01")
+
+    def inspect(code):
+        result = invoke(reader, project, *check)
+        check_exit(result, code)
+        return json.loads(result.stdout)["action"]
+
+    verify_entry_fixture(project, scripts)
+    assert inspect(0) == "Ready"
+    name = write(project, "host/greet.py", 'def greet(): return "hello"\n')
+    assert inspect(3) == "Build"
+    catalog = project / "map/COMPONENTS.md"
+    entry = (ROOT / ".planning/milestones/required-component-index/notes/phase-1-corpus/inputs/entry.md").read_text()
+    catalog.write_text(catalog.read_text() + entry.replace("host/__init__.py, host/greet.py", "host/, tools/"))
+    (project / "tools").mkdir()
+    subprocess.run(["git", "add", "host"], cwd=project, check=True)
+    for mutation in (lambda: write(project, "host/polite.py", "formal = True\n"),
+                     lambda: name.write_text('def greet(): return "hi"\n'),
+                     lambda: name.write_text('def greet(): return "hey"\n'),
+                     lambda: name.rename(project / "tools/message.py"),
+                     lambda: (project / "tools/message.py").unlink()):
+        verify_entry_fixture(project, scripts, component="host.greeting", positive="welcome visitor")
+        before = snapshot(project)
+        assert inspect(0) == "Ready" and snapshot(project) == before
+        mutation()
+        assert inspect(3) == "Update"
+    verify_entry_fixture(project, scripts, component="host.greeting", positive="welcome visitor")
+    assert inspect(0) == "Ready" and "host/, tools/" in catalog.read_text()
+    assert json.loads(settings.read_text())["docs_dir"] == "map"

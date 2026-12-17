@@ -42,7 +42,9 @@ later fix leaves an earlier failing commit visible in that range.
    run `claude --plugin-dir plugins/dvtm` after `uv run --no-project --python 3.11 python devtools/build_plugins.py`.
 
 4. **Open a pull request against `main`.** Say what changed and why, and link the issue
-   if there is one. One purpose per pull request. The phase PR runs one Linux job that checks the generated plugins, component index, milestone admission and commit range. Changes to governed files must include current ownership evidence and reviewed rulings. Run the tests for your changes locally. GitHub runs the full suite on Linux 3.11, Linux 3.14 and macOS 3.14 when a numbered milestone close record or a change to `.github/workflows/gates.yml` reaches `main`. Use `devtools/ci_local.sh` to reproduce a milestone-close failure locally.
+   if there is one. One purpose per pull request. The macOS Phase checks job compares plugin exports, checks generated files and verifies the component index. Changes to governed files must include current ownership evidence and reviewed rulings. Run focused tests locally.
+
+   In GitHub Actions, run `gates` on the PR branch with its number for installed behavior checks and commit replay. Leave the number blank to run the full macOS suite with Python 3.11 and 3.14 on the selected revision. Grant fixtures have a separate manual workflow. On macOS, `devtools/ci_local.sh` checks generated plugins and the index. Use `devtools/ci_local.sh macos-3.11` or `devtools/ci_local.sh macos-3.14` to run the full suite for one Python version.
 5. **Review.** You may be asked for changes before it is merged.
 
 ## dev-tools is developed with dev-tools
@@ -77,6 +79,10 @@ either installation can run a feature.
   the source once. Keep the alias template in `skills/process-phase.md` outside
   skill discovery. Only the installed namespace, package identity and legacy
   invocation policy vary.
+- Edit the shared reviewer in `skills/milestone/process-phase/scripts/review_tool.py`.
+  The builder generates the executable copy in `skills/phase/process-phase/scripts/`
+  for projects that sync only the roadmap directory. Both plugins take their
+  reviewer directly from the milestone source. Run the builder after editing it.
 - Exercise both installations with the same saved workflow. The shared readers
   must select plan rules, commit checks, reach wiring and automatic pool use
   from that workflow. An additional installed script cannot authorize execution.
@@ -129,12 +135,12 @@ results to reviewed answers. For example, component search must find a
 particular symbol and refuse to show a missing component. The hook installer
 runs passive diagnosis. Usage checks read synthetic records.
 Run the probes directly with `python3 -I -S -B devtools/plugin_parity.py`.
-The PR and local checks use `bash devtools/ci_local.sh parity`, which also
+The manual PR and local checks use `bash devtools/ci_local.sh parity`, which also
 verifies the runner and catalog before requiring the complete summary.
-The local matrix runs it in the clone of HEAD. Before a dry run or tag,
+The full local suite runs it in the clone of HEAD. Before a dry run or tag,
 `release_plugins.py tag` reads the runner, cases, PR workflow and installations
 from the commit being tagged. A failed or incomplete check exits 2 before
-changing refs. A disabled PR step or one that tolerates failure blocks the
+changing refs. A disabled manual parity step or one that tolerates failure blocks the
 local and release checks too.
 
 - In [cells.json](tests/fixtures/plugin-parity/cells.json), name each feature's
@@ -161,6 +167,60 @@ local and release checks too.
   runner or divergent result blocks shipment. Rerun the gate after a change.
   Its digest covers the inputs and observations for that run.
 
+##### Measuring scheduling
+
+The ci-performance investigation follows a 126-minute macOS job. Keep the four
+workflow selectors until complete replay and comparable wall measurements qualify
+a change. Run local tests on beast-3 with the prepared Python environment and pinned
+GND. Hosted matrix jobs now capture timings under the existing selectors and
+upload a file named for the platform, Python, group, run and attempt. This enables
+measurement only. It does not activate assignments or establish a speed gain.
+Capture uses explicit arguments so nested pytest runs retain their own settings.
+
+Print the original selectors with `python -m devtools.ci_matrix selectors`.
+For each of the four groups, run the entire `tests` directory with its printed
+`-k` expression and a distinct output file.
+
+```bash
+python -m pytest tests -q -p devtools.ci_matrix \
+  -k 'not test_tools and not (test_plugin_parity or test_release_plugins or test_ci_local)' \
+  --ci-matrix-group core --ci-matrix-run training --ci-matrix-revision REVISION \
+  --ci-matrix-output train-core.json
+python -m devtools.ci_matrix freeze train-{plugins,core,tools-phase,tools-other}.json > proposal.json
+python -m devtools.ci_matrix replay proposal.json validation-{plugins,core,tools-phase,tools-other}.json
+python -m devtools.ci_matrix compare baseline-{plugins,core,tools-phase,tools-other}.json candidate-{plugins,core,tools-phase,tools-other}.json
+```
+
+Supply the actual revision and a unique run label. Keep all four groups in each run
+on the exact same platform and Python. Capture requires empty configured addopts,
+PYTEST_ADDOPTS and PYTEST_PLUGINS, with no ordering, filtering or early-stop controls.
+It records item paths, pytest's original group membership, selection, every phase and
+elapsed session time. Replay refuses failing original runs, incomplete phases, split
+units, changed membership, mismatched identities and changed outcomes. Comparison
+requires distinct runs and retains failures, skips, setup errors and xfail states.
+
+Freeze once from the first complete run, then collect an independent matching run
+under the original selectors. LPT assigns whole modules and the two existing tools
+partitions. Replay uses the same pooled mean collection and remaining session
+overhead for every group in both schedules. Relabeling groups cannot improve the
+estimate. The original actual peak is reported separately. Changed fixture repetition,
+interpreter startup and contention still require actual candidate measurements.
+A new module requires fresh training and validation. Preserve collection order within
+each group. The six-module beast-3 Python 3.11 JUnit sample is a regression example.
+Its additional units and overhead are synthetic and provide no platform speed claim.
+
+For parity, alternate baseline/candidate order across three idle beast-3 pairs using
+`/usr/bin/time -p bash devtools/ci_local.sh parity` with identical packages and caches.
+For each provider, the shared, phase and milestone probes run in separate
+installations. Those groups and the independent routes share four workers.
+Each group runs sequentially in a private project, with the staged mismatch
+last in its project. Group results must match their assigned paths exactly.
+Validation of the merged observations stays in catalog order. Compare full observations and refusals separately
+from input digests. Record median parity wall time, maximum pytest group time, total
+compute and queues separately. Require the plan's targets on each qualifying platform
+before activating new assignments or claiming speed gains. Review the workflow before
+refreshing its runner pin, then review the runner and refresh both caller pins.
+
 ##### Reviewing new expectations
 
 1. Review the source change, the intended installed diff in each namespace
@@ -175,8 +235,8 @@ local and release checks too.
    The phase tool checksum must match the installed script exactly.
 3. After reviewing the complete catalog, update `CASE_SHA256` in the runner.
 4. For any change to `.github/workflows/gates.yml`, review the entire workflow.
-   Check that every pull request runs the phase job, its dependencies allow
-   it to run, the default shell executes the command and earlier steps leave
+   Check that only Phase checks runs automatically and the manual PR run
+   requires both plugin and commit checks. Check the shell and confirm earlier steps leave
    the parity script intact. Even a comment changes the digest. After review,
    run `shasum -a 256 .github/workflows/gates.yml` and set `WORKFLOW_SHA256`
    in `devtools/plugin_parity.py` to that value.

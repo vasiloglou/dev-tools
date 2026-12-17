@@ -44,6 +44,24 @@ hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
 After updating the delivered skills, preview and apply again. Resolve reported
 ownership conflicts before changing the installed copies.
 
+## Preview GND adoption for new work
+
+Run the delivered phase tool from the project root to see the current mode and
+its source. Preview Incremental for an existing project or Native for a new
+project. Legacy keeps prerequisite checks optional. For example,
+
+```sh
+".devtools/bin/dvt-python" "{{devtools:skill_root}}/process-phase/scripts/phase_tool.py" adoption --preview incremental --format json
+```
+
+For a milestone sync missing the reader, sync `phase_tool.py` and
+`milestone_state.py` from `skills/phase/process-phase/scripts/` into the
+delivered process-phase scripts directory. Use the project's planning root.
+Only on acceptance, save the proposed contents in `.devtools/gnd-adoption.json`
+and commit. To decline, leave the file as found. To reverse a selection, commit
+the previous contents or restore the file's absence. The original plan ruling
+or approved roadmap plan set continues to govern work in progress.
+
 ## Readiness setup and upgrade troubleshooting
 
 A keep-only sync can hide a new release. Disabled hooks can hide every startup
@@ -108,8 +126,12 @@ If unavailable, stale or ambiguous, inspect before adding any producer.
 Reconcile additional startup, prompt routing and guard handlers. Even when
 capture was declined, investigate an unrecognized capture command before work.
 
-At first workflow entry always run resolve, including when hooks are disabled.
-Keep stdout for the workflow and report the single stderr action. Reconcile
+Run resolve at first entry, on resume and after an upgrade, even with hooks disabled.
+Keep stdout for the workflow and report stderr diagnostics, including the
+catalog path or unresolved reader and its recovery. Resolution is read-only.
+The selected entry skill consumes the structured admission hold under the
+workflow entry contract in `{{devtools:skill_root}}/components/references/build.md`.
+Preserve explicit invocation for the roadmap skill. Reconcile
 release, provider, target and choices before proceeding. Check doctor for
 ownership conflicts. A settled trial choice needs no active trial. Healthy
 silence proves neither activation nor admission. Require the existing fresh

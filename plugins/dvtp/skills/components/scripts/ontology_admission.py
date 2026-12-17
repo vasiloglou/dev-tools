@@ -13,6 +13,10 @@ import secrets
 import subprocess
 import sys
 
+# Isolated Python omits the script directory from its import path.
+if sys.flags.isolated:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 from ontology_snapshot import check_current, check_mapping_review, digest, encode, git, git_environment
 from ontology_snapshot import mapping_state, publish, relative_path, selected_checkout, snapshot
 
@@ -416,11 +420,138 @@ def check_revision(root: Path, revision: str) -> None:
         raise Pending("the Git view changed during admission")
 
 
+def start_hold(root: Path, kind: str, target: str, workflow: str, *, clean=True) -> tuple[dict, int]:
+    """Check the selected reader and tracked tree before any first-entry state change."""
+    envelope = dict(kind=kind, target=target, status="pending")
+    origin = "skills/components/scripts/components_index.py"
+    script = Path(os.path.abspath(__file__))
+    sibling = script.with_name("components_index.py")
+    try:
+        release = sibling.parents[3] if len(sibling.parents) > 3 else None
+        if (release and sibling.relative_to(release).as_posix() == origin
+                and (release / ".claude-plugin/plugin.json").is_file()):
+            reader = release.resolve() / origin
+            if Path(__file__).resolve() != reader.with_name(script.name):
+                raise ValueError("redirected installed admission script")
+        else:
+            receipt_path = root / ".devtools-receipt.json"
+            if receipt_path != receipt_path.resolve():
+                raise ValueError("redirected sync receipt")
+            files = json.loads(receipt_path.read_bytes(), object_pairs_hook=unique_object)["files"]
+            name, = [name for name, row in files.items() if row.get("origin") == origin]
+            reader = root / relative_path(name)
+            if reader != reader.resolve() or digest(reader.read_bytes()) != files[name]["sha256"]:
+                raise ValueError("synced components reader differs from its receipt")
+            checkout = next((parent for parent in script.parents if parent.resolve() == root), None)
+            if checkout is not None:
+                if root / script.relative_to(checkout) != Path(__file__).resolve():
+                    raise ValueError("redirected synced admission script")
+            elif sibling.read_bytes() != reader.read_bytes():
+                raise ValueError("synced components reader differs from the selected release")
+            settings = reader.with_suffix(".settings.json")
+            row = files.get(settings.relative_to(root).as_posix())
+            if row is not None or settings.exists() or settings.is_symlink():
+                if (settings != settings.resolve() or not row or row.get("origin") != "settings"
+                        or digest(settings.read_bytes()) != row.get("sha256")):
+                    raise ValueError("synced components settings differ from their receipt")
+        if reader != reader.resolve() or not reader.is_file():
+            raise ValueError("restore the components reader")
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", str(reader), "--root", str(root), "workflow-check",
+             "--workflow", workflow, "--target", target],
+            cwd=root, env=git_environment(), capture_output=True,
+        )
+        request = json.loads(result.stdout.decode("utf-8"), object_pairs_hook=unique_object)
+        canonical = (json.dumps(request, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+                                allow_nan=False) + "\n").encode()
+        causes = {
+            (0, "Ready"): {"verified"},
+            (1, "Blocked"): {"route_conflict"},
+            (2, "Blocked"): {"invalid_request", "invalid_settings", "missing_reader", "unsafe_path",
+                             "ambiguous_scope", "unsupported_source", "missing_dependency",
+                             "write_conflict", "invalid_evidence"},
+            (3, "Build"): {"missing_catalog", "starter_with_source"},
+            (3, "Update"): {"entry_gap", "unassigned", "stale_output", "missing_proof", "stale_proof"},
+        }
+        if isinstance(request, dict) and request.get("catalog") is not None:
+            path = relative_path(nonblank(request["catalog"], "catalog"))
+            if not path.parts or ".git" in path.parts:
+                raise ValueError("invalid catalog path")
+        if (result.stderr or result.stdout != canonical or not isinstance(request, dict)
+                or set(request) != {"version", "action", "cause", "catalog", "workflow", "target", "recovery"}
+                or type(request["version"]) is not int or request["version"] != 1
+                or request["workflow"] != workflow or request["target"] != target
+                or request["cause"] not in causes.get((result.returncode, request["action"]), ())
+                or not isinstance(request["recovery"], str)
+                or bool(request["recovery"].strip()) != bool(result.returncode)
+                or (request["catalog"] is None and request["action"] != "Blocked")):
+            raise ValueError("invalid components reader reply")
+        if result.returncode:
+            return dict(envelope, index=request), result.returncode
+    except (ValueError, OSError, KeyError, TypeError, AttributeError, subprocess.SubprocessError):
+        return dict(envelope, index=dict(version=1, workflow=workflow, target=target, catalog=None,
+                    cause="missing_reader", action="Blocked",
+                    recovery=f"Restore {origin} and retry {target}")), 2
+    return clean_hold(root, kind, target) if clean else ({}, 0)
+
+
+def clean_hold(root: Path, kind: str, target: str) -> tuple[dict, int]:
+    envelope = dict(kind=kind, target=target, status="pending")
+    try:
+        raw = subprocess.run(
+            ["git", "--no-optional-locks", "status", "--porcelain=v1", "-z", "--renames",
+             "--untracked-files=no", "--ignore-submodules=none"],
+            cwd=root, env=git_environment(), capture_output=True, check=True,
+        ).stdout
+        fields = iter(raw.split(b"\0")[:-1])
+        paths = set()
+        for field in fields:
+            paths.add(os.fsdecode(field[3:]))
+            if b"R" in field[:2] or b"C" in field[:2]:
+                paths.add(os.fsdecode(next(fields)))
+    except (OSError, subprocess.SubprocessError, StopIteration):
+        return dict(envelope, paths=[], reason="status_unavailable",
+                    next=f"Restore Git status access and retry {target}"), 2
+    if paths:
+        return dict(envelope, paths=sorted(paths), reason="tracked_changes",
+                    next=f"Obtain an authorized commit or restore the listed paths, then retry {target}"), 3
+    return {}, 0
+
+
 def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
             defer_start: bool = False, artifact: str | None = None,
-            admit_grace_at_start: bool = False) -> tuple[dict, int]:
+            admit_grace_at_start: bool = False, roadmap_entry: str | None = None) -> tuple[dict, int]:
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,199}", target):
         raise ValueError("target must be a stable workflow ID")
+    if roadmap_entry is not None:
+        # norm_phase pads only the first segment; each segment has its shortest numeric spelling.
+        setup = roadmap_entry == "setup" and (kind, target) == ("milestone", "phase-roadmap")
+        init = (roadmap_entry == "init" and kind == "phase"
+                and re.fullmatch(r"(?:[0-9]{2}|[1-9][0-9]{2,})(?:\.(?:0|[1-9][0-9]*)){0,3}", target))
+        if not (setup or init):
+            raise ValueError("roadmap entry does not match kind and normalized target")
+        if action == "check-entry":
+            if defer_start or admit_grace_at_start or artifact is not None:
+                raise ValueError("entry check takes no deferral flags or artifact")
+            return start_hold(root, kind, target, "phase")
+        if action == "start":
+            if not (defer_start and admit_grace_at_start) or artifact is not None:
+                raise ValueError("roadmap start requires both deferral flags and no artifact")
+        elif action == "confirm":
+            expected = "STATE.md" if setup else target + "-CONTEXT.md"
+            if defer_start or admit_grace_at_start or not artifact or relative_path(artifact).name != expected:
+                raise ValueError("roadmap confirmation requires the matching planning artifact")
+        else:
+            raise ValueError("roadmap entry requires check-entry, start or confirm")
+    milestone = not roadmap_entry and (kind == "milestone" or "/phase-" in target)
+    if action == "check-entry":
+        if kind != "phase" or defer_start or admit_grace_at_start or artifact is not None:
+            raise ValueError("phase check takes only a phase target")
+        return start_hold(root, kind, target, "milestone" if milestone else "phase", clean=False)
+    if action == "start" and (milestone or roadmap_entry):
+        hold, code = start_hold(root, kind, target, "milestone" if milestone else "phase")
+        if code:
+            return hold, code
     state = state_dir(root)
     if not (state / "id").is_file() and action != "start":
         result = dict(kind=kind, target=target, status="absent")
@@ -429,9 +560,14 @@ def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
     with (state / "lock").open("a+b") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         identity = repository_id(state)
-        identifier = digest(encode([identity, kind, target]))
+        key = [identity, kind, target]
+        if roadmap_entry:
+            key.append(roadmap_entry)
+        identifier = digest(encode(key))
         path = state / f"request-{identifier}.json"
         request = dict(id=identifier, kind=kind, target=target, action="start")
+        if roadmap_entry:
+            request["roadmap_entry"] = roadmap_entry
         try:
             previous = object_json(path.read_bytes()) if path.exists() else {}
             if previous and any(previous.get(key) != value for key, value in request.items() if key != "action"):
@@ -446,6 +582,8 @@ def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
             admitted = previous.get("status") == "admitted"
             attach_artifact = previous.get("workflow") and previous.get("grace") and artifact and "artifact" not in previous
             if admitted and not attach_artifact:
+                if roadmap_entry and (previous.get("artifact") != artifact or not (root / artifact).is_file()):
+                    return dict(request, status="pending", reason="workflow artifact mismatch"), 3
                 return dict(previous, reuse=True), 0
             if not admitted and (previous.get("status") != "authorized" or not artifact):
                 return dict(request, status="pending", reason="no authorized workflow transition"), 3
@@ -484,6 +622,10 @@ def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
             return previous, 3
         if action == "resume" and (not previous or previous.get("action") != "start"):
             return dict(request, status="absent", next="record a new start for this target"), 3
+        if action == "resume" and milestone:
+            hold, code = start_hold(root, kind, target, "milestone")
+            if code:
+                return hold, code
         if previous.get("status") != "admitted":
             publish(path, encode(dict(request, status="pending", reason="verification in progress")))
         try:
@@ -521,15 +663,16 @@ def operate(root: Path, exporter: Path, action: str, kind: str, target: str, *,
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--exporter", type=Path, default=Path(__file__).with_name("components_index.py"))
-    parser.add_argument("action", choices=("start", "resume", "status", "cancel", "confirm"))
+    parser.add_argument("action", choices=("start", "resume", "status", "cancel", "confirm", "check-entry"))
     parser.add_argument("--kind", choices=("milestone", "phase"), required=True)
     parser.add_argument("--target", required=True)
     parser.add_argument("--defer-start", action="store_true")
     parser.add_argument("--admit-grace-at-start", action="store_true",
                         help="admit grace before a phase command writes; confirm only records its artifact")
+    parser.add_argument("--roadmap-entry", choices=("setup", "init"))
     parser.add_argument("--artifact")
     args = parser.parse_args()
     if args.admit_grace_at_start and (args.action != "start" or not args.defer_start):
@@ -538,11 +681,14 @@ def main() -> None:
         root = args.root.resolve()
         result, code = operate(root, args.exporter, args.action, args.kind, args.target,
                                defer_start=args.defer_start, artifact=args.artifact,
-                               admit_grace_at_start=args.admit_grace_at_start)
+                               admit_grace_at_start=args.admit_grace_at_start, roadmap_entry=args.roadmap_entry)
     except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print(json.dumps({"status": "error", "reason": str(exc)}))
         raise SystemExit(2) from None
-    print(json.dumps(result, sort_keys=True))
+    if "index" in result or result.get("reason") in ("tracked_changes", "status_unavailable"):
+        print(json.dumps(result, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
+    else:
+        print(json.dumps(result, sort_keys=True))
     raise SystemExit(code)
 
 

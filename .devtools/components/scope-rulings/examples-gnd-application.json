@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": "examples/gnd-application",
+  "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
+  "inventory_sha256": "f8fde821462731e62ef3fd7d940d4d9ca4483a14b7cdc1687b08b9afc50497f6"
+}

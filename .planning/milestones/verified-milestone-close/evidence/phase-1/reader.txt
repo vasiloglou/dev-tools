@@ -1,0 +1,2 @@
+        phase, gate, *record = (roadmap_facts if workflow == "phase" else milestone_facts)(root, planning)
+    if record:

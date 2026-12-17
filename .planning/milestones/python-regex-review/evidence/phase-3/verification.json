@@ -1,0 +1,61 @@
+{
+  "head": "b846f33cd42d64773daf0a6b054f2f1171fcda7e",
+  "approval_sha256": "ab901e6d5e62703784a76171b972f6c28b42d11f138595ad4a6d78d1f507b52a",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_release_plugins.py -k 'independent_cases_cover_the_verified_union or (feature_mutations and rows) or regex_review_install or toolchain_pin_regenerates' -q",
+      "exit": 0,
+      "output": "6 passed, 365 deselected in 81.10s (0:01:21)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base \"$(git merge-base origin/main HEAD)\"",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 198 paths, 57 executable pairs, 0 skipped, sha256=1bcc2c6ffc83d8f3c1f4de0717d20e2c28296abf0232e8229aaa9ffb94c5922c"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main",
+      "exit": 0,
+      "output": "changed against origin/main (993c0a2): 180 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged",
+      "exit": 0,
+      "output": "component search exited 0"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 0,
+      "output": "component search exited 0"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/python-regex-review/notes/phase-3-REACH-START.json",
+      "exit": 0,
+      "output": "Enforced. 5 cumulative, 1 local obligations, zero missing."
+    }
+  ],
+  "slow": {
+    "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests -q",
+    "trigger": "milestone close on beast-3",
+    "reason": "Run the full local suite once at close with pinned GND"
+  },
+  "round": 1,
+  "refactoring": {
+    "decision": "none needed",
+    "reason": "Independent counts in release, local CI and tests detect drift. Sharing the expected value with the generator would weaken these checks."
+  }
+}

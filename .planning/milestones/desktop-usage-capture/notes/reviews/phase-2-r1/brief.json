@@ -1,0 +1,112 @@
+{
+  "base": "2f04b8a2",
+  "base_commit": "2f04b8a2f77d4400eeac3e185abde99a57799bfc",
+  "claims": [],
+  "created": "2026-12-16T04:17:46.753927+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "031d7a790d355d5069a7a15183e6d5071b96c45f2c4b82c4eaa8b85d89d5f7bb"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "e684c108a97f22cb692717ee464f913e8b9039e18eaaf72dd55a21914e9b2ba6"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "55d8e46400836c0d7f6fe082cf9d9429520f459bb9b6488fce79744a61afee33"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "bf36f72fd30ddf0946f971978e5a04daf8769f34aea240fd8a63e9ae6356592f"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "84438f72eede2d558036b41034ddf9b492986385444ed9c2004700286b19ee6b"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "bfea55299ab9945684ab2b464b0a51445dd999d783628ac18711432bfb6c5efb"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "e270eaba96b7ec3ada22310b7afd40aa5e7009ca997a25bb137779ddc524af4e"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "72238fc86ae3e5d28ae42576971dc997482a496a2b174ea93ea1c6221e45848a"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "a47f845289beb4297fe9172a99f65a83feb95eedad38a48bc1b1de4c2a11eee9"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "edcf5a0eb5434f59d6543e771e54d9a2747c9082cbfff91a7075a88b29bea8bf"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "a5b9f8f5e407d6ba014f259f90de03d08c7fac46531063adb9566d3f55d03fb4"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "15a12934f7597245a69647295daf3de7cb4889a0fc0daa601c768e3df3db61bc"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "b6d66c1985d93bdbb578437d0da943b5b604f3fc58ed1c942e8ee65bd835b0f9"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "77b5c90e9492550ed67ed11429dd67bc447ac49688b5abfc706fefddb33245ad"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "821ab1e9be05c8087e717d85311adbaf0d23c00c9d9f0c2ea4cac3c45cc6f4a4"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/SKILL.md",
+      "sha256": "bc16bfe5e68682aae1b6de8c5eece2ae2137367f8fcccf408b903c88d39ce754"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "44c1bad062b095d0dd3ce360280f133d19395e3fdf4ff0710832606e2b4f87d8"
+    },
+    {
+      "path": "skills/phase/process-phase/SKILL.md",
+      "sha256": "1ed1c4dc2f818ef338f4023f1db53a530304f280a762be2ae6b2b07d0da7a841"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "96ec3a2af7a29d5e11ab293e1e5816389645457b02e47f3082fc49ed6df95282"
+    },
+    {
+      "path": "tests/test_usage_journey.py",
+      "sha256": "c2e363e47b17a9ee59e38db784bf39227135e5ed808be62d111ad186527fcf88"
+    },
+    {
+      "path": "tests/test_usage_progress.py",
+      "sha256": "0231186d810cb87e7cc77c2718424718cd981762242b32e5f2210696d0c69964"
+    },
+    {
+      "path": ".planning/milestones/desktop-usage-capture/evidence/phase-2/capture.json",
+      "sha256": "ad885790f7f28ab6a7945a89216f4dbc2b05cd81c4624477f691668671da7616"
+    },
+    {
+      "path": ".planning/milestones/desktop-usage-capture/evidence/phase-2/cost.json",
+      "sha256": "77a165782d23f857b6140e9e1b9daa77bcdef8954d0457b77ca3f12d18cdaef6"
+    }
+  ],
+  "head": "f2959b7ae10461d97429783f769258b94323b0d7",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/desktop-usage-capture/evidence/phase-2/capture.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/desktop-usage-capture/evidence/phase-2/cost.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Review the actual phase 2 diff for issue #172, starting with diff.patch. Test the qualified hand-off including revocation and a saved 01.1 selection, consent and distinction between native and controller evidence. Existing drive and advance APIs unchanged. The snippet executed against the installed adapters and a synthetic supervisor and peer. Ignore generated repetition. Judge the installed probes, tests and the actual instructions. State observable defects only, with line and realistic case. Each finding MUST start a new line with F1: then F2: etc exactly once per ID. No numbered list. Keep it under 420 words and finish with exactly one VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "phase",
+  "version": 1
+}

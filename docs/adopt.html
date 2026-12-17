@@ -286,6 +286,45 @@ changed against d92a4b798d34e82caf998e17a13fbbd9123a3350 (d92a4b7): 3 file(s) di
 component index exited 0
 exit 1</pre></div>
   <p class="caption">Captured from the installed hook and the range command in the delivered workflow. Command trace lines containing temporary checkout paths are omitted.</p>
+  <h3 id="regex-review">Enable Python regex review</h3>
+  <p>A test that accepts a new pattern can still leave a review obligation.
+    The optional <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#python-regex-review">Python regex review guide</a>
+    gives the policy format and the commands for both clients. Installing a plugin
+    or syncing its files leaves this check unselected.</p>
+  <p>Use an interpreter that accepts the project's syntax and can build its Python
+    symbol tables. A failure in either stage exits 2 and identifies the source file.
+    A new uncertain binding exits 1. Use a dedicated import alias before seeking
+    a literal approval.</p>
+  <p>First deliver the hook, checker and <code>regex_review.py</code>. Require an independent
+    check of the target and actual hook before protected use. Run the range job from
+    a trusted workflow with full history, independently supplied base and tip commits,
+    and reviewed SHA-256 pins for both scripts. A candidate can replace its own checker.
+    A fresh clone can miss protection entirely.</p>
+  <p>From the project root on a topic branch, replace <code>RELEASE</code> with the absolute
+    path to a trusted plugin installation. In Claude Code use <code>${CLAUDE_PLUGIN_ROOT}</code>.
+    Refresh the owner's integration ref first. These commands assume <code>refs/heads/main</code>.
+    Bind each linked worktree before proposing <code>.devtools/regex-review.json</code>
+    and refresh the binding whenever the target advances.</p>
+  <pre class="code">"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --bind-regex-target refs/heads/main
+"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/install.py" --root . --phase-readiness --target refs/heads/main
+"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --staged
+"RELEASE/bin/dvt-python" -I -B "RELEASE/skills/commit-checks/scripts/check.py" --range refs/heads/main..HEAD</pre>
+  <p>Check readiness from outside the checkout. Compare the inspecting release with
+    Git’s hook path, dispatch and checker SHA-256. Read the target selection and
+    binding separately. A current plugin can leave an older local hook in place.
+    Exit 1 gives a repair in <code>hook.fix</code>. Preserve local edits, refresh the
+    delivered unit from a trusted release and repeat. Exit 2 requires fixing the
+    named input or target. A manual hook must use exactly <code>#!/bin/sh</code>
+    and the single line printed by <code>--prepare-manual</code>, including its
+    status handling. An earlier exit can silently bypass that line.</p>
+  <p>In a disposable linked worktree, follow the
+    <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/commit-checks/SKILL.md#check-the-hook-in-a-linked-worktree">hook recovery example</a>.
+    A known old hook can accept the staged pattern while the inspector refuses
+    the bundle. After refresh the hook should reject the pattern and accept the correction.</p>
+  <p>The hook checks the selected index. The range command compares committed changes
+    cumulatively. A new policy remains pending until it lands on the target.
+    <a href="rules.html#regex-review">How the checker counts calls and applies decisions</a></p>
+  <h3>Project commands</h3>
   <p>To run your own checks, add named argument lists to the <code>commands</code> object in <code>.devtools/commit-checks.settings.json</code>. A project command can be excused by staging a record under <code>.devtools/commit-overrides/</code> with the command name, the affected files and the reason. The check reports the override when it uses it.</p>
   <p>Roadmap projects also name an existing decision. The same requirement applies when the
     planning folder contains <code>DECISIONS.md</code> or <code>STATE.md</code>.
@@ -297,6 +336,7 @@ exit 1</pre></div>
 <section><div class="wrap">
   <div class="section-head">
     <h2>Updates that respect your changes</h2>
+    <p>After upgrading a plugin or syncing an older project, resume the original workflow. It checks the configured <a href="components.html#workflow-verification">component catalog</a> and verifies existing entries in place. Stage the updated proof with the source. Commit checks read each staged or committed snapshot separately.</p>
     <p>When the shared skills improve, run the sync again. It fetches dev-tools first, so it delivers the latest version even when your dev-tools checkout has not been updated, and it leaves that checkout as it is. Files you have not touched are updated. A file you edited by hand is reported, and the whole update stops until you decide.</p>
   </div>
   <div class="two">
@@ -651,7 +691,7 @@ GSD installed inside the project:
     <li><strong>Stay with your workflow.</strong> A project built around phases keeps phases; one built around milestones keeps milestones.</li>
   </ul>
   <h2>For a brand-new project</h2>
-  <p>One more command after the sync writes the starter planning files: a roadmap with one placeholder phase, the project state, and the first decision on record (adopting the workflow). The first sync also writes a starter component catalog. Fill in your first phase and you can run it.</p>
+  <p>The first sync writes a starter component catalog. Before roadmap setup writes the planning files, the workflow verifies that catalog, including in an empty project. Follow the <a href="components.html#workflow-verification">Build or Update request</a>, then retry setup. If the repair changed tracked files, resolve those changes with the owner before retrying.</p>
 <div class="term"><div class="bar"><i></i><i></i><i></i><b>a new project · from empty to ready</b><em>captured</em></div>
 <pre><span class="p">$</span> <span class="cmd">devtools-sync apply --project .</span>
 <span class="ok">applied: {&quot;create&quot;: 51}</span>
@@ -836,6 +876,33 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     To disable a route or move between plugin and sync, use that client's current setup script
     while it is still installed. Supply the other client's plugin root if it
     has one. Retire different installations one at a time.</p>
+  <h3 id="gnd-adoption">Preview GND adoption for future plans</h3>
+  <p>Run the delivered phase tool from the project root. The <code>adoption</code>
+    command shows the effective mode, its source and the decisions it covers.
+    With no selection, Legacy keeps existing gates and optional prerequisite checks.
+    Preview Incremental for an existing project to assess new and materially changed
+    decisions. Preview Native for a new project to assess all applicable decisions
+    in the new work.</p>
+  <pre class="code">"$P/bin/dvt-python" "$P/skills/process-phase/scripts/phase_tool.py" adoption --preview incremental --format json</pre>
+  <p>Set <code>P</code> to the installed plugin directory. For sync, use
+    <code>.devtools/bin/dvt-python</code> and the synced reader. If a milestone sync
+    omits it, add these entries to <code>.devtools.toml</code> for the selected
+    skill directory and apply sync. Match any custom planning directory in the
+    reader's settings. Selected plans also require the components rule checker
+    and its pinned GND runtime.</p>
+  <pre class="code">[[sync]]
+source = "skills/phase/process-phase/scripts/phase_tool.py"
+dest = ".claude/skills/process-phase/scripts/phase_tool.py"
+
+[[sync]]
+source = "skills/phase/process-phase/scripts/milestone_state.py"
+dest = ".claude/skills/process-phase/scripts/milestone_state.py"</pre>
+  <p>The preview shows the exact proposed contents and rollback. To accept, save
+    those contents in <code>.devtools/gnd-adoption.json</code> and commit. To
+    decline, leave the file as found. To reverse the selection, commit the former
+    contents or remove the file if it was originally absent. Setup and sync
+    leave this choice to the owner. Paused and amended work retains its approved
+    scope and evidence.</p>
   <h3 id="readiness-setup">Review setup and diagnose silent upgrades</h3>
   <p>An unchanged sync can ship a new release. Disabled hooks miss the signal.
     Use the selected external plugin as P, or run the trusted sync source's
@@ -918,6 +985,29 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>DVT_PYTHON</code> or <code>python3</code> (3.11 or newer) and reads
     the current worktree. Ambiguous state appears as <code>unknown</code>.
     The owning workflow still controls the approval gates.</p>
+  <p>With milestone routing enabled, a resume prompt can show a verified
+    historical close while the current phase and gate are both <code>unknown</code>.
+    The <code>completion</code> object names the milestone, its original close
+    revision and the numbered record relative to the configured planning root.
+    If consecutive corrections cite that close, it also reports their count
+    and the latest correction path.</p>
+  <p>For a record-format close, the hook checks a successful gate and the
+    owner's approval bound to the exact plan. Its residual count is
+    <code>unknown</code>. Follow <code>residuals.source</code> to the close record
+    to read what the owner accepted. For a native close, <code>milestone close</code>
+    verifies the evidence and caches a private receipt for this worktree under
+    <code>~/.local/state/dev-tools/close-v1/</code>. The hook checks the receipt
+    and cited evidence. The verification file lists the accepted residuals with owners.</p>
+  <p>After cloning or losing the receipt, run
+    <code>milestone refresh-close --name NAME --phase phase-N --harness HARNESS</code>
+    with the installed phase tool. Supply the terminal phase and the current
+    harness (<code>codex</code> or <code>claude</code>). Refresh verifies the
+    original close revision and rebuilds the receipt.</p>
+  <p>Unrelated maintenance can leave the close visible. An intervening merge,
+    newer milestone activity, damaged evidence or a lookup that exceeds its
+    limits can hide a real close. Inspect the records if <code>completion</code>
+    is absent. To update this opt-in hook after upgrading a plugin or syncing
+    the skills, preview and reapply the saved workflow and client selections.</p>
   <p>Add <code>--write-guard</code> to preview and apply for the opt-in
     <code>PreToolUse</code> guard. It covers Codex <code>apply_patch</code>
     from the worktree root and Claude Code <code>Write</code> and

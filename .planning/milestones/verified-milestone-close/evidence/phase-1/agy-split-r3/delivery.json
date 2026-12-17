@@ -1,0 +1,49 @@
+{
+  "diffs": [
+    "devtools/PLUGIN_VERSION",
+    "devtools/ci_local.sh",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "docs/adopt.html",
+    "docs/milestone.html",
+    "skills/workflow-routing/SKILL.md",
+    "tests/fixtures/plugin-parity/cells.json",
+    "tests/test_plugin_parity.py",
+    "tests/test_sync.py",
+    "tests/test_workflow_routing_setup.py"
+  ],
+  "effort_control": {
+    "argv": [
+      "--effort",
+      "high"
+    ]
+  },
+  "events": 185,
+  "exit": 0,
+  "finished": "2026-12-17T06:17:44+00:00",
+  "input_bytes": 38026,
+  "input_sha256": "0a321e3942aaa2fd14f710d3e8b45501f59b1813f29cc204fa3a9dbe49622047",
+  "marker": "END-176-delivery-e7ae49aa94",
+  "marker_received": true,
+  "model": "gemini-4-neon-high",
+  "observed_model": "gemini-4-neon-high",
+  "part": "delivery",
+  "reader_ranges": [
+    [
+      1,
+      77
+    ],
+    [
+      1566,
+      1709
+    ]
+  ],
+  "review_sha256": "84d9c132c9cfde660c75c276747218f699a902864062da05314041678f9f4c55",
+  "reviewer": "agy",
+  "started": "2026-12-17T06:14:53+00:00",
+  "state": "done",
+  "task": "Check parity and delivery. Review phase 1 part 4/4 on its own merits. Installed behavior, parity runner and mutation tests, release and CI pins, upgrade, sync, and docs. Judge the delivery diff. Other reviewers cover the internal proof. Static review only. No tests or tools. Give concrete file/line counterexamples and expected vs actual behavior. No speculation about omitted files. Prioritize material errors, at most four findings, under 550 words total. Use IDs F301, F302, etc. Do not report chunking as a defect. Only if the last field is visible, copy its value exactly before your terminal verdict. Finish promptly.",
+  "verdict": "VERDICT: APPROVE",
+  "wire_bytes": 40098,
+  "wire_sha256": "34c06e73d45b43ed34d575358222e6fac691bd5328b865d15b4bf7a30a034ae6"
+}

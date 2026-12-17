@@ -1,0 +1,863 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index b20fc762..2e9a268d 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -768,7 +768,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +14 more (graph.md)
+ - run_by: plugins.release
+ - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
+-- reread: 2026-12-16. Probe the installed regex checker along with the separate provider batches and keep historical component index upgrades in the catalog. Checked the governance release matching instructions for both phase layouts and providers. The installed ledger probe exercises complete numbered rows and a missing F2 in both packages. The native Kimi probe accepts a configured run and refuses an altered command in both plugins. PR 179 adds installed checks for numbered steps with explicit findings, separators and a competing list. The follow-up checks nested examples and native ambiguity diagnostics. The fence probe requires a real F2 after an indented delimiter. The fixture includes the historical component index catalog from the upgrade fix. The nested list probe requires the sibling F2 and ignores example IDs. Probe both installed helpers for refusal of ambiguous finding indentation and mismatched fences. Partial ledgers after a break or a heading prefix must fail.
++- reread: 2026-12-17. The fixture binds the released checker, components, setup and phase companions for both workflows. The executable probes are unchanged.
+ 
+ ### plugins.release
+ - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax.
+@@ -782,7 +782,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-16. The release gate and CI both require 198 exported paths, 57 executable pairs and zero skipped checks. Both use the same pinned runner and upgrade catalog. The release gate pins the updated parity runner and reviewed governance guide inventory. The reviewed runner and case digests include the numbered review checks. The hand-off inventory inspects ignored files and cannot verify committed release inputs. The reviewed parity pins include Kimi evidence and the compact phase brief reference. Both release checks pin the reviewed PR 179 probe and reference updates. The runner pin includes native refusal coverage. Rechecked the runner pin for the fence regression. The release pins include the supported upgrade catalog as well as the review cases. The new pin covers explicit IDs after nested examples. Check the updated refusal probes and reviewed guide digests before release. Pins include the clarified numbered title rule.
++- reread: 2026-12-17. The release gate pins the catalog of released file digests for the complete 0.2.45 delivery. Keep the 198 paths and 57 probe pairs.
+ 
+ ## Taking the skills into a project
+ 
+@@ -1127,7 +1127,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-16. Version 0.2.64 combines the new commit checker with batched parity checks for both providers. The feature mutation targets the JSON feature output and leaves readiness output alone. Reviewed the CI and release pins for the guidance on matching policy readers. The parity command and release preflight pin identical runner and catalog bytes for numbered findings. Both release preflight and local parity enforce the same updated Kimi probes. PR 179 refreshes the reference and both parity pins together. The updated pins cover nested examples and native findings. Release and CI agree on the fence probe. Both callers verify the same merged review and upgrade inventory. Release and CI pin the same nested list check. Both callers pin the updated ambiguity tests and guide inventory. Both checks exercise ambiguous numbered titles after a break or heading prefix.
++- reread: 2026-12-17. Both providers retain 197 shared files plus the manifest. The catalog identifies the exact 0.2.45 checker and its routed dependencies. CI and release use the same reviewed runner.
+ 
+ ### subsystem.rule_check
+ - does: For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 60552a96..a1cc63a1 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -15421,6 +15421,23 @@
+         "stdout": ""
+       }
+     },
++    "2111519efbe207e088564404cdd2500b9fa9858bee1fa8346d74f511fa413603": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 4. Replay the build root with the inventory on both revisions. In skills/commit-checks/scripts/check.py snapshot (base line 743), per-parent validation replaces the aggregate merge ID check. Each parent must match the HEAD hash length, contain lowercase hex and resolve to a commit.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "212bf51a068538c1e6ba359848e60711bdf083084d8132541e206ed9bbaa2da0": {
+       "base": {
+         "argv": [
+@@ -15953,23 +15970,6 @@
+         "stdout": ""
+       }
+     },
+-    "229ae859e8f5c11232444965e0d32db20b8e2511e9fdd493681b98ee38fe4cc9": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review PR 182 after integrating PR 179. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 230). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "229bd7784b560bdee25f306d2f5cf0f810c90a8191569ed37ffb0f63dacb3bc4": {
+       "base": {
+         "argv": [
+@@ -41631,23 +41631,6 @@
+         "stdout": ""
+       }
+     },
+-    "574b4fbb8001e36858ca5b959981555335576da0a2fee1ce1142a3b11b4a2718": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review PR 182 after integrating PR 179. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 238). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "575f777f0dce17f56d2b440c44a83872ad1af93b98369b99a2f1f3d26234bee4": {
+       "base": {
+         "argv": [
+@@ -42102,23 +42085,6 @@
+         "stdout": ""
+       }
+     },
+-    "57fa8432fc2f444cbe46e84459156b1d74881e6356b921f4d5403c52f1bee441": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review PR 182 after integrating PR 179. Replay the build check with the export inventory on both revisions. The refusal in devtools/release_plugins.py check_behavior at line 222 still rejects failed and incomplete probes. The combined catalog now requires 198 paths, 57 executable pairs and zero skipped cases.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "57fce4c71b7addc72fcb042a850b5d38e38fc0480aaa63badfee8b9be806bfd2": {
+       "base": {
+         "argv": [
+@@ -43519,6 +43485,23 @@
+         "stdout": ""
+       }
+     },
++    "5b54d64d7fb9f2bebe7a3f4f2fdfad12af10c12238f2c3f0c908e3cfd6677b9a": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 4. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in readiness_report (subject commit-checks.scripts.install:readiness_report, line 142). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5b582c1841981ac7b3be9f5718b9fccea6d08a796e7ca6b573400872d6aeaa4f": {
+       "base": {
+         "argv": [
+@@ -43906,6 +43889,23 @@
+         "stdout": ""
+       }
+     },
++    "5bfb44a1edd8714b8231f3b81530add6c1ebff1bcd46bc573f23677d79c230d2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 4. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 230). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5c1072ee8b8ee067cc0d8ebee65052f95e768ce381e661b118ed57a57efc716c": {
+       "base": {
+         "argv": [
+@@ -44375,23 +44375,6 @@
+         "stdout": ""
+       }
+     },
+-    "5cfa960b495a53bec00a330e58353dd87f54f2d63684510004a885960ba3c8bf": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review PR 182 after integrating PR 179. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in readiness_report (subject commit-checks.scripts.install:readiness_report, line 142). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "5d01e2f5c19eefde1191b60ea5bfa9a9cced5d73373b98e26b506b1950fcfc22": {
+       "base": {
+         "argv": [
+@@ -79521,23 +79504,6 @@
+         "stdout": ""
+       }
+     },
+-    "a4768464dde5637411c1f61df6d0f5b58e1fa0401fc116883071f2ad13c0b56d": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "Python regex review PR 182 after integrating PR 179. Replay the build root with the inventory on both revisions. In skills/commit-checks/scripts/check.py snapshot (base line 743), per-parent validation replaces the aggregate merge ID check. Each parent must match the HEAD hash length, contain lowercase hex and resolve to a commit.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "a4791a89f273aebfeed4cb3140c2c5cb80c8ba617529c8b2fbfb096cea55a7a0": {
+       "disposition": "Phase 2. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 250). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -116612,6 +116578,23 @@
+         "stdout": ""
+       }
+     },
++    "f1b39c6fa54501ba78071a449cb624f1b545a7048853c2ddbbdf76e616011f52": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 4. The build exports the installer as data. Replay both inventories and require an unchanged successful render check for removed_arm in install (subject commit-checks.scripts.install:install, line 238). The legacy probe now runs only for legacy dispatch. The reachability hint moved to rule evidence. HOOK and GUIDE exercise both the diagnostic and a stale checker.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f1b3fee276b372b62c39080db34bbfd0c26bbe3a1dcd4bc5f7c8237ec6a3c44e": {
+       "disposition": "Phase 6. locations line 332, column 15, locate(root, manifest.relative_to(root)).is_file. Check the candidate manifest using a project-relative path. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -123290,6 +123273,23 @@
+         "stdout": ""
+       }
+     },
++    "fe6cd8dc7c13b5aa2bf14ce291eb88a00e7b10f2b46e8f1ddec2a5959992e680": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Python regex review phase 4. Replay the build check with the export inventory on both revisions. The refusal in devtools/release_plugins.py check_behavior at line 222 still rejects failed and incomplete probes. The combined catalog now requires 198 paths, 57 executable pairs and zero skipped cases.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "fe861434f4ca34d3b99624d609e22525289f6fc3b165f06ec9d8c77c082a0bf6": {
+       "base": {
+         "argv": [
+diff --git a/.planning/milestones/python-regex-review/notes/phase-4-REACH-START.json b/.planning/milestones/python-regex-review/notes/phase-4-REACH-START.json
+new file mode 100644
+index 00000000..ef18784d
+--- /dev/null
++++ b/.planning/milestones/python-regex-review/notes/phase-4-REACH-START.json
+@@ -0,0 +1 @@
++{"base": "020fde875e0d7f2e784163dd6815f57e5c8ca5c7", "start": "7e6301c5709982d52a78398e83daecd189d909b7", "target": "origin/main", "target_sha": "020fde875e0d7f2e784163dd6815f57e5c8ca5c7", "version": 1}
+\ No newline at end of file
+diff --git a/.planning/milestones/python-regex-review/notes/phase-4-progress.json b/.planning/milestones/python-regex-review/notes/phase-4-progress.json
+new file mode 100644
+index 00000000..012d7f4e
+--- /dev/null
++++ b/.planning/milestones/python-regex-review/notes/phase-4-progress.json
+@@ -0,0 +1,10 @@
++{
++  "action": "start",
++  "approval_sha256": "ce8e3534998c8af01bfdc216064e7efe4b08235c353eb97b04b2106c29501cb4",
++  "head": "7e6301c5709982d52a78398e83daecd189d909b7",
++  "milestone": "python-regex-review",
++  "phase": "phase-4",
++  "planning_dir": ".planning",
++  "previous": null,
++  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
++}
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 87759d12..69d48bba 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.64
++0.2.66
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 0c7a7cda..e01c4d57 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -40,8 +40,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "464373f965eb5169122ca6129feef4ccb4c73fb7194474ce34f41c502269f543",
+-    "tests/fixtures/plugin-parity/cells.json": "af448a08aacb2e7a489659da0493cfdbd64cc4f0f82ef0e7b79d8368a8337419",
++    "devtools/plugin_parity.py": "05acc093d79b2085910bff56f4d417ceb40ed534fef6affde62a5dce05ef0e9c",
++    "tests/fixtures/plugin-parity/cells.json": "1180811e80f4e9c1c29f686be1fab8c34c91f507f7152e78fa04b877dc0de9c1",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 8b296165..278db839 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "bfd0d6af44dee94ceec8751d8a896de5bb9d626e387b8457a2e8a6dbf3f6f67e"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "af448a08aacb2e7a489659da0493cfdbd64cc4f0f82ef0e7b79d8368a8337419"
++CASE_SHA256 = "1180811e80f4e9c1c29f686be1fab8c34c91f507f7152e78fa04b877dc0de9c1"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 1ef8c180..9af401e5 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "464373f965eb5169122ca6129feef4ccb4c73fb7194474ce34f41c502269f543",
+-        "tests/fixtures/plugin-parity/cells.json": "af448a08aacb2e7a489659da0493cfdbd64cc4f0f82ef0e7b79d8368a8337419",
++        runner: "05acc093d79b2085910bff56f4d417ceb40ed534fef6affde62a5dce05ef0e9c",
++        "tests/fixtures/plugin-parity/cells.json": "1180811e80f4e9c1c29f686be1fab8c34c91f507f7152e78fa04b877dc0de9c1",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 51022f1c..100b3c1a 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.64",
++  "version": "0.2.66",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json b/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json
+index cac877ca..caea8191 100644
+--- a/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json
++++ b/plugins/dvtm/skills/commit-checks/references/upgrade-prior.json
+@@ -69,6 +69,9 @@
+     "c3797e590368ead3f06bad9e214a7aa6cfc9753902f4724f5930f62a94cccb8a",
+     "3556543e6d2eabb5aee0bc83b9597abc82702840094db5435199e8b32857c222"
+   ],
++  "skills/commit-checks/scripts/governed.py": [
++    "85d723b7c1ab6bd9e879b55cb538cd5ee9d618168073fbec47c55773f61e374c"
++  ],
+   "skills/commit-checks/scripts/install.py": [
+     "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9",
+     "d4550a62295b2d4ac1fba859ea269fdcbcf86add496aefbb92080061715f26b1",
+@@ -146,9 +149,10 @@
+     "11f68af8adc1d8d8e54f9c7c8f791baf8728fd14701e88a2b7c585eeb82e9850"
+   ],
+   "skills/components/scripts/rules_check.py": [
++    "646be462eb67d655256d4a1a98424af83e7fd34a0a56cc2895098b24adcf53aa",
+     "6aa2d0e91d72bbc1fd6d7f086bbf38efdd36d8584816adf56264b8254126f4f6",
+     "8acf08a3d8cd78ef062927dee20e69b7c1c8906b68ede42d4d846bbd0e574b32",
+-    "646be462eb67d655256d4a1a98424af83e7fd34a0a56cc2895098b24adcf53aa"
++    "db9db95478243b5c95e2bf30d814ffa06cabe17638c61102176a283c21dec144"
+   ],
+   "skills/process-phase/SKILL.md": [
+     "4e40fa5da7932968c4ec54f912cc6e864f2adefaaf89970b742a43a64badc8a1",
+@@ -171,12 +175,15 @@
+     "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6"
+   ],
+   "skills/process-phase/references/implement.md": [
+-    "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+     "05600842f44ed535e60c117c586d099c46b79cae5105ce6c30e9d4160fdb8d5d",
++    "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+     "11937f7b001b21bcd32893a896d2f5142a792a7f92891df643eb0befba524574",
+-    "293ed557e707a096164726e268bab0f017474f092673e8c81d8fab430b1b6482"
++    "293ed557e707a096164726e268bab0f017474f092673e8c81d8fab430b1b6482",
++    "42a053398560f7081762cc72e4f4acf66dbe8e276980a299d14e088e88eb2c63",
++    "e56ecf4a08e47219221474fa988b62124a20e4a70842b6e5114420738172185d"
+   ],
+   "skills/process-phase/references/milestone-record-format.md": [
++    "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
+     "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc"
+   ],
+   "skills/process-phase/references/orient.md": [
+@@ -184,29 +191,37 @@
+     "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b"
+   ],
+   "skills/process-phase/references/plan.md": [
+-    "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584",
+-    "9ad4b981ff7f5c82b9c58b0238b73cc9b35f459eba45a72e2233aee1c6792e41",
++    "35ba47044628b3716b230913a320b4cfa800ebefcab1b05ad5df5a8b898beccd",
++    "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b",
++    "6ba0f8abc5cfa83e1c0ab31c627d2dc9e1dbe1ba6acf1edf6e835e046d9dc687",
+     "7d9ea2530888d00df938b7b456f3546e705e89d7f5eb2c0fc3350a5d6643931c",
+-    "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b"
++    "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584",
++    "9ad4b981ff7f5c82b9c58b0238b73cc9b35f459eba45a72e2233aee1c6792e41"
+   ],
+   "skills/process-phase/references/review-and-record.md": [
+-    "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d"
++    "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d",
++    "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720"
+   ],
+   "skills/process-phase/references/review-convergence.md": [
+-    "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e"
++    "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e",
++    "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb"
+   ],
+   "skills/process-phase/references/review-tool.md": [
+-    "8043cad7dc687c3b1baade0a061f8b56c303a5fa7fa46c8ada47ca0e83e31072",
+     "7038f0145950a04c3b4dd236b8c62844c4f9bdf78d9af835bebad9d10ea04b33",
+-    "82104f5c8ac722e2323a453ff9f4139ffca82db3c9fd5023c6edafb5c462d198"
++    "8043cad7dc687c3b1baade0a061f8b56c303a5fa7fa46c8ada47ca0e83e31072",
++    "82104f5c8ac722e2323a453ff9f4139ffca82db3c9fd5023c6edafb5c462d198",
++    "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01"
+   ],
+   "skills/process-phase/references/spec-note-contract.md": [
++    "8af40d405f35f0a3a7dc7fdf36a19b287b2e39219e06ce85191a05ab7f2ca209",
+     "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156"
+   ],
+   "skills/process-phase/references/specify.md": [
+-    "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66",
+     "61d1465a7ec8c6db64949c727af3b92a0a58cd2af56c284ecfb5492f429e1115",
+-    "a42eb39aa6e84657b1c328ffe6f8cd3645a7a076798d45334c8eb4ff20c7b855"
++    "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66",
++    "a42eb39aa6e84657b1c328ffe6f8cd3645a7a076798d45334c8eb4ff20c7b855",
++    "dd227a7ba85d62d53846ff44bf4b60cc6fbda421d502248ba6aa9030ea744df7",
++    "f921fb1983d3bbc1bbd1e8e19fd456b998e32bc7c9355c02a84f8467e5284e26"
+   ],
+   "skills/process-phase/references/standing-rules.md": [
+     "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9"
+@@ -216,10 +231,13 @@
+     "83c1e024d030694ce635a002a68a4fb00eb417b23cfacd61eb9ecffc267676c7"
+   ],
+   "skills/process-phase/references/verification-selection.md": [
++    "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
+     "d3d3474d848df9cc6b80e4ac1d04a53daae2c4e8d41e6c1606fb2a6aaa098165"
+   ],
+   "skills/process-phase/references/verify.md": [
+     "065ce70fa17d226311512199fa326fb8fe4364d07a47102a7165131a33d5027d",
++    "0753791d7d554b4254c204d7edadfdc5fc6e9d8dd12225d9ab571aa2a11053a3",
++    "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
+     "b0a9167bfd901feb73e293e6d1aa991321e33a5bd1a7fbbeb395e586013b65e9"
+   ],
+   "skills/process-phase/scripts/coder_pool.py": [
+@@ -235,18 +253,26 @@
+     "6f6a2605da2440dfc6f1fcf06c3202df1cb3123755fcfb5a0202de915639bab0",
+     "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446"
+   ],
++  "skills/process-phase/scripts/milestone_state.py": [
++    "a2fdd9d9f26d3783b3b74d3111c7f993ed70cffdc269d66d3afd54c07d6bb257"
++  ],
+   "skills/process-phase/scripts/phase_tool.py": [
++    "1587fd1c324e5d22f266e35ab089861e247632fa2047b6cae3f6b9fa178756d9",
++    "34fe475ed97d6a06d91f814f3d81a9a1a3e4312bea55683c7e16695ba17d34a4",
++    "4166784ccf10012eea88c468ec0fa402064b843fbca29cd939feccf78a2ba4d0",
+     "78d203e6ae6752717a5403cc746254e7fab1c1fdd186dfee2836484aa50220ee",
+     "a4cf51d49231db781694561e120893221c50a9b0772a459d4f893df2eb896562",
+-    "34fe475ed97d6a06d91f814f3d81a9a1a3e4312bea55683c7e16695ba17d34a4",
+-    "1587fd1c324e5d22f266e35ab089861e247632fa2047b6cae3f6b9fa178756d9",
+     "c1782b55742e2aa32e41a0b99c36c3f2d47904457b8ba4c2f167207a57cee06e",
+     "d8857d9006f8f2aff9bbc2923fe3e5c9dcb5b0b2c3e4380a7b9a1077f22d7016"
+   ],
++  "skills/process-phase/scripts/phase_verification.py": [
++    "51d92e6951c62a37ba600e5b23ccf9def3e6d8721a5a2f09751804185a9b8b09"
++  ],
+   "skills/process-phase/scripts/review_tool.py": [
+-    "674070ebc9a8b5437520dfc047ebd69d61a4310a0a56a0d4dab749ba9ef299d6",
++    "0df6fe158b110b10a594fd85b22e0167e642f56e4be077f69aa9a1073094dea4",
+     "50c179d592013bc66bbe7c553b6d6f74ab7a64853567e85af5ebe67c8775b8cf",
+     "550c627fe495c09d27c30c7671ad3df93e2abc54346ded2943e2ed263e6f625d",
++    "674070ebc9a8b5437520dfc047ebd69d61a4310a0a56a0d4dab749ba9ef299d6",
+     "8993c70bed7f8d22848d07d28326dde4f3433de801d85b54433905be49580a0a"
+   ],
+   "skills/process-phase/templates/CONTEXT.md": [
+@@ -276,6 +302,7 @@
+     "e4189bd64decf487680fb57e6540da6cbb2ee4067b621da5110c7811890a6adf"
+   ],
+   "skills/workflow-routing/scripts/setup.py": [
+-    "b2bf509d87271622be68bdb393aa7aff8f9944557c5feebba518f24b9913755e"
++    "b2bf509d87271622be68bdb393aa7aff8f9944557c5feebba518f24b9913755e",
++    "dbefaa54255c1a4fca5d2afbdfd552d34fcae230b37d426c063c9b215d91e090"
+   ]
+ }
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index dd616514..71bd570e 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.64",
++  "version": "0.2.66",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json b/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json
+index cac877ca..caea8191 100644
+--- a/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json
++++ b/plugins/dvtp/skills/commit-checks/references/upgrade-prior.json
+@@ -69,6 +69,9 @@
+     "c3797e590368ead3f06bad9e214a7aa6cfc9753902f4724f5930f62a94cccb8a",
+     "3556543e6d2eabb5aee0bc83b9597abc82702840094db5435199e8b32857c222"
+   ],
++  "skills/commit-checks/scripts/governed.py": [
++    "85d723b7c1ab6bd9e879b55cb538cd5ee9d618168073fbec47c55773f61e374c"
++  ],
+   "skills/commit-checks/scripts/install.py": [
+     "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9",
+     "d4550a62295b2d4ac1fba859ea269fdcbcf86add496aefbb92080061715f26b1",
+@@ -146,9 +149,10 @@
+     "11f68af8adc1d8d8e54f9c7c8f791baf8728fd14701e88a2b7c585eeb82e9850"
+   ],
+   "skills/components/scripts/rules_check.py": [
++    "646be462eb67d655256d4a1a98424af83e7fd34a0a56cc2895098b24adcf53aa",
+     "6aa2d0e91d72bbc1fd6d7f086bbf38efdd36d8584816adf56264b8254126f4f6",
+     "8acf08a3d8cd78ef062927dee20e69b7c1c8906b68ede42d4d846bbd0e574b32",
+-    "646be462eb67d655256d4a1a98424af83e7fd34a0a56cc2895098b24adcf53aa"
++    "db9db95478243b5c95e2bf30d814ffa06cabe17638c61102176a283c21dec144"
+   ],
+   "skills/process-phase/SKILL.md": [
+     "4e40fa5da7932968c4ec54f912cc6e864f2adefaaf89970b742a43a64badc8a1",
+@@ -171,12 +175,15 @@
+     "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6"
+   ],
+   "skills/process-phase/references/implement.md": [
+-    "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+     "05600842f44ed535e60c117c586d099c46b79cae5105ce6c30e9d4160fdb8d5d",
++    "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+     "11937f7b001b21bcd32893a896d2f5142a792a7f92891df643eb0befba524574",
+-    "293ed557e707a096164726e268bab0f017474f092673e8c81d8fab430b1b6482"
++    "293ed557e707a096164726e268bab0f017474f092673e8c81d8fab430b1b6482",
++    "42a053398560f7081762cc72e4f4acf66dbe8e276980a299d14e088e88eb2c63",
++    "e56ecf4a08e47219221474fa988b62124a20e4a70842b6e5114420738172185d"
+   ],
+   "skills/process-phase/references/milestone-record-format.md": [
++    "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
+     "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc"
+   ],
+   "skills/process-phase/references/orient.md": [
+@@ -184,29 +191,37 @@
+     "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b"
+   ],
+   "skills/process-phase/references/plan.md": [
+-    "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584",
+-    "9ad4b981ff7f5c82b9c58b0238b73cc9b35f459eba45a72e2233aee1c6792e41",
++    "35ba47044628b3716b230913a320b4cfa800ebefcab1b05ad5df5a8b898beccd",
++    "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b",
++    "6ba0f8abc5cfa83e1c0ab31c627d2dc9e1dbe1ba6acf1edf6e835e046d9dc687",
+     "7d9ea2530888d00df938b7b456f3546e705e89d7f5eb2c0fc3350a5d6643931c",
+-    "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b"
++    "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584",
++    "9ad4b981ff7f5c82b9c58b0238b73cc9b35f459eba45a72e2233aee1c6792e41"
+   ],
+   "skills/process-phase/references/review-and-record.md": [
+-    "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d"
++    "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d",
++    "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720"
+   ],
+   "skills/process-phase/references/review-convergence.md": [
+-    "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e"
++    "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e",
++    "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb"
+   ],
+   "skills/process-phase/references/review-tool.md": [
+-    "8043cad7dc687c3b1baade0a061f8b56c303a5fa7fa46c8ada47ca0e83e31072",
+     "7038f0145950a04c3b4dd236b8c62844c4f9bdf78d9af835bebad9d10ea04b33",
+-    "82104f5c8ac722e2323a453ff9f4139ffca82db3c9fd5023c6edafb5c462d198"
++    "8043cad7dc687c3b1baade0a061f8b56c303a5fa7fa46c8ada47ca0e83e31072",
++    "82104f5c8ac722e2323a453ff9f4139ffca82db3c9fd5023c6edafb5c462d198",
++    "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01"
+   ],
+   "skills/process-phase/references/spec-note-contract.md": [
++    "8af40d405f35f0a3a7dc7fdf36a19b287b2e39219e06ce85191a05ab7f2ca209",
+     "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156"
+   ],
+   "skills/process-phase/references/specify.md": [
+-    "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66",
+     "61d1465a7ec8c6db64949c727af3b92a0a58cd2af56c284ecfb5492f429e1115",
+-    "a42eb39aa6e84657b1c328ffe6f8cd3645a7a076798d45334c8eb4ff20c7b855"
++    "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66",
++    "a42eb39aa6e84657b1c328ffe6f8cd3645a7a076798d45334c8eb4ff20c7b855",
++    "dd227a7ba85d62d53846ff44bf4b60cc6fbda421d502248ba6aa9030ea744df7",
++    "f921fb1983d3bbc1bbd1e8e19fd456b998e32bc7c9355c02a84f8467e5284e26"
+   ],
+   "skills/process-phase/references/standing-rules.md": [
+     "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9"
+@@ -216,10 +231,13 @@
+     "83c1e024d030694ce635a002a68a4fb00eb417b23cfacd61eb9ecffc267676c7"
+   ],
+   "skills/process-phase/references/verification-selection.md": [
++    "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
+     "d3d3474d848df9cc6b80e4ac1d04a53daae2c4e8d41e6c1606fb2a6aaa098165"
+   ],
+   "skills/process-phase/references/verify.md": [
+     "065ce70fa17d226311512199fa326fb8fe4364d07a47102a7165131a33d5027d",
++    "0753791d7d554b4254c204d7edadfdc5fc6e9d8dd12225d9ab571aa2a11053a3",
++    "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
+     "b0a9167bfd901feb73e293e6d1aa991321e33a5bd1a7fbbeb395e586013b65e9"
+   ],
+   "skills/process-phase/scripts/coder_pool.py": [
+@@ -235,18 +253,26 @@
+     "6f6a2605da2440dfc6f1fcf06c3202df1cb3123755fcfb5a0202de915639bab0",
+     "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446"
+   ],
++  "skills/process-phase/scripts/milestone_state.py": [
++    "a2fdd9d9f26d3783b3b74d3111c7f993ed70cffdc269d66d3afd54c07d6bb257"
++  ],
+   "skills/process-phase/scripts/phase_tool.py": [
++    "1587fd1c324e5d22f266e35ab089861e247632fa2047b6cae3f6b9fa178756d9",
++    "34fe475ed97d6a06d91f814f3d81a9a1a3e4312bea55683c7e16695ba17d34a4",
++    "4166784ccf10012eea88c468ec0fa402064b843fbca29cd939feccf78a2ba4d0",
+     "78d203e6ae6752717a5403cc746254e7fab1c1fdd186dfee2836484aa50220ee",
+     "a4cf51d49231db781694561e120893221c50a9b0772a459d4f893df2eb896562",
+-    "34fe475ed97d6a06d91f814f3d81a9a1a3e4312bea55683c7e16695ba17d34a4",
+-    "1587fd1c324e5d22f266e35ab089861e247632fa2047b6cae3f6b9fa178756d9",
+     "c1782b55742e2aa32e41a0b99c36c3f2d47904457b8ba4c2f167207a57cee06e",
+     "d8857d9006f8f2aff9bbc2923fe3e5c9dcb5b0b2c3e4380a7b9a1077f22d7016"
+   ],
++  "skills/process-phase/scripts/phase_verification.py": [
++    "51d92e6951c62a37ba600e5b23ccf9def3e6d8721a5a2f09751804185a9b8b09"
++  ],
+   "skills/process-phase/scripts/review_tool.py": [
+-    "674070ebc9a8b5437520dfc047ebd69d61a4310a0a56a0d4dab749ba9ef299d6",
++    "0df6fe158b110b10a594fd85b22e0167e642f56e4be077f69aa9a1073094dea4",
+     "50c179d592013bc66bbe7c553b6d6f74ab7a64853567e85af5ebe67c8775b8cf",
+     "550c627fe495c09d27c30c7671ad3df93e2abc54346ded2943e2ed263e6f625d",
++    "674070ebc9a8b5437520dfc047ebd69d61a4310a0a56a0d4dab749ba9ef299d6",
+     "8993c70bed7f8d22848d07d28326dde4f3433de801d85b54433905be49580a0a"
+   ],
+   "skills/process-phase/templates/CONTEXT.md": [
+@@ -276,6 +302,7 @@
+     "e4189bd64decf487680fb57e6540da6cbb2ee4067b621da5110c7811890a6adf"
+   ],
+   "skills/workflow-routing/scripts/setup.py": [
+-    "b2bf509d87271622be68bdb393aa7aff8f9944557c5feebba518f24b9913755e"
++    "b2bf509d87271622be68bdb393aa7aff8f9944557c5feebba518f24b9913755e",
++    "dbefaa54255c1a4fca5d2afbdfd552d34fcae230b37d426c063c9b215d91e090"
+   ]
+ }
+diff --git a/skills/commit-checks/references/upgrade-prior.json b/skills/commit-checks/references/upgrade-prior.json
+index cac877ca..caea8191 100644
+--- a/skills/commit-checks/references/upgrade-prior.json
++++ b/skills/commit-checks/references/upgrade-prior.json
+@@ -69,6 +69,9 @@
+     "c3797e590368ead3f06bad9e214a7aa6cfc9753902f4724f5930f62a94cccb8a",
+     "3556543e6d2eabb5aee0bc83b9597abc82702840094db5435199e8b32857c222"
+   ],
++  "skills/commit-checks/scripts/governed.py": [
++    "85d723b7c1ab6bd9e879b55cb538cd5ee9d618168073fbec47c55773f61e374c"
++  ],
+   "skills/commit-checks/scripts/install.py": [
+     "8a3a2f73d8794b3c7aa2e7369bb72447c727685f715c378890bdb000532e6ca9",
+     "d4550a62295b2d4ac1fba859ea269fdcbcf86add496aefbb92080061715f26b1",
+@@ -146,9 +149,10 @@
+     "11f68af8adc1d8d8e54f9c7c8f791baf8728fd14701e88a2b7c585eeb82e9850"
+   ],
+   "skills/components/scripts/rules_check.py": [
++    "646be462eb67d655256d4a1a98424af83e7fd34a0a56cc2895098b24adcf53aa",
+     "6aa2d0e91d72bbc1fd6d7f086bbf38efdd36d8584816adf56264b8254126f4f6",
+     "8acf08a3d8cd78ef062927dee20e69b7c1c8906b68ede42d4d846bbd0e574b32",
+-    "646be462eb67d655256d4a1a98424af83e7fd34a0a56cc2895098b24adcf53aa"
++    "db9db95478243b5c95e2bf30d814ffa06cabe17638c61102176a283c21dec144"
+   ],
+   "skills/process-phase/SKILL.md": [
+     "4e40fa5da7932968c4ec54f912cc6e864f2adefaaf89970b742a43a64badc8a1",
+@@ -171,12 +175,15 @@
+     "9a1a1255f478d7489b8c9e4df7d7cdc1265a0648b8e67f5b5b70275771e7c9f6"
+   ],
+   "skills/process-phase/references/implement.md": [
+-    "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+     "05600842f44ed535e60c117c586d099c46b79cae5105ce6c30e9d4160fdb8d5d",
++    "065cb4350c3ee92279576d6f5889290449addce66aa8fb8b30b796148034dd83",
+     "11937f7b001b21bcd32893a896d2f5142a792a7f92891df643eb0befba524574",
+-    "293ed557e707a096164726e268bab0f017474f092673e8c81d8fab430b1b6482"
++    "293ed557e707a096164726e268bab0f017474f092673e8c81d8fab430b1b6482",
++    "42a053398560f7081762cc72e4f4acf66dbe8e276980a299d14e088e88eb2c63",
++    "e56ecf4a08e47219221474fa988b62124a20e4a70842b6e5114420738172185d"
+   ],
+   "skills/process-phase/references/milestone-record-format.md": [
++    "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
+     "996d893a53c8986eb5237d71876e9745d82e3265358d6a5eee7660471b571ddc"
+   ],
+   "skills/process-phase/references/orient.md": [
+@@ -184,29 +191,37 @@
+     "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b"
+   ],
+   "skills/process-phase/references/plan.md": [
+-    "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584",
+-    "9ad4b981ff7f5c82b9c58b0238b73cc9b35f459eba45a72e2233aee1c6792e41",
++    "35ba47044628b3716b230913a320b4cfa800ebefcab1b05ad5df5a8b898beccd",
++    "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b",
++    "6ba0f8abc5cfa83e1c0ab31c627d2dc9e1dbe1ba6acf1edf6e835e046d9dc687",
+     "7d9ea2530888d00df938b7b456f3546e705e89d7f5eb2c0fc3350a5d6643931c",
+-    "58d79e4ff5a1c70247c7ef1dd381b78ba9111be5dee5651b5b0983ec0408a53b"
++    "8052a95fadcdabf8cb308551fa7914d3d700d5e02e4a964585c12114b3c77584",
++    "9ad4b981ff7f5c82b9c58b0238b73cc9b35f459eba45a72e2233aee1c6792e41"
+   ],
+   "skills/process-phase/references/review-and-record.md": [
+-    "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d"
++    "034ad8ce0d410a47eb3398fa8c18a60cf052416b3caa625120e17bf6e819e14d",
++    "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720"
+   ],
+   "skills/process-phase/references/review-convergence.md": [
+-    "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e"
++    "6a7bbf58729302332db99aba16fc4cb20ac5777ca08410fc993e482a01db387e",
++    "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb"
+   ],
+   "skills/process-phase/references/review-tool.md": [
+-    "8043cad7dc687c3b1baade0a061f8b56c303a5fa7fa46c8ada47ca0e83e31072",
+     "7038f0145950a04c3b4dd236b8c62844c4f9bdf78d9af835bebad9d10ea04b33",
+-    "82104f5c8ac722e2323a453ff9f4139ffca82db3c9fd5023c6edafb5c462d198"
++    "8043cad7dc687c3b1baade0a061f8b56c303a5fa7fa46c8ada47ca0e83e31072",
++    "82104f5c8ac722e2323a453ff9f4139ffca82db3c9fd5023c6edafb5c462d198",
++    "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01"
+   ],
+   "skills/process-phase/references/spec-note-contract.md": [
++    "8af40d405f35f0a3a7dc7fdf36a19b287b2e39219e06ce85191a05ab7f2ca209",
+     "e356e3d61c9e6910e1641fe97d486ddf4b78686282ed8494d768c7023026a156"
+   ],
+   "skills/process-phase/references/specify.md": [
+-    "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66",
+     "61d1465a7ec8c6db64949c727af3b92a0a58cd2af56c284ecfb5492f429e1115",
+-    "a42eb39aa6e84657b1c328ffe6f8cd3645a7a076798d45334c8eb4ff20c7b855"
++    "7d55692146fba95b9e36fd6969c0d5a8395b5621f7e4e0cae2fc049acff32c66",
++    "a42eb39aa6e84657b1c328ffe6f8cd3645a7a076798d45334c8eb4ff20c7b855",
++    "dd227a7ba85d62d53846ff44bf4b60cc6fbda421d502248ba6aa9030ea744df7",
++    "f921fb1983d3bbc1bbd1e8e19fd456b998e32bc7c9355c02a84f8467e5284e26"
+   ],
+   "skills/process-phase/references/standing-rules.md": [
+     "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9"
+@@ -216,10 +231,13 @@
+     "83c1e024d030694ce635a002a68a4fb00eb417b23cfacd61eb9ecffc267676c7"
+   ],
+   "skills/process-phase/references/verification-selection.md": [
++    "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
+     "d3d3474d848df9cc6b80e4ac1d04a53daae2c4e8d41e6c1606fb2a6aaa098165"
+   ],
+   "skills/process-phase/references/verify.md": [
+     "065ce70fa17d226311512199fa326fb8fe4364d07a47102a7165131a33d5027d",
++    "0753791d7d554b4254c204d7edadfdc5fc6e9d8dd12225d9ab571aa2a11053a3",
++    "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
+     "b0a9167bfd901feb73e293e6d1aa991321e33a5bd1a7fbbeb395e586013b65e9"
+   ],
+   "skills/process-phase/scripts/coder_pool.py": [
+@@ -235,18 +253,26 @@
+     "6f6a2605da2440dfc6f1fcf06c3202df1cb3123755fcfb5a0202de915639bab0",
+     "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446"
+   ],
++  "skills/process-phase/scripts/milestone_state.py": [
++    "a2fdd9d9f26d3783b3b74d3111c7f993ed70cffdc269d66d3afd54c07d6bb257"
++  ],
+   "skills/process-phase/scripts/phase_tool.py": [
++    "1587fd1c324e5d22f266e35ab089861e247632fa2047b6cae3f6b9fa178756d9",
++    "34fe475ed97d6a06d91f814f3d81a9a1a3e4312bea55683c7e16695ba17d34a4",
++    "4166784ccf10012eea88c468ec0fa402064b843fbca29cd939feccf78a2ba4d0",
+     "78d203e6ae6752717a5403cc746254e7fab1c1fdd186dfee2836484aa50220ee",
+     "a4cf51d49231db781694561e120893221c50a9b0772a459d4f893df2eb896562",
+-    "34fe475ed97d6a06d91f814f3d81a9a1a3e4312bea55683c7e16695ba17d34a4",
+-    "1587fd1c324e5d22f266e35ab089861e247632fa2047b6cae3f6b9fa178756d9",
+     "c1782b55742e2aa32e41a0b99c36c3f2d47904457b8ba4c2f167207a57cee06e",
+     "d8857d9006f8f2aff9bbc2923fe3e5c9dcb5b0b2c3e4380a7b9a1077f22d7016"
+   ],
++  "skills/process-phase/scripts/phase_verification.py": [
++    "51d92e6951c62a37ba600e5b23ccf9def3e6d8721a5a2f09751804185a9b8b09"
++  ],
+   "skills/process-phase/scripts/review_tool.py": [
+-    "674070ebc9a8b5437520dfc047ebd69d61a4310a0a56a0d4dab749ba9ef299d6",
++    "0df6fe158b110b10a594fd85b22e0167e642f56e4be077f69aa9a1073094dea4",
+     "50c179d592013bc66bbe7c553b6d6f74ab7a64853567e85af5ebe67c8775b8cf",
+     "550c627fe495c09d27c30c7671ad3df93e2abc54346ded2943e2ed263e6f625d",
++    "674070ebc9a8b5437520dfc047ebd69d61a4310a0a56a0d4dab749ba9ef299d6",
+     "8993c70bed7f8d22848d07d28326dde4f3433de801d85b54433905be49580a0a"
+   ],
+   "skills/process-phase/templates/CONTEXT.md": [
+@@ -276,6 +302,7 @@
+     "e4189bd64decf487680fb57e6540da6cbb2ee4067b621da5110c7811890a6adf"
+   ],
+   "skills/workflow-routing/scripts/setup.py": [
+-    "b2bf509d87271622be68bdb393aa7aff8f9944557c5feebba518f24b9913755e"
++    "b2bf509d87271622be68bdb393aa7aff8f9944557c5feebba518f24b9913755e",
++    "dbefaa54255c1a4fca5d2afbdfd552d34fcae230b37d426c063c9b215d91e090"
+   ]
+ }
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 944712d8..b6f4f665 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -407,7 +407,7 @@
+     },
+     "skills/commit-checks/references/components-check.yml": "92923df630123e0119b711a2d9fb0af4f1d076b36d5fd23edb5a6bb2b1352aff",
+     "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
+-    "skills/commit-checks/references/upgrade-prior.json": "804881d41a08907100a3296af1716bddbfff900657ea06dde7448917085fdc61",
++    "skills/commit-checks/references/upgrade-prior.json": "3d99f133c862a1ceac00d9976846abda4c3e32d4a095dcba642a26be68958b2f",
+     "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
+     "skills/components/SKILL.md": {
+       "dvtm": "e8e9d29aa19de5e340341b796b2875d8284b36e2bdf93961368eb793b133bb84",
+diff --git a/tests/test_plugins.py b/tests/test_plugins.py
+index 540ac850..cb216311 100644
+--- a/tests/test_plugins.py
++++ b/tests/test_plugins.py
+@@ -1277,7 +1277,7 @@ def test_paired_catalog(installed, side):
+               if path.is_file() and "__pycache__" not in path.parts}
+     assert assets == paths
+     inventory = json.loads((ROOT / INVENTORY).read_bytes())
+-    assert len(inventory["shared"]) == 196 and len(inventory["executable"]) == 7
++    assert len(inventory["shared"]) == 197 and len(inventory["executable"]) == 7
+     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
+     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
+     assert len(list((package / "agents").glob("*.md"))) == 5
+diff --git a/tests/test_reach_upgrade.py b/tests/test_reach_upgrade.py
+index 0b61337b..53df45bd 100644
+--- a/tests/test_reach_upgrade.py
++++ b/tests/test_reach_upgrade.py
+@@ -441,8 +441,25 @@ def test_upgrade_prior_catalog():
+     for provider in ("dvtp", "dvtm"):
+         for path in (".claude-plugin/plugin.json", "skills/commit-checks/SKILL.md", PRIOR,
+                      "skills/commit-checks/references/components-check.yml",
+-                     "skills/commit-checks/scripts/check.py", "skills/commit-checks/scripts/install.py"):
+-            expected[path].add(hashlib.sha256(released(REGEX_PREVIOUS, provider, path)).hexdigest())
++                     "skills/commit-checks/scripts/check.py", "skills/commit-checks/scripts/governed.py",
++                     "skills/commit-checks/scripts/install.py",
++                     "skills/components/scripts/rules_check.py",
++                     "skills/process-phase/references/implement.md",
++                     "skills/process-phase/references/milestone-record-format.md",
++                     "skills/process-phase/references/plan.md",
++                     "skills/process-phase/references/review-and-record.md",
++                     "skills/process-phase/references/review-convergence.md",
++                     "skills/process-phase/references/review-tool.md",
++                     "skills/process-phase/references/spec-note-contract.md",
++                     "skills/process-phase/references/specify.md",
++                     "skills/process-phase/references/verification-selection.md",
++                     "skills/process-phase/references/verify.md",
++                     "skills/process-phase/scripts/milestone_state.py",
++                     "skills/process-phase/scripts/phase_tool.py",
++                     "skills/process-phase/scripts/phase_verification.py",
++                     "skills/process-phase/scripts/review_tool.py",
++                     "skills/workflow-routing/scripts/setup.py"):
++            expected.setdefault(path, set()).add(hashlib.sha256(released(REGEX_PREVIOUS, provider, path)).hexdigest())
+     catalog = (ROOT / PRIOR).read_bytes()
+     assert {k: sorted(v) for k, v in json.loads(catalog).items()} == {k: sorted(v) for k, v in expected.items()}
+     for provider in ("dvtp", "dvtm"):

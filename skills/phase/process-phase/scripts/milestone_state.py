@@ -333,6 +333,8 @@ class Checkout:
         self.visiting = set()
         self.inventories = {}
         self.plan_reviews = {}
+        self.prerequisite_snapshots = set()
+        self.judged_prerequisites = set()
 
     def history(self, rev, path):
         """Follow the branch that introduced the file through ordinary merges."""
@@ -529,31 +531,46 @@ def record_header(header):
     return fields
 
 
+def _record_lines(body):
+    """Yield visible physical lines, indenting nonblank captured output."""
+    fence = None
+    for line in body.split("\n"):
+        marker = line.lstrip(" ")
+        fence_indent = len(line) - len(marker) <= 3
+        if fence:
+            if fence_indent and marker.startswith(fence) and not marker.rstrip(" ").strip(fence[0]):
+                fence = None
+            elif line.strip():
+                yield "    " + line
+        elif fence_indent and marker.startswith(("```", "~~~")):
+            fence = marker[:len(marker) - len(marker.lstrip(marker[0]))]
+        else:
+            yield line
+    require(not fence, "BAD_RECORD", "unterminated output fence")
+
+
 def check_sections(body, scope):
     sections = ["# Claim", "## Gate output (verbatim)", "## Boundary", "## Open questions"]
     if scope != "plan":
         sections.append("## Refactoring review")
-    # Example headings in captured stdout do not begin or duplicate a section.
-    fence = None
-    visible = []
-    for line in body.split("\n"):
-        if fence:
-            if re.fullmatch(r" {0,3}" + fence + r" *", line):
-                fence = None
-            elif line.strip():
-                visible.append("    " + line)
-        elif match := re.match(r" {0,3}(`{3,}|~{3,})", line):
-            fence = match[1][0] + "{%d,}" % len(match[1])
-        else:
-            visible.append(line)
-    require(not fence, "BAD_RECORD", "unterminated output fence")
-    body = "\n".join(visible) + "\n"
+    occurrences = {title: [] for title in sections}
+    lines = None
+    for line in _record_lines(body):
+        if line.startswith("#"):
+            lines = None
+            for title in sections:
+                if line == title or line.startswith(title + " "):
+                    lines = []
+                    occurrences[title].append(lines)
+                    break
+        elif lines is not None:
+            lines.append(line)
     content = {}
-    for title in sections:
-        matches = re.findall(r"^" + re.escape(title) + r"(?: [^\n]*)?\n((?:(?!^#).)*)", body, re.M | re.S)
-        require(len(matches) == 1 and (matches[0].strip() or title == "## Open questions"),
+    for title, matches in occurrences.items():
+        value = "\n".join(matches[0]).strip() if len(matches) == 1 else ""
+        require(len(matches) == 1 and (value or title == "## Open questions"),
                 "BAD_RECORD", f"missing or ambiguous record section: {title}")
-        content[title] = matches[0].strip()
+        content[title] = value
     return content
 
 
@@ -765,6 +782,50 @@ class Milestone:
             raise Refusal("LEGACY", message) from exc
         require(common == before, "LEGACY", message)
 
+    def prerequisite_policy(self, rev):
+        """Follow plan rulings in order. Only the first ruling reads a project default."""
+        db = self.git
+        policy = None
+        required = False
+        for name in self.inventory(rev):
+            if name[4:] != "plan.md":
+                continue
+            gate = self.introduction(rev, f"{self.home}/{name}")
+            plan = db.historical(gate, self.plan, "NO_PLAN")
+            selected = db.tool.prerequisite_selection(plan)
+            if required and selected is None:
+                raise ValueError("restore the approved prerequisite selection")
+            if policy is None:
+                policy, _ = db.tool.adoption_setting(db.root, gate)
+            policy = db.tool.adoption_policy(selected, policy)
+            required = selected is not None
+        return policy, required
+
+    def plan_prerequisites(self, plan, gate, rev):
+        """The plan ruling retains the declaration, input tree and transitive evidence digests."""
+        db = self.git
+        try:
+            policy, selected = self.prerequisite_policy(gate)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
+        if not selected:
+            return
+        snapshots = [gate, rev]
+        if db.live and rev == db.head:
+            snapshots.append(None)
+        identity = digest(plan)
+        for snapshot in snapshots:
+            approval = snapshot == gate
+            key = (identity, snapshot, approval)
+            if key in db.prerequisite_snapshots:
+                continue
+            try:
+                db.tool.check_prerequisites(db.root, plan, revision=snapshot, verified=db.judged_prerequisites,
+                                            approval=approval, policy=policy)
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                raise Refusal("BAD_PREREQUISITE", f"{self.plan}: {exc}") from exc
+            db.prerequisite_snapshots.add(key)
+
     def binding(self, rev, *, replay=False):
         project = self.read(rev, self.project, "NO_PROJECT")
         plan = self.read(rev, self.plan, "NO_PLAN")
@@ -782,6 +843,7 @@ class Milestone:
             decision_note(self.read(revision, self.intake, "BAD_APPROVAL"),
                           dict(project=self.git.project, planning_dir=self.unit["planning_dir"], milestone=self.name,
                                scope="plan", plan_sha256=digest(plan), decision="owner delegated (auto=true)"))
+        self.plan_prerequisites(plan, revision, rev)
         self.contracts[rev] = core_contract(plan, None if replay else self.phase)
         if self.legacy(rev, record, optional=self.contracts[rev] is not None):
             self.legacy_reviews.add(rev)
@@ -823,6 +885,29 @@ class Milestone:
         revisions = self.git.history(rev, path)
         require(len(revisions) == 1, "BAD_RECORD", f"expected one committed record: {path}")
         return revisions[0]
+
+    def cache_close(self, receipt):
+        root = self.git.root
+        for path in (receipt["record"], *receipt["evidence"]):
+            literal_path(root, path)
+        home = Path.home()
+        folder = home / ".local/state/dev-tools/close-v1"
+        require(os.name == "posix" and folder.resolve() == folder and not folder.is_relative_to(root),
+                "CLOSE_CACHE", "use an unlinked private state directory outside the worktree")
+        for directory in (home, home / ".local", home / ".local/state", folder.parent, folder):
+            if directory != home:
+                directory.mkdir(mode=0o700, exist_ok=True)
+            info = directory.lstat()
+            mask = 0o077 if directory == folder else 0o022
+            require(stat.S_ISDIR(info.st_mode) and info.st_uid == os.getuid() and not info.st_mode & mask,
+                    "CLOSE_CACHE", f"untrusted state directory: {directory}")
+        planning = self.unit["planning_dir"]
+        binding = b"\0".join((os.fsencode(root), os.fsencode(planning), receipt["revision"].encode("ascii")))
+        with tempfile.TemporaryDirectory(dir=folder) as staging:
+            staged = Path(staging) / "receipt.json"
+            staged.write_bytes(encode(receipt))
+            staged.chmod(0o600)
+            staged.replace(folder / (digest(binding) + ".json"))
 
     def record(self, revision, path, scope):
         gates, citations = record_fields(self.read(revision, path, "BAD_RECORD"), self.name, scope)
@@ -1174,8 +1259,15 @@ class Milestone:
 
 
 def observe(pl, args, tool):
-    checkout = Checkout(pl.root, tool)
+    refresh = args.action == "refresh-close"
+    head = git(pl.root, "rev-parse", "--verify", "HEAD").decode().strip() if refresh else None
+    checkout = Checkout(pl.root, tool, revision=head)
     milestone = Milestone(checkout, tool.PLANNING, args.name, args.phase)
+    if refresh:
+        name = milestone.latest(head, "close", "MISSING_RECORD")
+        rev = milestone.introduction(head, f"{milestone.home}/{name}")
+        checkout = Checkout(pl.root, tool, revision=rev)
+        milestone = Milestone(checkout, tool.PLANNING, args.name, args.phase)
     records = milestone.inventory(checkout.head)
     result = dict(target=milestone.target, head=checkout.head, branch=checkout.branch)
     if args.action == "setup":
@@ -1207,6 +1299,9 @@ def observe(pl, args, tool):
         result["acceptance"] = receipt["acceptance"]
     if "verification" in receipt and not recorded:
         result.update(verification=receipt["verification"], review_base=state.activation)
+    if args.action in ("start", "resume", "amend", "wave-start", "wave-resume", "wave-accept",
+                       "verify", "attest", "complete"):
+        tool.require_current_index(pl, milestone.target)
     if args.action in ("start", "resume", "amend", "wave-start", "wave-resume", "attest"):
         tool.governed_phase(pl, args, "confirm" if args.action == "attest" else "enter",
                             args.phase, receipt["base_branch"], args.name)
@@ -1223,12 +1318,13 @@ def observe(pl, args, tool):
         require("acceptance" in receipt, "BAD_ACCEPTANCE", "the approved spec did not select locked tests")
         require(not recorded and state.status == "active", "INVALID_TRANSITION", "need an active milestone phase")
     result["token"] = digest(encode(result))
-    if args.action in ATTEST or args.action == "close":
+    verify_close = args.action in ("close", "refresh-close")
+    if args.action in ATTEST or verify_close:
         close = args.action != "attest"
         require("verification" in receipt and recorded == close, "VERIFICATION_REQUIRED",
                 "attest an active version 2 phase or use its completed terminal phase for close")
-        if args.action == "close":
-            return verification()["close_record"](milestone, state)
+        if verify_close:
+            return verification()["close_record"](milestone, state, refresh=refresh)
         require(args.expect == result["token"], "STALE", "use --expect with the current status token")
         require(state.status == "active" and not any(r.endswith("-close.md") for r in records),
                 "INVALID_TRANSITION", "attest before recording completion or close")
@@ -1289,7 +1385,8 @@ def observe(pl, args, tool):
                     "start with the approved implementation harness")
         # The approved spec already exists. Confirm that artifact before changing progress.
         tool.require_ontology_start(pl, "phase", milestone.target)
-        tool.ontology_call(pl, "confirm", *pl.ontology_confirmation, "--artifact", milestone.spec)
+        selector, delivery = pl.ontology_confirmation
+        tool.ontology_call(pl, "confirm", *selector, "--artifact", milestone.spec, delivery=delivery)
         pl.ontology_confirmation = None
         if args.action == "start":
             verification()["begin"](milestone, pl, receipt, args)

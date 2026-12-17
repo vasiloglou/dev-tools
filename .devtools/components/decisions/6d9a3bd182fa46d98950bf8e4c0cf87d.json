@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend installed parity fixtures to exercise acceptance and refusal in both providers and retain sync and upgrade coverage.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "a8e4a89936b843828259de4a0374e085",
+    "1510873bddbb409592f21a672bf57bd4"
+  ],
+  "version": 1,
+  "id": "6d9a3bd182fa46d98950bf8e4c0cf87d"
+}

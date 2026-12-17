@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Preserve provider checks and add passive index diagnostics to the existing selector.",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "674ffeec47734434809f9fe080fcd636",
+    "92cf06fbaf1b4a5db9838256099c5a07"
+  ],
+  "version": 1,
+  "id": "2dccddef7a9d4482a5ec78bc67ac8c7b"
+}

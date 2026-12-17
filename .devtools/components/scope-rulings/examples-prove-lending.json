@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": "examples/prove-lending",
+  "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
+  "inventory_sha256": "4d186b3c4134a7bafcc86754f4b00abce640edca76661396767e9be5efc64d77"
+}

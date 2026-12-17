@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend commits.install delivery and project resolution for explicit trusted target setup in linked worktrees.",
+  "files": [
+    "skills/commit-checks/scripts/install.py"
+  ],
+  "receipts": [
+    "c8828002640b4ec0bc32974bffe1e731",
+    "b4138d307b8d400cb879beb084b4b567"
+  ],
+  "version": 1,
+  "id": "41d0e2250f3141f68a0e15696ad75d2d"
+}

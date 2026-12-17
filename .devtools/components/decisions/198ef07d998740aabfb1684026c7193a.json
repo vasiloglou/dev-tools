@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Keep ownership validation separate and require readiness before a milestone start is admitted.",
+  "files": [
+    "skills/components/scripts/ontology_admission.py"
+  ],
+  "receipts": [
+    "f406fe6494284a9095cc81bc8d81a9b4",
+    "cb0e557b6d0249038aaca01c1a4be30e"
+  ],
+  "version": 1,
+  "id": "198ef07d998740aabfb1684026c7193a"
+}

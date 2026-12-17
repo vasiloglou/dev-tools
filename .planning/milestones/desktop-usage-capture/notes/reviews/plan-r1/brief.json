@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-16T03:45:43.193695+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/desktop-usage-capture-plan.md",
+      "sha256": "4a84c6c201f6395e3fbbd12ab693a9ce601e1fc36ccdc8e7604d73f5672f1cb4"
+    }
+  ],
+  "head": "f20b77f914dc4feb2ae0bd7e1595e2254d809ddd",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the proposed workflow let a Desktop owner distinguish capture readiness, obtain a measured driver through the supported route and recover honest private counts for issue #172? Check feasibility, safety and observable acceptance from the supplied plan alone. The findings format is mandatory. For each finding start a new line with plain F1: then F2: then F3: and so on, exactly once per finding, followed by file, line, consequence and reproduction. Never use a numbered list or Markdown emphasis for IDs. Keep the answer under 550 words. Finish with exactly one verdict per the brief.",
+  "subject": "plan",
+  "version": 1
+}

@@ -1,0 +1,73 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-16T23:22:33.551709+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-spec.md",
+      "sha256": "8107c48bcfdd6019837bd0402d83c8f6a113c1f132e3ec5678f6f24cc4c30581"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/required-component-index-plan.md",
+      "sha256": "ae9863832b3676b08cebd774c93133f428551b1c4c2e2283f71472e6bd3659a8"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/evidence/phase-1/greeting-baseline.txt",
+      "sha256": "2ee7b5f401ebc393619a2b8400722bef4f5a912b5bb2e35d5229381716cbda24"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-corpus/README.md",
+      "sha256": "7f2b760196f89b45676909855371f475762e184d83d77b68d16e8db690e25967"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-corpus/answers/README.md",
+      "sha256": "38a4c7807b4d0738de62b14941706318638f5dfae97d49ea2508861b87a6983b"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-corpus/answers/baseline.md",
+      "sha256": "de8e58e7b225dfd4bdbf6d2646d7005556d29c9d03fa0c4e6e7f77cdc4840bcd"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-corpus/answers/build.json",
+      "sha256": "c6522295440bfeb5d26fa0f90c4643528ba0b68843c20d45aae2b117be9fe884"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-corpus/inputs/.devtools/components_index.settings.json",
+      "sha256": "0a6045bc70933e8865b5a28143b22b50bbd886a204bacd2f78229d08f8a03e6f"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-corpus/inputs/.devtools/ontology-policy.json",
+      "sha256": "1d61851b52e5a998894c5da7be4de92b9a0b29562964048fe4bfeb1dc92e5cb3"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-corpus/inputs/.devtools/project.md",
+      "sha256": "9ba17d969d9e6c3d4446d4a11e56e1c8581f6f5e740749297f18d8cb0cad8f24"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-corpus/inputs/entry.md",
+      "sha256": "72c65a858a3db9c1d8398fabb42c4f8c3edbc1c840a5e1fc4f92c3fef0e0cec9"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-corpus/inputs/host/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-corpus/inputs/host/greet.py",
+      "sha256": "a55c14346b5c0e11da873793db175efd28d4840a330a5edba18d03d7d7310626"
+    },
+    {
+      "path": ".planning/milestones/required-component-index/notes/phase-1-corpus/inputs/queries.json",
+      "sha256": "a6cb58ecb6e2b8c86d0a93f5a999f0a8da2568ad54a310d60cab1bf2ee01cd5a"
+    }
+  ],
+  "head": "a534091473697597d2c6c72fe7729e70e180ac02",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the phase 1 spec and fixture corpus be implemented and independently tested as written under the approved plan for #177? Check the interfaces, ordering, refusal and retry cases, coverage, authority and verification boundaries. Report only concrete defects with a file, line, observable consequence and reproducer. Distinguish phase 1 from phase 2 and identify any assumptions you cannot check from the supplied files. Start each finding on its own line using a unique literal label F1: then F2: and so on, with no numeric list prefixes. Use exactly one terminal verdict.",
+  "subject": "spec",
+  "version": 1
+}

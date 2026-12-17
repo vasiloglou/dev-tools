@@ -1,0 +1,7 @@
+# Phase 1 entry evidence
+
+The released dvtm 0.2.45 setup check exited 0 at b1bc7e9a and reported `plan_approved` for [record 002](../../002-plan.md). The ownership policy admitted [phase-01](admission.json) under the project's existing grace. The [reachability start](reach-start.json) binds this revision and origin/main. No implementation has begun.
+
+The first readiness inspection could not resolve the configured relative `.git/dvt-local-hooks` path because a linked worktree has a Git file. The common wrapper invokes the tracked hook, but the inspector did not recognize the wrapper. Selecting that same tracked hook directly with `core.hooksPath=skills/commit-checks/hooks` for the command and providing Python 3.13 through DVT_PYTHON produced [this result](hook.json). The released `install.py --phase-readiness --root . --target origin/main` exited 0. Keep that process-local selection for commits and checks. No shared settings changed.
+
+On beast-3 a fresh Python 3.11 environment reported GND 0.7.4. Installed metadata identified commit `a3d23770ee9cff395b18614345e26040d0ffb7bf`. With the baseline dvtm checker, manifest and branch rule pack exported from Git, `python plugins/dvtm/skills/components/scripts/rules_check.py test --branches --require` exited 0. The [stdout](guarded.txt) establishes that the guarded rule with two alternatives judges both polarities. The prerequisite rule still needs its own controls.

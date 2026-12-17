@@ -36,7 +36,7 @@ project belongs in the shared skill under `skills/`, not here.
 D15 of `held-by-checks` enables `require_search` here. Install the shared hook in each
 clone with `uv run --no-project --python 3.11 python skills/commit-checks/scripts/install.py`. Before adding a module,
 record the search and the decision with the project's component index. Stage that
-evidence with the change. The PR workflow judges each commit even if a local hook was
+evidence with the change. The manual PR workflow judges each commit even if a local hook was
 bypassed. Phase-branch registration is a local observation at advance and complete.
 
 ## Which lane a piece of work takes
@@ -56,12 +56,17 @@ ship in several.
 
 ## Gates
 
-Run from the repository root. The commands select Python 3.11. Use the pinned GND executable on `PATH` for the full suite and GND gates. [CONTRIBUTING.md](../CONTRIBUTING.md) gives the install command.
+Run only the tests and command gates relevant to the change, including at milestone
+close. Run them via SSH from the repository root on `beast-3`. “Run checks” and
+“run CI” mean focused checks only. Never run the full suite locally or trigger it
+on GitHub unless the owner explicitly requests the full suite for that run.
+
+The commands select Python 3.11. Use the pinned GND executable on `PATH` for the full suite and GND gates. [CONTRIBUTING.md](../CONTRIBUTING.md) gives the install command.
 
 | Gate | Command |
 |---|---|
-| All tests (milestone close) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests -q` |
 | One test file (a focused gate) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests/<file>.py -q` |
+| Full suite (explicit owner request for this run only) | `uv run --no-project --python 3.11 --with pytest python -m pytest tests -q` |
 | The plugins match the skills | `uv run --no-project --python 3.11 python devtools/build_plugins.py --check` |
 | The packages preserve the merge base's exports | `uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base "$(git merge-base origin/main HEAD)"` |
 | Both installations exercise the required behavior offline | `bash devtools/ci_local.sh parity` |
@@ -74,9 +79,9 @@ Run from the repository root. The commands select Python 3.11. Use the pinned GN
 | The index against what a change touched (before a pull request, after `git fetch origin`) | `uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main` |
 | The staged change satisfies this project's component and search requirements | `uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged` |
 | Every commit in the proposed branch satisfies those requirements | `uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD` |
-| Reproduce the milestone-close CI matrix locally when needed | `devtools/ci_local.sh` |
+| Check generated plugins and the component index on macOS | `devtools/ci_local.sh` |
 
-For a phase, run the focused tests for the change and the applicable command gates. The PR runs one Linux job to check generated files, the index and the proposed commit range. A numbered milestone close record or a change to `.github/workflows/gates.yml` merged into main triggers the full suite on Linux 3.11, Linux 3.14 and macOS 3.14. Run this matrix once at milestone close. Use the local matrix script to reproduce a close failure when needed.
+Monitor the required macOS PR checks. The automatic Phase checks job verifies plugin exports, generated files and the component index. Commit replay and installed behavior checks are manual. Merges do not launch the full suite. See CONTRIBUTING.md for manual runs.
 
 
 ## Review instrument

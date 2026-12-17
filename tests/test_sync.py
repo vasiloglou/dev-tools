@@ -629,6 +629,56 @@ def test_parity_upgrade_sync(project, tmp_path, workflow, synced, client, capsys
     assert snapshot(project) == before
 
 
+@pytest.mark.parametrize("client", ["codex", "claude"])
+def test_verified_close_sync(project, client):
+    from test_workflow_routing_setup import check_delivered_close, check_exit, setup
+
+    git(project, "init", "-qb", "main")
+    # The example preserves an adopter's hooks. Keep fixture commits independent of commit checks.
+    git(project, "config", "core.hooksPath", ".git/hooks")
+    skills = mixed_example(project, "milestone", client)
+    entry = skills / "workflow-routing/scripts/setup.py"
+    check_exit(setup(project, "apply", "--workflow", "milestone", f"--{client}", "sync", entry=entry), 0)
+    check_delivered_close(project, client)
+
+
+@pytest.mark.parametrize("client", ["claude", "codex"])
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+def test_required_index_relocated(tmp_path, workflow, client, monkeypatch):
+    import hashlib
+    from test_workflow_routing_setup import DESTINATIONS, ENTRY, ROOT, exercise_index_delivery, snapshot
+
+    project = tmp_path / "relocated project"
+    project.mkdir()
+    monkeypatch.setenv("XDG_CACHE_HOME", str(project / ".fixture-cache"))
+    git(project, "init", "-q")
+    config = (ROOT / f"examples/{workflow}-project.devtools.toml").read_text()
+    config = re.sub(r"^after_apply = .*", "after_apply = []", config, flags=re.M)
+    config = re.sub(r'^package_dir = "(?:src/myapp|src)"', 'package_dir = "host"', config, flags=re.M)
+    config = config.replace("docs/components", ".devtools/components").replace(".claude/skills", DESTINATIONS[client])
+    config = re.sub(r'^(dest|script_path) = "scripts/', r'\1 = "moved tools/', config, flags=re.M)
+    write(project / ".devtools.toml", config)
+    assert apply(ROOT, project, "--as-is") == 0
+    scripts = project / "moved tools"
+    skills = project / DESTINATIONS[client]
+    entry = (skills / "components/scripts/ontology_admission.py" if workflow == "milestone"
+             else skills / "process-phase/scripts/phase_tool.py")
+    exercise_index_delivery(project, workflow, client, ENTRY, scripts / "components_index.py",
+                            entry, project / ".devtools/bin/dvt-python")
+    sibling = skills / "workflow-routing/scripts/hook_setup.py"
+    sibling.write_bytes(sibling.read_bytes() + b"# local change\n")
+    receipt = project / ".devtools-receipt.json"
+    rows = json.loads(receipt.read_bytes())
+    rows["files"][sibling.relative_to(project).as_posix()]["sha256"] = hashlib.sha256(sibling.read_bytes()).hexdigest()
+    receipt.write_text(json.dumps(rows))
+    before = snapshot(project)
+    result = subprocess.run([sys.executable, "-I", "-B", ENTRY, "resolve", "--project", ".", "--harness", client,
+                             "--requested", workflow], cwd=project, text=True, capture_output=True)
+    assert (result.returncode, result.stdout) == (0, workflow + "\n")
+    assert "restore the synced hook_setup.py" in result.stderr
+    assert snapshot(project) == before
+
+
 def test_the_milestone_example_applies_as_it_is(tmp_path):
     project = tmp_path / "fresh"
     project.mkdir()
@@ -1877,6 +1927,62 @@ def test_example_sync_preserves_existing_hooks_and_accepts_manual_wiring(tmp_pat
 
 
 
+@pytest.mark.parametrize("workflow", ["phase", "milestone"])
+@pytest.mark.parametrize("saved", [None, '{ "mode": "native", "version": 1 }\n'])
+def test_gnd_first_selection_sync_upgrade(project, tmp_path, capsys, workflow, saved):
+    from test_workflow_routing_setup import snapshot
+
+    previous = tmp_path / "previous"
+    protocol = f"skills/{workflow}/process-phase/SKILL.md"
+    scripts = "skills/phase/process-phase/scripts"
+    dest = ".claude/skills/process-phase"
+    value = 'values = { planning_dir = ".planning" }\n' if workflow == "milestone" else ""
+    config = f'[[sync]]\nsource = "{protocol}"\ndest = "{dest}/SKILL.md"\n{value}'
+    write(previous / protocol, "Previous workflow " + ("{{devtools:planning_dir}}" if value else ""))
+    for name in ("phase_tool.py", "milestone_state.py"):
+        config += f'\n[[sync]]\nsource = "{scripts}/{name}"\ndest = "{dest}/scripts/{name}"\n'
+        write(previous / scripts / name, "# Previous delivery\n")
+    write(project / ".devtools.toml", config)
+    git(project, "init", "-qb", "main")
+    assert apply(previous, project, "--as-is") == 0
+    record = (".planning/milestones/reader/001-plan.md" if workflow == "milestone" else
+              ".planning/phases/01-reader/01-EVIDENCE/dedup/plan-sets/approved.json")
+    write(project / record, "# Approved plan\n" if workflow == "milestone" else '{"files":{}}\n')
+    (project / record).chmod(0o640)
+    selection = ".devtools/gnd-adoption.json"
+    if saved:
+        write(project / selection, saved)
+        (project / selection).chmod(0o600)
+    settings = f"{dest}/scripts/phase_tool.settings.json"
+    write(project / settings, '{ "planning_dir": ".planning" }\n')
+    head = commit(project, "Approved before upgrade")
+
+    def protected():
+        return {name: (sync.digest((project / name).read_bytes()), (project / name).stat().st_mode)
+                for name in (record, selection, settings, ".devtools.toml") if (project / name).exists()}
+
+    before = protected()
+    tree = snapshot(project)
+    assert apply(sync.SOURCE_ROOT, project, "--as-is", "--dry-run") == 0
+    assert snapshot(project) == tree
+    capsys.readouterr()
+    assert apply(sync.SOURCE_ROOT, project, "--as-is") == 0
+    assert "phase_tool.py adoption --preview" in capsys.readouterr().out
+    assert protected() == before and git(project, "rev-parse", "HEAD") == head
+    after = snapshot(project)
+    changed = {str(p) for p in tree.keys() | after.keys() if tree.get(p) != after.get(p)}
+    assert changed <= {f"{dest}/SKILL.md", f"{dest}/scripts/phase_tool.py", f"{dest}/scripts/milestone_state.py",
+                       sync.RECEIPT, sync.LAUNCHER_DEST}
+    tool = project / dest / "scripts/phase_tool.py"
+    result = subprocess.run([sys.executable, "-I", "-B", tool, "adoption", "--preview", "incremental",
+                             "--format", "json"], cwd=project, capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+    proposal = json.loads(result.stdout)["data"]
+    assert proposal["mode"] == ("native" if saved else "legacy")
+    assert proposal["rollback"]["contents"] == saved
+    assert snapshot(project) == after and git(project, "rev-parse", "HEAD") == head
+
+
 @pytest.mark.parametrize("custom", [False, True])
 def test_upgrade_preserves_custom_copied_gnd_pin_workflow(tmp_path, custom):
     source = tmp_path / "release"
@@ -2103,3 +2209,33 @@ def test_choice_sync_noop_routing_evidence(source, project, capsys, case):
     assert run("check", "--project", project, "--receipt-only") == 0
     assert "Feature" not in capsys.readouterr().out
     assert (project / sync.RECEIPT).read_bytes() == before
+
+
+def test_parity_upgrade_sync_regex(project, tmp_path, capsys):
+    from test_commit_checks import exercise_regex_delivery
+    from test_reach_upgrade import REGEX_PREVIOUS
+    from test_workflow_routing_setup import snapshot
+
+    prior = tmp_path / "previous"
+    prior.mkdir()
+    archive = subprocess.check_output(["git", "--no-replace-objects", "archive", REGEX_PREVIOUS,
+                                       "skills/commit-checks", "devtools/dvt-python"], cwd=sync.SOURCE_ROOT)
+    subprocess.run(["tar", "-xf", "-"], input=archive, cwd=prior, check=True)
+    git(project, "init", "-qb", "main")
+    write(project / ".devtools.toml", '[[sync]]\nsource="skills/commit-checks"\ndest=".devtools/commit-checks"\n')
+    assert apply(prior, project, "--as-is") == 0
+    unit = project / ".devtools/commit-checks"
+    checker = unit / "scripts/check.py"
+    reader = unit / "scripts/regex_review.py"
+    assert not reader.exists()
+    stock = checker.read_bytes()
+    assert stock == (prior / "skills/commit-checks/scripts/check.py").read_bytes()
+    checker.write_bytes(stock + b"# local edit\n")
+    before = snapshot(project)
+    assert apply(sync.SOURCE_ROOT, project, "--as-is") == 3
+    assert "refused: .devtools/commit-checks/scripts/check.py" in capsys.readouterr().err
+    assert snapshot(project) == before
+    checker.write_bytes(stock)
+    assert apply(sync.SOURCE_ROOT, project, "--as-is") == 0
+    assert str(reader.relative_to(project)) in json.loads((project / ".devtools-receipt.json").read_bytes())["files"]
+    exercise_regex_delivery(tmp_path, unit)

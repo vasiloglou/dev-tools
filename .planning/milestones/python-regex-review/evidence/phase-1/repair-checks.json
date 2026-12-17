@@ -1,0 +1,111 @@
+{
+  "tested": "3c9a3701a04d25f2c8a552c0d6a47669bbb15e23",
+  "implementation": "29da2c25",
+  "host": "beast-3",
+  "approval_sha256": "53391c56d97e3ff4a56f33d9ceac2002a75872b03968f53d786accfb051bb19b",
+  "independent_review": "Pending for the changes after round 5.",
+  "gates": [
+    {
+      "key": "MVP",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py::test_regex_review_staged_inventory -q",
+      "exit": 0,
+      "output": "1 passed"
+    },
+    {
+      "key": "CALLS",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py -k regex_review -q",
+      "exit": 0,
+      "output": "193 passed"
+    },
+    {
+      "key": "CHECKS",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_commit_checks.py tests/test_commit_install.py tests/test_reach_gate.py tests/test_python_safety_workflow.py -q",
+      "exit": 0,
+      "output": "477 passed"
+    },
+    {
+      "key": "SHIP",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugin_parity.py tests/test_release_plugins.py -q",
+      "exit": 0,
+      "output": "339 passed"
+    },
+    {
+      "key": "SYNC",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_sync.py tests/test_reach_upgrade.py -k parity_upgrade -q",
+      "exit": 0,
+      "output": "25 passed"
+    },
+    {
+      "key": "CLIENTS",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugins.py tests/test_ci_local.py -k 'paired or parity_wiring' -q",
+      "exit": 0,
+      "output": "106 passed"
+    },
+    {
+      "key": "BUILD",
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "key": "EXPORT",
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base \"$(git merge-base origin/main HEAD)\"",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "key": "PARITY",
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "8 solo, 12 dual, 197 paths, 57 executable pairs, 0 skipped"
+    },
+    {
+      "key": "INDEX",
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "key": "IMPACT",
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base 31a88c748421527cfab973edaedd1bf3bc7d737a --strict",
+      "exit": 0,
+      "output": "129 files, no fixes, warnings or rereads."
+    },
+    {
+      "key": "CHANGED",
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main",
+      "exit": 0,
+      "output": "129 files, no fixes, warnings or rereads."
+    },
+    {
+      "key": "STAGED",
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged",
+      "exit": 0,
+      "output": "Staged tree bd3225c58ce02d00a1ae453ff4e4f3819021fde4"
+    },
+    {
+      "key": "RANGE",
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 0,
+      "output": "Through 3c9a3701 against e218f4fb."
+    },
+    {
+      "key": "REACH",
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/python-regex-review/notes/phase-1-reach-start.json",
+      "exit": 0,
+      "output": "Both comparisons enforced, evidence complete. The native state also exited 0."
+    },
+    {
+      "key": "GOVERNED",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_governed_completion.py -k 'delivered_pr_judges_with_target_reader or r1_governed_pr_with_python_safety' -q",
+      "exit": 0,
+      "output": "3 passed"
+    },
+    {
+      "key": "CATALOG",
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_reach_upgrade.py::test_upgrade_prior_catalog -q",
+      "exit": 0,
+      "output": "1 passed"
+    }
+  ]
+}

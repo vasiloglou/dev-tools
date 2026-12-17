@@ -24,21 +24,6 @@
     "unbound/milestone/claude"
   ],
   "features": {
-    "roadmap-preview": {
-      "mode": "milestone",
-      "positive": "Observe a read-only draft preview and replay a verified worker close after confirmed stop in a linked checkout.",
-      "negative": "Refuse an unknown output, a standalone run, changed run authority and denied close reconciliation before unauthorized effects.",
-      "owners": {
-        "skills/process-roadmap/SKILL.md": "Which milestone phase can proceed?",
-        "skills/process-roadmap/agents/openai.yaml": "allow_implicit_invocation: false",
-        "skills/process-roadmap/references/preview.md": "Roadmap preview format v1",
-        "skills/process-roadmap/examples/derivation-backends.json": "prepared-derivations",
-        "skills/process-roadmap/references/dispatch.md": "Dispatch authorized milestones",
-        "skills/process-roadmap/scripts/dispatch.py": "@dispatch",
-        "skills/process-roadmap/scripts/worker.py": "@worker",
-        "skills/process-roadmap/scripts/roadmap.py": "@roadmap"
-      }
-    },
     "identity": {
       "mode": "both",
       "positive": "Verify the provider, version and launcher argument boundaries. Disable bytecode writes in isolated Python and its ordinary child",
@@ -51,8 +36,8 @@
     },
     "routing": {
       "mode": "both",
-      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider. Apply approved SessionStart once and honor local refusal. Bind public setup facts and preserve duplicate effective handlers",
-      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes. Refuse stale setup and missing permission. Reject changed graph status, forged startup ownership, dropped producers and extra startup handlers",
+      "positive": "Preview, apply, diagnose and inspect each saved route. Transfer each dual binding and verify the new provider. Apply approved SessionStart once and honor local refusal. Bind public setup facts and preserve duplicate effective handlers. Preview a prospective Legacy default through the installed and copied adoption readers for both workflows",
+      "negative": "Reject a conflicting mode, unbound delivery, stale replacement and an unselected provider without writes. Refuse stale setup and missing permission. Reject changed graph status, forged startup ownership, dropped producers and extra startup handlers. Refuse an application route for a plan missing its selected adoption scope",
       "owners": {
         "skills/workflow-routing/SKILL.md": "--replace-provider",
         "skills/workflow-routing/scripts/setup.py": "@setup",
@@ -152,8 +137,8 @@
     },
     "milestone": {
       "mode": "milestone",
-      "positive": "Resolve the two coordinators, read the gate of a native numbered record, verify the independent plan round, bind the first listing check and accept a spec with a matching authorized observation. Match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path. Keep only matched actions and verify separate one-time consent after revocation",
-      "negative": "Refuse duplicate record fields, missing review evidence, missing spec or ruling instructions, unselected phases, additions without core proof and spec approval relying on an assumption. Refuse an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation. Block omitted actions, total refusals, standing fallback and one-time resume without proof",
+      "positive": "Resolve the two coordinators, read the gate of a native numbered record, verify the independent plan round, bind the first listing check and accept a spec with a matching authorized observation. Match an exact commit scope and verify the owner's signature on the pending grant. Preview a moved capture pair and replace only its commands under separate owner proof. Preserve LF and CRLF with a single terminal offline verdict and reserve a bounded launch once. Compare a signed scope and isolate a changed local commit path. Keep only matched actions and verify separate one-time consent after revocation. Preserve a captured heading as gate output and identify the named Python reader and its consumer",
+      "negative": "Refuse duplicate record fields, missing review evidence, missing spec or ruling instructions, unselected phases, additions without core proof and spec approval relying on an assumption. Refuse an unsigned grant and an unsigned capture repair without changing files. Reject signatures for other bytes, principals or namespaces at apply and inspection. Report a changed branch as a scope difference. Reject repeated verdict markers, unverified zero-cost resume, paid fallback and duplicate reservations. Refuse an intake request outside the active delegation. Block omitted actions, total refusals, standing fallback and one-time resume without proof. Refuse an exposed duplicate heading and locate the multiline regex substituted for a structured reader",
       "owners": {
         "skills/start-milestone/SKILL.md": "Check the existing plan gate",
         "skills/process-milestone/SKILL.md": "attest-close",
@@ -188,6 +173,21 @@
         "skills/process-milestone-phase/references/standing-rules.md": "The format of a standing rule",
         "skills/process-phase/references/verification-selection.md": "Live checks and public replay",
         "skills/process-milestone-phase/references/verification-selection.md": "Live checks and public replay"
+      }
+    },
+    "roadmap-preview": {
+      "mode": "milestone",
+      "positive": "Observe a read-only draft preview and replay a verified worker close after confirmed stop in a linked checkout.",
+      "negative": "Refuse an unknown output, a standalone run, changed run authority and denied close reconciliation before unauthorized effects.",
+      "owners": {
+        "skills/process-roadmap/SKILL.md": "Which milestone phase can proceed?",
+        "skills/process-roadmap/agents/openai.yaml": "allow_implicit_invocation: false",
+        "skills/process-roadmap/references/preview.md": "Roadmap preview format v1",
+        "skills/process-roadmap/examples/derivation-backends.json": "prepared-derivations",
+        "skills/process-roadmap/references/dispatch.md": "Dispatch authorized milestones",
+        "skills/process-roadmap/scripts/dispatch.py": "@dispatch",
+        "skills/process-roadmap/scripts/worker.py": "@worker",
+        "skills/process-roadmap/scripts/roadmap.py": "@roadmap"
       }
     },
     "acceptance": {
@@ -264,8 +264,8 @@
     },
     "components": {
       "mode": "both",
-      "positive": "Search the installed index for an owned symbol and validate both kinds of rule examples",
-      "negative": "Reject missing components, conflicting rule selectors and malformed examples",
+      "positive": "Search the installed index for an owned symbol, validate rule examples and accept supported prerequisites and a completed empty inventory",
+      "negative": "Reject missing components, conflicting rule selectors, malformed examples, unsupported prerequisites, incomplete inventories and an unavailable prerequisite judge",
       "owners": {
         "skills/components/SKILL.md": "components_index.py search",
         "skills/components/scripts/components_index.py": "@components_index",
@@ -278,6 +278,7 @@
         "skills/components/references/search-rules.json": "module_search",
         "skills/components/references/phase-trial-rules.json": "paid_trial_authorized",
         "skills/components/references/phase-branch-rules.json": "phase_work_branch_registered",
+        "skills/components/references/phase-prerequisite-rules.json": "prerequisite_supported",
         "skills/components/references/handoff-rules.json": "listed_present_or_waived",
         "skills/gnd-application/SKILL.md": "Bind the plan to a model"
       }
@@ -310,8 +311,8 @@
     },
     "commits": {
       "mode": "both",
-      "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison",
-      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check duplicate Claude declarations, capture gaps, missing milestone trials, sync exclusion of plugin companions and route failure alone. Verify text actions for a missing module page, implicit hook, unresolved provider and withheld consent for capture and trials",
+      "positive": "Exercise the standalone hook, passive installer diagnosis, nine unverified feature rows in text and JSON for both clients, configured sync, GND requirements and safety comparison. Check an unselected legacy installation and a protected regex decision after reconciliation. Verify the managed hook against the inspecting release.",
+      "negative": "Refuse malformed policy, unsafe delivery paths and invalid revisions. Check duplicate Claude declarations, capture gaps, missing milestone trials, sync exclusion of plugin companions and route failure alone. Verify text actions for a missing module page, implicit hook, unresolved provider and withheld consent for capture and trials. Reject a substituted hook checker, missing regex delivery, stale pins, candidate approval or removal, integration drift and duplicate calls above the ceiling.",
       "owners": {
         "skills/commit-checks/SKILL.md": "--staged",
         "skills/commit-checks/scripts/check.py": "@check",
@@ -321,7 +322,8 @@
         "skills/commit-checks/references/components-check.yml": "--range \"$BASE_SHA..$HEAD_SHA\"",
         "skills/commit-checks/references/phase_tool.sha256": "sha256",
         "skills/commit-checks/references/toolchain.json": "\"requires-python\": \">=3.11\"",
-        "skills/commit-checks/references/upgrade-prior.json": "skills/commit-checks/scripts/check.py"
+        "skills/commit-checks/references/upgrade-prior.json": "skills/commit-checks/scripts/check.py",
+        "skills/commit-checks/scripts/regex_review.py": "@regex_review"
       }
     },
     "reach": {
@@ -419,34 +421,35 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "df74d6c692600fd3a58129acec040807ad94ce4f714631e5f691b549bcf8f81b",
-      "dvtm": "d23d3fa6c93d415bbe8c54d469f84eec8ee25517a42d74a6c044f7119458c5b2"
+      "dvtp": "683914ea9020a17b7061f5964bcb9b2f469844b5abd105ff9f08aff792a32bff",
+      "dvtm": "83775ba39e79ce0d9176686c7c8c38e11d6fdc22e3de48bffca511919758cbbe"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "63cad71709da51f78ab7c632ef342e1dd51f5baeb3a5e9436115d0519ef90545",
-      "dvtm": "9e68f770b424cd3c44839d1ed711429405eb9a2553b8e94038e09ae60948506f"
+      "dvtp": "65acff9f371d24d536f33467c877f82b557e5af1d46514109efa14369e87be73",
+      "dvtm": "cf0b6f2afa3a98c4dc1d3d8d1153fe09273ccec3c626d89ea1a656cecbde8a81"
     },
-    "skills/commit-checks/references/components-check.yml": "2106b358c82405cc29bcb2d653e594b23877281e127082244c636873e0602af9",
+    "skills/commit-checks/references/components-check.yml": "418a54d98879ca7aad0525ac5c4a44c45ecf658ba3dc3186e4dd8cce4baa7cf9",
     "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
-    "skills/commit-checks/references/upgrade-prior.json": "41a200d96352c1a621514ccf18984c1767f2dda3cb68fa54f8de53f8cbde03fc",
+    "skills/commit-checks/references/upgrade-prior.json": "3d99f133c862a1ceac00d9976846abda4c3e32d4a095dcba642a26be68958b2f",
     "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
     "skills/components/SKILL.md": {
-      "dvtm": "e8e9d29aa19de5e340341b796b2875d8284b36e2bdf93961368eb793b133bb84",
-      "dvtp": "1821885d21f222885e5448ed35b6ad03080b3e0f6d563149d9a2e1e503e07a12"
+      "dvtm": "6f7f4e8abeff3dd835b14b16b64e864b1eae9ca6bf3ac2110b55a47716ee39d1",
+      "dvtp": "4222899c9920f16d59c87586d1b1af148cdd0a22402c3e0b65594fe45aa169fd"
     },
-    "skills/components/references/build.md": "1098f1dd2f80107d85f951819f59553b9383ca32aa7d611e216ffa97f1ef1639",
+    "skills/components/references/build.md": "904bde0a409ba230c46fec9ae0dc85decd5f3de0a54a594b3afa798780846894",
     "skills/components/references/handoff-rules.json": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36",
     "skills/components/references/phase-branch-rules.json": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9",
+    "skills/components/references/phase-prerequisite-rules.json": "782aaacfb9af09ecd1712c61a4f5059b0397f95f29cb9e38bd31368259cf78c8",
     "skills/components/references/phase-trial-rules.json": "c8cd9ad2b8150aa7e43ffd78a444983bc5d51d62eb757c46c74b63f2ef183b50",
     "skills/components/references/reach.md": "75e063a29a552bce80a4f27b3e787a57634fcbd98d85b137a66497f362a9af4a",
     "skills/components/references/reader-brief.md": "178981bfbcb93d394e17f5efb8e628f38180113bc9c947ff68cb06a3cf90adea",
     "skills/components/references/review.md": "f08cc78ca94b6f41b0a9db592423e6e614aba48e7363ecad93b2f714485ecf4d",
-    "skills/components/references/rules.md": "cf07ff56732e6a2e025835085824165a454483c65cf410280ee92a5146848251",
+    "skills/components/references/rules.md": "7675b1cbb9ccf97389ed5ea45a84194d9ca7812d59806dda602b55b99c96d93b",
     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
     "skills/dev-handoff/SKILL.md": {
-      "dvtp": "cdf15cf6ca9f9177809eebfbc7bd9d2491bf17ab345b52cb22ba07d8f80e3a2c",
-      "dvtm": "99384051dde2c5c33bfc41d5666fb94b7f0df7b896ede6f1f220efe581bc3a6f"
+      "dvtp": "7fe11ce6a6805de5168ac1e0cfd713dbc89abf031becaa4a014ee285fa7f28e4",
+      "dvtm": "e18b11fa28aed45d89108921e347d333d127cbded6fef533e5718f2378fef41c"
     },
     "skills/dependency-exposure/SKILL.md": {
       "dvtp": "f83c26121f01a8a017158a2c958b7dd471d90abf63aa69576365c8a52727b26b",
@@ -457,20 +460,20 @@
     "skills/dev-handoff/references/handoff.md": "be43601e4a1b8c29bb01e6489fcb402aa8e04a981687af6f7db706addeb4ae26",
     "skills/dev-handoff/references/handoff.orm.json": "1da98a2a95c6e1ca844ba3de19a0399e3df10d80ec7f5050ebc611a39e5b6b99",
     "skills/dev-takeover/SKILL.md": {
-      "dvtp": "56806081441a2f440ccc8ba6bb1e6b5dd552eaaaf1b55d81757ef0bf976c7fb2",
-      "dvtm": "676784d5bf9b95f92ac46048d036abc9befb3ad0d90a77389e47eb2ce49960ef"
+      "dvtp": "ab8a95780d6e736348cbd346f221b2351d6f149543aaddebc8b64b9790a15381",
+      "dvtm": "4a2dfa25872708d8e63813be12d3d6ef0c4cfbc6c0b11b77bf63f518aa1af863"
     },
     "skills/disk-cleanup/SKILL.md": {
       "dvtp": "6ba0d7cc1e4b2d5613df8b5ecdb50e28547d3ce2c37897152454621bde303364",
       "dvtm": "499bab469a3c610623333c8859c011cbf8c01deef75fe68c4a290504dff6c119"
     },
     "skills/gnd-application/SKILL.md": {
-      "dvtp": "b544072210f6df46890e65e41667913d728cf512ee24c5efcd8a3a615a2b9a28",
-      "dvtm": "1c99182376a02c56a043aafdc60345f4898aace722d6ed2554a6b35bd7d3d2de"
+      "dvtp": "2c3d14d4b52687761c66cf16de25c1ba6286c8a20b4de176ea402d6f96ef6896",
+      "dvtm": "2331dae142d75ac1eea4f4c562031696707774eff48b3c24b93cb1df01bd0ba9"
     },
     "skills/gnd-existing-applications/SKILL.md": {
-      "dvtp": "71764c6dc07788ffcc4dfc286bd610c39a84f9ea61faa84ff820b72af67672c8",
-      "dvtm": "de05ad3f53f855397c9f85bef7447f048ca1154973b4671ca4f63a70888e1d8e"
+      "dvtp": "e8afab820a909b0d956be374102aa5f1a8adff29dbff1a62b72c7b66a873bde8",
+      "dvtm": "55c6f9d8c51cfddb723354387f08381e496fc139a8dfc942c823c5e38237724f"
     },
     "skills/gnd-existing-applications/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/handle-issue/SKILL.md": {
@@ -487,22 +490,22 @@
     },
     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
     "skills/process-milestone-phase/SKILL.md": {
-      "dvtp": "63b1a4a33f763099f63ccc810e10fc3d4976cf31ce26e5624cbf4f41da5edd55",
-      "dvtm": "f25c677b6b349f7dcca999239a86b9affb8126ad378b5c7c689b76b4dd83071d"
+      "dvtp": "cdbc0777525dd7ce9115222c101237aa36a6b77df2880734de93410d6065124a",
+      "dvtm": "e3663fc4d256afe7715a85424914c816bf05502e71e961661fafd06465494bfc"
     },
     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
-    "skills/process-milestone-phase/references/milestone-record-format.md": "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
-    "skills/process-milestone-phase/references/review-and-record.md": "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720",
-    "skills/process-milestone-phase/references/review-convergence.md": "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb",
-    "skills/process-milestone-phase/references/review-tool.md": "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01",
+    "skills/process-milestone-phase/references/milestone-record-format.md": "5b6bc47a431f4d678acf0000542a424f22f679199ea7cd36486ffa96ccd6bd46",
+    "skills/process-milestone-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
+    "skills/process-milestone-phase/references/review-convergence.md": "9eef30994dbd0a0b855fe730b2f20123ac7be7568ed01a8811ca4fa9ce1832b0",
+    "skills/process-milestone-phase/references/review-tool.md": "0a14bb891de2ae41be277b117a32f38010266d27424e4c306ac10a0683ff519d",
     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
-    "skills/process-milestone-phase/references/spec-note-contract.md": "8af40d405f35f0a3a7dc7fdf36a19b287b2e39219e06ce85191a05ab7f2ca209",
-    "skills/process-milestone-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
-    "skills/process-milestone-phase/references/verification-selection.md": "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
+    "skills/process-milestone-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
+    "skills/process-milestone-phase/references/standing-rules.md": "91dd2fd953ef81e00bdd1775684298ce901254f9e4b9fe9ef0b39a5b2484a007",
+    "skills/process-milestone-phase/references/verification-selection.md": "b7c8d51b4613dd0a00f17404b35173631b72d280b7d4e872133725239e131f22",
     "skills/process-milestone/SKILL.md": {
-      "dvtp": "077c614900de354300079ca73bbd2f577b8ff303c3bf94b103ea22a2f7e57537",
-      "dvtm": "cc501f017d0d7418671b6d3039da246ebee1f1fad49931d7c05c9808f1c8a711"
+      "dvtp": "3d58adbda32d5f6e69e55efe94952c36454b69137d4afb78b744a30141bcde8f",
+      "dvtm": "13836596338aea9a01065939a4821b8823d9f81ce6db644ccd3c57adec5b6e90"
     },
     "skills/process-phase/SKILL.md": {
       "dvtp": "2fe93fdfcd6674eac54fee69b5ab8c7126067557c70891df259ff2ac5596e046",
@@ -519,30 +522,30 @@
     "skills/process-phase/references/discuss.md": "99527017f799ca07440c879f6ecf2d4aa1401477727ed39ff9005200dbeb06f6",
     "skills/process-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-phase/references/implement.md": {
-      "dvtp": "e56ecf4a08e47219221474fa988b62124a20e4a70842b6e5114420738172185d",
-      "dvtm": "42a053398560f7081762cc72e4f4acf66dbe8e276980a299d14e088e88eb2c63"
+      "dvtp": "326c2932687e56ec2d02f4559a0d01c20141dfbb2a78646258768b5efc48edfc",
+      "dvtm": "458946abb8115b77b1edabeb06ffe58a6c75b7c1643ab7931c581782ff4a7387"
     },
-    "skills/process-phase/references/milestone-record-format.md": "4d98d3fadf1c3ad64d9ed2d1bf10207ea8adb34ef24070214347fe279b33e7ea",
+    "skills/process-phase/references/milestone-record-format.md": "5b6bc47a431f4d678acf0000542a424f22f679199ea7cd36486ffa96ccd6bd46",
     "skills/process-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
     "skills/process-phase/references/plan.md": {
-      "dvtp": "35ba47044628b3716b230913a320b4cfa800ebefcab1b05ad5df5a8b898beccd",
-      "dvtm": "6ba0f8abc5cfa83e1c0ab31c627d2dc9e1dbe1ba6acf1edf6e835e046d9dc687"
+      "dvtp": "0afeb4cf6464f7b0959f7f0d47b99d4e8b74e9c5411855e42d3c6a473ac0a4d4",
+      "dvtm": "ab660569b59ae8b01f3a75460be662c749c41b0c5b6769f65916b94c8dfb47ab"
     },
-    "skills/process-phase/references/review-and-record.md": "f69686c9161d337159e60aa1dc4ba2215e63b69b3dc1554fe3cf87f47a6d3720",
-    "skills/process-phase/references/review-convergence.md": "bee2e76ba2b79b276e526588d92c237b5db07cdb0b1c33f42c84df221cf11dcb",
-    "skills/process-phase/references/review-tool.md": "d3bd834ddd3b9c743ead9b254129c5b95d7283897e35fdae956cf08fc2480c01",
+    "skills/process-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
+    "skills/process-phase/references/review-convergence.md": "9eef30994dbd0a0b855fe730b2f20123ac7be7568ed01a8811ca4fa9ce1832b0",
+    "skills/process-phase/references/review-tool.md": "0a14bb891de2ae41be277b117a32f38010266d27424e4c306ac10a0683ff519d",
     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
-    "skills/process-phase/references/spec-note-contract.md": "8af40d405f35f0a3a7dc7fdf36a19b287b2e39219e06ce85191a05ab7f2ca209",
+    "skills/process-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
     "skills/process-phase/references/specify.md": {
-      "dvtp": "dd227a7ba85d62d53846ff44bf4b60cc6fbda421d502248ba6aa9030ea744df7",
-      "dvtm": "f921fb1983d3bbc1bbd1e8e19fd456b998e32bc7c9355c02a84f8467e5284e26"
+      "dvtp": "67a24b8c993941cc917179900133ac85253d2477051b9534d6b592e9bbd63000",
+      "dvtm": "1ce3ebf2c60cda278e70ea53131cca603688f49226e73b912aa54cab2bb4b658"
     },
-    "skills/process-phase/references/standing-rules.md": "83b979d30c05d2bb6eebbd790fa331fcada930bc5150ff3d62fd237eb3bb03c9",
+    "skills/process-phase/references/standing-rules.md": "91dd2fd953ef81e00bdd1775684298ce901254f9e4b9fe9ef0b39a5b2484a007",
     "skills/process-phase/references/trials.md": "3d94f3e8d1f140755dcbf235a810b0b3276a3b1840ce855acbf18e40a5d42f7a",
-    "skills/process-phase/references/verification-selection.md": "2dbc244474b57b663407ada775ca8ac3ccb54165273f3b8e195bc6313ea1bc7a",
+    "skills/process-phase/references/verification-selection.md": "b7c8d51b4613dd0a00f17404b35173631b72d280b7d4e872133725239e131f22",
     "skills/process-phase/references/verify.md": {
-      "dvtp": "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
-      "dvtm": "0753791d7d554b4254c204d7edadfdc5fc6e9d8dd12225d9ab571aa2a11053a3"
+      "dvtp": "e016f51f0ca28e57879c172b1e667303f8605e5920a95376f56390c85162e6b7",
+      "dvtm": "cfb2d797cb048b5947f2b98c2be7bf06fabd90e61b8ced00b67984445f6defdf"
     },
     "skills/process-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
     "skills/process-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",
@@ -569,8 +572,8 @@
     "skills/process-phase/templates/planning/STATE.md": "f9b3b2220f1de1e4c650f518e8ae6908e149e5891e12838503a6a62038bb6f18",
     "skills/process-phase/templates/planning/planned-paths.txt": "c80a9dc7795da4f574ba2e82d02035ac64e4077ef707b39cafb5e85d9c2418f5",
     "skills/process-roadmap-phase/SKILL.md": {
-      "dvtp": "5542cf0715140d7b8b0645ee5e9ffa7688d37432c61515e27a23c1684aa0f4d9",
-      "dvtm": "e0a1e37f2266c38c924a75bf0cf4519388eb5ce9198dd14b2c81b7cfc0e87b68"
+      "dvtp": "d71a392f903a96e021bfd04f3bf6d2a463b58850f7b20d2086e8cb9c458f3575",
+      "dvtm": "93ac8f9bd088361d1106c7d0c936bcacf678abdfda510c3c3dd64cc5a6e218e6"
     },
     "skills/process-roadmap-phase/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
     "skills/process-roadmap-phase/references/artifact-formats.md": "26eb5ca658d2f2e2426907d3adfae988d2751684181c7621aabe5c7ca167357a",
@@ -578,22 +581,22 @@
     "skills/process-roadmap-phase/references/discuss.md": "99527017f799ca07440c879f6ecf2d4aa1401477727ed39ff9005200dbeb06f6",
     "skills/process-roadmap-phase/references/gates.md": "08db12d8bf58d9008f490790e2b431a9e27679c732ecd8fbc88e099df368a5fc",
     "skills/process-roadmap-phase/references/implement.md": {
-      "dvtp": "e56ecf4a08e47219221474fa988b62124a20e4a70842b6e5114420738172185d",
-      "dvtm": "42a053398560f7081762cc72e4f4acf66dbe8e276980a299d14e088e88eb2c63"
+      "dvtp": "326c2932687e56ec2d02f4559a0d01c20141dfbb2a78646258768b5efc48edfc",
+      "dvtm": "458946abb8115b77b1edabeb06ffe58a6c75b7c1643ab7931c581782ff4a7387"
     },
     "skills/process-roadmap-phase/references/orient.md": "b71053f8fb5e8de06887c151499ffb5ba3232a1bd1fb8a53c534007adf76905b",
     "skills/process-roadmap-phase/references/plan.md": {
-      "dvtp": "35ba47044628b3716b230913a320b4cfa800ebefcab1b05ad5df5a8b898beccd",
-      "dvtm": "6ba0f8abc5cfa83e1c0ab31c627d2dc9e1dbe1ba6acf1edf6e835e046d9dc687"
+      "dvtp": "0afeb4cf6464f7b0959f7f0d47b99d4e8b74e9c5411855e42d3c6a473ac0a4d4",
+      "dvtm": "ab660569b59ae8b01f3a75460be662c749c41b0c5b6769f65916b94c8dfb47ab"
     },
     "skills/process-roadmap-phase/references/specify.md": {
-      "dvtp": "dd227a7ba85d62d53846ff44bf4b60cc6fbda421d502248ba6aa9030ea744df7",
-      "dvtm": "f921fb1983d3bbc1bbd1e8e19fd456b998e32bc7c9355c02a84f8467e5284e26"
+      "dvtp": "67a24b8c993941cc917179900133ac85253d2477051b9534d6b592e9bbd63000",
+      "dvtm": "1ce3ebf2c60cda278e70ea53131cca603688f49226e73b912aa54cab2bb4b658"
     },
     "skills/process-roadmap-phase/references/trials.md": "3d94f3e8d1f140755dcbf235a810b0b3276a3b1840ce855acbf18e40a5d42f7a",
     "skills/process-roadmap-phase/references/verify.md": {
-      "dvtp": "6b98aea0be27897c6d142efe542fd0b29e1f229eeac3925960cedf8b54b46097",
-      "dvtm": "0753791d7d554b4254c204d7edadfdc5fc6e9d8dd12225d9ab571aa2a11053a3"
+      "dvtp": "e016f51f0ca28e57879c172b1e667303f8605e5920a95376f56390c85162e6b7",
+      "dvtm": "cfb2d797cb048b5947f2b98c2be7bf06fabd90e61b8ced00b67984445f6defdf"
     },
     "skills/process-roadmap-phase/scripts/gates.json": "7f827b4ee5e9ad11705eee98834b328b6fb946b8de5aa03bbaafbfbed4870446",
     "skills/process-roadmap-phase/templates/BRIEF.md": "5aa45626767a6e246f19f8cc47ce6bfc34a33c953e890aa1f55823bcd382d4a9",
@@ -628,17 +631,17 @@
       "dvtm": "497c0891936e2c5bfa03cf77eaf4ddb8f4ab33913055ea135329eafa4580c011"
     },
     "skills/route-roadmap-phase/SKILL.md": {
-      "dvtp": "beac7c119ed60199d784b7a9ed89567b1635e7e8e27cfd57320ee9714fecaeaa",
-      "dvtm": "b3673dbc82b8232de08a628996f9989a5f771051059f50c5f94fa66c8864ac61"
+      "dvtp": "4483a59e0fb958910b0b867a2e1f187c0bb52bb518b28d81e08b030ae5dbfbaf",
+      "dvtm": "0bf9c107b01a1ef3ca3c24b0982c279f51e5d987d1df30e915e8c9c1ab462c54"
     },
     "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
     "skills/start-milestone/SKILL.md": {
-      "dvtp": "2d04cde21d66fde855eb0bcf0504fa0dbd3e385d7bf0cbd7ad289cff4eed1c3b",
-      "dvtm": "16d80f8b456ae821afc80af6caab27214342e78a531018d59e6b9b5c4e5a4aa9"
+      "dvtp": "7ed91c7716a8872aa5e1f1f7c538d253f459af680ce6be3fe51c2f9a16947c22",
+      "dvtm": "178e48d2cb5cc0c79704d2b297f268ce588fec2627740b7bf7e0463982142684"
     },
     "skills/workflow-routing/SKILL.md": {
-      "dvtp": "01eb1cba77020d1f5071206a5911e98b3c48af4e72cab744be881ebf0bb775ff",
-      "dvtm": "49a15e055cc0edf4c8c397c0c6815eaf6ab2d017b41a5c311a9ec8434d699ab5"
+      "dvtp": "ed4801a2fb6ba0715b343c443279328b89dff56b7626e6396723798b8e96af76",
+      "dvtm": "d6729a1bd79cfa4b3b74810ec2c60849ecc6e80178860235c3e171e963e1165a"
     },
     "skills/commit-checks/references/feature-inventory.json": "8b27875f16a1c619d85790611e8821631f0819e6f25c3a2f13c7eed2c0679ca7"
   },
@@ -666,7 +669,13 @@
           ],
           "Review release choices and installed units with feature choices preview.",
           2
-        ]
+        ],
+        {
+          "phase/plugin": "native",
+          "phase/sync": "native",
+          "milestone/plugin": "incremental",
+          "milestone/sync": "incremental"
+        }
       ],
       [
         "roadmap routing is not enabled for this harness",
@@ -677,7 +686,13 @@
           "invalid managed startup definition",
           "Inspect effective session handlers before adding any capture producer.",
           "Inspect effective session handlers before adding any capture producer."
-        ]
+        ],
+        {
+          "phase/plugin": "BAD_ADOPTION",
+          "phase/sync": "BAD_ADOPTION",
+          "milestone/plugin": "BAD_ADOPTION",
+          "milestone/sync": "BAD_ADOPTION"
+        }
       ]
     ],
     "hook_setup": [
@@ -887,12 +902,24 @@
           ]
         },
         "LIST",
-        "ready"
+        "ready",
+        {
+          "# Claim": "indexed",
+          "## Gate output (verbatim)": "sample output\n    # Claim",
+          "## Boundary": "one report",
+          "## Open questions": ""
+        },
+        {
+          "headings": 2,
+          "index_report": 4
+        }
       ],
       [
         "('BAD_RECORD', 'duplicate or misplaced record field: station')",
         "DEPENDENCY",
-        "BAD_PREMISE"
+        "BAD_PREMISE",
+        "('BAD_RECORD', 'missing or ambiguous record section: # Claim')",
+        "outline.py:3 (headings): regex call in structured reader"
       ]
     ],
     "phase_selection": [
@@ -1046,13 +1073,15 @@
         [
           "F1",
           "F2"
-        ]
+        ],
+        ["phase", "pr"]
       ],
       [
         "error: reviewer = auto, and neither Claude Code nor Codex is running this: pass --reviewer\n",
         [
           "codex: missing F2"
-        ]
+        ],
+        ["spec", "plan", "close"]
       ]
     ],
     "phase_verification": [
@@ -1068,7 +1097,9 @@
     "components_index": [
       [
         "component double: twice",
-        "symbol src.sample.twice (line 1): (no docstring)"
+        "symbol src.sample.twice (line 1): (no docstring)",
+        "verified",
+        "component math.double: Double an input number."
       ],
       "no component missing"
     ],
@@ -1077,15 +1108,42 @@
         {
           "handoff-rules.json": 3,
           "phase-branch-rules.json": 1,
+          "phase-prerequisite-rules.json": 2,
           "phase-trial-rules.json": 21,
           "search-rules.json": 9
         },
         [
           true,
           false
-        ]
+        ],
+        {
+          "prerequisite_supported": {"ok": true, "results": []},
+          "outcome_inventory_complete": {"ok": true, "results": []}
+        },
+        {"edge": {"repair_agrees_original": 1, "repair_agrees_changed_input": 1, "repair_agrees_changed_model": 1,
+                  "repair_varies_changed_input": 1, "repair_varies_changed_model": 1}}
       ],
-      "leave out --base"
+      [
+        "leave out --base",
+        {
+          "prerequisite_supported": {"ok": false, "results": [{
+            "rule": "prerequisite_supported",
+            "binding": {"$outcome": "list", "$requires": "export"},
+            "remedy": "Defer the prerequisite or supply a bound omission result or scoped owner ruling."
+          }]},
+          "outcome_inventory_complete": {"ok": false, "results": [{
+            "rule": "outcome_inventory_complete",
+            "binding": {"$outcome": "list"},
+            "remedy": "Supply the complete edge inventory for the selected outcome."
+          }]},
+          "runtime_unavailable": {"ok": false, "results": [{
+            "rule": "prerequisites", "binding": null,
+            "remedy": "prerequisite rules require GND at a3d23770ee9cff395b18614345e26040d0ffb7bf"
+          }]}
+        },
+        {"changed_input": ["repair_agrees_changed_input", "repair_varies_changed_input"],
+         "changed_model": ["repair_agrees_changed_model", "repair_varies_changed_model"]}
+      ]
     ],
     "ontology_admission": [
       {
@@ -1126,9 +1184,13 @@
         ],
         {
           "required": false
-        }
+        },
+        "regex review unselected"
       ],
-      "commit checks could not run: project_rules must be true or false"
+      [
+        "commit checks could not run: project_rules must be true or false",
+        "restore regex_review.py"
+      ]
     ],
     "install": [
       [
@@ -1324,6 +1386,21 @@
         }
       ],
       "Select the supported Codex client."
+    ],
+    "regex_review": [
+      [
+        "regex review exited 0",
+        "covered by EX-17",
+        "tests/test_patterns.py",
+        "managed"
+      ],
+      [
+        "src/parser.py:3:12 parse compile occurrence 1 of 1",
+        "stale or mismatched regex target binding",
+        "reconcile .devtools/regex-review.json",
+        "occurrence 2 of 2",
+        "outdated"
+      ]
     ]
   }
 }

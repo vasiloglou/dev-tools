@@ -1,0 +1,49 @@
+{
+  "head": "c8de105efd13c6a075160185d5bdffa8aac5206b",
+  "plan_sha256": "941546569572ac8ee6031695579b45843a94e78b5b58f8dc3411c0267fcfb932",
+  "slow": {
+    "command": "devtools/ci_local.sh",
+    "trigger": "milestone close on beast-3",
+    "reason": "one full matrix at close"
+  },
+  "gates": [
+    {
+      "name": "exit",
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 196 paths, 56 executable pairs, 0 skipped, sha256=03249242596b01d3e7d8473f285b00415f14171299c36067a7abdae4fc07b816\n"
+    },
+    {
+      "name": "build",
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": ""
+    }
+  ],
+  "sweep": {
+    "Which Desktop and supervised paths have direct evidence?": {
+      "answer": "002-phase-1.md covers passive roadmap status and both Git and turn states. 003-phase-2.md runs a synthetic peer against both installed controllers including the guide itself. The redacted capture evidence for all three phases shows live supervised single-turn work under released dvtm 0.2.45. The Desktop chat is separate. Native Desktop hooks, unattended Claude Code, and an actual end-to-end unattended roadmap run were not demonstrated."
+    },
+    "Which counts can a new process recover and which gaps remain?": {
+      "answer": "004-phase-3.md demonstrates a digest-checked replay after the journal disappears, with two helpers and 30 observed input tokens. Unknown input components, unassigned history and missing drivers remain explicit. The authorized implementation journal also replayed privately after phase 2. No original issue session was collected. No integration exists here for Gemini usage or arbitrary uncaptured ephemeral helpers."
+    },
+    "Should parity itself repeat the paired required cases?": {
+      "deferred": "Both installed providers already exercise required and governed choices in test_desktop_usage_selected and test_desktop_usage_governed. The parity probe checks optional and pending outcomes. See phase-1-r1 F1.",
+      "owner": "dev-tools owner",
+      "target": "Next plugin parity milestone, required selection probe"
+    },
+    "Should governed exceptions accept escaped separators in decision cells?": {
+      "deferred": "The pre-existing governed verifier rejects an escaped pipe before the marker. Use plain decision text for now. Align entry and replay together and exercise both with the same fixtures. See phase-1-r1 F4.",
+      "owner": "dev-tools owner",
+      "target": "Next governed completion milestone, decision row parser"
+    }
+  },
+  "product_head": "5953f6ce905f00bb1e6e01d8ddbc45bdbd037ff8",
+  "repairs": [
+    "005-repair.md",
+    "006-index-repair.md"
+  ],
+  "related_issue": "https://github.com/vasiloglou/dev-tools/issues/174",
+  "coverage": "Private replay of 14 completed implementation turns after two qualifications. The Desktop conversation and reviewer usage are outside the subtotal.",
+  "matrix": "matrix.json"
+}

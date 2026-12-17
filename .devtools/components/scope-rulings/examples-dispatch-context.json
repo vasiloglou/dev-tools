@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "decision": "exclude",
+  "owner": "Nikolaos Vasiloglou",
+  "root": "examples/dispatch-context",
+  "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
+  "inventory_sha256": "51eddcec5e3b32866dbbc5b57f917eb4ca0bbc6fc46c973bd878a0b1a25662cd"
+}

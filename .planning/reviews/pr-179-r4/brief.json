@@ -1,0 +1,45 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Live status and retained plan evidence now assign F1 through Fn per reviewer for sequential, top-level numbered bold titles.",
+    "Missing rows, gaps, restarts and mixed declarations remain errors.",
+    "Explicit finding IDs still work.",
+    "The native verifier also accepts configured Kimi phase and close reviews.",
+    "Compact phase packets carry the full patch, spec and file digests, and the helper checks the complete inventory before delivery.",
+    "Both plugins are rebuilt at 0.2.60.",
+    "The retained close replay returned `closed` on the updated branch using the separate AGY build in the close ruling."
+  ],
+  "created": "2026-12-17T01:46:24.310138+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-179-r4-inputs/changes.patch",
+      "sha256": "d9925591dd664ca5facb5561d43fecaf3a765a85974bcf4a8a5d2c874579a778"
+    },
+    {
+      "path": ".planning/reviews/pr-179-r4-inputs/inventory.json",
+      "sha256": "966724202dc2c978e3d3425b89431e0560de3b5b6d15cb6d65e457b54a3be703"
+    },
+    {
+      "path": ".planning/reviews/pr-179-r4-inputs/context.txt",
+      "sha256": "78872b8c3f076e4c291bacde994f30ae8f5a04988f3a2b827f5b1a3f478c8c11"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/close-ruling.md",
+      "sha256": "fad1de8bd1a2e561e9145cd5f53fb3f147e1cbc808f86fe6957ff0f36c41abd6"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/evidence/close/attestation.json",
+      "sha256": "5ba7efc492ad73762fca8e4864fb57e7e252e585e32d53ddc1920ebb6e9ebb97"
+    }
+  ],
+  "head": "11ef6434fc2192e3296018d143de42434905ec5b",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the current PR #179 head 11ef6434 independently against its claims. Exact head and base in inventory.json. The authored diff includes the latest fence repair. Unchanged context is supplied for selected functions. Duplicate exports are represented by hashes. Historical diffs and .devtools metadata are excluded. Assess behavior against the narrow numbered finding contract, compatibility, packet and verifier checks. Separate concrete regressions from hypothetical concerns. Test the matchers mentally against legal inputs beyond fixtures. Cite affected file, line, input, expected and observed behavior for each finding with explicit F1. labels. State the last file reached, any truncation, limitations and a terminal verdict.",
+  "subject": "spec",
+  "version": 1
+}

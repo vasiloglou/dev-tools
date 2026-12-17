@@ -1,0 +1,66 @@
+{
+  "head": "cd8da21027dfd31fa1bd7464001c73f6582378a6",
+  "approval_sha256": "ce8e3534998c8af01bfdc216064e7efe4b08235c353eb97b04b2106c29501cb4",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_plugins.py tests/test_reach_upgrade.py tests/test_plugin_parity.py -k 'paired_catalog or parity_upgrade_reach or upgrade_prior_catalog or upgrade_refuses_edited_companion or independent_cases_cover_the_verified_union or (feature_mutations and rows)' -q",
+      "exit": 0,
+      "output": "41 passed in 108.67s (0:01:48)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base \"$(git merge-base origin/main HEAD)\"",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 198 paths, 57 executable pairs, 0 skipped, sha256=d3699adef5050c045ee95563f9143d9ca61a8251a98cf32aa5e711edda7b0985"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py changed --base origin/main",
+      "exit": 0,
+      "output": "changed against origin/main (020fde8): 196 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged",
+      "exit": 0,
+      "output": "component search exited 0"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 0,
+      "output": "component search exited 0"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/reach_gate.py phase --target origin/main --state .planning/milestones/python-regex-review/notes/phase-4-REACH-START.json",
+      "exit": 0,
+      "output": "Enforced. 5 cumulative, 0 local obligations, zero missing."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests/test_review_tool.py -k 'test_agy_packet or test_agy_panel or (replacement_route_reuses_native_cli_controls and agy)' -q",
+      "exit": 0,
+      "output": "9 passed, 297 deselected in 14.30s"
+    }
+  ],
+  "slow": {
+    "command": "uv run --no-project --python 3.11 --with pytest python -m pytest tests -q",
+    "trigger": "milestone close on beast-3",
+    "reason": "Run the full local suite once at close with pinned GND"
+  },
+  "round": 1,
+  "refactoring": {
+    "decision": "none needed",
+    "reason": "Use the existing digest lookup and independently derive the additional historical entry in the test. No change to upgrade logic is necessary."
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "base": "158b5ae6",
+  "base_commit": "158b5ae61406e590fd8c77334ead90ae94437cb0",
+  "claims": [],
+  "created": "2026-12-16T05:40:59.167282+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/reviews/index-repair-r1/diff.patch",
+      "sha256": "16da740cd77b8dbb24f7f1a4529ede376a88d97f1b4b7340737af741173af702"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "c5601b687f70f1b5a4d64ec4a11d5de7fcbc40b04716167268c233cad63463b6"
+    },
+    {
+      "path": ".devtools/components/graph.md",
+      "sha256": "dfa335e21c33b73b4f3e4dcf7407e718afda5dbc672c17ff7770eb9b32fd75a7"
+    },
+    {
+      "path": "tests/test_own_index.py",
+      "sha256": "b83d5373e47666a037413602f6e9fb292dead89b4c2d74df8886bfc968af3119"
+    },
+    {
+      "path": ".planning/milestones/desktop-usage-capture/evidence/index-repair/capture.json",
+      "sha256": "6fd47f1b4df330f096cd9d16d79a37f234dce4806d6be349f7f2399105bc323c"
+    },
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/index-repair-REACH-START.json",
+      "sha256": "0a1d06cb57d549dafc876d9cc95a26e057eb2badb5057617d6ef665d3f957fc1"
+    },
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/index-repair-gate.md",
+      "sha256": "07b6ef781356dc34f372a2720394e6af587090e97ed4dd20e11b64ae64353f87"
+    },
+    {
+      "path": ".planning/milestones/desktop-usage-capture/notes/index-repair-readiness.json",
+      "sha256": "d9578b733e93050a8e319e66780492602649cb36a9bf438a85f792462b8e14a6"
+    }
+  ],
+  "head": "5953f6ce905f00bb1e6e01d8ddbc45bdbd037ff8",
+  "left_out": [],
+  "notes": [
+    "new: .planning/milestones/desktop-usage-capture/evidence/index-repair/capture.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/desktop-usage-capture/notes/index-repair-REACH-START.json (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/desktop-usage-capture/notes/index-repair-gate.md (not tracked yet, so not in the diff: read it whole)",
+    "new: .planning/milestones/desktop-usage-capture/notes/index-repair-readiness.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Review the actual phase 1 diff for issue #172, starting with diff.patch. Review the catalog correction for the phase.state to commits.check runtime call and the exact graph expectations in tests/test_own_index.py. Verify computed path load detection, reverse edge and any contradictions in this small diff. The full own-index file exited 0 after the pre-change failure at 43 paths. No new runtime changes here. Ignore generated repetition. Judge the installed probes, tests and the actual instructions. State observable defects only, with line and realistic case. Each finding MUST start a new line with F1: then F2: etc exactly once per ID. No numbered list. Keep it under 420 words and finish with exactly one VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "phase",
+  "version": 1
+}

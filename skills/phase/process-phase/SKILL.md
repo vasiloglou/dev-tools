@@ -33,6 +33,17 @@ roadmap commands, trial registrations and approvals with their own history.
 
 ## Optional installed completion checks
 
+At entry and resume, read `phase_tool.py status --phase NN --format json`.
+If `usage.action` is `continue_unmeasured`, offer capture setup before edits.
+If measurement is requested, obtain the scoped owner decision and check fresh
+entry. For `resolve_policy`, rerun status from the target checkout with the
+installed or synced tool. For governed sync or source use, first set
+`DVT_GOVERNANCE_RELEASE` to the canonical absolute path of the matching
+trusted full release outside the checkout. Check the planning directory,
+committed settings and state. Follow the recovery guidance below.
+For `arrange_capture` or `check_entry`, wait for a matching live check before
+edits. Follow the [entry and stop checks](references/verify.md#capture-at-entry-and-resume).
+
 Both plugins include review and capture tools. Their presence grants no
 permission. Ordinary roadmaps keep their existing verification policy.
 To require additional checks, use the owner's scoped decision and commit
@@ -45,9 +56,29 @@ on a clean branch. Only for explicitly selected capture add
 attestation with the ordinary state changes. Later `evidence-check --phase NN`
 checks that public record without accessing the driver journal.
 
+From a Desktop chat, use the installed hand-off before measured edits. In a synced or source layout, open the selected provider's coders skill and find **From Codex Desktop**. It covers the no-edit qualification and one supervised advance for the saved phase. Declining optional capture starts no controller. Required work waits for fresh driver entry, including governed entry where applicable. [From Codex Desktop](https://github.com/vasiloglou/dev-tools/blob/main/skills/coders/SKILL.md#from-codex-desktop)
+
 For one explicitly requested unattended roadmap, the ongoing trusted supervisor calls the installed coders `advance(route, selection, supervisor)` with roadmap scope. Restore the saved verification choices and the full padded phase ID. Without capture run ordinary implementation. Complete the final regression and local close, then return to the supervisor.
 
 # process-phase
+
+## Component verification through completion
+
+Run the original setup or init command before briefing or planning. Both check
+the index in every ownership mode, including projects without a policy. Setup
+uses workflow `phase` and target `phase-roadmap`. Init uses `phase` and the
+normalized phase ID, for example `01.2`. On resume or upgrade, run the selected
+components reader’s `workflow-check --workflow phase --target NN` before work.
+Recheck after each source change. Activation, advance and completion also check
+the current files. Keep the strict comparison against the original phase base.
+
+On `INDEX_REQUIRED`, read `data.index` from the JSON envelope. Follow the
+workflow entry contract in `{{devtools:skill_root}}/components/references/build.md`.
+Recheck both selectors and compare the entire request before automatically
+running Build or Update on exit 3. Report Blocked or a mismatch and hold.
+After verification retry the original command. On `CLEAN_REQUIRED`, report
+`data.clean.paths` and its recovery. Wait for authorized recovery before retrying.
+Keep policy changes and commits under their existing owner gates.
 
 ## Ontology admission
 
@@ -63,9 +94,10 @@ An advisory warning on stderr identifies an ownership gap. Continue on exit 0
 and apply the ordinary phase and owner gates in every mode. Only verified
 ownership supplies a current snapshot for exact lookups.
 
-For a pending opted-in start, use the components skill's
-`ontology_admission.py --root . status --kind phase --target NN` to find the
-request. Repair the committed inputs and retry the original phase command.
+For a pending setup or init, retain the request ID from the phase command.
+Repair the committed inputs and retry that command with the same phase.
+For other opted-in phase starts, inspect the direct request with
+`ontology_admission.py --root . status --kind phase --target NN`.
 
 
 ## Phase approval
@@ -242,7 +274,7 @@ Details: `references/specify.md`.
 ## Step 3 — Plan
 
 Reuse existing capabilities: search the component index (`components`
-skill) for every capability a task builds, including the project's dependencies, and record
+skill) with `--workflow phase --target NN` for every capability a task builds, including the project's dependencies, and record
 the result in each plan's `## Reuse` section. Plan `NN-01` automates the `prove.md` prototype on
 the same asset and metric; other non-leaf plans start once it is green. Map tasks
 to acceptance tests, list affected files
@@ -262,6 +294,11 @@ Check the whole set. Hold outside scope for the owner. Treat growth as advice.
 Details: `references/plan.md`; template: `templates/PLAN.md`.
 
 ## Step 4 — Implement
+
+For a phase whose CONTEXT selects `dvt-prerequisites`, use
+`phase_tool.py check --prerequisites --phase NN` to inspect a refusal before
+accepting or adopting a wave. Restore the approved evidence or return a
+changed plan for approval. Check the prototype proof and execution permission.
 
 For version 1, accept wave 1 with `wave-accept NN 1 --candidate FULL_SHA --run-pytest`
 only with permission to execute project tests. Show the result at the first

@@ -1,10 +1,14 @@
 """Offline contract for the installed supervisor. All private state belongs to the fixture."""
+import importlib.util
 import json
 from pathlib import Path
+import re
+import shutil
+import sys
 
 import pytest
 
-from test_usage_controller import EDIT, PRIVATE, case, review_attempts
+from test_usage_controller import EDIT, ORIGINAL, PRIVATE, case, review_attempts
 
 
 PHASES = ["phase-1", "phase-2"]
@@ -120,6 +124,146 @@ def setup_walk(case, monkeypatch, selected, *, qualified=True):
 
     monkeypatch.setattr(case.controller, "drive", observed)
     return supervisor, lambda: advance(case.route, selected, supervisor)
+
+
+@pytest.fixture(params=["dvtp", "dvtm"])
+def desktop_route(case, request, monkeypatch, capfd):
+    side = request.param
+    source = Path(__file__).resolve().parents[1] / "plugins" / side
+    skills = Path(shutil.copytree(source, case.base / "installed")) / "skills"
+    scripts = skills / "coders/scripts"
+    for name in ("usage_accounting", "usage_capture", "usage_controller"):
+        spec = importlib.util.spec_from_file_location(name, scripts / (name + ".py"))
+        module = importlib.util.module_from_spec(spec)
+        monkeypatch.setitem(sys.modules, name, module)
+        spec.loader.exec_module(module)
+    controller = case.controller
+    for sibling in (controller, controller.capture, controller.history, controller.capture.history):
+        assert Path(sibling.__file__).parent == scripts
+    selected = selection("roadmap", "01.1", review=False, refactoring=False)
+    selected["provider"] = side
+    case.route.update(timeout=15, max_turns=2)
+    host = Supervisor(case, selected)
+    yield skills, host
+    out, err = capfd.readouterr()
+    case.verify_private([out, err])
+    if (case.state / "controller.json").is_file():
+        for row in review_attempts(case):
+            for key in ("reservation", "session", "run", "turn"):
+                if row.get(key):
+                    assert row[key] not in out and row[key] not in err
+
+
+def desktop_section(skills):
+    guide = (skills / "coders/SKILL.md").read_text()
+    section = re.search(r"^## From Codex Desktop[ \t]*\n(.*?)(?=^## |\Z)", guide, re.M | re.S)
+    assert section
+    return section[1]
+
+
+def test_desktop_route_guide(desktop_route):
+    skills, _ = desktop_route
+    section = desktop_section(skills)
+    for term in ("DVT_CURRENT_TURN", "01.1", "drive(", "advance(", "inspect --repo"):
+        assert term in section
+    roadmap = (skills / "process-roadmap-phase/SKILL.md").read_text()
+    assert "From Codex Desktop" in roadmap
+    root = Path(__file__).resolve().parents[1]
+    for page, path, heading in (
+        (section, "skills/phase/process-phase/references/verify.md", "Installed selection"),
+        (roadmap, "skills/coders/SKILL.md", "From Codex Desktop"),
+    ):
+        anchor = heading.lower().replace(" ", "-")
+        url = f"https://github.com/vasiloglou/dev-tools/blob/main/{path}#{anchor}"
+        assert f"]({url})" in page
+        assert f"## {heading}" in (root / path).read_text().splitlines()
+
+
+def test_desktop_route_guide_example(desktop_route, case, monkeypatch):
+    skills, host = desktop_route
+    guide = skills / "coders/SKILL.md"
+    snippet, = re.findall(r"^```python\n(.*?)^```$", desktop_section(skills), re.M | re.S)
+
+    def authorize_turn(route, work):
+        return route == case.route and work["purpose"] == "qualification" and work["files"] == []
+
+    original_advance = case.controller.advance
+
+    def advance(route, selection, supervisor):
+        case.edit, case.edit_path = True, "01.1.txt"
+        return original_advance(route, selection, supervisor)
+
+    monkeypatch.setattr(case.controller, "advance", advance)
+    env = dict(route=case.route, selection=host.selected, installed_provider=host.selected["provider"],
+               supervisor=host, authorize_turn=authorize_turn)
+    exec(compile(snippet, str(guide), "exec"), env)
+    assert env["result"] == {"status": "completed"}
+    assert (case.b / "01.1.txt").read_text() == EDIT
+    assert host.completed == ["01.1"]
+
+
+def test_desktop_route_measured(case, desktop_route):
+    _, host = desktop_route
+    target = case.b / "01.1.txt"
+    target.write_text(ORIGINAL)
+    qualified = case.drive(milestone="roadmap.01.1", phase="phase-01")
+    assert qualified["status"] == "qualified"
+    assert qualified["events"] == ["reserved", "entry", "stop", "completed"]
+    assert not case.events("thread/start")[0]["params"]["dynamicTools"]
+    assert not case.events("reply") and target.read_text() == case.target.read_text() == ORIGINAL
+    case.verify_private(qualified)
+
+    case.edit, case.edit_path = True, target.name
+    report = case.controller.advance(case.route, host.selected, host)
+    assert report == {"status": "completed"}
+    assert host.completed == ["01.1"] and ("01.1", "implementation") in host.decisions
+    assert [row["open"] for row in case.events("entry-at-peer")] == [True, True]
+    reply, = case.events("reply")
+    assert reply["open"] and reply["message"]["result"]["success"]
+    assert target.read_text() == EDIT and case.target.read_text() == ORIGINAL
+    assert host.effects == [("01.1", stage) for stage in
+                            ("prepare", "ready", "gates", "regression", "attest", "local-close")]
+    qual, row = review_attempts(case)
+    assert (qual["status"], row["status"], row["milestone"], row["phase"]) == (
+        "qualified", "completed", "roadmap.01.1", "phase-01")
+    run, = json.loads((case.state / "implementation.json").read_bytes())["runs"]
+    assert (run["id"], run["status"], run["measurement"]) == (row["run"], "completed", "observed")
+    assert run["observations"]
+
+
+@pytest.mark.parametrize("reason", ["unqualified", "revoked", "mismatched"])
+def test_desktop_route_denied(case, desktop_route, monkeypatch, reason):
+    _, host = desktop_route
+    if reason != "unqualified":
+        assert case.drive(milestone="roadmap.01.1", phase="phase-01")["status"] == "qualified"
+    if reason == "mismatched":
+        host.selected["provider"] = "dvtp" if host.selected["provider"] == "dvtm" else "dvtm"
+    if reason == "revoked":
+        original = host.authorize
+
+        def authorize(*args):
+            return original(*args) and len(case.events("entry-at-peer")) < 2
+
+        monkeypatch.setattr(host, "authorize", authorize)
+    case.edit, case.edit_path = True, "01.1.txt"
+    with pytest.raises(case.controller.Blocked) as refused:
+        case.controller.advance(case.route, host.selected, host)
+    case.verify_private(str(refused.value))
+    assert len(case.events("launch")) == {"unqualified": 0, "revoked": 2, "mismatched": 1}[reason]
+    if reason == "revoked":
+        assert [row["open"] for row in case.events("entry-at-peer")] == [True, True]
+    assert not case.events("reply") and not host.completed
+    assert not (case.b / case.edit_path).exists() and case.target.read_text() == ORIGINAL
+
+
+def test_desktop_route_optional_declined(case, desktop_route):
+    _, host = desktop_route
+    host.selected["verification"]["capture"] = False
+    report = case.controller.advance(case.route, host.selected, host)
+    assert report == {"status": "completed"}
+    assert host.completed == ["01.1"] and ("01.1", "ordinary") in host.effects
+    assert not case.events("launch") and not list(case.state.iterdir())
+    assert not list(Path(case.route["trace_root"]).iterdir())
 
 
 def test_progress_two_phases_and_close_once(case, monkeypatch):

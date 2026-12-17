@@ -466,6 +466,116 @@ else:
         self.assertEqual(combined["coverage"]["issues"]["overlap_suppressed"], 1)
 
 
+@pytest.mark.parametrize("plugin", ["dvtp", "dvtm"])
+def test_desktop_counts_restart(tmp_path, plugin):
+    import shutil
+
+    base = tmp_path.resolve()
+    skills = shutil.copytree(ROOT / "plugins" / plugin, base / plugin) / "skills"
+    review = skills / "process-milestone-phase/scripts/review_tool.py"
+    capture = skills / "coders/scripts/usage_capture.py"
+    accounting = capture.with_name("usage_accounting.py")
+    repo = base / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q")
+    git(repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+        "commit", "--allow-empty", "-qm", "fixture")
+    (repo / "subject.txt").write_text("Synthetic review subject")
+    journal = base / "private-journal-canary" / "journal.json"
+    snapshot = base / "private-replay-canary" / "snapshot.json"
+    canaries = (SECRET, "private-session-canary", "private-turn-canary", "private-payload-canary",
+                journal.parent.name, snapshot.parent.name)
+    executable = base / "bin" / "claude"
+    executable.parent.mkdir()
+    executable.write_text("""#!/usr/bin/env python3
+import json, os
+count = int(os.environ["FIXTURE_INPUT"])
+print(json.dumps({"type": "fixture", "turn_id": "private-turn-canary",
+                  "prompt": os.environ["FIXTURE_PROMPT"], "payload": "private-payload-canary"}))
+print(json.dumps({"type": "result", "session_id": f"private-session-canary-{count}",
+                  "result": "Fixture review", "modelUsage": {"claude-opus-4-8": {
+                      "inputTokens": count - 2, "cacheReadInputTokens": 2,
+                      "cacheCreationInputTokens": 0, "outputTokens": 0}}}))
+""")
+    executable.chmod(0o700)
+    env = {"HOME": str(base), "PATH": str(executable.parent) + os.pathsep + os.environ["PATH"],
+           "FIXTURE_PROMPT": SECRET}
+
+    def check_private(output):
+        for canary in canaries:
+            assert canary not in output
+
+    def call(script, *args, status=0):
+        result = subprocess.run([sys.executable, str(script), *map(str, args)], env=env,
+                                cwd=repo, capture_output=True, text=True)
+        check_private(result.stdout + result.stderr)
+        assert result.returncode == status, result.stderr
+        if status:
+            assert not result.stdout
+        return result.stdout
+
+    call(capture, "arm", "--repo", repo, "--journal", journal, "--milestone", "fixture",
+         "--phase", "phase-3", "--role", "review")
+    for count in (10, 20):
+        folder = f"round-{count}"
+        env["FIXTURE_INPUT"] = str(count)
+        call(review, "brief", folder, "--subject", "spec", "--question", "Review the fixture",
+             "--file", "subject.txt")
+        call(review, "run", folder, "--reviewer", "claude", "--wait", "--usage-journal", journal)
+        for artifact in (repo / folder).rglob("*"):
+            if artifact.is_file():
+                check_private(artifact.read_text())
+
+    state = json.loads(journal.read_bytes())
+    first, second = state["runs"]
+    for run, count in ((first, 10), (second, 20)):
+        row, = run["observations"]
+        assert row["tokens"]["fresh_input"] + row["tokens"]["cache_read"] == count
+    first["observations"].append(first["observations"][0].copy())
+    journal.write_text(json.dumps(state))
+    from datetime import timedelta
+    start = datetime.fromisoformat(first["started"]).date()
+    end = datetime.fromisoformat(second["ended"]).date() + timedelta(days=1)
+    collect = ("import", "--repo", repo, "--journal", journal, "--snapshot")
+    empty = snapshot.with_name("empty.json")
+    call(accounting, *collect, empty, "--start", end, "--end", end + timedelta(days=1))
+    window = ("--start", start, "--end", end)
+    alias = journal.with_name("alias.json")
+    alias.symlink_to(journal)
+    call(accounting, "import", "--repo", repo, "--journal", alias, "--snapshot", snapshot, *window, status=1)
+    alias.unlink()
+    imported = json.loads(call(accounting, *collect, snapshot, *window))
+    assert imported["coverage"]["issues"]["duplicate_rows"] == 1
+    assert snapshot.stat().st_mode & 0o077 == 0
+    journal.unlink()
+    missing = snapshot.with_name("missing.json")
+    missing_import = json.loads(call(accounting, *collect, missing, *window))
+    assert missing_import["coverage"]["observations"] == 0
+    missing_report = json.loads(call(accounting, "report", "--snapshot", missing,
+                                     "--sha256", missing_import["snapshot_sha256"], "--rollups"))
+    assert missing_report["rollups"]["project"]["coverage"] == "unavailable"
+    assert missing_report["rollups"]["phases"] == []
+    for folder in repo.glob("round-*"):
+        shutil.rmtree(folder)
+
+    replay = ("report", "--rollups", "--snapshot")
+    empty_rollups = json.loads(call(accounting, *replay, empty))["rollups"]
+    assert empty_rollups["project"]["coverage"] == "unavailable"
+    assert empty_rollups["phases"] == []
+    digest = imported["snapshot_sha256"]
+    report = json.loads(call(accounting, *replay, snapshot, "--sha256", digest))
+    phase, = report["rollups"]["phases"]
+    assert (phase["milestone"], phase["phase"], phase["observations"]) == ("fixture", "phase-3", 2)
+    assert (phase["observed_input"], phase["observed_helpers"]) == (30, 2)
+    assert (phase["coverage"], phase["driver"], phase["driver_observations"]) == ("partial", "unverified", 0)
+    assert phase["phase_total"] is None
+    assert phase["tokens"]["output"] == {"known": 0, "unknown_rows": 0}
+    bad_digest = ("0" if digest[0] != "0" else "1") + digest[1:]
+    call(accounting, *replay, snapshot, "--sha256", bad_digest, status=1)
+    snapshot.unlink()
+    call(accounting, *replay, snapshot, "--sha256", digest, status=1)
+
+
 def fixture_driver(project, milestone="reader", phase="phase-1", harness="codex"):
     """A synthetic, already completed driver. No hooks, operator locations or settings."""
     history = runpy.run_path(str(project.plugin / "skills/coders/scripts/usage_accounting.py"))

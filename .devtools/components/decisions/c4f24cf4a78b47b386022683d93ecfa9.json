@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Extend installed rule and brief probes with independent observations for scoped repair evidence.",
+  "files": [
+    "devtools/plugin_parity.py"
+  ],
+  "receipts": [
+    "01ca0ce90b1b477c93fe6cb7bf8f39b1",
+    "7eb897582f8c4cf1864d2fcecd49ee1a"
+  ],
+  "version": 1,
+  "id": "c4f24cf4a78b47b386022683d93ecfa9"
+}

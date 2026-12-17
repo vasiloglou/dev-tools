@@ -1,0 +1,98 @@
+{
+  "query": "hook installation binding",
+  "time": "2026-12-16T04:54:57.762495+00:00",
+  "head": "ccca402149c8d1d412f93537e7965ec17656285a",
+  "modules": [
+    "devtools/build_plugins.py",
+    "devtools/from_gsd.py",
+    "devtools/ontology_snapshot.py",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "devtools/sync.py",
+    "skills/coders/scripts/coders_tool.py",
+    "skills/coders/scripts/trial_comparison.py",
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/coders/scripts/usage_controller.py",
+    "skills/commit-checks/scripts/audit.py",
+    "skills/commit-checks/scripts/check.py",
+    "skills/commit-checks/scripts/feature_choices.py",
+    "skills/commit-checks/scripts/governed.py",
+    "skills/commit-checks/scripts/install.py",
+    "skills/commit-checks/scripts/python_contracts.py",
+    "skills/commit-checks/scripts/reach_adopt.py",
+    "skills/commit-checks/scripts/reach_changes.py",
+    "skills/commit-checks/scripts/reach_evidence.py",
+    "skills/commit-checks/scripts/reach_gate.py",
+    "skills/commit-checks/scripts/reach_probe.py",
+    "skills/commit-checks/scripts/reach_upgrade.py",
+    "skills/components/scripts/components_index.py",
+    "skills/components/scripts/ontology_admission.py",
+    "skills/components/scripts/ontology_snapshot.py",
+    "skills/components/scripts/python_reach.py",
+    "skills/components/scripts/rules_check.py",
+    "skills/dependency-exposure/scripts/partition_forecast.py",
+    "skills/dev-handoff/scripts/handoff.py",
+    "skills/disk-cleanup/scripts/disk_cleanup.py",
+    "skills/milestone/process-phase/scripts/local_review.py",
+    "skills/milestone/process-phase/scripts/milestone_grants.py",
+    "skills/milestone/process-phase/scripts/milestone_intake.py",
+    "skills/milestone/process-phase/scripts/milestone_permissions.py",
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/coder_pool.py",
+    "skills/phase/process-phase/scripts/codex_gate.py",
+    "skills/phase/process-phase/scripts/milestone_execution.py",
+    "skills/phase/process-phase/scripts/milestone_state.py",
+    "skills/phase/process-phase/scripts/milestone_tests.py",
+    "skills/phase/process-phase/scripts/phase_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/pytest/phase_selection.py",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "hits": [
+    {
+      "kind": "module",
+      "id": "devtools/plugin_parity.py",
+      "symbols": [
+        "devtools.plugin_parity.Probes.hook_setup",
+        "devtools.plugin_parity.Probes._capture_checkout",
+        "devtools.plugin_parity.Probes.governed"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/milestone/process-phase/scripts/milestone_grants.py",
+      "symbols": [
+        "skills.milestone.process-phase.scripts.milestone_grants.installation_payload",
+        "skills.milestone.process-phase.scripts.milestone_grants.installation",
+        "skills.milestone.process-phase.scripts.milestone_grants.Host.moved_binding",
+        "skills.milestone.process-phase.scripts.milestone_grants.capture_binding",
+        "skills.milestone.process-phase.scripts.milestone_grants.local_adapter"
+      ]
+    },
+    {
+      "kind": "module",
+      "id": "skills/workflow-routing/scripts/setup.py",
+      "symbols": [
+        "skills.workflow-routing.scripts.setup.hook_code",
+        "skills.workflow-routing.scripts.setup.routing_hooks",
+        "skills.workflow-routing.scripts.setup.plugin_owner",
+        "skills.workflow-routing.scripts.setup.verified_provider",
+        "skills.workflow-routing.scripts.setup.provider_replacement"
+      ]
+    },
+    {
+      "kind": "component",
+      "id": "commits.install"
+    },
+    {
+      "kind": "component",
+      "id": "handoff.notes"
+    }
+  ],
+  "version": 1,
+  "id": "b4138d307b8d400cb879beb084b4b567"
+}

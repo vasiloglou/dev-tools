@@ -137,12 +137,16 @@ def begin(m, pl, receipt, args):
 def findings(helper, db, ledger, answer, reviewed, tested):
     code = "FINDINGS"
     rows, problems = helper["check_ledger"](db.root, ledger, True)
+    try:
+        declared = helper["declarations"](answer)
+    except ValueError as exc:
+        raise Refusal(code, str(exc)) from exc
     ids = [row.get("Id") for row in rows]
     verdict = helper["terminal_verdict"](answer)
     verdicts = {helper["terminal_verdict"](line.lstrip("# ")) for line in answer.splitlines()}
     require(not problems and verdict in helper["VERDICTS"] and len(set(ids)) == len(ids)
             and verdicts & helper["VERDICTS"] == {verdict}
-            and sorted(ids) == sorted(helper["declarations"](answer))
+            and sorted(ids) == sorted(declared)
             and (rows or verdict == "VERDICT: APPROVE") and bool(rows) != helper["says_none"](ledger),
             code, "require a terminal verdict and one closed ledger row per finding, or No findings.")
     for row in rows:
@@ -157,6 +161,28 @@ def findings(helper, db, ledger, answer, reviewed, tested):
             repair = revision.decode().strip()
             require(reviewed != repair and ancestor(db, reviewed, repair) and ancestor(db, repair, tested),
                     code, "a repair must follow its reviewed head and be included in the later tested revision")
+
+
+def single_review(helper, run, peer, settings, raw, rendered, answer):
+    """Validate the completed run and return the reviewer credited for this round."""
+    name = run.get("reviewer")
+    require(name in (peer, "kimi") and settings["reviewer"] in ("auto", name)
+            and run.get("state") == "done" and type(run.get("exit")) is int and run["exit"] == 0
+            and run.get("brief_sha256") == digest(rendered)
+            and digest(answer.encode()) in (run.get("review_sha256"), run.get("sanitized_sha256")),
+            REVIEW, "require a finished independent review bound to the brief and answer")
+    packet_hash = run.get("packet_brief_sha256")
+    if name == "kimi" or packet_hash:
+        require(packet_hash == digest(raw), REVIEW, "bind the run to the exact packet brief")
+    if name == "kimi":
+        helper["plan_run"](run, peer, settings)
+    else:
+        model = settings[name + "_model"] or "codex default"
+        effort = settings["codex_effort"] if name == "codex" else settings["max_review_effort"]
+        require(run.get("model") == model and run.get("effort") == effort
+                and (run.get("argv"), run.get("stdout")) == helper["command"](name, settings),
+                REVIEW, "the review run must use the configured read-only command, model and effort")
+    return name
 
 
 class Verification:
@@ -227,6 +253,7 @@ class Verification:
         script = installed(db, "process-phase/scripts/review_tool.py")
         helper = runpy.run_path(str(script))
         reviewer = "claude" if self.selection["driver"] == "codex" else "codex"
+        final_reviewer = reviewer
         prior = self.base
         for index in range(1, number + 1):
             prefix = f"{self.reviews}/{self.scope}-r{index}"
@@ -234,12 +261,13 @@ class Verification:
             if not latest:
                 self.prior_rounds.add(prefix)
             try:
-                prior = self.review_round(helper, script, prefix, prior, reviewer, panel, latest, live and latest)
+                prior, final_reviewer = self.review_round(helper, script, prefix, prior, reviewer, panel,
+                                                          latest, live and latest)
             except Refusal:
                 raise
             except Exception as exc:
                 raise Refusal(REVIEW, "verify installed review settings, brief, ledger and current panel evidence") from exc
-        return reviewer
+        return final_reviewer
 
     def review_round(self, helper, script, prefix, prior, reviewer, panel, latest, live):
         """Rebuild the reviewed inputs from Git, including each earlier repair's actual starting point."""
@@ -284,7 +312,8 @@ class Verification:
         settings_at = self.rev if latest else reviewed
         source = db.historical(settings_at, SETTINGS, BAD) if db.tree(settings_at, SETTINGS) else b"{}"
         settings = helper["load_settings"](raw=source)
-        require(settings["reviewer"] in ("auto", reviewer) and (settings["panel_policy"] == "required") == panel
+        require((not panel or settings["reviewer"] in ("auto", reviewer))
+                and (settings["panel_policy"] == "required") == panel
                 and (not live or settings == helper["load_runtime_settings"](db.root)),
                 REVIEW, "resolve the project reviewer or panel selection conflict")
         superseded = None
@@ -300,16 +329,10 @@ class Verification:
             require(packet.sha256 == binding["packet_sha256"], REVIEW, "retain the exact reviewed panel packet")
         else:
             run = document(self.read(prefix + "/run.json", REVIEW), REVIEW)
-            model = settings[reviewer + "_model"] or "codex default"
-            effort = settings["codex_effort"] if reviewer == "codex" else settings["max_review_effort"]
-            require(run.get("state") == "done" and type(run.get("exit")) is int and run["exit"] == 0
-                    and run.get("reviewer") == reviewer and run.get("brief_sha256") == digest(rendered)
-                    and (not run.get("packet_brief_sha256") or run["packet_brief_sha256"] == digest(raw))
-                    and digest(answer.encode()) in (run.get("review_sha256"), run.get("sanitized_sha256")),
-                    REVIEW, "require a finished independent review bound to the brief and answer")
-            require(run.get("model") == model and run.get("effort") == effort
-                    and (run.get("argv"), run.get("stdout")) == helper["command"](reviewer, settings),
-                    REVIEW, "the review run must use the configured read-only command, model and effort")
+            if run.get("reviewer") == "kimi":
+                require(db.tree(settings_at, SETTINGS) == db.tree(self.rev, SETTINGS), REVIEW,
+                        "the Kimi round requires the protected review settings")
+            reviewer = single_review(helper, run, reviewer, settings, raw, rendered, answer)
         findings(helper, db, ledger, answer, reviewed, self.head)
         if live and panel:
             result = helper["read_panel_gate"](settings, packet, binding["round_id"], self.selection["driver"],
@@ -317,7 +340,7 @@ class Verification:
             require(result["answer"] == answer, REVIEW, "retain the current gate seat answer")
         elif live:
             self.status(script, prefix, superseded)
-        return reviewed
+        return reviewed, reviewer
 
     def review_inputs(self, helper, prefix, base, reviewed):
         db = self.db
@@ -577,7 +600,7 @@ def attest(m, state, pl, args, close, reroute):
     return dict(result, attestation=check.receipt, attestation_sha256=digest(encode(result)))
 
 
-def close_record(m, state):
+def close_record(m, state, *, refresh=False):
     db = m.git
     name = m.latest(db.head, "close", "MISSING_RECORD")
     path = m.home + "/" + name
@@ -604,10 +627,18 @@ def close_record(m, state):
     for source in citations:
         require(db.read(source) == db.historical(rev, source, BAD), "BAD_RECORD", "changed close evidence")
     require(m.inventory(db.head)[-1] == name, "BAD_RECORD", "numbered records follow the close")
-    return dict(status="closed", record=name, record_sha256=digest(db.read(path)), verification=result)
+    sha = digest(db.read(path))
+    count = sum("residual" in row for row in check.row["sweep"].values())
+    receipt = dict(revision=rev, record=path, sha256=sha, evidence=list(citations), count=count)
+    try:
+        m.cache_close(receipt)
+    except (OSError, RuntimeError, Refusal) as exc:
+        if refresh:
+            raise Refusal("CLOSE_CACHE", "could not publish the private close receipt") from exc
+    return dict(status="closed", record=name, record_sha256=sha, verification=result)
 
 
-def roadmap_selection(db, pl, nn, path, rev):
+def roadmap_selection(db, pl, nn, path, rev, *, entry=False):
     tool = db.tool
     raw = db.read(path, "VERIFICATION_REQUIRED")
     selection = document(raw, BAD)
@@ -616,10 +647,18 @@ def roadmap_selection(db, pl, nn, path, rev):
     require(folder and len([p for p in folder.parent.glob(nn + "-*") if p.is_dir()]) == 1,
             BAD, "restore the unique phase folder")
     state = tool.parse_frontmatter(db.historical(rev, tool.PLANNING + "/STATE.md", BAD).decode())
-    require(state.get("phase_status") == "verified" and tool.norm_phase(state.get("current_phase")) == nn
+    require((entry or state.get("phase_status") == "verified") and tool.norm_phase(state.get("current_phase")) == nn
             and state.get("phase_branch") != state.get("base_branch"), "BAD_BRANCH",
             "verify the approved phase on its registered branch")
     context = (folder / f"{nn}-CONTEXT.md").relative_to(db.root).as_posix()
+    if entry:
+        for name in (tool.PLANNING + "/STATE.md", tool.PLANNING + "/DECISIONS.md", context):
+            db.read(name, BAD)
+        dirs = git(db.root, "ls-tree", "-d", "--name-only", "-z", rev + ":" + tool.PLANNING + "/phases")
+        require([d for d in dirs.decode().split("\0") if d.startswith(nn + "-")] == [folder.name]
+                and db.branch == state["phase_branch"]
+                and selection.get("base") == target_base(db, state["base_branch"])[2],
+                BAD, "restore the approved phase folder, branch and base")
     expected = dict(unit, format="roadmap-verification/1", branch=state["phase_branch"], base_branch=state["base_branch"],
                     context_sha256=digest(db.historical(rev, context, BAD)))
     flags = {"review", "refactoring", "capture"}

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Use the counted source inventory, coverage and generated file comparison to drive verification.",
+  "files": [
+    "skills/components/scripts/components_index.py"
+  ],
+  "receipts": [
+    "7c32318bb6d54b8d81125298cb39384e",
+    "0589d0573cf64f738a3348461dddce7a"
+  ],
+  "version": 1,
+  "id": "93d9b71ede284dcb9ea8106ce7373b7b"
+}

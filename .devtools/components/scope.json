@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "exclusions": [
+    {
+      "root": ".planning/milestones/automatic-workflow-routing/evidence",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "4c06c3f59aab4fbd998d692374897dd42a97757b2da67b87172aeac8daa960e8",
+      "ruling": ".devtools/components/scope-rulings/automatic-workflow-routing-evidence.json",
+      "ruling_sha256": "8786a378ba88fdadff89eca6b2be0a5962b81f25f54ced4e54d5ce8ff55989e0"
+    },
+    {
+      "root": ".planning/milestones/dependency-update-routing/notes",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "81cbcae4f0d614f4e5f32a325e8961e8daf8838846cd99bd32ed44a64d708ca7",
+      "ruling": ".devtools/components/scope-rulings/dependency-update-routing-notes.json",
+      "ruling_sha256": "b4b809f48ce7de876d5ab76ce7547de5b3eb401b8487ac12708306c3f65c8011"
+    },
+    {
+      "root": ".planning/milestones/development-token-accounting/notes",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "ec57912fdc90ad4e46ffde721224be4d5d6a63d75484166a03960a958440073e",
+      "ruling": ".devtools/components/scope-rulings/development-token-accounting-notes.json",
+      "ruling_sha256": "5c9022a09b7e91b45caba5ec31aa35315488d9b3e7eb8dd6bafef83537d79f3b"
+    },
+    {
+      "root": ".planning/milestones/gnd-application-skill/notes",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "da78060a727fab10e1785ddfd5d649e8d21613675e7a585c1301c1dba5990755",
+      "ruling": ".devtools/components/scope-rulings/gnd-application-skill-notes.json",
+      "ruling_sha256": "dce291efbe94027f88a3c3c09ded5260bb0fecb1d5ffad5269d3ddbed633148f"
+    },
+    {
+      "root": ".planning/milestones/held-by-checks/notes",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "8bf206ec3b2b7576cf2fd3744572852d612fba3409f0a84a2da6583d593c40fa",
+      "ruling": ".devtools/components/scope-rulings/held-by-checks-notes.json",
+      "ruling_sha256": "b208dfa94360d7fd5343acf702c1b280fce3a7d18f7c2cdcb3a0f732eb3823b0"
+    },
+    {
+      "root": ".planning/milestones/python-command-reachability/notes",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "f135cb0ebb5c57615c9e9e5792132ee96c514c425d9582ee3f514549b0d487da",
+      "ruling": ".devtools/components/scope-rulings/python-command-reachability-notes.json",
+      "ruling_sha256": "42e411d81646e4e58ea69ce9f67a52e5b99e7da4d5cb5b7ba190cbd7ffc311b6"
+    },
+    {
+      "root": ".planning/milestones/python-reachability/evidence",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "752b0a34b060b0c69054cc1729559b13e17d2a30fb20c57247031b91cb7f6960",
+      "ruling": ".devtools/components/scope-rulings/python-reachability-evidence.json",
+      "ruling_sha256": "1f20bfd889d5abe46137f48e9f16845ee604aaf495ede60e308ee0423b40a8df"
+    },
+    {
+      "root": ".planning/milestones/python-reachability/notes",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "9ab420899c48c05d8ddbd976c07875f4afb6865fda049af85cdc09153e2d194d",
+      "ruling": ".devtools/components/scope-rulings/python-reachability-notes.json",
+      "ruling_sha256": "0f7786a87ed0805764e6ec3e375619c68382cef24f5493ea5f31fe3b70225f65"
+    },
+    {
+      "root": ".planning/milestones/python-safety-contracts/notes",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "736ef7d5cf7e392b1e01c1594af77b446ca0f441fe5209374e7492cd9d84ec33",
+      "ruling": ".devtools/components/scope-rulings/python-safety-contracts-notes.json",
+      "ruling_sha256": "c62f2db2e0958c6ceac28821c315459afae2c20a4101ee0ff15fa6f52e69c310"
+    },
+    {
+      "root": ".planning/milestones/reachability-upgrade/notes",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "00967bbf578227ce784872cf859758f872be46e8aff23725f76b37f224f4db5c",
+      "ruling": ".devtools/components/scope-rulings/reachability-upgrade-notes.json",
+      "ruling_sha256": "db20933d644bceba1eb415edf183b247c5069449070864261477fbec99031134"
+    },
+    {
+      "root": ".planning/milestones/required-component-index/notes",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "7933791cd58848a1030852cebc2c192e50cd433ac55091b523b7f35357f9fd1e",
+      "ruling": ".devtools/components/scope-rulings/required-component-index-notes.json",
+      "ruling_sha256": "fffc752f9f9eec4615a259f54afed16f10012f4ea6623be7d0074698fc58c73a"
+    },
+    {
+      "root": ".planning/milestones/review-panel/notes",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "3d45d5840db2c6a0b33d3f426ff91ed80cf0fe1bf87ea2a57cddd3af293a2daf",
+      "ruling": ".devtools/components/scope-rulings/review-panel-notes.json",
+      "ruling_sha256": "26e03e4e14215b32fe8f7c7b38c811eedb6c47a13e292ff2cc0bc69df858dd05"
+    },
+    {
+      "root": ".planning/milestones/unattended-phase-progress/notes",
+      "reason": "Milestone evidence and fixture programs are retained for replay outside the product catalog.",
+      "inventory_sha256": "bdbcf9b360d6fd963fe86a615e2a95132a3f00770faeacd28e45c70afec79c01",
+      "ruling": ".devtools/components/scope-rulings/unattended-phase-progress-notes.json",
+      "ruling_sha256": "d492d3526df8e580a67b2ed7890f005fcad4f1f6fed6746a7478ae36a6e2a7d0"
+    },
+    {
+      "root": "devtools/ci_local.sh",
+      "reason": "The local CI shell runner is outside the Python reader’s language coverage.",
+      "inventory_sha256": "6f29bddc6381a1ceb3dee605dc3221caa071f4f029ff0753aee669efec633a18",
+      "ruling": ".devtools/components/scope-rulings/ci-local.json",
+      "ruling_sha256": "9fc508a2e483bb340f84df62016d535a615b16ac998ca7941a5ad06466130396"
+    },
+    {
+      "root": "examples/dependency-exposure",
+      "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
+      "inventory_sha256": "057c64b3af0aba93659db8c5811281469831c959e2d60dc9de9b26305a22ea7b",
+      "ruling": ".devtools/components/scope-rulings/examples-dependency-exposure.json",
+      "ruling_sha256": "9d608191006b15be4807827ef6d4e773569a9f2f7c146db448553b68a17a9aea"
+    },
+    {
+      "root": "examples/dispatch-context",
+      "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
+      "inventory_sha256": "51eddcec5e3b32866dbbc5b57f917eb4ca0bbc6fc46c973bd878a0b1a25662cd",
+      "ruling": ".devtools/components/scope-rulings/examples-dispatch-context.json",
+      "ruling_sha256": "4f65bdccbb236af2d0c69804f96404585458c514b900a10bf77e3855dda820f8"
+    },
+    {
+      "root": "examples/gnd-application",
+      "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
+      "inventory_sha256": "f8fde821462731e62ef3fd7d940d4d9ca4483a14b7cdc1687b08b9afc50497f6",
+      "ruling": ".devtools/components/scope-rulings/examples-gnd-application.json",
+      "ruling_sha256": "fa543cf6a08525993093e74d61659f7267c100093389436c871a48695ac2cc15"
+    },
+    {
+      "root": "examples/prove-lending",
+      "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
+      "inventory_sha256": "4d186b3c4134a7bafcc86754f4b00abce640edca76661396767e9be5efc64d77",
+      "ruling": ".devtools/components/scope-rulings/examples-prove-lending.json",
+      "ruling_sha256": "257a2aaade8b2379481555fb27fe98147100c08e4f42e204f4b935e581374517"
+    },
+    {
+      "root": "examples/python-safety",
+      "reason": "These demonstration projects and walkthroughs illustrate use of the product.",
+      "inventory_sha256": "88d7b7d217f5e50fd0ee8f6b6f466999e1e992d20e331b46cd73f50b88650b01",
+      "ruling": ".devtools/components/scope-rulings/examples-python-safety.json",
+      "ruling_sha256": "9c3e5fd0e5c6bc08de9c8da089f3608e709a9aad20c992ead736674d85bf6547"
+    },
+    {
+      "root": "plugins/dvtm",
+      "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+      "inventory_sha256": "534a7de071241dc927514fbfde8e22c6c6fa2ab74be31a1514f5c1d73d82b959",
+      "ruling": ".devtools/components/scope-rulings/generated-dvtm.json",
+      "ruling_sha256": "d4b55fc41e6dd80c470cf63ef397a708fffda7b4d2b4c0b2b54c5789489b7d7c"
+    },
+    {
+      "root": "plugins/dvtp",
+      "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+      "inventory_sha256": "d62a9289d00e8db7ad899e6d44652fe38806ad8493c8e18bbc01b2c316f115b7",
+      "ruling": ".devtools/components/scope-rulings/generated-dvtp.json",
+      "ruling_sha256": "d7f80e3a05fc028b448bd1af1945e2da70f55bfcc1f20aaea71c22ce5770821b"
+    }
+  ]
+}

@@ -3,6 +3,11 @@ name: components
 description: The project's component index (docs/components/), which says what already exists in the project and its dependencies. Consult mode searches it by capability (scripts/components_index.py search) and records a reuse / adapt / reject decision. Update mode edits entries, assigns new modules, marks duplicates, regenerates, and checks the index against the files a change touched before a PR (changed). Build mode writes the catalog for an existing codebase that has none. Review mode rereads every entry against the code, repairs the index and lists suggested code changes (duplicates, unused code, tangled components) without making them. Use before planning a phase, before writing any new module, class or function, before briefing a coder, whenever you add, move, retire or duplicate code, before opening a PR, when a project has no component index yet, and when asked to audit, refresh or clean up the index. Also use when asked "does the project already have X?".
 ---
 
+For milestone and roadmap projects, `changed --strict` checks the current catalog and
+replays its proof as well as comparing changes. The commit checker runs this in each
+staged or historical checkout. Repair the index in the working tree and stage the
+updated proof with the code. A later repair cannot change an earlier commit.
+
 For governed completion retain the original phase base. The trusted `governed.py attest` runs strict component comparison against that commit and binds the phase diff to the reviewed revision. A fresh replay checks the binding without reading a private journal.
 
 # components
@@ -302,13 +307,26 @@ The index must change in the same commit as the code.
   An unrelated commit can proceed while older modules await assignment. With `require_search`
   enabled, each revision must carry the search evidence its changes require.
 
+## Workflow entry
+
+Use the selected delivery's reader at the project root. A milestone start
+returns a pending `index`. Roadmap setup and init return `INDEX_REQUIRED`
+with `data.index`. Apply the [Build contract](references/build.md#workflow-entry)
+to the full current request. Automatic repair requires a matching Build or
+Update on exit 3. Retry the original entry after verification and report any
+tracked paths awaiting an authorized commit or restoration. Verification and
+a clean tree apply even with ownership disabled or absent.
+
+Use paired `--workflow` and `--target` selectors on a first lookup without
+an established binding. For a milestone use its ID. For a roadmap phase use
+its normalized ID. A held lookup returns the request on stderr.
+
 ## Build: a project with no catalog
 
 Follow [`references/build.md`](references/build.md). In short: generate the module
 inventory, print stubs with `draft`, read the code, write one entry per capability in
-batches, record what is left in the baseline, add the end-to-end flows, and test the
-result by searching for capabilities a newcomer would ask for. The build commits the
-index only; it changes no code.
+batches, record any standalone partial coverage in the baseline, add the end-to-end flows, and test the
+result by searching for capabilities a newcomer would ask for. Obtain separate commit authority.
 
 ## Review: the whole index against the code
 
@@ -344,7 +362,7 @@ check is a trial for project-specific rules. The hand-off workflow also uses the
 - The index tells you where to look; read the code before you decide.
 - Never hand-edit `modules/`, `external/`, `graph.md`, the verb block or the generated lines.
 - The unassigned baseline only shrinks. Never add a path to it.
-- Build and Review commit index files only. A code change they suggest is a suggestion
+- Limit Build and Review edits to index files and requested review output. A code change they suggest is a suggestion
   until the user turns it into work.
 - Keep entries short: one line per field, a `does` of about 120 characters (the search
   prints it whole for every hit), `notes` of two sentences at most. Details belong in the code's docstrings, which the

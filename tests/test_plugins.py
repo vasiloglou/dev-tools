@@ -210,6 +210,30 @@ def test_feature_instructions(installed, plugin):
             assert re.search(r"^capture\s+undecided\s+unknown\s+unverified\s+unread", result.stdout, re.M)
 
 
+@pytest.mark.parametrize("plugin", PLUGINS)
+def test_gnd_first_selection_installed_planning(installed, plugin):
+    from test_workflow_routing_setup import snapshot
+
+    release, project = installed(plugin)
+    units = release / "skills"
+    tool = units / "process-phase/scripts/phase_tool.py"
+    for guide in ("start-milestone/SKILL.md", "process-roadmap-phase/references/plan.md"):
+        assert "phase_tool.py adoption" in (units / guide).read_text()
+    for action, skill in (("first", "gnd-existing-applications"), ("extend", "gnd-existing-applications"),
+                          ("new", "gnd-application")):
+        body = (units / skill / "SKILL.md").read_text()
+        assert "disable-model-invocation: true" in body.split("---")[1].splitlines()
+        assert f"--permit {action}" in body
+    selection = project / ".devtools/gnd-adoption.json"
+    before = snapshot(release)
+    done = run(project, tool, "adoption", "--preview", "native", "--format", "json")
+    assert done.returncode == 0, done.stdout + done.stderr
+    data = json.loads(done.stdout)["data"]
+    assert data["mode"] == "legacy" and data["source"] == "default" and "route" not in data
+    assert json.loads(data["preview"]["contents"]) == {"version": 1, "mode": "native"}
+    assert not selection.exists() and snapshot(release) == before
+
+
 def test_the_plugins_are_what_a_build_writes():
     assert build_plugins.main(["--check"]) == 0, "plugins/ is stale: run python3 devtools/build_plugins.py"
 
@@ -263,13 +287,59 @@ def test_a_rewrite_that_matches_nothing_fails_the_build(monkeypatch):
 
 
 def test_scripts_are_copied_byte_for_byte_with_their_mode():
+    reviewer = ROOT / "skills/milestone/process-phase/scripts/review_tool.py"
+    roadmap = ROOT / "skills/phase/process-phase/scripts/review_tool.py"
+    assert not roadmap.is_symlink() and roadmap.read_bytes() == reviewer.read_bytes()
+    assert roadmap.stat().st_mode & 0o777 == reviewer.stat().st_mode & 0o777
     for name in PLUGINS:
         for skill, source in build_plugins.SKILLS.items():
             for script in (ROOT / source).rglob("*.py"):
-                folder = "process-phase" if script.is_symlink() else skill
+                folder = "process-phase" if script == roadmap else skill
                 copy = ROOT / "plugins" / name / "skills" / folder / script.relative_to(ROOT / source)
                 assert copy.read_bytes() == script.read_bytes()
                 assert copy.stat().st_mode & 0o777 == script.stat().st_mode & 0o777
+
+
+def test_paired_reviewer_generation(tmp_path):
+    for folder in ("skills", "devtools", "agents"):
+        shutil.copytree(ROOT / folder, tmp_path / folder, symlinks=True)
+    builder = tmp_path / "devtools/build_plugins.py"
+    source = tmp_path / "skills/milestone/process-phase/scripts/review_tool.py"
+    copy = tmp_path / "skills/phase/process-phase/scripts/review_tool.py"
+    source.write_bytes(source.read_bytes() + b"\n# canonical update\n")
+    assert run(tmp_path, builder).returncode == 0
+    assert copy.read_bytes() == source.read_bytes()
+    for side in PLUGINS:
+        skills = tmp_path / "plugins" / side / "skills"
+        for skill in ("process-phase", "process-milestone-phase"):
+            assert (skills / skill / "scripts/review_tool.py").read_bytes() == source.read_bytes()
+        assert not (skills / "process-roadmap-phase/scripts/review_tool.py").exists()
+    for change in ("missing", "edited", "mode"):
+        if change == "missing":
+            copy.unlink()
+        elif change == "edited":
+            copy.write_text("stale")
+        else:
+            copy.chmod(0o644)
+        check = run(tmp_path, builder, "--check")
+        assert check.returncode == 1 and str(copy.relative_to(tmp_path)) in check.stdout
+        assert run(tmp_path, builder).returncode == 0
+        assert copy.read_bytes() == source.read_bytes()
+        assert copy.stat().st_mode & 0o777 == source.stat().st_mode & 0o777
+    assert run(tmp_path, builder, "--check").returncode == 0
+    assert "up to date" in run(tmp_path, builder).stdout
+    for path in (copy, source, copy.parent, source.parent):
+        saved = path.with_name("saved")
+        path.rename(saved)
+        path.symlink_to(saved)
+        refused = run(tmp_path, builder)
+        assert refused.returncode != 0 and "review_tool.py" in refused.stderr
+        assert path.is_symlink()
+        path.unlink()
+        saved.rename(path)
+    conflict = copy.with_name("local_review.py")
+    conflict.write_text("duplicate")
+    assert "duplicate destination" in run(tmp_path, builder).stderr
 
 
 def test_phase_tool_in_a_plugin_reads_the_projects_settings(installed, tmp_path):
@@ -327,8 +397,9 @@ def test_the_component_index_in_a_plugin_writes_into_the_project(installed):
     assert not (plugin / "docs").exists()
 
 
-def test_review_tool_in_a_plugin_reads_the_projects_settings(installed):
-    plugin, project = installed("dvtm")
+@pytest.mark.parametrize("side", PLUGINS)
+def test_review_tool_in_a_plugin_reads_the_projects_settings(installed, side):
+    plugin, project = installed(side)
     settings = project / ".devtools/review_tool.settings.json"
     settings.write_text('{"reviewer": "neither"}')
     done = run(project, plugin / "skills/process-phase/scripts/review_tool.py", "status", ".")
@@ -1271,7 +1342,9 @@ def test_paired_catalog(installed, side):
     paths["skills/coders/scripts/trial_comparison.py"] = "100644"
     paths["skills/commit-checks/scripts/governed.py"] = "100644"
     paths["skills/commit-checks/scripts/feature_choices.py"] = "100644"
+    paths["skills/commit-checks/scripts/regex_review.py"] = "100644"
     paths["skills/commit-checks/references/feature-inventory.json"] = "100644"
+    paths["skills/components/references/phase-prerequisite-rules.json"] = "100644"
 
     for entry in ("process-phase", "process-milestone-phase"):
         paths[f"skills/{entry}/scripts/local_review.py"] = "100644"
@@ -1283,7 +1356,7 @@ def test_paired_catalog(installed, side):
               if path.is_file() and "__pycache__" not in path.parts}
     assert assets == paths
     inventory = json.loads((ROOT / INVENTORY).read_bytes())
-    assert len(inventory["shared"]) == 203 and len(inventory["executable"]) == 7
+    assert len(inventory["shared"]) == 205 and len(inventory["executable"]) == 7
     assert inventory["transitional"] == {"dvtp": {}, "dvtm": {}}
     assert sorted(inventory["shared"]) == sorted(paths.keys() - {MANIFEST})
     assert len(list((package / "agents").glob("*.md"))) == 5
@@ -1333,6 +1406,7 @@ def test_paired_invocation(installed, side):
         assert b"dvt-obligation" in body and b"dvt-estimate" in body
         assert b"--base BASE --candidate TIP" in body
         if origin == "dvtm":
+            assert b"phase_tool.py check --prerequisites --milestone NAME" in body
             # Check each permission addition independently of the full protocol.
             start = b"## Required phase token recording\n"
             driver = b"### Driver evidence for a private action\n"
@@ -1384,8 +1458,14 @@ def test_paired_invocation(installed, side):
             assert b"only with permission to execute project tests" in suffix
             assert b"dvt-plan-review" in suffix and b"defaults to zero rounds" in suffix
             assert b"status --planning --phase NN" in suffix
+            assert b"phase_tool.py check --prerequisites --phase NN" in suffix
+            assert b"uses workflow `phase` and target `phase-roadmap`" in suffix
+            assert b"On `INDEX_REQUIRED`, read `data.index`" in suffix
+            assert b"On `CLEAN_REQUIRED`, report\n`data.clean.paths`" in suffix
+            assert b"with `--workflow phase --target NN` for every capability" in suffix
+            assert b"and record\nthe result in each plan's `## Reuse` section" in suffix
             assert hashlib.sha256(suffix).hexdigest() == (
-                "40bcd8af264a049ccf74027a3996e54c9fc1ca8d42eadeaee6d4a6e518451b7a"
+                "5b0eeb51ba7b55ebf04b7952c93ce808f01e066fdef7c2d15cc88e0920d870cf"
             )
         assert ("allowed-tools" in fields) == (origin == "dvtp")
         policy = plugin / POLICY.replace("process-phase", entry)

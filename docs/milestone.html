@@ -36,11 +36,12 @@
   <div class="grid">
     <div class="card">
       <h3><code>start-milestone</code></h3>
+      <p>Before planning, the skill checks the component catalog. A Build or Update request starts <a href="components.html#workflow-verification">verification</a>. Once the catalog is ready and tracked changes are resolved, the skill retries the same milestone.</p>
       <p>Names the shortest path to the example, assigns each obligation and outlines later additions. Plan review and your ruling come before the first detailed spec. A request to stop at the plan gate keeps existing drafts intact.</p>
     </div>
     <div class="card">
       <h3><code>process-phase</code></h3>
-      <p>Runs one phase of the plan. Checks the existing spec and its ruling first, then drafts or amends within the authorized scope. Implementation, review and the phase record follow the owner gate.</p>
+      <p>Runs one phase of the plan. Direct and coordinated starts and resumes recheck the catalog for that phase. Checks the existing spec and its ruling first, then drafts or amends within the authorized scope. Implementation, review and the phase record follow the owner gate.</p>
     </div>
     <div class="card">
       <h3><code>process-milestone</code></h3>
@@ -131,7 +132,7 @@
         <thead><tr><th scope="col">Scope</th><th scope="col">Guidance</th></tr></thead>
         <tbody>
           <tr><th scope="row">Driver</th><td>Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout.</td></tr>
-          <tr><th scope="row">Client</th><td>The owner chat can stay in its original checkout. Desktop routing and unattended Claude Code remain unverified.</td></tr>
+          <tr><th scope="row">Client</th><td>The owner chat can stay in its original checkout. Native Desktop hook delivery and unattended Claude Code remain unverified.</td></tr>
           <tr><th scope="row">Manual capture</th><td>If qualification fails, leave the gate pending. The owner can explicitly select manual capture.</td></tr>
           <tr><th scope="row">Milestone</th><td>Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase.</td></tr>
           <tr><th scope="row">Roadmap</th><td>Roadmap approval covers one selected phase. The next pointer grants no launch authority.</td></tr>
@@ -823,6 +824,16 @@ PY</pre>
     </li>
     <li>
       <h3>Implement and verify</h3>
+      <p>A numbered record can quote <code># Claim</code> inside fenced gate output.
+        Remove the fence and the duplicate heading makes the record ambiguous.
+        Verification and the question sweep read those sections the same way.</p>
+      <p>When a Python reader changes, select its project-relative file and direct
+        consumer at the owner gate. The installed
+        <code>phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME</code>
+        checks the named functions and direct local reader helpers. For a reader
+        with several inputs, <code>--body-parameter NAME</code> selects the input
+        to check for a second parse in the consumer. The owner
+        reviews indirect calls and the meaning of the parsed result.</p>
       <p>Run focused tests for the change and its affected consumers. <strong>A declared behaviour needs a test that can fail it.</strong> After the example works, choose the smallest ready addition within the approved scope. Check its effect and rerun the original example. Optional additions need your selection. Keep all required verification, review and close gates, even when a single phase delivers everything.</p>
     </li>
     <li>
@@ -852,6 +863,24 @@ PY</pre>
   <pre class="code">"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" \
   "${CLAUDE_PLUGIN_ROOT}/skills/process-phase/scripts/phase_tool.py" \
   milestone status --name reader --phase phase-1 --harness claude --format json</pre>
+  <p>Before the first plan ruling, run <code>phase_tool.py adoption</code> and
+    review the mode and source with the owner. For Incremental or Native, declare
+    the scoped decision IDs, first consumer and requested application action with
+    the prerequisite evidence. The original ruling retains the selection when
+    the milestone resumes or the owner amends its plan.
+    <a href="adopt.html#gnd-adoption">Preview or change the future default</a></p>
+  <p>At the phase spec gate, compare the planned paths with the approved baseline and select
+    the decisions the change affects. Follow the first public result through its reader,
+    reused component and guarded rule. During implementation and diff review, challenge a repair
+    by changing the input and model independently. Verification keeps the expected and observed
+    results. An open failure holds the affected change.
+    <a href="components.html#selected-repairs">Selected repair evidence</a></p>
+
+  <p>To check what the first result requires, add one unfenced <code>dvt-prerequisites</code>
+    line to the milestone plan. Before approval run <code>phase_tool.py check --prerequisites --milestone NAME</code>.
+    Defer an edge that lacks a bound omission result or scoped owner ruling. Before an addition,
+    recheck the approved inputs, the core result and the separate authority to proceed.
+    <a href="components.html#first-result-prerequisites">Prerequisite evidence</a></p>
   <p>New plans put one <code>dvt-mvp</code> declaration on its own line.
     In native progress its core phases come first in <code>dvt-close</code> order.
     Each depends on its predecessor. The last core phase binds the exact requirement
@@ -863,12 +892,23 @@ PY</pre>
     for one independent review. Retain <code>notes/reviews/plan-r1</code> with the brief, completed
     review and findings ledger. One Full panel counts as one round. Keep each
     seat’s original finding IDs, including duplicates across seats.</p>
-  <p>When a reviewer numbers the headings under <code>Findings</code> or
+  <p>Ask for explicit finding IDs. AGY returned twelve numbered findings in the
+    review reported in <a href="https://github.com/vasiloglou/dev-tools/issues/178">issue #178</a>.
+    The two-item excerpt illustrates how to record <code>1. **Title**</code> as
+    <code>F1</code> and <code>2. **Title**</code> as <code>F2</code> for that seat.
+    Keep the review as received. Numbering starts at 1 in column zero and continues
+    across severity headings and thematic breaks. A heading prefix such as <code>##</code> before a numbered bold title is ambiguous. Indented numbered bold titles outside a
+    parent list item are ambiguous. Close fenced examples within the same list item.
+    A closing fence outside its item or an unclosed fence at the end makes the answer ambiguous. Keep each bold title on one line.
+    Use unnumbered headings for report sections. Plain numbered steps can accompany
+    explicit IDs or an empty approval. Mixed IDs, gaps, restarts, malformed items and competing
+    lists make the numbering ambiguous even under <code>APPROVE</code>.</p>
+  <p>When a reviewer numbers plain headings under <code>Findings</code> or
     <code>Contract Defects (Blocking)</code>, keep the answer verbatim.
     Record the direct subheadings <code>1. …</code>, <code>2. …</code> as
     <code>F1</code>, <code>F2</code> for that seat. The numbers must start
     at 1 and run in order without gaps. Mixing numbered headings and explicit
-    finding IDs in one answer leaves the review unresolved. Ordinary numbered
+    finding IDs in one answer leaves the review unresolved. Plain numbered
     lists and fenced examples do not supply numeric IDs.</p>
   <p>A synced helper uses its own review settings. The project can also
     require a panel and select its coordinator. The review history uses the
@@ -967,6 +1007,18 @@ PY</pre>
     separate close ruling and commit both with the numbered close record.
     Verify it with <code>milestone close</code>. These commands authorize no
     payment, issue action or publication.</p>
+  <p>On resume, an enabled milestone submit hook can cite the original close
+    revision and record while the current phase and gate remain unknown.
+    After verification, a native close stores a private receipt for this
+    worktree. If storage fails, the close still succeeds. After cloning or
+    losing the receipt, run <code>milestone refresh-close</code> with the
+    milestone, terminal phase and current harness. It verifies the original
+    close revision and rebuilds the receipt without moving HEAD.
+    The cited verification file lists the accepted residuals with owners.
+    A verified record-format close points to the close record and reports an
+    unknown count. A merge or incomplete evidence can hide a historical close.
+    See <a href="adopt.html#workflow-routing">workflow routing setup</a> for
+    opt-in and upgrade instructions.</p>
   <p>Completion checks every prerequisite at its original record commit and
     compares retained evidence with the checkout. It reconstructs the raw
     Git diff, brief, configured review command or panel packet and checks
@@ -1157,6 +1209,7 @@ Counts: 1 finding, 1 blocking, 0 hardening,
     <div>
       <h3>The same review every time</h3>
       <p>A helper script, <code>review_tool.py</code>, ships with the skills. It writes the brief: the question without the author's answer, each file to read with its fingerprint, and a rule against opening credential files. For a phase's diff or a pull request the brief also tells the reviewer to look for code that fits its tests and not the general case (a regular expression over text a parser already reads, a branch on one literal name) and to show each case with an input the tests lack. It then starts the reviewer in the other tool (Codex, read-only, when Claude Code does the work; Claude Code in plan mode when Codex does) in the background, and keeps its answer word for word. When Codex drives, the helper passes the brief to Claude Code as a positional prompt after <code>--</code>.</p>
+      <p>A project can select Kimi for a native phase or close review through its protected review settings. Each round binds the completed command, observed model and high effort to the brief and answer. The attestation names the final reviewer. For a clean milestone phase, use <code>brief --compact-kimi-phase</code> and name the phase spec with <code>--file</code>. Kimi receives the question, claims, full diff, named specs and a verified inventory of paths and hashes. Close reviews carry the complete close inputs.</p>
       <p>Projects that require <code>review-panel</code> prepare a single pinned input. Full reviews use the current different-harness answer from the coordinator. Light reviews report the panel's advisory findings. Activation requires all seven routes to qualify under their read-only controls and high effort ceiling. Projects select panel mode through their review tool settings.</p>
       <p>Each finding goes in a ledger: reproduced or not, its class, what was done, and the commit that holds the repair. <strong>A repaired file counts as unreviewed until a later round reads its new bytes</strong>, and the helper's <code>status</code> says which files those are. For a pull request (ask for one with <code>review-pr</code>) it reviews the diff at the PR's head, and posts the result as a comment only when you approve.</p>
     </div>

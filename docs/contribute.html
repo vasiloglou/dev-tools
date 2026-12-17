@@ -47,7 +47,7 @@
       <h3>Make the change and run the tests</h3>
       <p>Run the tests for the changed behavior with Python 3.11 or newer.
         For plugin changes, also <a href="#plugin-parity">check both installations</a>.
-        The full matrix runs on a milestone close or a change to the gates workflow on main.
+        Pull requests check plugin exports, generated files and the component index on macOS. The full suite is manual.
         The <a href="https://github.com/vasiloglou/dev-tools/blob/main/CONTRIBUTING.md">contributor guide</a>
         lists the GND pin for the full suite.</p>
       <p>One test fails while dev-tools' index of its own code (<code>.devtools/components/</code>) is out of date, which a change to a script under <code>skills/</code> or <code>devtools/</code> usually makes it. The failure names the command that regenerates the index; commit the result with the change.</p>

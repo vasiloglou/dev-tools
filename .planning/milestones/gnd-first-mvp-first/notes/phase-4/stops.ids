@@ -1,0 +1,11 @@
+tests/test_review_tool.py::test_a_repair_is_unreviewed_until_a_later_round_reads_its_bytes
+tests/test_review_tool.py::test_watcher_never_reenters_completed_round[False]
+tests/test_review_tool.py::test_watcher_never_reenters_completed_round[True]
+tests/test_review_tool.py::test_f4_an_unfinished_round_fails_status_even_with_nothing_to_cover
+tests/test_review_tool.py::test_plan_triage_dispatch[default]
+tests/test_review_tool.py::test_plan_triage_dispatch[delegated]
+tests/test_review_tool.py::test_plan_triage_dispatch[budget]
+tests/test_review_tool.py::test_plan_triage_dispatch[stop]
+tests/test_review_tool.py::test_plan_triage_dispatch[watch]
+
+9/237 tests collected (228 deselected) in 0.03s

@@ -1,0 +1,26 @@
+{
+  "approval_sha256": "e9568757fa0d2b137b8ca286581fcf9742a21033a8e1aedf9b59f08126a92c0d",
+  "base": "2b4089132ce69151f7920324f85850d52d02e521",
+  "checks": {
+    "reach": 0
+  },
+  "driver": "codex",
+  "evidence": {
+    ".planning/milestones/numbered-findings/evidence/close/verification.json": "09808fc14a901886451d23818fda3e4014799ff4a4380218f6a93d0381cf0672",
+    ".planning/milestones/numbered-findings/notes/reviews/close-r1/BRIEF.md": "f2669690a112d604bf5ca5b3624fc5fd947a541d2dfa5084e713926051108c92",
+    ".planning/milestones/numbered-findings/notes/reviews/close-r1/FINDINGS.md": "2e93811b9ccf5b051d3c8813ead0838df131ecc05b4af0000e2f3e556dcdbd89",
+    ".planning/milestones/numbered-findings/notes/reviews/close-r1/brief.json": "efa73543f9b4ab1eca6a263d1c20be43996bc8a3b957b8f49329148444b346ee",
+    ".planning/milestones/numbered-findings/notes/reviews/close-r1/review.md": "6a00bbedc37d754e2e6d623bd9eacf945f5cde35655b431ca689d60a9e30a856",
+    ".planning/milestones/numbered-findings/notes/reviews/close-r1/run.json": "adf8a1286f30eb77867c4b2d6db38105e2ea4ddbb30daaa32a06c5d3e0614dff"
+  },
+  "format": "phase-verification/1",
+  "milestone": "numbered-findings",
+  "panel": false,
+  "planning_dir": ".planning",
+  "policy_base": "e218f4fb8d8854fc47954e4c18044f1fd2a58fbd",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "reviewer": "agy",
+  "revision": "1fd4b22f787f1f7ba82df8e5154dbd60f02f333a",
+  "scope": "close",
+  "tested": "830478d874c946240ff572f8eb2fd575292d9638"
+}

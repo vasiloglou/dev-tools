@@ -69,7 +69,7 @@ def test_legacy_route_only_stays_usable(fresh, copies):
     doctor = routing(fresh, package, "doctor", "--codex-plugin-root", package)
     assert "phase routing is configured" in doctor.stdout and "unverified" in doctor.stdout
     resolved = routing(fresh, package, "resolve", "--harness", "codex", "--requested", "phase")
-    assert (resolved.stdout, resolved.stderr) == ("phase\n", "")
+    assert (resolved.stdout, remaining_entry_diagnostics(resolved.stderr)) == ("phase\n", "")
 
 
 @pytest.mark.parametrize("provider,workflow,client", SCOPES)
@@ -110,6 +110,14 @@ def verify_release_change(w, release, workflow, client):
     return version
 
 
+def remaining_entry_diagnostics(text, docs_dir="docs/components"):
+    lines = text.splitlines(keepends=True)
+    warning, = [line for line in lines if line.startswith(f"{docs_dir}/COMPONENTS.md: ")]
+    assert re.search(r": (missing_catalog|starter_with_source|entry_gap|unassigned|stale_output|"
+                     r"missing_proof|stale_proof|unsupported_source|ambiguous_scope)\. .+retry search", warning)
+    return "".join(line for line in lines if line != warning)
+
+
 def require_upgrade_action(text, version):
     lines = [line for line in text.splitlines() if line.strip()]
     assert len(lines) == 1, f"expected one upgrade action for {version}, got {len(lines)} lines"
@@ -136,7 +144,8 @@ def test_t3_explicit_workflow_entry_signals_upgrade(w, provider, workflow, clien
     after = routing(w.root, package, *selector)
     assert after.stdout == before.stdout  # Existing selectors consume this exact value.
     assert version not in before.stderr
-    require_upgrade_action(after.stderr, version)
+    assert not remaining_entry_diagnostics(before.stderr)
+    require_upgrade_action(remaining_entry_diagnostics(after.stderr), version)
     assert after.stderr != before.stderr, "an unchanged notice cannot identify the release transition"
 
 
@@ -205,10 +214,10 @@ def consent(w, decision="allow", *extra, code=0):
     return setup(w, "permission", "--harness", w.client, "--decision", decision, *extra, code=code)
 
 
-def enter(w):
+def enter(w, docs_dir="docs/components"):
     result = setup(w, "resolve", "--harness", w.client, "--requested", w.workflow)
     assert result.stdout == w.workflow + "\n"
-    return result.stderr
+    return remaining_entry_diagnostics(result.stderr, docs_dir)
 
 
 def invocation(w):
@@ -319,7 +328,7 @@ def synced_setup(w, mixed):
                    reachability="decline", capture="decline", comparison="decline")
     approve(w, rows, client="claude", release=w.source)
     event(w)
-    assert not setup(w, "resolve", "--harness", "claude", release=w.source).stderr
+    assert not remaining_entry_diagnostics(setup(w, "resolve", "--harness", "claude", release=w.source).stderr)
     if mixed:
         w.client = "codex"
         w.env["DVT_READINESS_ROOT"] = str(w.package)
@@ -544,10 +553,12 @@ def test_t6_silence_never_arms_a_governed_turn(tmp_path):
     options = [*plugin_args(release, "milestone", "codex"), "--readiness", "--target", "target"]
     setup(world, "apply", *proposal(world, options))
     save(project)
+    docs_dir = read(project / ".devtools/components_index.settings.json")["docs_dir"]
     for decision in ("allow", "decline"):
         consent(world, decision)
         event(world)
-        assert bool(enter(world)) == (decision == "decline")
+        expected = "Monitoring off by local choice. Check mandatory evidence at entry.\n" if decision == "decline" else ""
+        assert enter(world, docs_dir) == expected
         proof = dict(session=SESSION, journal=str(box / "private-marker/absent.json"))
         refused(cli(project, release / FEATURE_COMMAND.with_name("governed.py"),
                     "enter", *args, data=proof, turn="unarmed"), "fresh")
@@ -669,9 +680,9 @@ def test_r1_sync_entry_without_route(w, workflow):
     changed = resolve(workflow)
     assert feature_snapshot(w.root) == before
     assert (current.returncode, refused.returncode, changed.returncode) == (0, 1, 0), current.stderr
-    assert current.stdout == changed.stdout == workflow + "\n" and not current.stderr
+    assert current.stdout == changed.stdout == workflow + "\n" and not remaining_entry_diagnostics(current.stderr)
     assert "conflicts" in refused.stderr and not refused.stdout
-    require_upgrade_action(changed.stderr, version)
+    require_upgrade_action(remaining_entry_diagnostics(changed.stderr), version)
 
 
 def test_r1_sync_timing(w):

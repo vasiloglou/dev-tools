@@ -1,0 +1,208 @@
+{
+  "base": "2b4089132ce69151f7920324f85850d52d02e521",
+  "base_commit": "2b4089132ce69151f7920324f85850d52d02e521",
+  "claims": [],
+  "created": "2026-12-16T23:09:09.347650+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/numbered-findings/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "fef55b29eab66fbf9300a00aff366a717a60dde28fb952a3719267bdf9ef2a3b"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "78bf378a42d31eb46c979f80b79cbb55011572efbf59423b9e2d303945528339"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "48018474a97b13d8c201408ae9771a81faecf30205fe1aa42e49577425b7a72e"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "16e76d04a46b200c2b6b068ae7c2a53cb778c5cf92dbffb04f2f7c59e98029c0"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "a7f16b58c19ba02a46856f31495927163014d3a28594a7c3f7b3a2e92cd7375d"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/attempts/kimi-phase-1/phase-1-r1/BRIEF.md",
+      "sha256": "c28bcaa9a4b5727c11adeb8e8a7127ef1c2385d92f67c63a41aa5762d04f1520"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/attempts/kimi-phase-1/phase-1-r1/FINDINGS.md",
+      "sha256": "437956488775f121871775a24faec11853c18ed44b418c1a36fc4b1e465ebd29"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/attempts/kimi-phase-1/phase-1-r1/brief.json",
+      "sha256": "69cc25d1fc630d6f4868c9b72c9aac13da9be7933b18518c7fec2585abbf0f2e"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/attempts/kimi-phase-1/phase-1-r1/diff.patch",
+      "sha256": "ccf3527b6fb960fefc08f361e3a715b15ac1e76e6755126a3e364c5a8b43625f"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/attempts/kimi-phase-1/phase-1-r1/run.json",
+      "sha256": "101e167ee7346c487a1bc859306ba9302d08a85e1cabbad54ef832a7adbab3bc"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/attempts/kimi-phase-1/spec-diff-r1/BRIEF.md",
+      "sha256": "1a04cb43fddf77a31ece77d7903c5afec36d18e7fe4a25b91ccefbac50c223ae"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/attempts/kimi-phase-1/spec-diff-r1/FINDINGS.md",
+      "sha256": "cbda01078636d9fdbe07ea02bcdd7d2aa2c6d46e9b4b36d9bfa90e4b5293a47c"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/attempts/kimi-phase-1/spec-diff-r1/brief.json",
+      "sha256": "577639be9b97a44330c9e1a5135a1111b2a4d2f8cc11e3c99da5d415b2f4edd8"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/attempts/kimi-phase-1/spec-diff-r1/review.md",
+      "sha256": "de5ef94b545ddc1f4f7a0f34105dda9c4259d8d7fd78358b1f9a2e403e7dbbeb"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/attempts/kimi-phase-1/spec-diff-r1/run.json",
+      "sha256": "465751ba16c12c759436fc418661e11697b58d3cf8afb18243dee293d5183d0c"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/attempts/kimi-phase-1/status.md",
+      "sha256": "fca541294d9fa9161c2c0134b64176b4705bcbe50405533dd5506f37091333e0"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/auto-intake.md",
+      "sha256": "f46a5016200fd1b07c528db2b159fe6ed3e40719d954db515785d786ae482cc1"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/phase-1-REACH-START.json",
+      "sha256": "bcd0ea3877916ea20d34b8c0c302c17e223253273e020e5cf77f1db68c2af603"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/phase-1-approval.json",
+      "sha256": "3743760abd65eea1ced67b8d002cc8f05210324bec669134e4aaab88990a67b6"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/phase-1-progress.json",
+      "sha256": "9e9c990e175cfc942b0b1ce1b813193a8b933e65d05efacc4475187f4bc10f00"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/phase-1-ruling.md",
+      "sha256": "b168987fd4466b7553f038381ef1f101e5b5b6777108fc284cc5bfb516dadff9"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/phase-1-spec.md",
+      "sha256": "a504682367cd67810c065016ebaa6fbd5455c1b5410762af83154aed9251907f"
+    },
+    {
+      "path": ".planning/milestones/numbered-findings/notes/reach-start.json",
+      "sha256": "9948498fa7a0973342afdbaaa683af888fe8cdbb59d83728890c53318ad6a54a"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "aec795d9db351320a0b415c2b9e13849a1530661b28376ba9cab860b5bb4af33"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "414ee1d6be444440032a9824bb05bedb88d7e91e25bc5a13edb3002e193675f4"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "f1ceecfa7581852b0cb277eb92e8395a87b0574c9f9261157ace1bc9a10bd27a"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "9822fd78bf13fa096edda54624f43f2706a53b48c1c44d582d86b94ec9df8960"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "7f81e2261205e0364c58b6ad42d56f210c55488d1321df548bdab0e7112c6136"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "bc53b2d69f7bcdff46a3e8819fc30e8595905e44bae6294f45a6d086e4e96b20"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/references/review-tool.md",
+      "sha256": "1190631e048ab3ea35e04e74ea125ab1067b87847fe14b38fb7fd46fe9ae2e75"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py",
+      "sha256": "16fa2780a2b1b7d241bebf25eac778e1f275c628d6b438e5c36ee6dbb0896d01"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/references/review-tool.md",
+      "sha256": "1190631e048ab3ea35e04e74ea125ab1067b87847fe14b38fb7fd46fe9ae2e75"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/phase_verification.py",
+      "sha256": "8d824fb572d3b19e84f9cb7994818b6e97cf9eacc15c726c2647fb0018d505ee"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-phase/scripts/review_tool.py",
+      "sha256": "16fa2780a2b1b7d241bebf25eac778e1f275c628d6b438e5c36ee6dbb0896d01"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap-phase/scripts/phase_verification.py",
+      "sha256": "8d824fb572d3b19e84f9cb7994818b6e97cf9eacc15c726c2647fb0018d505ee"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "53bf189049673c1063cef6c49e245a6b5129a059ef184db1d99c1661183b1ccc"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/references/review-tool.md",
+      "sha256": "1190631e048ab3ea35e04e74ea125ab1067b87847fe14b38fb7fd46fe9ae2e75"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py",
+      "sha256": "16fa2780a2b1b7d241bebf25eac778e1f275c628d6b438e5c36ee6dbb0896d01"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/references/review-tool.md",
+      "sha256": "1190631e048ab3ea35e04e74ea125ab1067b87847fe14b38fb7fd46fe9ae2e75"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/phase_verification.py",
+      "sha256": "8d824fb572d3b19e84f9cb7994818b6e97cf9eacc15c726c2647fb0018d505ee"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-phase/scripts/review_tool.py",
+      "sha256": "16fa2780a2b1b7d241bebf25eac778e1f275c628d6b438e5c36ee6dbb0896d01"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap-phase/scripts/phase_verification.py",
+      "sha256": "8d824fb572d3b19e84f9cb7994818b6e97cf9eacc15c726c2647fb0018d505ee"
+    },
+    {
+      "path": "skills/milestone/process-phase/references/review-tool.md",
+      "sha256": "31050f5ba29a6396d2f91f144330cad30110de0efebf03ba2723d456c92fb16d"
+    },
+    {
+      "path": "skills/milestone/process-phase/scripts/review_tool.py",
+      "sha256": "16fa2780a2b1b7d241bebf25eac778e1f275c628d6b438e5c36ee6dbb0896d01"
+    },
+    {
+      "path": "skills/phase/process-phase/scripts/phase_verification.py",
+      "sha256": "8d824fb572d3b19e84f9cb7994818b6e97cf9eacc15c726c2647fb0018d505ee"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "f26256cbfafa5d8b92f8eeccfb80fc3e87f7a5393c7f819ff05b7680b0ceec09"
+    },
+    {
+      "path": "tests/test_review_tool.py",
+      "sha256": "1143fa1091cb6f2b5dd6ce71d18bbbc828281c42b4027ee59b8c3bea9cf4982b"
+    }
+  ],
+  "head": "1f6e92f61daaccd45fbe2d8b3af58c54c5160644",
+  "kimi_phase_specs": [
+    ".planning/milestones/numbered-findings/notes/phase-1-spec.md"
+  ],
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the actual phase changes against the approved spec including amendment O4. The packet includes the complete patch, spec, and digests of changed files. Treat archived attempts as earlier evidence only. Identify any concrete correctness defects, with explicit F1. labels for findings and a terminal verdict.",
+  "subject": "phase",
+  "version": 1
+}

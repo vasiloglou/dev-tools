@@ -1,0 +1,55 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "All four phases are complete locally. The original two-phase attempt is retained at 428da021. Draft PR 182 is open. The owner accepts unusual detection misses. Ruling 006 requires all failing and affected cases on the repaired candidate after the two full runs. No fresh green full suite, merge to main, release or consumer activation is claimed."
+  ],
+  "created": "2026-12-17T05:57:30.717506+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/python-regex-review/notes/python-regex-review-plan.md",
+      "sha256": "573e9cfb993bb75f5043b6400d4f749fe09602b07bc68f3afdfe4757853bc96b"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/001-plan.md",
+      "sha256": "55d1307194b11267f1763b3a86e3f6a979a44c968db8add4f166777f74d00ba9"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/002-phase-1.md",
+      "sha256": "9139c2a632a7cfb85afe34211a0e2b3f021c9bca41a7ceef5752fb7b8242d1fb"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/003-phase-2.md",
+      "sha256": "cc2f774c8ec50a0a67d15d4188c9c2067c5c95f7b5c9da2996abf80ab8bd9dfc"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/004-plan.md",
+      "sha256": "714ce1ee0132af00418da0fa386386fbfd744243f7a78ae5d7b557784d84fc24"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/005-phase-3.md",
+      "sha256": "4764721e6af8a3b5da9f7429a2ef46447dac8c26753f77c8a1f6df03def9098a"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/006-plan.md",
+      "sha256": "0c56aadc0f9cd7c1d807477b5a905b8e61b600a7583f7f00f66e836dc8cbf722"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/007-phase-4.md",
+      "sha256": "466081a7c64e4a1161955a40ce7274613ba81b5d83be4b9bc41f62fd1bfa4c77"
+    },
+    {
+      "path": ".planning/milestones/python-regex-review/evidence/close/verification.json",
+      "sha256": "e9e661ca5ddd693d3f88514c43dfd32daee35cf8c165199826e43cd10878a764"
+    }
+  ],
+  "head": "0c74f0c4454c60f08e514568acdc9088945e2235",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently check whether the phase records and integrated evidence justify local milestone close under the owner-approved best-effort scope. Verify treatment of findings, limitations and questions. Use F1, F2 etc for concrete findings.",
+  "subject": "close",
+  "version": 1
+}
