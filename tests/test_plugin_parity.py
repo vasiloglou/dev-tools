@@ -902,7 +902,8 @@ def test_feature_install_preview(repo, provider, monkeypatch):
 
 
 @pytest.mark.parametrize("old,new,reason", [
-    ("print(json.dumps(report))", 'print(json.dumps(dict(report, features=report["features"][:-1])))',
+    ('if as_json:\n        print(json.dumps(report))',
+     'if as_json:\n        print(json.dumps(dict(report, features=report["features"][:-1])))',
      "feature rows"),
     ("except FeatureError as exc:\n        error = str(exc)",
      "except FeatureError:\n        return 0", "expected exit 2"),
