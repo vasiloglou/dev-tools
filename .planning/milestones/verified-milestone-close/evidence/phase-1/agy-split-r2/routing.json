@@ -1,0 +1,44 @@
+{
+  "diffs": [
+    "tests/test_workflow_routing_hooks.py",
+    "tests/test_workflow_routing_guard.py"
+  ],
+  "effort_control": {
+    "argv": [
+      "--effort",
+      "high"
+    ]
+  },
+  "events": 198,
+  "exit": 0,
+  "finished": "2026-12-17T05:47:21+00:00",
+  "input_bytes": 104169,
+  "input_sha256": "b104c01802c9f4501bedd18f5fc80022c4eebdc2f40a240d7e3c573aff23750f",
+  "marker": "END-176-routing-4aea14b7a7",
+  "marker_received": true,
+  "model": "gemini-4-neon-high",
+  "observed_model": "gemini-4-neon-high",
+  "part": "routing",
+  "reader_ranges": [
+    [
+      1,
+      77
+    ],
+    [
+      123,
+      337
+    ],
+    [
+      1341,
+      1887
+    ]
+  ],
+  "review_sha256": "589ade9738164aeb8ae9759dd675d26b1e66eefe17d246731a788e696b9d8411",
+  "reviewer": "agy",
+  "started": "2026-12-17T05:41:04+00:00",
+  "state": "done",
+  "task": "Check shallow history, ruling-only gates and wrong targets. Git uses literal pathspecs. Review phase 1 part 3/4 on its own merits. Routing and guard behavior, timing and regression coverage. Check the actual test changes for false confidence. Use the phase fixture and record-format paths. Native proof details are out of scope here. Static review only. No tests or tools. Give concrete file/line counterexamples and expected vs actual behavior. No speculation about omitted files. Prioritize material errors, at most four findings, under 550 words total. Use IDs F201, F202, etc. Do not report chunking as a defect. Only if the last field is visible, copy its value exactly before your terminal verdict. Finish promptly.",
+  "verdict": "VERDICT: CHANGES_REQUESTED",
+  "wire_bytes": 112589,
+  "wire_sha256": "3d5df5400370295ed8ca54261148fd85bd160d140037d2f37bc09990adeb5f15"
+}
