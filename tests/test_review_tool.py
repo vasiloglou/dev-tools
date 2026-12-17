@@ -3774,6 +3774,29 @@ def test_plan_triage_numbered_findings_prose(tmp_path, panel, body, ids):
     assert set(replay) == {("agy", fid) for fid in ids}
 
 
+@pytest.mark.parametrize("example", [
+    "```md\n    ```\n    example\n```",
+    "```md\n    ```\n    F9. Example\n    ```\n```",
+    "~~~md\n\t~~~\n    F9. Example\n  ~~~",
+    "    ```md\n   F9. Example\n    ```",
+    "\t```md\n    F9. Example\n    ```",
+    "    ~~~md\n        ~~~\n    F9. Example\n    ~~~",
+])
+def test_plan_triage_numbered_findings_fence_columns(tmp_path, panel, example):
+    answer = f"1. **First**\n{example}\n2. **Second**\nVERDICT: CHANGES_REQUESTED\n"
+    answers = {"agy": answer}
+    first = plan_row("agy")
+    partial = plan_ledger(first)
+    check = panel[0]["check_ledger"]
+    replay = panel[0]["plan_ledger"]
+    assert "agy: missing F2" in check(tmp_path, partial, True, plan_answers=answers)[1]
+    with pytest.raises(panel[0]["Stop"], match="missing F2"):
+        replay(tmp_path, partial.encode(), answers, set(), True)
+    complete = plan_ledger(first, plan_row("agy", "F2"))
+    assert not check(tmp_path, complete, True, plan_answers=answers)[1]
+    assert set(replay(tmp_path, complete.encode(), answers, set(), True)) == {("agy", "F1"), ("agy", "F2")}
+
+
 def test_plan_triage_numbered_findings_compatibility_and_seats(tmp_path, panel):
     check = panel[0]["check_ledger"]
     answers = {

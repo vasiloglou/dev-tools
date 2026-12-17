@@ -3174,7 +3174,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")
         observed(problems, [])
         ids = observed([r["Id"] for r in rows], ["F1", "F2"])
         missing = check(self.root, header + first, True, plan_answers=replies)[1]
-        numbered = {"agy": "1. **Missing case**\n3.x fails\n    ~~~\n    F9. Example\n    ~~~\n- - -\n2. **Missing flag**\nVERDICT: CHANGES_REQUESTED\n"}
+        numbered = {"agy": "1. **Missing case**\n\t~~~\n   F9. Example\n    ~~~\n3.x fails\n~~~\n    ~~~\n~~~\n- - -\n2. **Missing flag**\nVERDICT: CHANGES_REQUESTED\n"}
         observed(check(self.root, complete.replace("| codex |", "| agy |"), True, plan_answers=numbered)[1], [])
         partial = header + first.replace("| codex |", "| agy |")
         observed(check(self.root, partial, True, plan_answers=numbered)[1], ["agy: missing F2"])

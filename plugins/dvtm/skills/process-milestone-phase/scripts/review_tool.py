@@ -2847,26 +2847,41 @@ def says_none(text: str) -> bool:
     return any(line.strip() == NO_FINDINGS for line in text.splitlines())
 
 
+def _review_lines(answer):
+    """Ignore fenced examples, measuring nested fences from the list content column."""
+    fence = None
+    content = 0
+    for raw in answer.splitlines():
+        line = raw.expandtabs(4)
+        indent = len(line) - len(line.lstrip(" "))
+        marker = re.match(r"(`{3,}|~{3,})(.*)", line[indent:])
+        if fence:
+            delimiter, base = fence
+            if not line.strip() or indent >= base:
+                if (indent < base + 4 and marker and marker[1].startswith(delimiter)
+                        and not marker[2].strip()):
+                    fence = None
+                continue
+            # Dedenting out of a list ends an unclosed example inside it.
+            fence = None
+        if marker and not (marker[1][0] == "`" and "`" in marker[2]):
+            if content and indent >= content:
+                base = content
+            else:
+                base = indent if indent >= 4 else 0
+            fence = marker[1], base
+            continue
+        if line and not indent:
+            item = re.match(r"(?:[0-9]+[.)]|[-*+]) +", line)
+            content = item.end() if item else 0
+        yield raw
+
+
 def declarations(answer):
     """Read one seat's finding IDs, raising ValueError for ambiguous numbering."""
     labels, summaries, numbered = [], [], []
     competing_list = False
-    fence = None
-    for line in answer.splitlines():
-        marker = re.match(r"([ \t]*)(`{3,}|~{3,})", line)
-        if fence:
-            delimiter, indent = fence
-            # A nested example ends when the answer returns to the outer list.
-            if indent and line.strip() and not line.startswith(indent):
-                fence = None
-            else:
-                if marker and marker[2].startswith(delimiter) and not line[marker.end():].strip():
-                    fence = None
-                continue
-        if marker and not (marker[2][0] == "`" and "`" in line[marker.end():]):
-            indent = marker[1] if len(marker[1].expandtabs(4)) >= 4 else ""
-            fence = marker[2], indent
-            continue
+    for line in _review_lines(answer):
         item = re.sub(r"^\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|\s*)?", "", line)
         label = re.match(r"[*_\x60\[]*(F[0-9]+[a-z]?)(?:[*_\x60\]]+|[.):]|\s*[|–—-]|$)", item)
         if not label:
