@@ -275,6 +275,22 @@ the finished round under `notes/reviews/`. Run `milestone attest-close`
 with the same selectors and a fresh `--expect TOKEN`. It reads existing
 review evidence. It grants no authority.
 
+For each close finding extend the existing `FINDINGS.md` row with a stable
+`Key`, the exit requirement ID in `Criterion`, `Reproducer`, `Owner`,
+`Target` for a deferral, and `Artifact` and `Evidence` as tracked
+`path@sha256` at the reviewed revision. Set `Impact` to `none` or one of
+`wrong-answer`, `data-loss`, `safety`, `resource`, `missing-evidence`.
+These impacts block close until fixed. Cite the successful regression
+command in `Notes` and verify the repair commit. Keep deferred hardening
+with its owner and target unless evidence changes or required impact is
+demonstrated. Use `No findings.` for a clean round.
+
+For each later round include the original inputs and one `--file` for
+each earlier ledger with findings. Summarize changes, verified repairs
+and remaining risks in `--question`. Require the full independent review
+on every fresh candidate. Stop and escalate unresolved blockers when the
+grant runs out. A timeout never authorizes close.
+
 Obtain the separate ruling. End `notes/close-ruling.md` with `dvt-decision`
 and a JSON object containing `project`, `planning_dir`, `milestone`, `scope`
 set to `close`, `plan_sha256`, `attestation_sha256` and `decision` set to

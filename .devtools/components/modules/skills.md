@@ -285,39 +285,42 @@ Drive one authorized, measured Codex App Server turn from a trusted supervisor.
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
 | `Blocked` | class(Exception) | 47 | A public, redacted pending condition. |
-| `ConfigurationDrift` | class(Blocked) | 51 | Only verified, disabled configurations can reach this comparison. |
-| `require(ok, correction)` | function | 55 | (no docstring) |
-| `at_checkout(repo, branch, project, *, directory)` | function | 65 | (no docstring) |
-| `outside_git(directory)` | function | 83 | (no docstring) |
-| `safe_name(name)` | function | 91 | (no docstring) |
-| `validate(route, work)` | function | 110 | (no docstring) |
-| `check_directories(route, roots)` | function | 128 | (no docstring) |
-| `replace_file(root, relative, data, authorize_edit)` | function | 139 | Replace at an anchored parent descriptor, including across authority rechecks. |
-| `save(state, book)` | function | 206 | (no docstring) |
-| `capacity(book)` | function | 210 | Every attempt consumes a startup. Older grants charge every attempt as a turn too. |
-| `ledger(state, limit, *, settling, max_startups)` | function | 218 | (no docstring) |
-| `Peer` | class | 308 | Nonblocking newline framing with one deadline across all reads and writes. |
-| `Peer.ready(self, write)` | method | 319 | (no docstring) |
-| `Peer.send(self, message)` | method | 326 | (no docstring) |
-| `Peer.read(self)` | method | 336 | (no docstring) |
-| `Peer.call(self, method, **params)` | method | 350 | (no docstring) |
-| `connect(cli, repo, env, deadline)` | function | 366 | (no docstring) |
-| `catalog(peer, method, **params)` | function | 388 | (no docstring) |
-| `feature_list(peer, session)` | function | 402 | (no docstring) |
-| `server_list(peer, session, discovered)` | function | 414 | (no docstring) |
-| `trace_ready(trace, route, session)` | function | 429 | Return false only for an absent rollout or an unfinished first line. |
-| `verified_thread(peer, route, qualification, previous, row, persist)` | function | 452 | (no docstring) |
-| `write_request(peer, message, event, work, authorize_now)` | function | 515 | (no docstring) |
-| `measured_turn(peer, route, work, row, trace, journal, persist, authorize_now)` | function | 528 | (no docstring) |
-| `route_digest(route, project, cli, inode, mtime_ns)` | function | 603 | (no docstring) |
-| `route_id(route, cli, project)` | function | 608 | (no docstring) |
-| `check_location(route, project)` | function | 613 | (no docstring) |
-| `check_audit(receipt, number, row)` | function | 618 | (no docstring) |
-| `bound_unit(row, route, work, project, fingerprint, prior_route)` | function | 627 | (no docstring) |
-| `settle(route, work, confirm, *, prior_route)` | function | 643 | Record a trusted private audit of the exact last reservation, without dispatch. |
-| `drive(route, work, authorize, *, prior_route, requalify_for, deadline)` | function | 694 | Reserve one launch, mediate its writes and return only measured public evidence. |
-| `advance(route, selection, supervisor)` | function | 1095 | Advance one selected workflow under fresh authority in the supervisor's process. |
-| `main(argv)` | function | 1109 | (no docstring) |
+| `BudgetStop` | class(Blocked) | 51 | The milestone needs an owner decision before further paid work. |
+| `ConfigurationDrift` | class(Blocked) | 55 | Only verified, disabled configurations can reach this comparison. |
+| `require(ok, correction)` | function | 59 | (no docstring) |
+| `at_checkout(repo, branch, project, *, directory)` | function | 69 | (no docstring) |
+| `outside_git(directory)` | function | 87 | (no docstring) |
+| `safe_name(name)` | function | 95 | (no docstring) |
+| `validate(route, work)` | function | 123 | (no docstring) |
+| `check_directories(route, roots)` | function | 141 | (no docstring) |
+| `replace_file(root, relative, data, authorize_edit)` | function | 152 | Replace at an anchored parent descriptor, including across authority rechecks. |
+| `save(state, book)` | function | 219 | (no docstring) |
+| `budget_balance(book, action)` | function | 223 | Count every reservation, including interrupted work. Never refund an uncertain launch. |
+| `milestone_usage(route)` | function | 241 | Return only aggregate charges and remaining authority to the trusted supervisor. |
+| `capacity(book)` | function | 251 | Every attempt consumes a startup. Older grants charge every attempt as a turn too. |
+| `ledger(state, limit, *, settling, max_startups, budget)` | function | 259 | (no docstring) |
+| `Peer` | class | 352 | Nonblocking newline framing with one deadline across all reads and writes. |
+| `Peer.ready(self, write)` | method | 363 | (no docstring) |
+| `Peer.send(self, message)` | method | 370 | (no docstring) |
+| `Peer.read(self)` | method | 380 | (no docstring) |
+| `Peer.call(self, method, **params)` | method | 394 | (no docstring) |
+| `connect(cli, repo, env, deadline)` | function | 410 | (no docstring) |
+| `catalog(peer, method, **params)` | function | 432 | (no docstring) |
+| `feature_list(peer, session)` | function | 446 | (no docstring) |
+| `server_list(peer, session, discovered)` | function | 458 | (no docstring) |
+| `trace_ready(trace, route, session)` | function | 473 | Return false only for an absent rollout or an unfinished first line. |
+| `verified_thread(peer, route, qualification, previous, row, persist)` | function | 496 | (no docstring) |
+| `write_request(peer, message, event, work, authorize_now)` | function | 559 | (no docstring) |
+| `measured_turn(peer, route, work, row, trace, journal, persist, authorize_now)` | function | 572 | (no docstring) |
+| `route_digest(route, project, cli, inode, mtime_ns)` | function | 647 | (no docstring) |
+| `route_id(route, cli, project)` | function | 652 | (no docstring) |
+| `check_location(route, project)` | function | 657 | (no docstring) |
+| `check_audit(receipt, number, row)` | function | 662 | (no docstring) |
+| `bound_unit(row, route, work, project, fingerprint, prior_route)` | function | 671 | (no docstring) |
+| `settle(route, work, confirm, *, prior_route)` | function | 687 | Record a trusted private audit of the exact last reservation, without dispatch. |
+| `drive(route, work, authorize, *, prior_route, requalify_for, deadline)` | function | 738 | Reserve one launch, mediate its writes and return only measured public evidence. |
+| `advance(route, selection, supervisor)` | function | 1191 | Advance one selected workflow under fresh authority in the supervisor's process. |
+| `main(argv)` | function | 1207 | (no docstring) |
 
 ## skills.commit-checks.scripts.audit — `skills/commit-checks/scripts/audit.py`
 Components: commits.audit
@@ -2363,27 +2366,28 @@ Live finalization and public replay for selected native units.
 | `target_base(db, branch)` | function | 116 | (no docstring) |
 | `begin(m, pl, receipt, args)` | function | 126 | (no docstring) |
 | `findings(helper, db, ledger, answer, reviewed, tested)` | function | 137 | (no docstring) |
-| `single_review(helper, run, peer, settings, raw, rendered, answer)` | function | 166 | Validate the completed run and return the reviewer credited for this round. |
-| `Verification` | class | 188 | Bind both structures to their own selection, tested revision and retained artifacts. |
-| `Verification.read(self, path, code)` | method | 203 | (no docstring) |
-| `Verification.results(self, rev)` | method | 211 | (no docstring) |
-| `Verification.review(self, live, panel)` | method | 244 | (no docstring) |
-| `Verification.review_round(self, helper, script, prefix, prior, reviewer, panel, latest, live)` | method | 272 | Rebuild the reviewed inputs from Git, including each earlier repair's actual starting point. |
-| `Verification.review_inputs(self, helper, prefix, base, reviewed, brief)` | method | 345 | (no docstring) |
-| `Verification.status(self, script, prefix, superseded)` | method | 372 | Only the old unit verification may have been replaced after its full diff was reviewed. |
-| `Verification.policy_checks(self, policy_base, target)` | method | 383 | Check committed gate selection and start bindings without executing a historical runner. |
-| `Verification.inspect(self, rev, policy_base, target)` | method | 409 | (no docstring) |
-| `Verification.live(self, pl, args, state, nn, folder, binding)` | method | 452 | (no docstring) |
-| `Verification.replay(self, rev, path, citations, extra)` | method | 479 | (no docstring) |
-| `phase_check(m, state)` | function | 515 | (no docstring) |
-| `replay(m, state, rev, path, citations)` | function | 522 | (no docstring) |
-| `question_sweep(questions, sweep)` | function | 531 | (no docstring) |
-| `close_check(m, state, rev)` | function | 540 | (no docstring) |
-| `attest(m, state, pl, args, close, reroute)` | function | 588 | (no docstring) |
-| `close_record(m, state, *, refresh)` | function | 606 | (no docstring) |
-| `roadmap_selection(db, pl, nn, path, rev, *, entry)` | function | 644 | (no docstring) |
-| `roadmap(db, pl, args, nn, state, path)` | function | 686 | (no docstring) |
-| `roadmap_replay(db, pl, nn, path)` | function | 698 | Follow the original state transition, even if the project later changes settings. |
+| `single_review(helper, run, peer, settings, raw, rendered, answer)` | function | 167 | Validate the completed run and return the reviewer credited for this round. |
+| `Verification` | class | 189 | Bind both structures to their own selection, tested revision and retained artifacts. |
+| `Verification.read(self, path, code)` | method | 204 | (no docstring) |
+| `Verification.results(self, rev)` | method | 212 | (no docstring) |
+| `Verification.review(self, live, panel)` | method | 245 | (no docstring) |
+| `Verification.review_round(self, helper, script, prefix, prior, reviewer, panel, latest, live)` | method | 276 | Rebuild the reviewed inputs from Git, including each earlier repair's actual starting point. |
+| `Verification.close_findings(self, helper, rows, reviewed)` | method | 353 | Carry verified dispositions across rounds, independent of reviewer numbering. |
+| `Verification.review_inputs(self, helper, prefix, base, reviewed, brief)` | method | 388 | (no docstring) |
+| `Verification.status(self, script, prefix, superseded)` | method | 419 | Only the old unit verification may have been replaced after its full diff was reviewed. |
+| `Verification.policy_checks(self, policy_base, target)` | method | 430 | Check committed gate selection and start bindings without executing a historical runner. |
+| `Verification.inspect(self, rev, policy_base, target)` | method | 456 | (no docstring) |
+| `Verification.live(self, pl, args, state, nn, folder, binding)` | method | 499 | (no docstring) |
+| `Verification.replay(self, rev, path, citations, extra)` | method | 526 | (no docstring) |
+| `phase_check(m, state)` | function | 562 | (no docstring) |
+| `replay(m, state, rev, path, citations)` | function | 569 | (no docstring) |
+| `question_sweep(questions, sweep)` | function | 578 | (no docstring) |
+| `close_check(m, state, rev)` | function | 587 | (no docstring) |
+| `attest(m, state, pl, args, close, reroute)` | function | 635 | (no docstring) |
+| `close_record(m, state, *, refresh)` | function | 653 | (no docstring) |
+| `roadmap_selection(db, pl, nn, path, rev, *, entry)` | function | 691 | (no docstring) |
+| `roadmap(db, pl, args, nn, state, path)` | function | 733 | (no docstring) |
+| `roadmap_replay(db, pl, nn, path)` | function | 745 | Follow the original state transition, even if the project later changes settings. |
 
 ## skills.phase.process-phase.scripts.review_tool — `skills/phase/process-phase/scripts/review_tool.py`
 Components: review.rounds

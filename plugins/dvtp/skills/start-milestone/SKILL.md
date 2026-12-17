@@ -84,6 +84,12 @@ the process-milestone close protocol in the plan before its ruling. Select
 the driver, focused gates and slow cadence at each version 2 spec gate.
 The earlier native checkpoint alone could not establish the final review.
 
+At intake the owner may set a milestone budget for implementation, recovery
+and review attempts, elapsed time and spend. Bind it to the approved plan
+using the coders skill. Report usage and remaining authority on resume and
+after each attempt. Without a grant, keep explicit approvals. Publication,
+credentials, new accounts and exceptions always need separate authority.
+
 Include required private token capture in each numbered phase. Before handing off implementation, follow the arm and live driver check in the process-milestone-phase skill. Require its completed-run check before accepting the phase record or advancing, including in auto mode. A missing observation blocks completion.
 
 For an unattended walk, bind the external supervisor, installed provider, approved ordered phases, separate review capacity and checkpoint protocol at intake. When the owner also authorized execution, after the plan gate the ongoing supervisor calls the coders skill’s `advance(route, selection, supervisor)` in the approved checkout. Return a pending prerequisite if that integration is unavailable.

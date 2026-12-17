@@ -48,6 +48,10 @@ class Blocked(Exception):
     """A public, redacted pending condition."""
 
 
+class BudgetStop(Blocked):
+    """The milestone needs an owner decision before further paid work."""
+
+
 class ConfigurationDrift(Blocked):
     """Only verified, disabled configurations can reach this comparison."""
 
@@ -94,8 +98,17 @@ def safe_name(name):
 
 
 def _route_fields(route):
-    require(type(route) is dict and route.keys() - {"max_startups"} == ROUTE,
+    require(type(route) is dict and route.keys() - {"max_startups", "milestone_budget"} == ROUTE,
             "Supply the supported route and work fields.")
+    if "milestone_budget" in route:
+        limits = route["milestone_budget"]
+        counters = {"implementation", "recovery", "review", "seconds", "micro_usd"}
+        require(type(limits) is dict and limits.keys() == counters | {"milestone", "plan_sha256", "costs"}
+                and capture.SLUG.fullmatch(limits["milestone"]) and history.SHA.fullmatch(limits["plan_sha256"])
+                and type(limits["costs"]) is dict
+                and limits["costs"].keys() == {"qualification", "implementation", "recovery", "review"}
+                and all(type(n) is int and n >= 0 for n in [*(limits[k] for k in counters), *limits["costs"].values()]),
+                "Supply the approved milestone budget and enforceable costs.")
     require(all(isinstance(route[k], str) and route[k].strip() for k in ROUTE - {"reviews", "max_turns", "timeout"})
             and history.MODEL.fullmatch(route["model"]) and route["model"].startswith(("gpt-", "codex-", "o"))
             and "/" not in route["model"] and route["version"] == VERSION and route["producer"] == "controller"
@@ -207,6 +220,34 @@ def save(state, book):
     replace_file(state, "controller.json", history.serialize(book))
 
 
+def budget_balance(book, action=None):
+    """Count every reservation, including interrupted work. Never refund an uncertain launch."""
+    budget = book["budget"]
+    limits = budget["limits"]
+    # A confirmed pre-dispatch refusal uses only its approved startup slot.
+    attempts = [r["purpose"] for r in book["attempts"]
+                if not (r.get("charge") == "startup" and r["status"] == "refused")] + budget["actions"]
+    used = dict(implementation=attempts.count("implementation"), recovery=attempts.count("recovery"),
+                review=attempts.count("review"), seconds=int(time.time() - budget["start"]))
+    costs = limits["costs"]
+    used["micro_usd"] = sum(costs[k] for k in attempts)
+    left = {k: max(0, limits[k] - n) for k, n in used.items()}
+    if action and (not 0 <= used["seconds"] < limits["seconds"] or not left.get(action, 1)
+                   or used["micro_usd"] + costs[action] > limits["micro_usd"]):
+        raise BudgetStop("Milestone budget exhausted. Escalate remaining blockers.")
+    return dict(used=used, remaining=left)
+
+
+def milestone_usage(route):
+    """Return only aggregate charges and remaining authority to the trusted supervisor."""
+    _route_fields(route)
+    check_directories(route)
+    with ledger(Path(route["state"]), route["max_turns"], settling=True) as book:
+        require("budget" in book and book["budget"]["limits"] == route.get("milestone_budget"),
+                "Restore the milestone budget.")
+        return budget_balance(book)
+
+
 def capacity(book):
     """Every attempt consumes a startup. Older grants charge every attempt as a turn too."""
     rows = book["attempts"]
@@ -215,7 +256,7 @@ def capacity(book):
 
 
 @contextmanager
-def ledger(state, limit, *, settling=False, max_startups=None):
+def ledger(state, limit, *, settling=False, max_startups=None, budget=None):
     lock = state / "controller.lock"
     fd = os.open(lock, (0 if settling else os.O_CREAT) | os.O_NOFOLLOW | os.O_RDWR, 0o600)
     with os.fdopen(fd, "rb+") as stream:
@@ -236,13 +277,15 @@ def ledger(state, limit, *, settling=False, max_startups=None):
             stream.flush()
             os.fsync(stream.fileno())
             book = dict(version=1, limit=limit, attempts=[])
+            if budget is not None:
+                book["budget"] = dict(limits=deepcopy(budget), start=time.time(), actions=[])
             if max_startups is not None:
                 book["max_startups"] = max_startups
             save(state, book)
         else:
             require(marker == b"1", "Inspect the retained launch marker.")
             book = history.decode((state / "controller.json").read_bytes())
-        require(book.keys() - {"max_startups"} == {"version", "limit", "attempts"} and book["version"] == 1
+        require(book.keys() - {"max_startups", "budget"} == {"version", "limit", "attempts"} and book["version"] == 1
                 and type(book.get("max_startups", 1)) is int and book.get("max_startups", 1) > 0
                 and type(book["limit"]) is int and type(book["attempts"]) is list,
                 "Inspect the retained launch ledger.")
@@ -300,6 +343,7 @@ def ledger(state, limit, *, settling=False, max_startups=None):
         require(not runs, "Reconcile the retained journal with the launch ledger.")
         book["limit"] = min(limit, book["limit"])
         if not settling:
+            require(book.get("budget", {}).get("limits") == budget, "Restore the original milestone budget.")
             require(book.get("max_startups") == max_startups, "Restore the original startup cap.")
             require(capacity(book), "Controller launch cap reached.")
         yield book
@@ -718,8 +762,14 @@ def drive(route, work, authorize, *, prior_route=None, requalify_for=None, deadl
         fingerprint = route_id(route, cli, project)
         purpose = work["purpose"]
         check_directories(route)
-        with ledger(state, route["max_turns"], max_startups=route.get("max_startups")) as book:
+        limits = route.get("milestone_budget")
+        with ledger(state, route["max_turns"], max_startups=route.get("max_startups"), budget=limits) as book:
             rows = book["attempts"]
+            if limits:
+                require(work["milestone"] == limits["milestone"], "Restore the approved milestone.")
+                budget_balance(book, purpose)
+                remaining = book["budget"]["start"] + limits["seconds"] - time.time()
+                deadline = min(deadline, time.monotonic() + remaining)
             # Each journal retains its pending unit across activity in the other.
             latest = {r["journal"]: r for r in rows if r["status"] != "refused"}
             previous = latest.get("qualification.json", {})
@@ -807,7 +857,7 @@ def _progress_route(route, measured):
         _route_fields(route)
         paths = ("repo", "state", "trace_root", "executable")
     require(all(type(value) is str and value and value == value.strip() and "\0" not in value
-                for key, value in route.items() if key not in {"reviews", "max_turns", "max_startups", "timeout"})
+                for key, value in route.items() if key not in {"reviews", "max_turns", "max_startups", "timeout", "milestone_budget"})
             and all(Path(route[k]).is_absolute() and str(Path(route[k])) == route[k]
                     and ".." not in Path(route[k]).parts for k in paths),
             "Supply canonical route strings.")
@@ -927,19 +977,55 @@ class _Progress:
             self.expected_recovery = False
         return state
 
+    def review(self, stage, unit):
+        limits = self.route.get("milestone_budget")
+        if not limits:
+            return self.host.review(stage, unit)
+        repo, state = Path(self.route["repo"]), Path(self.route["state"])
+        with ledger(state, self.route["max_turns"], settling=True) as book:
+            budget = book["budget"]
+            attempts = book["attempts"]
+            require(budget["limits"] == limits and limits["milestone"] == self.selection["milestone"]
+                    and attempts and all(r["status"] not in INCONCLUSIVE and r["repo"] == str(repo)
+                                         and r["branch"] == self.route["branch"] and r["project"] == self.project
+                                         for r in attempts),
+                    "Reconcile milestone authority before review.")
+            if stage == "close-review" and "checkpoint" in budget:
+                last = budget["checkpoint"]
+                if (last["head"] == history.git(repo, "rev-parse", "HEAD").strip().decode()
+                        and not history.git(repo, "status", "--porcelain")
+                        and self.host.review_current(stage, unit) is True):
+                    return last["result"]
+            action = "recovery" if stage == "close-recovery" else "review"
+            budget_balance(book, action)
+            budget["actions"].append(action)
+            budget.pop("checkpoint", None)
+            save(state, book)
+            ok = (self.host.stage(stage, unit, None) if action == "recovery" else self.host.review(stage, unit))
+            if time.time() >= budget["start"] + limits["seconds"]:
+                raise BudgetStop("Milestone budget expired.")
+            if (stage == "close-review" and (ok is True or ok == "repair-evidence")
+                    and not history.git(repo, "status", "--porcelain")):
+                budget["checkpoint"] = dict(head=history.git(repo, "rev-parse", "HEAD").strip().decode(), result=ok)
+                save(state, book)
+            return ok
+
     def effect(self, unit, stage, evidence=None):
         self.authorize(unit, stage)
         self.eligible(repair=None if stage == "affected-gates" else stage == "repair")
         # A review, repair or host checkpoint may have invalidated the original proof.
         proof = _measured_proof(*evidence) if evidence else None
-        if stage in {"diff", "close-review"}:
-            ok = self.host.review(stage, unit)
+        if stage in {"diff", "close-review", "close-recovery"}:
+            ok = self.review(stage, unit)
         else:
             expected = proof if stage == "attest" else None
             supplied = deepcopy(expected)
             ok = self.host.stage(stage, unit, supplied)
             require(supplied == expected, "Restore the verified completion proof.")
         self.current()
+        if stage == "close-review" and "milestone_budget" in self.route and ok == "repair-evidence":
+            self.eligible()
+            return ok
         require(ok is True, f"Reconcile the {stage} checkpoint.")
 
         if stage in {"complete", "local-close"}:
@@ -1056,6 +1142,12 @@ class _Progress:
 
     def run(self):
         self.authorize(None, "admission")
+        if self.verify["capture"] and (Path(self.route["state"]) / "controller.lock").exists():
+            with ledger(Path(self.route["state"]), self.route["max_turns"], settling=True) as book:
+                limits = self.route.get("milestone_budget")
+                require(book.get("budget", {}).get("limits") == limits
+                        and (not limits or limits["milestone"] == self.selection["milestone"]),
+                        "Restore the original milestone budget.")
         checkpoint = self.state()
         self.prefix = checkpoint["completed"]
         self.expected_recovery = checkpoint["recovery"]
@@ -1088,7 +1180,11 @@ class _Progress:
             self.eligible()
             if not remaining:
                 self.effect(None, "plan")
-            for stage in ("exit-gates", "close-review", "sweep", "close-ruling", "close-record", "close"):
+            self.effect(None, "exit-gates")
+            while self.effect(None, "close-review") == "repair-evidence":
+                self.effect(None, "close-recovery")
+                self.effect(None, "exit-gates")
+            for stage in ("sweep", "close-ruling", "close-record", "close"):
                 self.effect(None, stage)
 
 
@@ -1099,6 +1195,8 @@ def advance(route, selection, supervisor):
         walk = _Progress(route, selection, supervisor)
         walk.run()
         return dict(status="completed")
+    except BudgetStop:
+        raise Blocked(f"Milestone budget exhausted at {walk.boundary}. Escalate unresolved blockers.") from None
     except ConfigurationDrift:
         raise
     except Exception:

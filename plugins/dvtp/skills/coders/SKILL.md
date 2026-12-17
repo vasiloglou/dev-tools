@@ -181,6 +181,27 @@ The CLI can reserve a canonical rollout filename under the approved trace root b
 
 Verify the model's work independently after a completed implementation. The public result contains status, observed count and event order. Private `controller.json` retains one row per reservation in `attempts`. For milestone attestation select the completed implementation or recovery row for the unit. Supply its `session`, its `run` as `completed`, and the absolute path formed from `state` and its `journal`. Use the separate `qualification.json` journal for no-edit qualification evidence. The stored session is also the thread ID for approved archival. Keep the journal and launcher state through interruptions. A known gap needs a charged, newly authorized recovery turn for the same checkout, project, branch, milestone and phase. Archive only the identified finished helper under the owner's retention scope.
 
+#### Optional milestone budget
+
+Before qualification, bind the owner's ceilings to a dedicated private route.
+For example, with costs in millionths of a US dollar, set
+
+```python
+route["milestone_budget"] = dict(
+    milestone=name, plan_sha256=approved_plan_digest, implementation=4, recovery=1,
+    review=3, seconds=3600, micro_usd=5000000,
+    costs=dict(qualification=100000, implementation=600000, recovery=500000, review=500000))
+```
+
+The supervisor must verify the plan digest and enforce the maximum cost and
+deadline for each operation, including the entire independent panel. Stop
+if either bound is unknown. The controller reserves each maximum before
+dispatch and counts elapsed time from the first reservation, including
+interruptions. Phase edits and repairs use implementation attempts. Gap
+recovery and close evidence corrections use recovery attempts. Display
+`milestone_usage(route)` between operations for used and remaining amounts.
+Keep the original limits and all existing authorization checks on resume.
+
 #### Recover an interrupted unit
 
 A reservation left `reserved`, `starting` or `uncertain` blocks every launch. Use the same private state directory. The trusted external supervisor must independently establish that the exact driver has stopped, determine its effects, reconcile spend and remaining capacity, audit the affected files and confirm current authority for the bound unit and branch. Keep the private evidence. If any answer is unknown, keep the reservation pending.
@@ -239,6 +260,14 @@ Supply these seven synchronous callbacks in trusted application code. Serialize 
 | `work(unit, stage)` | Return the existing drive work dictionary for implementation, repair or recovery. Repair uses purpose implementation. For roadmap `02.1` use milestone `roadmap.02.1` and phase `phase-02`. |
 | `stage(stage, unit, proof=None)` | Perform or verify the named operation through the project's existing workflow entry points. Verify the actual exit and durable outputs before acknowledging it. At native attest, pipe the private proof (journal, session, completed) to the installed verifier on stdin for selected capture. |
 | `review(stage, unit)` | At diff or close-review, verify the independently authorized review of the exact revision, including its findings ledger and any required panel. Reuse a verified current round on resume. Launch a new round only with current approval and capacity. Report findings needing repair in state. Keep close review separate. |
+
+With a milestone budget, `review_current(stage, unit)` must reverify the
+saved close result against the unchanged clean checkout and current policy
+without launching a review. Return `True` only for that exact result.
+For a verified evidence-only gap, `review` may return `"repair-evidence"`.
+The controller then reserves a separately authorized `stage("close-recovery", None, None)`
+to correct and verify only the evidence, repeats exit gates and requires a
+fresh independent review. Escalate unresolved blockers on exhaustion.
 
 For milestone work, `plan` verifies the plan gate. `prepare` covers admission, harvest, spec and ruling; `ready` verifies dependencies, the approved spec and remaining authority. After the measured worker stops, the installed controller rechecks its fresh reservation and matching observed journal run. The host runs `gates`, the independent `diff` review, any bounded repair and `affected-gates`, then `refactoring`. A diff finding sets repair for one authorized repair. Keep it set through dispatch. Run affected gates even if the repair clears the flag, and require a clear flag when those gates finish. A repair flag at admission, completion or any other stage leaves progress pending. If the native verifier needs another authorized review, leave the checkpoint pending until its requirements are satisfied. Run selected `attest`, then `record`, `commit` and `complete` under the project protocol. Publish the checked completion receipt before returning from complete. The loop reads eligibility again. Milestone close runs `exit-gates`, `close-review`, `sweep`, `close-ruling`, `close-record` and `close` with unit None, including the applicable close attestation and record commit. A refused close checkpoint reports `close-reconciliation`. Findings from close-review leave the walk pending there before sweep. Reconcile them through the close workflow before resuming.
 
