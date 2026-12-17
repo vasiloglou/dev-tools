@@ -95,9 +95,9 @@
     {
       "root": "devtools/ci_local.sh",
       "reason": "The local CI shell runner is outside the Python reader\u2019s language coverage.",
-      "inventory_sha256": "52247584939b0e8f1c68d37b66d8834f813c1f270bc15d34df7fd262005105d3",
+      "inventory_sha256": "36960fc206c2e844befce3e0ce7d52dd0fb86527d7c35be46fc830bb8b0ca1d9",
       "ruling": ".devtools/components/scope-rulings/ci-local.json",
-      "ruling_sha256": "f793697e94147c91b596aca2779a5e1bcc462dda8253037953bbee7e64956744"
+      "ruling_sha256": "165514d066e734f3d33b676d834d05a699cb16055ad7b9d399964ed2627d8ead"
     },
     {
       "root": "examples/dependency-exposure",
@@ -137,16 +137,16 @@
     {
       "root": "plugins/dvtm",
       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
-      "inventory_sha256": "6397246c42c8a960bf5589eefe09ae5625eb953f25028c793370b8fb323e0b84",
+      "inventory_sha256": "42d873ee87d03755fc3ab4956dc239532f4b58c24855586ffac082f20e4e71f6",
       "ruling": ".devtools/components/scope-rulings/generated-dvtm.json",
-      "ruling_sha256": "f94297ec0cec6985ff83353039c3519240ffc0ec69e3320e834be06e08abfad2"
+      "ruling_sha256": "c4ac02e0bc6b10c208458fd2b6434ed7e199280490de5d3b9f2165f79707d3e6"
     },
     {
       "root": "plugins/dvtp",
       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
-      "inventory_sha256": "515641a75f82e43ad2e76ff2ef6de488dacacc2caf143d6004bb3ee557b251b9",
+      "inventory_sha256": "93555bac4b458f6066e4120358fea9c63f958d0e32693a4131f5680b81078363",
       "ruling": ".devtools/components/scope-rulings/generated-dvtp.json",
-      "ruling_sha256": "b7f7dd96cc55463a46910890f288cdc19c921fc74e418d77678036cfb9c32f24"
+      "ruling_sha256": "ed43d6fee69f42641aa383e364859968427e07c053da5f309a1ddbd50d051e6f"
     }
   ]
 }

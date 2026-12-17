@@ -153,7 +153,7 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <skill>/scripts/review_tool.py run <dir>
   Codex driving gets Claude Code in print mode, in plan mode (`claude -p
   --permission-mode plan`). A fresh session of the same tool is not independent
   (`agent-delegation.md`). `--reviewer` overrides it for one run.
-- **Related Codex rounds.** Use `run reviews/phase-1-r1 --reviewer codex`
+- **Related Codex, Claude and agy rounds.** Use `run reviews/phase-1-r1 --reviewer codex`
   and repeat with a new brief in `phase-1-r2`. For read-only verification
   use `brief reviews/check-r1 --subject verification` with `--file` and
   `--question`. Name the finding IDs and changed files in the follow-up.
@@ -163,9 +163,12 @@ ${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <skill>/scripts/review_tool.py run <dir>
   mismatched, the run stops without a paid retry. Earlier one-shot or failed
   runs start a new series. Use `--no-reuse-session` for an independent
   replacement and `--reuse-session` to require continuity after round one.
+  Claude keeps plan mode with Read, Grep, Glob and Bash. Slash commands,
+  Chrome and MCP servers are disabled for automated reviews. agy receives
+  a fresh frozen packet on each turn. Never reuse a series across independent subjects.
   Panels, duplication audits and separate usage capture keep their own routes.
   Archive the saved session after the final round. The private thread ID
-  stays under the Codex home. Each run's `turn_usage` includes cached input
+  stays under the Codex home. When available, `turn_usage` includes cached input
   in total input and covers only that turn.
 - **Preconditions first.** The helper checks the brief's file digests before
   launch. The background watcher checks again before dispatch. Codex requires
@@ -238,7 +241,7 @@ review_tool.py run ROUND --reviewer codex --launch-scope FILE --attempt KEY --wa
 
 Use `claude` or `agy` for their authorized routes. Omit `--wait` for the background watcher and check `status ROUND` for the result. In either mode the watcher rechecks the brief and claims one private key before dispatch. A dry-run writes no usage. A refused scoped setup stops the launch. With `--usage-journal DRIVER` also present, the scoped route is the sole writer. The legacy journal-only route retains its existing setup fallback.
 
-Read `run.json`’s `usage_capture` alongside the answer digest and verdict. Codex completed turns and Claude’s per-model result can yield `observed`. A missing measurement, unavailable setup or write failure yields `measurement_unavailable`, `setup_unavailable` or `write_unavailable` as applicable. agy reports `unsupported` even with a valid verdict. Keep scopes and keys out of the brief and round artifacts. Use receipt recovery for uncertain settlement. Only a new review dispatch gets a new key.
+Read `run.json`’s `usage_capture` alongside the answer digest and verdict. Codex completed turns, Claude’s per-model result and agy’s completed response counters can yield `observed`. A missing measurement, unavailable setup or write failure yields `measurement_unavailable`, `setup_unavailable` or `write_unavailable` as applicable. Older agy streams without usage can report `unsupported` even with a valid verdict. Keep scopes and keys out of the brief and round artifacts. Use receipt recovery for uncertain settlement. Only a new review dispatch gets a new key.
 
 ## Optional offline packet review
 

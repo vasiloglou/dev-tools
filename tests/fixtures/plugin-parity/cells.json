@@ -422,8 +422,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "4a0a941866d659a45499d36020f473050e49f8490b083178607384e9c6168d53",
     "skills/coders/SKILL.md": {
-      "dvtp": "4ecfeac19c58501516c6ac1f06b4658de0e8df12479c8a8d9fbea551eafba66e",
-      "dvtm": "15fbdee40da056a24ebb5e08a4bfa3e057dcfd0c9a06d49bf4dabb3b5d74f1cf"
+      "dvtp": "d3e167b4c32bc9a7638351d33a657cb16c3cb700a02d3bce0330c21697ae109a",
+      "dvtm": "c57e3ae812e0ba1e0dd98ea024c857e1c7a812ebdd0c800396fb39cca03a6d0e"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtp": "d4112dd55d95bc38b0caf8eb1a6833571c7756a880bae9797ee1ff5960c28850",
@@ -499,7 +499,7 @@
     "skills/process-milestone-phase/references/milestone-record-format.md": "5b6bc47a431f4d678acf0000542a424f22f679199ea7cd36486ffa96ccd6bd46",
     "skills/process-milestone-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
     "skills/process-milestone-phase/references/review-convergence.md": "9eef30994dbd0a0b855fe730b2f20123ac7be7568ed01a8811ca4fa9ce1832b0",
-    "skills/process-milestone-phase/references/review-tool.md": "40a41db45a6bf9ba168557c2edc877a246fa157cb930e1d976731bd56518c5d7",
+    "skills/process-milestone-phase/references/review-tool.md": "3040959587b5dac8ab628717ef86b6a5c6783508ec6a633e41e89d2da523db48",
     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
     "skills/process-milestone-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
     "skills/process-milestone-phase/references/standing-rules.md": "91dd2fd953ef81e00bdd1775684298ce901254f9e4b9fe9ef0b39a5b2484a007",
@@ -534,7 +534,7 @@
     },
     "skills/process-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
     "skills/process-phase/references/review-convergence.md": "9eef30994dbd0a0b855fe730b2f20123ac7be7568ed01a8811ca4fa9ce1832b0",
-    "skills/process-phase/references/review-tool.md": "40a41db45a6bf9ba168557c2edc877a246fa157cb930e1d976731bd56518c5d7",
+    "skills/process-phase/references/review-tool.md": "3040959587b5dac8ab628717ef86b6a5c6783508ec6a633e41e89d2da523db48",
     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
     "skills/process-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
     "skills/process-phase/references/specify.md": {

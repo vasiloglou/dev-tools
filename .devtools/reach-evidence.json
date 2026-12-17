@@ -98,6 +98,23 @@
         "stdout": ""
       }
     },
+    "00217a4a52fd3528ad4205dc41848387580f12060fee1896060ecd62462e592c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1493. Pass only a verified conversation ID when rechecking a new agy packet. Preserve the isolated Kimi path. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "002bd3c2895f4036d8033c6e4d3545ce98eb658fb6c22cc10a37f6b56955ac91": {
       "base": {
         "argv": [
@@ -630,6 +647,23 @@
         "stdout": ""
       }
     },
+    "010ca10a73b3ddbb9c3bda946b19c3f5af60686e73a41d88403f90cdb55bac14": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:808. Add lean plan-mode Claude arguments and support numbered agy and Claude rounds. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "010ef3a56be72d65e81481aba308289649aae5e53a26890a725ef3867aa827ee": {
       "base": {
         "argv": [
@@ -829,6 +863,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 3. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:Host.live line 587. The original current topic and commit branch checks are intact. During a Codex repair the attachment check also applies to every registered inheritor in the signed terms. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "0171c32942ec7ae338873f273d55739688c24c8545a8d2b511dccc0b59896e17": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1432. Settle the scoped claim with normalized completed response counters. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -13122,6 +13173,23 @@
         "stdout": ""
       }
     },
+    "19eda373c12a183bcf2bf687aa85e5b32bc1069a739b2e0c6e0de30985697b40": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1437. Settle the scoped claim with normalized completed response counters. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "19ef7c227f90c7b47241d98cf69363fd410ddc42b45e1a8fd040d5063911416c": {
       "base": {
         "argv": [
@@ -23819,6 +23887,23 @@
         "stdout": ""
       }
     },
+    "2facb8f96476b123ee0dd705f33d883d8ab6ba9e21ebac94af9da0bd862c5879": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_accounting.py:1616. Accept the pinned agy model only on the Google review launch route. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2fc7b368b76d55b86cb857a348fc26c6a8722fad4f07a8a421685d0dcbc347d2": {
       "base": {
         "argv": [
@@ -26432,6 +26517,23 @@
         "stdout": ""
       }
     },
+    "34a92eca992d978b562cf0706f98f8cb24db98e0b13ebf9a712ef35d66bcc518": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1636. Dispatch numbered sessions through session_round while retaining separate packet and journal routes. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "34b2bcf709bc87ae99a642b31a9e620ec719373ebee515b7ed7183b59371926b": {
       "disposition": "Probes.install at 987, sync_feature_tools. Switch the disposable project to a native phase sync with Codex handlers and return the workflow entry for the route-only refusal. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -27362,6 +27464,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "367379e43a52bd614ff56feaf994edc75e2257152e8a1d2d28ac579309c8874f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_accounting.py:752. Keep the pinned Gemini model visible in agy launch reports. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -31163,6 +31282,23 @@
         "stdout": ""
       }
     },
+    "3dfbbf432f5fc470c1ddca8b1824793feefd7e1aaf3299ca2a22e50d57668842": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:999. Match the preceding saved round by reviewer. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3e042cb97eef1697747e99efd1983952be905f9301e88090bf32cbe08a9b8243": {
       "base": {
         "argv": [
@@ -33796,6 +33932,23 @@
         "stdout": ""
       },
       "disposition": "Dependency exposure phase 3. skills/phase/process-phase/scripts/phase_tool.py _exposure_imports at base line 3105. Source decoding and parsing moved to the shared syntax reader for both snapshots. G1 tests alternate roots, module ambiguity, static sites and invalid sources. Replay the configured build root on both trees to check distribution. Direct behavioral coverage comes from the focused gates.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "43290392696b4b1becde7a4764096f3766e804074f8ed73f605752b463a75373": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1531. Share private session binding in session_round and keep cumulative deltas in codex_turn. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -39319,6 +39472,23 @@
         "stdout": ""
       }
     },
+    "4d9c048604cec75c728459af877e894aa662178508546324e04752b8af2d9c10": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1635. Dispatch numbered sessions through session_round while retaining separate packet and journal routes. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4d9c69aa7f00fa9179b981f4794b407ecdad5a99389da07e69f4306d3fdf9600": {
       "base": {
         "argv": [
@@ -40887,6 +41057,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "50a32b6270a1d852e88ce4e12e6f63a3370764ba75a1d44630d42efc1c6b2779": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1637. Dispatch numbered sessions through session_round while retaining separate packet and journal routes. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -44964,6 +45151,23 @@
         "stdout": ""
       }
     },
+    "581d70648f143a5ae4c6d25d64ad27d68a8b5a57bfe99650847a5caf637545a6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1634. Dispatch numbered sessions through session_round while retaining separate packet and journal routes. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "581f7a57485188d49e1112e53233e13b4903cc02dea0d5f07ab5604ef946f3a2": {
       "base": {
         "argv": [
@@ -45731,6 +45935,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "59ef5b490449e55cef98ce667463dd93ec05dc91b339a3cafc93c19c5e012246": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_capture.py:801. Keep the observed agy counters or the reported coverage gap. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -52118,6 +52339,23 @@
         "stdout": ""
       }
     },
+    "6577f9fcd839f02ab7e827a1194519b8b0718fa390debdbfec9da59edd7f97a8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_accounting.py:1720. Allow measured agy attempts and preserve historical unsupported gaps. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6579e9842304035eda4a280601eebeced5e45d4d9012c76df3852dd89bb74c56": {
       "base": {
         "argv": [
@@ -53115,6 +53353,23 @@
         "stdout": ""
       }
     },
+    "6758a52314fe8db5a7c3bb09813b6df8e5c8c764fe30fa85ffdbd720c0dd4160": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_accounting.py:1730. Allow measured agy attempts and preserve historical unsupported gaps. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "676a8eca500fd5a843b51cda78cb0daa9eb050a17c5d6c6c4c236d4175552d76": {
       "base": {
         "argv": [
@@ -54103,6 +54358,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "6937da6dc9db6216c4b8a5a4725d7144499e509a187be552f13e1ead994bc4cc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_accounting.py:1697. Allow measured agy attempts and preserve historical unsupported gaps. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -59702,6 +59974,23 @@
         "stdout": ""
       }
     },
+    "74a9486a6ead838ce6ddb7bbe267bae756213b820b8e5d4945cea1ad1cf5f53d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1637. Dispatch numbered sessions through session_round while retaining separate packet and journal routes. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "74ae4a5c99a0ce503ec0a2d9437e66f7572e651af8402ec9321aeaf67d6dd102": {
       "disposition": "Phase 6. Probes.install line 1227, column 20, args.append. Request JSON for structured comparisons and leave text mode separate. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -61373,6 +61662,23 @@
         "stdout": ""
       },
       "disposition": "PR 148 integration with 75f7b338. skills/phase/process-phase/scripts/phase_tool.py check_plans at base line 1852. The checks for plan and task claims, requirements and ordering remain. Validate the prototype first on current input. The unclaimed, historical and guard controls exercise both paths. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "77f346f512a0dc0fabb0d4abff36e0278b17b9189fc704737dd7e31ebd9e2c17": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_accounting.py:583. Require observations or an explicit measurement gap for completed reviews. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -71142,6 +71448,23 @@
         "stdout": ""
       }
     },
+    "8a560afe3b45ebb5bb57f8efcc42df60fe432c598c3f1cea2d00db2745256e87": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_capture.py:989. Dispatch agy step events to the launch reader and ignore cumulative totals. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8a5bc9e8876d88b8d9ab7d684269e2f266b02ded4818b0311da0c8828b4baacb": {
       "base": {
         "argv": [
@@ -76739,6 +77062,23 @@
         "stdout": ""
       }
     },
+    "94d60a283613a2a60d3d472154a4ecf02b32859cdb327773408637bc65abcf8b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1399. Check the next turn and step offsets while refusing tool events. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "94db6d75464b5489e29854855a8be4693a522100486d9646bb23953de533fbb3": {
       "base": {
         "argv": [
@@ -78504,6 +78844,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 1. Investigated plugin_parity:check at base line 1157. The solo and dual routing loop remains intact. The earlier probe count now checks 44 paths instead of 42. The paired gate replays both routing matrices. Replay build_plugins.py --check on both revisions for the configured build root only.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9862af2b4d8fb84a08be3fd7acb78467d127e975372e6f3b7453bec0c0da460f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1635. Dispatch numbered sessions through session_round while retaining separate packet and journal routes. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -81099,6 +81456,23 @@
         "stdout": ""
       },
       "disposition": "GND existing applications, phase 2. union_controls at original line 621. The incomplete forecast refusal remains specific to dependency exposure. Compare the build root at both revisions. The focused plugin and release cases check refusals separately. A build replay alone does not prove branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9d602b98ed00e104758a995812b9f5bed2d0f3e28fe62e6176c617f508cfd794": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_capture.py:1202. Report observed for measured agy responses. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -86377,6 +86751,23 @@
         "stdout": ""
       }
     },
+    "a6b99078bcb99fabfc6550f453c207160297ac9b63bb6eb2d00122cda6633fc1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:999. Match the preceding saved round by reviewer. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a6c1ff6cfd49376ae7c57b1c5a0e15c8c71a7f5dcd7c55f1a1419f4a760e033e": {
       "base": {
         "argv": [
@@ -90130,6 +90521,23 @@
         "stdout": ""
       }
     },
+    "aeaa47c7e95e02882ce7873984b25dff60cbfc4b9fa8fbbb7dafa0e29613380a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_capture.py:800. Keep the observed agy counters or the reported coverage gap. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "aeb75ac17b90f86e61f0cee5d48faecc9239027b13208ba10605f1750fbbc44a": {
       "base": {
         "argv": [
@@ -92824,6 +93232,23 @@
         "stdout": ""
       }
     },
+    "b3c39c66bc3689c481cb4081617da47621fb42610b17ec2795725cc375115cd2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1641. Dispatch numbered sessions through session_round while retaining separate packet and journal routes. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b3cefd37c6eae1d9cc1af7f2bf96268599ec003d2ae95425e2a5c70e8fb36401": {
       "base": {
         "argv": [
@@ -93089,6 +93514,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "b4624e8c48aa19da6c0d0d73c0ec64b813217ec5acc679497a9b3b7646052543": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_accounting.py:508. Check the agy provider, writer and scope separately from other reviewers. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -101016,6 +101458,23 @@
         "stdout": ""
       }
     },
+    "c3eaa9b3e2ab1bbb13891883b7052f978acf2314938d61fd32025cbe352a930b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_accounting.py:533. Check the agy provider, writer and scope separately from other reviewers. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c3ed90d7f993b1872aef25ae679fe216e32db8506a1dcb888c42adf9e8f3832d": {
       "disposition": "Probes.install at 938, feature_project. Build a synthetic repository with installed checks, tracked policy, module pages and local trials, plus a versioned copy of the selected plugin. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -101432,6 +101891,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c5069156388fde704f50866691e0e8145e8f67220e7a35e4e4334cb404bd83e9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1482. Pass only a verified conversation ID when rechecking a new agy packet. Preserve the isolated Kimi path. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -102967,6 +103443,23 @@
         "stdout": ""
       },
       "disposition": "Rebind the configured build root after the PR 99 review repairs. The root checks package consistency at both revisions. The tagged-upgrade regressions exercise known renamed templates and the manual control preserves custom workflows.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c78d19cf66ecca52975209b0004e3672b0d776ddc91ebafc00d65881889254e4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1636. Dispatch numbered sessions through session_round while retaining separate packet and journal routes. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -112675,6 +113168,23 @@
         "stdout": ""
       }
     },
+    "da8d5bbcb2c96ae80e4f953e6257c6444c5c99e7fa8a353d5d7fc6f642c4aa53": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1432. Settle the scoped claim with normalized completed response counters. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "da99fdcae0cc6c790f8f3c98cdae0644c79b36d68bea6783ec97003f42f93743": {
       "base": {
         "argv": [
@@ -115407,6 +115917,23 @@
         "stdout": ""
       }
     },
+    "dfee5e3820981a9dab9bf530349e8586854a4a92b94ff2757ca5e3a7f271f236": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1482. Pass only a verified conversation ID when rechecking a new agy packet. Preserve the isolated Kimi path. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "dfee73b13ca4240b8b54258018bad636e90c95ae309eecd46ff6b8988651c832": {
       "base": {
         "argv": [
@@ -117084,6 +117611,23 @@
         "stdout": ""
       }
     },
+    "e3305c73b8aa2f89bd71c9fa9fcf98c494abe9cda9b9b2b2607f55120f364175": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1437. Settle the scoped claim with normalized completed response counters. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e335ee972b0b343156a011a14344bfed8007a75331db7c11c7d17694343d856a": {
       "base": {
         "argv": [
@@ -118727,6 +119271,23 @@
         "stdout": ""
       }
     },
+    "e60b847cf0c64ffba7c38fbdf24c55a7793c2f5ca43c4e195f053313adc03d0d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1641. Dispatch numbered sessions through session_round while retaining separate packet and journal routes. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e60e944ef6ed144395a3b7185849fdd8f28acf101839dd3d97ba019aa60793cb": {
       "base": {
         "argv": [
@@ -118736,6 +119297,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 4. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:replacement_command line 1293. Common path, journal, interpreter and producer validation moved into capture_binding for both repair and dispatch. Replacement still checks the approved source and reports the trust change separately. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e6120c8ef1b4b06aa94ea39a114b1685de9b8667b870e1626befcbda1e2f0fc3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:1399. Check the next turn and step offsets while refusing tool events. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -119245,6 +119823,23 @@
     },
     "e6f0e6e3e90c39641986e5eb2c7d8c00cdbe9b0e54ee4e48bf259781be7a11a8": {
       "disposition": "Phase 6. Probes.install line 1561, column 20, gaps.append. Retain the duplicate diagnosis for comparison across installations. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e6f321ee18dc724b81b100f6bf5967b34babb99ebd7b9f4f3bc1053044ff7792": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:808. Add lean plan-mode Claude arguments and support numbered agy and Claude rounds. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"
@@ -125814,6 +126409,23 @@
         "stdout": ""
       }
     },
+    "f41d8ebbc1d4bd4d89b11c1fb5085b2e7673f0bc2cdd11c849e001f18888cb0f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/coders/scripts/usage_capture.py:799. Keep the observed agy counters or the reported coverage gap. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f41f2c98b2ea9e7e2f8d5621a7fd1496b0287655f835939f5e90aac70e9c3a28": {
       "disposition": "Integration #174. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:args.journal.expanduser (unsupported_target). Replay the changed enclosing subject. Build checks packaging only. The focused installed tests check launch, reporting and refusal outcomes separately.",
       "head": {
@@ -126841,6 +127453,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f5f0467824cf96117b7e8b2f27d5e0d062679fb2bda38bd1013420f9f84d415d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1531. Share private session binding in session_round and keep cumulative deltas in codex_turn. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -128108,6 +128737,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f85f4859756c82ff27253377d6f1e8803f4d81bbe856fb045a59a3a255b30d4e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1634. Dispatch numbered sessions through session_round while retaining separate packet and journal routes. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -132347,6 +132993,23 @@
         "stdout": ""
       },
       "disposition": "PR 179 against 0ca95c18, line 2795. declarations now iterates the lines outside fenced examples while retaining the original ID extraction. The build packages the helper. Replay export checks on both revisions. Test behavior with plan_triage and numbered_findings_fence_columns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fff6000a31caaa66b1f8042e603ecd08501865de9c2726ae4852b08ffb202547": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:1493. Pass only a verified conversation ID when rechecking a new agy packet. Preserve the isolated Kimi path. Replay plugin consistency and exercise the provider routes in tests/test_review_tool.py.",
       "head": {
         "argv": [
           "--check"

@@ -1,0 +1,14 @@
+{
+  "action": "adapt",
+  "reason": "Extend the existing private review session and phase verification checks to Claude and agy.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/phase_verification.py"
+  ],
+  "receipts": [
+    "f0c5306f9b50488092109b79c3bae5d6"
+  ],
+  "version": 1,
+  "id": "1661e764ba914eaa8d309b2a8e1daab3"
+}

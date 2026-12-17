@@ -46,7 +46,14 @@ FAKE_CLAUDE = r'''#!/usr/bin/env python3
 import json, os, sys
 with open(os.environ["FAKE_LOG"], "a") as log:
     log.write(json.dumps({"tool": "claude", "argv": sys.argv[1:], "stdin": sys.stdin.read()}) + "\n")
-print("No defects found.\nVERDICT: APPROVE")
+answer = "No defects found.\nVERDICT: APPROVE"
+if "--output-format" in sys.argv:
+    print(json.dumps(dict(type="result", subtype="success", result=answer,
+                          session_id=os.getenv("FAKE_THREAD", "12345678-1234-1234-abcd-123456789012"),
+                          usage=dict(input_tokens=4, cache_read_input_tokens=8,
+                                     cache_creation_input_tokens=3, output_tokens=2))))
+else:
+    print(answer)
 '''
 FAKE_GH = r'''#!/usr/bin/env python3
 import json, os, sys
@@ -632,11 +639,33 @@ def test_codex_reuse_requires_same_review_and_thread(project, change):
     assert len([c for c in calls(project) if c["argv"][0] == "exec"]) == (2 if change == "thread" else 1)
 
 
+@pytest.mark.parametrize("subject", ["verification", "spec"])
+def test_claude_follow_up(project, subject):
+    thread = "12345678-1234-1234-abcd-123456789012"
+    for n in (1, 2, 3):
+        folder = f"reviews/check-r{n}"
+        assert review(project, "brief", folder, "--subject", subject, "--file", "notes/plan.md",
+                      "--question", "Check F1")[0] == 0
+        extra = ["--no-reuse-session"] if n == 3 else []
+        code, output = review(project, "run", folder, "--reviewer", "claude", "--wait", *extra,
+                              CODEX_HOME=str(project.parent / "private"))
+        assert code == 0, output
+        argv = calls(project)[-1]["argv"]
+        assert ("--resume" in argv) == (n == 2)
+        assert all(thread not in f.read_text() for f in (project / folder).iterdir())
+        if n == 2:
+            assert argv[argv.index("--resume") + 1] == thread and "check-r2/BRIEF.md" in argv[-1]
+            run = json.loads((project / folder / "run.json").read_bytes())
+            assert run["turn_usage"] == dict(input_tokens=15, cached_input_tokens=8, output_tokens=2)
+
+
 def test_follow_up_refuses_missing_session_and_separate_usage_route(project):
     assert plan_brief(project, "reviews/plan-r2")[0] == 0
     args = ["run", "reviews/plan-r2", "--reuse-session", "--wait"]
     assert review(project, *args, "--usage-journal", "separate")[0] == 2
-    assert review(project, *args, "--reviewer", "claude")[0] == 2
+    assert plan_brief(project, "reviews/other-r2")[0] == 0
+    assert review(project, "run", "reviews/other-r2", "--wait", "--reuse-session", "--reviewer", "claude",
+                  CODEX_HOME=str(project.parent / "private"))[0] == 1
     assert review(project, *args, CODEX_HOME=str(project.parent / "private"))[0] == 1
     assert not any(c["argv"][0] == "exec" for c in calls(project))
 
@@ -669,9 +698,10 @@ def test_under_codex_the_reviewer_is_claude_in_plan_mode_and_auto_needs_a_harnes
     assert code == 0, out
     [call] = calls(project)
     assert call["tool"] == "claude" and call["stdin"] == ""
-    assert call["argv"][:6] == ["-p", "--model", "opus", "--permission-mode", "plan", "--add-dir"]
+    assert call["argv"][:5] == ["-p", "--model", "opus", "--permission-mode", "plan"]
+    assert {"--strict-mcp-config", "--disable-slash-commands", "--no-chrome", "Read,Grep,Glob,Bash"} <= set(call["argv"])
     folder = (project / "reviews/plan-r1").resolve()
-    assert call["argv"][6:] == [str(folder), "--", f"Read {folder}/BRIEF.md and follow it."]
+    assert call["argv"][-4:] == ["--add-dir", str(folder), "--", f"Read {folder}/BRIEF.md and follow it."]
     assert (project / "reviews/plan-r1/review.md").read_text() == "No defects found.\nVERDICT: APPROVE\n"
 
 
@@ -1352,6 +1382,9 @@ def test_agy_packet(project, monkeypatch, outcome):
         monkeypatch.setenv(key, "ambient")
     original_run = subprocess.run
     events = agy_events()
+    thread = "12345678-1234-1234-abcd-123456789012"
+    events = json.loads(json.dumps(events).replace("fixture", thread))
+    events[-2]["step_update"]["usage"] = dict(input_tokens=21, cache_read_tokens=7, output_tokens=4)
     if outcome != "missing-agent":
         events[0]["init"]["agent"] = "dvt-review"
     invocations = []
@@ -1367,6 +1400,9 @@ def test_agy_packet(project, monkeypatch, outcome):
         assert_agy_agent(scratch)
         invocations.append(argv)
         settings = json.dumps(AGY_DENY, separators=(",", ":"))
+        if len(invocations) == 2:
+            assert argv[-2:] == ["--conversation", thread]
+            argv = argv[:-2]
         assert argv == ["agy", "--agent", "dvt-review", "--model", AGY_MODEL, "--effort", "high",
                         "--sandbox", "--disable-slash-commands", "--settings", settings,
                         "--input-format", "stream-json", "--output-format", "stream-json", "--print-timeout", "8m"]
@@ -1398,6 +1434,18 @@ def test_agy_packet(project, monkeypatch, outcome):
     assert len(invocations) == (0 if outcome == "ambient-scratch" else 1)
     if outcome == "success":
         assert (out / "review.md").read_bytes() == events[-1]["result"]["response"].encode()
+        assert run["turn_usage"] == dict(input_tokens=21, cached_input_tokens=7, output_tokens=4)
+        assert plan_brief(project, "reviews/plan-r2")[0] == 0
+        events[1]["step_update"]["step_index"] = 2
+        for event in events[2:4]:
+            event["step_update"]["step_index"] = 4
+        events.insert(2, dict(event="step_update", step_update=dict(
+            step_index=3, step_type="system_message", state="DONE", conversation_id=thread)))
+        events[-1]["result"].update(num_turns=2, usage=dict(input_tokens=42))
+        assert tool.main(["run", "reviews/plan-r2", "--reviewer", "agy", "--wait"]) == 0
+        follow = project / "reviews/plan-r2"
+        assert all(thread not in f.read_text() for f in follow.iterdir())
+        assert json.loads((follow / "run.json").read_bytes())["turn_usage"] == run["turn_usage"]
         assert run["observed_model"] == AGY_MODEL and run["effort_control"]
         assert run["review_sha256"] == sha(out / "review.md")
         (out / "FINDINGS.md").write_text("No findings.\n")
@@ -4018,6 +4066,26 @@ def launch_review(cli, workflow, reviewer, folder, *flags, background=False):
     status = cli.call(watcher, "status", folder, "--format", "json")
     assert json.loads(status.stdout)["ok"]
     return run, answer
+
+
+def test_agy_measured_launch(delegation):
+    cli = delegation
+    install_launch_clients(cli)
+    events = agy_events()
+    events[0]["init"]["agent"] = "dvt-review"
+    events[-2]["step_update"]["usage"] = dict(input_tokens=21, cache_read_tokens=7,
+                                               output_tokens=4, thinking_tokens=3)
+    events[-1]["result"].update(response=LAUNCH_ANSWER + "\n", usage=dict(input_tokens=42))
+    configure_launch_client(cli, agy=agy_stdout(events))
+    cli.authorize_launch(["review-agy"])
+    run, _ = launch_review(cli, "process-phase", "agy", "scoped", "--launch-scope", cli.launch_scope,
+                           "--attempt", "agy")
+    assert run["usage_capture"] == "observed"
+    row, = json.loads(cli.launch_journal.read_bytes())["attempts"][0]["observations"]
+    assert row["harness"] == "agy" and row["provider"] == "google" and row["model"] == AGY_MODEL
+    assert row["tokens"] == dict(fresh_input=14, cache_read=7, cache_write=0, output=4, reasoning_output=3)
+    report = cli.report("--launch-journal", cli.launch_journal, native=False)
+    assert report["coverage"]["phases"][0]["measured"] == 1
 
 
 @pytest.mark.parametrize("workflow", ["process-phase", "process-milestone-phase"])

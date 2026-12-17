@@ -804,8 +804,8 @@ def cmd_reviewer(args, settings) -> int:
 
 def command(name: str, settings: dict, session=None) -> tuple[list[str], str]:
     """The reviewer's argv with the brief folder as {dir}, and the file its stdout goes to."""
-    if session is not None and (name != "codex" or session not in ("start", "resume")):
-        raise Stop("invalid Codex session mode")
+    if session is not None and (name not in ("codex", "claude", "agy") or session not in ("start", "resume")):
+        raise Stop("invalid review session mode")
     if name == "codex":
         argv = ["codex", "exec", "--json" if session else "--ephemeral"]
         if settings["codex_model"]:
@@ -836,7 +836,15 @@ def command(name: str, settings: dict, session=None) -> tuple[list[str], str]:
     argv = ["claude", "-p", "--model", settings["claude_model"], "--permission-mode", "plan"]
     if settings["max_review_effort"]:
         argv += ["--effort", "high", "--settings", '{"maxEffortLevel":"high"}']
-    return argv + ["--add-dir", "{dir}", "--", PROMPT], "review.md"
+    argv += ["--disable-slash-commands", "--no-chrome", "--strict-mcp-config",
+             "--mcp-config", '{"mcpServers":{}}', "--tools", "Read,Grep,Glob,Bash"]
+    if session:
+        argv += ["--output-format", "json"]
+    prompt = PROMPT
+    if session == "resume":
+        argv += ["--resume", "{session}"]
+        prompt = "Recheck the current files and prior findings. " + prompt
+    return argv + ["--add-dir", "{dir}", "--", prompt], "review.md"
 
 
 def preconditions(name: str) -> list[str]:
@@ -987,15 +995,16 @@ def cmd_run(args, settings) -> int:
         return 1
     session = None
     match = re.fullmatch(r"(.+-r)([1-9][0-9]*)", out.name)
-    eligible = name == "codex" and scope is None and not args.usage_journal and brief["subject"] != "dedup"
+    eligible = (name in ("codex", "claude", "agy") and scope is None
+                and not args.usage_journal and brief["subject"] != "dedup")
     if args.reuse_session and not (eligible and match):
-        raise Stop("--reuse-session needs a numbered Codex review without a separate capture route")
+        raise Stop("--reuse-session needs a numbered Codex, Claude or agy review without a separate capture route")
     if eligible and match and args.reuse_session is not False:
         session = "start"
         if match[2] != "1":
             prior = out.with_name(f"{match[1]}{int(match[2]) - 1}")
             receipt = read_json(prior / "run.json")
-            if args.reuse_session or (receipt.get("state") == "done" and receipt.get("codex_session")):
+            if args.reuse_session or (receipt.get("state") == "done" and receipt.get(name + "_session")):
                 session = "resume"
     if not args.dry_run and (problems := plan_dispatch(root, out, brief, name)):
         print("\n".join(problems))
@@ -1036,7 +1045,7 @@ def cmd_run(args, settings) -> int:
            "timeout_minutes": settings["timeout_minutes"],
            "brief_sha256": sha256(out / "BRIEF.md"), "started": now()}
     if session:
-        run["codex_session"] = session
+        run[name + "_session"] = session
     if name in MODELS:
         run.update(model=settings[name + "_model"], effort="high", observed_model=None,
                    effort_control=None, transport=API_ROUTES[name][0] if name in API_ROUTES else name,
@@ -1362,7 +1371,7 @@ def terminal_verdict(text) -> str:
     return text.strip().splitlines()[-1].strip(" *" + chr(96)) if isinstance(text, str) and text.strip() else ""
 
 
-def agy_result(run: dict, output: str, *, require_agent: bool = False) -> str:
+def agy_result(run: dict, output: str, *, require_agent: bool = False, session=None) -> str:
     """Validate one complete, action-free Antigravity conversation."""
     try:
         events = [agy_json(line) for line in output.removesuffix("\n").split("\n")]
@@ -1377,9 +1386,22 @@ def agy_result(run: dict, output: str, *, require_agent: bool = False) -> str:
                 or init["permission_mode"] != "request-review"):
             raise ValueError("invalid init")
 
+        offset = session["next_step"] if session else 0
+        turns = session["turns"] + 1 if session else 1
+        if session:
+            if conversation != session["thread"]:
+                raise ValueError("wrong conversation")
+            # A resumed CLI emits one inert system notification after the user message.
+            system = steps.pop(0)["step_update"] if steps else {}
+            if (system.keys() - {"conversation_id", "step_index", "state", "step_type", "duration_seconds"}
+                    or system.get("conversation_id") != conversation or system.get("state") != "DONE"
+                    or system.get("step_type") != "system_message" or system.get("step_index") != offset + 1
+                    or type(system.get("step_index")) is not int or events[2].keys() != {"step_update", "event"}
+                    or events[2]["event"] != "step_update"):
+                raise ValueError("invalid resume notification")
         for index, event in enumerate((user, *steps, done)):
             step = event["step_update"]
-            expected = {"conversation_id": conversation, "step_index": int(index != 0),
+            expected = {"conversation_id": conversation, "step_index": offset + (1 + int(bool(session)) if index else 0),
                         "state": "DONE" if index in (0, len(steps) + 1) else "ACTIVE",
                         "step_type": "agent_response" if index else "user_input"}
             optional = {"text_delta", "duration_seconds", "usage"} if index else set()
@@ -1394,12 +1416,19 @@ def agy_result(run: dict, output: str, *, require_agent: bool = False) -> str:
         if (last.keys() != {"event", "result"} or last["event"] != "result"
                 or result.keys() - {"conversation_id", "status", "num_turns", "response", "duration_seconds", "usage"}
                 or result["conversation_id"] != conversation or result["status"] != "SUCCESS"
-                or type(result["num_turns"]) is not int or result["num_turns"] != 1
+                or type(result["num_turns"]) is not int or result["num_turns"] != turns
                 or terminal_verdict(response) not in VERDICTS):
             raise ValueError("invalid result")
         response.encode("utf-8")
     except (AttributeError, KeyError, RecursionError, TypeError, ValueError) as error:
         raise Stop("agy did not return a usable single-review stream") from error
+    if session is not None:
+        session.update(thread=conversation, turns=turns, next_step=done["step_update"]["step_index"] + 1)
+    usage = done["step_update"].get("usage")
+    if isinstance(usage, dict):
+        counts = [usage.get(k) for k in ("input_tokens", "cache_read_tokens", "output_tokens")]
+        if all(type(n) is int and n >= 0 for n in counts) and counts[1] <= counts[0]:
+            run["turn_usage"] = dict(input_tokens=counts[0], cached_input_tokens=counts[1], output_tokens=counts[2])
     run["observed_model"] = init["model"]
     return response
 
@@ -1433,18 +1462,21 @@ def scoped_agy_command(root, run, launch, argv, **options):
     except capture.JournalSetupError:
         raise Stop("review usage setup unavailable") from None
     code = failure = None
+    rows, gaps = [], {"unsupported": 1}
     try:
         result = subprocess.run(argv, **options)
         code = result.returncode
+        rows, gaps = capture.read_launch_events(io.BytesIO(result.stdout), source="review-agy",
+                                                attempt=claim, declared_model=run["model"])
         return result
     except (OSError, subprocess.TimeoutExpired) as error:
         failure = error
         raise
     finally:
-        run["usage_capture"] = capture.finish_review(root, launch, claim, code, failure, [], {"unsupported": 1})
+        run["usage_capture"] = capture.finish_review(root, launch, claim, code, failure, rows, gaps)
 
 
-def packet_cli_review(run: dict, packet: str, *, dispatch=None) -> str:
+def packet_cli_review(run: dict, packet: str, *, dispatch=None, session=None) -> str:
     name = run["reviewer"]
     if name not in ("agy", "kimi"):
         raise Stop("unsupported packet client")
@@ -1455,6 +1487,9 @@ def packet_cli_review(run: dict, packet: str, *, dispatch=None) -> str:
             argv, _ = command(name, {"agy_model": run["model"]})
             if run["argv"] != argv:
                 raise Stop("agy launch controls changed before dispatch")
+            if session:
+                argv += ["--conversation", session["thread"]]
+                packet = "Recheck prior findings against this current packet only.\n" + packet
             home = Path.home()
             if not home.is_absolute():
                 raise Stop("agy HOME must resolve to an absolute login directory")
@@ -1467,7 +1502,7 @@ def packet_cli_review(run: dict, packet: str, *, dispatch=None) -> str:
                                                   timeout=timeout, check=False)
             if result.returncode:
                 raise Stop(f"agy exited {result.returncode} before completing the review")
-            response = agy_result(run, result.stdout.decode("utf-8"), require_agent=True)
+            response = agy_result(run, result.stdout.decode("utf-8"), require_agent=True, session=session)
             run["effort_control"] = {"argv": ["--effort", "high"]}
             return response
 
@@ -1503,7 +1538,7 @@ def review_log(out, brief):
     return out / "review.log"
 
 
-def packet_review(root: Path, out: Path, run: dict, brief: dict, *, launch=None) -> None:
+def packet_review(root: Path, out: Path, run: dict, brief: dict, *, launch=None, session=None) -> None:
     if (sha256(out / "BRIEF.md") != run["brief_sha256"]
             or sha256(out / "brief.json") != run["packet_brief_sha256"]):
         raise Stop("the review brief changed before launch")
@@ -1513,6 +1548,8 @@ def packet_review(root: Path, out: Path, run: dict, brief: dict, *, launch=None)
             run["usage_capture"] = "setup_unavailable"
             raise Stop("unsupported scoped reviewer")
         text = packet_cli_review(run, packet, dispatch=partial(scoped_agy_command, root, run, launch))
+    elif session is not None:
+        text = packet_cli_review(run, packet, session=session)
     else:
         text = api_review(run, packet) if run["reviewer"] in API_ROUTES else packet_cli_review(run, packet)
     if run["observed_model"] != run["model"] or not run["effort_control"]:
@@ -1528,8 +1565,9 @@ def packet_review(root: Path, out: Path, run: dict, brief: dict, *, launch=None)
     (out / "review.md").write_text(text, encoding="utf-8")
 
 
-def codex_round(root, out, brief, run, argv):
+def session_round(root, out, brief, run, argv):
     """Keep the thread id and cumulative counters private. A round can continue only once."""
+    name = run["reviewer"]
     home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").resolve()
     store = home / "dvt-review-sessions"
     if store.is_relative_to(root) or store.is_symlink():
@@ -1540,35 +1578,78 @@ def codex_round(root, out, brief, run, argv):
     prefix, number = out.name.rsplit("-r", 1)
     scope = [str(root), str(out.parent.resolve() / prefix), brief["subject"], (brief.get("pr") or {}).get("number"),
              git(root, "branch", "--show-current").stdout.strip(), run["model"], run["effort"]]
+    if name != "codex":
+        scope.append(name)
     key = hashlib.sha256(json.dumps(scope).encode()).hexdigest()
     state = store / key
     thread_pattern = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
     counters = ("input_tokens", "cached_input_tokens", "output_tokens")
     previous = {}
-    if run["codex_session"] == "resume":
+    if run[name + "_session"] == "resume":
         prior = out.with_name(f"{prefix}-r{int(number) - 1}")
         previous = read_json(state)
         receipt = read_json(prior / "run.json")
         if (not isinstance(previous, dict) or previous.get("round") != int(number) - 1
                 or not re.fullmatch(thread_pattern, str(previous.get("thread")))
-                or not isinstance(previous.get("totals"), dict)
-                or any(type(previous["totals"].get(k)) is not int for k in counters)
+                or name == "codex" and (not isinstance(previous.get("totals"), dict)
+                                       or any(type(previous["totals"].get(k)) is not int for k in counters))
                 or previous.get("brief") != sha256(prior / "BRIEF.md")
                 or previous.get("answer") != sha256(prior / "review.md")
-                or receipt.get("state") != "done" or receipt.get("reviewer") != "codex"
-                or receipt.get("started") != previous.get("started") or not receipt.get("codex_session")):
-            raise Stop("no matching successful Codex round; start a fresh independent review")
-        argv[argv.index("{session}")] = previous["thread"]
+                or receipt.get("state") != "done" or receipt.get("reviewer") != name
+                or receipt.get("started") != previous.get("started") or not receipt.get(name + "_session")):
+            raise Stop("no matching successful review round; start a fresh independent review")
+        if name != "agy":
+            argv[argv.index("{session}")] = previous["thread"]
         state.unlink()  # Never retry a possibly dispatched turn on stale counters.
     else:
         state.unlink(missing_ok=True)
 
+    current = {}
+    if name == "agy":
+        current = previous.copy()
+        packet_review(root, out, run, brief, session=current)
+        thread = current["thread"]
+    elif name == "claude":
+        result = subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, timeout=run["timeout_minutes"] * 60)
+        if result.returncode:
+            return result.returncode
+        event = json.loads(result.stdout)
+        if (not isinstance(event, dict) or event.get("type") != "result" or event.get("subtype") != "success"
+                or event.get("is_error") or not isinstance(event.get("result"), str)):
+            raise Stop("Claude did not complete the review")
+        thread = event.get("session_id")
+        usage = event.get("usage")
+        if isinstance(usage, dict):
+            counts = [usage.get(k, 0) for k in ("input_tokens", "cache_read_input_tokens",
+                                                "cache_creation_input_tokens", "output_tokens")]
+            if all(type(n) is int and n >= 0 for n in counts) and "input_tokens" in usage and "output_tokens" in usage:
+                run["turn_usage"] = dict(input_tokens=sum(counts[:3]), cached_input_tokens=counts[1],
+                                         output_tokens=counts[3])
+    else:
+        code, thread, current["totals"] = codex_turn(root, run, argv, previous, counters)
+        if code:
+            return code
+    if (not isinstance(thread, str) or not re.fullmatch(thread_pattern, thread)
+            or thread != previous.get("thread", thread)):
+        raise Stop("reviewer did not confirm the requested session")
+    answer = out / "review.md"
+    if name == "claude":
+        answer.write_text(event["result"].rstrip("\n") + "\n", encoding="utf-8")
+    if answer.is_file() and answer.read_bytes().strip():
+        current.update(thread=thread, round=int(number), started=run["started"],
+                       brief=run["brief_sha256"], answer=sha256(answer))
+        write_json(state, current)
+    return 0
+
+
+def codex_turn(root, run, argv, previous, counters):
     # Keep the event stream out of committed review logs.
     with tempfile.TemporaryFile() as stream:
         result = subprocess.run(argv, cwd=root, stdin=subprocess.DEVNULL, stdout=stream,
                                 stderr=subprocess.DEVNULL, timeout=run["timeout_minutes"] * 60)
         if result.returncode:
-            return result.returncode
+            return result.returncode, None, None
         stream.seek(0)
         thread = totals = None
         for line in stream:
@@ -1579,9 +1660,8 @@ def codex_round(root, out, brief, run, argv):
                 thread = event.get("thread_id")
             elif event.get("type") == "turn.completed":
                 totals = event.get("usage")
-    if (not isinstance(thread, str) or not re.fullmatch(thread_pattern, thread)
-            or thread != previous.get("thread", thread) or not isinstance(totals, dict)):
-        raise Stop("Codex did not confirm the requested thread and completed turn")
+    if not isinstance(totals, dict):
+        raise Stop("missing Codex usage")
     delta = {}
     for field in counters:
         value = totals.get(field)
@@ -1592,12 +1672,7 @@ def codex_round(root, out, brief, run, argv):
     if delta["cached_input_tokens"] > delta["input_tokens"]:
         raise Stop("invalid Codex cache count")
     run["turn_usage"] = delta
-    answer = out / "review.md"
-    if answer.is_file() and answer.read_bytes().strip():
-        write_json(state, dict(thread=thread, totals={k: totals[k] for k in counters},
-                               round=int(number), started=run["started"],
-                               brief=run["brief_sha256"], answer=sha256(answer)))
-    return 0
+    return 0, thread, {k: totals[k] for k in counters}
 
 
 def watch(root: Path, out: Path, journal=None, *, pending=None, launch=None) -> int:
@@ -1609,7 +1684,7 @@ def watch(root: Path, out: Path, journal=None, *, pending=None, launch=None) -> 
         raise Stop("no pending review")
     settings = load_runtime_settings(root)
     require_legacy_review(settings)
-    expected = ([], "review.md") if name in API_ROUTES else command(name, settings, run.get("codex_session"))
+    expected = ([], "review.md") if name in API_ROUTES else command(name, settings, run.get(name + "_session"))
     if (pending != _launch_digest(root, out, run, journal, settings, launch=launch)
             or (run.get("argv"), run.get("stdout")) != expected
             or sha256(out / "BRIEF.md") != run.get("brief_sha256")):
@@ -1630,8 +1705,8 @@ def watch(root: Path, out: Path, journal=None, *, pending=None, launch=None) -> 
         try:
             if run["reviewer"] == "gemini":
                 raise Stop(AGY_MIGRATION)
-            if run.get("codex_session"):
-                code = codex_round(root, out, brief, run, argv)
+            if run.get(name + "_session"):
+                code = session_round(root, out, brief, run, argv)
             elif run["reviewer"] in MODELS:
                 if journal is not None and launch is None:
                     run["usage_capture"] = "setup_unavailable"
@@ -3496,7 +3571,7 @@ def plan_run(run, reviewer, settings):
                      and (run.get("state") == "starting" or
                           run.get("observed_model") == model and run.get("effort_control") == controls),
                      "retain the packet transport, observed model and high effort proof")
-    expected = ([], "review.md") if name in API_ROUTES else command(name, settings, run.get("codex_session"))
+    expected = ([], "review.md") if name in API_ROUTES else command(name, settings, run.get(name + "_session"))
     plan_require(model and run.get("model") == model and run.get("effort") == effort
                  and (run.get("argv"), run.get("stdout")) == expected,
                  "require the independent configured read-only command, model and effort")
@@ -4155,7 +4230,7 @@ def main(argv=None, *, pending=b"", launch=None) -> int:
     run.add_argument("--wait", action="store_true", help="run in the foreground")
     run.add_argument("--dry-run", action="store_true", help="print the command and start nothing")
     run.add_argument("--reuse-session", action=argparse.BooleanOptionalAction,
-                     help="reuse numbered Codex rounds by default, disable for an independent replacement")
+                     help="reuse numbered Codex, Claude and agy rounds by default, disable for an independent replacement")
     run.add_argument("--usage-journal", type=Path, help="retain normalized usage in an armed private journal")
     run.add_argument("--launch-scope", type=Path, help="private scope authorizing reviewer usage capture")
     run.add_argument("--attempt", help="unique reviewer attempt within the launch scope")
