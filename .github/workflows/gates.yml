@@ -173,6 +173,8 @@ jobs:
             select: "test_tools and not dvtp"
         platform:
           - os: macos-latest
+            python: "3.11"
+          - os: macos-latest
             python: "3.14"
     steps:
       - uses: actions/checkout@v5

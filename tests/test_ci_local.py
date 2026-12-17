@@ -98,10 +98,10 @@ def test_the_script_installs_the_gnd_the_workflow_installs():
 
 def test_the_script_has_a_job_for_each_job_of_the_matrix():
     matrix = re.findall(r"- os: (\S+)\n\s+python: \"([0-9.]+)\"", WORKFLOW)
-    names = {f"{'macos' if os.startswith('macos') else 'linux'}-{python}" for os, python in matrix}
-    assert names == {"macos-3.14"}
-    for name in names:
-        assert name in SCRIPT, name
+    assert matrix == [("macos-latest", "3.11"), ("macos-latest", "3.14")]
+    assert "runs-on: ${{ matrix.platform.os }}" in WORKFLOW
+    assert 'macos-3.11|macos-3.14) PY="${1#macos-}"' in SCRIPT
+    assert 'uv tool install -q --python "$PY"' in SCRIPT
 
 
 @pytest.mark.skipif(not shutil.which("bash"), reason="needs bash")
