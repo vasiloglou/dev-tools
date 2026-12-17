@@ -1,0 +1,17 @@
+# Available assignments only. Each developer opts in separately in coders.local.toml.
+# The first slash separates the CLI from the provider's full model ID.
+[roles]
+coders = [
+  "codex/gpt-6.2-astra",
+  "claude/claude-fable-5-2",
+  "qwen/glm-5.4",
+  "kimi/default",
+  "qwen/deepseek/deepseek-v4.1-flash-1017",
+  "qwen/qwen/qwen4-max",
+  "agy/gemini-4-neon-high",
+]
+
+[parallel]
+# One primary and two trials can share a wave. Qwen Code serves three models.
+max_tracks = 3
+max_sessions_per_account = 2

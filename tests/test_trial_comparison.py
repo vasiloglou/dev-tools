@@ -280,7 +280,7 @@ def test_trial_of_approved_wave(tmp_path, side):
     p = ProgressProject(tmp_path, "dvtp" if mode_only else side, "milestone")
     contract = execution_tracks(p, ["reader", "trial"], trials=True)
     execution_search(p, contract)
-    unit = LockedUnit(p, execution=contract)
+    unit = LockedUnit(p, execution=contract, indexed=True)
     p.notes = unit.notes
     unit.initial()
     wave_command(p, "start", 1)
