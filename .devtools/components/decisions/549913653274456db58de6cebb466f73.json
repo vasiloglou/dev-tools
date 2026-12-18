@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Use the existing managed guidance for declaration and verification in both lanes.",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "9ee644defce04d269559990d23b779fa"
+  ],
+  "version": 1,
+  "id": "549913653274456db58de6cebb466f73"
+}

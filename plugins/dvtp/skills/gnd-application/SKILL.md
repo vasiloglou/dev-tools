@@ -23,6 +23,10 @@ for each decision as described in GND-first in
 `components/references/rules.md`. Run from the project
 root outside any empty generation destination. Use `--route-only` for a
 read-only route inspection before applying a richer model.
+For an isolated `--rule` change, bind the rule before coding, then repeat
+the command with `--verify` in isolation. Stop on missing proof. The full
+application procedure below applies when building or migrating an application
+or changing its model beyond that single guard.
 
 ## Bind the plan to a model
 

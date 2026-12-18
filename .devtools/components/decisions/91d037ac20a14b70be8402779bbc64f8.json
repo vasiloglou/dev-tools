@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse adoption binding and the delivered decision replay to verify the named consumer without syntax discovery.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "1885f0a0faea432c8ec7673213822b6e"
+  ],
+  "version": 1,
+  "id": "91d037ac20a14b70be8402779bbc64f8"
+}

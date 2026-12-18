@@ -4,6 +4,10 @@ description: Checks native milestone evidence or consolidates a roadmap phase's 
 tools: Read, Grep, Glob, Bash, Write
 ---
 
+For both workflows, reconcile changed public outcomes with declared decisions
+or the procedural rationale. Unless Legacy applies, report any unmodeled policy,
+ignored verdict or missing changed-model proof as a gap. Reuse current results.
+
 ## Native milestone handoff
 
 For `dvt-execution` in NAME/phase-N, use the committed spec commands and

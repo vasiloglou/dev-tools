@@ -333,10 +333,16 @@ the first commit and covers all applicable decisions. Incremental applies
 afterwards and covers new or materially changed decisions. An explicit setting
 wins, including Legacy to opt out. Retain approved scope on resume.
 
-Start with one concrete input, expected result and first consumer. Put each
-supported rule or constraint in the pinned GND model and have the consumer use
-its verdict. Keep I/O and procedural work in code. Confirm an allowed case and
-a refusal through the public call. Surface unsupported decisions to the owner.
+**Before coding or delegating, in either lane**, compare the requested public
+outcome with the baseline. Name each affected decision, its consumer and one
+input with an independently expected result. Use the existing plan or spec,
+or one line in the fast-lane response. If no decision changes, say
+`Procedural` and why, then proceed without a model or extra paperwork.
+A policy encoded in data, configuration or a helper still counts.
+
+Create or update each supported rule in the pinned model before its consumer.
+Pass the rule and example to any coder. Keep I/O in code and return the model's
+verdict. Surface unsupported decisions to the owner before proceeding.
 
 **Fast lane.** Start with the requested behavior. For example, allow renewal
 only when the book is unreserved. Run from the project root before coding.
@@ -346,7 +352,7 @@ phase_tool.py adoption --fast-lane renew --permit first --rule renew library.py:
 ```
 
 **Both lanes.** For each Boolean decision supply `--rule ID FILE.py:FUNCTION FACT=true|false`
-with the allowed value. This creates a guarded rule in
+with the allowed value. Use `[a-z][a-z0-9_]*` for executable IDs. This creates a guarded rule in
 `.devtools/gnd-decisions/ID.json`. An identical request reuses it. Review edits
 to an existing rule and update its expected input alongside the constraint.
 Keep the public consumer in a self-contained Python file that accepts one
@@ -360,14 +366,25 @@ def renew(reserved):
     return decide("renew", reserved=reserved)
 ```
 
-Stage the rule and consumer together. The staged and range gates replay the
-consumer for the allowed input, the opposite input and the original input
-with the constraint reversed in a disposable copy. Never run unreviewed
-consumer code outside an isolated environment. A repair packet alone cannot
-satisfy this check. No plan or extra review is required for a fast-lane fix.
-Skip purely procedural edits. Use `--route-only` to inspect a route without
-writing. For richer models follow the application skill and prove the same
-cases through the public call. Both lanes check new or changed top-level Python functions taking one
+**Before completion**, inspect the actual diff against the declaration, including
+any procedural claim. Trace each changed public outcome to its decision owner.
+Stop on an undeclared policy, an ignored verdict or missing proof. Resolve it
+in the same work, within the approved scope. Use the existing diff review or
+the driver's own inspection in the fast lane. No new record or review round.
+
+For each `--rule` command above or in a plan, repeat it with `--verify` in an
+isolated environment authorized to execute the consumer. Require exit 0 and
+the selected IDs in `verified`. This checks existing rules without creating
+them. It runs the working-tree consumer on the allowed and opposite inputs,
+then reverses the constraint on a disposable copy with the original input
+fixed. Report the observed results. Reuse proof for unchanged inputs.
+Stage rule and consumer together when committing. For richer models use
+`--route-only` for inspection and prove the same cases through the application
+skill. A route or repair packet alone cannot satisfy verification.
+
+**Static coverage.** A clean static check cannot establish completeness.
+The staged and range gates replay affected registrations and also check
+new or changed top-level Python functions taking one
 positional input for Boolean returns, including results stored in local
 variables. For dictionary literals and `dict()` calls, the check follows values
 returned by indexing or `.get()`, including edits to a module-level table.

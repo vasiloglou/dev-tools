@@ -204,7 +204,9 @@ def test_gnd_first_selection_setup_preview(project, install, workflow, client, d
         assert "phase_tool.py adoption --preview" in preview.stdout
         assert snapshot(project) == before
         check_exit(setup(project, "apply", *args), 0)
-        assert "adoption --fast-lane ID --permit" in (project / "AGENTS.md").read_text()
+        guidance = (project / "AGENTS.md").read_text()
+        assert "adoption --fast-lane ID --permit" in guidance
+        assert all(word in guidance for word in ("Before coding", "procedural", "--verify", "diff"))
         assert "@AGENTS.md" in (project / "CLAUDE.md").read_text()
         assert (selection.read_text() if selection.exists() else None) == saved
         if saved:
@@ -1355,13 +1357,15 @@ def replacement(project, tmp_path, client="codex", *, workflow="phase", peer=Non
     return old, new, (*options, new, "--replace-provider", client, source, target)
 
 
-def test_gnd_first_selection_upgrade(project, tmp_path):
+@pytest.mark.parametrize("previous", ["", "PRIOR_GND_FIRST"])
+def test_gnd_first_selection_upgrade(project, tmp_path, previous):
     _, new, args = replacement(project, tmp_path)
     agents = project / "AGENTS.md"
     lines = agents.read_text().splitlines(keepends=True)
-    agents.write_text("".join(line for line in lines if "adoption --fast-lane" not in line))
+    prior = runpy.run_path(str(ENTRY))[previous] + "\n" if previous else ""
+    agents.write_text("".join(prior if "adoption --fast-lane" in line else line for line in lines))
     check_exit(installed_setup(project, new, "apply", *args), 0)
-    assert "adoption --fast-lane" in agents.read_text()
+    assert "adoption --fast-lane" in agents.read_text() and "--verify" in agents.read_text()
 
 
 @pytest.mark.parametrize("problem,reason", [

@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Include semantic decision coverage in the existing phase and PR diff briefs.",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py",
+    "skills/phase/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "8c96e3ee47aa4b179d8d7a310d147624"
+  ],
+  "version": 1,
+  "id": "c78773a463f648ac91389226edbd831b"
+}

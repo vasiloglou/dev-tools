@@ -920,7 +920,8 @@ def test_a_new_project_is_clean_after_sync_and_setup(project):
     code, env = phase(project, "setup", "--name", "widget")
     assert code == 0 and len(env["data"]["created"]) == 12
     assert "AGENTS.md" in env["data"]["created"] and "trial --new" in (project / "AGENTS.md").read_text()
-    assert "adoption --fast-lane" in (project / "AGENTS.md").read_text()
+    guidance = (project / "AGENTS.md").read_text()
+    assert "adoption --fast-lane" in guidance and "--verify" in guidance and "procedural" in guidance
     commit(project)
     code, env = phase(project, "check", "--all")
     assert code == 0, env
@@ -10937,6 +10938,18 @@ def selection_scan(p, harness, mode):
         mode=mode, decisions=decisions, consumer="scanner.list", application="first"))
 
 
+def test_gnd_first_synced_replay(tmp_path):
+    project = new_project(tmp_path, commit_checks_dest="custom/checks")
+    (project / ".devtools/gnd-adoption.json").unlink()
+    command = ("adoption", "--fast-lane", "renew", "--permit", "first",
+               "--rule", "renew", "library.py:renew", "reserved=false")
+    assert phase(project, *command)[0] == 0
+    (project / "library.py").write_text("from rules_check import decide\n"
+                                        "def renew(reserved): return decide('renew', reserved=reserved)\n")
+    code, result = phase(project, *command, "--verify")
+    assert code == 0 and result["data"]["verified"] == ["renew"], result
+
+
 def test_gnd_first_selection_T1_preview(mvp):
     p = mvp
     path = p.root / ".devtools/gnd-adoption.json"
@@ -10995,14 +11008,21 @@ def selection_routes(p, harness):
         route = p.run("adoption", "--route-only", "--permit", action, *p.selector)["route"]
         assert route == dict(skill=skill, **dict(scope, application=action), input=plan["input"])
         assert progress_files(p.root) == before
-    declare(application="first")
-    rules = ["--rule", "validator-04", "scanner.py:list", "reserved=false"]
+    declare(application="first", decisions=["validator_04", "validator_39"])
+    rules = ["--rule", "validator_04", "scanner.py:list", "reserved=false"]
     p.run("adoption", "--permit", "first", *p.selector, *rules, error="BAD_ADOPTION")
-    rules += ["--rule", "validator-39", "scanner.py:list", "active=true"]
+    rules += ["--rule", "validator_39", "scanner.py:list", "active=true"]
     created = p.run("adoption", "--permit", "first", *p.selector, *rules)["created"]
     assert len(created) == 2
     assert [next(iter(json.loads((p.root / f).read_bytes())["rule"]["consequent"]))
             for f in created] == ["absence", "atom"]
+    declare(decisions=["validator_04"])
+    consumer = p.root / "scanner.py"
+    consumer.write_text("def list(reserved): return not reserved\n")
+    verify = ("adoption", "--verify", "--permit", "first", *p.selector, *rules[:4])
+    p.run(*verify, error="BAD_ADOPTION", message="expected GND verdict")
+    consumer.write_text("from rules_check import decide\ndef list(reserved): return decide('validator_04', reserved=reserved)\n")
+    assert p.run(*verify)["verified"] == ["validator_04"]
     declare(application="none")
     prerequisite_check(p, 1, "decision_has_application")
     declare(application="none", decisions=[])
