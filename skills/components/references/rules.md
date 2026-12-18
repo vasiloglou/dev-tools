@@ -371,6 +371,7 @@ cases through the public call. Both lanes check new or changed top-level Python 
 positional input for Boolean returns, including results stored in local
 variables. For dictionary literals and `dict()` calls, the check follows values
 returned by indexing or `.get()`, including edits to a module-level table.
+This includes local lists and tuples of key-value pairs passed to `dict()`.
 Register each decision separately, even in the same file.
 Only registered consumers run during replay. Unchanged functions, tests,
 comments and docstrings need no new registration. A change to Legacy takes

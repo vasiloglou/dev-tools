@@ -709,27 +709,26 @@ def boolean_consumers(source, name):
 
         seen = set()
 
-        def lookup(table):
+        def lookup(table, *, pairs=False):
             if isinstance(table, ast.Dict):
                 results.extend(table.values)
+            elif pairs and isinstance(table, (ast.List, ast.Tuple)):
+                for pair in table.elts:
+                    if isinstance(pair, (ast.List, ast.Tuple)) and len(pair.elts) == 2:
+                        results.append(pair.elts[1])
             elif dict_call(table):
                 for arg in table.args:
-                    if isinstance(arg, (ast.List, ast.Tuple)):
-                        for pair in arg.elts:
-                            if isinstance(pair, (ast.List, ast.Tuple)) and len(pair.elts) == 2:
-                                results.append(pair.elts[1])
-                    else:
-                        lookup(arg)
+                    lookup(arg, pairs=True)
                 for keyword in table.keywords:
                     if keyword.arg is None:
                         lookup(keyword.value)
                     else:
                         results.append(keyword.value)
-            elif isinstance(table, ast.Name) and table.id not in seen:
-                seen.add(table.id)
+            elif isinstance(table, ast.Name) and (table.id, pairs) not in seen:
+                seen.add((table.id, pairs))
                 if table.id in assigned:
                     for definition in assigned[table.id]:
-                        lookup(definition)
+                        lookup(definition, pairs=pairs)
                 elif table.id in tables and table.id != argument.arg:
                     lookup(tables[table.id])
 

@@ -2657,7 +2657,9 @@ def test_gnd_first_legacy_is_an_existing_project_choice(repo):
 @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
 def test_gnd_first_dictionary_lookup(repo, plugin):
     checker = ROOT / "plugins" / plugin / "skills/commit-checks/scripts/check.py"
-    source = put(repo, "library.py", "def label(reserved):\n    return dict({True: 'held', False: 'free'})[reserved]\n")
+    source = put(repo, "library.py", "def label(reserved):\n    return dict({True: 'held', False: 'free'})[reserved]\n"
+                 "def status(key):\n    pairs = [(True, 'held'), (False, 'free')]\n    return dict(pairs).get(key)\n"
+                 "def row(index):\n    rows = [('a', True), ('b', False)]\n    return rows[index]\n")
     git(repo, "add", ".")
     run(repo, sys.executable, checker, "--staged")
     base = commit(repo, "Labels")
@@ -2666,14 +2668,17 @@ def test_gnd_first_dictionary_lookup(repo, plugin):
                       "    result = policy.get(blocked)\n    return result\n"
                       "def reserve(flag):\n    return dict({True: False, False: True})[flag]\n"
                       "def allow(role):\n    policy = dict(admin=True, guest=False)\n    return policy.get(role)\n"
-                      "def admit(key):\n    return dict([('yes', True), ('no', False)])[key]\n")
+                      "def admit(key):\n    return dict([('yes', True), ('no', False)])[key]\n"
+                      "def choose(flag):\n    pairs = [(True, False), (False, True)]\n    return dict(pairs)[flag]\n"
+                      "def grant(key):\n    pairs = (('a', True), ('b', False))\n    alias = pairs\n"
+                      "    return dict(alias).get(key)\n")
     git(repo, "add", ".")
     git(repo, "restore", "--worktree", "library.py")
     staged = run(repo, sys.executable, checker, "--staged", code=1)
     git(repo, "commit", "-qm", "Undeclared lookup decisions")
     replay = run(repo, sys.executable, checker, "--range", base + "..HEAD", code=1)
     for report in (staged, replay):
-        for name in ("renew", "borrow", "reserve", "allow", "admit"):
+        for name in ("renew", "borrow", "reserve", "allow", "admit", "choose", "grant"):
             assert f"library.py:{name}" in report
 
 
