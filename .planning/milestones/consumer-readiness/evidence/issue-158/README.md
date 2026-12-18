@@ -1,12 +1,12 @@
 # Native startup qualification for [#158](https://github.com/vasiloglou/dev-tools/issues/158)
 
-**17 December 2026 · Consumer readiness T8.** Both clients ran the installed
+**17 December 2026 (EST, UTC−05:00) · Consumer readiness T8.** Both clients ran the installed
 `SessionStart` command for both plugins. The hook wrote nothing to stdout or
 stderr on healthy checkouts. Removing one indexed page produced exactly one
 line on stdout. The [native observations](native.json) distinguish a quiet
 hook from a skipped hook.
 
-## Owner ruling · 17 December 2026
+## Owner ruling · 17 December 2026 (EST)
 
 The [original close](../../008-close.md) left T8 with the owner. After
 reviewing the results of the approved checks on beast-3, the owner ruled
@@ -71,10 +71,19 @@ and all 100 fresh process measurements per case are in the raw files. The
 fifteen-minute averages every five seconds and at case boundaries in UTC.
 The machine was shared. No artificial load was applied.
 
-| Run | Order and concurrent activity | One-minute load range | Cases above 300 ms | Harness exit |
+The report and ruling use America/New_York. The load logs span 00:17–00:26
+UTC on 18 December, or 19:17–19:26 EST on 17 December. The 18 native
+observations and 12 direct repeats span 00:19:44–00:21:01 UTC, all within
+run A.
+
+| Run | Order | One-minute load range | Cases above 300 ms | Harness exit |
 |---|---|---:|---:|---:|
-| [A](timing.json) · [load](load.jsonl) | dvtp then dvtm, Codex first within each. Native checks and focused tests overlapped. | 1.914–7.156 | 0 of 20 | 1 |
-| [B](timing-repeat.json) · [load](load-repeat.jsonl) | dvtm then dvtp, Claude Code first within each. Native checks and focused tests had ended. | 3.241–9.196 | 0 of 20 | 1 |
+| [A](timing.json) · [load](load.jsonl) | dvtp then dvtm, Codex first within each | 1.914–7.156 | 0 of 20 | 1 |
+| [B](timing-repeat.json) · [load](load-repeat.jsonl) | dvtm then dvtp, Claude Code first within each | 3.241–9.196 | 0 of 20 | 1 |
+
+The original focused pytest run has no recorded start or finish time, so
+its overlap with either run is unknown. A [timestamped rerun](focused-pytest.json)
+after both measurements exited 0 with seven selected tests and 83 deselected.
 
 The [timing harness](../../../../../tests/test_consumer_startup.py#L1200)
 recognizes only an Apple M5 Max on macOS 26.6.2 with Python 3.11 as its

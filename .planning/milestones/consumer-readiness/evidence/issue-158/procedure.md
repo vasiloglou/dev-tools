@@ -123,7 +123,12 @@ sys.exit(startup.timing())
 PY
 ~~~
 
-The focused regression gate exited 0 with seven selected cases and 83 deselected.
+The original focused regression gate exited 0 with seven selected cases and
+83 deselected. Its start and finish times were not retained. We repeated
+the same command on beast-3 against the same release after both timing runs.
+The [rerun log](focused-pytest.json) records the UTC interval, versions,
+command, exit code and both output streams. It establishes the result of
+the rerun only.
 
 ~~~sh
 python -B -m pytest tests/test_consumer_startup.py -q -k 't3_delivered_startup or t6_effective_producers or t1_synced_setup or t4_disabled_client'
