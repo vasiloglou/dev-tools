@@ -399,14 +399,14 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 | `command_overrides(root, paths, phase, planning)` | function | 595 | (no docstring) |
 | `replay_decision(root, env, checker, path, data)` | function | 623 | Change only the input, then only the model, in disposable project copies. |
 | `boolean_consumers(source, name)` | function | 675 | Inventory the single-input Python predicates supported by adoption, without importing them. |
-| `changed_consumers(root, env, parent, paths, scripts)` | function | 727 | (no docstring) |
-| `check_decisions(root, env, parent, paths, scripts)` | function | 748 | (no docstring) |
-| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 790 | (no docstring) |
-| `governed(root, action, *args, others)` | function | 879 | Run the installed verifier before any checkout-provided commands. |
-| `regex_selected(repo, prefix, *, tree, head, target)` | function | 896 | Only absence at every authority permits a legacy delivery without the reader. |
-| `regex_status(repo, prefix, *, tree, head, target, parents) -> int` | function | 917 | Judge the frozen tree before any checkout-provided commands. |
-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 951 | (no docstring) |
-| `main()` | function | 1026 | (no docstring) |
+| `changed_consumers(root, env, parent, paths, scripts)` | function | 756 | (no docstring) |
+| `check_decisions(root, env, parent, paths, scripts)` | function | 777 | (no docstring) |
+| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 819 | (no docstring) |
+| `governed(root, action, *args, others)` | function | 908 | Run the installed verifier before any checkout-provided commands. |
+| `regex_selected(repo, prefix, *, tree, head, target)` | function | 925 | Only absence at every authority permits a legacy delivery without the reader. |
+| `regex_status(repo, prefix, *, tree, head, target, parents) -> int` | function | 946 | Judge the frozen tree before any checkout-provided commands. |
+| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 980 | (no docstring) |
+| `main()` | function | 1055 | (no docstring) |
 
 ## skills.commit-checks.scripts.feature_choices — `skills/commit-checks/scripts/feature_choices.py`
 Components: commits.choices

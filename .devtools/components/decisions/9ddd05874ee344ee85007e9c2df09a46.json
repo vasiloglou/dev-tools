@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Follow returned dictionary values through the existing single-input predicate inventory.",
+  "files": [
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "f84b8d95e75b44ab96648caa448874eb"
+  ],
+  "version": 1,
+  "id": "9ddd05874ee344ee85007e9c2df09a46"
+}
