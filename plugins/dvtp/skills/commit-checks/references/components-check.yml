@@ -83,7 +83,7 @@ jobs:
           import sys
 
           pins = {
-              "check.py": "3a950e59479185fc02a6ce95f081334d5ed312f58385f911e1ac4b24686e2b71",
+              "check.py": "e1bf35e5725c1db96902d8957c4fe43a48cdd195897fde786edc41f04ae03670",
               "regex_review.py": "6fdf3e21fdd36cfa55c5ade4221bd583275c51766eab0ac3e5aa9413897ab95d",
           }
           for name, digest in pins.items():

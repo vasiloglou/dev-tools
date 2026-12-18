@@ -30608,6 +30608,23 @@
         "stdout": ""
       }
     },
+    "3c52e70109bb42e6e56ca0d3fb0c5d169c999d148052eb7058c8140de5c82ada": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:733. Keep function parameters from resolving as global tables. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3c569f6c36074a4f3f6645943e471c23fb299dd93161073530c69b95a6a3a754": {
       "base": {
         "argv": [
@@ -31913,6 +31930,23 @@
         "stdout": ""
       }
     },
+    "3ed7666a6c3a6a445d06b035536a4927fdf91ae9583b9b65799c3f94254161d3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:717. Recognize lists and tuples after resolving local names. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3eeca68b13af3d35f8e9bd5596270450a97acc82fff606285654244b820ac859": {
       "base": {
         "argv": [
@@ -31969,6 +32003,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3efb46dec94d91ed1ee784f9d80f9562ab3a8aa85570bf43ab1f663e5f88e1db": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:729. Stop cycles independently in mapping and pair contexts. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
       "head": {
         "argv": [
           "--check"
@@ -38687,6 +38738,23 @@
         "stdout": ""
       }
     },
+    "4b466a75f8712933af82648a06c4af8ae9196cc3313f3b38122bc6335ba209dd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:728. Track the lookup context when resolving aliases. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4b4951c403540c6dfe588e5b980fc9d3656abb5b0f42964fa80ef95a56a4be39": {
       "disposition": "Probes.install at 898, line.partition. Read the leading identifier of each guidance line to compare route and feature actions in order. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {
@@ -39668,6 +39736,23 @@
         "stdout": ""
       },
       "disposition": "The release build runs unchanged on the base and proposed package. The marked guards in sync, delivery and pinned resolution are exercised by real sync, installation and adoption fixtures, including negative cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4d66eda7cd98a8ceb312e242d6df9503b109b903c22468738343196d852cb314": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:732. Keep pair context across aliases. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
       "head": {
         "argv": [
           "--check"
@@ -58344,6 +58429,23 @@
         "stdout": ""
       }
     },
+    "70e583b862a6bdf297d0f0aa8fbfc28a30262018663b58aa6974172ceace3b63": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:722. Continue following mappings alongside local pair sequences. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7109e169d687f64f320664e1eb05087b0bc4fcff0d9818183cb6ec4adbf9ad42": {
       "base": {
         "argv": [
@@ -66845,6 +66947,23 @@
         "stdout": ""
       }
     },
+    "80f93167a4a74f43f300321e8e0ecf3caf7d51b0380afe8860633f9777155643": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:724. Preserve the distinction between named keywords and unpacking. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8109e335e12534c8579f43ae533ecc9e3b52672c3d172e47e94d4ba884782855": {
       "base": {
         "argv": [
@@ -67380,6 +67499,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "81dab569dd3610db8a169fa16d505ce61ca0e70cdc2f84d7eb1c615f7e93f694": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:734. Continue resolving known module dictionaries. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -78287,6 +78423,23 @@
         "stdout": ""
       }
     },
+    "9670f32ba7781f60cfc416b9c5b28a53c3593485e700a15c795a31734eda18ef": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:719. Only take values from two-element lists and tuples. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "96800842c14cacc433f55a3021c82765cfff61fbff49ada9bb538b696666c355": {
       "disposition": "Phase 9. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 246). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -87278,6 +87431,23 @@
         "stdout": ""
       }
     },
+    "a6b74375aaf0501fd1859e59eae7197ea8f2bbd971e8c9630ec1130a8192ee30": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:716. Inspect each positional dict argument as a possible pair sequence. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a6b99078bcb99fabfc6550f453c207160297ac9b63bb6eb2d00122cda6633fc1": {
       "base": {
         "argv": [
@@ -89377,6 +89547,23 @@
         "stdout": ""
       }
     },
+    "aaa192b67783bad1f470f871153fc05149390535302092805141580e978e39be": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:731. Check all local assignments for the constructor input. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "aaa9f268693e8fbef1a6ff17e70d4ef9e4d86f8cea744a3029f4935d8820be36": {
       "base": {
         "argv": [
@@ -89867,6 +90054,23 @@
     },
     "abbb77d2a594b1fd86e57f5c197139aab26a018ab5bb32bc99c87985cdb6a876": {
       "disposition": "Probes.install at 883, diagnostic.strip. Normalize surrounding diagnostic whitespace before comparing the invalid-target refusal to its fixed wording. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "abc43daf1193ed54781c63d5f1076bdd81ff41e410f3e979ed040fc7bfc3a005": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:718. Visit every literal pair in a constructor sequence. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
       "head": {
         "argv": [
           "--check"
@@ -91769,6 +91973,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_gate:pinned_locations directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "aff4615ad9dffd6792ebdcad550a4f826d5b8cf2713c8cfdb6d39c41bd36fdf7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:727. Continue checking explicit keyword values. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
       "head": {
         "argv": [
           "--check"
@@ -100901,6 +101122,23 @@
         "stdout": ""
       }
     },
+    "c1b5e5c394a6048ad491154afd9962c38d5a0a692af3546c18ebf9961cb7dc67": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:725. Treat keyword unpacking as a mapping. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c1bf6eea8a4aefba2fd68f4d57054c9a99be6aacecd29b61e1c2e2f6466083d2": {
       "base": {
         "argv": [
@@ -105210,6 +105448,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ca007a46fca34491c614f0bc8f7b35b4fdcdccd8a403ca0fad2875fc8eeeb807": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:685. Keep the module dictionary inventory unchanged. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -128712,6 +128967,23 @@
         "stdout": ""
       }
     },
+    "f6cbcd3d48885abdb5a1eb0970665c1ac22dad74238d1d8d786cf2c47d9b4bd8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:720. Inspect values alone so Boolean keys can still map to labels. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f6d3677ff22e0945a5e17ee8af5c43a5514a019b8290d0b5f9f01afa35980038": {
       "base": {
         "argv": [
@@ -130913,6 +131185,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "fadb5f95bfb772b8fdc8a3aa60dc2538973d5f80ebb83c0f6e868d4d5fea550a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:760. Preserve the boundary for single-input Python functions. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

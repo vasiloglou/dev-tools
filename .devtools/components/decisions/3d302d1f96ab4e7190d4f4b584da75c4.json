@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Follow local pair lists through the existing dict() lookup traversal.",
+  "files": [
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "0db61df55b1c43f9b93ec74507dffbac"
+  ],
+  "version": 1,
+  "id": "3d302d1f96ab4e7190d4f4b584da75c4"
+}
