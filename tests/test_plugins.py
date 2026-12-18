@@ -226,7 +226,11 @@ def test_gnd_first_selection_installed_planning(installed, plugin):
         assert f"--permit {action}" in body and "--verify" in body
     for guide in ("process-milestone-phase", "process-roadmap-phase", "handle-issue"):
         assert "GND-first" in (units / guide / "SKILL.md").read_text()
-    assert "--verify" in (units / "components/references/rules.md").read_text()
+    rules = (units / "components/references/rules.md").read_text().split("### GND-first", 1)[1]
+    evidence, fast = rules.split("**Fast lane.**", 1)
+    assert "**Evidence lane.**" in evidence and "Never fall back to `--fast-lane`" in evidence
+    assert "adoption --milestone NAME" in evidence and "--phase NN" in evidence
+    assert "adoption --fast-lane" in fast and "--verify" in fast
     selection = project / ".devtools/gnd-adoption.json"
     before = snapshot(release)
     done = run(project, tool, "adoption", "--preview", "native", "--format", "json")

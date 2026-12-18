@@ -34,7 +34,7 @@ import sys
 
 for name, expected in {
     "devtools/plugin_parity.py": "aad3703ae7cc0a60ef7313257144913afc827fd6115ef342d0796d1b5598eba5",
-    "tests/fixtures/plugin-parity/cells.json": "9443d4a307cf9a68e15a2d8a759a87129e814fd854c6f6c85da7419a99c24b06",
+    "tests/fixtures/plugin-parity/cells.json": "ede081e8660baabbccf8df303c140160997b8e817a721c0f49a1c48637cc3e19",
 }.items():
     path = Path(name)
     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
