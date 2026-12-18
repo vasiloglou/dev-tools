@@ -367,7 +367,12 @@ consumer code outside an isolated environment. A repair packet alone cannot
 satisfy this check. No plan or extra review is required for a fast-lane fix.
 Skip purely procedural edits. Use `--route-only` to inspect a route without
 writing. For richer models follow the application skill and prove the same
-cases through the public call. The Boolean check covers registered consumers.
+cases through the public call. Both lanes check new or changed top-level Python functions taking one
+positional input for Boolean returns, including results stored in local
+variables. Register each decision separately, even in the same file.
+Only registered consumers run during replay. Unchanged functions, tests,
+comments and docstrings need no new registration. A change to Legacy takes
+effect for decisions in subsequent commits.
 
 **Plans.** For Incremental or Native add an `adoption` member to the JSON above.
 

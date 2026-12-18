@@ -112,7 +112,7 @@
     {
       "id": "decision_uses_model",
       "type": "guarded",
-      "remedy": "Move the decision into GND and return its verdict, or supply checked repair evidence.",
+      "remedy": "Register this consumer with adoption --rule ID FILE.py:FUNCTION FACT=true|false and return its GND verdict.",
       "antecedent": [{"fact_type": "implemented_decision", "bind": {"outcome": "$outcome", "decision": "$decision"}}],
       "consequent": {"atom": {"fact_type": "modeled_decision", "bind": {"outcome": "$outcome", "decision": "$decision"}}},
       "examples": {
