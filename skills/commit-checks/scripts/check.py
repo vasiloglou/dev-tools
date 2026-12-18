@@ -676,10 +676,13 @@ def boolean_consumers(source, name):
     """Inventory the single-input Python predicates supported by adoption, without importing them."""
     import ast
 
+    def dict_call(node):
+        return isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "dict"
+
     body = ast.parse(source, filename=name).body
     tables = {}
     for node in body:
-        if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.Dict):
+        if isinstance(node, (ast.Assign, ast.AnnAssign)) and (isinstance(node.value, ast.Dict) or dict_call(node.value)):
             for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
                 if isinstance(target, ast.Name):
                     tables[target.id] = node.value
@@ -709,13 +712,26 @@ def boolean_consumers(source, name):
         def lookup(table):
             if isinstance(table, ast.Dict):
                 results.extend(table.values)
+            elif dict_call(table):
+                for arg in table.args:
+                    if isinstance(arg, (ast.List, ast.Tuple)):
+                        for pair in arg.elts:
+                            if isinstance(pair, (ast.List, ast.Tuple)) and len(pair.elts) == 2:
+                                results.append(pair.elts[1])
+                    else:
+                        lookup(arg)
+                for keyword in table.keywords:
+                    if keyword.arg is None:
+                        lookup(keyword.value)
+                    else:
+                        results.append(keyword.value)
             elif isinstance(table, ast.Name) and table.id not in seen:
                 seen.add(table.id)
                 if table.id in assigned:
                     for definition in assigned[table.id]:
                         lookup(definition)
                 elif table.id in tables and table.id != argument.arg:
-                    results.extend(tables[table.id].values)
+                    lookup(tables[table.id])
 
         while results:
             value = results.pop()

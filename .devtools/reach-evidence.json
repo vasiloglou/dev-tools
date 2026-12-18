@@ -10237,6 +10237,23 @@
         "stdout": ""
       }
     },
+    "13e62e1d4382d94e08cda1d9e8ea05309c17f9114c9917664c6f99bc6c1ed8e5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:744. Preserve the single-input function boundary for constructor lookups. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "13e76ff4a53aa625f427142fb1c9cc0fb35d7709cabe7ed2bb7f69be0107a102": {
       "disposition": "Phase 6. Probes.install line 1173, column 19, invoke(project, 'git', 'rev-parse', 'HEAD')[0].strip. Read the fixture HEAD for the expected checkout and target identities. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -11579,6 +11596,23 @@
         "stdout": ""
       },
       "disposition": "The old PR brief's commit-available arm becomes an explicit historical rendering input. The build root packages the reviewer without invoking this branch. The focused PR fixture verifies that the packet remains bound after fetch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "16c0be3414cf693b74d96821369c037046075cf7ea9f8fe197aace0061c617c8": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:684. Continue recording only simple names as policy tables. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
       "head": {
         "argv": [
           "--check"
@@ -25961,6 +25995,23 @@
         "stdout": ""
       }
     },
+    "336380a5dddc2ff916de3855a8943ecf348a8e65bc5b4e1df3ba11e8bc975879": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:682. Include dict() alongside literal dictionaries in the policy inventory. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "33638926d4cb1ff764fdbdd0af48dead042f658f60f6851ad5f90751fbf55d68": {
       "base": {
         "argv": [
@@ -27456,6 +27507,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.expr. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3647cde44c4d58dddc7ab536421c387d4efaeaae664ddeeef06f43152e1bfae2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:718. Apply the lookup traversal to module constructors and literals. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
       "head": {
         "argv": [
           "--check"
@@ -33722,6 +33790,23 @@
         "stdout": ""
       },
       "disposition": "readiness_report at base 128-129. For an existing HEAD, readiness_target still verifies the target as a commit and asks Git for every merge base. The legacy report passes those bases to the policy reader. Both build replays check packaging without tracing this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "429467a53980998b18e45ba290280be06b4f6beb103b8600e9164eb848770157": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:715. Follow each locally assigned table. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
       "head": {
         "argv": [
           "--check"
@@ -51547,6 +51632,23 @@
         "stdout": ""
       }
     },
+    "63cd48a7df384e168bba26214be01a1c9a8063e156d1ddd1a4ab6d3004b8250c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:716. Use the same lookup traversal for local constructor calls. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "63cdd31db21c8c9e502af4bfcbae1c041cf877be510d4eec4093a35ec7b9e6ad": {
       "base": {
         "argv": [
@@ -66760,6 +66862,23 @@
         "stdout": ""
       }
     },
+    "810b214dac89b76125f1bd97d1d37b1bfdd010e2b05e81493c5d78746af1adc9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:683. Keep all assignment targets for each table. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "810d9a1dbf0b2ff7373360d6903b83c2cd3f323f2af50fe431e77989537e2fee": {
       "base": {
         "argv": [
@@ -68109,6 +68228,23 @@
     },
     "836849bebd832edaee1b44f0df51a80ce974bb5eb0cd7a12c68c31e2476790d3": {
       "disposition": "Phase 6. locations line 332, column 15, locate(root, manifest.relative_to(root)).is_file. Check the candidate manifest using a project-relative path. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "836920aa2e17c9358c192f82902296ea5f88c3b63fba56082e2b0bd0ae49704d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:717. Keep rejecting module bindings shadowed by the function argument. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
       "head": {
         "argv": [
           "--check"
@@ -109389,6 +109525,23 @@
         "stdout": ""
       }
     },
+    "d1517c23bd4dcb8f95508477fe3416f2e9f501dbe6272d5f1608df5a2b173260": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:713. Continue protecting against repeated names. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d154d34181db99ff36a87d251241154a492244fb26cb7dadd1120737338cd958": {
       "base": {
         "argv": [
@@ -122036,6 +122189,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ea402a9e993b6ee8d0b659675297834d80d7f955e34bdefe32f431c17bea286f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:685. Remember each table for lookup and change detection. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

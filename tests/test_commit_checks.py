@@ -2657,24 +2657,29 @@ def test_gnd_first_legacy_is_an_existing_project_choice(repo):
 @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
 def test_gnd_first_dictionary_lookup(repo, plugin):
     checker = ROOT / "plugins" / plugin / "skills/commit-checks/scripts/check.py"
-    source = put(repo, "library.py", "def label(reserved):\n    return {True: 'held', False: 'free'}[reserved]\n")
+    source = put(repo, "library.py", "def label(reserved):\n    return dict({True: 'held', False: 'free'})[reserved]\n")
     git(repo, "add", ".")
     run(repo, sys.executable, checker, "--staged")
     base = commit(repo, "Labels")
     source.write_text("def renew(reserved):\n    return {True: False, False: True}[reserved]\n"
                       "def borrow(blocked):\n    policy = {True: False, False: True}\n"
-                      "    result = policy.get(blocked)\n    return result\n")
+                      "    result = policy.get(blocked)\n    return result\n"
+                      "def reserve(flag):\n    return dict({True: False, False: True})[flag]\n"
+                      "def allow(role):\n    policy = dict(admin=True, guest=False)\n    return policy.get(role)\n"
+                      "def admit(key):\n    return dict([('yes', True), ('no', False)])[key]\n")
     git(repo, "add", ".")
     git(repo, "restore", "--worktree", "library.py")
     staged = run(repo, sys.executable, checker, "--staged", code=1)
     git(repo, "commit", "-qm", "Undeclared lookup decisions")
     replay = run(repo, sys.executable, checker, "--range", base + "..HEAD", code=1)
     for report in (staged, replay):
-        assert "library.py:renew" in report and "library.py:borrow" in report
+        for name in ("renew", "borrow", "reserve", "allow", "admit"):
+            assert f"library.py:{name}" in report
 
 
-def test_gnd_first_dictionary_only_change(repo):
-    source = put(repo, "library.py", "RULES = {True: True, False: True}\n"
+@pytest.mark.parametrize("table", ["{True: True, False: True}", "dict({True: True, False: True})"])
+def test_gnd_first_dictionary_only_change(repo, table):
+    source = put(repo, "library.py", f"RULES = {table}\n"
                  "def renew(reserved):\n    return RULES[reserved]\n")
     commit(repo, "Old policy")
     source.write_text("# Same rule\n" + source.read_text())
