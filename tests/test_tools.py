@@ -10660,9 +10660,17 @@ def selection_routes(p, harness):
         p.run("adoption", *p.selector, error="USAGE", code=2)
         other = next(item for item in routes if item != action)
         p.run("adoption", "--permit", other, *p.selector, error="BAD_ADOPTION")
-        route = p.run("adoption", "--permit", action, *p.selector)["route"]
+        route = p.run("adoption", "--route-only", "--permit", action, *p.selector)["route"]
         assert route == dict(skill=skill, **dict(scope, application=action), input=plan["input"])
         assert progress_files(p.root) == before
+    declare(application="first")
+    rules = ["--rule", "validator-04", "scanner.py:list", "reserved=false"]
+    p.run("adoption", "--permit", "first", *p.selector, *rules, error="BAD_ADOPTION")
+    rules += ["--rule", "validator-39", "scanner.py:list", "active=true"]
+    created = p.run("adoption", "--permit", "first", *p.selector, *rules)["created"]
+    assert len(created) == 2
+    assert [next(iter(json.loads((p.root / f).read_bytes())["rule"]["consequent"]))
+            for f in created] == ["absence", "atom"]
     declare(application="none")
     prerequisite_check(p, 1, "decision_has_application")
     declare(application="none", decisions=[])
@@ -10751,7 +10759,7 @@ def test_gnd_first_selection_T3_paused_milestone(mvp):
     p.plan.write_text(original.replace(selected, prerequisite_line(selection_amendment(p, plan))))
     p.amend()
     p.unit("setup")
-    assert p.run("adoption", "--permit", "first", *p.selector)["route"]["mode"] == "incremental"
+    assert p.run("adoption", "--route-only", "--permit", "first", *p.selector)["route"]["mode"] == "incremental"
 
     future = p.notes.parent.parent / "future/notes/future-plan.md"
     future.parent.mkdir(parents=True)

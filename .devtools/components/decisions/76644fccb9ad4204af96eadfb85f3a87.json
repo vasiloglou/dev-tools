@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Keep managed instructions consistent with the new fast-lane invocation.",
+  "files": [
+    "skills/workflow-routing/scripts/setup.py"
+  ],
+  "receipts": [
+    "00721e4e743848568692c26585ddaae5"
+  ],
+  "version": 1,
+  "id": "76644fccb9ad4204af96eadfb85f3a87"
+}

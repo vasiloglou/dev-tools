@@ -17,6 +17,12 @@ Use `phase_tool.py adoption --permit first` for one unmodeled part or
 `--milestone NAME` or `--phase NN`. Check the route against the approved
 scope. A route alone grants no permission.
 
+For a single Boolean input include `--rule ID FILE.py:FUNCTION FACT=true|false`
+for each decision as described in GND-first in
+`components/references/rules.md`. Run from the project
+root outside any empty generation destination. Use `--route-only` for a
+read-only route inspection before applying a richer model.
+
 ## Freeze the baseline
 
 1. Confirm the Python library and CLI share an environment. Check the

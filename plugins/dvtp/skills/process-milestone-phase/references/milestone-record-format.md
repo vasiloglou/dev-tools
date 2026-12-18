@@ -12,7 +12,7 @@ Not every unit of work earns a record. The driving agent works in one of two lan
 
 For a fast-lane rule or constraint change, follow **GND-first** in
 `${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md`. Run
-`phase_tool.py adoption --fast-lane ID --permit ACTION` for the affected
+`phase_tool.py adoption --fast-lane ID --permit ACTION --rule ID FILE.py:FUNCTION FACT=true|false` for the affected
 decision. Start with one example and leave other decisions alone.
 
 **Evidence lane — entered when risk justifies it.** A full experiment for genuine uncertainty about behavior; a drift check when a generated or derived surface may have diverged from its source; the project's review instrument (`.devtools/project.md`) for destructive, ambiguous, security-sensitive, or high-blast-radius decisions; and a durable milestone record for each such **material event** — a completed phase, a closed experiment, an accepted change of contract, a review run, a refusal that taught something.

@@ -18,6 +18,12 @@ or `--fast-lane ID`. Check the route against the approved plan. In the fast
 lane use the owner's requested decision, first consumer and fixed example as
 the plan. The route alone grants no permission to build.
 
+For a single Boolean input include `--rule ID FILE.py:FUNCTION FACT=true|false`
+for each decision as described in GND-first in
+`components/references/rules.md`. Run from the project
+root outside any empty generation destination. Use `--route-only` for a
+read-only route inspection before applying a richer model.
+
 ## Bind the plan to a model
 
 1. Preserve the approved text and list every requirement ID. For each, write a concrete

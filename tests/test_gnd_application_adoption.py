@@ -1344,7 +1344,7 @@ def renewal_route(root, release, delivery, workflow, harness, plan):
     wrong = renewal_reader(root, reader, "adoption", *selector, "--permit", "extend", code=1)
     assert wrong["code"] == "BAD_ADOPTION" and "permission must match" in wrong["message"]
 
-    permit = ("adoption", *selector, "--permit", "first")
+    permit = ("adoption", *selector, "--permit", "first", "--route-only")
     proof = root / plan["edges"][0]["proof"]["path"]
     retained = proof.read_bytes()
     proof.write_bytes(retained + b"\n")

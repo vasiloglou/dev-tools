@@ -886,8 +886,8 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     Incremental covers new and materially changed decisions. An explicit setting
     wins. Pin Native to keep it across commits or choose Legacy to opt out.</p>
   <p>For a fast-lane rule change, start with one example. Run
-    <code>phase_tool.py adoption --fast-lane renew --permit first</code> to
-    recover one existing decision. Use <code>extend</code> for a connected
+    <code>phase_tool.py adoption --fast-lane renew --permit first --rule renew library.py:renew reserved=false</code> to
+    create the rule. Stage <code>.devtools/gnd-decisions/renew.json</code> with the consumer. Use <code>extend</code> for a connected
     model or <code>new</code> for a new application in an empty destination.
     Follow the returned skill within the approved scope. Verify acceptance
     and refusal through the first consumer. Skip this for procedural edits.</p>

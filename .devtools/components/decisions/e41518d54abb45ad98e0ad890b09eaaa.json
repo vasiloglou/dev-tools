@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Reuse the same checked scope for fast lane and planned decision creation.",
+  "files": [
+    "skills/phase/process-phase/scripts/phase_tool.py"
+  ],
+  "receipts": [
+    "ffe0f552b4ac4db78ecb83d5b086496f"
+  ],
+  "version": 1,
+  "id": "e41518d54abb45ad98e0ad890b09eaaa"
+}

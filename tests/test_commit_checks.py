@@ -2,7 +2,6 @@
 import json
 import os
 from pathlib import Path
-import runpy
 import shlex
 import shutil
 import subprocess
@@ -2563,62 +2562,52 @@ def exercise_regex_delivery(tmp, unit):
 
 
 @pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
-def test_gnd_first_changed_decision(repo, plugin, tmp_path_factory):
-    units = tmp_path_factory.mktemp(plugin) / "skills"
-    for unit in ("commit-checks", "components"):
-        shutil.copytree(ROOT / "plugins" / plugin / "skills" / unit, units / unit)
+def test_gnd_first_changed_decision(repo, plugin):
+    units = ROOT / "plugins" / plugin / "skills"
+    tool = units / "process-phase/scripts/phase_tool.py"
     checker = units / "commit-checks/scripts/check.py"
-    source = put(repo, "src/library.py", "def renew(reserved):\n    return True\n")
+    adoption = (sys.executable, tool, "adoption", "--fast-lane", "renew", "--permit", "first")
+    source = put(repo, "library.py", "def renew(reserved):\n    return True\n")
     base = commit(repo, "Old library")
-    source.write_text("# documentation\n" + source.read_text())
-    git(repo, "add", ".")
-    assert "decision_uses_model" not in run(repo, sys.executable, checker, "--staged")
+    assert "--rule" in run(repo, *adoption, code=1)
+    create = (*adoption, "--rule", "renew", "library.py:renew", "reserved=false")
+    run(repo, *create)
+    model = repo / ".devtools/gnd-decisions/renew.json"
+    original = model.read_bytes()
+    assert "absence" in json.loads(original)["rule"]["consequent"]
+    run(repo, *create)
+    assert model.read_bytes() == original
+    assert not (repo / ".planning").exists()
+    assert not (repo / ".devtools/gnd-adoption.json").exists()
+
+    def staged(code):
+        git(repo, "add", ".")
+        return run(repo, sys.executable, checker, "--staged", code=code)
+
+    source.write_text("def renew(reserved):\n    return False\n")
+    git(repo, "add", "library.py")
+    assert "stage .devtools/gnd-decisions/renew.json" in run(repo, sys.executable, checker, "--staged", code=1)
+    assert "decision_uses_model" in staged(1)
+    source.write_text("def renew(reserved):\n    allowed = not reserved\n    return allowed\n")
+    assert "expected GND verdict" in staged(1)
+    bypass = commit(repo, "Hardcoded equivalent")
+    assert "decision_uses_model" in run(repo, sys.executable, checker, "--range", base + ".." + bypass, code=1)
+    source.write_text("from rules_check import decide\n\ndef renew(reserved):\n"
+                      "    return decide('renew', reserved=reserved)\n")
+    assert "prerequisites: no findings" in staged(0)
+    tip = commit(repo, "Use the live decision")
+    source.write_text("from rules_check import decide\n\ndef renew(reserved):\n"
+                      "    decide('renew', reserved=reserved)\n    return not reserved\n")
+    assert "changed model" in staged(1)
+    run(repo, sys.executable, checker, "--range", bypass + ".." + tip)
     source.write_text("def renew(reserved):\n    return not reserved\n")
     git(repo, "add", ".")
-    source.write_text("def renew(reserved):\n    return True\n")
-    refusal = run(repo, sys.executable, checker, "--staged", code=1)
-    assert "decision_uses_model" in refusal and "src/library.py:renew" in refusal
-    git(repo, "commit", "-qm", "Inline policy")
-    view = ("--range", base + "..HEAD")
-    assert "decision_uses_model" in run(repo, sys.executable, checker, *view, code=1)
-    pack = units / "components/references/phase-prerequisite-rules.json"
-    model = json.loads(pack.read_bytes())
-    guard = next(r for r in model["rules"] if r["id"] == "decision_uses_model")
-    guard["consequent"] = {"absence": guard["consequent"]["atom"]}
-    pack.write_text(json.dumps(model))
-    assert "prerequisites: no findings" in run(repo, sys.executable, checker, *view)
-
-
-def test_gnd_first_model_drives_consumer(repo, tmp_path_factory):
-    from test_review_tool import repair_asset, repair_case, public_decision, repair_command
-
-    units = tmp_path_factory.mktemp("installed") / "skills"
-    shutil.copytree(ROOT / "plugins/dvtm/skills/components", units / "components")
-    checker = units / "components/scripts/rules_check.py"
-    pack = checker.parents[1] / "references/phase-prerequisite-rules.json"
-    model = json.loads(pack.read_bytes())
-    rule = next(r for r in model["rules"] if r["id"] == "decision_uses_model")
-    decision = "library.py:renew"
-    put(repo, "library.py", "def renew(report):\n    return report['ok'] is True\n")
-    cases = {}
-    for name, example, ok in (("original", "passes", True), ("changed_input", "fails", False),
-                              ("changed_model", "passes", False)):
-        if name == "changed_model":
-            rule["consequent"] = {"absence": rule["consequent"]["atom"]}
-        ref = repair_asset(repo, name + "-model.json", model)
-        pack.write_bytes((repo / ref["path"]).read_bytes())
-        inputs = repair_asset(repo, example + ".json", dict(facts=rule["examples"][example]))
-        report = repair_command(repo, checker, "--prerequisites", inputs["path"], int(not ok))
-        actual = runpy.run_path(str(repo / "library.py"))["renew"](report)
-        assert actual is ok
-        cases[name] = repair_case(repo, name, inputs, ref, public_decision(ok), public_decision(actual),
-                                  decision=decision)
-    observations = repair_asset(repo, "results.json", dict(decision=decision, cases=cases))
-    row = dict(id=decision, invariant="Require model evidence.", owner=rule["id"], observations=observations,
-               reuse=dict(choice="adapt", component=rule["id"], evidence=cases["original"]["model"]))
-    put(repo, ".devtools/gnd-repair.json", dict(version=1, decisions=[row]))
-    git(repo, "add", ".")
-    assert "prerequisites: no findings" in check(repo, "--staged")
-    put(repo, "changed_model-model.json", {})
-    git(repo, "add", ".")
-    assert "repair_evidence" in check(repo, "--staged", code=1)
+    git(repo, "restore", "--worktree", "library.py")
+    assert "expected GND verdict" in run(repo, sys.executable, checker, "--staged", code=1)
+    git(repo, "restore", "--staged", "library.py")
+    rule = json.loads(original)
+    rule["rule"]["consequent"] = {"atom": rule["rule"]["consequent"]["absence"]}
+    model.write_text(json.dumps(rule))
+    assert "original" in staged(1)
+    model.unlink()
+    staged(1)
