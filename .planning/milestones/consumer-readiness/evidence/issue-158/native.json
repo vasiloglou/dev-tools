@@ -1,0 +1,776 @@
+{
+  "release": "plugins-v0.2.85",
+  "revision": "3d14c43b23058db9e57412752838a85abf919006",
+  "observations": [
+    {
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "provider": "dvtp",
+      "plugin": "0.2.85",
+      "workflow": "phase",
+      "case": "healthy",
+      "files_match": true,
+      "command_sha256": "bce4bfc927e50cffd38788942808f9fe6b4a0a29711de52f45d3dba5bef838c3",
+      "events": [
+        {
+          "event": "SessionStart",
+          "source": "startup",
+          "session_present": true,
+          "cwd_matches": true,
+          "client_arg": "codex",
+          "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+          "exit": 0,
+          "stderr_bytes": 0,
+          "stdout": "",
+          "effective_map_supplied": false
+        }
+      ],
+      "expected_result": true,
+      "at": "2026-12-18T00:20:21+00:00",
+      "launcher_exit": 1,
+      "loopback": [
+        {
+          "responses": true,
+          "index_count": 0,
+          "effective_count": 0
+        }
+      ],
+      "refusal_seen": true,
+      "source_checkout": "project",
+      "trust_before": "untrusted",
+      "trust_confirmed": "trusted",
+      "native_hash_stable": true,
+      "direct": {
+        "client": "codex",
+        "provider": "dvtp",
+        "case": "healthy",
+        "at": "2026-12-18T00:20:55+00:00",
+        "launcher_exit": 1,
+        "loopback": [
+          {
+            "responses": true,
+            "index_count": 0,
+            "effective_count": 0
+          }
+        ],
+        "refusal_seen": true
+      }
+    },
+    {
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "provider": "dvtp",
+      "plugin": "0.2.85",
+      "workflow": "phase",
+      "case": "drift",
+      "files_match": true,
+      "command_sha256": "bce4bfc927e50cffd38788942808f9fe6b4a0a29711de52f45d3dba5bef838c3",
+      "events": [
+        {
+          "event": "SessionStart",
+          "source": "startup",
+          "session_present": true,
+          "cwd_matches": true,
+          "client_arg": "codex",
+          "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+          "exit": 0,
+          "stderr_bytes": 0,
+          "stdout": "Inspect index setup with feature doctor before starting work.\n",
+          "effective_map_supplied": false
+        }
+      ],
+      "expected_result": true,
+      "at": "2026-12-18T00:20:22+00:00",
+      "launcher_exit": 1,
+      "loopback": [
+        {
+          "responses": true,
+          "index_count": 1,
+          "effective_count": 0
+        }
+      ],
+      "refusal_seen": true,
+      "source_checkout": "project",
+      "trust_before": "trusted",
+      "trust_confirmed": "trusted",
+      "native_hash_stable": true,
+      "direct": {
+        "client": "codex",
+        "provider": "dvtp",
+        "case": "drift",
+        "at": "2026-12-18T00:20:56+00:00",
+        "launcher_exit": 1,
+        "loopback": [
+          {
+            "responses": true,
+            "index_count": 1,
+            "effective_count": 0
+          }
+        ],
+        "refusal_seen": true
+      }
+    },
+    {
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "provider": "dvtp",
+      "plugin": "0.2.85",
+      "workflow": "phase",
+      "case": "linked",
+      "files_match": true,
+      "command_sha256": "bce4bfc927e50cffd38788942808f9fe6b4a0a29711de52f45d3dba5bef838c3",
+      "events": [
+        {
+          "event": "SessionStart",
+          "source": "startup",
+          "session_present": true,
+          "cwd_matches": true,
+          "client_arg": "codex",
+          "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+          "exit": 0,
+          "stderr_bytes": 0,
+          "stdout": "Inspect effective session handlers before adding any capture producer.\n",
+          "effective_map_supplied": false
+        }
+      ],
+      "expected_result": true,
+      "at": "2026-12-18T00:20:24+00:00",
+      "launcher_exit": 1,
+      "loopback": [
+        {
+          "responses": true,
+          "index_count": 0,
+          "effective_count": 1
+        }
+      ],
+      "refusal_seen": true,
+      "source_checkout": "project",
+      "trust_before": "trusted",
+      "trust_confirmed": "trusted",
+      "native_hash_stable": true,
+      "direct": {
+        "client": "codex",
+        "provider": "dvtp",
+        "case": "linked",
+        "at": "2026-12-18T00:20:57+00:00",
+        "launcher_exit": 1,
+        "loopback": [
+          {
+            "responses": true,
+            "index_count": 0,
+            "effective_count": 1
+          }
+        ],
+        "refusal_seen": true
+      }
+    },
+    {
+      "interactive": {
+        "client": "claude",
+        "version": "2.1.337 (Claude Code)",
+        "provider": "dvtp",
+        "plugin": "0.2.85",
+        "workflow": "phase",
+        "case": "healthy",
+        "files_match": true,
+        "command_sha256": "e3a22c9bd35f6379cfdc4eadd3b8582e709ae17712f2dd9967e5ae03c26face2",
+        "events": [
+          {
+            "event": "SessionStart",
+            "source": "startup",
+            "session_present": true,
+            "cwd_matches": true,
+            "client_arg": "claude",
+            "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+            "exit": 0,
+            "stderr_bytes": 0,
+            "stdout": "",
+            "effective_map_supplied": false
+          }
+        ],
+        "expected_result": true,
+        "at": "2026-12-18T00:19:44+00:00",
+        "trusted_before": [],
+        "accepted_prompt": true,
+        "trusted_after": [
+          "project"
+        ]
+      },
+      "init_only": {
+        "client": "claude",
+        "version": "2.1.337 (Claude Code)",
+        "provider": "dvtp",
+        "plugin": "0.2.85",
+        "workflow": "phase",
+        "case": "healthy",
+        "files_match": true,
+        "command_sha256": "e3a22c9bd35f6379cfdc4eadd3b8582e709ae17712f2dd9967e5ae03c26face2",
+        "events": [
+          {
+            "event": "SessionStart",
+            "source": "startup",
+            "session_present": true,
+            "cwd_matches": true,
+            "client_arg": "claude",
+            "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+            "exit": 0,
+            "stderr_bytes": 0,
+            "stdout": "",
+            "effective_map_supplied": false
+          }
+        ],
+        "expected_result": true,
+        "at": "2026-12-18T00:19:44+00:00",
+        "launcher_exit": 0,
+        "launcher_stdout_bytes": 0,
+        "launcher_stderr_bytes": 0,
+        "debug_completed": 1
+      },
+      "direct": {
+        "client": "claude",
+        "provider": "dvtp",
+        "case": "healthy",
+        "at": "2026-12-18T00:20:52+00:00",
+        "launcher_exit": 0,
+        "launcher_stdout_bytes": 0,
+        "launcher_stderr_bytes": 0,
+        "debug_completed": 1
+      }
+    },
+    {
+      "interactive": {
+        "client": "claude",
+        "version": "2.1.337 (Claude Code)",
+        "provider": "dvtp",
+        "plugin": "0.2.85",
+        "workflow": "phase",
+        "case": "drift",
+        "files_match": true,
+        "command_sha256": "e3a22c9bd35f6379cfdc4eadd3b8582e709ae17712f2dd9967e5ae03c26face2",
+        "events": [
+          {
+            "event": "SessionStart",
+            "source": "startup",
+            "session_present": true,
+            "cwd_matches": true,
+            "client_arg": "claude",
+            "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+            "exit": 0,
+            "stderr_bytes": 0,
+            "stdout": "Inspect index setup with feature doctor before starting work.\n",
+            "effective_map_supplied": false
+          }
+        ],
+        "expected_result": true,
+        "at": "2026-12-18T00:19:47+00:00",
+        "trusted_before": [
+          "project"
+        ],
+        "accepted_prompt": false,
+        "trusted_after": [
+          "project"
+        ]
+      },
+      "init_only": {
+        "client": "claude",
+        "version": "2.1.337 (Claude Code)",
+        "provider": "dvtp",
+        "plugin": "0.2.85",
+        "workflow": "phase",
+        "case": "drift",
+        "files_match": true,
+        "command_sha256": "e3a22c9bd35f6379cfdc4eadd3b8582e709ae17712f2dd9967e5ae03c26face2",
+        "events": [
+          {
+            "event": "SessionStart",
+            "source": "startup",
+            "session_present": true,
+            "cwd_matches": true,
+            "client_arg": "claude",
+            "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+            "exit": 0,
+            "stderr_bytes": 0,
+            "stdout": "Inspect index setup with feature doctor before starting work.\n",
+            "effective_map_supplied": false
+          }
+        ],
+        "expected_result": true,
+        "at": "2026-12-18T00:19:47+00:00",
+        "launcher_exit": 0,
+        "launcher_stdout_bytes": 0,
+        "launcher_stderr_bytes": 0,
+        "debug_completed": 1
+      },
+      "direct": {
+        "client": "claude",
+        "provider": "dvtp",
+        "case": "drift",
+        "at": "2026-12-18T00:20:52+00:00",
+        "launcher_exit": 0,
+        "launcher_stdout_bytes": 0,
+        "launcher_stderr_bytes": 0,
+        "debug_completed": 1
+      }
+    },
+    {
+      "interactive": {
+        "client": "claude",
+        "version": "2.1.337 (Claude Code)",
+        "provider": "dvtp",
+        "plugin": "0.2.85",
+        "workflow": "phase",
+        "case": "linked",
+        "files_match": true,
+        "command_sha256": "e3a22c9bd35f6379cfdc4eadd3b8582e709ae17712f2dd9967e5ae03c26face2",
+        "events": [
+          {
+            "event": "SessionStart",
+            "source": "startup",
+            "session_present": true,
+            "cwd_matches": true,
+            "client_arg": "claude",
+            "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+            "exit": 0,
+            "stderr_bytes": 0,
+            "stdout": "Inspect effective session handlers before adding any capture producer.\n",
+            "effective_map_supplied": false
+          }
+        ],
+        "expected_result": true,
+        "at": "2026-12-18T00:19:49+00:00",
+        "trusted_before": [
+          "project"
+        ],
+        "accepted_prompt": false,
+        "trusted_after": [
+          "project"
+        ]
+      },
+      "init_only": {
+        "client": "claude",
+        "version": "2.1.337 (Claude Code)",
+        "provider": "dvtp",
+        "plugin": "0.2.85",
+        "workflow": "phase",
+        "case": "linked",
+        "files_match": true,
+        "command_sha256": "e3a22c9bd35f6379cfdc4eadd3b8582e709ae17712f2dd9967e5ae03c26face2",
+        "events": [
+          {
+            "event": "SessionStart",
+            "source": "startup",
+            "session_present": true,
+            "cwd_matches": true,
+            "client_arg": "claude",
+            "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+            "exit": 0,
+            "stderr_bytes": 0,
+            "stdout": "Inspect effective session handlers before adding any capture producer.\n",
+            "effective_map_supplied": false
+          }
+        ],
+        "expected_result": true,
+        "at": "2026-12-18T00:19:50+00:00",
+        "launcher_exit": 0,
+        "launcher_stdout_bytes": 0,
+        "launcher_stderr_bytes": 0,
+        "debug_completed": 1
+      },
+      "direct": {
+        "client": "claude",
+        "provider": "dvtp",
+        "case": "linked",
+        "at": "2026-12-18T00:20:53+00:00",
+        "launcher_exit": 0,
+        "launcher_stdout_bytes": 0,
+        "launcher_stderr_bytes": 0,
+        "debug_completed": 1
+      }
+    },
+    {
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "provider": "dvtm",
+      "plugin": "0.2.85",
+      "workflow": "milestone",
+      "case": "healthy",
+      "files_match": true,
+      "command_sha256": "bce4bfc927e50cffd38788942808f9fe6b4a0a29711de52f45d3dba5bef838c3",
+      "events": [
+        {
+          "event": "SessionStart",
+          "source": "startup",
+          "session_present": true,
+          "cwd_matches": true,
+          "client_arg": "codex",
+          "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+          "exit": 0,
+          "stderr_bytes": 0,
+          "stdout": "",
+          "effective_map_supplied": false
+        }
+      ],
+      "expected_result": true,
+      "at": "2026-12-18T00:20:28+00:00",
+      "launcher_exit": 1,
+      "loopback": [
+        {
+          "responses": true,
+          "index_count": 0,
+          "effective_count": 0
+        }
+      ],
+      "refusal_seen": true,
+      "source_checkout": "project",
+      "trust_before": "untrusted",
+      "trust_confirmed": "trusted",
+      "native_hash_stable": true,
+      "direct": {
+        "client": "codex",
+        "provider": "dvtm",
+        "case": "healthy",
+        "at": "2026-12-18T00:21:00+00:00",
+        "launcher_exit": 1,
+        "loopback": [
+          {
+            "responses": true,
+            "index_count": 0,
+            "effective_count": 0
+          }
+        ],
+        "refusal_seen": true
+      }
+    },
+    {
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "provider": "dvtm",
+      "plugin": "0.2.85",
+      "workflow": "milestone",
+      "case": "drift",
+      "files_match": true,
+      "command_sha256": "bce4bfc927e50cffd38788942808f9fe6b4a0a29711de52f45d3dba5bef838c3",
+      "events": [
+        {
+          "event": "SessionStart",
+          "source": "startup",
+          "session_present": true,
+          "cwd_matches": true,
+          "client_arg": "codex",
+          "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+          "exit": 0,
+          "stderr_bytes": 0,
+          "stdout": "Inspect index setup with feature doctor before starting work.\n",
+          "effective_map_supplied": false
+        }
+      ],
+      "expected_result": true,
+      "at": "2026-12-18T00:20:29+00:00",
+      "launcher_exit": 1,
+      "loopback": [
+        {
+          "responses": true,
+          "index_count": 1,
+          "effective_count": 0
+        }
+      ],
+      "refusal_seen": true,
+      "source_checkout": "project",
+      "trust_before": "trusted",
+      "trust_confirmed": "trusted",
+      "native_hash_stable": true,
+      "direct": {
+        "client": "codex",
+        "provider": "dvtm",
+        "case": "drift",
+        "at": "2026-12-18T00:21:00+00:00",
+        "launcher_exit": 1,
+        "loopback": [
+          {
+            "responses": true,
+            "index_count": 1,
+            "effective_count": 0
+          }
+        ],
+        "refusal_seen": true
+      }
+    },
+    {
+      "client": "codex",
+      "version": "codex-cli 0.174.0",
+      "provider": "dvtm",
+      "plugin": "0.2.85",
+      "workflow": "milestone",
+      "case": "linked",
+      "files_match": true,
+      "command_sha256": "bce4bfc927e50cffd38788942808f9fe6b4a0a29711de52f45d3dba5bef838c3",
+      "events": [
+        {
+          "event": "SessionStart",
+          "source": "startup",
+          "session_present": true,
+          "cwd_matches": true,
+          "client_arg": "codex",
+          "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+          "exit": 0,
+          "stderr_bytes": 0,
+          "stdout": "Inspect effective session handlers before adding any capture producer.\n",
+          "effective_map_supplied": false
+        }
+      ],
+      "expected_result": true,
+      "at": "2026-12-18T00:20:30+00:00",
+      "launcher_exit": 1,
+      "loopback": [
+        {
+          "responses": true,
+          "index_count": 0,
+          "effective_count": 1
+        }
+      ],
+      "refusal_seen": true,
+      "source_checkout": "project",
+      "trust_before": "trusted",
+      "trust_confirmed": "trusted",
+      "native_hash_stable": true,
+      "direct": {
+        "client": "codex",
+        "provider": "dvtm",
+        "case": "linked",
+        "at": "2026-12-18T00:21:01+00:00",
+        "launcher_exit": 1,
+        "loopback": [
+          {
+            "responses": true,
+            "index_count": 0,
+            "effective_count": 1
+          }
+        ],
+        "refusal_seen": true
+      }
+    },
+    {
+      "interactive": {
+        "client": "claude",
+        "version": "2.1.337 (Claude Code)",
+        "provider": "dvtm",
+        "plugin": "0.2.85",
+        "workflow": "milestone",
+        "case": "healthy",
+        "files_match": true,
+        "command_sha256": "e3a22c9bd35f6379cfdc4eadd3b8582e709ae17712f2dd9967e5ae03c26face2",
+        "events": [
+          {
+            "event": "SessionStart",
+            "source": "startup",
+            "session_present": true,
+            "cwd_matches": true,
+            "client_arg": "claude",
+            "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+            "exit": 0,
+            "stderr_bytes": 0,
+            "stdout": "",
+            "effective_map_supplied": false
+          }
+        ],
+        "expected_result": true,
+        "at": "2026-12-18T00:19:55+00:00",
+        "trusted_before": [],
+        "accepted_prompt": true,
+        "trusted_after": [
+          "project"
+        ]
+      },
+      "init_only": {
+        "client": "claude",
+        "version": "2.1.337 (Claude Code)",
+        "provider": "dvtm",
+        "plugin": "0.2.85",
+        "workflow": "milestone",
+        "case": "healthy",
+        "files_match": true,
+        "command_sha256": "e3a22c9bd35f6379cfdc4eadd3b8582e709ae17712f2dd9967e5ae03c26face2",
+        "events": [
+          {
+            "event": "SessionStart",
+            "source": "startup",
+            "session_present": true,
+            "cwd_matches": true,
+            "client_arg": "claude",
+            "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+            "exit": 0,
+            "stderr_bytes": 0,
+            "stdout": "",
+            "effective_map_supplied": false
+          }
+        ],
+        "expected_result": true,
+        "at": "2026-12-18T00:19:55+00:00",
+        "launcher_exit": 0,
+        "launcher_stdout_bytes": 0,
+        "launcher_stderr_bytes": 0,
+        "debug_completed": 1
+      },
+      "direct": {
+        "client": "claude",
+        "provider": "dvtm",
+        "case": "healthy",
+        "at": "2026-12-18T00:20:58+00:00",
+        "launcher_exit": 0,
+        "launcher_stdout_bytes": 0,
+        "launcher_stderr_bytes": 0,
+        "debug_completed": 1
+      }
+    },
+    {
+      "interactive": {
+        "client": "claude",
+        "version": "2.1.337 (Claude Code)",
+        "provider": "dvtm",
+        "plugin": "0.2.85",
+        "workflow": "milestone",
+        "case": "drift",
+        "files_match": true,
+        "command_sha256": "e3a22c9bd35f6379cfdc4eadd3b8582e709ae17712f2dd9967e5ae03c26face2",
+        "events": [
+          {
+            "event": "SessionStart",
+            "source": "startup",
+            "session_present": true,
+            "cwd_matches": true,
+            "client_arg": "claude",
+            "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+            "exit": 0,
+            "stderr_bytes": 0,
+            "stdout": "Inspect index setup with feature doctor before starting work.\n",
+            "effective_map_supplied": false
+          }
+        ],
+        "expected_result": true,
+        "at": "2026-12-18T00:19:57+00:00",
+        "trusted_before": [
+          "project"
+        ],
+        "accepted_prompt": false,
+        "trusted_after": [
+          "project"
+        ]
+      },
+      "init_only": {
+        "client": "claude",
+        "version": "2.1.337 (Claude Code)",
+        "provider": "dvtm",
+        "plugin": "0.2.85",
+        "workflow": "milestone",
+        "case": "drift",
+        "files_match": true,
+        "command_sha256": "e3a22c9bd35f6379cfdc4eadd3b8582e709ae17712f2dd9967e5ae03c26face2",
+        "events": [
+          {
+            "event": "SessionStart",
+            "source": "startup",
+            "session_present": true,
+            "cwd_matches": true,
+            "client_arg": "claude",
+            "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+            "exit": 0,
+            "stderr_bytes": 0,
+            "stdout": "Inspect index setup with feature doctor before starting work.\n",
+            "effective_map_supplied": false
+          }
+        ],
+        "expected_result": true,
+        "at": "2026-12-18T00:19:58+00:00",
+        "launcher_exit": 0,
+        "launcher_stdout_bytes": 0,
+        "launcher_stderr_bytes": 0,
+        "debug_completed": 1
+      },
+      "direct": {
+        "client": "claude",
+        "provider": "dvtm",
+        "case": "drift",
+        "at": "2026-12-18T00:20:58+00:00",
+        "launcher_exit": 0,
+        "launcher_stdout_bytes": 0,
+        "launcher_stderr_bytes": 0,
+        "debug_completed": 1
+      }
+    },
+    {
+      "interactive": {
+        "client": "claude",
+        "version": "2.1.337 (Claude Code)",
+        "provider": "dvtm",
+        "plugin": "0.2.85",
+        "workflow": "milestone",
+        "case": "linked",
+        "files_match": true,
+        "command_sha256": "e3a22c9bd35f6379cfdc4eadd3b8582e709ae17712f2dd9967e5ae03c26face2",
+        "events": [
+          {
+            "event": "SessionStart",
+            "source": "startup",
+            "session_present": true,
+            "cwd_matches": true,
+            "client_arg": "claude",
+            "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+            "exit": 0,
+            "stderr_bytes": 0,
+            "stdout": "Inspect effective session handlers before adding any capture producer.\n",
+            "effective_map_supplied": false
+          }
+        ],
+        "expected_result": true,
+        "at": "2026-12-18T00:20:00+00:00",
+        "trusted_before": [
+          "project"
+        ],
+        "accepted_prompt": false,
+        "trusted_after": [
+          "project"
+        ]
+      },
+      "init_only": {
+        "client": "claude",
+        "version": "2.1.337 (Claude Code)",
+        "provider": "dvtm",
+        "plugin": "0.2.85",
+        "workflow": "milestone",
+        "case": "linked",
+        "files_match": true,
+        "command_sha256": "e3a22c9bd35f6379cfdc4eadd3b8582e709ae17712f2dd9967e5ae03c26face2",
+        "events": [
+          {
+            "event": "SessionStart",
+            "source": "startup",
+            "session_present": true,
+            "cwd_matches": true,
+            "client_arg": "claude",
+            "bootstrap_sha256": "e41c539e9f7103f8aa124458a8987fbb1a9ece5b7f94038a58ce82e100667bce",
+            "exit": 0,
+            "stderr_bytes": 0,
+            "stdout": "Inspect effective session handlers before adding any capture producer.\n",
+            "effective_map_supplied": false
+          }
+        ],
+        "expected_result": true,
+        "at": "2026-12-18T00:20:00+00:00",
+        "launcher_exit": 0,
+        "launcher_stdout_bytes": 0,
+        "launcher_stderr_bytes": 0,
+        "debug_completed": 1
+      },
+      "direct": {
+        "client": "claude",
+        "provider": "dvtm",
+        "case": "linked",
+        "at": "2026-12-18T00:20:59+00:00",
+        "launcher_exit": 0,
+        "launcher_stdout_bytes": 0,
+        "launcher_stderr_bytes": 0,
+        "debug_completed": 1
+      }
+    }
+  ]
+}

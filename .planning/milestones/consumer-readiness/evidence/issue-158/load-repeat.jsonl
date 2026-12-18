@@ -1,0 +1,99 @@
+{"at": "2026-12-18T00:21:50.133+00:00", "event": "start", "loadavg": [6.67, 3.9, 3.297]}
+{"at": "2026-12-18T00:21:51.410+00:00", "event": "start dvtm/claude/healthy", "loadavg": [6.67, 3.9, 3.297]}
+{"at": "2026-12-18T00:21:55.139+00:00", "event": "sample", "loadavg": [6.616, 3.935, 3.312]}
+{"at": "2026-12-18T00:22:00.150+00:00", "event": "sample", "loadavg": [6.566, 3.969, 3.328]}
+{"at": "2026-12-18T00:22:05.160+00:00", "event": "sample", "loadavg": [6.281, 3.953, 3.326]}
+{"at": "2026-12-18T00:22:09.628+00:00", "event": "end dvtm/claude/healthy", "loadavg": [6.098, 3.953, 3.33]}
+{"at": "2026-12-18T00:22:09.628+00:00", "event": "start dvtm/claude/drift", "loadavg": [6.098, 3.953, 3.33]}
+{"at": "2026-12-18T00:22:10.170+00:00", "event": "sample", "loadavg": [6.098, 3.953, 3.33]}
+{"at": "2026-12-18T00:22:15.180+00:00", "event": "sample", "loadavg": [6.25, 4.02, 3.357]}
+{"at": "2026-12-18T00:22:20.191+00:00", "event": "sample", "loadavg": [6.47, 4.103, 3.39]}
+{"at": "2026-12-18T00:22:25.191+00:00", "event": "sample", "loadavg": [6.672, 4.184, 3.423]}
+{"at": "2026-12-18T00:22:30.197+00:00", "event": "sample", "loadavg": [6.938, 4.28, 3.461]}
+{"at": "2026-12-18T00:22:32.958+00:00", "event": "end dvtm/claude/drift", "loadavg": [7.183, 4.375, 3.499]}
+{"at": "2026-12-18T00:22:33.024+00:00", "event": "start dvtm/claude/local-refusal", "loadavg": [7.183, 4.375, 3.499]}
+{"at": "2026-12-18T00:22:35.202+00:00", "event": "sample", "loadavg": [7.183, 4.375, 3.499]}
+{"at": "2026-12-18T00:22:38.141+00:00", "event": "end dvtm/claude/local-refusal", "loadavg": [7.168, 4.418, 3.52]}
+{"at": "2026-12-18T00:22:38.243+00:00", "event": "start dvtm/claude/linked-unresolved", "loadavg": [7.168, 4.418, 3.52]}
+{"at": "2026-12-18T00:22:40.204+00:00", "event": "sample", "loadavg": [7.168, 4.418, 3.52]}
+{"at": "2026-12-18T00:22:45.211+00:00", "event": "sample", "loadavg": [6.994, 4.427, 3.528]}
+{"at": "2026-12-18T00:22:48.942+00:00", "event": "end dvtm/claude/linked-unresolved", "loadavg": [6.994, 4.47, 3.548]}
+{"at": "2026-12-18T00:22:48.942+00:00", "event": "start dvtm/claude/linked-resolved", "loadavg": [6.994, 4.47, 3.548]}
+{"at": "2026-12-18T00:22:50.221+00:00", "event": "sample", "loadavg": [6.994, 4.47, 3.548]}
+{"at": "2026-12-18T00:22:55.226+00:00", "event": "sample", "loadavg": [6.914, 4.495, 3.562]}
+{"at": "2026-12-18T00:23:00.236+00:00", "event": "sample", "loadavg": [7.241, 4.603, 3.605]}
+{"at": "2026-12-18T00:23:05.246+00:00", "event": "sample", "loadavg": [7.142, 4.626, 3.619]}
+{"at": "2026-12-18T00:23:10.102+00:00", "event": "end dvtm/claude/linked-resolved", "loadavg": [7.37, 4.715, 3.656]}
+{"at": "2026-12-18T00:23:10.251+00:00", "event": "sample", "loadavg": [7.37, 4.715, 3.656]}
+{"at": "2026-12-18T00:23:11.739+00:00", "event": "start dvtm/codex/healthy", "loadavg": [7.37, 4.715, 3.656]}
+{"at": "2026-12-18T00:23:15.262+00:00", "event": "sample", "loadavg": [7.42, 4.769, 3.682]}
+{"at": "2026-12-18T00:23:20.272+00:00", "event": "sample", "loadavg": [7.627, 4.855, 3.718]}
+{"at": "2026-12-18T00:23:25.281+00:00", "event": "sample", "loadavg": [7.657, 4.907, 3.743]}
+{"at": "2026-12-18T00:23:30.289+00:00", "event": "sample", "loadavg": [7.764, 4.975, 3.774]}
+{"at": "2026-12-18T00:23:34.740+00:00", "event": "end dvtm/codex/healthy", "loadavg": [8.423, 5.158, 3.845]}
+{"at": "2026-12-18T00:23:34.740+00:00", "event": "start dvtm/codex/drift", "loadavg": [8.423, 5.158, 3.845]}
+{"at": "2026-12-18T00:23:35.297+00:00", "event": "sample", "loadavg": [8.423, 5.158, 3.845]}
+{"at": "2026-12-18T00:23:40.298+00:00", "event": "sample", "loadavg": [8.549, 5.238, 3.881]}
+{"at": "2026-12-18T00:23:45.309+00:00", "event": "sample", "loadavg": [8.665, 5.316, 3.917]}
+{"at": "2026-12-18T00:23:50.319+00:00", "event": "sample", "loadavg": [8.691, 5.377, 3.946]}
+{"at": "2026-12-18T00:23:55.330+00:00", "event": "sample", "loadavg": [8.956, 5.487, 3.993]}
+{"at": "2026-12-18T00:23:58.563+00:00", "event": "end dvtm/codex/drift", "loadavg": [9.04, 5.562, 4.028]}
+{"at": "2026-12-18T00:23:58.631+00:00", "event": "start dvtm/codex/local-refusal", "loadavg": [9.04, 5.562, 4.028]}
+{"at": "2026-12-18T00:24:00.336+00:00", "event": "sample", "loadavg": [9.04, 5.562, 4.028]}
+{"at": "2026-12-18T00:24:04.182+00:00", "event": "end dvtm/codex/local-refusal", "loadavg": [9.196, 5.652, 4.069]}
+{"at": "2026-12-18T00:24:04.305+00:00", "event": "start dvtm/codex/linked-unresolved", "loadavg": [9.196, 5.652, 4.069]}
+{"at": "2026-12-18T00:24:05.338+00:00", "event": "sample", "loadavg": [9.196, 5.652, 4.069]}
+{"at": "2026-12-18T00:24:10.349+00:00", "event": "sample", "loadavg": [8.86, 5.641, 4.074]}
+{"at": "2026-12-18T00:24:14.388+00:00", "event": "end dvtm/codex/linked-unresolved", "loadavg": [8.55, 5.63, 4.08]}
+{"at": "2026-12-18T00:24:14.388+00:00", "event": "start dvtm/codex/linked-resolved", "loadavg": [8.55, 5.63, 4.08]}
+{"at": "2026-12-18T00:24:15.357+00:00", "event": "sample", "loadavg": [8.55, 5.63, 4.08]}
+{"at": "2026-12-18T00:24:20.367+00:00", "event": "sample", "loadavg": [8.426, 5.652, 4.097]}
+{"at": "2026-12-18T00:24:25.377+00:00", "event": "sample", "loadavg": [8.151, 5.641, 4.102]}
+{"at": "2026-12-18T00:24:30.384+00:00", "event": "sample", "loadavg": [8.139, 5.68, 4.124]}
+{"at": "2026-12-18T00:24:33.905+00:00", "event": "end dvtm/codex/linked-resolved", "loadavg": [7.808, 5.652, 4.123]}
+{"at": "2026-12-18T00:24:35.262+00:00", "event": "start dvtp/claude/healthy", "loadavg": [7.808, 5.652, 4.123]}
+{"at": "2026-12-18T00:24:35.395+00:00", "event": "sample", "loadavg": [7.808, 5.652, 4.123]}
+{"at": "2026-12-18T00:24:40.395+00:00", "event": "sample", "loadavg": [7.743, 5.674, 4.14]}
+{"at": "2026-12-18T00:24:45.406+00:00", "event": "sample", "loadavg": [7.443, 5.646, 4.139]}
+{"at": "2026-12-18T00:24:50.416+00:00", "event": "sample", "loadavg": [7.087, 5.602, 4.132]}
+{"at": "2026-12-18T00:24:51.731+00:00", "event": "end dvtp/claude/healthy", "loadavg": [7.087, 5.602, 4.132]}
+{"at": "2026-12-18T00:24:51.731+00:00", "event": "start dvtp/claude/drift", "loadavg": [7.087, 5.602, 4.132]}
+{"at": "2026-12-18T00:24:55.418+00:00", "event": "sample", "loadavg": [6.679, 5.542, 4.119]}
+{"at": "2026-12-18T00:25:00.428+00:00", "event": "sample", "loadavg": [6.384, 5.5, 4.112]}
+{"at": "2026-12-18T00:25:05.438+00:00", "event": "sample", "loadavg": [6.033, 5.441, 4.1]}
+{"at": "2026-12-18T00:25:07.095+00:00", "event": "end dvtp/claude/drift", "loadavg": [6.033, 5.441, 4.1]}
+{"at": "2026-12-18T00:25:07.148+00:00", "event": "start dvtp/claude/local-refusal", "loadavg": [6.033, 5.441, 4.1]}
+{"at": "2026-12-18T00:25:10.449+00:00", "event": "sample", "loadavg": [5.709, 5.384, 4.087]}
+{"at": "2026-12-18T00:25:11.386+00:00", "event": "end dvtp/claude/local-refusal", "loadavg": [5.709, 5.384, 4.087]}
+{"at": "2026-12-18T00:25:11.468+00:00", "event": "start dvtp/claude/linked-unresolved", "loadavg": [5.709, 5.384, 4.087]}
+{"at": "2026-12-18T00:25:15.459+00:00", "event": "sample", "loadavg": [5.492, 5.344, 4.08]}
+{"at": "2026-12-18T00:25:19.905+00:00", "event": "end dvtp/claude/linked-unresolved", "loadavg": [5.292, 5.305, 4.074]}
+{"at": "2026-12-18T00:25:19.905+00:00", "event": "start dvtp/claude/linked-resolved", "loadavg": [5.292, 5.305, 4.074]}
+{"at": "2026-12-18T00:25:20.469+00:00", "event": "sample", "loadavg": [5.292, 5.305, 4.074]}
+{"at": "2026-12-18T00:25:25.480+00:00", "event": "sample", "loadavg": [5.029, 5.25, 4.062]}
+{"at": "2026-12-18T00:25:30.490+00:00", "event": "sample", "loadavg": [4.786, 5.195, 4.049]}
+{"at": "2026-12-18T00:25:35.415+00:00", "event": "end dvtp/claude/linked-resolved", "loadavg": [4.643, 5.159, 4.043]}
+{"at": "2026-12-18T00:25:35.500+00:00", "event": "sample", "loadavg": [4.643, 5.159, 4.043]}
+{"at": "2026-12-18T00:25:36.719+00:00", "event": "start dvtp/codex/healthy", "loadavg": [4.643, 5.159, 4.043]}
+{"at": "2026-12-18T00:25:40.510+00:00", "event": "sample", "loadavg": [4.431, 5.106, 4.031]}
+{"at": "2026-12-18T00:25:45.521+00:00", "event": "sample", "loadavg": [4.316, 5.071, 4.024]}
+{"at": "2026-12-18T00:25:50.531+00:00", "event": "sample", "loadavg": [4.291, 5.053, 4.024]}
+{"at": "2026-12-18T00:25:52.407+00:00", "event": "end dvtp/codex/healthy", "loadavg": [4.291, 5.053, 4.024]}
+{"at": "2026-12-18T00:25:52.407+00:00", "event": "start dvtp/codex/drift", "loadavg": [4.291, 5.053, 4.024]}
+{"at": "2026-12-18T00:25:55.541+00:00", "event": "sample", "loadavg": [4.268, 5.035, 4.023]}
+{"at": "2026-12-18T00:26:00.552+00:00", "event": "sample", "loadavg": [4.086, 4.984, 4.011]}
+{"at": "2026-12-18T00:26:05.562+00:00", "event": "sample", "loadavg": [3.918, 4.935, 3.999]}
+{"at": "2026-12-18T00:26:07.847+00:00", "event": "end dvtp/codex/drift", "loadavg": [3.765, 4.886, 3.987]}
+{"at": "2026-12-18T00:26:07.900+00:00", "event": "start dvtp/codex/local-refusal", "loadavg": [3.765, 4.886, 3.987]}
+{"at": "2026-12-18T00:26:10.572+00:00", "event": "sample", "loadavg": [3.765, 4.886, 3.987]}
+{"at": "2026-12-18T00:26:12.104+00:00", "event": "end dvtp/codex/local-refusal", "loadavg": [3.765, 4.886, 3.987]}
+{"at": "2026-12-18T00:26:12.186+00:00", "event": "start dvtp/codex/linked-unresolved", "loadavg": [3.765, 4.886, 3.987]}
+{"at": "2026-12-18T00:26:15.583+00:00", "event": "sample", "loadavg": [3.623, 4.837, 3.976]}
+{"at": "2026-12-18T00:26:20.593+00:00", "event": "sample", "loadavg": [3.493, 4.79, 3.964]}
+{"at": "2026-12-18T00:26:20.700+00:00", "event": "end dvtp/codex/linked-unresolved", "loadavg": [3.493, 4.79, 3.964]}
+{"at": "2026-12-18T00:26:20.700+00:00", "event": "start dvtp/codex/linked-resolved", "loadavg": [3.493, 4.79, 3.964]}
+{"at": "2026-12-18T00:26:25.603+00:00", "event": "sample", "loadavg": [3.373, 4.744, 3.952]}
+{"at": "2026-12-18T00:26:30.613+00:00", "event": "sample", "loadavg": [3.263, 4.698, 3.94]}
+{"at": "2026-12-18T00:26:35.624+00:00", "event": "sample", "loadavg": [3.241, 4.669, 3.935]}
+{"at": "2026-12-18T00:26:36.156+00:00", "event": "end dvtp/codex/linked-resolved", "loadavg": [3.241, 4.669, 3.935]}
+{"at": "2026-12-18T00:26:36.191+00:00", "event": "end", "loadavg": [3.241, 4.669, 3.935]}
