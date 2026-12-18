@@ -2099,6 +2099,10 @@ with patch('runpy.run_path', return_value={'main': broken}):
 def exercise_index_delivery(project, workflow, client, setup_script, reader, entry, launcher):
     inputs = ROOT / ".planning/milestones/required-component-index/notes/phase-1-corpus/inputs"
     shutil.copytree(inputs / "host", project / "host")
+    alias = project / DESTINATIONS[client] / "greet"
+    alias.parent.mkdir(parents=True, exist_ok=True)
+    target_dir = os.path.relpath(project / "host", alias.parent)
+    alias.symlink_to(target_dir)
     shutil.copytree(inputs / ".devtools", project / ".devtools", dirs_exist_ok=True)
     subprocess.run(["git", "add", "-A"], cwd=project, check=True)
     subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
@@ -2159,6 +2163,16 @@ def exercise_index_delivery(project, workflow, client, setup_script, reader, ent
         retry = (*phase[:4], "resume", *phase[5:])
     else:
         retry = ("--format", "json", "advance", "--to", "context_approved")
+    alias.unlink()
+    alias.symlink_to(project / "host")
+    before = snapshot(project)
+    for args in (admission, retry):
+        held = json.loads(run(entry, *args, code=2).stdout)
+        request = held["index"] if workflow == "milestone" else held["data"]["index"]
+        assert request["cause"] == "unsafe_path" and alias.name in request["recovery"]
+        assert snapshot(project) == before
+    alias.unlink()
+    alias.symlink_to(target_dir)
     for path in (catalog, catalog.parent / "graph.md"):
         saved = path.read_bytes()
         if path == catalog:

@@ -3308,7 +3308,7 @@ def committed_scope_file(root, name):
     return data
 
 
-def authorized_exclusions(root, docs, candidates, modules):
+def authorized_exclusions(root, docs, candidates, modules, aliases):
     name = BASE + 'scope.json'
     if not safe_index_path(root, name).exists():
         return set(), {}
@@ -3336,6 +3336,9 @@ def authorized_exclusions(root, docs, candidates, modules):
                 or not all(isinstance(v, str) and v.strip() for v in row.values())):
             raise IndexHold('ambiguous_scope', name)
         directory = safe_index_path(root, row['root'])
+        for alias, target in aliases.items():
+            if overlaps(alias, directory) or overlaps(target, directory):
+                raise IndexHold('unsafe_path', alias.relative_to(root).as_posix())
         members = sorted(p for p in candidates if (root / p).is_relative_to(directory))
         if (not members or modules.intersection(members) or docs.is_relative_to(directory)
                 or directory.is_relative_to(docs) or (roots and row['root'] <= roots[-1])
@@ -3362,6 +3365,67 @@ def authorized_exclusions(root, docs, candidates, modules):
     return excluded, digests
 
 
+def overlaps(left, right):
+    return left.is_relative_to(right) or right.is_relative_to(left)
+
+
+def directory_aliases(root, names, tracked, roots, docs, boundaries):
+    """Bind one-hop links to real indexed directories without walking through links."""
+    aliases, bindings = {}, {}
+
+    def real_directory(path):
+        current = root
+        for part in path.relative_to(root).parts:
+            current /= part
+            if (part == '.git' or current.relative_to(root).as_posix() in boundaries
+                    or current.is_symlink() or not current.is_dir()
+                    or os.path.lexists(current / '.git')):
+                return False
+        return True
+
+    def present(member):
+        path = root / member
+        return real_directory(path.parent) and not path.is_symlink() and path.is_file()
+
+    for name in sorted(names):
+        link = root / name
+        entries = tracked.get(name, ())
+        if not any(mode == b'120000' for mode, _, _ in entries) and not link.is_symlink():
+            continue
+        if not real_directory(link.parent) or not link.is_symlink():
+            raise IndexHold('unsafe_path', name)
+        raw = os.fsencode(os.readlink(link))
+        if entries:
+            mode, oid, stage = entries[0]
+            if (len(entries) != 1 or stage != b'0' or mode != b'120000'
+                    or git_bytes(root, 'cat-file', 'blob', oid.decode(), repository_view=True) != raw):
+                raise IndexHold('unsafe_path', name)
+        # Regular file links still go through the ordinary source and evidence checks.
+        if link.is_file():
+            continue
+        if (not entries or overlaps(link, docs) or any(overlaps(link, source) for source in roots)
+                or os.path.isabs(raw)):
+            raise IndexHold('unsafe_path', name)
+        target = link.parent
+        parts = list(Path(os.fsdecode(raw)).parts)
+        while parts and parts[0] == '..' and target != root:
+            target = target.parent
+            parts.pop(0)
+        if '..' in parts:
+            raise IndexHold('unsafe_path', name)
+        target = target.joinpath(*parts)
+        if (overlaps(target, link) or overlaps(target, docs) or not real_directory(target)):
+            raise IndexHold('unsafe_path', name)
+        prefix = target.relative_to(root).as_posix() + '/'
+        if not any(member.startswith(prefix) and len(rows) == 1 and rows[0][2] == b'0'
+                   and rows[0][0] in (b'100644', b'100755') and present(member)
+                   for member, rows in tracked.items()):
+            raise IndexHold('unsafe_path', name)
+        aliases[link] = target
+        bindings[name] = hashlib.sha256(raw).hexdigest()
+    return aliases, bindings
+
+
 def workflow_scope(root, routing=None):
     top = git_bytes(root, 'rev-parse', '--show-toplevel', repository_view=True).removesuffix(b'\n')
     if Path(os.fsdecode(top)).resolve() != root:
@@ -3378,19 +3442,24 @@ def workflow_scope(root, routing=None):
     listed = git_bytes(root, 'ls-files', '-z', '--others', '--exclude-standard', repository_view=True)
     names = {os.fsdecode(name) for name in listed.split(b'\0') if name}
     boundaries = {name.rstrip('/') for name in names if name.endswith('/')}
-    tracked = git_bytes(root, 'ls-files', '-z', '--stage', repository_view=True)
-    for row in tracked.split(b'\0')[:-1]:
+    tracked = {}
+    listing = git_bytes(root, 'ls-files', '-z', '--stage', repository_view=True)
+    for row in listing.split(b'\0')[:-1]:
         metadata, raw_name = row.split(b'\t', 1)
         name = os.fsdecode(raw_name)
+        tracked.setdefault(name, []).append(metadata.split())
         names.add(name)
         if metadata.startswith(b'160000 '):
             boundaries.add(name)
+    # Diagnose the redirect first. A repository boundary on its own still holds the census.
+    names.difference_update(name + '/' for name in boundaries)
+    aliases, bindings = directory_aliases(root, names, tracked, roots, docs, boundaries)
+    names.difference_update(bindings)  # A directory alias can itself have a source suffix.
     for name in sorted(boundaries):
         path = root / name
         directory = next((d for d in roots if path.is_relative_to(d)), root)
         if counted_source(path.relative_to(directory) / 'source.py') or any(d.is_relative_to(path) for d in roots):
             raise IndexHold('ambiguous_scope', name)
-    names.difference_update(name + '/' for name in boundaries)
     modules = set(counted_modules(root))
     unsupported = {'.pyi', '.pyx', '.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.go', '.rs', '.java',
                    '.kt', '.c', '.h', '.cc', '.cpp', '.cs', '.swift', '.rb', '.php', '.sh'}
@@ -3423,8 +3492,6 @@ def workflow_scope(root, routing=None):
         relative = path.relative_to(directory)
         if not relative.parts:
             continue
-        if path.is_symlink() and counted_source(relative / 'source.py') and path.is_dir():
-            raise IndexHold('unsafe_path', name)
         if path.suffix.lower() not in unsupported and path.suffix.lower() != '.py':
             continue
         if not counted_source(relative.with_suffix('.py')):
@@ -3441,10 +3508,10 @@ def workflow_scope(root, routing=None):
             elif name in equipment or delivered_source(root, name, records, units):
                 continue
         candidates.add(name)
-    excluded, authority = authorized_exclusions(root, docs, candidates, modules)
+    excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases)
     for name in sorted(candidates - excluded - modules):
         raise IndexHold('unsupported_source' if Path(name).suffix.lower() in unsupported else 'ambiguous_scope', name)
-    return sorted(modules), {**authority, **equipment}
+    return sorted(modules), {**authority, **equipment, **bindings}
 
 
 def index_inventory(root, scope):

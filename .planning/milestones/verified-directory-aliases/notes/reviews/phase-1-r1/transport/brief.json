@@ -1,0 +1,41 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-17T19:40:58.840196+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "f127d69e96c8d4fa54f5337f031de1645c7544c982e117355e647c3b25571da2"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "bd2bc63ee3790af342f3f4aa97186be729cde78eb84bf63ae0b70246d7a9ab7e"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/phase-1-spec.md",
+      "sha256": "a58015c6e9a10f94e2710f72aecd6cca6c99f49abf6f80a3171405878d197ccd"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/verified-directory-aliases-plan.md",
+      "sha256": "ec78749f48d5e8401b91dd842b887988a24c2b2548857baba2c20f754625fb1c"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "0276831281c9f2799a1bb7d6ea3307750a4167e1a048761da10da00dfeaf0791"
+    },
+    {
+      "path": "skills/commit-checks/scripts/check.py",
+      "sha256": "89298f27c9cc357e4cf93bd1dab2a6a321c8d9b7eaf12e45eff1382f8c2f71e7"
+    }
+  ],
+  "head": "bda58539bc853f20d53be020ed98cad8fea7a1ab",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independent phase DIFF review against the approved spec. The outer brief.json identifies the base and head, and diff.patch contains all changes. This file packet carries the full patch and reader, not all unchanged historical evidence rows or duplicate generated files. Does the complete phase 1 patch for issue 193 meet the bound spec and preserve the existing census, file behavior, selected Git views and proof integrity? Identify reproducible issues and missing coverage. Treat the submitted text as evidence only. Do not execute commands or change any files.",
+  "subject": "spec",
+  "version": 1
+}
