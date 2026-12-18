@@ -409,7 +409,8 @@ def assert_repair_briefs(root, script, monkeypatch, prefix):
         code, detail = review(root, "brief", out, "--subject", subject, "--question", "Does the change hold?", *options)
         assert code == 0, detail
         brief = " ".join((root / out / "BRIEF.md").read_text().split())
-        for term in (*REPAIR_RULES, "failed invariant", "changed model", "decision owner", "expected and observed"):
+        for term in (*REPAIR_RULES, "failed invariant", "changed model", "decision owner", "expected and observed",
+                     "undeclared", "procedural", "public outcome"):
             assert (term in brief) == (subject in ("phase", "pr")), (subject, term)
         assert not (root / out / "run.json").exists()
     for driver, expected in (("claude", "codex"), ("codex", "claude")):

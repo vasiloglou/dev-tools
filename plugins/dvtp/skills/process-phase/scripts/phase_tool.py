@@ -4,7 +4,7 @@
 Stdlib only; requires Python 3.11 or newer. Every command prints exactly one JSON
 envelope with ``--format json`` or a short human summary with ``--format md`` (default).
 
-    phase_tool.py adoption [--fast-lane DECISION --permit first|extend|new --rule ID FILE.py:FUNCTION FACT=BOOL]
+    phase_tool.py adoption [--fast-lane DECISION --permit first|extend|new --rule ID FILE.py:FUNCTION FACT=BOOL [--verify]]
     phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
     phase_tool.py milestone ACTION --name NAME --phase phase-N --harness codex|claude [--expect TOKEN]
                             [--usage-stdin (attest)] [--safety-python PYTHON (start, attest or attest-close)]
@@ -65,7 +65,7 @@ import shlex
 import tempfile
 import uuid
 import warnings
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -1484,8 +1484,11 @@ def cmd_setup(pl: Planning, args) -> dict:
         created.append(rel(pl.root, dest))
     if not any((pl.root / name).exists() for name in ("AGENTS.md", "CLAUDE.md")):
         (pl.root / "AGENTS.md").write_text(
-            TRIAL_POINTER + "\nUse GND first unless Legacy is selected. For fast-lane rule changes, follow "
-            "the skill returned by `phase_tool.py adoption --fast-lane ID --permit first|extend|new --rule ID FILE.py:FUNCTION FACT=true|false`.\n",
+            TRIAL_POINTER + "\nUse GND first unless Legacy is selected. Before coding, declare changed decisions "
+            "or explain why the work is procedural. For fast-lane Boolean decisions run "
+            "`phase_tool.py adoption --fast-lane ID --permit first|extend|new --rule ID FILE.py:FUNCTION FACT=true|false` "
+            "with one action. Follow the returned skill. Before finishing, check the diff for omissions and "
+            "repeat the command with --verify in isolation. See GND-first in components/references/rules.md.\n",
             encoding="utf-8")
         created.append("AGENTS.md")
     return {"created": created, "kept": kept,
@@ -2251,6 +2254,25 @@ def prerequisite_proposal(pl, args):
         raise ValueError(f"{path.relative_to(pl.root)}: {exc}") from exc
 
 
+def verify_decisions(pl, rules):
+    """Use commit-checks' behavioral replay on the named working-tree consumers."""
+    checker = trial_checker(pl)
+    inspector = None if PLUGIN else synced_commit_inspector(pl.root)
+    helper = (inspector.with_name("check.py") if inspector else
+              checker.parents[2] / "commit-checks/scripts/check.py")
+    if not PLUGIN:
+        root = pl.root if inspector else SCRIPT_DIR.parents[2]
+        dedup_require(helper.resolve() == helper and helper.is_relative_to(root), "unsafe synced commit checks")
+    dedup_require(helper.is_file(), "install the matching commit-checks skill for decision replay")
+    replay = runpy.run_path(str(helper)).get("replay_decision")
+    dedup_require(callable(replay), "update commit-checks for decision replay")
+    for path, data in rules.items():
+        with redirect_stdout(io.StringIO()) as report:
+            ok = replay(pl.root, os.environ, checker, path, data)
+        dedup_require(ok, f"decision_uses_model: {report.getvalue().strip()}")
+    return {"verified": sorted(path.stem for path in rules)}
+
+
 def bind_decisions(pl, args, route):
     """Materialize the approved Boolean rules before implementing their consumers."""
     if args.route_only:
@@ -2262,12 +2284,13 @@ def bind_decisions(pl, args, route):
     folder = pl.root / ".devtools/gnd-decisions"
     dedup_require(folder.resolve() == folder, "unsafe decision directory")
     pending = {}
+    existing = {}
     for name, consumer, condition in requested:
         fact, _, value = condition.partition("=")
         source, _, function = consumer.partition(":")
-        dedup_require(re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_-]*", name)
-                      and re.fullmatch(r"[a-z][a-z0-9_]*", fact) and fact != "request"
-                      and value in ("true", "false"), "expected a decision ID and FACT=true|false")
+        dedup_require(re.fullmatch(r"[a-z][a-z0-9_]*", name), "GND rule ID must match [a-z][a-z0-9_]*")
+        dedup_require(re.fullmatch(r"[a-z][a-z0-9_]*", fact) and fact != "request"
+                      and value in ("true", "false"), "expected FACT=true|false")
         dedup_require(function.isidentifier() and source.endswith(".py")
                       and not Path(source).is_absolute() and ".." not in Path(source).parts,
                       "expected a relative FILE.py:FUNCTION")
@@ -2284,8 +2307,12 @@ def bind_decisions(pl, args, route):
         dedup_require(not path.is_symlink(), "unsafe decision path")
         if path.exists():
             dedup_require(json.loads(path.read_bytes()) == data, f"review existing rule before editing {path}")
+            existing[path] = data
         else:
+            dedup_require(not args.verify, f"missing rule {path}: declare it before implementation")
             pending[path] = data
+    if args.verify:
+        return verify_decisions(pl, existing)
     folder.mkdir(parents=True, exist_ok=True)
     for path, data in pending.items():
         with path.open("x", encoding="utf-8") as stream:
@@ -2294,6 +2321,8 @@ def bind_decisions(pl, args, route):
 
 
 def cmd_adoption(pl, args):
+    if args.verify and not args.rule:
+        raise ToolError("USAGE", "repeat the approved --rule bindings with --verify", exit_code=2)
     if (args.rule or args.route_only) and not args.permit:
         raise ToolError("USAGE", "use --rule or --route-only with --permit", exit_code=2)
     unit = args.phase is not None or args.milestone is not None
@@ -9315,6 +9344,8 @@ def build_parser() -> Parser:
     subject.add_argument("--phase", action=SingleValue)
     subject.add_argument("--milestone", action=SingleValue)
     subject.add_argument("--fast-lane", metavar="DECISION", action=SingleValue)
+    p.add_argument("--verify", action="store_true",
+                   help="run the named consumers against existing rules, changed input and changed model")
     binding = p.add_mutually_exclusive_group()
     binding.add_argument("--rule", nargs=3, action="append", metavar=("ID", "FILE:FUNCTION", "FACT=BOOL"))
     binding.add_argument("--route-only", action="store_true", help="inspect the route without writing rules")

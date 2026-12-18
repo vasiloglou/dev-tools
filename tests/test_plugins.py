@@ -223,7 +223,10 @@ def test_gnd_first_selection_installed_planning(installed, plugin):
                           ("new", "gnd-application")):
         body = (units / skill / "SKILL.md").read_text()
         assert "disable-model-invocation: true" in body.split("---")[1].splitlines()
-        assert f"--permit {action}" in body
+        assert f"--permit {action}" in body and "--verify" in body
+    for guide in ("process-milestone-phase", "process-roadmap-phase", "handle-issue"):
+        assert "GND-first" in (units / guide / "SKILL.md").read_text()
+    assert "--verify" in (units / "components/references/rules.md").read_text()
     selection = project / ".devtools/gnd-adoption.json"
     before = snapshot(release)
     done = run(project, tool, "adoption", "--preview", "native", "--format", "json")
@@ -250,6 +253,12 @@ def test_gnd_first_fast_lane(installed, plugin):
         return json.loads(done.stdout)["error" if code else "data"]
 
     decision = ("--fast-lane", "renew")
+    binding = (*decision, "--permit", "new", "--rule", "renew", "library.py:renew", "reserved=false")
+    bad_id = ("--fast-lane", "bad-id", "--permit", "new", "--rule", "bad-id", "library.py:renew", "reserved=false")
+    assert "GND rule ID" in adoption(*bad_id, code=1)["message"]
+    assert "missing rule" in adoption(*binding, "--verify", code=1)["message"]
+    assert not (setting.parent / "gnd-decisions").exists()
+    adoption(*decision, "--permit", "new", "--route-only", "--verify", code=2)
     assert adoption(*decision, "--permit", "new", "--rule", "renew", "library.py:renew", "reserved=false")["route"]["skill"] == "gnd-application"
     (project / "library.py").write_text("limit = 3\n")
     subprocess.run(["git", "add", "library.py"], cwd=project, check=True)
@@ -262,6 +271,18 @@ def test_gnd_first_fast_lane(installed, plugin):
     for action in ("first", "extend"):
         route = adoption(*decision, "--permit", action, "--rule", "renew", "library.py:renew", "reserved=false")["route"]
         assert route == dict(decisions=["renew"], application=action, skill="gnd-existing-applications")
+    verify = (*decision, "--permit", "extend", "--rule", "renew", "library.py:renew", "reserved=false", "--verify")
+    consumer = project / "library.py"
+    rule = setting.parent / "gnd-decisions/renew.json"
+    original = rule.read_bytes()
+    # This behavior is outside the frozen syntax inventory. Check the named consumer directly.
+    source = ("from rules_check import decide\npairs = [(True, False), (False, True)]\n"
+              "def renew(reserved):\n    allowed = decide('renew', reserved=reserved)\n    return ")
+    consumer.write_text(source + "dict(pairs)[reserved]\n")
+    assert "changed model" in adoption(*verify, code=1)["message"]
+    consumer.write_text(source + "allowed\n")
+    assert adoption(*verify)["verified"] == ["renew"]
+    assert rule.read_bytes() == original
     assert not setting.exists() and not (project / ".planning").exists()
     setting.write_text('{"version":1,"mode":"legacy"}')
     assert adoption()["mode"] == "legacy"

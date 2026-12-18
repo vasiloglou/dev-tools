@@ -772,6 +772,11 @@ In manual mode, wait for the owner’s go-ahead. In auto mode, record the delega
 
 ## Step 3 — Implement + verify
 
+Apply **GND-first** in `{{devtools:skill_root}}/components/references/rules.md`.
+Before coding or dispatch, bind approved decisions to rules or explain the
+procedural scope. Reconcile the final diff and require verification of the
+named consumers before acceptance. Keep the approved scope on resume.
+
 - If corpus-first was chosen: the harness lands **red** first — every case
   failing because the lane does not exist — and each subsequent commit names the
   cases it turns green.

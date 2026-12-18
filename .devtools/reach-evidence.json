@@ -100430,6 +100430,23 @@
         "stdout": ""
       }
     },
+    "c08132779965bea64171f0c5d5fda650118c8ab4ccd5ad56e18ea1778ec681f5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/setup.py:1117. Keep the prior no-GND managed block on the upgrade allowlist alongside the exact 0.2.91 text. Replay plugin consistency and exercise both approved upgrades in tests/test_workflow_routing_setup.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c087ae122ac23d864d3e399d38ffc1798d0bc866953530b50995b3aad103a54a": {
       "disposition": "Phase 9. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {

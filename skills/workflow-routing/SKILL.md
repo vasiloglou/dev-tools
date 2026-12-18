@@ -63,10 +63,11 @@ and commit. To decline, leave the file as found. To reverse a selection, commit
 the previous contents or restore the file's absence. The original plan ruling
 or approved roadmap plan set continues to govern work in progress.
 
-For direct work including the fast lane, start with one observable example.
-For each changed rule or constraint, follow **GND-first** in
-`{{devtools:skill_root}}/components/references/rules.md`. Keep unrelated code
-untouched. Refresh managed instructions with setup when upgrading.
+For direct work including the fast lane, follow **GND-first** in
+`{{devtools:skill_root}}/components/references/rules.md`. Before coding,
+declare the changed decisions or explain why the edit is procedural.
+Check the actual diff and verify each verdict before finishing.
+Refresh managed instructions with setup when upgrading.
 
 ## Readiness setup and upgrade troubleshooting
 

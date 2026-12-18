@@ -307,6 +307,11 @@ Details: `references/plan.md`; template: `templates/PLAN.md`.
 
 ## Step 4 — Implement
 
+Apply **GND-first** in `${CLAUDE_PLUGIN_ROOT}/skills/components/references/rules.md`.
+Before coding or dispatch, bind approved decisions to rules or explain the
+procedural scope. Reconcile the final diff and require verification of the
+named consumers before acceptance. Keep the approved scope on resume.
+
 For a phase whose CONTEXT selects `dvt-prerequisites`, use
 `phase_tool.py check --prerequisites --phase NN` to inspect a refusal before
 accepting or adopting a wave. Restore the approved evidence or return a

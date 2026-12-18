@@ -885,12 +885,18 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     Native covers all applicable decisions before the first commit. After that,
     Incremental covers new and materially changed decisions. An explicit setting
     wins. Pin Native to keep it across commits or choose Legacy to opt out.</p>
-  <p>For a fast-lane rule change, start with one example. Run
+  <p>Before coding, name the decision, consumer and expected result or explain
+    why the edit is procedural. The fast lane needs only one line.
+    For example, to allow renewal only when unreserved, run
     <code>phase_tool.py adoption --fast-lane renew --permit first --rule renew library.py:renew reserved=false</code> to
     create the rule. Stage <code>.devtools/gnd-decisions/renew.json</code> with the consumer. Use <code>extend</code> for a connected
     model or <code>new</code> for a new application in an empty destination.
-    Follow the returned skill within the approved scope. Verify acceptance
-    and refusal through the first consumer. Skip this for procedural edits.</p>
+    Follow the returned skill within the approved scope.</p>
+  <p>In both lanes, check the final diff for undeclared decisions even if static
+    checks are clean. Repeat each <code>--rule</code> command with <code>--verify</code>
+    in isolation. It runs the consumer with changed input and then with a changed
+    rule at fixed input. Missing rules or ignored verdicts block completion.
+    Use the existing review or inspect the diff yourself in the fast lane.</p>
   <pre class="code">"$P/bin/dvt-python" "$P/skills/process-phase/scripts/phase_tool.py" adoption --preview incremental --format json</pre>
   <p>Set <code>P</code> to the installed plugin directory. For sync, use
     <code>.devtools/bin/dvt-python</code> and the synced reader. If a milestone sync
