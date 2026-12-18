@@ -41566,6 +41566,23 @@
         "stdout": ""
       }
     },
+    "51ab2a1973061d80a10954c9e1c41c4b404adc10b7034e25cc94d62b63871a99": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:1021. Handle invalid Python in the same checker error path as malformed project data. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "51ab9515ec51d7ce6905530c8e3215127c0a9b5d18ef6b7c5fb3a3585b035313": {
       "base": {
         "argv": [
@@ -46971,6 +46988,23 @@
         "stdout": ""
       },
       "disposition": "CI performance. devtools/plugin_parity.py:check base lines 2998\u20133000. The pool submits routes with providers. Results are still checked against both providers and the independent catalog, then each lane is checked for completeness and divergence. Pending futures are cancelled on failure. Replay the build root at both endpoints. Focused tests exercise the runner and replay all saved pairs through verified_probe_paths.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5b891761e8f20159aac533a907333560f17b85cbfbbd1d56b489910f1e023f35": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:679. Do not skip a project with no registration folder. Collect changed single-input predicates and judge unregistered consumers with the existing GND rule. Keep established Legacy projects opted out. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
       "head": {
         "argv": [
           "--check"
@@ -131747,6 +131781,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "fcd10278319fc8ff42b71117f845c50ad0f3aab30e86042f8378047b6cb014bf": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:681. Do not skip a project with no registration folder. Collect changed single-input predicates and judge unregistered consumers with the existing GND rule. Keep established Legacy projects opted out. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

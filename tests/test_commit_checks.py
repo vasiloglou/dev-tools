@@ -2611,3 +2611,44 @@ def test_gnd_first_changed_decision(repo, plugin):
     assert "original" in staged(1)
     model.unlink()
     staged(1)
+
+
+@pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
+def test_gnd_first_without_adoption(repo, plugin):
+    skills = ROOT / "plugins" / plugin / "skills"
+    checker = skills / "commit-checks/scripts/check.py"
+    args = (sys.executable, checker, "--staged")
+    source = put(repo, "library.py", "def renew(reserved):\n    return not reserved\n")
+    git(repo, "add", ".")
+    assert "library.py:renew" in run(repo, *args, code=1)
+    base = commit(repo, "Existing unmodeled library")
+    source.write_text("# comment\n" + source.read_text() + "\ndef log(item):\n    print(item)\n")
+    git(repo, "add", ".")
+    assert "GND decisions" not in run(repo, *args)
+    source.write_text("def renew(reserved):\n    allowed = reserved == 0\n    result = allowed\n    return result\n")
+    git(repo, "add", ".")
+    git(repo, "restore", "--worktree", "library.py")
+    assert "library.py:renew" in run(repo, *args, code=1)
+    git(repo, "commit", "-qm", "Skipped adoption")
+    assert "library.py:renew" in run(repo, sys.executable, checker, "--range", base + "..HEAD", code=1)
+    assert not (repo / ".devtools").exists()
+
+
+def test_gnd_first_unregistered_sibling(repo):
+    units = ROOT / "plugins/dvtm/skills"
+    run(repo, sys.executable, units / "process-phase/scripts/phase_tool.py", "adoption",
+        "--fast-lane", "renew", "--permit", "new", "--rule", "renew", "library.py:renew", "reserved=false")
+    put(repo, "library.py", "from rules_check import decide\n"
+        "def renew(reserved):\n    return decide('renew', reserved=reserved)\n"
+        "def borrow(blocked):\n    allowed = not blocked\n    return allowed\n")
+    git(repo, "add", ".")
+    assert "library.py:borrow" in check(repo, "--staged", code=1)
+
+
+def test_gnd_first_legacy_is_an_existing_project_choice(repo):
+    put(repo, ".devtools/gnd-adoption.json", {"version": 1, "mode": "legacy"})
+    put(repo, "library.py", "def renew(reserved):\n    if reserved:\n        return False\n    return True\n")
+    git(repo, "add", ".")
+    assert "library.py:renew" in check(repo, "--staged", code=1)
+    git(repo, "commit", "-qm", "Select Legacy", "--", ".devtools/gnd-adoption.json")
+    check(repo, "--staged")

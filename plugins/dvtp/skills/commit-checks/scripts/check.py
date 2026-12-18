@@ -672,13 +672,86 @@ print(json.dumps([answer, (name, {fact: value}, answer) in calls]))
     return True
 
 
-def check_decisions(root, env, paths, scripts):
+def boolean_consumers(source, name):
+    """Inventory the single-input Python predicates supported by adoption, without importing them."""
+    import ast
+
+    def predicate(fn):
+        if isinstance(fn.returns, ast.Name) and fn.returns.id == "bool":
+            return True
+        argument, = fn.args.posonlyargs + fn.args.args
+        # Follow returned locals through assignments, including aliases and branch results.
+        assigned = {}
+        results = []
+        pending = list(fn.body)
+        while pending:
+            node = pending.pop()
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                continue
+            pending.extend(ast.iter_child_nodes(node))
+            if isinstance(node, ast.Return):
+                results.append(node.value)
+            if isinstance(node, (ast.Assign, ast.AnnAssign)):
+                for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
+                    if isinstance(target, ast.Name):
+                        assigned.setdefault(target.id, []).append(node.value)
+        while results:
+            value = results.pop()
+            if isinstance(value, ast.Name):
+                if value.id == argument.arg and isinstance(argument.annotation, ast.Name) and argument.annotation.id == "bool":
+                    return True
+                results.extend(assigned.pop(value.id, ()))
+            elif isinstance(value, ast.IfExp):
+                results.extend((value.body, value.orelse))
+            elif isinstance(value, ast.BoolOp):
+                results.extend(value.values)
+            elif (isinstance(value, ast.Compare)
+                  or isinstance(value, ast.UnaryOp) and isinstance(value.op, ast.Not)
+                  or isinstance(value, ast.Constant) and type(value.value) is bool
+                  or isinstance(value, ast.Call) and isinstance(value.func, ast.Name)
+                  and value.func.id in {"bool", "all", "any", "decide"}):
+                return True
+        return False
+
+    found = {}
+    for fn in ast.parse(source, filename=name).body:
+        if not isinstance(fn, ast.FunctionDef) or len(fn.args.posonlyargs + fn.args.args) != 1:
+            continue
+        if ast.get_docstring(fn) is not None:
+            fn.body.pop(0)
+        if predicate(fn):
+            found[f"{name}:{fn.name}"] = ast.dump(fn)
+    return found
+
+
+def changed_consumers(root, env, parent, paths, scripts):
+    changed = set()
+    for name in paths:
+        path = Path(name)
+        if (path.suffix != ".py" or path.name.startswith("test_") or "tests" in path.parts
+                or name.startswith((".devtools/commit-checks/", ".claude/skills/", ".agents/skills/", ".codex/skills/"))
+                or root / path in scripts.values() or not inside(root, name).is_file()):
+            continue
+        current = boolean_consumers((root / path).read_bytes(), name)
+        if current:
+            before = git(root, "ls-tree", "-z", parent, "--", ":(literal)" + name, env=env)
+            previous = {}
+            if before:
+                try:
+                    previous = boolean_consumers(git(root, "show", f"{parent}:./{name}", env=env), name)
+                except SyntaxError:
+                    pass  # A syntax repair makes all current predicates newly observable.
+            changed.update(key for key in current if current[key] != previous.get(key))
+    return changed
+
+
+def check_decisions(root, env, parent, paths, scripts):
     evidence = ".devtools/gnd-repair.json"
     folder = inside(root, DECISIONS)
-    if not folder.exists() and evidence not in paths and not any(p.startswith(DECISIONS + "/") for p in paths):
+    selection = ".devtools/gnd-adoption.json"
+    if selection not in paths and read_object(inside(root, selection)) == {"version": 1, "mode": "legacy"}:
         return 0
-    if read_object(inside(root, ".devtools/gnd-adoption.json")) == {"version": 1, "mode": "legacy"}:
-        return 0
+    missing = changed_consumers(root, env, parent, paths, scripts)
     shipped = Path(__file__).resolve().parents[2] / "components/scripts/rules_check.py"
     checker = shipped if shipped.is_file() else scripts[RULES]
     command = [sys.executable, "-I", checker, "--root", root, "check"]
@@ -697,10 +770,12 @@ def check_decisions(root, env, paths, scripts):
         data = read_object(path)
         if str(path.relative_to(root)) not in paths and data["consumer"].partition(":")[0] not in paths:
             continue
+        missing.discard(data["consumer"])
         row = dict(outcome="change", decision=path.stem)
         rows.append(row)
         if replay_decision(root, env, checker, path, data):
             modeled.append(row)
+    rows.extend(dict(outcome="change", decision=consumer) for consumer in sorted(missing))
     if not rows:
         return 0
     facts = dict(selected_outcome=[dict(outcome="change")], edge_scan=[dict(outcome="change")],
@@ -720,7 +795,7 @@ def check_view(root, env, parent, paths, staged, sha, merge):
         print(f"required GND check could not run: {ready['detail']}\n{ready['fix']}")
         status = 2
     index, rules, phase = (scripts[k] for k in (INDEX, RULES, PHASE))
-    status = max(status, check_decisions(root, env, paths, scripts))
+    status = max(status, check_decisions(root, env, parent, paths, scripts))
     docs_dir = settings[INDEX].get("docs_dir", "docs/components")
     catalog = inside(root, str(Path(docs_dir) / "COMPONENTS.md"))
     planning = Path(settings[PHASE].get("planning_dir", ".planning"))
@@ -1017,7 +1092,7 @@ def main():
             with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:
                 status = max(status, snapshot(repo, prefix, Path(directory).resolve(), env, args.staged, sha, parent, merge))
         return status
-    except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.TimeoutExpired) as exc:
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, SyntaxError, subprocess.TimeoutExpired) as exc:
         print(f"commit checks could not run: {exc}", file=sys.stderr)
         return 2
 

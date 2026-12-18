@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Compare changed consumers against registered GND decisions in staged snapshots and every range commit.",
+  "files": [
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "49a158af7fc74bce9b0620d8f5485547"
+  ],
+  "version": 1,
+  "id": "cfb17070b07245ceb18614046d90f005"
+}
