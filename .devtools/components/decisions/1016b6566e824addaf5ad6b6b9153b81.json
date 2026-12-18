@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Use the existing GND judge and changed-model controls.",
+  "files": [
+    "skills/components/scripts/rules_check.py"
+  ],
+  "receipts": [
+    "4bbac4a54edf4f179213d7dd8ffdfcb5"
+  ],
+  "version": 1,
+  "id": "1016b6566e824addaf5ad6b6b9153b81"
+}

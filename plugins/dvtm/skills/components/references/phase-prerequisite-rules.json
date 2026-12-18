@@ -8,6 +8,14 @@
         "reading": "{Outcome} changes {Decision}",
         "roles": [["outcome", "outcome"], ["decision", "decision"]]
       },
+      "implemented_decision": {
+        "reading": "{Outcome} implements {Decision}",
+        "roles": [["outcome", "outcome"], ["decision", "decision"]]
+      },
+      "modeled_decision": {
+        "reading": "{Outcome} has model evidence for {Decision}",
+        "roles": [["outcome", "outcome"], ["decision", "decision"]]
+      },
       "application_route": {
         "reading": "{Outcome} routes {Decision} to {Action}",
         "roles": [["outcome", "outcome"], ["decision", "decision"], ["action", "action"]]
@@ -98,6 +106,27 @@
           "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
           "selected_decision": [{"outcome": "list", "decision": "include"}],
           "application_route": []
+        }
+      }
+    },
+    {
+      "id": "decision_uses_model",
+      "type": "guarded",
+      "remedy": "Move the decision into GND and return its verdict, or supply checked repair evidence.",
+      "antecedent": [{"fact_type": "implemented_decision", "bind": {"outcome": "$outcome", "decision": "$decision"}}],
+      "consequent": {"atom": {"fact_type": "modeled_decision", "bind": {"outcome": "$outcome", "decision": "$decision"}}},
+      "examples": {
+        "passes": {
+          "selected_outcome": [{"outcome": "list"}], "edge_scan": [{"outcome": "list"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "implemented_decision": [{"outcome": "list", "decision": "include"}],
+          "modeled_decision": [{"outcome": "list", "decision": "include"}]
+        },
+        "fails": {
+          "selected_outcome": [{"outcome": "list"}], "edge_scan": [{"outcome": "list"}],
+          "proposed_edge": [], "failed_omission": [], "approved_constraint": [],
+          "implemented_decision": [{"outcome": "list", "decision": "include"}],
+          "modeled_decision": []
         }
       }
     }

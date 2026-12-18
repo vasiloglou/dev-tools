@@ -617,6 +617,67 @@ def command_overrides(root, paths, phase, planning):
     return records
 
 
+def inline_decisions(source, name):
+    """Compare direct Boolean returns without counting comments or source locations."""
+    import ast
+    decisions = {}
+
+    def scan(node, scope, guards):
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            scope, guards = scope + node.name + ".", []
+        if isinstance(node, ast.If):
+            guards = [*guards, ast.dump(node.test)]
+        if isinstance(node, ast.Return):
+            value = node.value
+            if (isinstance(value, ast.Compare)
+                    or isinstance(value, ast.UnaryOp) and isinstance(value.op, ast.Not)
+                    or isinstance(value, ast.Constant) and type(value.value) is bool):
+                decisions.setdefault(f"{name}:{scope[:-1]}", []).append((guards, ast.dump(value)))
+        for child in ast.iter_child_nodes(node):
+            scan(child, scope, guards)
+
+    scan(ast.parse(source, filename=name), "", [])
+    return decisions
+
+
+def check_decisions(root, env, parent, paths, scripts):
+    evidence = ".devtools/gnd-repair.json"
+    packet = evidence in paths and inside(root, evidence).is_file()
+    files = [p for p in paths if p.endswith(".py") and not Path(p).name.startswith("test_")
+             and root / p not in scripts.values()
+             and not p.startswith((".devtools/commit-checks/", ".claude/skills/", ".agents/skills/", ".codex/skills/"))
+             and not {"tests", "fixtures"} & set(Path(p).parts) and inside(root, p).is_file()]
+    if not files and not packet:
+        return 0
+    if read_object(inside(root, ".devtools/gnd-adoption.json")) == {"version": 1, "mode": "legacy"}:
+        return 0
+    changed = set()
+    for name in files:
+        current = inline_decisions((root / name).read_bytes(), name)
+        if current:
+            before = git(root, "ls-tree", "-z", parent, "--", ":(literal)" + name, env=env)
+            old = inline_decisions(git(root, "show", f"{parent}:./{name}", env=env), name) if before else {}
+            changed.update(key for key in current if current[key] != old.get(key))
+    if not changed and not packet:
+        return 0
+    shipped = Path(__file__).resolve().parents[2] / "components/scripts/rules_check.py"
+    command = [sys.executable, "-I", shipped if shipped.is_file() else scripts[RULES], "--root", root, "check"]
+    modeled = set()
+    if packet:
+        status = run_check(root, env, "GND repair", [*command, "--repair-evidence", evidence])
+        if status:
+            return status
+        modeled = {row["id"] for row in read_object(root / evidence)["decisions"]}
+    rows = [dict(outcome="change", decision=key) for key in sorted(changed | modeled)]
+    facts = dict(selected_outcome=[dict(outcome="change")], edge_scan=[dict(outcome="change")],
+                 proposed_edge=[], failed_omission=[], approved_constraint=[], implemented_decision=rows,
+                 modeled_decision=[row for row in rows if row["decision"] in modeled])
+    with tempfile.TemporaryDirectory() as tmp:
+        population = Path(tmp) / "decisions.json"
+        population.write_text(json.dumps(dict(facts=facts)))
+        return run_check(root, env, "GND decisions", [*command, "--prerequisites", population])
+
+
 def check_view(root, env, parent, paths, staged, sha, merge):
     scripts, selected, settings, config, required, gnd = requirements(root)
     ready = readiness(root, required, gnd, env)
@@ -625,6 +686,7 @@ def check_view(root, env, parent, paths, staged, sha, merge):
         print(f"required GND check could not run: {ready['detail']}\n{ready['fix']}")
         status = 2
     index, rules, phase = (scripts[k] for k in (INDEX, RULES, PHASE))
+    status = max(status, check_decisions(root, env, parent, paths, scripts))
     docs_dir = settings[INDEX].get("docs_dir", "docs/components")
     catalog = inside(root, str(Path(docs_dir) / "COMPONENTS.md"))
     planning = Path(settings[PHASE].get("planning_dir", ".planning"))
@@ -912,7 +974,7 @@ def main():
             with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:
                 status = max(status, snapshot(repo, prefix, Path(directory).resolve(), env, args.staged, sha, parent, merge))
         return status
-    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, SyntaxError) as exc:
         print(f"commit checks could not run: {exc}", file=sys.stderr)
         return 2
 

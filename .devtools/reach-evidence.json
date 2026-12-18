@@ -105436,6 +105436,23 @@
         "stdout": ""
       }
     },
+    "cb1e33a0642d6e75bc54b04a65d5cf75aadf4cf0c6de54022dfdbf094c583309": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:916. Report Python syntax errors from the changed decision scan through the existing commit checker error path. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cb25ecc4ef613b81b22e917077c24d70066cae86d9ad5b10aa485fc8df753cba": {
       "base": {
         "argv": [

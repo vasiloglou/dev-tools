@@ -1145,6 +1145,8 @@ def prerequisite_counts(facts, types):
     # Older edge-only populations have neither decision relation.
     if isinstance(facts, dict) and not facts.keys() & {'selected_decision', 'application_route'}:
         facts.update(selected_decision=[], application_route=[])
+    if isinstance(facts, dict) and not facts.keys() & {'implemented_decision', 'modeled_decision'}:
+        facts.update(implemented_decision=[], modeled_decision=[])
     if not isinstance(facts, dict) or facts.keys() != types['facts'].keys():
         raise Problem('incomplete prerequisite population')
     inventories = {}
@@ -1161,7 +1163,8 @@ def prerequisite_counts(facts, types):
     if not outcomes or any((row['outcome'],) not in outcomes for rows in facts.values() for row in rows):
         raise Problem('missing selected outcome')
     return {'outcome_inventory_complete': len(outcomes), 'prerequisite_supported': len(facts['proposed_edge']),
-            'decision_has_application': len(facts['selected_decision'])}
+            'decision_has_application': len(facts['selected_decision']),
+            'decision_uses_model': len(facts['implemented_decision'])}
 
 
 def prerequisite_rules(pop_path, *, as_json):
