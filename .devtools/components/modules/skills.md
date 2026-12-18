@@ -888,20 +888,22 @@ Generate and search the component catalog using source ASTs, never package impor
 | `delivered_source(root, name, records, units)` | function | 3238 | (no docstring) |
 | `verified_routing_companion(root, routing, records, units)` | function | 3266 | Bind the project prompt hook to the current route and the selected setup's own sibling. |
 | `committed_scope_file(root, name)` | function | 3297 | (no docstring) |
-| `authorized_exclusions(root, docs, candidates, modules)` | function | 3311 | (no docstring) |
-| `workflow_scope(root, routing)` | function | 3365 | (no docstring) |
-| `index_inventory(root, scope)` | function | 3450 | (no docstring) |
-| `index_digest(value)` | function | 3467 | (no docstring) |
-| `version_one(value, *fields)` | function | 3471 | (no docstring) |
-| `read_proof(raw)` | function | 3476 | (no docstring) |
-| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3503 | (no docstring) |
-| `workflow_index(root, *, workflow, target, probes, routing)` | function | 3549 | Return the same decision for entry, lookup and explicit proof publication. |
-| `WorkflowArgumentError` | class(ValueError) | 3656 | (no docstring) |
-| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3660 | (no docstring) |
-| `IndexArgumentParser.error(self, message)` | method | 3661 | (no docstring) |
-| `workflow_selectors(workflow, target)` | function | 3668 | (no docstring) |
-| `workflow_entry(args, root, unknown)` | function | 3676 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
-| `main(argv) -> int` | function | 3717 | (no docstring) |
+| `authorized_exclusions(root, docs, candidates, modules, aliases)` | function | 3311 | (no docstring) |
+| `overlaps(left, right)` | function | 3368 | (no docstring) |
+| `directory_aliases(root, names, tracked, roots, docs, boundaries)` | function | 3372 | Bind one-hop links to real indexed directories without walking through links. |
+| `workflow_scope(root, routing)` | function | 3429 | (no docstring) |
+| `index_inventory(root, scope)` | function | 3517 | (no docstring) |
+| `index_digest(value)` | function | 3534 | (no docstring) |
+| `version_one(value, *fields)` | function | 3538 | (no docstring) |
+| `read_proof(raw)` | function | 3543 | (no docstring) |
+| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3570 | (no docstring) |
+| `workflow_index(root, *, workflow, target, probes, routing)` | function | 3616 | Return the same decision for entry, lookup and explicit proof publication. |
+| `WorkflowArgumentError` | class(ValueError) | 3723 | (no docstring) |
+| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3727 | (no docstring) |
+| `IndexArgumentParser.error(self, message)` | method | 3728 | (no docstring) |
+| `workflow_selectors(workflow, target)` | function | 3735 | (no docstring) |
+| `workflow_entry(args, root, unknown)` | function | 3743 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
+| `main(argv) -> int` | function | 3784 | (no docstring) |
 
 ## skills.components.scripts.ontology_admission — `skills/components/scripts/ontology_admission.py`
 Components: components.ontology

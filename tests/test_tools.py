@@ -129,8 +129,8 @@ def index_fixture(tmp_path, *, update=False):
     return root, docs, json.loads((inputs / ("update" if update else "") / "queries.json").read_bytes())
 
 
-def inspect_fixture(root, code, cause, queries=None):
-    cmd = [sys.executable, WORKFLOW_READER, "workflow-check", "--workflow", "milestone", "--target", "demo"]
+def inspect_fixture(root, code, cause, queries=None, *, reader=WORKFLOW_READER):
+    cmd = [sys.executable, reader, "workflow-check", "--workflow", "milestone", "--target", "demo"]
     if queries is not None:
         cmd.append("--verify-stdin")
     result = subprocess.run(cmd, cwd=root, input=json.dumps(queries).encode(), capture_output=True)
@@ -138,6 +138,338 @@ def inspect_fixture(root, code, cause, queries=None):
     response = json.loads(result.stdout)
     assert response["cause"] == cause, response
     return response
+
+
+def alias_reader(root, monkeypatch, script=WORKFLOW_READER):
+    monkeypatch.chdir(root)
+    spec = importlib.util.spec_from_file_location("reader", script)
+    reader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    return reader
+
+
+@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+def test_workflow_directory_alias(tmp_path, monkeypatch, provider):
+    root, docs, queries = index_fixture(tmp_path)
+    script = ROOT / f"plugins/{provider}/skills/components/scripts/components_index.py"
+    reader = alias_reader(root, monkeypatch, script)
+    proof = docs / "verification.json"
+    expected = ["host/__init__.py", "host/greet.py"]
+    assert reader.workflow_scope(root) == (expected, {})
+    inspect_fixture(root, 0, "verified", queries, reader=script)
+    original = proof.read_bytes()
+    link = root / ".claude/skills/greet"
+    link.parent.mkdir(parents=True)
+    link.symlink_to("../../host")
+    commit(root)
+    assert inspect_fixture(root, 0, "verified", queries, reader=script)["action"] == "Ready"
+    saved = proof.read_bytes()
+    assert saved != original
+    case, = json.loads(saved)["cases"]
+    assert case["observed_positive"] == ["host.greeting"] and case["observed_negative"] == []
+    bindings = {".claude/skills/greet": hashlib.sha256(b"../../host").hexdigest()}
+    assert reader.workflow_scope(root) == (expected, bindings)
+    for _ in range(2):
+        for query, hits in [("welcome visitor", ["host.greeting"]), ("rotate bitmap", [])]:
+            result = run_index(root, "search", "--workflow", "milestone", "--target", "demo", query, script=script)
+            assert result.returncode == 0, result
+            assert re.findall(r"^component ([^:]+):", result.stdout, re.M) == hits
+    assert proof.read_bytes() == saved and not git_in(root, "status", "--short", "--", "host")
+    (root / "guide").mkdir()
+    (root / "guide/README.md").touch()
+    for name in ("one", "two"):
+        (root / name).symlink_to("guide")
+        bindings[name] = hashlib.sha256(b"guide").hexdigest()
+    git_in(root, "add", "-A")
+    (root / ".gitignore").write_text("guide/\n")
+    assert reader.workflow_scope(root) == (expected, bindings)
+    inspect_fixture(root, 3, "stale_proof", reader=script)
+    inspect_fixture(root, 0, "verified", queries, reader=script)
+    assert proof.read_bytes() != saved
+
+
+@pytest.mark.skipif("DVT_GND_ALIAS_TREE" not in os.environ, reason="requires the pinned GND checkout")
+def test_pinned_gnd_alias_replay(monkeypatch):
+    root = Path(os.environ["DVT_GND_ALIAS_TREE"]).resolve(strict=True)
+    assert git_in(root, "rev-parse", "HEAD") == "b6a9f8817d73c5357795917ce5cc964c14c7130a"
+    assert not git_in(root, "status", "--porcelain", "--untracked-files=all")
+    reader = alias_reader(root, monkeypatch)
+    expected = {".planning": hashlib.sha256(b".gnd-planning").hexdigest()}
+    for client in (".codex", ".claude"):
+        links = [p for p in (root / client / "skills").iterdir() if p.is_symlink()]
+        assert len(links) == 36
+        for link in links:
+            target = f"../../src/gnd/skills/{link.name}"
+            assert os.readlink(link) == target
+            expected[link.relative_to(root).as_posix()] = hashlib.sha256(target.encode()).hexdigest()
+    observed = {}
+    decide = reader.directory_aliases
+
+    def collect(*args):
+        aliases, bindings = decide(*args)
+        observed.update(bindings)
+        return aliases, bindings
+
+    monkeypatch.setattr(reader, "directory_aliases", collect)
+    companion = ".claude/skills/components/scripts/python_reach.py"
+    with pytest.raises(reader.IndexHold, match=re.escape(companion)):
+        reader.workflow_scope(root)
+    assert observed == expected
+    for target in ("duckdb-derivations/phase-05", "pyrel-derivations", "souffle-derivations"):
+        result = run_index(root, "workflow-check", "--workflow", "milestone", "--target", target,
+                           script=WORKFLOW_READER)
+        assert result.returncode == 2, result
+        hold = json.loads(result.stdout)
+        assert hold["cause"] == "ambiguous_scope" and companion in hold["recovery"], hold
+    assert not git_in(root, "status", "--porcelain", "--untracked-files=all")
+
+
+@pytest.mark.parametrize("case", [
+    "absolute", "escape", "backtrack", "chain", "broken", "self", "cycle", "ancestor", "nested", "gitlink",
+    "root", "source-parent", "inside", "catalog", "catalog-parent", "evidence", "output", "under-catalog",
+    "empty", "untracked-only", "ignored-only", "missing-member", "redirected-member", "excluded", "above-exclusion",
+    "nested-tracked", "nested-file", "hidden-gitlink", "git-dir",
+    "in-exclusion", "under-target", "beside", "file", "metadata",
+])
+def test_workflow_directory_alias_guard(tmp_path, case):
+    root, docs, queries = index_fixture(tmp_path)
+    if case in ("excluded", "above-exclusion", "in-exclusion"):
+        inputs = INDEX_CORPUS / "inputs"
+        shutil.copytree(inputs / "scope", root, dirs_exist_ok=True)
+        git_in(root, "config", "devtools.componentScopeApproval", (inputs / "scope-approval.json").read_text().strip())
+    commit(root)
+    inspect_fixture(root, 0, "verified", queries)
+    proof = docs / "verification.json"
+    before = proof.read_bytes()
+    link, target = root / "alias", "host"
+    cause = "unsafe_path"
+    if case in ("absolute", "escape", "backtrack", "broken", "self", "catalog", "catalog-parent", "excluded",
+                "above-exclusion"):
+        target = {"absolute": str(root / "host"), "escape": "../consumer/host", "backtrack": "host/../host",
+                  "broken": "missing", "self": "alias", "catalog": ".devtools/components",
+                  "catalog-parent": ".devtools", "excluded": "vendor/mirror", "above-exclusion": "vendor"}[case]
+    elif case in ("chain", "cycle"):
+        (root / "other").symlink_to("alias" if case == "cycle" else "host")
+        target = "other"
+    elif case == "ancestor":
+        (root / "parent").mkdir()
+        link, target = root / "parent/link", "."
+    elif case in ("nested", "gitlink", "hidden-gitlink"):
+        target = "tests/nested" if case == "hidden-gitlink" else "nested"
+        (root / target).mkdir(parents=True)
+        if case == "nested":
+            git_in(root, "init", "-q", "nested")
+        else:
+            git_in(root, "update-index", "--add", "--cacheinfo", "160000," + git_in(root, "rev-parse", "HEAD") + "," + target)
+    elif case in ("nested-tracked", "nested-file"):
+        target = "guide"
+        (root / target).mkdir()
+        (root / "guide/a.md").touch()
+        git_in(root, "add", "guide")
+        if case == "nested-tracked":
+            git_in(root, "init", "-q", "guide")
+        else:
+            (root / "guide/.git").write_text("gitdir: ../.git\n")
+    elif case == "git-dir":
+        target = ".git"
+    elif case in ("root", "source-parent"):
+        (root / "host").rename(root / "real")
+        link, target = root / "host", "real"
+        if case == "source-parent":
+            (root / ".devtools/components_index.settings.json").write_text(
+                json.dumps({"package_dir": "host/src", "docs_dir": ".devtools/components"}))
+    elif case in ("inside", "under-catalog", "in-exclusion"):
+        parent = {"inside": root / "host", "under-catalog": docs, "in-exclusion": root / "vendor/mirror"}[case]
+        (root / "guide").mkdir()
+        (root / "guide/a.md").touch()
+        git_in(root, "add", "guide")
+        link, target = parent / "link", os.path.relpath(root / "guide", parent)
+    elif case in ("evidence", "output"):
+        link = proof if case == "evidence" else docs / "graph.md"
+        link.rename(root / "saved.md")
+        target = "../../host"
+    elif case in ("empty", "untracked-only", "ignored-only", "missing-member", "redirected-member"):
+        target = "guide"
+        (root / target).mkdir()
+        member = root / "guide/info.md"
+        if case != "empty":
+            member.touch()
+        if case == "ignored-only":
+            (root / ".gitignore").write_text("guide/\n")
+        if case in ("missing-member", "redirected-member"):
+            git_in(root, "add", "guide")
+            member.unlink()
+            if case == "redirected-member":
+                member.symlink_to("../host/greet.py")
+    elif case in ("under-target", "beside"):
+        if case == "under-target":
+            target = "guide"
+            (root / target).mkdir()
+            (root / "guide/a.md").touch()
+            git_in(root, "add", "guide")
+        extra = root / ("guide/extra.py" if case == "under-target" else "extra.py")
+        extra.touch()
+        cause = "ambiguous_scope"
+    elif case in ("file", "metadata"):
+        link, target = root / ("alias.py" if case == "file" else "info"), "host/greet.py"
+    link.symlink_to(target)
+    git_in(root, "add", "--", str(link))
+    if case == "metadata":
+        inspect_fixture(root, 0, "verified")
+    else:
+        expected = {"under-target": "guide/extra.py", "beside": "extra.py"}.get(case, link.relative_to(root).as_posix())
+        assert expected in inspect_fixture(root, 2, cause, queries)["recovery"]
+    if case in ("evidence", "output"):
+        assert link.is_symlink() and os.readlink(link) == target
+        link.unlink()
+        (root / "saved.md").rename(link)
+    assert proof.read_bytes() == before
+
+
+@pytest.mark.parametrize("name", ["alias.py", "next.js", "tools.sh"])
+def test_workflow_directory_alias_suffix(tmp_path, name):
+    root, docs, queries = index_fixture(tmp_path)
+    link = root / ".claude/skills" / name
+    link.parent.mkdir(parents=True)
+    link.symlink_to("../../host")
+    git_in(root, "add", "-A")
+    inspect_fixture(root, 0, "verified", queries)
+    before = (docs / "verification.json").read_bytes()
+    link.unlink()
+    link.symlink_to("../../host/greet.py")
+    git_in(root, "add", "-A")
+    assert name in inspect_fixture(root, 2, "unsafe_path", queries)["recovery"]
+    assert (docs / "verification.json").read_bytes() == before
+
+
+@pytest.mark.parametrize("target", [".git", "tests/nested"])
+def test_workflow_directory_alias_stops_at_boundary(tmp_path, monkeypatch, target):
+    root, _, _ = index_fixture(tmp_path)
+    commit(root)
+    if target != ".git":
+        (root / target).mkdir(parents=True)
+        git_in(root, "update-index", "--add", "--cacheinfo", "160000," + git_in(root, "rev-parse", "HEAD") + "," + target)
+    (root / "alias").symlink_to(target)
+    git_in(root, "add", "alias")
+    reader = alias_reader(root, monkeypatch)
+    is_directory = Path.is_dir
+
+    def check_directory(path):
+        assert path != root / target, "looked inside a known repository boundary"
+        return is_directory(path)
+
+    monkeypatch.setattr(Path, "is_dir", check_directory)
+    with pytest.raises(reader.IndexHold, match="^alias$") as hold:
+        reader.workflow_scope(root)
+    assert hold.value.cause == "unsafe_path"
+
+
+@pytest.mark.parametrize("mutation", ["link", "parent"])
+def test_workflow_directory_alias_recheck(tmp_path, monkeypatch, mutation):
+    root, docs, queries = index_fixture(tmp_path)
+    reader = alias_reader(root, monkeypatch)
+    link = root / "client/skill"
+    link.parent.mkdir()
+    link.symlink_to("../host")
+    commit(root)
+    proof = docs / "verification.json"
+    verify = reader.verify_probes
+
+    def switch(*args):
+        result = verify(*args)
+        if mutation == "link":
+            link.unlink()
+            link.symlink_to("../host/")
+        else:
+            link.parent.rename(root / "moved")
+            link.parent.symlink_to("moved")
+        return result
+
+    monkeypatch.setattr(reader, "verify_probes", switch)
+    result, code = reader.workflow_index(root, workflow="milestone", target="demo", probes=queries)
+    assert code == 2 and result["cause"] == "write_conflict"
+    assert not proof.exists() and not list(docs.glob(".verification-*"))
+
+
+def test_workflow_directory_alias_views(tmp_path, monkeypatch):
+    root, docs, queries = index_fixture(tmp_path)
+    proof = docs / "verification.json"
+    link = root / "greet"
+    (root / "guide").mkdir()
+    (root / "guide/index.md").touch()
+    git_in(root, "add", "-A")
+    inspect_fixture(root, 0, "verified", queries)
+    original = proof.read_bytes()
+    link.symlink_to("host")
+    assert "greet" in inspect_fixture(root, 2, "unsafe_path", queries)["recovery"]
+    assert proof.read_bytes() == original
+    spec = importlib.util.spec_from_file_location("checks", ROOT / "skills/commit-checks/scripts/check.py")
+    checks = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(checks)
+    observed = []
+
+    def inspect_view(view, env, parent, paths, staged, sha, merge):
+        inspect_fixture(view, 0, "verified")
+        observed.append(os.readlink(view / "greet") if (view / "greet").is_symlink() else None)
+        return 0
+
+    monkeypatch.setattr(checks, "check_view", inspect_view)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env.update(GIT_AUTHOR_NAME="Fixture", GIT_COMMITTER_NAME="Fixture",
+               GIT_AUTHOR_EMAIL="t@example.com", GIT_COMMITTER_EMAIL="t@example.com")
+    parent = ""
+    history = []
+    for i, target in enumerate(("host", "guide", None)):
+        if i:
+            link.unlink()
+            if target:
+                link.symlink_to(target)
+            before = proof.read_bytes()
+            assert "greet" in inspect_fixture(root, 2, "unsafe_path", queries)["recovery"]
+            assert proof.read_bytes() == before
+        git_in(root, "add", "-A")
+        inspect_fixture(root, 3, "stale_proof")
+        inspect_fixture(root, 0, "verified", queries)
+        git_in(root, "add", "-A")
+        if target:
+            link.unlink()
+        link.symlink_to("../outside")
+        (root / "guide").rename(root / "moved")
+        (tmp_path / f"staged-{i}").mkdir()
+        assert checks.snapshot(root, Path(), tmp_path / f"staged-{i}", env, True, "", parent, False) == 0
+        assert observed.pop() == target
+        link.unlink()
+        if target:
+            link.symlink_to(target)
+        (root / "moved").rename(root / "guide")
+        git_in(root, "commit", "-qm", str(i))
+        revision = git_in(root, "rev-parse", "HEAD")
+        history.append((revision, parent, target))
+        parent = revision
+    assert proof.read_bytes() == original
+    (root / "guide").rename(root / "moved")
+    link.symlink_to("../outside")
+    git_in(root, "add", "-A")
+    for revision, parent, target in history:
+        (tmp_path / revision).mkdir()
+        assert checks.snapshot(root, Path(), tmp_path / revision, env, False, revision, parent, False) == 0
+        assert observed.pop() == target
+    link.unlink()
+    link.symlink_to("host")
+    git_in(root, "add", "-A")
+    inspect_fixture(root, 0, "verified", queries)
+    with (root / "host/greet.py").open("a") as stream:
+        stream.write("\n# revised\n")
+    assert run_index(root, "write", script=WORKFLOW_READER).returncode == 0
+    inspect_fixture(root, 3, "stale_proof")
+    inspect_fixture(root, 0, "verified", queries)
+    before = proof.read_bytes()
+    oid = git_in(root, "rev-parse", ":greet")
+    git_in(root, "update-index", "--force-remove", "greet")
+    subprocess.run([GIT, "update-index", "--index-info"], cwd=root, check=True,
+                   input=f"120000 {oid} 2\tgreet\n120000 {oid} 3\tgreet\n", text=True)
+    assert "greet" in inspect_fixture(root, 2, "unsafe_path", queries)["recovery"]
+    assert proof.read_bytes() == before
 
 
 @pytest.mark.parametrize("case", ["scope", "queries", "coverage", "entries", "boundaries", "delivery", "empty"])

@@ -1,0 +1,83 @@
+{
+  "head": "fbc9277284ec8eed2aa132bc895447dc73502689",
+  "approval_sha256": "ec78749f48d5e8401b91dd842b887988a24c2b2548857baba2c20f754625fb1c",
+  "gates": [
+    {
+      "command": "env DVT_GND_ALIAS_TREE=../gnd-193 uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py::test_pinned_gnd_alias_replay",
+      "exit": 0,
+      "output": "1 passed in 7.68s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py::test_workflow_directory_alias",
+      "exit": 0,
+      "output": "2 passed in 6.24s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k 'workflow_directory_alias or workflow_index_verification'",
+      "exit": 0,
+      "output": "51 passed, 1165 deselected in 38.44s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_setup.py -k 'required_index_delivery or directory_alias'",
+      "exit": 0,
+      "output": "8 passed, 376 deselected in 34.88s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_sync.py -k required_index_relocated",
+      "exit": 0,
+      "output": "4 passed, 189 deselected in 20.13s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base \"$(git merge-base origin/main HEAD)\"",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py workflow-check --workflow milestone --target verified-directory-aliases/phase-01",
+      "exit": 0,
+      "output": "{\"action\":\"Ready\",\"catalog\":\".devtools/components/COMPONENTS.md\",\"cause\":\"verified\",\"recovery\":\"\",\"target\":\"verified-directory-aliases/phase-01\",\"version\":1,\"workflow\":\"milestone\"}"
+    },
+    {
+      "command": "python skills/commit-checks/scripts/check.py --staged",
+      "exit": 0,
+      "output": "changed against fbc9277284ec8eed2aa132bc895447dc73502689 (fbc9277): 0 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "python skills/commit-checks/scripts/reach_gate.py pr --target origin/main --head HEAD --summary",
+      "exit": 0,
+      "output": "enforced cumulative: 3 obligations, 0 missing"
+    },
+    {
+      "command": "python skills/commit-checks/scripts/check.py --range f6dc290e462ccdedb75d22c48c797b658b30ca1c..HEAD",
+      "exit": 0,
+      "output": "enforced cumulative: 0 obligations, 0 missing"
+    }
+  ],
+  "slow": {
+    "command": "bash devtools/ci_local.sh parity",
+    "exit": 0,
+    "output": "plugin parity: 8 solo, 12 dual, 207 paths, 61 executable pairs, 0 skipped, sha256=246e2ca693941cb360afbc0a4d729244cf0f037f7890a80a06f792d939a2e543"
+  },
+  "round": 1,
+  "sweep": {
+    "Which aliases were admitted and which paths still blocked GND?": {
+      "answer": "002-phase-1.md and evidence/phase-1/observations.md record 36 Claude links, 36 Codex links and .planning to 37 directories. All three commands on b6a9f881 exited 2 at .claude/skills/components/scripts/python_reach.py with ambiguous_scope."
+    },
+    "Did all delivery and Git views preserve source coverage and proof freshness?": {
+      "answer": "Yes for the tested cases. See 002-phase-1.md O1–O5 and the committed selectors. Both plugins and relocated sync exercise entry and resume. Staged and historical snapshots agree despite changed live paths. Canonical edits and retargets require renewed proof. Unsafe links leave it untouched."
+    },
+    "Who owns the synced companion mismatch on the pinned GND checkout?": {
+      "residual": "The checked-in companion differs from the installed copy. Reconcile the selected delivery and receipt before retrying the three branches. No GND changes are authorized here.",
+      "owner": "GND maintainer"
+    }
+  },
+  "refactoring": {
+    "decision": "none needed",
+    "reason": "The link decision now uses a single helper. Discovery reuses its existing index listing, proof recheck and isolated commit snapshots. Moving link checks into the hook would add a dependency for standalone sync, and a second proof format would duplicate the inventory."
+  }
+}

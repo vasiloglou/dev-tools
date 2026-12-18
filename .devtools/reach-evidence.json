@@ -3162,6 +3162,23 @@
         "stdout": ""
       }
     },
+    "05cc9ce6cf8acfa43c02d5aab014fc930b23ed52220020cb4ab67156c286b226": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#193 workflow_scope at base line 3427. Replace the blanket refusal with a verified directory binding. The paired greeting and guard cases distinguish safe aliases from redirects. Replay the configured build root on both revisions for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "05d98e4c423dcdcea76f00a153d3b5cad6c966a93f28f6f0c7960c1316188bc7": {
       "base": {
         "argv": [
@@ -64451,6 +64468,23 @@
         "stdout": ""
       }
     },
+    "7c6ff752270307bb5973e1b9abc7a8138533611d2278bda0da9eeffc098fa9c5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#193 workflow_scope at base line 3387. Keep gitlink detection in the staged listing. The boundary and directory alias tests exercise the refusal. Replay the configured build root on both revisions for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7c7083a1b7f3d3d73b3a499c63623c44b82aa94f67a1b6ee27017ebff65f9495": {
       "base": {
         "argv": [
@@ -73038,6 +73072,23 @@
         "stdout": ""
       },
       "disposition": "branch_facts at 6098. Use the shared trial path and parsed settings. See test_prove_parser_contract and the trial registration and close cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8d275d3379cb413ac5410964813912ce648eaa0021378eddc8dbd0b69ae8cb3c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "#193 workflow_scope at base line 3383. Retain modes, stages and object IDs during the tracked path scan. The view tests exercise unmerged and missing links. Replay the configured build root on both revisions for package consistency.",
       "head": {
         "argv": [
           "--check"

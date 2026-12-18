@@ -1,0 +1,37 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-17T19:55:25.939979+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/phase-1-spec.md",
+      "sha256": "a58015c6e9a10f94e2710f72aecd6cca6c99f49abf6f80a3171405878d197ccd"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "9afaaf3646a010b5d3c59d82b46f8a8f7faa3cc31abb293b89da579d95dcc97f"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r2/FINDINGS.md",
+      "sha256": "5af1e26a1cb2adfdd9446fd8fde2dd51f24c84ed50aea3af0df515376aaa75d2"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r3/reader-extract.txt",
+      "sha256": "99568e7cd42cab428e1332aa2e292bc204628e5ff6bade08284c9a8f8774b291"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r3/product.diff.patch",
+      "sha256": "9a0a528bcef306f9f641a03edbeb0062052887e4073aec7cb8136b3895a65c9a"
+    }
+  ],
+  "head": "f6dc290e462ccdedb75d22c48c797b658b30ca1c",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Independently assess the entire phase diff against the spec. Do the prior findings still reproduce? Are there unresolved user-visible failures? Report actionable findings with concrete reproducers, distinguish advisory limits and avoid any command execution. The attached product.diff.patch includes all 24 changed files outside .planning across 1762dff9e7bc2dc0a018dd855e52decc7e66ac02..HEAD f6dc290e462ccdedb75d22c48c797b658b30ca1c. The only changes outside this patch are the prior review artifacts. The attached reader extract includes unchanged context. Keep the review concise. If there are findings, start each with F1, F2 etc.",
+  "subject": "spec",
+  "version": 1
+}

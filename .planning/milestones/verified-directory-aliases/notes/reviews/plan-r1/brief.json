@@ -1,0 +1,24 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The representative fixture and refusal cases distinguish a verified directory alias from a source root redirect and from uncounted source.",
+    "One phase can deliver the public proof without modifying GND."
+  ],
+  "created": "2026-12-17T19:21:32.017206+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/verified-directory-aliases-plan.md",
+      "sha256": "5b4557e8f6315c665a3cefcf23472d7bf86a5899d18c1caf1c5927e6084da7ca"
+    }
+  ],
+  "head": "3dc412b9451b7b014382c141ecdfeec532892094",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the plan satisfy issue #193 without excluding actual source from the census? Check the proposed acceptance criteria for contradictions, shared Git view behavior and the pinned GND replay. Review only the named plan text. Do not execute commands, tests or other agents.",
+  "subject": "plan",
+  "version": 1
+}

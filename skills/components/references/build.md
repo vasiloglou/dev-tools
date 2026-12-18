@@ -26,6 +26,29 @@ source appears outside configured roots, resolve scope with the owner first.
 4. Submit UTF-8 JSON on stdin to `workflow-check --workflow WORKFLOW --target TARGET --verify-stdin`. Supply the complete document `{"version":1,"cases":[{"component":"<id>","positive":"<purpose query>","negative":"<control>"}]}`. For zero counted sources use one case with null component and positive. Verification replays uncached ranked searches and publishes `verification.json` beside the catalog. On rejection report the cause and hold.
 5. On Ready automatically retry the original admission with the original arguments. A tracked repair may require a separately authorized commit or restoration. Wait on that hold. Keep monitoring and ownership policy decisions with the owner. Search with the same paired workflow and target flags once admission succeeds.
 
+### Tracked directory links
+
+A discovery link such as `.claude/skills/greet -> ../../host` can point at a
+real source directory. Keep the link outside source roots. Stage it and its
+target files before verifying, even on the first commit. Use one relative hop.
+Leading `../` segments may climb as far as the checkout root. Each directory
+on the way down must be real and in the same repository. A tracked regular file
+must be present under the target. A README is enough. The reader checks source
+at its real path once, even if several links point there.
+
+- For `unsafe_path`, compare `git ls-files --stage -- PATH` with `readlink PATH`.
+  Resolve conflicts, restore a missing link or stage an intended change. Replace
+  absolute paths, chains, loops and links into nested repositories. Keep both
+  ends clear of the catalog and approved exclusions, including their ancestors.
+  Never use a link to redirect a source root, verification output or a write.
+- For `stale_proof`, verify again after staging an addition, retarget or removal.
+  Stage the new proof with the change. Commit checks use their selected tree.
+- For `ambiguous_scope`, inspect the named real file or repository boundary.
+  Check source roots and assignments. If a synced companion differs from the
+  installed reader, reconcile their versions through the project’s sync process.
+  A valid link grants no exclusion and no permission to follow it for planning.
+
+
 ## 1. Set up and generate what can be generated
 
 1. Check the settings in `components_index.settings.json` beside the script:

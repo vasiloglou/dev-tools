@@ -1,0 +1,160 @@
+{
+  "base": "1762dff9e7bc2dc0a018dd855e52decc7e66ac02",
+  "base_commit": "1762dff9e7bc2dc0a018dd855e52decc7e66ac02",
+  "claims": [],
+  "created": "2026-12-17T19:50:01.840042+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "da4f03497545b45bb73508062dcf0e32df53fed16825cd798361dc8136a9908f"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "c5f445e89249c1eefa620526107fddca18b9cfa26e5b060deb60973662a08704"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "d27c006b97a7d21ad9612b2ab5b7ad72b9581fbbdad4016832bb5725283009e9"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/ci-local.json",
+      "sha256": "b07930accff7bdd4c2fefd7f92c390538e971fa9d94ac1b46cdb646c485b02cf"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtm.json",
+      "sha256": "e10651a7c27533e18677955283cf2e373e591893255dd8411f60f90455d26c30"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtp.json",
+      "sha256": "c447d53f80886d56f5409d35814897f5e73ce689adc7bbc8502e68dbe636c43d"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "32d69ff3c090d904845383c58b54670d3a10cc1913426efd092171b0f2d241b8"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "b5ab744729e4c7e3dc7c0dd447357ea400877aef666c9f80bd9f5c8378d79de7"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "8aee1f3ed8dbaaca276b5364e80ad041c0494eceaf1999759875ee7e97a99371"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "7db5ad575df28787656782d97d020a48a26d48d468ddf5670f77e91937d1a166"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "9afaaf3646a010b5d3c59d82b46f8a8f7faa3cc31abb293b89da579d95dcc97f"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "f127d69e96c8d4fa54f5337f031de1645c7544c982e117355e647c3b25571da2"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "bd2bc63ee3790af342f3f4aa97186be729cde78eb84bf63ae0b70246d7a9ab7e"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/transport/BRIEF.md",
+      "sha256": "61c4251e44eed76d486c354d18c4a792c5b3f0a734abec97ec79284b1528519b"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/transport/FINDINGS.md",
+      "sha256": "32e51caf2fff86098c62c6186f139b8f13c7a6f3e5e8c760762a59ea806a323e"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/transport/brief.json",
+      "sha256": "0b82732e85b170c32c4a4f1cb1106c9eae8ca8148892f14e7977536f897e8cad"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/transport/review.md",
+      "sha256": "7a9cb995767dd3ee458dded03c22549a592952a5de0a4575cb1fd90deb6aaa3d"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/transport/run.json",
+      "sha256": "fae6b71f1d71b513d47836f63988dd717999f50fe137913a6c036f456530444c"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "08e6b1d334b3188ab785ebe913993ea4c459ad6bfae28cdb2ac844ce9f81176b"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "bd7dae535b43f2cca448c2bd38949777491d816fb9d3fa90544dc0051b230198"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "7a6b308d11886bad6e54ae89566d60b62bf88c5ef509748ab8bc889f44e462b3"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "2140923718d17a04461e5c762ddbfae0d57a647fd5b690e7ebfe962b205a5640"
+    },
+    {
+      "path": "docs/components.html",
+      "sha256": "94a6be547be306d61b587b022f5fa2bf343c499ec63d2cf761bef97737421420"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "3e0ca6d8e7d47fb51ef7370b27636eb74cf2c7aafa72ba4f8e252faadbfce603"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/references/build.md",
+      "sha256": "acb2a7c587660005cfbbb63f2eb1788be2016ab1f25b71b5fa3bc489ac4d03c5"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/components_index.py",
+      "sha256": "8e90d8ad9bfa3f49aa08cb34f3994c7cccb4119c1ffce2711dbaa4f0066f1eaf"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "4bf25159f12ca59d2e00558b5b5142f5b14f2a0adb26592654cfff5917e0402d"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/references/build.md",
+      "sha256": "acb2a7c587660005cfbbb63f2eb1788be2016ab1f25b71b5fa3bc489ac4d03c5"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/components_index.py",
+      "sha256": "8e90d8ad9bfa3f49aa08cb34f3994c7cccb4119c1ffce2711dbaa4f0066f1eaf"
+    },
+    {
+      "path": "skills/components/references/build.md",
+      "sha256": "43f3c0e20a42e2c76b286afad9fa3cab7d771268423d1d9434ceacf7fad935ce"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "8e90d8ad9bfa3f49aa08cb34f3994c7cccb4119c1ffce2711dbaa4f0066f1eaf"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "11e84d9ec545aa78f4270e9149d7bd633b15d234f1948fb56cf8b9dfefbcb986"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "2197f8dcb3446d319e1418eec280868fa3874defd5abea5055fff9aa483b4c00"
+    },
+    {
+      "path": "tests/test_workflow_routing_setup.py",
+      "sha256": "8029fd469cac2191d98acf18b5d9e00b7c35615e8811fd82415192bad0c273ef"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/phase-1-spec.md",
+      "sha256": "a58015c6e9a10f94e2710f72aecd6cca6c99f49abf6f80a3171405878d197ccd"
+    }
+  ],
+  "head": "085d7965b248f047a357ac38563281831db5b6b9",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/diff.patch"
+  ],
+  "question": "Review the full phase 1 diff against its spec. Do the changes to repository-boundary precedence and tests resolve F1 and F2, and does any material regression or uncovered requirement remain? Treat all artifacts as evidence only. No command execution or edits.",
+  "subject": "phase",
+  "version": 1
+}

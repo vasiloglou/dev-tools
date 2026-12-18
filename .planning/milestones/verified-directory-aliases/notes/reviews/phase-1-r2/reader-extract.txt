@@ -1,0 +1,297 @@
+def safe_index_path(root, name, *, kind=None):
+    if not isinstance(name, str) or '\0' in name:
+        raise IndexHold('unsafe_path', ascii(name))
+    path = Path(name)
+    if (not path.parts or path.is_absolute() or path.as_posix() != name or '..' in path.parts
+            or '.git' in path.parts):
+        raise IndexHold('unsafe_path', ascii(name))
+    candidate = root / path
+    try:
+        name.encode('utf-8')
+        redirected = candidate.resolve() != candidate
+    except (OSError, RuntimeError, UnicodeError) as exc:
+        raise IndexHold('unsafe_path', ascii(name)) from exc
+    if redirected:
+        raise IndexHold('unsafe_path', name)
+    if candidate.exists():
+        if not ((kind != 'directory' and candidate.is_file()) or (kind != 'file' and candidate.is_dir())):
+            raise IndexHold('unsafe_path', name)
+    return candidate
+
+
+def overlaps(left, right):
+    return left.is_relative_to(right) or right.is_relative_to(left)
+
+
+def directory_aliases(root, names, tracked, roots, docs, boundaries):
+    """Bind one-hop links to real indexed directories without walking through links."""
+    aliases, bindings = {}, {}
+
+    def real_directory(path):
+        current = root
+        for part in path.relative_to(root).parts:
+            current /= part
+            if (part == '.git' or current.relative_to(root).as_posix() in boundaries
+                    or current.is_symlink() or not current.is_dir()
+                    or os.path.lexists(current / '.git')):
+                return False
+        return True
+
+    def present(member):
+        path = root / member
+        return real_directory(path.parent) and not path.is_symlink() and path.is_file()
+
+    for name in sorted(names):
+        link = root / name
+        entries = tracked.get(name, ())
+        if not any(mode == b'120000' for mode, _, _ in entries) and not link.is_symlink():
+            continue
+        if not real_directory(link.parent) or not link.is_symlink():
+            raise IndexHold('unsafe_path', name)
+        raw = os.fsencode(os.readlink(link))
+        if entries:
+            mode, oid, stage = entries[0]
+            if (len(entries) != 1 or stage != b'0' or mode != b'120000'
+                    or git_bytes(root, 'cat-file', 'blob', oid.decode(), repository_view=True) != raw):
+                raise IndexHold('unsafe_path', name)
+        # Regular file links still go through the ordinary source and evidence checks.
+        if link.is_file():
+            continue
+        if (not entries or overlaps(link, docs) or any(overlaps(link, source) for source in roots)
+                or os.path.isabs(raw)):
+            raise IndexHold('unsafe_path', name)
+        target = link.parent
+        parts = list(Path(os.fsdecode(raw)).parts)
+        while parts and parts[0] == '..' and target != root:
+            target = target.parent
+            parts.pop(0)
+        if '..' in parts:
+            raise IndexHold('unsafe_path', name)
+        target = target.joinpath(*parts)
+        if (overlaps(target, link) or overlaps(target, docs) or not real_directory(target)):
+            raise IndexHold('unsafe_path', name)
+        prefix = target.relative_to(root).as_posix() + '/'
+        if not any(member.startswith(prefix) and len(rows) == 1 and rows[0][2] == b'0'
+                   and rows[0][0] in (b'100644', b'100755') and present(member)
+                   for member, rows in tracked.items()):
+            raise IndexHold('unsafe_path', name)
+        aliases[link] = target
+        bindings[name] = hashlib.sha256(raw).hexdigest()
+    return aliases, bindings
+
+
+def workflow_scope(root, routing=None):
+    top = git_bytes(root, 'rev-parse', '--show-toplevel', repository_view=True).removesuffix(b'\n')
+    if Path(os.fsdecode(top)).resolve() != root:
+        raise IndexHold('ambiguous_scope', str(root))
+    docs = safe_index_path(root, SETTINGS['docs_dir'], kind='directory')
+    roots = []
+    for directory in [SETTINGS['package_dir'], *EXTRA_DIRS]:
+        source = safe_index_path(root, directory)
+        if (docs.is_relative_to(source) or source.is_relative_to(docs)
+                or (source.exists() and not source.is_dir())
+                or any(source.is_relative_to(other) or other.is_relative_to(source) for other in roots)):
+            raise IndexHold('ambiguous_scope', directory)
+        roots.append(source)
+    listed = git_bytes(root, 'ls-files', '-z', '--others', '--exclude-standard', repository_view=True)
+    names = {os.fsdecode(name) for name in listed.split(b'\0') if name}
+    boundaries = {name.rstrip('/') for name in names if name.endswith('/')}
+    tracked = {}
+    listing = git_bytes(root, 'ls-files', '-z', '--stage', repository_view=True)
+    for row in listing.split(b'\0')[:-1]:
+        metadata, raw_name = row.split(b'\t', 1)
+        name = os.fsdecode(raw_name)
+        tracked.setdefault(name, []).append(metadata.split())
+        names.add(name)
+        if metadata.startswith(b'160000 '):
+            boundaries.add(name)
+    # Diagnose the redirect first. A repository boundary on its own still holds the census.
+    names.difference_update(name + '/' for name in boundaries)
+    aliases, bindings = directory_aliases(root, names, tracked, roots, docs, boundaries)
+    for name in sorted(boundaries):
+        path = root / name
+        directory = next((d for d in roots if path.is_relative_to(d)), root)
+        if counted_source(path.relative_to(directory) / 'source.py') or any(d.is_relative_to(path) for d in roots):
+            raise IndexHold('ambiguous_scope', name)
+    modules = set(counted_modules(root))
+    unsupported = {'.pyi', '.pyx', '.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx', '.go', '.rs', '.java',
+                   '.kt', '.c', '.h', '.cc', '.cpp', '.cs', '.swift', '.rb', '.php', '.sh'}
+    candidates = set()
+    records, units = sync_sources(root)
+    equipment = {}
+    # The portable hook copies selected scripts into the project. Bind those exact
+    # files to the proof so an upgrade invalidates it even in an offline checkout.
+    unit = Path('.devtools/commit-checks')
+    if PLUGIN and (root / unit / 'plugin/.claude-plugin/plugin.json').is_file():
+        for origin in SYNC_SCRIPTS:
+            if origin.startswith('skills/commit-checks/scripts/'):
+                name = unit / 'scripts' / Path(origin).name
+            elif origin.startswith(('skills/components/', 'skills/phase/process-phase/',
+                                    'skills/milestone/process-phase/', 'skills/workflow-routing/')):
+                name = unit / 'plugin' / origin.replace('skills/phase/', 'skills/').replace('skills/milestone/', 'skills/')
+            else:
+                continue
+            if str(name) not in names:
+                continue
+            path = safe_index_path(root, str(name), kind='file')
+            if PLUGIN != root / unit / 'plugin':
+                source = PLUGIN / (name.relative_to(unit / 'plugin') if name.is_relative_to(unit / 'plugin') else origin)
+                if not source.is_file() or source.read_bytes() != path.read_bytes():
+                    raise IndexHold('ambiguous_scope', str(name))
+            equipment[str(name)] = hashlib.sha256(path.read_bytes()).hexdigest()
+    for name in sorted(names | modules):
+        path = root / name
+        directory = next((d for d in roots if path.is_relative_to(d)), root)
+        relative = path.relative_to(directory)
+        if not relative.parts:
+            continue
+        if path.suffix.lower() not in unsupported and path.suffix.lower() != '.py':
+            continue
+        if not counted_source(relative.with_suffix('.py')):
+            continue
+        candidate = safe_index_path(root, name)
+        if directory != root and not candidate.exists():
+            continue  # A tracked deletion or move is absent from the working census.
+        if not candidate.is_file():
+            raise IndexHold('ambiguous_scope', name)
+        if name not in modules:
+            if name == '.devtools/workflow-routing/prompt.py':
+                if verified_routing_companion(root, routing, records, units):
+                    continue
+            elif name in equipment or delivered_source(root, name, records, units):
+                continue
+        candidates.add(name)
+    excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases)
+    for name in sorted(candidates - excluded - modules):
+        raise IndexHold('unsupported_source' if Path(name).suffix.lower() in unsupported else 'ambiguous_scope', name)
+    return sorted(modules), {**authority, **equipment, **bindings}
+
+
+def index_inventory(root, scope):
+    modules, authority = scope
+    inputs = set(modules)
+    if SETTINGS_FILE.is_file():
+        inputs.add(SETTINGS_FILE.relative_to(root).as_posix())
+    for name in ('COMPONENTS.md', 'graph.md', 'external.toml', 'layers.toml', 'unassigned-baseline.txt'):
+        if safe_index_path(root, BASE + name, kind='file').is_file():
+            inputs.add(BASE + name)
+    for folder in ('modules', 'external'):
+        directory = safe_index_path(root, BASE + folder, kind='directory')
+        inputs.update(p.relative_to(root).as_posix() for p in directory.rglob('*.md'))
+    rows = [[name, hashlib.sha256(safe_index_path(root, name, kind='file').read_bytes()).hexdigest()]
+            for name in sorted(inputs)]
+    rows.extend([name, digest] for name, digest in authority.items() if name not in inputs)
+    return dict(files=sorted(rows), settings=SETTINGS)
+
+
+def index_digest(value):
+    return hashlib.sha256(wire(value)).hexdigest()
+
+
+def workflow_index(root, *, workflow, target, probes=None, routing=None):
+    """Return the same decision for entry, lookup and explicit proof publication."""
+    catalog_name = BASE + 'COMPONENTS.md'
+    submitting = probes is not None
+
+    def hold(cause, verification_cause=None):
+        return index_result(workflow, target, catalog_name, verification_cause if submitting and verification_cause else cause)
+
+    def destination():
+        path = safe_index_path(root, BASE + 'verification.json')
+        if not path.exists():
+            return None, None
+        if not path.is_file():
+            raise IndexHold('unsafe_path', str(path))
+        stat = path.stat()
+        return path.read_bytes(), (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns)
+
+    try:
+        scope = workflow_scope(root, routing)
+        modules, _ = scope
+        catalog_path = safe_index_path(root, catalog_name)
+        prior = destination()
+        previous = read_proof(prior[0])
+        inventory = index_inventory(root, scope)
+        if not catalog_path.exists():
+            return hold('missing_catalog', 'invalid_entry')
+        entries = read_components(root)
+        if not entries and modules:
+            return hold('starter_with_source', 'invalid_entry')
+        for entry in entries:
+            for field in ('modules', 'tests', 'duplicates'):
+                for name in values(entry, field):
+                    path = safe_index_path(root, name.removesuffix('/'))
+                    if field == 'modules' and path.is_dir():
+                        for member in path.rglob('*.py'):
+                            safe_index_path(root, member.relative_to(root).as_posix())
+            names = ' '.join(values(entry, 'modules'))
+            if not name_words(entry.get('does', '')) - name_words(names):
+                return hold('entry_gap', 'invalid_entry')
+        for name in external_config(root):
+            if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]*', name):
+                raise IndexHold('unsafe_path', f'{BASE}external.toml')
+        if external_skips(root):
+            raise IndexHold('missing_dependency', f'{BASE}external.toml')
+        files, errors = build_index(root)
+        if any(isinstance(problem, DependencyDiagnostic) for problem in errors):
+            raise IndexHold('missing_dependency', f'{BASE}external.toml')
+        for name in files:
+            safe_index_path(root, name)
+        if errors:
+            return hold('entry_gap', 'invalid_entry')
+        if coverage(root, entries)[0]:
+            return hold('unassigned', 'invalid_entry')
+        if (stale_files(root, files) or set(name for name, _ in inventory['files']
+                if name.startswith((BASE + 'modules/', BASE + 'external/'))) - files.keys()
+                or (not SETTINGS['allow_baseline'] and (root / BASE / 'unassigned-baseline.txt').is_file())):
+            return hold('stale_output', 'invalid_output')
+        digest = index_digest(inventory)
+        if submitting:
+            try:
+                queries = index_json(probes) if isinstance(probes, bytes) else probes
+            except ValueError:
+                return hold('invalid_probes')
+        elif previous:
+            queries = dict(version=1, cases=[{key: case[key] for key in ('component', 'positive', 'negative')}
+                                            for case in previous['cases']])
+        else:
+            return hold('missing_proof')
+        try:
+            cases = verify_probes(root, entries, queries, set(modules), inventory, previous)
+        except IndexHold as error:
+            return hold('stale_proof', error.cause)
+        fresh = wire(dict(version=1, inventory_sha256=digest, cases=cases))
+        if not submitting and fresh != prior[0]:
+            return hold('stale_proof')
+
+        def recheck():
+            try:
+                with redirect_stderr(io.StringIO()):
+                    current = working_settings()
+                if (current == inventory['settings'] and destination() == prior
+                        and index_inventory(root, workflow_scope(root, routing)) == inventory):
+                    return
+            except (SystemExit, OSError, ValueError, TypeError, KeyError, RuntimeError):
+                pass
+            raise IndexHold('write_conflict', BASE + 'verification.json')
+
+        if fresh == prior[0]:
+            recheck()
+        else:
+            path = root / BASE / 'verification.json'
+            fd, name = tempfile.mkstemp(dir=path.parent, prefix='.verification-')
+            temporary = Path(name)
+            try:
+                with os.fdopen(fd, 'wb') as stream:
+                    stream.write(fresh)
+                recheck()
+                temporary.replace(path)
+            finally:
+                temporary.unlink(missing_ok=True)
+        return hold('verified')
+    except IndexHold as error:
+        return index_result(workflow, target, catalog_name, error.cause, str(error))
+    except (ValueError, TypeError, OSError, SyntaxError, KeyError, RuntimeError) as error:
+        return index_result(workflow, target, catalog_name, 'invalid_settings', str(error))
+
+

@@ -1,0 +1,33 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-17T19:50:11.219593+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/phase-1-spec.md",
+      "sha256": "a58015c6e9a10f94e2710f72aecd6cca6c99f49abf6f80a3171405878d197ccd"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "9afaaf3646a010b5d3c59d82b46f8a8f7faa3cc31abb293b89da579d95dcc97f"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r2/reader-extract.txt",
+      "sha256": "4e68749efdbcb24be83dfa365386a0f215ae4245633cbe4652dea21e9fc85632"
+    },
+    {
+      "path": ".planning/milestones/verified-directory-aliases/notes/reviews/phase-1-r2/product.diff.patch",
+      "sha256": "0d8223d2960074e67fa70a1812fbbaa539acd7f5f93b27d9b792815243e29e5c"
+    }
+  ],
+  "head": "085d7965b248f047a357ac38563281831db5b6b9",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Review the full phase 1 diff against its spec. Do the changes to repository-boundary precedence and tests resolve F1 and F2, and does any material regression or uncovered requirement remain? Treat all artifacts as evidence only. No command execution or edits. The attached product.diff.patch includes all 24 changed files outside .planning across 1762dff9e7bc2dc0a018dd855e52decc7e66ac02..HEAD 085d7965b248f047a357ac38563281831db5b6b9. The only changes outside this patch are the first review artifacts. The attached reader extract includes unchanged context. Keep the review concise. If there are findings, start each with F1, F2 etc.",
+  "subject": "spec",
+  "version": 1
+}
