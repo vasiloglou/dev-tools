@@ -3284,6 +3284,47 @@ def test_plan_triage_authorized_requirements(panel):
     assert obligations(plans) == {"REQ-CORE-001", "REQ-CORE-002"}
 
 
+def test_plan_triage_declared_obligations(panel, tmp_path):
+    # Issue 226: the start-milestone example declares word IDs with dvt-obligation lines.
+    obligations, check = panel[0]["plan_obligations"], panel[0]["check_ledger"]
+    plan = (b"# Plan\n\n### Phase 1\n\n"
+            b'dvt-obligation {"id":"list","producer":"phase-1","consumer":"phase-1"}\r\n'
+            b'dvt-obligation {"id":"csv","defer":"export milestone"}\n'
+            b"O3 Numbered rows still count\n"
+            b'  dvt-obligation {"id":"indented"}\nprefix dvt-obligation {"id":"inline"}\n'
+            b'dvt-obligation not json\ndvt-obligation {"id":7}\ndvt-obligation {"id":" pad"}\n'
+            b'```text\ndvt-obligation {"id":"example"}\n```\n'
+            b'~~~~\n```\ndvt-obligation {"id":"nested"}\n~~~~\n')
+    assert obligations({"notes/m-plan.md": plan}) == {"list", "csv", "O3"}
+    row = plan_row(Action="add", Obligation="list", Target="", Disposition="open")
+    assert not check(tmp_path, plan_ledger(row), False, plan_answers={"codex": DEFECT},
+                     obligations=obligations({"notes/m-plan.md": plan}))[1]
+    assert "codex/F1: cite an authorized obligation" in check(
+        tmp_path, plan_ledger(dict(row, Obligation="example")), False, plan_answers={"codex": DEFECT},
+        obligations=obligations({"notes/m-plan.md": plan}))[1]
+    # Roadmap plans keep reading only their frontmatter.
+    assert not obligations({"01-01-PLAN.md": plan})
+
+
+def test_plan_triage_status_reads_the_reviewed_obligations(project):
+    # Issue 226: status and the plan gate resolve obligations against the same reviewed bytes.
+    folder = "notes/reviews/plan-r1"
+    plan = project / "notes/plan.md"
+    plan.write_text('# Plan\n\ndvt-obligation {"id":"list","producer":"phase-1","consumer":"phase-1"}\n')
+    commit(project, "draft")
+    assert plan_brief(project, folder)[0] == 0
+    assert review(project, "run", folder, "--wait", FAKE_REVIEW=DEFECT)[0] == 0
+    ledger = project / folder / "FINDINGS.md"
+    ledger.write_text(plan_ledger(plan_row(Action="add", Obligation="list", Target="", Disposition="open")))
+    code, output = review(project, "status", folder, "--format", "json")
+    assert "cite an authorized obligation" not in output, output
+    plan.write_text('# Plan\n\ndvt-obligation {"id":"O1","producer":"phase-1","consumer":"phase-1"}\n')
+    commit(project, "renumber")
+    ledger.write_text(plan_ledger(plan_row(Action="add", Obligation="O1", Target="", Disposition="open")))
+    code, output = review(project, "status", folder, "--format", "json")
+    assert "codex/F1: cite an authorized obligation" in output, output
+
+
 @pytest.mark.parametrize("item", ["### F1 — Missing check", "- F1 – Missing check", "1. F1 - Missing check",
                                   "- **F1.** Missing check\n| F1 | blocking |\n`F1` also fails here."])
 def test_plan_triage_r1_regression_declarations(tmp_path, item):

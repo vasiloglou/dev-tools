@@ -3494,13 +3494,44 @@ def _requirement_items(value, *, inline):
     yield value[start:].strip()
 
 
+def declared_obligations(text):
+    """IDs of dvt-obligation declarations, read as phase_tool.obligation_map reads them.
+
+    A declaration starts in column one outside backtick or tilde fences, so the
+    skill's fenced examples never authorize anything. A synced milestone helper
+    can run without phase_tool beside it, so the reading is mirrored here.
+    """
+    ids, fence = set(), None
+    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
+                fence = None
+        elif marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
+            fence = marker[1]
+        elif line.startswith("dvt-obligation "):
+            try:
+                row = json.loads(line[len("dvt-obligation"):])
+            except ValueError:
+                continue
+            key = row.get("id") if isinstance(row, dict) else None
+            if isinstance(key, str) and key.strip() and key == key.strip():
+                ids.add(key)
+    return ids
+
+
 def plan_obligations(blobs):
-    """Scope additions to numbered milestone obligations or roadmap frontmatter."""
+    """Scope additions to the milestone plan's obligations or roadmap frontmatter.
+
+    A milestone plan's obligations are its O-numbered rows and the IDs its
+    dvt-obligation lines declare, which start-milestone allows to be words.
+    """
     ids = set()
     for path, data in blobs.items():
         text = data.decode()
         if not ROADMAP_PLAN.fullmatch(Path(path).name):
             ids.update(re.findall(r"(?m)^[ \t|#*+-]*(O\d+[a-z]?)(?=\W|$)", text))
+            ids.update(declared_obligations(text))
             continue
         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
         if len(front) != 3 or front[0].strip():
@@ -3539,6 +3570,32 @@ PLAN_FILES = {"brief.json", "BRIEF.md", "review.md", "FINDINGS.md", "run.json", 
 def selected_in_history(root, rev, pathspec):
     return git(root, "--no-replace-objects", "log", "-1", "--format=%H", "--no-ext-diff", "--no-textconv",
                "-G^[[:space:]]*dvt-plan-review[[:space:]]*[{]", rev, "--", pathspec, check=False).stdout
+
+
+def reviewed_plan(root, brief):
+    """The plan files as the round read them, the bytes the plan gate checks.
+
+    Each file is taken from the brief's head commit or the disk, whichever
+    matches the digest the brief recorded, so a later draft cannot make status
+    disagree with milestone setup. With neither matching, the head's copy.
+    """
+    head, blobs = brief.get("head"), {}
+    for item in brief["files"]:
+        path = root / item["path"]
+        if not path.is_relative_to(root) or ".." in Path(item["path"]).parts or looks_secret(item["path"]):
+            continue
+        found = []
+        if isinstance(head, str) and re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", head):
+            proc = subprocess.run(["git", "--no-replace-objects", "cat-file", "blob", f"{head}:{item['path']}"],
+                                  cwd=root, capture_output=True, timeout=30)
+            if not proc.returncode:
+                found.append(proc.stdout)
+        if path.resolve() == path and path.is_file():
+            found.append(path.read_bytes())
+        match = [data for data in found if panel_digest(data) == item.get("sha256")]
+        if match or found:
+            blobs[item["path"]] = (match or found)[0]
+    return blobs
 
 
 def plan_subject(root, out, brief):
@@ -4043,10 +4100,7 @@ def cmd_status(args, settings) -> int:
         state = run_state(run)
         options = {}
         if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief):
-            paths = [root / f["path"] for f in brief["files"]]
-            options["obligations"] = plan_obligations({
-                str(p): p.read_bytes() for p in paths if p.is_relative_to(root) and p.resolve() == p
-                and p.is_file() and not looks_secret(str(p.relative_to(root)))})
+            options["obligations"] = plan_obligations(reviewed_plan(root, brief))
             options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
         rows, problems = ledger_problems(root, out, state == "done", **options)
         if state == "not run":

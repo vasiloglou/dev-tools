@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Mirror phase_tool's unfenced_lines and obligation_map (phase.state) so plan_obligations accepts the dvt-obligation IDs the plan declares; a synced review_tool runs without phase_tool beside it. reviewed_plan reads the round's own bytes for status, as the plan gate does (review.rounds).",
+  "files": [
+    "skills/milestone/process-phase/scripts/review_tool.py"
+  ],
+  "receipts": [
+    "b67d2993021442a88cebbb83efae287c"
+  ],
+  "version": 1,
+  "id": "d27d19116b13490581bdd6f915028687"
+}

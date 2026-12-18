@@ -302,6 +302,9 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
 
 Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
 and Prior repair. Commit these classifications against the unchanged draft.
+An `add` row cites an obligation of the draft the round read: an `O1` row or
+a column-one `dvt-obligation` ID outside a fence. `status` and the plan gate
+both read that draft from the brief's head, not the plan as it is now.
 
 Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
 illustrates two of the twelve numbered findings AGY returned. Record
