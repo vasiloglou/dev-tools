@@ -95,9 +95,9 @@
     {
       "root": "devtools/ci_local.sh",
       "reason": "The local CI shell runner is outside the Python reader\u2019s language coverage.",
-      "inventory_sha256": "44577201e8fa5f4ac87c8e10e8981f76a6f7a1eb4e9dcb5d3f468905667afeeb",
+      "inventory_sha256": "8c41ac592e314108668e3a0344ad61f3f7b77d8e6928f86c4e1be4bba21a85a4",
       "ruling": ".devtools/components/scope-rulings/ci-local.json",
-      "ruling_sha256": "b027e4625607075149e4b1177b76a5461142bc0f12cd17a822b3eb9b245f8ded"
+      "ruling_sha256": "65b7f206d7eee8be095bbb702d8d398a3899ff23397975e58dd9257a17a04636"
     },
     {
       "root": "examples/dependency-exposure",

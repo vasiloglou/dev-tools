@@ -1,0 +1,12 @@
+{
+  "action": "reuse",
+  "reason": "Reuse check_behavior for committed release inputs. The handoff inventory lists ignored files and cannot validate these digests.",
+  "files": [
+    "devtools/release_plugins.py"
+  ],
+  "receipts": [
+    "a40a6fa4833c46c09e653362e21feebc"
+  ],
+  "version": 1,
+  "id": "70476f411c7b44048b4c6e4c540d76f9"
+}
