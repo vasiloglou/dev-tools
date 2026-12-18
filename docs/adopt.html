@@ -886,7 +886,10 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     Incremental covers new and materially changed decisions. An explicit setting
     wins. Pin Native to keep it across commits or choose Legacy to opt out.</p>
   <p>Before coding, name the decision, consumer and expected result or explain
-    why the edit is procedural. The fast lane needs only one line.
+    why the edit is procedural. In the evidence lane, use the approved plan’s
+    <code>--milestone NAME</code> or <code>--phase NN</code> for both adoption and verification.
+    If the plan is missing or rejected, stop and ask the owner. Never switch lanes to proceed.</p>
+  <p>The fast lane needs only one line.
     For example, to allow renewal only when unreserved, run
     <code>phase_tool.py adoption --fast-lane renew --permit first --rule renew library.py:renew reserved=false</code> to
     create the rule. Stage <code>.devtools/gnd-decisions/renew.json</code> with the consumer. Use <code>extend</code> for a connected

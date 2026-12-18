@@ -14,6 +14,11 @@ For governed completion retain the original phase base. The trusted `governed.py
 
 # components
 
+Before coding, follow [GND-first](references/rules.md#gnd-first) in the
+requested lane. Evidence-lane work requires the approved milestone or roadmap
+phase. If it is missing or ambiguous, stop and ask for it. Never substitute
+the fast lane because the change is small.
+
 An agent that cannot search by capability rebuilds what the project, or one of its
 dependencies, already has. The component index makes existing code findable by what it
 does; this skill is how you use and maintain it. The entry format is defined in

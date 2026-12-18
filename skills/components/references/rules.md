@@ -344,6 +344,16 @@ Create or update each supported rule in the pinned model before its consumer.
 Pass the rule and example to any coder. Keep I/O in code and return the model's
 verdict. Surface unsupported decisions to the owner before proceeding.
 
+**Evidence lane.** Use the approved plan's decision, consumer and action.
+For a milestone, run the following command with the plan's values. For a
+roadmap, replace `--milestone NAME` with `--phase NN`. Keep the same selector
+for `--verify`. If the approved scope is missing, ambiguous or rejected,
+stop before coding and ask the owner. Never fall back to `--fast-lane`.
+
+```sh
+phase_tool.py adoption --milestone NAME --permit first --rule renew library.py:renew reserved=false
+```
+
 **Fast lane.** Start with the requested behavior. For example, allow renewal
 only when the book is unreserved. Run from the project root before coding.
 
