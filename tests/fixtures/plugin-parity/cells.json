@@ -429,7 +429,7 @@
       "dvtp": "d4112dd55d95bc38b0caf8eb1a6833571c7756a880bae9797ee1ff5960c28850",
       "dvtm": "8341147139981477fc5850d6bab7802c4d087950e19f8322afed1a26f065bc8b"
     },
-    "skills/commit-checks/references/components-check.yml": "418a54d98879ca7aad0525ac5c4a44c45ecf658ba3dc3186e4dd8cce4baa7cf9",
+    "skills/commit-checks/references/components-check.yml": "d45f1afad24e59685f04a1d555b196f5a982a898dd9bbbd7914c95f365d8c40b",
     "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
     "skills/commit-checks/references/upgrade-prior.json": "3d99f133c862a1ceac00d9976846abda4c3e32d4a095dcba642a26be68958b2f",
     "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
@@ -440,12 +440,12 @@
     "skills/components/references/build.md": "904bde0a409ba230c46fec9ae0dc85decd5f3de0a54a594b3afa798780846894",
     "skills/components/references/handoff-rules.json": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36",
     "skills/components/references/phase-branch-rules.json": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9",
-    "skills/components/references/phase-prerequisite-rules.json": "aa0d0ea7ac4eb6dcaf070ea4a442abb507c797f3aa3746bc378042b4b6b502d1",
+    "skills/components/references/phase-prerequisite-rules.json": "d2f0c818df8d90e901970efd168c2a0b09f8cda025ab7188c0b00dca1f7eaf5c",
     "skills/components/references/phase-trial-rules.json": "c8cd9ad2b8150aa7e43ffd78a444983bc5d51d62eb757c46c74b63f2ef183b50",
     "skills/components/references/reach.md": "75e063a29a552bce80a4f27b3e787a57634fcbd98d85b137a66497f362a9af4a",
     "skills/components/references/reader-brief.md": "178981bfbcb93d394e17f5efb8e628f38180113bc9c947ff68cb06a3cf90adea",
     "skills/components/references/review.md": "f08cc78ca94b6f41b0a9db592423e6e614aba48e7363ecad93b2f714485ecf4d",
-    "skills/components/references/rules.md": "c111bbcb92073b6b13b6b873b43b7751242d7c2b4e97c31a4945ee16b45c0a36",
+    "skills/components/references/rules.md": "343ba0f968a65743191df01b18aa435700ad568fb2f709057cc1bce26f8f92c5",
     "skills/components/references/search-rules.json": "2815432525130a16b27c9a01e9d560edec7c7d5a2bd9caa1361ad3792137b8c2",
     "skills/components/scripts/python_reach.orm.json": "61147875807188217356ba35422345b67b1ef2ed243f295755b01fd374c26be1",
     "skills/dev-handoff/SKILL.md": {
@@ -1165,7 +1165,7 @@
         {
           "handoff-rules.json": 3,
           "phase-branch-rules.json": 1,
-          "phase-prerequisite-rules.json": 3,
+          "phase-prerequisite-rules.json": 4,
           "phase-trial-rules.json": 21,
           "search-rules.json": 9
         },
@@ -1176,7 +1176,8 @@
         {
           "prerequisite_supported": {"ok": true, "results": []},
           "outcome_inventory_complete": {"ok": true, "results": []},
-          "decision_has_application": {"ok": true, "results": []}
+          "decision_has_application": {"ok": true, "results": []},
+          "decision_uses_model": {"ok": true, "results": []}
         },
         {"edge": {"repair_agrees_original": 1, "repair_agrees_changed_input": 1, "repair_agrees_changed_model": 1,
                   "repair_varies_changed_input": 1, "repair_varies_changed_model": 1}}
@@ -1198,6 +1199,11 @@
             "rule": "decision_has_application",
             "binding": {"$outcome": "list", "$decision": "include"},
             "remedy": "Select first, extend or new for the changed decision."
+          }]},
+          "decision_uses_model": {"ok": false, "results": [{
+            "rule": "decision_uses_model",
+            "binding": {"$outcome": "list", "$decision": "include"},
+            "remedy": "Move the decision into GND and return its verdict, or supply checked repair evidence."
           }]},
           "runtime_unavailable": {"ok": false, "results": [{
             "rule": "prerequisites", "binding": null,

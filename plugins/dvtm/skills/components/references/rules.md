@@ -343,6 +343,19 @@ a refusal through the public call. Surface unsupported decisions to the owner.
 purely procedural or wording fix. Use the authorized change as scope. No
 plan, record or extra review is needed.
 
+**Both lanes.** Before coding the consumer, add or extend the smallest GND
+rule that distinguishes the two cases. Reuse an existing rule if it already
+does so. Hold the input fixed and change only the rule in a disposable copy.
+The public result must change. Restore the rule and rerun the example.
+
+The staged and range checks flag new or changed direct Python returns of
+comparisons, `not` and Boolean literals outside tests and delivered tools.
+Return the model verdict directly. If a Boolean adapter is necessary, include
+the [repair packet](#worked-repair-packet) at `.devtools/gnd-repair.json`
+in that change. Use the reported ID, for example `src/library.py:renew`.
+The checks judge changed packets in any language. Other decision shapes
+still need the public example above.
+
 **Plans.** For Incremental or Native add an `adoption` member to the JSON above.
 
 ```json

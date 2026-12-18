@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Check the same frozen comparison in staged and range views for both lanes.",
+  "files": [
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "dae0a38048bc41ecaa69e5d5e9fdebf5"
+  ],
+  "version": 1,
+  "id": "a1ddfe8879d1492cbd9b16689d6e53de"
+}

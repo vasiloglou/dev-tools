@@ -10571,10 +10571,10 @@ def prerequisite_planning(p, harness, case):
     pack.write_text(json.dumps(rules))
     prerequisite_check(p, 1)
     pack.write_bytes(saved)
-    ids = ("prerequisite_supported", "outcome_inventory_complete", "decision_has_application")
+    ids = ("prerequisite_supported", "outcome_inventory_complete", "decision_has_application", "decision_uses_model")
     for state, count in (("indeterminate", 1), ("pass", 0)):
         rows = [dict(verdict(name, state if i == 0 else "pass"),
-                     guarded_antecedent=dict(binding_count=(count, 1, 0)[i], first_empty_atom_index=None))
+                     guarded_antecedent=dict(binding_count=(count, 1, 0, 0)[i], first_empty_atom_index=None))
                 for i, name in enumerate(ids)]
         fake_gnd(p.root, gnd_report(*rows, rules=ids, version=16), newer=True, settings=p.gnd_settings)
         prerequisite_check(p, 1)

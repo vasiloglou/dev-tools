@@ -397,12 +397,14 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 | `reachability_status(root, revisions, *, working, reader)` | function | 533 | Report whether the checked snapshots select reachability and why. |
 | `run_check(root, env, label, argv)` | function | 581 | (no docstring) |
 | `command_overrides(root, paths, phase, planning)` | function | 595 | (no docstring) |
-| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 620 | (no docstring) |
-| `governed(root, action, *args, others)` | function | 708 | Run the installed verifier before any checkout-provided commands. |
-| `regex_selected(repo, prefix, *, tree, head, target)` | function | 725 | Only absence at every authority permits a legacy delivery without the reader. |
-| `regex_status(repo, prefix, *, tree, head, target, parents) -> int` | function | 746 | Judge the frozen tree before any checkout-provided commands. |
-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 780 | (no docstring) |
-| `main()` | function | 846 | (no docstring) |
+| `inline_decisions(source, name)` | function | 620 | Compare direct Boolean returns without counting comments or source locations. |
+| `check_decisions(root, env, parent, paths, scripts)` | function | 643 | (no docstring) |
+| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 681 | (no docstring) |
+| `governed(root, action, *args, others)` | function | 770 | Run the installed verifier before any checkout-provided commands. |
+| `regex_selected(repo, prefix, *, tree, head, target)` | function | 787 | Only absence at every authority permits a legacy delivery without the reader. |
+| `regex_status(repo, prefix, *, tree, head, target, parents) -> int` | function | 808 | Judge the frozen tree before any checkout-provided commands. |
+| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 842 | (no docstring) |
+| `main()` | function | 908 | (no docstring) |
 
 ## skills.commit-checks.scripts.feature_choices — `skills/commit-checks/scripts/feature_choices.py`
 Components: commits.choices
@@ -1119,25 +1121,25 @@ Check the project's own rules about its components. Optional: it needs GND insta
 | `trial_gnd_command()` | function | 1087 | The configured GND argument vector used by trial experiments and their rule checker. |
 | `phase_rules(kind, pop_path, as_json) -> int` | function | 1095 | Judge the supplied phase observations or exercise the installed rules' examples. |
 | `prerequisite_counts(facts, types)` | function | 1143 | Validate the supplied inventory before comparing GND's binding counts. |
-| `prerequisite_rules(pop_path, *, as_json)` | function | 1167 | Require all installed guarded rules and a verdict over every supplied binding. |
-| `repair_fields(value, fields, *, optional)` | function | 1212 | (no docstring) |
-| `repair_text(value, field)` | function | 1219 | (no docstring) |
-| `repair_json(data)` | function | 1225 | (no docstring) |
-| `repair_file(root, name)` | function | 1240 | Read a regular file through a project-relative path without link traversal. |
-| `repair_asset(root, ref)` | function | 1253 | (no docstring) |
-| `repair_result(result)` | function | 1261 | A completed public judgment: exit 0 or 1 and its raw JSON output. |
-| `repair_case(root, decision, challenge, case)` | function | 1271 | (no docstring) |
-| `repair_external(root, decision, models)` | function | 1288 | (no docstring) |
-| `repair_population(root, decision)` | function | 1313 | (no docstring) |
-| `repair_model(challenges)` | function | 1348 | Agreement and discrimination are guarded constraints over the recorded public facts. |
-| `repair_judgment(gnd, folder, decision, facts)` | function | 1370 | (no docstring) |
-| `check_repairs(root, path, as_json)` | function | 1407 | (no docstring) |
-| `handoff_rules(pop_path, as_json) -> int` | function | 1441 | Judge observed hand-off facts or check every required rule on both its examples. |
-| `joined(gnd, head) -> dict` | function | 1476 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
-| `area_pair(constraint) -> tuple \| None` | function | 1499 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
-| `suggest(root, require, form) -> int` | function | 1511 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
-| `init(root, show) -> int` | function | 1587 | (no docstring) |
-| `main(argv) -> int` | function | 1602 | (no docstring) |
+| `prerequisite_rules(pop_path, *, as_json)` | function | 1170 | Require all installed guarded rules and a verdict over every supplied binding. |
+| `repair_fields(value, fields, *, optional)` | function | 1215 | (no docstring) |
+| `repair_text(value, field)` | function | 1222 | (no docstring) |
+| `repair_json(data)` | function | 1228 | (no docstring) |
+| `repair_file(root, name)` | function | 1243 | Read a regular file through a project-relative path without link traversal. |
+| `repair_asset(root, ref)` | function | 1256 | (no docstring) |
+| `repair_result(result)` | function | 1264 | A completed public judgment: exit 0 or 1 and its raw JSON output. |
+| `repair_case(root, decision, challenge, case)` | function | 1274 | (no docstring) |
+| `repair_external(root, decision, models)` | function | 1291 | (no docstring) |
+| `repair_population(root, decision)` | function | 1316 | (no docstring) |
+| `repair_model(challenges)` | function | 1351 | Agreement and discrimination are guarded constraints over the recorded public facts. |
+| `repair_judgment(gnd, folder, decision, facts)` | function | 1373 | (no docstring) |
+| `check_repairs(root, path, as_json)` | function | 1410 | (no docstring) |
+| `handoff_rules(pop_path, as_json) -> int` | function | 1444 | Judge observed hand-off facts or check every required rule on both its examples. |
+| `joined(gnd, head) -> dict` | function | 1479 | GND's guarded-join discovery over the component facts: the report of `gnd discover`. |
+| `area_pair(constraint) -> tuple \| None` | function | 1502 | (source area, target area) of a forbidden pair GND proposes: a use from the one never reaches the other. |
+| `suggest(root, require, form) -> int` | function | 1514 | Rules about areas the code already keeps, and the near misses, from GND's guarded-join discovery. |
+| `init(root, show) -> int` | function | 1590 | (no docstring) |
+| `main(argv) -> int` | function | 1605 | (no docstring) |
 
 ## skills.dependency-exposure.scripts.partition_forecast — `skills/dependency-exposure/scripts/partition_forecast.py`
 Components: phase.forecast
