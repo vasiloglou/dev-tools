@@ -2652,3 +2652,34 @@ def test_gnd_first_legacy_is_an_existing_project_choice(repo):
     assert "library.py:renew" in check(repo, "--staged", code=1)
     git(repo, "commit", "-qm", "Select Legacy", "--", ".devtools/gnd-adoption.json")
     check(repo, "--staged")
+
+
+@pytest.mark.parametrize("plugin", ["dvtm", "dvtp"])
+def test_gnd_first_dictionary_lookup(repo, plugin):
+    checker = ROOT / "plugins" / plugin / "skills/commit-checks/scripts/check.py"
+    source = put(repo, "library.py", "def label(reserved):\n    return {True: 'held', False: 'free'}[reserved]\n")
+    git(repo, "add", ".")
+    run(repo, sys.executable, checker, "--staged")
+    base = commit(repo, "Labels")
+    source.write_text("def renew(reserved):\n    return {True: False, False: True}[reserved]\n"
+                      "def borrow(blocked):\n    policy = {True: False, False: True}\n"
+                      "    result = policy.get(blocked)\n    return result\n")
+    git(repo, "add", ".")
+    git(repo, "restore", "--worktree", "library.py")
+    staged = run(repo, sys.executable, checker, "--staged", code=1)
+    git(repo, "commit", "-qm", "Undeclared lookup decisions")
+    replay = run(repo, sys.executable, checker, "--range", base + "..HEAD", code=1)
+    for report in (staged, replay):
+        assert "library.py:renew" in report and "library.py:borrow" in report
+
+
+def test_gnd_first_dictionary_only_change(repo):
+    source = put(repo, "library.py", "RULES = {True: True, False: True}\n"
+                 "def renew(reserved):\n    return RULES[reserved]\n")
+    commit(repo, "Old policy")
+    source.write_text("# Same rule\n" + source.read_text())
+    git(repo, "add", ".")
+    check(repo, "--staged")
+    source.write_text(source.read_text().replace("True: True", "True: False"))
+    git(repo, "add", ".")
+    assert "library.py:renew" in check(repo, "--staged", code=1)

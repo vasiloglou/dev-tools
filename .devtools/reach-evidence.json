@@ -8051,6 +8051,23 @@
         "stdout": ""
       }
     },
+    "0f64b6e6ea52076a04d74feaaed531377afe81d3781b78c0bbc3fdd4ca052ab4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:719. Continue skipping non-functions and unsupported arities. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0f6c12bb05453bdf32dd055a1448f64e78558babc6c919db89a35e349b8e06c6": {
       "disposition": "Phase 7. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -13413,6 +13430,23 @@
     },
     "1a4c4c47cb794010ab85c20756e2d4616591b17ae16f94a47905a51c5d466405": {
       "disposition": "Phase 6. locations line 367, column 41, locate. Check for a native phase tool before choosing a workflow-specific fallback. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1a519a21e1fccdf8b45fdffa9206307ddb5811467318c9c7bcb7ec054e6b42d3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:705. Keep following both branches of a conditional, including a returned lookup. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
       "head": {
         "argv": [
           "--check"
@@ -41563,6 +41597,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "51a2bb17d727a03795637266aa94baf473c72990d6d1d552d36833e672c12a90": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:718. Reuse the parsed module body while retaining the single-input function boundary. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -73895,6 +73946,23 @@
         "stdout": ""
       }
     },
+    "8eaf06cc8d8b845b5e9756fecd8c4c1a63ffa6e068952f30948b5aedd30ee58d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:707. Keep queuing the operands of a Boolean expression. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8eafd3f9afb37c06e62c28d8e3c060a58d7aa3c0cf04050f1af659b1fe4ca2df": {
       "disposition": "Probes.install at 1111, invoke. Restore the fixture's local managed hooks path before testing duplicates and remaining cases. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -80374,6 +80442,23 @@
         "stdout": ""
       }
     },
+    "9aebf5ca403f32eb01cb32b5bb96a2ffbae5a7f4fbad0846d0d73dcf3d5da20f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:713. Keep recognizing direct Boolean results when they originate in dictionary values. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9aee1c67134caf90eb53c24272782efda4d2817ba5dd9d9c2283b00f1358573e": {
       "base": {
         "argv": [
@@ -85040,6 +85125,23 @@
         "stdout": ""
       }
     },
+    "a386f3fa061fb4f4dda785830b5f7fcd2e4e58d702efa9a99db0ecb72f4d5178": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:708. Check a returned dictionary value for the same predicates as a direct result. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a390918513155fb9a8babf24d82f29dbe4dfc823eda6b76e314129991f0201e8": {
       "base": {
         "argv": [
@@ -86761,6 +86863,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5, merge base devtools/sync.py cmd_apply lines 636\u2013640. Retained. The journal still precedes managed creates, updates and deletions. Upgrade advice also runs when every planned operation is keep. Compare build --check at both endpoints for packaged consistency. This does not establish branch execution.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "a64a36bd7be2ba08aafb12a1a62efbd325e9883ada5da2f25e67d1033f347fb6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:706. Keep Boolean expressions in the return traversal alongside dictionary lookups. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
       "head": {
         "argv": [
           "--check"
@@ -105365,6 +105484,23 @@
         "stdout": ""
       }
     },
+    "ca857a5133036fb9327c74c1e29a0e1a931d3a971f4e6ab3fb6e51213c9dfaf9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:721. Continue excluding docstrings from function comparisons. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ca97e2265ee995b14efd5ec04835d9c684eeb637eb849912a28ab7e3c3a869ab": {
       "base": {
         "argv": [
@@ -114222,6 +114358,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "dbd7dfe2f8ed0e7ff345c34a046fb25972889d3d0bd168e5a97c500dee328b49": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:723. Include referenced module dictionaries when comparing a consumer with its parent. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

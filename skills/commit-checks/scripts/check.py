@@ -676,6 +676,14 @@ def boolean_consumers(source, name):
     """Inventory the single-input Python predicates supported by adoption, without importing them."""
     import ast
 
+    body = ast.parse(source, filename=name).body
+    tables = {}
+    for node in body:
+        if isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.Dict):
+            for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
+                if isinstance(target, ast.Name):
+                    tables[target.id] = node.value
+
     def predicate(fn):
         if isinstance(fn.returns, ast.Name) and fn.returns.id == "bool":
             return True
@@ -695,12 +703,30 @@ def boolean_consumers(source, name):
                 for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
                     if isinstance(target, ast.Name):
                         assigned.setdefault(target.id, []).append(node.value)
+
+        seen = set()
+
+        def lookup(table):
+            if isinstance(table, ast.Dict):
+                results.extend(table.values)
+            elif isinstance(table, ast.Name) and table.id not in seen:
+                seen.add(table.id)
+                if table.id in assigned:
+                    for definition in assigned[table.id]:
+                        lookup(definition)
+                elif table.id in tables and table.id != argument.arg:
+                    results.extend(tables[table.id].values)
+
         while results:
             value = results.pop()
             if isinstance(value, ast.Name):
                 if value.id == argument.arg and isinstance(argument.annotation, ast.Name) and argument.annotation.id == "bool":
                     return True
                 results.extend(assigned.pop(value.id, ()))
+            elif isinstance(value, ast.Subscript):
+                lookup(value.value)
+            elif isinstance(value, ast.Call) and isinstance(value.func, ast.Attribute) and value.func.attr == "get":
+                lookup(value.func.value)
             elif isinstance(value, ast.IfExp):
                 results.extend((value.body, value.orelse))
             elif isinstance(value, ast.BoolOp):
@@ -714,13 +740,16 @@ def boolean_consumers(source, name):
         return False
 
     found = {}
-    for fn in ast.parse(source, filename=name).body:
+    for fn in body:
         if not isinstance(fn, ast.FunctionDef) or len(fn.args.posonlyargs + fn.args.args) != 1:
             continue
         if ast.get_docstring(fn) is not None:
             fn.body.pop(0)
         if predicate(fn):
-            found[f"{name}:{fn.name}"] = ast.dump(fn)
+            # Changing a policy table can change the answer without editing the function.
+            dependencies = {n.id: ast.dump(tables[n.id]) for n in ast.walk(fn)
+                            if isinstance(n, ast.Name) and n.id in tables}
+            found[f"{name}:{fn.name}"] = ast.dump(fn), dependencies
     return found
 
 
