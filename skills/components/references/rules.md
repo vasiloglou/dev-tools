@@ -369,8 +369,8 @@ Skip purely procedural edits. Use `--route-only` to inspect a route without
 writing. For richer models follow the application skill and prove the same
 cases through the public call. Both lanes check new or changed top-level Python functions taking one
 positional input for Boolean returns, including results stored in local
-variables. For dictionary literals, the check follows values returned by
-indexing or `.get()`, including edits to a module-level table.
+variables. For dictionary literals and `dict()` calls, the check follows values
+returned by indexing or `.get()`, including edits to a module-level table.
 Register each decision separately, even in the same file.
 Only registered consumers run during replay. Unchanged functions, tests,
 comments and docstrings need no new registration. A change to Legacy takes

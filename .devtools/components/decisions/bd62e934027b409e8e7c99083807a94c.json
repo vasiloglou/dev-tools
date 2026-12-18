@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Follow dict constructor values in the existing Boolean lookup traversal.",
+  "files": [
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "c55d1290ea734f409bd8dab7637d0e97"
+  ],
+  "version": 1,
+  "id": "bd62e934027b409e8e7c99083807a94c"
+}
