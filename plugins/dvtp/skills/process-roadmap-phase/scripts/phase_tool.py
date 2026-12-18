@@ -4,7 +4,7 @@
 Stdlib only; requires Python 3.11 or newer. Every command prints exactly one JSON
 envelope with ``--format json`` or a short human summary with ``--format md`` (default).
 
-    phase_tool.py adoption [--fast-lane DECISION --permit first|extend|new]
+    phase_tool.py adoption [--fast-lane DECISION --permit first|extend|new --rule ID FILE.py:FUNCTION FACT=BOOL]
     phase_tool.py setup [--name NAME] [--base-branch B] [--release-branch B]
     phase_tool.py milestone ACTION --name NAME --phase phase-N --harness codex|claude [--expect TOKEN]
                             [--usage-stdin (attest)] [--safety-python PYTHON (start, attest or attest-close)]
@@ -1485,7 +1485,7 @@ def cmd_setup(pl: Planning, args) -> dict:
     if not any((pl.root / name).exists() for name in ("AGENTS.md", "CLAUDE.md")):
         (pl.root / "AGENTS.md").write_text(
             TRIAL_POINTER + "\nUse GND first unless Legacy is selected. For fast-lane rule changes, follow "
-            "the skill returned by `phase_tool.py adoption --fast-lane ID --permit first|extend|new`.\n",
+            "the skill returned by `phase_tool.py adoption --fast-lane ID --permit first|extend|new --rule ID FILE.py:FUNCTION FACT=true|false`.\n",
             encoding="utf-8")
         created.append("AGENTS.md")
     return {"created": created, "kept": kept,
@@ -2251,7 +2251,51 @@ def prerequisite_proposal(pl, args):
         raise ValueError(f"{path.relative_to(pl.root)}: {exc}") from exc
 
 
+def bind_decisions(pl, args, route):
+    """Materialize the approved Boolean rules before implementing their consumers."""
+    if args.route_only:
+        return {}
+    expected = set(route["decisions"])
+    requested = args.rule or []
+    dedup_require(len(requested) == len(expected) and {r[0] for r in requested} == expected,
+                  "supply --rule ID FILE.py:FUNCTION FACT=true|false for each decision")
+    folder = pl.root / ".devtools/gnd-decisions"
+    dedup_require(folder.resolve() == folder, "unsafe decision directory")
+    pending = {}
+    for name, consumer, condition in requested:
+        fact, _, value = condition.partition("=")
+        source, _, function = consumer.partition(":")
+        dedup_require(re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_-]*", name)
+                      and re.fullmatch(r"[a-z][a-z0-9_]*", fact) and fact != "request"
+                      and value in ("true", "false"), "expected a decision ID and FACT=true|false")
+        dedup_require(function.isidentifier() and source.endswith(".py")
+                      and not Path(source).is_absolute() and ".." not in Path(source).parts,
+                      "expected a relative FILE.py:FUNCTION")
+        if "consumer" in route:
+            dotted = ".".join((*Path(source).with_suffix("").parts, function))
+            dedup_require(route["consumer"] in (consumer, dotted), "consumer differs from approved plan")
+        binding = {"subject": "$subject"}
+        op = "atom" if value == "true" else "absence"
+        rule = dict(id=name, type="guarded", remedy=condition,
+                    antecedent=[dict(fact_type="request", bind=binding)],
+                    consequent={op: dict(fact_type=fact, bind=binding)})
+        data = dict(consumer=consumer, when={fact: value == "true"}, rule=rule)
+        path = folder / (name + ".json")
+        dedup_require(not path.is_symlink(), "unsafe decision path")
+        if path.exists():
+            dedup_require(json.loads(path.read_bytes()) == data, f"review existing rule before editing {path}")
+        else:
+            pending[path] = data
+    folder.mkdir(parents=True, exist_ok=True)
+    for path, data in pending.items():
+        with path.open("x", encoding="utf-8") as stream:
+            stream.write(json.dumps(data, indent=2) + "\n")
+    return {"created": [str(p.relative_to(pl.root)) for p in pending]}
+
+
 def cmd_adoption(pl, args):
+    if (args.rule or args.route_only) and not args.permit:
+        raise ToolError("USAGE", "use --rule or --route-only with --permit", exit_code=2)
     unit = args.phase is not None or args.milestone is not None
     if args.fast_lane is None and unit != (args.permit is not None):
         raise ToolError("USAGE", "use --permit with one --phase or --milestone", exit_code=2)
@@ -2266,14 +2310,15 @@ def cmd_adoption(pl, args):
             findings = judge_phase_facts(pl, outcome_facts("fast-lane", route), "prerequisites")
             dedup_require(not findings, " ".join(row["rule"] + ": " + row["message"] for row in findings))
             dedup_require(args.permit in APPLICATION_ROUTES, "missing application route")
-            return dict(mode=mode, route=dict(route, skill=APPLICATION_ROUTES[args.permit]))
+            return dict(mode=mode, route=dict(route, skill=APPLICATION_ROUTES[args.permit]),
+                        **bind_decisions(pl, args, route))
         if args.permit:
             checked = prerequisite_proposal(pl, args)
             scope = checked.policy
             dedup_require(isinstance(scope, dict) and scope["application"] == args.permit,
                           "permission must match the checked adoption action")
             return dict(route=dict(scope, skill=APPLICATION_ROUTES[args.permit]),
-                        prerequisites_sha256=checked.identity)
+                        prerequisites_sha256=checked.identity, **bind_decisions(pl, args, scope))
         mode, contents = adoption_setting(pl.root)
         result = dict(mode=mode, source=ADOPTION_FILE if contents is not None else "default", file=ADOPTION_FILE,
                       modes=ADOPTION_MODES, scope=ADOPTION_MODES[mode])
@@ -9270,6 +9315,9 @@ def build_parser() -> Parser:
     subject.add_argument("--phase", action=SingleValue)
     subject.add_argument("--milestone", action=SingleValue)
     subject.add_argument("--fast-lane", metavar="DECISION", action=SingleValue)
+    binding = p.add_mutually_exclusive_group()
+    binding.add_argument("--rule", nargs=3, action="append", metavar=("ID", "FILE:FUNCTION", "FACT=BOOL"))
+    binding.add_argument("--route-only", action="store_true", help="inspect the route without writing rules")
     p = sub.add_parser("milestone", parents=[common], allow_abbrev=False,
                        help="check native milestone evidence or checkpoint a phase")
     p.add_argument("action", choices=("setup", "status", "check", "branch", "start", "pause", "resume", "amend",

@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Run decision consumers in the same snapshots as staged and range checks.",
+  "files": [
+    "skills/commit-checks/scripts/check.py"
+  ],
+  "receipts": [
+    "ee128cf73dd94477b3d98dd876ded0a6"
+  ],
+  "version": 1,
+  "id": "3e0c2abf64ca4a9bbea7eb942377f5d2"
+}

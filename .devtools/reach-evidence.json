@@ -20373,6 +20373,23 @@
         "stdout": ""
       }
     },
+    "288003a17a631aa721a483c71f058720681e3185aafa75a91d9f6660975f729c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:658. Read selected snapshots without loading Python syntax from the parent. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py and guidance upgrades in tests/test_workflow_routing_setup.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "288717f9f4a29b7ffb60c85b444078bd1ae4b293bcfd1920598e22eb8ac96c2d": {
       "base": {
         "argv": [
@@ -26531,6 +26548,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "34a8b3c5a6b0267ff59d3da396546034d05bbfb4ec0f86d4466622532e62977f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:656. Use the declared consumer file instead of scanning every changed Python file. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py and guidance upgrades in tests/test_workflow_routing_setup.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -39686,6 +39720,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 4. Cumulative base removed_arm at devtools/release_plugins.py:check_behavior line 222. The release check still rejects incomplete behavior evidence. Count and digest pins change with the installed runner. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4dea03ddcdf4716e957fd6e570d06d7c359301f6658c69ddde2b36de318510e9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:855. Report a newly created rule omitted from the staged view when its consumer is staged. Judge only the selected Git bytes. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py and guidance upgrades in tests/test_workflow_routing_setup.py.",
       "head": {
         "argv": [
           "--check"
@@ -54972,6 +55023,23 @@
         "stdout": ""
       }
     },
+    "6a41b3584889ae91df95a886977137c9deac46e774e3687959e89ee256c841ac": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:667. Keep repair packet validation independent of live consumer verification. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py and guidance upgrades in tests/test_workflow_routing_setup.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6a4354221f15cde5cb06d1ae2883ea0eacf34e5cc2e92a93654a9124d593f5dd": {
       "base": {
         "argv": [
@@ -67128,6 +67196,23 @@
         "stdout": ""
       }
     },
+    "81fa6c0e63ca5c64c397050d77e7d008283367ede174e68d4090720bf1c09b36": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:669. Propagate failed repair validation and require live consumer evidence for registered decisions. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py and guidance upgrades in tests/test_workflow_routing_setup.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8203da063321aa79ab22c6be712d45e3f7c1c6988393b585e28b06f2ac365365": {
       "base": {
         "argv": [
@@ -77862,6 +77947,23 @@
         "stdout": ""
       }
     },
+    "9667ad8ca9bb18f7bca3f79958c5388060bf8ff55dfd37c1cbc467dd3db59c24": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:978. Report consumer replay timeouts using the existing commit-check equipment failure path. Python source parsing is no longer required. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py and guidance upgrades in tests/test_workflow_routing_setup.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "966818e6a886dce29d31dab5db1196c605586b8d136a52a2d50a14a80fa9dc06": {
       "base": {
         "argv": [
@@ -77976,6 +78078,23 @@
         "stdout": ""
       },
       "disposition": "Phase 6, merge base devtools/release_plugins.py check_behavior line 222. Updated. The release guard pins the runner and catalog for zero-line trial evidence, contract selection and enabled primary tools. It still refuses runner errors and requires the exact summary of 8 solo routes, 12 dual routes, 181 paths, 46 executable pairs, zero skipped and a SHA-256 digest. Build --check verifies package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "969f2515f1131c7e588074f177fac328701e8ea319f8888b6373655c5faf3e6f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/setup.py:1110. Accept both previously shipped managed instructions on upgrade while preserving conflicts for edited text. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py and guidance upgrades in tests/test_workflow_routing_setup.py.",
       "head": {
         "argv": [
           "--check"
@@ -80514,6 +80633,23 @@
     },
     "9b5b239eb47ce358f3a0a213efb30578a8179d72250c9188a8af2fad16625dd7": {
       "disposition": "Phase 5. Probes.install line 1182, column 16, hook.chmod. Make that hook executable while keeping its effective binding unknown. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "9b618fd8c3efc0f3cecb9301ac8906e67312f233eabf309003999ab494c5709f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:651. Skip the judge when neither an application model nor evidence changed. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py and guidance upgrades in tests/test_workflow_routing_setup.py.",
       "head": {
         "argv": [
           "--check"
@@ -86887,6 +87023,23 @@
         "stdout": ""
       }
     },
+    "a6f49c7540a405e35b75b1cd8a3c4fbf8a9771c7332bc797662c8df653064cc7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:625. Remove syntax traversal. Equivalent hardcoded decisions can use local variables, so compare live results instead. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py and guidance upgrades in tests/test_workflow_routing_setup.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a6f554e3d84074ecddc9c0e623544962cb41176f5adf9272d9474345f7aba2ee": {
       "base": {
         "argv": [
@@ -93153,6 +93306,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 2. Local base removed_arm at devtools/plugin_parity.py:check line 1212. The original routing loop, pair comparison and omitted-cell increment remain intact. A grant probe joined the executable set on both paths. The count is now 46. The repair adds positive and negative signature verification to the existing probes, leaving this arm intact. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b382640c8ca667a305a6ffc7bfe7cd7238706b1d0a1a5846b75d95273cac43ec": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:662. Skip the judge for unrelated edits. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py and guidance upgrades in tests/test_workflow_routing_setup.py.",
       "head": {
         "argv": [
           "--check"
@@ -108218,6 +108388,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "d05dae3fa4a63655ce7276bb26278b98906e26264f794f62b0b91c08f9cc6b83": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/commit-checks/scripts/check.py:620. Remove the Boolean return detector. Declared decisions identify consumers directly and the replay challenges the consumer. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py and guidance upgrades in tests/test_workflow_routing_setup.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

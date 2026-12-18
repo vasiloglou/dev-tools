@@ -338,23 +338,36 @@ supported rule or constraint in the pinned GND model and have the consumer use
 its verdict. Keep I/O and procedural work in code. Confirm an allowed case and
 a refusal through the public call. Surface unsupported decisions to the owner.
 
-**Fast lane.** For each changed decision run
-`phase_tool.py adoption --fast-lane ID --permit ACTION`. Skip this for a
-purely procedural or wording fix. Use the authorized change as scope. No
-plan, record or extra review is needed.
+**Fast lane.** Start with the requested behavior. For example, allow renewal
+only when the book is unreserved. Run from the project root before coding.
 
-**Both lanes.** Before coding the consumer, add or extend the smallest GND
-rule that distinguishes the two cases. Reuse an existing rule if it already
-does so. Hold the input fixed and change only the rule in a disposable copy.
-The public result must change. Restore the rule and rerun the example.
+```sh
+phase_tool.py adoption --fast-lane renew --permit first --rule renew library.py:renew reserved=false
+```
 
-The staged and range checks flag new or changed direct Python returns of
-comparisons, `not` and Boolean literals outside tests and delivered tools.
-Return the model verdict directly. If a Boolean adapter is necessary, include
-the [repair packet](#worked-repair-packet) at `.devtools/gnd-repair.json`
-in that change. Use the reported ID, for example `src/library.py:renew`.
-The checks judge changed packets in any language. Other decision shapes
-still need the public example above.
+**Both lanes.** For each Boolean decision supply `--rule ID FILE.py:FUNCTION FACT=true|false`
+with the allowed value. This creates a guarded rule in
+`.devtools/gnd-decisions/ID.json`. An identical request reuses it. Review edits
+to an existing rule and update its expected input alongside the constraint.
+Keep the public consumer in a self-contained Python file that accepts one
+Boolean. Put the installed `components/scripts` directory on the application's
+Python import path. The check supplies it during replay.
+
+```python
+from rules_check import decide
+
+def renew(reserved):
+    return decide("renew", reserved=reserved)
+```
+
+Stage the rule and consumer together. The staged and range gates replay the
+consumer for the allowed input, the opposite input and the original input
+with the constraint reversed in a disposable copy. Never run unreviewed
+consumer code outside an isolated environment. A repair packet alone cannot
+satisfy this check. No plan or extra review is required for a fast-lane fix.
+Skip purely procedural edits. Use `--route-only` to inspect a route without
+writing. For richer models follow the application skill and prove the same
+cases through the public call. The Boolean check covers registered consumers.
 
 **Plans.** For Incremental or Native add an `adoption` member to the JSON above.
 

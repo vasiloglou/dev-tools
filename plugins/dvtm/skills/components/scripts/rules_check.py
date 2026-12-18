@@ -1140,6 +1140,37 @@ def phase_rules(kind: str, pop_path: Path | None, as_json: bool) -> int:
     return int(pop_path is not None and bool(results))
 
 
+def decide(name, **inputs):
+    """Return the GND verdict for one concrete application request."""
+    if not re.fullmatch(r'[a-zA-Z][a-zA-Z0-9_-]*', name):
+        raise Problem('invalid decision ID')
+    root = checkout_root()
+    path = root / '.devtools/gnd-decisions' / (name + '.json')
+    pack = repair_json(repair_file(root, str(path.relative_to(root))))
+    rule = pack['rule']
+    if (rule['id'] != name or rule['type'] != 'guarded' or len(inputs) != 1
+            or inputs.keys() != pack['when'].keys()):
+        raise Problem(f'{name}: wrong rule or facts')
+    fact, value = next(iter(inputs.items()))
+    if type(value) is not bool or fact == 'request':
+        raise Problem(f'{name}: expected a Boolean fact')
+    types = dict(values={'subject': 'String'}, facts={
+        key: dict(reading='{Subject} has ' + key, roles=[['subject', 'subject']])
+        for key in ('request', fact)})
+    request = [dict(subject=name)]
+    facts = {'request': request, fact: request if value else []}
+    with tempfile.TemporaryDirectory() as tmp:
+        folder = Path(tmp)
+        (folder / 'model.json').write_text(json.dumps(model(types, [rule])))
+        report = judge(shlex.split(SETTINGS['gnd_command']), folder, dict(facts=facts), None,
+                       diagnose=True, match_exit=True)
+    row, = report['verdicts']
+    if (row['address'] != 'constraint:' + name or bindings(report) != {name: 1}
+            or (row['verdict'], report['exit_code']) not in (('pass', 0), ('fail', 1))):
+        raise Problem(f'{name}: inconclusive GND verdict')
+    return row['verdict'] == 'pass'
+
+
 def prerequisite_counts(facts, types):
     """Validate the supplied inventory before comparing GND's binding counts."""
     # Older edge-only populations have neither decision relation.

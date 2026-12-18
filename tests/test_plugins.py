@@ -250,7 +250,7 @@ def test_gnd_first_fast_lane(installed, plugin):
         return json.loads(done.stdout)["error" if code else "data"]
 
     decision = ("--fast-lane", "renew")
-    assert adoption(*decision, "--permit", "new")["route"]["skill"] == "gnd-application"
+    assert adoption(*decision, "--permit", "new", "--rule", "renew", "library.py:renew", "reserved=false")["route"]["skill"] == "gnd-application"
     (project / "library.py").write_text("limit = 3\n")
     subprocess.run(["git", "add", "library.py"], cwd=project, check=True)
     subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=test@example.com",
@@ -260,7 +260,7 @@ def test_gnd_first_fast_lane(installed, plugin):
     assert adoption("--fast-lane", "  ", "--permit", "first", code=1)["code"] == "BAD_ADOPTION"
     adoption(*decision, "--phase", "01", "--permit", "first", code=2)
     for action in ("first", "extend"):
-        route = adoption(*decision, "--permit", action)["route"]
+        route = adoption(*decision, "--permit", action, "--rule", "renew", "library.py:renew", "reserved=false")["route"]
         assert route == dict(decisions=["renew"], application=action, skill="gnd-existing-applications")
     assert not setting.exists() and not (project / ".planning").exists()
     setting.write_text('{"version":1,"mode":"legacy"}')

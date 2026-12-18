@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Run existing guarded GND models and judge public consumer results.",
+  "files": [
+    "skills/components/scripts/rules_check.py"
+  ],
+  "receipts": [
+    "12d531f0b2764f0a98dff05b7ed9e01a"
+  ],
+  "version": 1,
+  "id": "bdac01f61d4c4facae2a51642d4808a9"
+}

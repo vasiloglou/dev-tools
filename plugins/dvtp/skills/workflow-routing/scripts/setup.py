@@ -1028,10 +1028,16 @@ def claude_imports(content):
         yield from re.finditer(rb"(?<![\w@/(])@(?:\./)?AGENTS\.md(?=$|\s|`)", line)
 
 
-GND_FIRST = ("Use GND first unless the project selects Legacy. For a fast-lane fix changing a rule or constraint, "
+OLD_GND_FIRST = ("Use GND first unless the project selects Legacy. For a fast-lane fix changing a rule or constraint, "
              "run `phase_tool.py adoption --fast-lane ID --permit first|extend|new` with one action. "
              "Follow the returned skill for that decision only. Prove one example and a refusal. "
              "Skip this for purely procedural edits.")
+
+
+GND_FIRST = ("Use GND first unless the project selects Legacy. For a fast-lane Boolean decision run "
+             "`phase_tool.py adoption --fast-lane ID --permit first|extend|new --rule ID FILE.py:FUNCTION FACT=true|false` "
+             "with one action and the required value. Follow the returned skill and stage the rule with its consumer. "
+             "For other decisions follow GND-first in components/references/rules.md. Skip procedural edits.")
 
 
 def render_guidance(root, config, routes, agents, claude, *, legacy=False):
@@ -1106,7 +1112,8 @@ def check_prior_guidance(root, previous, routes, before, proposed, pending):
     for legacy in (False, True) if "providers" not in previous else (False,):
         expected, _ = render_guidance(root, previous, prior, agents, before["CLAUDE.md"][0], legacy=legacy)
         # Provider changes also accept the exact managed block shipped before GND-first.
-        if agents == expected or agents == expected.replace((GND_FIRST + "\n").encode(), b"", 1):
+        if agents in (expected, expected.replace(GND_FIRST.encode(), OLD_GND_FIRST.encode(), 1),
+                      expected.replace((GND_FIRST + "\n").encode(), b"", 1)):
             return
     raise Conflict("AGENTS.md: restore the previous managed guidance before changing providers")
 

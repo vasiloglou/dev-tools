@@ -617,61 +617,95 @@ def command_overrides(root, paths, phase, planning):
     return records
 
 
-def inline_decisions(source, name):
-    """Compare direct Boolean returns without counting comments or source locations."""
-    import ast
-    decisions = {}
-
-    def scan(node, scope, guards):
-        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
-            scope, guards = scope + node.name + ".", []
-        if isinstance(node, ast.If):
-            guards = [*guards, ast.dump(node.test)]
-        if isinstance(node, ast.Return):
-            value = node.value
-            if (isinstance(value, ast.Compare)
-                    or isinstance(value, ast.UnaryOp) and isinstance(value.op, ast.Not)
-                    or isinstance(value, ast.Constant) and type(value.value) is bool):
-                decisions.setdefault(f"{name}:{scope[:-1]}", []).append((guards, ast.dump(value)))
-        for child in ast.iter_child_nodes(node):
-            scan(child, scope, guards)
-
-    scan(ast.parse(source, filename=name), "", [])
-    return decisions
+DECISIONS = ".devtools/gnd-decisions"
 
 
-def check_decisions(root, env, parent, paths, scripts):
+def replay_decision(root, env, checker, path, data):
+    """Change only the input, then only the model, in disposable project copies."""
+    source, _, function = data["consumer"].partition(":")
+    target = inside(root, source)
+    if target.resolve() != target or not target.is_file() or not function.isidentifier() or not source.endswith(".py"):
+        raise ValueError(f"{path}: missing consumer {data['consumer']}")
+    (fact, allowed), = data["when"].items()
+    if type(allowed) is not bool or data["rule"]["id"] != path.stem:
+        raise ValueError(f"{path}: invalid decision")
+    op, atom = next(iter(data["rule"]["consequent"].items()))
+    inverse = {"absence": "atom", "atom": "absence"}[op]
+    # Use a fresh interpreter for every case so imports and cached answers cannot leak.
+    invoke = """
+import json, runpy, sys
+directory, source, function, name, fact, raw = sys.argv[1:]
+sys.path.insert(0, directory)
+import rules_check
+calls = []
+judge = rules_check.decide
+def observe(rule, **inputs):
+    verdict = judge(rule, **inputs)
+    calls.append((rule, inputs, verdict))
+    return verdict
+rules_check.decide = observe
+value = json.loads(raw)
+answer = runpy.run_path(source)[function](value)
+print(json.dumps([answer, (name, {fact: value}, answer) in calls]))
+"""
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp)
+        model = work / path.relative_to(root)
+        model.parent.mkdir(parents=True)
+        shutil.copyfile(path, model)
+        (work / source).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(target, work / source)
+        settings = inside(root, ".devtools/rules_check.settings.json")
+        if settings.is_file():
+            shutil.copyfile(settings, work / ".devtools/rules_check.settings.json")
+        for case, value, expected in (("original", allowed, True), ("changed input", not allowed, False),
+                                      ("changed model", allowed, False)):
+            if case == "changed model":
+                data["rule"]["consequent"] = {inverse: atom}
+                model.write_text(json.dumps(data))
+            done = subprocess.run([sys.executable, "-I", "-B", "-c", invoke, checker.parent, source,
+                                   function, path.stem, fact, json.dumps(value)], cwd=work, env=env, capture_output=True,
+                                  text=True, timeout=30)
+            if done.returncode or done.stdout.strip() != json.dumps([expected, True]):
+                print(f"{path.stem}: {case} expected GND verdict {expected} for {fact}={value}", done.stderr[-400:])
+                return False
+    return True
+
+
+def check_decisions(root, env, paths, scripts):
     evidence = ".devtools/gnd-repair.json"
-    packet = evidence in paths and inside(root, evidence).is_file()
-    files = [p for p in paths if p.endswith(".py") and not Path(p).name.startswith("test_")
-             and root / p not in scripts.values()
-             and not p.startswith((".devtools/commit-checks/", ".claude/skills/", ".agents/skills/", ".codex/skills/"))
-             and not {"tests", "fixtures"} & set(Path(p).parts) and inside(root, p).is_file()]
-    if not files and not packet:
+    folder = inside(root, DECISIONS)
+    if not folder.exists() and evidence not in paths and not any(p.startswith(DECISIONS + "/") for p in paths):
         return 0
     if read_object(inside(root, ".devtools/gnd-adoption.json")) == {"version": 1, "mode": "legacy"}:
         return 0
-    changed = set()
-    for name in files:
-        current = inline_decisions((root / name).read_bytes(), name)
-        if current:
-            before = git(root, "ls-tree", "-z", parent, "--", ":(literal)" + name, env=env)
-            old = inline_decisions(git(root, "show", f"{parent}:./{name}", env=env), name) if before else {}
-            changed.update(key for key in current if current[key] != old.get(key))
-    if not changed and not packet:
-        return 0
     shipped = Path(__file__).resolve().parents[2] / "components/scripts/rules_check.py"
-    command = [sys.executable, "-I", shipped if shipped.is_file() else scripts[RULES], "--root", root, "check"]
-    modeled = set()
-    if packet:
+    checker = shipped if shipped.is_file() else scripts[RULES]
+    command = [sys.executable, "-I", checker, "--root", root, "check"]
+    if evidence in paths and inside(root, evidence).is_file():
         status = run_check(root, env, "GND repair", [*command, "--repair-evidence", evidence])
         if status:
             return status
-        modeled = {row["id"] for row in read_object(root / evidence)["decisions"]}
-    rows = [dict(outcome="change", decision=key) for key in sorted(changed | modeled)]
+    for name in paths:
+        if name.startswith(DECISIONS + "/") and name.endswith(".json") and not inside(root, name).is_file():
+            print(f"decision_uses_model: missing rule {name}")
+            return 1
+    rows, modeled = [], []
+    for path in sorted(folder.glob("*.json")):
+        if path.resolve() != path:
+            raise ValueError(f"unsafe decision path: {path}")
+        data = read_object(path)
+        if str(path.relative_to(root)) not in paths and data["consumer"].partition(":")[0] not in paths:
+            continue
+        row = dict(outcome="change", decision=path.stem)
+        rows.append(row)
+        if replay_decision(root, env, checker, path, data):
+            modeled.append(row)
+    if not rows:
+        return 0
     facts = dict(selected_outcome=[dict(outcome="change")], edge_scan=[dict(outcome="change")],
                  proposed_edge=[], failed_omission=[], approved_constraint=[], implemented_decision=rows,
-                 modeled_decision=[row for row in rows if row["decision"] in modeled])
+                 modeled_decision=modeled)
     with tempfile.TemporaryDirectory() as tmp:
         population = Path(tmp) / "decisions.json"
         population.write_text(json.dumps(dict(facts=facts)))
@@ -686,7 +720,7 @@ def check_view(root, env, parent, paths, staged, sha, merge):
         print(f"required GND check could not run: {ready['detail']}\n{ready['fix']}")
         status = 2
     index, rules, phase = (scripts[k] for k in (INDEX, RULES, PHASE))
-    status = max(status, check_decisions(root, env, parent, paths, scripts))
+    status = max(status, check_decisions(root, env, paths, scripts))
     docs_dir = settings[INDEX].get("docs_dir", "docs/components")
     catalog = inside(root, str(Path(docs_dir) / "COMPONENTS.md"))
     planning = Path(settings[PHASE].get("planning_dir", ".planning"))
@@ -902,6 +936,15 @@ def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
         return status
     names = git(project, "diff", "--relative", "--cached", "--no-renames", "--name-only", "-z", parent, "--", ".", env=env)
     paths = [os.fsdecode(n) for n in names.split(b"\0") if n]
+    if staged:
+        # A newly generated rule can still be untracked when its consumer is staged.
+        live = repo / prefix
+        for rule in inside(live, DECISIONS).glob("*.json"):
+            if rule.resolve() != rule or (project / rule.relative_to(live)).exists():
+                continue
+            if read_object(rule).get("consumer", "").partition(":")[0] in paths:
+                print(f"decision_uses_model: stage {rule.relative_to(live)} with its consumer")
+                return max(status, 1)
     return max(status, check_view(project, env, parent, paths, staged, sha, merge))
 
 
@@ -974,7 +1017,7 @@ def main():
             with tempfile.TemporaryDirectory(prefix="commit-checks-") as directory:
                 status = max(status, snapshot(repo, prefix, Path(directory).resolve(), env, args.staged, sha, parent, merge))
         return status
-    except (OSError, ValueError, TypeError, KeyError, AttributeError, SyntaxError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, subprocess.TimeoutExpired) as exc:
         print(f"commit checks could not run: {exc}", file=sys.stderr)
         return 2
 

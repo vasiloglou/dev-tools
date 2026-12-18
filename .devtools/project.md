@@ -46,7 +46,7 @@ The owner says which. Where the owner has not said, propose one of these and wai
 - **Fast lane.** A fix, a wording change, a page of the site, a contributor's pull
   request: branch, test, pull request, as `CONTRIBUTING.md` says. No milestone and no
   record. For a new or changed decision use the released phase tool's
-  `adoption --fast-lane ID --permit first|extend|new` with one action and
+  `adoption --fast-lane ID --permit first|extend|new --rule ID FILE.py:FUNCTION FACT=true|false` with one action and
   follow the returned skill. Skip it for purely procedural edits.
   `review-pr` runs when the owner asks for a review.
 - **Evidence lane, as a milestone.** A new skill, script or subcommand; a change to a
