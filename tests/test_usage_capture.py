@@ -382,13 +382,13 @@ class CaptureTest(unittest.TestCase):
         with path.open("a") as stream:
             stream.write("".join(json.dumps(row) + "\n" for row in rows))
 
-    def claude_hook(self, event, prompt, path, session="sess-a"):
+    def claude_hook(self, event, prompt, path, session="sess-a", root=None):
         payload = {"hook_event_name": event, "cwd": str(self.repo), "session_id": session,
                    "transcript_path": str(path), "prompt": SECRET}
         if prompt:
             payload["prompt_id"] = prompt
         return self.invoke(CAPTURE, ["hook", "--harness", "claude", "--journal", self.journal,
-                                     "--trace-root", self.traces], data=payload)
+                                     "--trace-root", root or self.traces], data=payload)
 
     def claude_check(self, *extra, turn=None, session="sess-a"):
         env = {key: value for key, value in os.environ.items() if key != "DVT_CURRENT_TURN"}
@@ -396,7 +396,7 @@ class CaptureTest(unittest.TestCase):
             env["DVT_CURRENT_TURN"] = turn
         return subprocess.run([sys.executable, str(CAPTURE), "check", "--journal", str(self.journal),
                                "--milestone", "fixture", "--phase", "phase-1", "--harness", "claude",
-                               "--session", session, "--trace-root", str(self.traces), *extra],
+                               "--session", session, *extra],
                               cwd=self.repo, env=env, text=True, capture_output=True)
 
     def test_claude_prompt_id_binds_entry_and_completion_without_a_launcher(self):
@@ -455,9 +455,55 @@ class CaptureTest(unittest.TestCase):
         missing = self.claude_check()
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn("different current turn", missing.stderr)
-        self.claude_prompt(self.traces / "elsewhere.jsonl", "prompt-2")
-        self.claude_session().symlink_to(self.traces / "elsewhere.jsonl")
+        # A recorded transcript replaced by a link to a file outside the trace root.
+        self.claude_prompt(self.base / "elsewhere.jsonl", "prompt-2")
+        self.claude_session().symlink_to(self.base / "elsewhere.jsonl")
         self.assertNotEqual(self.claude_check().returncode, 0)
+
+    def test_claude_hook_trace_root_may_be_the_project_transcript_folder(self):
+        self.arm("phase-1")
+        transcript = self.claude_session()
+        self.claude_hook("UserPromptSubmit", "prompt-1", transcript, root=transcript.parent)
+        self.claude_prompt(transcript, "prompt-1")
+        entered = self.claude_check()
+        self.assertEqual(entered.returncode, 0, entered.stderr)
+
+    def test_claude_check_fails_closed_on_an_unnamed_prompt_or_a_broken_line(self):
+        for tail in ('{"type": "user", "sessionId": "sess-a", "message": {"role": "user", "content": "x"}}',
+                     '{"type": "user", "promptId": "prompt-2"'):
+            with self.subTest(tail=tail):
+                self.journal.unlink(missing_ok=True)
+                self.arm("phase-1")
+                transcript = self.claude_session()
+                transcript.unlink(missing_ok=True)
+                self.claude_hook("UserPromptSubmit", "prompt-1", transcript)
+                self.claude_prompt(transcript, "prompt-1")
+                self.assertEqual(self.claude_check().returncode, 0)
+                with transcript.open("a") as stream:
+                    stream.write(tail + "\n")
+                refused = self.claude_check()
+                self.assertNotEqual(refused.returncode, 0)
+                self.assertIn("different current turn", refused.stderr)
+
+    def test_claude_check_reads_only_the_transcript_the_hook_recorded(self):
+        self.arm("phase-1")
+        transcript = self.claude_session()
+        self.claude_hook("UserPromptSubmit", "prompt-1", transcript)
+        self.claude_prompt(transcript, "prompt-1")
+        self.claude_prompt(transcript, "prompt-2")
+        # A caller cannot point check at another transcript.
+        fake = self.base / "fake" / "p"
+        fake.mkdir(parents=True)
+        self.claude_prompt(fake / "sess-a.jsonl", "prompt-1")
+        self.assertNotEqual(self.claude_check("--trace-root", self.base / "fake").returncode, 0)
+        self.assertNotEqual(self.claude_check().returncode, 0)
+        # A transcript outside the hook's trace root is never recorded.
+        outside = self.base / "outside" / "sess-b.jsonl"
+        outside.parent.mkdir()
+        self.claude_hook("UserPromptSubmit", "prompt-3", outside, session="sess-b")
+        self.claude_prompt(outside, "prompt-3", session="sess-b")
+        self.assertIsNone(self.state()["runs"][-1]["transcript"])
+        self.assertNotEqual(self.claude_check(session="sess-b").returncode, 0)
 
     def test_retired_worktree_keeps_corroborated_project_usage(self):
         linked = self.base / "retired"
