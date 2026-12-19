@@ -1,0 +1,1148 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 02304959..f3b97ddc 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -1068,7 +1068,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-14. Intake selects whole rows for the same branch when available before comparing field digests. The comparison API remains unchanged.
+ 
+ ### review.rounds
+-- does: Ask for a repair invariant, independent public results and a single decision owner on every code diff. Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only, Claude Code in plan mode, or a packet-only review through Kimi, GLM, Qwen, Antigravity CLI (agy), or DeepSeek, with configured effort limits and provider identity evidence, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py) Phase 1 also freezes an immutable panel packet, validates one-use admission and evidence, and records seat-wide safety holds with a rollback witness. Bounded panel scheduling and citation-checked advisory synthesis share the same reviewed packets and outcome records. Panel preparation and gate reads bind the caller, current checkout, purpose, and packet identity; required projects disable legacy dispatch and evidence. Project settings select panel mode, and gate reads take a shared lock on the coordinator. Dedup panel answers can identify the reviewed packet by its embedded identifier or file digest. Check each seat’s Markdown finding declarations against its ledger and scope additions to declared obligations. Replay the review policy from each committed draft, including the synced defaults and project panel settings. Check the owner’s budget and convergence before dispatch and approval, including Full panels. Bind optional launch scope to foreground and background reviews, preserve the answer and direct usage to one writer. Record unsupported agy usage independently of the verdict. Match plain and emphasized finding headings within their Markdown sections.
++- does: Ask for a repair invariant, independent public results and a single decision owner on every code diff. Deliver the same review runner through the phase directory and both plugins. Render a constrained JSON duplication-audit brief and keep the implementation conversation out of it. Run one independent review round in its own folder: brief writes the question, claims and every file's SHA-256, run checks the bytes and starts Codex read-only, Claude Code in plan mode, or a packet-only review through Kimi, GLM, Qwen, Antigravity CLI (agy), or DeepSeek, with configured effort limits and provider identity evidence, status checks the run, the findings ledger and which files are unreviewed, post, sanitize, and show the configured reviewer role without launching it (review_tool.py) Phase 1 also freezes an immutable panel packet, validates one-use admission and evidence, and records seat-wide safety holds with a rollback witness. Bounded panel scheduling and citation-checked advisory synthesis share the same reviewed packets and outcome records. Panel preparation and gate reads bind the caller, current checkout, purpose, and packet identity; required projects disable legacy dispatch and evidence. Project settings select panel mode, and gate reads take a shared lock on the coordinator. Dedup panel answers can identify the reviewed packet by its embedded identifier or file digest. Check each seat’s Markdown finding declarations against its ledger and scope additions to declared obligations. Replay the review policy from each committed draft, including the synced defaults and project panel settings. Check the owner’s budget and convergence before dispatch and approval, including Full panels. Bind optional launch scope to foreground and background reviews, preserve the answer and direct usage to one writer. Record unsupported agy usage independently of the verdict. Match plain and emphasized finding headings within their Markdown sections. Authorize plan-ledger additions by the reviewed draft's O-numbered rows and its column-one, unfenced dvt-obligation IDs, and resolve them in status from the round's own bytes as the plan gate does.
+ - verbs: get a second opinion on a diff, independent review, review round, review brief, findings ledger, run reviewer, codex review, claude reviewer, reviewed or unreviewed, review status, post review to pull request, sanitize review, plan review, phase diff review, close review, pr review, claims to test, bytes changed since brief, ledger validation, credential files left out, standing check for code fitted to its examples, raw review diff, review Git links, historical review packet, run automatic, local packet, dispatch local, offline review, bind background watcher
+ - status: canonical
+ - modules: skills/milestone/process-phase/scripts/review_tool.py, skills/phase/process-phase/scripts/review_tool.py
+diff --git a/.devtools/components/decisions/61f69c07c71e4ad7a6d91206c1061b44.json b/.devtools/components/decisions/61f69c07c71e4ad7a6d91206c1061b44.json
+new file mode 100644
+index 00000000..b592c5b5
+--- /dev/null
++++ b/.devtools/components/decisions/61f69c07c71e4ad7a6d91206c1061b44.json
+@@ -0,0 +1,12 @@
++{
++  "action": "adapt",
++  "reason": "Mirror phase_tool's unfenced_lines and obligation_map (phase.state) so plan_obligations accepts the dvt-obligation IDs the plan declares; a synced review_tool runs without phase_tool beside it. reviewed_plan reads the round's own bytes for status, as the plan gate does (review.rounds).",
++  "files": [
++    "skills/phase/process-phase/scripts/review_tool.py"
++  ],
++  "receipts": [
++    "b67d2993021442a88cebbb83efae287c"
++  ],
++  "version": 1,
++  "id": "61f69c07c71e4ad7a6d91206c1061b44"
++}
+diff --git a/.devtools/components/decisions/d27d19116b13490581bdd6f915028687.json b/.devtools/components/decisions/d27d19116b13490581bdd6f915028687.json
+new file mode 100644
+index 00000000..88343772
+--- /dev/null
++++ b/.devtools/components/decisions/d27d19116b13490581bdd6f915028687.json
+@@ -0,0 +1,12 @@
++{
++  "action": "adapt",
++  "reason": "Mirror phase_tool's unfenced_lines and obligation_map (phase.state) so plan_obligations accepts the dvt-obligation IDs the plan declares; a synced review_tool runs without phase_tool beside it. reviewed_plan reads the round's own bytes for status, as the plan gate does (review.rounds).",
++  "files": [
++    "skills/milestone/process-phase/scripts/review_tool.py"
++  ],
++  "receipts": [
++    "b67d2993021442a88cebbb83efae287c"
++  ],
++  "version": 1,
++  "id": "d27d19116b13490581bdd6f915028687"
++}
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 9593f41e..e8519341 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -1595,42 +1595,44 @@ review_tool.py: the independent review of the milestone workflow (process-phase
+ | `plan_object(data)` | function | 3440 | (no docstring) |
+ | `plan_marker(data, key)` | function | 3451 | (no docstring) |
+ | `plan_grant(data, number, roadmap)` | function | 3460 | (no docstring) |
+-| `plan_obligations(blobs)` | function | 3497 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
+-| `plan_git(root, *args)` | function | 3529 | (no docstring) |
+-| `selected_in_history(root, rev, pathspec)` | function | 3539 | (no docstring) |
+-| `plan_subject(root, out, brief)` | function | 3544 | Recognize the input independently of round location or a removable selection line. |
+-| `plan_run(run, reviewer, settings)` | function | 3562 | (no docstring) |
+-| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3582 | (no docstring) |
+-| `plan_ledger(root, data, answers, obligations, finished)` | function | 3607 | (no docstring) |
+-| `PlanHistory` | class | 3613 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
+-| `PlanHistory.git(self, *args)` | method | 3630 | (no docstring) |
+-| `PlanHistory.ancestor(self, before, after)` | method | 3633 | (no docstring) |
+-| `PlanHistory.tree(self, rev, *paths)` | method | 3638 | (no docstring) |
+-| `PlanHistory.blobs(self, entries)` | method | 3645 | (no docstring) |
+-| `PlanHistory.draft(self, rev)` | method | 3662 | (no docstring) |
+-| `PlanHistory.check_live(self, files)` | method | 3673 | (no docstring) |
+-| `PlanHistory.rounds(self)` | method | 3684 | Track original evidence even after deletion, replacement or renumbering. |
+-| `PlanHistory.brief(self, out, files, number, prior)` | method | 3709 | (no docstring) |
+-| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3732 | (no docstring) |
+-| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3765 | (no docstring) |
+-| `PlanHistory.retained(self, rounds, out)` | method | 3789 | (no docstring) |
+-| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3803 | (no docstring) |
+-| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3819 | (no docstring) |
+-| `PlanHistory.roadmap_ruling(self)` | method | 3826 | Read the selected roadmap's ruling at the same revision as the plan set. |
+-| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3838 | (no docstring) |
+-| `PlanHistory.digest(self, blobs)` | method | 3864 | (no docstring) |
+-| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3875 | Return an approval diagnostic without changing the project or coordinator. |
+-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3897 | Refuse before preconditions, and again at the actual launch boundary. |
+-| `panel_plan_problem(packet, grant)` | function | 3915 | (no docstring) |
+-| `plan_rows(text, rows, answers, obligations)` | function | 3930 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3983 | (no docstring) |
+-| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3990 | Use the same ledger checks on a live file and its retained Git blob. |
+-| `cmd_status(args, settings) -> int` | function | 4030 | (no docstring) |
+-| `run_gh(args) -> str` | function | 4116 | (no docstring) |
+-| `pr_view(number) -> dict` | function | 4126 | (no docstring) |
+-| `cmd_post(args, settings) -> int` | function | 4132 | (no docstring) |
+-| `cmd_sanitize(args, settings) -> int` | function | 4178 | (no docstring) |
+-| `main(argv, *, pending, launch) -> int` | function | 4208 | (no docstring) |
++| `declared_obligations(text)` | function | 3497 | IDs of dvt-obligation declarations, read as phase_tool.obligation_map reads them. |
++| `plan_obligations(blobs)` | function | 3523 | Scope additions to the milestone plan's obligations or roadmap frontmatter. |
++| `plan_git(root, *args)` | function | 3560 | (no docstring) |
++| `selected_in_history(root, rev, pathspec)` | function | 3570 | (no docstring) |
++| `reviewed_plan(root, brief)` | function | 3575 | The plan files as the round read them, the bytes the plan gate checks. |
++| `plan_subject(root, out, brief)` | function | 3601 | Recognize the input independently of round location or a removable selection line. |
++| `plan_run(run, reviewer, settings)` | function | 3619 | (no docstring) |
++| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3639 | (no docstring) |
++| `plan_ledger(root, data, answers, obligations, finished)` | function | 3664 | (no docstring) |
++| `PlanHistory` | class | 3670 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
++| `PlanHistory.git(self, *args)` | method | 3687 | (no docstring) |
++| `PlanHistory.ancestor(self, before, after)` | method | 3690 | (no docstring) |
++| `PlanHistory.tree(self, rev, *paths)` | method | 3695 | (no docstring) |
++| `PlanHistory.blobs(self, entries)` | method | 3702 | (no docstring) |
++| `PlanHistory.draft(self, rev)` | method | 3719 | (no docstring) |
++| `PlanHistory.check_live(self, files)` | method | 3730 | (no docstring) |
++| `PlanHistory.rounds(self)` | method | 3741 | Track original evidence even after deletion, replacement or renumbering. |
++| `PlanHistory.brief(self, out, files, number, prior)` | method | 3766 | (no docstring) |
++| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3789 | (no docstring) |
++| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3822 | (no docstring) |
++| `PlanHistory.retained(self, rounds, out)` | method | 3846 | (no docstring) |
++| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3860 | (no docstring) |
++| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3876 | (no docstring) |
++| `PlanHistory.roadmap_ruling(self)` | method | 3883 | Read the selected roadmap's ruling at the same revision as the plan set. |
++| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3895 | (no docstring) |
++| `PlanHistory.digest(self, blobs)` | method | 3921 | (no docstring) |
++| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3932 | Return an approval diagnostic without changing the project or coordinator. |
++| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3954 | Refuse before preconditions, and again at the actual launch boundary. |
++| `panel_plan_problem(packet, grant)` | function | 3972 | (no docstring) |
++| `plan_rows(text, rows, answers, obligations)` | function | 3987 | Compare each seat separately, even when a synthesis groups duplicate reports. |
++| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4040 | (no docstring) |
++| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 4047 | Use the same ledger checks on a live file and its retained Git blob. |
++| `cmd_status(args, settings) -> int` | function | 4087 | (no docstring) |
++| `run_gh(args) -> str` | function | 4170 | (no docstring) |
++| `pr_view(number) -> dict` | function | 4180 | (no docstring) |
++| `cmd_post(args, settings) -> int` | function | 4186 | (no docstring) |
++| `cmd_sanitize(args, settings) -> int` | function | 4232 | (no docstring) |
++| `main(argv, *, pending, launch) -> int` | function | 4262 | (no docstring) |
+ 
+ ## skills.milestone.process-roadmap.scripts.dispatch — `skills/milestone/process-roadmap/scripts/dispatch.py`
+ Components: milestone.preview
+@@ -2553,42 +2555,44 @@ review_tool.py: the independent review of the milestone workflow (process-phase
+ | `plan_object(data)` | function | 3440 | (no docstring) |
+ | `plan_marker(data, key)` | function | 3451 | (no docstring) |
+ | `plan_grant(data, number, roadmap)` | function | 3460 | (no docstring) |
+-| `plan_obligations(blobs)` | function | 3497 | Scope additions to numbered milestone obligations or roadmap frontmatter. |
+-| `plan_git(root, *args)` | function | 3529 | (no docstring) |
+-| `selected_in_history(root, rev, pathspec)` | function | 3539 | (no docstring) |
+-| `plan_subject(root, out, brief)` | function | 3544 | Recognize the input independently of round location or a removable selection line. |
+-| `plan_run(run, reviewer, settings)` | function | 3562 | (no docstring) |
+-| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3582 | (no docstring) |
+-| `plan_ledger(root, data, answers, obligations, finished)` | function | 3607 | (no docstring) |
+-| `PlanHistory` | class | 3613 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
+-| `PlanHistory.git(self, *args)` | method | 3630 | (no docstring) |
+-| `PlanHistory.ancestor(self, before, after)` | method | 3633 | (no docstring) |
+-| `PlanHistory.tree(self, rev, *paths)` | method | 3638 | (no docstring) |
+-| `PlanHistory.blobs(self, entries)` | method | 3645 | (no docstring) |
+-| `PlanHistory.draft(self, rev)` | method | 3662 | (no docstring) |
+-| `PlanHistory.check_live(self, files)` | method | 3673 | (no docstring) |
+-| `PlanHistory.rounds(self)` | method | 3684 | Track original evidence even after deletion, replacement or renumbering. |
+-| `PlanHistory.brief(self, out, files, number, prior)` | method | 3709 | (no docstring) |
+-| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3732 | (no docstring) |
+-| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3765 | (no docstring) |
+-| `PlanHistory.retained(self, rounds, out)` | method | 3789 | (no docstring) |
+-| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3803 | (no docstring) |
+-| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3819 | (no docstring) |
+-| `PlanHistory.roadmap_ruling(self)` | method | 3826 | Read the selected roadmap's ruling at the same revision as the plan set. |
+-| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3838 | (no docstring) |
+-| `PlanHistory.digest(self, blobs)` | method | 3864 | (no docstring) |
+-| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3875 | Return an approval diagnostic without changing the project or coordinator. |
+-| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3897 | Refuse before preconditions, and again at the actual launch boundary. |
+-| `panel_plan_problem(packet, grant)` | function | 3915 | (no docstring) |
+-| `plan_rows(text, rows, answers, obligations)` | function | 3930 | Compare each seat separately, even when a synthesis groups duplicate reports. |
+-| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 3983 | (no docstring) |
+-| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 3990 | Use the same ledger checks on a live file and its retained Git blob. |
+-| `cmd_status(args, settings) -> int` | function | 4030 | (no docstring) |
+-| `run_gh(args) -> str` | function | 4116 | (no docstring) |
+-| `pr_view(number) -> dict` | function | 4126 | (no docstring) |
+-| `cmd_post(args, settings) -> int` | function | 4132 | (no docstring) |
+-| `cmd_sanitize(args, settings) -> int` | function | 4178 | (no docstring) |
+-| `main(argv, *, pending, launch) -> int` | function | 4208 | (no docstring) |
++| `declared_obligations(text)` | function | 3497 | IDs of dvt-obligation declarations, read as phase_tool.obligation_map reads them. |
++| `plan_obligations(blobs)` | function | 3523 | Scope additions to the milestone plan's obligations or roadmap frontmatter. |
++| `plan_git(root, *args)` | function | 3560 | (no docstring) |
++| `selected_in_history(root, rev, pathspec)` | function | 3570 | (no docstring) |
++| `reviewed_plan(root, brief)` | function | 3575 | The plan files as the round read them, the bytes the plan gate checks. |
++| `plan_subject(root, out, brief)` | function | 3601 | Recognize the input independently of round location or a removable selection line. |
++| `plan_run(run, reviewer, settings)` | function | 3619 | (no docstring) |
++| `plan_answers(root, out, files, brief, blobs, reviewer, settings, *, superseded)` | function | 3639 | (no docstring) |
++| `plan_ledger(root, data, answers, obligations, finished)` | function | 3664 | (no docstring) |
++| `PlanHistory` | class | 3670 | One draft or ordered roadmap set and its append-only evidence, at a Git revision. |
++| `PlanHistory.git(self, *args)` | method | 3687 | (no docstring) |
++| `PlanHistory.ancestor(self, before, after)` | method | 3690 | (no docstring) |
++| `PlanHistory.tree(self, rev, *paths)` | method | 3695 | (no docstring) |
++| `PlanHistory.blobs(self, entries)` | method | 3702 | (no docstring) |
++| `PlanHistory.draft(self, rev)` | method | 3719 | (no docstring) |
++| `PlanHistory.check_live(self, files)` | method | 3730 | (no docstring) |
++| `PlanHistory.rounds(self)` | method | 3741 | Track original evidence even after deletion, replacement or renumbering. |
++| `PlanHistory.brief(self, out, files, number, prior)` | method | 3766 | (no docstring) |
++| `PlanHistory.verify_rows(self, out, versions, answers, blobs, head)` | method | 3789 | (no docstring) |
++| `PlanHistory.history(self, rounds, settings, *, replay)` | method | 3822 | (no docstring) |
++| `PlanHistory.retained(self, rounds, out)` | method | 3846 | (no docstring) |
++| `PlanHistory.launch(self, out, number, prior, draft, settings, reviewer, run, panel)` | method | 3860 | (no docstring) |
++| `PlanHistory.check_delta(self, last, draft, ruling)` | method | 3876 | (no docstring) |
++| `PlanHistory.roadmap_ruling(self)` | method | 3883 | Read the selected roadmap's ruling at the same revision as the plan set. |
++| `PlanHistory.validate(self, *, out, reviewer, ruling, run, panel)` | method | 3895 | (no docstring) |
++| `PlanHistory.digest(self, blobs)` | method | 3921 | (no docstring) |
++| `plan_approval(root, path, rev, live, ruling, *, crlf, report)` | function | 3932 | Return an approval diagnostic without changing the project or coordinator. |
++| `plan_dispatch(root, out, brief, reviewer, *, run, panel)` | function | 3954 | Refuse before preconditions, and again at the actual launch boundary. |
++| `panel_plan_problem(packet, grant)` | function | 3972 | (no docstring) |
++| `plan_rows(text, rows, answers, obligations)` | function | 3987 | Compare each seat separately, even when a synthesis groups duplicate reports. |
++| `ledger_problems(root, out, finished, **options) -> tuple[list[dict], list[str]]` | function | 4040 | (no docstring) |
++| `check_ledger(root, text, finished, *, plan_answers, obligations) -> tuple[list[dict], list[str]]` | function | 4047 | Use the same ledger checks on a live file and its retained Git blob. |
++| `cmd_status(args, settings) -> int` | function | 4087 | (no docstring) |
++| `run_gh(args) -> str` | function | 4170 | (no docstring) |
++| `pr_view(number) -> dict` | function | 4180 | (no docstring) |
++| `cmd_post(args, settings) -> int` | function | 4186 | (no docstring) |
++| `cmd_sanitize(args, settings) -> int` | function | 4232 | (no docstring) |
++| `main(argv, *, pending, launch) -> int` | function | 4262 | (no docstring) |
+ 
+ ## skills.phase.pytest.phase_selection — `skills/phase/pytest/phase_selection.py`
+ Components: phase.test_selection
+diff --git a/.devtools/components/receipts/b67d2993021442a88cebbb83efae287c.json b/.devtools/components/receipts/b67d2993021442a88cebbb83efae287c.json
+new file mode 100644
+index 00000000..4d6b11ae
+--- /dev/null
++++ b/.devtools/components/receipts/b67d2993021442a88cebbb83efae287c.json
+@@ -0,0 +1,70 @@
++{
++  "query": "plan obligation ids declared reviewed bytes",
++  "time": "2026-12-18T23:17:20.801101+00:00",
++  "head": "69294781112d72e3e8c7720843f92c072b33f92e",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/ci_matrix.py",
++    "devtools/comparison_dashboard.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/codex_hooks.py",
++    "skills/coders/scripts/trial_comparison.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/audit.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/feature_choices.py",
++    "skills/commit-checks/scripts/governed.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/commit-checks/scripts/regex_review.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dependency-exposure/scripts/partition_forecast.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/local_review.py",
++    "skills/milestone/process-phase/scripts/milestone_grants.py",
++    "skills/milestone/process-phase/scripts/milestone_intake.py",
++    "skills/milestone/process-phase/scripts/milestone_permissions.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/milestone/process-roadmap/scripts/dispatch.py",
++    "skills/milestone/process-roadmap/scripts/roadmap.py",
++    "skills/milestone/process-roadmap/scripts/worker.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "phase.state"
++    }
++  ],
++  "version": 1,
++  "id": "b67d2993021442a88cebbb83efae287c"
++}
+diff --git a/.devtools/components/scope-rulings/generated-dvtm.json b/.devtools/components/scope-rulings/generated-dvtm.json
+index f419ffee..acf865ad 100644
+--- a/.devtools/components/scope-rulings/generated-dvtm.json
++++ b/.devtools/components/scope-rulings/generated-dvtm.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "plugins/dvtm",
+   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-  "inventory_sha256": "71f840cf9ac6ab8e2a6abb8174015016269f72b6e923535c15691f95629fb677"
++  "inventory_sha256": "cd12fb6aae7ea1b3130b39add11b5a55be0423131fa9b06cefb67f0523790ef9"
+ }
+diff --git a/.devtools/components/scope-rulings/generated-dvtp.json b/.devtools/components/scope-rulings/generated-dvtp.json
+index 65c056fb..b96ad1de 100644
+--- a/.devtools/components/scope-rulings/generated-dvtp.json
++++ b/.devtools/components/scope-rulings/generated-dvtp.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "plugins/dvtp",
+   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-  "inventory_sha256": "d518be52666f873e4029b01e3ed743b3891f183d959815342073c100b562a7a2"
++  "inventory_sha256": "c403867848b59ddf31bf96a7826d1dac94f59b7f90cf3d80c51165921cbc676f"
+ }
+diff --git a/.devtools/components/scope.json b/.devtools/components/scope.json
+index 9a28c991..472fd403 100644
+--- a/.devtools/components/scope.json
++++ b/.devtools/components/scope.json
+@@ -137,16 +137,16 @@
+     {
+       "root": "plugins/dvtm",
+       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-      "inventory_sha256": "71f840cf9ac6ab8e2a6abb8174015016269f72b6e923535c15691f95629fb677",
++      "inventory_sha256": "cd12fb6aae7ea1b3130b39add11b5a55be0423131fa9b06cefb67f0523790ef9",
+       "ruling": ".devtools/components/scope-rulings/generated-dvtm.json",
+-      "ruling_sha256": "6d3e30affd7e2e5dc7d4499b0d0c97ab2c5c7b2c3ccd2f3dced8552cba9aa1eb"
++      "ruling_sha256": "5781e8bbf5525eda1c0d6aeb70b437c5a0289c9d79e7e4ff557ec9b941ee8b68"
+     },
+     {
+       "root": "plugins/dvtp",
+       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-      "inventory_sha256": "d518be52666f873e4029b01e3ed743b3891f183d959815342073c100b562a7a2",
++      "inventory_sha256": "c403867848b59ddf31bf96a7826d1dac94f59b7f90cf3d80c51165921cbc676f",
+       "ruling": ".devtools/components/scope-rulings/generated-dvtp.json",
+-      "ruling_sha256": "0e975903648f4cd0f43ab59c1719898395402e32b82e192f6850888a25f1e2d8"
++      "ruling_sha256": "0225148ef0d2617e27358a03b70e172e366595c531489e674c685d5d81340646"
+     }
+   ]
+ }
+diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
+index 23cf2d4f..e0fbcba1 100644
+--- a/.devtools/components/verification.json
++++ b/.devtools/components/verification.json
+@@ -1 +1 @@
+-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"ba406987e98bdeed0d34ce38edf04c338ab2d493fae7311412e9d944a309f2f6"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"8bdd97491613c6ef121905e699ce5db0ed4c11c795a474e4c3ee7bd6509485f8"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"0a2895741d4517afcd7827f9166401c0108d2bce49aed10c0a9ab995e91c64fa"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.dashboard","commits.check","milestone.preview","phase.state","phase.test_selection","plugins.parity","coders.attribution","coders.controller","commits.install","components.index","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"a4cbe14ac190bafeb3590d1c3e2e6508d25aee2988873caff7859e76817396a4"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","cleanup.scan","coders.attribution","commits.install","components.index","components.ontology","components.reach","handoff.notes","milestone.preview","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","plugins.parity","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"2c29edfe213a05dc6026bbc88cba2b8db6b748bcdea7db6fa4b9c6be22c8d04e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"8dcc20e4f43d3cbdcd5cb9a211b2ad7ce99e8df625e78edf55b6736e6322e840"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"97c182b56421668911af76890be235d5e325d569435e7718fadba04e74b340e9"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","commits.check","handoff.notes","sync.copies","cleanup.scan","coders.capture","coders.usage","commits.install","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","review.rounds","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"12809cfea980d7f1f4da8b574f6f7fb2299b144e292c5eff4ce6490e49a2ccaa"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","commits.check","phase.state","coders.capture","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","phase.state","cleanup.scan","components.index","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.ontology","milestone.intake","milestone.preview","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.usage","commits.audit","commits.install","components.index","components.reach","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","milestone.grants","plugins.parity","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"bc64219774798637ce026301eab21c274dd6e3b23cdfb79d74aa2f5e655d9b07"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.controller","coders.usage","commits.check","commits.install","components.reach","components.rules","phase.state","plugins.parity","routing.setup","cleanup.scan","coders.attribution","commits.audit","commits.choices","components.index","components.ontology","handoff.notes","milestone.permissions","phase.coder_pool","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.capture","coders.usage","components.reach","handoff.notes","migrate.from_gsd","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"cadcabfc049472d8559310041aadd476c01a221cc456fe614d88edbf66a0c1f0"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"fcad8a7aa9850f9da934c6bfa7e3fdddf69b6cb73c2721474b40eb1ffaed4ecd"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","phase.test_selection","review.rounds","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"08013a8ade012a6ce1cbe7f0eeddf91c0d33c343622e47bfb57262f3b94927b2"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"2b9265f65b045c273cc4f093955bee0b600aea15b4cdbbaa630f77cb30dac3e7"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"6a6dee24d0db03d1c88a1b388c01ac32a272701e381099d3476e3c516dd0d240"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.controller","components.reach","coders.capture","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"e6e9ec857d00f2366405579c64c9c28f9475e233f19636e469a3b3c91b8e11b1"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"effe5400500210398a069a6818404110274c5fd82ed1bc07f28ee9b7d5cb292e"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"793e95576d013fd4e87cb3ccef46294752c67ac141a496b5d31f0035c01462ca","version":1}
++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"ba406987e98bdeed0d34ce38edf04c338ab2d493fae7311412e9d944a309f2f6"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"8bdd97491613c6ef121905e699ce5db0ed4c11c795a474e4c3ee7bd6509485f8"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"0a2895741d4517afcd7827f9166401c0108d2bce49aed10c0a9ab995e91c64fa"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.dashboard","commits.check","milestone.preview","phase.state","phase.test_selection","plugins.parity","coders.attribution","coders.controller","commits.install","components.index","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"a4cbe14ac190bafeb3590d1c3e2e6508d25aee2988873caff7859e76817396a4"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","cleanup.scan","coders.attribution","commits.install","components.index","components.ontology","components.reach","handoff.notes","milestone.preview","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","plugins.parity","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"2c29edfe213a05dc6026bbc88cba2b8db6b748bcdea7db6fa4b9c6be22c8d04e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"8dcc20e4f43d3cbdcd5cb9a211b2ad7ce99e8df625e78edf55b6736e6322e840"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"97c182b56421668911af76890be235d5e325d569435e7718fadba04e74b340e9"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","commits.check","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.capture","coders.usage","commits.install","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"12809cfea980d7f1f4da8b574f6f7fb2299b144e292c5eff4ce6490e49a2ccaa"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","commits.check","phase.state","coders.capture","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","phase.state","cleanup.scan","components.index","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.ontology","milestone.intake","milestone.preview","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.usage","commits.audit","commits.install","components.index","components.reach","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","milestone.grants","plugins.parity","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"bc64219774798637ce026301eab21c274dd6e3b23cdfb79d74aa2f5e655d9b07"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.controller","coders.usage","commits.check","commits.install","components.reach","components.rules","phase.state","plugins.parity","routing.setup","cleanup.scan","coders.attribution","commits.audit","commits.choices","components.index","components.ontology","handoff.notes","milestone.permissions","phase.coder_pool","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.capture","coders.usage","components.reach","handoff.notes","migrate.from_gsd","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"cadcabfc049472d8559310041aadd476c01a221cc456fe614d88edbf66a0c1f0"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"fcad8a7aa9850f9da934c6bfa7e3fdddf69b6cb73c2721474b40eb1ffaed4ecd"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","phase.test_selection","review.rounds","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"08013a8ade012a6ce1cbe7f0eeddf91c0d33c343622e47bfb57262f3b94927b2"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"2b9265f65b045c273cc4f093955bee0b600aea15b4cdbbaa630f77cb30dac3e7"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"7c6653bad18e3ac081d50f3fa32b28a273d896535532c51428e01903c0fd9a11"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.controller","components.reach","coders.capture","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"e6e9ec857d00f2366405579c64c9c28f9475e233f19636e469a3b3c91b8e11b1"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"effe5400500210398a069a6818404110274c5fd82ed1bc07f28ee9b7d5cb292e"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"5f0161ced52fd453e8eccfac79c14fc67b49ace9faf7dbfba691385825ccd9d6","version":1}
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index b50a1f47..cd47fa29 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.93
++0.2.94
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index de4273c6..5ac21703 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.93",
++  "version": "0.2.94",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/process-milestone-phase/references/review-convergence.md b/plugins/dvtm/skills/process-milestone-phase/references/review-convergence.md
+index 73255f33..bbdbecdc 100644
+--- a/plugins/dvtm/skills/process-milestone-phase/references/review-convergence.md
++++ b/plugins/dvtm/skills/process-milestone-phase/references/review-convergence.md
+@@ -98,8 +98,9 @@ The owner judges any additional stop criterion and changes in scope.
+    reviewer reports each ID once and ends with one verdict. Only approval
+    without findings permits the line `No findings.` instead of the table.
+ 3. Reproduce each accepted report. Record `Action` separately from
+-   `Disposition`. Use `add` only with an existing `Obligation` such as
+-   `O1` or a declared roadmap requirement. For `add`, `simplify` or `cut`,
++   `Disposition`. Use `add` only with an existing `Obligation`: an `O1`
++   row or a `dvt-obligation` ID of the reviewed draft, such as `list`, or a
++   declared roadmap requirement. For `add`, `simplify` or `cut`,
+    start `open`, explain immediate completeness work under `Why now`,
+    then record `fixed`, the later repair commit under `Repaired at` and
+    the regression in Notes. For `defer` use `deferred` and name the
+diff --git a/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md b/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md
+index 781fb539..48d572be 100644
+--- a/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md
++++ b/plugins/dvtm/skills/process-milestone-phase/references/review-tool.md
+@@ -302,6 +302,9 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
+ 
+ Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+ and Prior repair. Commit these classifications against the unchanged draft.
++An `add` row cites an obligation of the draft the round read: an `O1` row or
++a column-one `dvt-obligation` ID outside a fence. `status` and the plan gate
++both read that draft from the brief's head, not the plan as it is now.
+ 
+ Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
+ illustrates two of the twelve numbered findings AGY returned. Record
+diff --git a/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py b/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py
+index dbe4834c..d8152f31 100755
+--- a/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py
++++ b/plugins/dvtm/skills/process-milestone-phase/scripts/review_tool.py
+@@ -3494,13 +3494,44 @@ def _requirement_items(value, *, inline):
+     yield value[start:].strip()
+ 
+ 
++def declared_obligations(text):
++    """IDs of dvt-obligation declarations, read as phase_tool.obligation_map reads them.
++
++    A declaration starts in column one outside backtick or tilde fences, so the
++    skill's fenced examples never authorize anything. A synced milestone helper
++    can run without phase_tool beside it, so the reading is mirrored here.
++    """
++    ids, fence = set(), None
++    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
++        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
++        if fence:
++            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
++                fence = None
++        elif marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
++            fence = marker[1]
++        elif line.startswith("dvt-obligation "):
++            try:
++                row = json.loads(line[len("dvt-obligation"):])
++            except ValueError:
++                continue
++            key = row.get("id") if isinstance(row, dict) else None
++            if isinstance(key, str) and key.strip() and key == key.strip():
++                ids.add(key)
++    return ids
++
++
+ def plan_obligations(blobs):
+-    """Scope additions to numbered milestone obligations or roadmap frontmatter."""
++    """Scope additions to the milestone plan's obligations or roadmap frontmatter.
++
++    A milestone plan's obligations are its O-numbered rows and the IDs its
++    dvt-obligation lines declare, which start-milestone allows to be words.
++    """
+     ids = set()
+     for path, data in blobs.items():
+         text = data.decode()
+         if not ROADMAP_PLAN.fullmatch(Path(path).name):
+             ids.update(re.findall(r"(?m)^[ \t|#*+-]*(O\d+[a-z]?)(?=\W|$)", text))
++            ids.update(declared_obligations(text))
+             continue
+         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
+         if len(front) != 3 or front[0].strip():
+@@ -3541,6 +3572,32 @@ def selected_in_history(root, rev, pathspec):
+                "-G^[[:space:]]*dvt-plan-review[[:space:]]*[{]", rev, "--", pathspec, check=False).stdout
+ 
+ 
++def reviewed_plan(root, brief):
++    """The plan files as the round read them, the bytes the plan gate checks.
++
++    Each file is taken from the brief's head commit or the disk, whichever
++    matches the digest the brief recorded, so a later draft cannot make status
++    disagree with milestone setup. With neither matching, the head's copy.
++    """
++    head, blobs = brief.get("head"), {}
++    for item in brief["files"]:
++        path = root / item["path"]
++        if not path.is_relative_to(root) or ".." in Path(item["path"]).parts or looks_secret(item["path"]):
++            continue
++        found = []
++        if isinstance(head, str) and re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", head):
++            proc = subprocess.run(["git", "--no-replace-objects", "cat-file", "blob", f"{head}:{item['path']}"],
++                                  cwd=root, capture_output=True, timeout=30)
++            if not proc.returncode:
++                found.append(proc.stdout)
++        if path.resolve() == path and path.is_file():
++            found.append(path.read_bytes())
++        match = [data for data in found if panel_digest(data) == item.get("sha256")]
++        if match or found:
++            blobs[item["path"]] = (match or found)[0]
++    return blobs
++
++
+ def plan_subject(root, out, brief):
+     """Recognize the input independently of round location or a removable selection line."""
+     if brief.get("subject") != "plan":
+@@ -4043,10 +4100,7 @@ def cmd_status(args, settings) -> int:
+         state = run_state(run)
+         options = {}
+         if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief):
+-            paths = [root / f["path"] for f in brief["files"]]
+-            options["obligations"] = plan_obligations({
+-                str(p): p.read_bytes() for p in paths if p.is_relative_to(root) and p.resolve() == p
+-                and p.is_file() and not looks_secret(str(p.relative_to(root)))})
++            options["obligations"] = plan_obligations(reviewed_plan(root, brief))
+             options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
+         rows, problems = ledger_problems(root, out, state == "done", **options)
+         if state == "not run":
+diff --git a/plugins/dvtm/skills/process-phase/references/review-convergence.md b/plugins/dvtm/skills/process-phase/references/review-convergence.md
+index 73255f33..bbdbecdc 100644
+--- a/plugins/dvtm/skills/process-phase/references/review-convergence.md
++++ b/plugins/dvtm/skills/process-phase/references/review-convergence.md
+@@ -98,8 +98,9 @@ The owner judges any additional stop criterion and changes in scope.
+    reviewer reports each ID once and ends with one verdict. Only approval
+    without findings permits the line `No findings.` instead of the table.
+ 3. Reproduce each accepted report. Record `Action` separately from
+-   `Disposition`. Use `add` only with an existing `Obligation` such as
+-   `O1` or a declared roadmap requirement. For `add`, `simplify` or `cut`,
++   `Disposition`. Use `add` only with an existing `Obligation`: an `O1`
++   row or a `dvt-obligation` ID of the reviewed draft, such as `list`, or a
++   declared roadmap requirement. For `add`, `simplify` or `cut`,
+    start `open`, explain immediate completeness work under `Why now`,
+    then record `fixed`, the later repair commit under `Repaired at` and
+    the regression in Notes. For `defer` use `deferred` and name the
+diff --git a/plugins/dvtm/skills/process-phase/references/review-tool.md b/plugins/dvtm/skills/process-phase/references/review-tool.md
+index 781fb539..48d572be 100644
+--- a/plugins/dvtm/skills/process-phase/references/review-tool.md
++++ b/plugins/dvtm/skills/process-phase/references/review-tool.md
+@@ -302,6 +302,9 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
+ 
+ Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+ and Prior repair. Commit these classifications against the unchanged draft.
++An `add` row cites an obligation of the draft the round read: an `O1` row or
++a column-one `dvt-obligation` ID outside a fence. `status` and the plan gate
++both read that draft from the brief's head, not the plan as it is now.
+ 
+ Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
+ illustrates two of the twelve numbered findings AGY returned. Record
+diff --git a/plugins/dvtm/skills/process-phase/scripts/review_tool.py b/plugins/dvtm/skills/process-phase/scripts/review_tool.py
+index dbe4834c..d8152f31 100755
+--- a/plugins/dvtm/skills/process-phase/scripts/review_tool.py
++++ b/plugins/dvtm/skills/process-phase/scripts/review_tool.py
+@@ -3494,13 +3494,44 @@ def _requirement_items(value, *, inline):
+     yield value[start:].strip()
+ 
+ 
++def declared_obligations(text):
++    """IDs of dvt-obligation declarations, read as phase_tool.obligation_map reads them.
++
++    A declaration starts in column one outside backtick or tilde fences, so the
++    skill's fenced examples never authorize anything. A synced milestone helper
++    can run without phase_tool beside it, so the reading is mirrored here.
++    """
++    ids, fence = set(), None
++    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
++        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
++        if fence:
++            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
++                fence = None
++        elif marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
++            fence = marker[1]
++        elif line.startswith("dvt-obligation "):
++            try:
++                row = json.loads(line[len("dvt-obligation"):])
++            except ValueError:
++                continue
++            key = row.get("id") if isinstance(row, dict) else None
++            if isinstance(key, str) and key.strip() and key == key.strip():
++                ids.add(key)
++    return ids
++
++
+ def plan_obligations(blobs):
+-    """Scope additions to numbered milestone obligations or roadmap frontmatter."""
++    """Scope additions to the milestone plan's obligations or roadmap frontmatter.
++
++    A milestone plan's obligations are its O-numbered rows and the IDs its
++    dvt-obligation lines declare, which start-milestone allows to be words.
++    """
+     ids = set()
+     for path, data in blobs.items():
+         text = data.decode()
+         if not ROADMAP_PLAN.fullmatch(Path(path).name):
+             ids.update(re.findall(r"(?m)^[ \t|#*+-]*(O\d+[a-z]?)(?=\W|$)", text))
++            ids.update(declared_obligations(text))
+             continue
+         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
+         if len(front) != 3 or front[0].strip():
+@@ -3541,6 +3572,32 @@ def selected_in_history(root, rev, pathspec):
+                "-G^[[:space:]]*dvt-plan-review[[:space:]]*[{]", rev, "--", pathspec, check=False).stdout
+ 
+ 
++def reviewed_plan(root, brief):
++    """The plan files as the round read them, the bytes the plan gate checks.
++
++    Each file is taken from the brief's head commit or the disk, whichever
++    matches the digest the brief recorded, so a later draft cannot make status
++    disagree with milestone setup. With neither matching, the head's copy.
++    """
++    head, blobs = brief.get("head"), {}
++    for item in brief["files"]:
++        path = root / item["path"]
++        if not path.is_relative_to(root) or ".." in Path(item["path"]).parts or looks_secret(item["path"]):
++            continue
++        found = []
++        if isinstance(head, str) and re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", head):
++            proc = subprocess.run(["git", "--no-replace-objects", "cat-file", "blob", f"{head}:{item['path']}"],
++                                  cwd=root, capture_output=True, timeout=30)
++            if not proc.returncode:
++                found.append(proc.stdout)
++        if path.resolve() == path and path.is_file():
++            found.append(path.read_bytes())
++        match = [data for data in found if panel_digest(data) == item.get("sha256")]
++        if match or found:
++            blobs[item["path"]] = (match or found)[0]
++    return blobs
++
++
+ def plan_subject(root, out, brief):
+     """Recognize the input independently of round location or a removable selection line."""
+     if brief.get("subject") != "plan":
+@@ -4043,10 +4100,7 @@ def cmd_status(args, settings) -> int:
+         state = run_state(run)
+         options = {}
+         if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief):
+-            paths = [root / f["path"] for f in brief["files"]]
+-            options["obligations"] = plan_obligations({
+-                str(p): p.read_bytes() for p in paths if p.is_relative_to(root) and p.resolve() == p
+-                and p.is_file() and not looks_secret(str(p.relative_to(root)))})
++            options["obligations"] = plan_obligations(reviewed_plan(root, brief))
+             options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
+         rows, problems = ledger_problems(root, out, state == "done", **options)
+         if state == "not run":
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 747dfcd5..df87fefe 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.93",
++  "version": "0.2.94",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/process-milestone-phase/references/review-convergence.md b/plugins/dvtp/skills/process-milestone-phase/references/review-convergence.md
+index 73255f33..bbdbecdc 100644
+--- a/plugins/dvtp/skills/process-milestone-phase/references/review-convergence.md
++++ b/plugins/dvtp/skills/process-milestone-phase/references/review-convergence.md
+@@ -98,8 +98,9 @@ The owner judges any additional stop criterion and changes in scope.
+    reviewer reports each ID once and ends with one verdict. Only approval
+    without findings permits the line `No findings.` instead of the table.
+ 3. Reproduce each accepted report. Record `Action` separately from
+-   `Disposition`. Use `add` only with an existing `Obligation` such as
+-   `O1` or a declared roadmap requirement. For `add`, `simplify` or `cut`,
++   `Disposition`. Use `add` only with an existing `Obligation`: an `O1`
++   row or a `dvt-obligation` ID of the reviewed draft, such as `list`, or a
++   declared roadmap requirement. For `add`, `simplify` or `cut`,
+    start `open`, explain immediate completeness work under `Why now`,
+    then record `fixed`, the later repair commit under `Repaired at` and
+    the regression in Notes. For `defer` use `deferred` and name the
+diff --git a/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md b/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md
+index 781fb539..48d572be 100644
+--- a/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md
++++ b/plugins/dvtp/skills/process-milestone-phase/references/review-tool.md
+@@ -302,6 +302,9 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
+ 
+ Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+ and Prior repair. Commit these classifications against the unchanged draft.
++An `add` row cites an obligation of the draft the round read: an `O1` row or
++a column-one `dvt-obligation` ID outside a fence. `status` and the plan gate
++both read that draft from the brief's head, not the plan as it is now.
+ 
+ Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
+ illustrates two of the twelve numbered findings AGY returned. Record
+diff --git a/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py b/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py
+index dbe4834c..d8152f31 100755
+--- a/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py
++++ b/plugins/dvtp/skills/process-milestone-phase/scripts/review_tool.py
+@@ -3494,13 +3494,44 @@ def _requirement_items(value, *, inline):
+     yield value[start:].strip()
+ 
+ 
++def declared_obligations(text):
++    """IDs of dvt-obligation declarations, read as phase_tool.obligation_map reads them.
++
++    A declaration starts in column one outside backtick or tilde fences, so the
++    skill's fenced examples never authorize anything. A synced milestone helper
++    can run without phase_tool beside it, so the reading is mirrored here.
++    """
++    ids, fence = set(), None
++    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
++        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
++        if fence:
++            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
++                fence = None
++        elif marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
++            fence = marker[1]
++        elif line.startswith("dvt-obligation "):
++            try:
++                row = json.loads(line[len("dvt-obligation"):])
++            except ValueError:
++                continue
++            key = row.get("id") if isinstance(row, dict) else None
++            if isinstance(key, str) and key.strip() and key == key.strip():
++                ids.add(key)
++    return ids
++
++
+ def plan_obligations(blobs):
+-    """Scope additions to numbered milestone obligations or roadmap frontmatter."""
++    """Scope additions to the milestone plan's obligations or roadmap frontmatter.
++
++    A milestone plan's obligations are its O-numbered rows and the IDs its
++    dvt-obligation lines declare, which start-milestone allows to be words.
++    """
+     ids = set()
+     for path, data in blobs.items():
+         text = data.decode()
+         if not ROADMAP_PLAN.fullmatch(Path(path).name):
+             ids.update(re.findall(r"(?m)^[ \t|#*+-]*(O\d+[a-z]?)(?=\W|$)", text))
++            ids.update(declared_obligations(text))
+             continue
+         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
+         if len(front) != 3 or front[0].strip():
+@@ -3541,6 +3572,32 @@ def selected_in_history(root, rev, pathspec):
+                "-G^[[:space:]]*dvt-plan-review[[:space:]]*[{]", rev, "--", pathspec, check=False).stdout
+ 
+ 
++def reviewed_plan(root, brief):
++    """The plan files as the round read them, the bytes the plan gate checks.
++
++    Each file is taken from the brief's head commit or the disk, whichever
++    matches the digest the brief recorded, so a later draft cannot make status
++    disagree with milestone setup. With neither matching, the head's copy.
++    """
++    head, blobs = brief.get("head"), {}
++    for item in brief["files"]:
++        path = root / item["path"]
++        if not path.is_relative_to(root) or ".." in Path(item["path"]).parts or looks_secret(item["path"]):
++            continue
++        found = []
++        if isinstance(head, str) and re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", head):
++            proc = subprocess.run(["git", "--no-replace-objects", "cat-file", "blob", f"{head}:{item['path']}"],
++                                  cwd=root, capture_output=True, timeout=30)
++            if not proc.returncode:
++                found.append(proc.stdout)
++        if path.resolve() == path and path.is_file():
++            found.append(path.read_bytes())
++        match = [data for data in found if panel_digest(data) == item.get("sha256")]
++        if match or found:
++            blobs[item["path"]] = (match or found)[0]
++    return blobs
++
++
+ def plan_subject(root, out, brief):
+     """Recognize the input independently of round location or a removable selection line."""
+     if brief.get("subject") != "plan":
+@@ -4043,10 +4100,7 @@ def cmd_status(args, settings) -> int:
+         state = run_state(run)
+         options = {}
+         if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief):
+-            paths = [root / f["path"] for f in brief["files"]]
+-            options["obligations"] = plan_obligations({
+-                str(p): p.read_bytes() for p in paths if p.is_relative_to(root) and p.resolve() == p
+-                and p.is_file() and not looks_secret(str(p.relative_to(root)))})
++            options["obligations"] = plan_obligations(reviewed_plan(root, brief))
+             options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
+         rows, problems = ledger_problems(root, out, state == "done", **options)
+         if state == "not run":
+diff --git a/plugins/dvtp/skills/process-phase/references/review-convergence.md b/plugins/dvtp/skills/process-phase/references/review-convergence.md
+index 73255f33..bbdbecdc 100644
+--- a/plugins/dvtp/skills/process-phase/references/review-convergence.md
++++ b/plugins/dvtp/skills/process-phase/references/review-convergence.md
+@@ -98,8 +98,9 @@ The owner judges any additional stop criterion and changes in scope.
+    reviewer reports each ID once and ends with one verdict. Only approval
+    without findings permits the line `No findings.` instead of the table.
+ 3. Reproduce each accepted report. Record `Action` separately from
+-   `Disposition`. Use `add` only with an existing `Obligation` such as
+-   `O1` or a declared roadmap requirement. For `add`, `simplify` or `cut`,
++   `Disposition`. Use `add` only with an existing `Obligation`: an `O1`
++   row or a `dvt-obligation` ID of the reviewed draft, such as `list`, or a
++   declared roadmap requirement. For `add`, `simplify` or `cut`,
+    start `open`, explain immediate completeness work under `Why now`,
+    then record `fixed`, the later repair commit under `Repaired at` and
+    the regression in Notes. For `defer` use `deferred` and name the
+diff --git a/plugins/dvtp/skills/process-phase/references/review-tool.md b/plugins/dvtp/skills/process-phase/references/review-tool.md
+index 781fb539..48d572be 100644
+--- a/plugins/dvtp/skills/process-phase/references/review-tool.md
++++ b/plugins/dvtp/skills/process-phase/references/review-tool.md
+@@ -302,6 +302,9 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
+ 
+ Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+ and Prior repair. Commit these classifications against the unchanged draft.
++An `add` row cites an obligation of the draft the round read: an `O1` row or
++a column-one `dvt-obligation` ID outside a fence. `status` and the plan gate
++both read that draft from the brief's head, not the plan as it is now.
+ 
+ Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
+ illustrates two of the twelve numbered findings AGY returned. Record
+diff --git a/plugins/dvtp/skills/process-phase/scripts/review_tool.py b/plugins/dvtp/skills/process-phase/scripts/review_tool.py
+index dbe4834c..d8152f31 100755
+--- a/plugins/dvtp/skills/process-phase/scripts/review_tool.py
++++ b/plugins/dvtp/skills/process-phase/scripts/review_tool.py
+@@ -3494,13 +3494,44 @@ def _requirement_items(value, *, inline):
+     yield value[start:].strip()
+ 
+ 
++def declared_obligations(text):
++    """IDs of dvt-obligation declarations, read as phase_tool.obligation_map reads them.
++
++    A declaration starts in column one outside backtick or tilde fences, so the
++    skill's fenced examples never authorize anything. A synced milestone helper
++    can run without phase_tool beside it, so the reading is mirrored here.
++    """
++    ids, fence = set(), None
++    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
++        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
++        if fence:
++            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
++                fence = None
++        elif marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
++            fence = marker[1]
++        elif line.startswith("dvt-obligation "):
++            try:
++                row = json.loads(line[len("dvt-obligation"):])
++            except ValueError:
++                continue
++            key = row.get("id") if isinstance(row, dict) else None
++            if isinstance(key, str) and key.strip() and key == key.strip():
++                ids.add(key)
++    return ids
++
++
+ def plan_obligations(blobs):
+-    """Scope additions to numbered milestone obligations or roadmap frontmatter."""
++    """Scope additions to the milestone plan's obligations or roadmap frontmatter.
++
++    A milestone plan's obligations are its O-numbered rows and the IDs its
++    dvt-obligation lines declare, which start-milestone allows to be words.
++    """
+     ids = set()
+     for path, data in blobs.items():
+         text = data.decode()
+         if not ROADMAP_PLAN.fullmatch(Path(path).name):
+             ids.update(re.findall(r"(?m)^[ \t|#*+-]*(O\d+[a-z]?)(?=\W|$)", text))
++            ids.update(declared_obligations(text))
+             continue
+         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
+         if len(front) != 3 or front[0].strip():
+@@ -3541,6 +3572,32 @@ def selected_in_history(root, rev, pathspec):
+                "-G^[[:space:]]*dvt-plan-review[[:space:]]*[{]", rev, "--", pathspec, check=False).stdout
+ 
+ 
++def reviewed_plan(root, brief):
++    """The plan files as the round read them, the bytes the plan gate checks.
++
++    Each file is taken from the brief's head commit or the disk, whichever
++    matches the digest the brief recorded, so a later draft cannot make status
++    disagree with milestone setup. With neither matching, the head's copy.
++    """
++    head, blobs = brief.get("head"), {}
++    for item in brief["files"]:
++        path = root / item["path"]
++        if not path.is_relative_to(root) or ".." in Path(item["path"]).parts or looks_secret(item["path"]):
++            continue
++        found = []
++        if isinstance(head, str) and re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", head):
++            proc = subprocess.run(["git", "--no-replace-objects", "cat-file", "blob", f"{head}:{item['path']}"],
++                                  cwd=root, capture_output=True, timeout=30)
++            if not proc.returncode:
++                found.append(proc.stdout)
++        if path.resolve() == path and path.is_file():
++            found.append(path.read_bytes())
++        match = [data for data in found if panel_digest(data) == item.get("sha256")]
++        if match or found:
++            blobs[item["path"]] = (match or found)[0]
++    return blobs
++
++
+ def plan_subject(root, out, brief):
+     """Recognize the input independently of round location or a removable selection line."""
+     if brief.get("subject") != "plan":
+@@ -4043,10 +4100,7 @@ def cmd_status(args, settings) -> int:
+         state = run_state(run)
+         options = {}
+         if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief):
+-            paths = [root / f["path"] for f in brief["files"]]
+-            options["obligations"] = plan_obligations({
+-                str(p): p.read_bytes() for p in paths if p.is_relative_to(root) and p.resolve() == p
+-                and p.is_file() and not looks_secret(str(p.relative_to(root)))})
++            options["obligations"] = plan_obligations(reviewed_plan(root, brief))
+             options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
+         rows, problems = ledger_problems(root, out, state == "done", **options)
+         if state == "not run":
+diff --git a/skills/milestone/process-phase/references/review-convergence.md b/skills/milestone/process-phase/references/review-convergence.md
+index 73255f33..bbdbecdc 100644
+--- a/skills/milestone/process-phase/references/review-convergence.md
++++ b/skills/milestone/process-phase/references/review-convergence.md
+@@ -98,8 +98,9 @@ The owner judges any additional stop criterion and changes in scope.
+    reviewer reports each ID once and ends with one verdict. Only approval
+    without findings permits the line `No findings.` instead of the table.
+ 3. Reproduce each accepted report. Record `Action` separately from
+-   `Disposition`. Use `add` only with an existing `Obligation` such as
+-   `O1` or a declared roadmap requirement. For `add`, `simplify` or `cut`,
++   `Disposition`. Use `add` only with an existing `Obligation`: an `O1`
++   row or a `dvt-obligation` ID of the reviewed draft, such as `list`, or a
++   declared roadmap requirement. For `add`, `simplify` or `cut`,
+    start `open`, explain immediate completeness work under `Why now`,
+    then record `fixed`, the later repair commit under `Repaired at` and
+    the regression in Notes. For `defer` use `deferred` and name the
+diff --git a/skills/milestone/process-phase/references/review-tool.md b/skills/milestone/process-phase/references/review-tool.md
+index 4983a6ec..9f55245c 100644
+--- a/skills/milestone/process-phase/references/review-tool.md
++++ b/skills/milestone/process-phase/references/review-tool.md
+@@ -302,6 +302,9 @@ the review, never by the reviewer: one row per finding, under the reviewer's id.
+ 
+ Managed plan ledgers also carry Seat, Action, Obligation, Target, Why now
+ and Prior repair. Commit these classifications against the unchanged draft.
++An `add` row cites an obligation of the draft the round read: an `O1` row or
++a column-one `dvt-obligation` ID outside a fence. `status` and the plan gate
++both read that draft from the brief's head, not the plan as it is now.
+ 
+ Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
+ illustrates two of the twelve numbered findings AGY returned. Record
+diff --git a/skills/milestone/process-phase/scripts/review_tool.py b/skills/milestone/process-phase/scripts/review_tool.py
+index dbe4834c..d8152f31 100755
+--- a/skills/milestone/process-phase/scripts/review_tool.py
++++ b/skills/milestone/process-phase/scripts/review_tool.py
+@@ -3494,13 +3494,44 @@ def _requirement_items(value, *, inline):
+     yield value[start:].strip()
+ 
+ 
++def declared_obligations(text):
++    """IDs of dvt-obligation declarations, read as phase_tool.obligation_map reads them.
++
++    A declaration starts in column one outside backtick or tilde fences, so the
++    skill's fenced examples never authorize anything. A synced milestone helper
++    can run without phase_tool beside it, so the reading is mirrored here.
++    """
++    ids, fence = set(), None
++    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
++        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
++        if fence:
++            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
++                fence = None
++        elif marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
++            fence = marker[1]
++        elif line.startswith("dvt-obligation "):
++            try:
++                row = json.loads(line[len("dvt-obligation"):])
++            except ValueError:
++                continue
++            key = row.get("id") if isinstance(row, dict) else None
++            if isinstance(key, str) and key.strip() and key == key.strip():
++                ids.add(key)
++    return ids
++
++
+ def plan_obligations(blobs):
+-    """Scope additions to numbered milestone obligations or roadmap frontmatter."""
++    """Scope additions to the milestone plan's obligations or roadmap frontmatter.
++
++    A milestone plan's obligations are its O-numbered rows and the IDs its
++    dvt-obligation lines declare, which start-milestone allows to be words.
++    """
+     ids = set()
+     for path, data in blobs.items():
+         text = data.decode()
+         if not ROADMAP_PLAN.fullmatch(Path(path).name):
+             ids.update(re.findall(r"(?m)^[ \t|#*+-]*(O\d+[a-z]?)(?=\W|$)", text))
++            ids.update(declared_obligations(text))
+             continue
+         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
+         if len(front) != 3 or front[0].strip():
+@@ -3541,6 +3572,32 @@ def selected_in_history(root, rev, pathspec):
+                "-G^[[:space:]]*dvt-plan-review[[:space:]]*[{]", rev, "--", pathspec, check=False).stdout
+ 
+ 
++def reviewed_plan(root, brief):
++    """The plan files as the round read them, the bytes the plan gate checks.
++
++    Each file is taken from the brief's head commit or the disk, whichever
++    matches the digest the brief recorded, so a later draft cannot make status
++    disagree with milestone setup. With neither matching, the head's copy.
++    """
++    head, blobs = brief.get("head"), {}
++    for item in brief["files"]:
++        path = root / item["path"]
++        if not path.is_relative_to(root) or ".." in Path(item["path"]).parts or looks_secret(item["path"]):
++            continue
++        found = []
++        if isinstance(head, str) and re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", head):
++            proc = subprocess.run(["git", "--no-replace-objects", "cat-file", "blob", f"{head}:{item['path']}"],
++                                  cwd=root, capture_output=True, timeout=30)
++            if not proc.returncode:
++                found.append(proc.stdout)
++        if path.resolve() == path and path.is_file():
++            found.append(path.read_bytes())
++        match = [data for data in found if panel_digest(data) == item.get("sha256")]
++        if match or found:
++            blobs[item["path"]] = (match or found)[0]
++    return blobs
++
++
+ def plan_subject(root, out, brief):
+     """Recognize the input independently of round location or a removable selection line."""
+     if brief.get("subject") != "plan":
+@@ -4043,10 +4100,7 @@ def cmd_status(args, settings) -> int:
+         state = run_state(run)
+         options = {}
+         if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief):
+-            paths = [root / f["path"] for f in brief["files"]]
+-            options["obligations"] = plan_obligations({
+-                str(p): p.read_bytes() for p in paths if p.is_relative_to(root) and p.resolve() == p
+-                and p.is_file() and not looks_secret(str(p.relative_to(root)))})
++            options["obligations"] = plan_obligations(reviewed_plan(root, brief))
+             options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
+         rows, problems = ledger_problems(root, out, state == "done", **options)
+         if state == "not run":
+diff --git a/skills/phase/process-phase/scripts/review_tool.py b/skills/phase/process-phase/scripts/review_tool.py
+index dbe4834c..d8152f31 100755
+--- a/skills/phase/process-phase/scripts/review_tool.py
++++ b/skills/phase/process-phase/scripts/review_tool.py
+@@ -3494,13 +3494,44 @@ def _requirement_items(value, *, inline):
+     yield value[start:].strip()
+ 
+ 
++def declared_obligations(text):
++    """IDs of dvt-obligation declarations, read as phase_tool.obligation_map reads them.
++
++    A declaration starts in column one outside backtick or tilde fences, so the
++    skill's fenced examples never authorize anything. A synced milestone helper
++    can run without phase_tool beside it, so the reading is mirrored here.
++    """
++    ids, fence = set(), None
++    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
++        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
++        if fence:
++            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
++                fence = None
++        elif marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
++            fence = marker[1]
++        elif line.startswith("dvt-obligation "):
++            try:
++                row = json.loads(line[len("dvt-obligation"):])
++            except ValueError:
++                continue
++            key = row.get("id") if isinstance(row, dict) else None
++            if isinstance(key, str) and key.strip() and key == key.strip():
++                ids.add(key)
++    return ids
++
++
+ def plan_obligations(blobs):
+-    """Scope additions to numbered milestone obligations or roadmap frontmatter."""
++    """Scope additions to the milestone plan's obligations or roadmap frontmatter.
++
++    A milestone plan's obligations are its O-numbered rows and the IDs its
++    dvt-obligation lines declare, which start-milestone allows to be words.
++    """
+     ids = set()
+     for path, data in blobs.items():
+         text = data.decode()
+         if not ROADMAP_PLAN.fullmatch(Path(path).name):
+             ids.update(re.findall(r"(?m)^[ \t|#*+-]*(O\d+[a-z]?)(?=\W|$)", text))
++            ids.update(declared_obligations(text))
+             continue
+         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
+         if len(front) != 3 or front[0].strip():
+@@ -3541,6 +3572,32 @@ def selected_in_history(root, rev, pathspec):
+                "-G^[[:space:]]*dvt-plan-review[[:space:]]*[{]", rev, "--", pathspec, check=False).stdout
+ 
+ 
++def reviewed_plan(root, brief):
++    """The plan files as the round read them, the bytes the plan gate checks.
++
++    Each file is taken from the brief's head commit or the disk, whichever
++    matches the digest the brief recorded, so a later draft cannot make status
++    disagree with milestone setup. With neither matching, the head's copy.
++    """
++    head, blobs = brief.get("head"), {}
++    for item in brief["files"]:
++        path = root / item["path"]
++        if not path.is_relative_to(root) or ".." in Path(item["path"]).parts or looks_secret(item["path"]):
++            continue
++        found = []
++        if isinstance(head, str) and re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", head):
++            proc = subprocess.run(["git", "--no-replace-objects", "cat-file", "blob", f"{head}:{item['path']}"],
++                                  cwd=root, capture_output=True, timeout=30)
++            if not proc.returncode:
++                found.append(proc.stdout)
++        if path.resolve() == path and path.is_file():
++            found.append(path.read_bytes())
++        match = [data for data in found if panel_digest(data) == item.get("sha256")]
++        if match or found:
++            blobs[item["path"]] = (match or found)[0]
++    return blobs
++
++
+ def plan_subject(root, out, brief):
+     """Recognize the input independently of round location or a removable selection line."""
+     if brief.get("subject") != "plan":
+@@ -4043,10 +4100,7 @@ def cmd_status(args, settings) -> int:
+         state = run_state(run)
+         options = {}
+         if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief):
+-            paths = [root / f["path"] for f in brief["files"]]
+-            options["obligations"] = plan_obligations({
+-                str(p): p.read_bytes() for p in paths if p.is_relative_to(root) and p.resolve() == p
+-                and p.is_file() and not looks_secret(str(p.relative_to(root)))})
++            options["obligations"] = plan_obligations(reviewed_plan(root, brief))
+             options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
+         rows, problems = ledger_problems(root, out, state == "done", **options)
+         if state == "not run":
+diff --git a/tests/test_review_tool.py b/tests/test_review_tool.py
+index 59333b63..dd9aa8a1 100644
+--- a/tests/test_review_tool.py
++++ b/tests/test_review_tool.py
+@@ -3284,6 +3284,47 @@ def test_plan_triage_authorized_requirements(panel):
+     assert obligations(plans) == {"REQ-CORE-001", "REQ-CORE-002"}
+ 
+ 
++def test_plan_triage_declared_obligations(panel, tmp_path):
++    # Issue 226: the start-milestone example declares word IDs with dvt-obligation lines.
++    obligations, check = panel[0]["plan_obligations"], panel[0]["check_ledger"]
++    plan = (b"# Plan\n\n### Phase 1\n\n"
++            b'dvt-obligation {"id":"list","producer":"phase-1","consumer":"phase-1"}\r\n'
++            b'dvt-obligation {"id":"csv","defer":"export milestone"}\n'
++            b"O3 Numbered rows still count\n"
++            b'  dvt-obligation {"id":"indented"}\nprefix dvt-obligation {"id":"inline"}\n'
++            b'dvt-obligation not json\ndvt-obligation {"id":7}\ndvt-obligation {"id":" pad"}\n'
++            b'```text\ndvt-obligation {"id":"example"}\n```\n'
++            b'~~~~\n```\ndvt-obligation {"id":"nested"}\n~~~~\n')
++    assert obligations({"notes/m-plan.md": plan}) == {"list", "csv", "O3"}
++    row = plan_row(Action="add", Obligation="list", Target="", Disposition="open")
++    assert not check(tmp_path, plan_ledger(row), False, plan_answers={"codex": DEFECT},
++                     obligations=obligations({"notes/m-plan.md": plan}))[1]
++    assert "codex/F1: cite an authorized obligation" in check(
++        tmp_path, plan_ledger(dict(row, Obligation="example")), False, plan_answers={"codex": DEFECT},
++        obligations=obligations({"notes/m-plan.md": plan}))[1]
++    # Roadmap plans keep reading only their frontmatter.
++    assert not obligations({"01-01-PLAN.md": plan})
++
++
++def test_plan_triage_status_reads_the_reviewed_obligations(project):
++    # Issue 226: status and the plan gate resolve obligations against the same reviewed bytes.
++    folder = "notes/reviews/plan-r1"
++    plan = project / "notes/plan.md"
++    plan.write_text('# Plan\n\ndvt-obligation {"id":"list","producer":"phase-1","consumer":"phase-1"}\n')
++    commit(project, "draft")
++    assert plan_brief(project, folder)[0] == 0
++    assert review(project, "run", folder, "--wait", FAKE_REVIEW=DEFECT)[0] == 0
++    ledger = project / folder / "FINDINGS.md"
++    ledger.write_text(plan_ledger(plan_row(Action="add", Obligation="list", Target="", Disposition="open")))
++    code, output = review(project, "status", folder, "--format", "json")
++    assert "cite an authorized obligation" not in output, output
++    plan.write_text('# Plan\n\ndvt-obligation {"id":"O1","producer":"phase-1","consumer":"phase-1"}\n')
++    commit(project, "renumber")
++    ledger.write_text(plan_ledger(plan_row(Action="add", Obligation="O1", Target="", Disposition="open")))
++    code, output = review(project, "status", folder, "--format", "json")
++    assert "codex/F1: cite an authorized obligation" in output, output
++
++
+ @pytest.mark.parametrize("item", ["### F1 — Missing check", "- F1 – Missing check", "1. F1 - Missing check",
+                                   "- **F1.** Missing check\n| F1 | blocking |\n`F1` also fails here."])
+ def test_plan_triage_r1_regression_declarations(tmp_path, item):

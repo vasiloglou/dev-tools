@@ -98,8 +98,9 @@ The owner judges any additional stop criterion and changes in scope.
    reviewer reports each ID once and ends with one verdict. Only approval
    without findings permits the line `No findings.` instead of the table.
 3. Reproduce each accepted report. Record `Action` separately from
-   `Disposition`. Use `add` only with an existing `Obligation` such as
-   `O1` or a declared roadmap requirement. For `add`, `simplify` or `cut`,
+   `Disposition`. Use `add` only with an existing `Obligation`: an `O1`
+   row or a `dvt-obligation` ID of the reviewed draft, such as `list`, or a
+   declared roadmap requirement. For `add`, `simplify` or `cut`,
    start `open`, explain immediate completeness work under `Why now`,
    then record `fixed`, the later repair commit under `Repaired at` and
    the regression in Notes. For `defer` use `deferred` and name the

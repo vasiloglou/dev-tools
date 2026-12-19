@@ -3494,13 +3494,72 @@ def _requirement_items(value, *, inline):
     yield value[start:].strip()
 
 
+def unfenced_plan_lines(text):
+    """Yield the lines outside backtick and tilde fences, as phase_tool.unfenced_lines reads them.
+
+    A synced milestone helper can run without phase_tool beside it, so the
+    reading is mirrored here.
+    """
+    fence = None
+    for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+        marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
+        if fence:
+            if marker and marker[1].startswith(fence) and not line[marker.end():].strip():
+                fence = None
+        elif marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
+            fence = marker[1]
+        else:
+            yield line
+
+
+def declared_obligations(text):
+    """IDs of dvt-obligation declarations, under phase_tool.obligation_map's contract.
+
+    A declaration starts in column one outside a fence, so fenced examples
+    authorize nothing. Where obligation_map would refuse the plan (a repeated
+    field, a missing producer, consumer or deferral, a repeated ID, JSON too
+    deep to read), no declared ID is authorized. A ledger cell is read
+    stripped, so each ID is authorized in its stripped form.
+    """
+    def fields(pairs):
+        if len(dict(pairs)) != len(pairs):
+            raise ValueError("duplicate planning field")
+        return dict(pairs)
+
+    ids, seen = set(), set()
+    try:
+        for line in unfenced_plan_lines(text):
+            if not line.startswith("dvt-obligation "):
+                continue
+            row = json.loads(line[len("dvt-obligation"):], object_pairs_hook=fields)
+            if not isinstance(row, dict):
+                return set()
+            need = {"id", "defer"} if "defer" in row else {"id", "producer", "consumer"}
+            if (not need <= row.keys() <= need | {"scope"}
+                    or any(not isinstance(v, str) or not v.strip() for v in row.values())
+                    or row["id"] in seen):
+                return set()
+            seen.add(row["id"])
+            # Ledger cells are read stripped, so an ID is cited by its stripped form.
+            ids.add(row["id"].strip())
+    except (ValueError, RecursionError):
+        return set()
+    return ids
+
+
 def plan_obligations(blobs):
-    """Scope additions to numbered milestone obligations or roadmap frontmatter."""
+    """Scope additions to the milestone plan's obligations or roadmap frontmatter.
+
+    A milestone plan's obligations are its O-numbered rows and the IDs its
+    dvt-obligation lines declare, which start-milestone allows to be words.
+    """
     ids = set()
     for path, data in blobs.items():
         text = data.decode()
         if not ROADMAP_PLAN.fullmatch(Path(path).name):
-            ids.update(re.findall(r"(?m)^[ \t|#*+-]*(O\d+[a-z]?)(?=\W|$)", text))
+            ids.update(re.findall(r"(?m)^[ \t|#*+-]*(O\d+[a-z]?)(?=\W|$)",
+                                  "\n".join(unfenced_plan_lines(text))))
+            ids.update(declared_obligations(text))
             continue
         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
         if len(front) != 3 or front[0].strip():
@@ -3539,6 +3598,33 @@ PLAN_FILES = {"brief.json", "BRIEF.md", "review.md", "FINDINGS.md", "run.json", 
 def selected_in_history(root, rev, pathspec):
     return git(root, "--no-replace-objects", "log", "-1", "--format=%H", "--no-ext-diff", "--no-textconv",
                "-G^[[:space:]]*dvt-plan-review[[:space:]]*[{]", rev, "--", pathspec, check=False).stdout
+
+
+def reviewed_plan(root, brief):
+    """The plan files as the round read them, the bytes the plan gate checks.
+
+    Each file is taken from the brief's head commit or the disk, whichever
+    matches the digest the brief recorded, so a later draft cannot make status
+    disagree with milestone setup. None when a file matches neither.
+    """
+    head, blobs = brief.get("head"), {}
+    for item in brief["files"]:
+        path = root / item["path"]
+        if not path.is_relative_to(root) or ".." in Path(item["path"]).parts or looks_secret(item["path"]):
+            continue
+        found = []
+        if isinstance(head, str) and re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", head):
+            proc = subprocess.run(["git", "--no-replace-objects", "cat-file", "blob", f"{head}:{item['path']}"],
+                                  cwd=root, capture_output=True, timeout=30)
+            if not proc.returncode:
+                found.append(proc.stdout)
+        if path.resolve() == path and path.is_file():
+            found.append(path.read_bytes())
+        match = [data for data in found if panel_digest(data) == item.get("sha256")]
+        if not match:
+            return None
+        blobs[item["path"]] = match[0]
+    return blobs
 
 
 def plan_subject(root, out, brief):
@@ -4043,12 +4129,16 @@ def cmd_status(args, settings) -> int:
         state = run_state(run)
         options = {}
         if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief):
-            paths = [root / f["path"] for f in brief["files"]]
-            options["obligations"] = plan_obligations({
-                str(p): p.read_bytes() for p in paths if p.is_relative_to(root) and p.resolve() == p
-                and p.is_file() and not looks_secret(str(p.relative_to(root)))})
+            reviewed = reviewed_plan(root, brief)
+            options["obligations"] = plan_obligations(reviewed or {})
             options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
         rows, problems = ledger_problems(root, out, state == "done", **options)
+        if "obligations" in options and reviewed is None:
+            # Without the reviewed bytes no citation can be judged, so none is called
+            # unauthorized: the classification stays as the gate requires it.
+            problems = [p for p in problems if not p.endswith(": cite an authorized obligation")]
+            problems.append("cannot verify obligations: neither the brief's head nor the disk "
+                            "holds the plan bytes this round read")
         if state == "not run":
             problems.insert(0, f"not run yet: review_tool.py run {shown(root, out)}")
         elif state in ("starting", "running"):
