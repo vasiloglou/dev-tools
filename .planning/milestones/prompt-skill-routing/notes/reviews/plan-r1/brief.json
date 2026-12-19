@@ -1,0 +1,26 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Every sentence of #233 is assigned to an obligation with a check that can fail.",
+    "The journal stores no prompt text.",
+    "No verdict can be reached from the assistant's declaration alone.",
+    "Routing grants no approval and changes no owner gate."
+  ],
+  "created": "2026-12-19T08:07:22.625067+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/prompt-skill-routing-plan.md",
+      "sha256": "f1822f30df3b2ee5af2fca09f5b49f63c46651fc43241409fc1eb59475e978fc"
+    }
+  ],
+  "head": "90c9e9bad5d9e29c63925844b00cdb5fd2a1ffae",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can each phase be implemented and tested as written against issue #233 (https://github.com/vasiloglou/dev-tools/issues/233) and the existing prompt hook at the plan's base commit, and does each verdict the report gives rest on something a hook can actually observe in Claude Code and Codex?",
+  "subject": "plan",
+  "version": 1
+}
