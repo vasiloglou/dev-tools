@@ -187,7 +187,41 @@ def admit(state, run, scope, revision):
     run["governed"] = dict(scope=scope, revision=revision)
 
 
-def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final=None, current_turn=None):
+def claude_current_prompt(session, trace_root):
+    """Read the current prompt ID that Claude Code wrote to this session's transcript."""
+    if not isinstance(session, str) or not SLUG.fullmatch(session):
+        return None
+    root = (trace_root or Path.home() / ".claude").expanduser().resolve()
+    found = [path for pattern in (f"*/{session}.jsonl", f"projects/*/{session}.jsonl")
+             for path in root.glob(pattern)]
+    if len(found) != 1:
+        return None
+    path = found[0]
+    if path.is_symlink() or path.resolve() != path or not path.is_relative_to(root) or not path.is_file():
+        return None
+    prompt = None
+    with path.open("rb") as stream:
+        for raw in stream:
+            try:
+                entry = history.decode(raw)
+            except ValueError:
+                continue
+            value = entry.get("promptId")
+            if entry.get("type") == "user" and isinstance(value, str) and value:
+                prompt = value
+    return prompt
+
+
+def current_driver_turn(harness, session, current_turn, trace_root):
+    value = os.environ.get("DVT_CURRENT_TURN") if current_turn is None else current_turn
+    if not value and harness == "claude":
+        # Claude Code names each prompt in its hooks (prompt_id) and transcript (promptId).
+        value = claude_current_prompt(session, trace_root)
+    return identifier(harness, value)
+
+
+def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final=None,
+                current_turn=None, trace_root=None):
     worktree = history.git_owner(repo.resolve())
     if worktree is None:
         raise ValueError("phase check requires a Git worktree")
@@ -213,10 +247,11 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
     if completed is None:
         active = [run for run in candidates if run["status"] == "open"]
         if len(active) == 1:
-            current = identifier(harness, os.environ.get("DVT_CURRENT_TURN") if current_turn is None else current_turn)
+            current = current_driver_turn(harness, session, current_turn, trace_root)
             if current is None or active[0].get("turn") != current:
                 raise ValueError("missing or different current turn. Start a fresh prompt with a trusted "
-                                 "launcher supplying DVT_CURRENT_TURN and matching submit and stop events")
+                                 "launcher supplying DVT_CURRENT_TURN (or, for Claude Code, its session "
+                                 "transcript under --trace-root) and matching submit and stop events")
             return active[0]["id"]
         if active:
             raise ValueError("Multiple open runs match this driver. Inspect --runs before resuming.")
@@ -320,7 +355,8 @@ def hook(location, harness, event, trace_root):
         return
     worktree = history.git_owner(Path(raw_cwd).resolve())
     session = identifier(harness, event.get("session_id"))
-    turn = identifier(harness, event.get("turn_id"))
+    # Claude Code hooks carry the prompt's ID as prompt_id rather than turn_id.
+    turn = identifier(harness, event.get("turn_id") or (event.get("prompt_id") if harness == "claude" else None))
     if worktree is None or session is None:
         return
     key, at = history.digest(str(worktree)), now()
@@ -1357,6 +1393,8 @@ def main(argv=None):
     checker.add_argument("--phase", required=True)
     checker.add_argument("--harness", choices=history.HARNESSES, required=True)
     checker.add_argument("--session", required=True)
+    checker.add_argument("--trace-root", type=Path,
+                         help="Claude Code: folder holding the session transcript (default ~/.claude)")
     mode = checker.add_mutually_exclusive_group()
     mode.add_argument("--completed", metavar="RUN_ID")
     mode.add_argument("--runs", action="store_true", help="list scoped runs for recovery")
@@ -1412,7 +1450,7 @@ def main(argv=None):
                 return 1
         elif args.command == "check":
             print(check_phase(args.journal, args.repo, args.milestone, args.phase, args.harness,
-                              args.session, args.completed, args.runs))
+                              args.session, args.completed, args.runs, trace_root=args.trace_root))
         else:
             event = history.decode(sys.stdin.buffer.read())
             hook(args.journal, args.harness, event, args.trace_root)
