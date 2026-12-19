@@ -3315,6 +3315,12 @@ def test_plan_triage_declared_obligations(panel, tmp_path):
         assert obligations({"notes/m-plan.md": valid + refused}) == set(), refused
     assert obligations({"notes/m-plan.md": valid + b'dvt-obligation {"id":"s","defer":"m","scope":"outside"}\n'}) \
         == {"list", "s"}
+    # PR 227 round 4: an ID is cited by its stripped form, and JSON too deep to read refuses.
+    assert obligations({"notes/m-plan.md": b'dvt-obligation {"id":"list ","producer":"p","consumer":"c"}\n'}) \
+        == {"list"}
+    assert obligations({"notes/m-plan.md": valid + b'dvt-obligation {"id":" list","defer":"m"}\n'}) == set()
+    deep = b'dvt-obligation {"id":' + b"[" * 100000 + b"]" * 100000 + b',"defer":"later"}\n'
+    assert obligations({"notes/m-plan.md": valid + deep}) == set()
     # PR 227 review F3: a fenced numbered row authorizes nothing either.
     assert obligations({"notes/m-plan.md": b"~~~\nO73 Example only\n~~~\n```md\n| O74 | row |\n```\nO75 Real\n"}) \
         == {"O75"}

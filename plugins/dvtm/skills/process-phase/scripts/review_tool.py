@@ -3517,8 +3517,9 @@ def declared_obligations(text):
 
     A declaration starts in column one outside a fence, so fenced examples
     authorize nothing. Where obligation_map would refuse the plan (a repeated
-    field, a missing producer, consumer or deferral, a repeated ID), no
-    declared ID is authorized.
+    field, a missing producer, consumer or deferral, a repeated ID, JSON too
+    deep to read), no declared ID is authorized. A ledger cell is read
+    stripped, so each ID is authorized in its stripped form.
     """
     def fields(pairs):
         if len(dict(pairs)) != len(pairs):
@@ -3536,10 +3537,11 @@ def declared_obligations(text):
             need = {"id", "defer"} if "defer" in row else {"id", "producer", "consumer"}
             if (not need <= row.keys() <= need | {"scope"}
                     or any(not isinstance(v, str) or not v.strip() for v in row.values())
-                    or row["id"] in ids):
+                    or row["id"].strip() in ids):
                 return set()
-            ids.add(row["id"])
-    except ValueError:
+            # Ledger cells are read stripped, so an ID is cited by its stripped form.
+            ids.add(row["id"].strip())
+    except (ValueError, RecursionError):
         return set()
     return ids
 
