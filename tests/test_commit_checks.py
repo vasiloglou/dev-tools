@@ -1,7 +1,10 @@
 """Real commit hooks and immutable pull-request comparisons."""
+import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
@@ -2837,7 +2840,7 @@ def test_scope_approval_range_takes_two_digests_from_the_environment(scoped, tmp
 
 
 @pytest.mark.parametrize("case", ["none", "empty", "malformed", "empty-list", "repeated", "uppercase", "neither",
-                                  "number", "differing", "committed"])
+                                  "number", "differing", "committed", "dash"])
 def test_scope_approval_range_refusals(scoped, tmp_path, case):
     root, base, old = scoped
     first, second, new = release(root)
@@ -2852,7 +2855,7 @@ def test_scope_approval_range_refusals(scoped, tmp_path, case):
              "uppercase": scope_approval(old.upper(), new.upper()),
              "neither": scope_approval(other),
              "number": json.dumps(dict(owner="maintainer", scope_sha256=[old, 7])),
-             "differing": scope_approval(old, new)}[case]
+             "differing": scope_approval(old, new), "dash": "--local"}[case]
     if case == "differing":
         approve(clone, scope_approval(new, old))
     out = check(clone, "--range", f"{base}..{second}", code=1, env=scope_env(value))
@@ -2907,3 +2910,24 @@ def test_scope_approval_fresh_clone_ci_job(scoped, tmp_path):
     assert out.count("component index exited 0") == 2, out
     job.pop(SCOPE_VAR)
     assert "ambiguous_scope" in run(clone, "bash", "-e", "-c", script, code=1, env=job)
+
+
+def test_scope_approval_examples_template_pins_the_delivered_checker():
+    """phase-1-r1 F2: the examples copy must pin the checker it delivers, as the reference does."""
+    pin = re.compile(r'"(check\.py|regex_review\.py)": "([0-9a-f]{64})"')
+    reference = dict(pin.findall((CHECK.parents[1] / "references/components-check.yml").read_text()))
+    assert dict(pin.findall((ROOT / "examples/components-check.yml").read_text())) == reference
+    assert reference["check.py"] == hashlib.sha256(CHECK.read_bytes()).hexdigest()
+
+
+def test_scope_approval_index_flag_is_refused_for_a_range_and_does_not_leak(scoped):
+    """phase-1-r1 F3: the index view never applies to a committed range or outlives its call."""
+    root, base, old = scoped
+    done = subprocess.run([sys.executable, root / SCOPED_INDEX, "--root", root, "changed",
+                           "--range", f"{base}..HEAD", "--scope-from-index"], cwd=root, capture_output=True, text=True)
+    assert done.returncode == 2 and "--scope-from-index" in done.stderr, done
+    spec = importlib.util.spec_from_file_location("scope_reader", root / SCOPED_INDEX)
+    reader = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(reader)
+    reader.main(["--root", str(root), "changed", "--base", base, "--scope-from-index"])
+    assert reader.SCOPE_VIEW["index"] is False

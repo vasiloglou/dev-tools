@@ -3789,6 +3789,13 @@ def workflow_entry(args, root, unknown):
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return run_command(argv)
+    finally:
+        SCOPE_VIEW['index'] = False  # A later call in the same process starts from HEAD again.
+
+
+def run_command(argv: list[str] | None = None) -> int:
     parser = IndexArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path)
     parser.add_argument('--check', action='store_true')
@@ -3891,6 +3898,9 @@ def main(argv: list[str] | None = None) -> int:
         args.command = command
         unknown = [parse_error]
     SCOPE_VIEW['index'] = bool(getattr(args, 'staged', False) or getattr(args, 'scope_from_index', False))
+    if getattr(args, 'scope_from_index', False) and getattr(args, 'revision_range', None):
+        print('--scope-from-index judges the staged index; a committed --range reads its own commits', file=sys.stderr)
+        return 2
     checked = False
     if args.command in ('workflow-check', 'search'):
         root = args.root.resolve() if args.root is not None else checkout_root()
