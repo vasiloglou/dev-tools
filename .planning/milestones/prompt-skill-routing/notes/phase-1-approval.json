@@ -24,6 +24,7 @@
     "skills/workflow-routing/scripts/route.py",
     "skills/workflow-routing/scripts/setup.py",
     "tests/fixtures/plugin-parity/cells.json",
+    "tests/test_consumer_startup.py",
     "tests/test_plugin_parity.py",
     "tests/test_plugins.py",
     "tests/test_workflow_routing_guard.py",
@@ -34,12 +35,12 @@
   "plan_record": "001-plan.md",
   "plan_record_sha256": "c80080f1181b6edab49e65b3ee87419d4dd2c67f13c931be192d1d3aab6614c8",
   "plan_sha256": "8287e4e3487e7a25cdd7861eca188441b30e377cda5ebda3e5741dcfc5d8aa6e",
-  "spec_sha256": "770d39193864918229f062771066bfd652f7ed49d220d9ac92280ee64d1c46d1",
-  "ruling_sha256": "371ae26bd4d94e0814920433f0e0b25264554a9106cb6ee97f95a495a94454fc",
+  "spec_sha256": "da13193db691f2b30a2e299f6771e0a4922fc1fd1979b21268186f9203b62126",
+  "ruling_sha256": "e6f7fe77fd5f729c83292db797d2f5bf48bc2c7804d3e9a5a36d820a95cdfd2c",
   "decision": "owner approved",
   "delegation_sha256": null,
   "hook_exception": "owner approved",
-  "previous": "3e9192abc8349005c914567c9c22ae7392482eb864d4b4a01fa1a06dcf1bb405",
+  "previous": "28ad766e46d866da58462e5af6193f1ae3d53b10013c5de3bcd93231f8099bd7",
   "dependencies": {},
   "obligations": {
     "O1": [

@@ -4,7 +4,9 @@
 
 Owner-decided (2026-12-19): approved as proposed, D1–D10 as proposed; D7
 amended the same day (agy coder, Claude Code reviewer); D3 amended the same
-day (route code folded into `prompt.py`, finding F1 in §12). The
+day (route code folded into `prompt.py`, finding F1 in §12); amended again
+the same day after review round phase-1-r1 (owner “Approve as proposed”: the
+dispositions in §12 R1–R10). The
 ruling in [phase-1-ruling.md](phase-1-ruling.md) binds these exact bytes. Implementation
 started at the phase-start checkpoint; see §12.
 
@@ -22,7 +24,7 @@ exited 0 (`admitted`); the component workflow check exited 0 (`Ready`).
 
 | Source | Obligation | Discharge |
 | --- | --- | --- |
-| §4 O1, §9 O1 row, dvt-mvp | Token-bound receipt and declaration, Skill and tool-order observation, the §2 verdict table with its precedence; `route.report` is the first consumer | §6 A–D; §8 T1–T3 |
+| §4 O1, §9 O1 row, dvt-mvp | Token-bound receipt and declaration, Skill and tool-order observation, the §2 verdict table with its precedence; `prompt.py report` is the first consumer | §6 A–D; §8 T1–T3 |
 | §4 O2, §9 O2 row | Token-only journal, marker scan, Skill input limited to installed names | §6 C, E; §8 T4 |
 | §4 O3, §9 O3 row | `no-delivery`, `unsettled`, `unrouted`, `mismatch`, `late-route`, `gate-skipped` each from a synthetic turn; `no journal` and `doctor` on total non-delivery | §6 D, F; §8 T2, T6 |
 | §4 O4, §9 O4 row | Setup registers the observer with its ownership receipt; paired dvtm and dvtp cases; rebuild and bump | §6 F; §8 T7–T9 |
@@ -65,7 +67,8 @@ and `doctor` on a fixture with handlers removed”; “`tests/test_workflow_rout
   The routing page's report section is phase 3.
 
 **GND-first (Incremental).** Decision `turn-route-verdict`, sole rule owner
-`route.verdict`, first public result `prompt.py report` on the T1 turn. Reuse:
+`verdict` in `prompt.py`; by the owner's ruling on review finding R9 the pinned
+GND model holds no rule for it, and `verdict` stays its only owner. First public result `prompt.py report` on the T1 turn. Reuse:
 none for the rule; it is new. Independent expected results are the §8 T2
 table rows, written before code. Refusal control: T3. Bypass control: the T1
 declaration-only turn must not be `routed`.
@@ -109,8 +112,9 @@ it. (D3, amended)
 
 ### B. Receipt and declaration
 
-On UserPromptSubmit, after `opt_in` succeeds, `context` calls
-`route.receipt(root, harness, event)` and adds two keys to the existing
+On UserPromptSubmit, after `opt_in` succeeds and only when the receipt also
+binds the observer for this harness (`opt_in(..., observe=True)`), `context`
+calls `receipt(root, harness, event)` and adds two keys to the existing
 `additionalContext` object, keeping the 2 KiB envelope bound:
 
 ```json
@@ -125,8 +129,12 @@ prompt.py declare --token T --route R     exit 0 wrote, 2 refused (stderr names 
 prompt.py report [--last N] [--format text|json]  exit 0, 2 on an unreadable journal
 ```
 
-`declare` refuses, writing nothing: an unknown token; a token whose turn is
-settled or superseded; a route outside the vocabulary (installed skill names
+`declare` takes its session from `CLAUDE_CODE_SESSION_ID`, hashed as the
+receipt hashes `session_id`. A plugin-qualified name (`<provider>:<skill>`,
+including after `continue:`) is accepted when the observer's `resolve_skill`
+rule accepts it, and the bare name is recorded. `declare` refuses, writing
+nothing: an unknown token; a missing session or a token whose receipt belongs
+to another session; a token whose turn is settled or superseded; a route outside the vocabulary (installed skill names
 from `.devtools/workflow-routing/skills.json`, `continue:<installed skill>`,
 `read-only`, `clarify`, `none`); a second declaration for the same turn.
 
@@ -153,10 +161,11 @@ explicit-request token (phase 2, O6).
 
 ### D. Verdicts
 
-`route.verdict(turn) -> str` applies the plan's §2 table in its order; the
+`verdict(turn) -> str` applies the plan's §2 table in its order; the
 first match wins. Rows bind to a turn by token (declare) or by session in
 file order between that session's receipt and its next receipt (tool, guard,
-stop). Tool rows with no open receipt for their session form a `no-delivery`
+stop). A Stop settles the turn; later tool, guard and stop rows of that session
+stay with it until the next receipt. Tool rows with no open receipt for their session form a `no-delivery`
 turn. A receipt followed by another receipt in the same session with no stop
 is `unsettled`; the last receipt with no stop yet reports `open`, not a
 verdict. Read tools for Claude: `Read`, `Grep`, `Glob`, `LS`, `NotebookRead`,
@@ -177,7 +186,11 @@ digest or companion check fails, it exits 0 and writes nothing.
 `hook_setup.group` gains the observer groups for Claude; `effective_handlers`
 counts exactly one observer for PostToolUse and Stop when routing is enabled
 for Claude. Setup writes `skills.json` from the selected installation's skill
-directory names; the ownership receipt keeps its one companion digest. `doctor` reports
+directory names, under sync only the skills the `.devtools-receipt.json`
+inventory says were delivered; each name must match the tool-name characters
+of §6 C. The ownership receipt keeps its one companion digest and adds
+`skills_sha256`, the digest of `skills.json`; the observer and `declare` treat
+a mismatching or invalid `skills.json` as an empty vocabulary. `doctor` reports
 the observer as missing, tampered or present. `prompt.py report` with no
 journal file prints `no journal for this worktree` and exits 0.
 
@@ -263,6 +276,10 @@ uv run --no-project --python 3.11 python devtools/build_plugins.py --check --par
 
 Impact closure: `tests/test_workflow_routing_hooks.py` and
 `tests/test_workflow_routing_guard.py` (the changed `context` and guard),
+`tests/test_consumer_startup.py` (readiness through `effective_handlers` and
+`inspect_handlers`, review finding R1; `test_t6_silence_never_arms_a_governed_turn`
+is a known red at the base), the review round's regression cases
+`tests/test_workflow_routing_turns.py -k r1_`,
 strict component index, `components_index.py changed --base 596696d3 --strict`,
 `check.py --range origin/main..HEAD`, `reach_gate.py phase`. The full suite
 and the rehearsal suite stay unselected.
@@ -302,3 +319,28 @@ review of the diff. (o) Amended by D7: one Claude Code review of the diff. No sp
   hook set and installed files (`test_workflow_routing_setup.py` lines 183,
   1256, 1784; `test_workflow_routing_hooks.py` `test_b2`). They change with the
   observer and `skills.json`, inside the approved paths.
+- **F3 (impact, missed by this spec; review R1).** Readiness reads the
+  effective handler view through `hook_setup.effective_handlers` and
+  `inspect_handlers`, which `tests/test_consumer_startup.py` covers. Its
+  fixture flattens `SessionStart`, `UserPromptSubmit` and `Stop` only, so the
+  required Claude observer makes 16 cases fail. The file joins the approved
+  paths and the impact closure; its fixture flattens `PostToolUse`, and the
+  Stop-duplication case duplicates the capture producer only.
+
+Review round [phase-1-r1](reviews/phase-1-r1/FINDINGS.md), owner ruling
+2026-12-19 “Approve as proposed”:
+
+- **R1** blocking: F3 above.
+- **R2** blocking: a receipt only where the observer is bound (§6 B).
+- **R3** blocking: rows after a Stop stay in their turn (§6 D).
+- **R4** hardening: sync vocabulary limited to delivered skills (§6 F).
+- **R5** blocking: plugin-qualified names in `declare` (§6 B).
+- **R6** hardening, deferred to phase 2 as an open question: the journal is
+  bounded in receipts only, and each prompt re-parses it under the 1.75 s
+  alarm (the reviewer measured 1.56 s CPU at 5 worktrees × 1,000 turns × 100
+  tools).
+- **R7** blocking: other-session tokens refused through `CLAUDE_CODE_SESSION_ID` (§6 B).
+- **R8** hardening: `skills.json` validated and bound by `skills_sha256` (§6 F).
+- **R9** completeness: no GND model rule; `verdict` is the sole owner (§4).
+- **R10** completeness: tests for compaction, `report --last`, text rows and
+  `effective_handlers(observer=True)` come with the fixes.
