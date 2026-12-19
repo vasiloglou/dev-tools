@@ -154,6 +154,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - cutoff decision: phase.forecast
 - dead code candidates: components.reach
 - decide: milestone.intake
+- declare turn route: routing.prompt
 - declared symbols: phase.state
 - declined units: sync.copies
 - deferred ledger: phase.state
@@ -370,6 +371,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - observe entry: milestone.grants
 - observe milestone record: routing.prompt
 - observe pytest candidate: phase.state
+- observe skill use: routing.prompt
 - offline review: review.rounds
 - one script runs another: components.index
 - one-line git answer (one_line): cleanup.scan
@@ -496,6 +498,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - refuse unsigned grants: plugins.parity
 - regenerate plugins: plugins.build
 - regex review: commits.check
+- register turn observer: routing.setup
 - registry declaration: components.reach
 - reject bytecode: milestone.grants
 - reject unstaged registered inputs: commits.check
@@ -521,6 +524,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - report changed fields: milestone.permissions
 - report repairs: coders.attribution
 - report rewrites: coders.attribution
+- report turn verdicts: routing.prompt
 - repository discovery: cleanup.scan
 - require reviewed workflow: subsystem.release
 - requirements coverage: phase.state
@@ -851,8 +855,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-07. Every decoded receipt string must encode as UTF-8. Prior review: 2026-11-23, issue-sweep phase 3: read beside this phase's diff (the docstring's sentence about git only); does and verbs still true
 
 ### routing.setup
-- does: Report component index holds when resolving a workflow. Preview, apply and diagnose repository workflow routing across installed Codex and Claude Code routes. Render skill-first routes and guidance for separate authoritative reads, including direct read-only answers. Verify the synced process_skill path against its delivery. Compare effective settings and planning roots, preserve adopter guidance, resolve roadmap intake and reconcile native prompt and opt-in write guard hooks using a recoverable ownership receipt. Require guard protocol support before binding the guard definition to its delivered companion digest. Remove managed routing guidance when the last harness is disabled. Ignore list and quote markers within HTML comments in both instruction files, track marker types across list continuations, respect Claude import token boundaries and exclude HTML comments, multiline reference definitions and Markdown code. Check settings for duplicate keys and skip quoted or list-contained code fences. Bound inline code by headings and thematic breaks. Distinguish empty list items from indented examples, preserve lazy paragraph continuations, recognize ordered starts by numeric value and Setext underlines after paragraph text and close fences when their container ends. Offer one approved setup with managed SessionStart, checkout permission and an explicit entry diagnostic for release, setup and inherited handler drift. Bind reviewed public feature facts to the proposed route across retries. Recognize vetted per-client startup declarations, verify sync receipts at entry without a saved route and check effective handler counts before reporting quiet readiness. Reuse the trusted hook module only for identical source bytes. Inspect current settings and permissions on each invocation.
-- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions, reconcile prompt hook settings, install native write guard, resolve workflow, plugin provider selection, recognize archived roadmap, verify plugin provider, select installed workflow, preserve callback ownership, replace client provider, recover routing upgrade, readiness setup, startup permission, session start, inspect inherited handlers
+- does: Report component index holds when resolving a workflow. Preview, apply and diagnose repository workflow routing across installed Codex and Claude Code routes. Render skill-first routes and guidance for separate authoritative reads, including direct read-only answers. Verify the synced process_skill path against its delivery. Compare effective settings and planning roots, preserve adopter guidance, resolve roadmap intake and reconcile native prompt and opt-in write guard hooks using a recoverable ownership receipt. Require guard protocol support before binding the guard definition to its delivered companion digest. Remove managed routing guidance when the last harness is disabled. Ignore list and quote markers within HTML comments in both instruction files, track marker types across list continuations, respect Claude import token boundaries and exclude HTML comments, multiline reference definitions and Markdown code. Check settings for duplicate keys and skip quoted or list-contained code fences. Bound inline code by headings and thematic breaks. Distinguish empty list items from indented examples, preserve lazy paragraph continuations, recognize ordered starts by numeric value and Setext underlines after paragraph text and close fences when their container ends. Offer one approved setup with managed SessionStart, checkout permission and an explicit entry diagnostic for release, setup and inherited handler drift. Bind reviewed public feature facts to the proposed route across retries. Recognize vetted per-client startup declarations, verify sync receipts at entry without a saved route and check effective handler counts before reporting quiet readiness. Reuse the trusted hook module only for identical source bytes. Inspect current settings and permissions on each invocation. Register the Claude Code turn observer for PostToolUse and Stop with observer_groups, bound to the companion digest, and write the installed skill names to skills.json.
+- verbs: configure workflow routing, adopt plugin or sync delivery, compare planning roots, inspect roadmap phase, preserve agent instructions, reconcile prompt hook settings, install native write guard, resolve workflow, plugin provider selection, recognize archived roadmap, verify plugin provider, select installed workflow, preserve callback ownership, replace client provider, recover routing upgrade, readiness setup, startup permission, session start, inspect inherited handlers, register turn observer
 - status: canonical
 - modules: skills/workflow-routing/scripts/setup.py, skills/workflow-routing/scripts/hook_setup.py
 - uses: (none)
@@ -864,14 +868,14 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-17. Ask for the decision or procedural scope before coding and verified outcomes at completion.
 
 ### routing.prompt
-- does: Report historical closes from private verifier receipts, explicit legacy rulings or owner-approved procedural closes bound to the plan digest while keeping current phase authority independent. Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Accept paired backticks around auto=true in delegated approvals and diagnose guard inputs over 1 MiB. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Resolve committed roadmap plan and delegated milestone spec gates for PreToolUse. Guard supported native write destinations and permit complete planning-only operations while a known approval is pending. Keep model text out of policy inputs and results. Verify the committed plan-set digest when present, otherwise bind the plan inventory to the original approval transition across progress updates. Recognize registered branches and later roadmap statuses, workspace aliases and wrapped milestone approvals. Match each delegated ruling to its own added lines in the current revision. Read branch registrations as plain, single-quoted or double-quoted JSON with optional comments. Decode quoted branch values, validate registration comments and reject quoted scalar gates and require complete items in inline gate lists while preserving quoted hashes. Resolve phase ownership with phase_branch_owner using Unicode decimal segments and a Git-validated prefix. Enforce explicit registrations even when the primary branch is absent or empty.
-- verbs: read prompt hook context, bind worktree state, observe milestone record, verify committed phase approval, guard native write destinations, check callback provider
+- does: Report historical closes from private verifier receipts, explicit legacy rulings or owner-approved procedural closes bound to the plan digest while keeping current phase authority independent. Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Accept paired backticks around auto=true in delegated approvals and diagnose guard inputs over 1 MiB. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Resolve committed roadmap plan and delegated milestone spec gates for PreToolUse. Guard supported native write destinations and permit complete planning-only operations while a known approval is pending. Keep model text out of policy inputs and results. Verify the committed plan-set digest when present, otherwise bind the plan inventory to the original approval transition across progress updates. Recognize registered branches and later roadmap statuses, workspace aliases and wrapped milestone approvals. Match each delegated ruling to its own added lines in the current revision. Read branch registrations as plain, single-quoted or double-quoted JSON with optional comments. Decode quoted branch values, validate registration comments and reject quoted scalar gates and require complete items in inline gate lists while preserving quoted hashes. Resolve phase ownership with phase_branch_owner using Unicode decimal segments and a Git-validated prefix. Enforce explicit registrations even when the primary branch is absent or empty. Issue a per-turn token and route directive on UserPromptSubmit, take one route declaration per turn with declare, observe tool use and Stop, and keep a private JSON-lines journal under the Git common directory with no prompt text. Compute each turn's verdict and print it with report (route_cli, load_turns, resolve_skill, installed_skills, journal_dir, directive); refuse a bad declaration with Refusal and write nothing.
+- verbs: read prompt hook context, bind worktree state, observe milestone record, verify committed phase approval, guard native write destinations, check callback provider, declare turn route, report turn verdicts, observe skill use
 - status: canonical
 - modules: skills/workflow-routing/scripts/prompt.py
 - uses: (none)
 - used_by: (none)
 - run_by: plugins.parity
-- tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py
+- tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py, tests/test_workflow_routing_turns.py
 - reread: 2026-12-15. Preserve Unicode whitespace in Git and state branch names. Match primary phase ownership and explicit aliases using the configured prefix. The standalone hook reads bounded worktree files and committed blobs without importing phase_tool.
 
 ## The component index

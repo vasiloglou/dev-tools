@@ -56,9 +56,12 @@ def known_startup(client, release, saved):
 
 
 COMPANION = ".devtools/workflow-routing/prompt.py"
+SKILLS_FILE = ".devtools/workflow-routing/skills.json"
 RECEIPT = ".devtools/workflow-routing/hooks.json"
 EVENT = "UserPromptSubmit"
 GUARD = "PreToolUse"
+POST_TOOL = "PostToolUse"
+STOP = "Stop"
 DESTINATIONS = {"codex": ".codex/hooks.json", "claude": ".claude/settings.json"}
 ACTIVATION = {
     "codex": "restart Codex in this checkout, then review and trust the definition in /hooks",
@@ -66,17 +69,33 @@ ACTIVATION = {
 }
 
 
-def group(harness, guard_digest=None):
+def group(harness, guard_digest=None, *, observe_digest=None, matcher=None):
     command = (
         'root=$(git rev-parse --show-toplevel) || exit 0; '
         f'exec "${{DVT_PYTHON:-python3}}" -I -B "$root/{COMPANION}" {harness}'
     )
     handler = {"type": "command", "command": command, "timeout": 2}
+    if observe_digest is not None:
+        handler["command"] = command + f" --observe {observe_digest}"
+        return {"matcher": matcher, "hooks": [handler]} if matcher is not None else {"hooks": [handler]}
     if guard_digest is None:
         return {"hooks": [handler]}
     handler["command"] = command.replace("|| exit 0", "|| exit 1") + f" --guard {guard_digest}"
     handler["onFailure"] = "block"
     return {"matcher": "apply_patch" if harness == "codex" else "Write|Edit", "hooks": [handler]}
+
+
+def observer_groups(harness, digest):
+    return ({POST_TOOL: group(harness, observe_digest=digest, matcher="*"),
+             STOP: group(harness, observe_digest=digest)} if harness == "claude" else {})
+
+
+def delivery_skills(routes):
+    return sorted({
+        entry.name for route in routes.values() if route.directory.parent.is_dir()
+        for entry in route.directory.parent.iterdir()
+        if not entry.is_symlink() and entry.is_dir() and (entry / "SKILL.md").is_file()
+    })
 
 
 def checked_path(root, name):
@@ -138,7 +157,8 @@ def known_group(harness, saved):
 def receipt_state(value):
     if value is None:
         return
-    if (not isinstance(value, dict) or set(value) - {"guards", "startup"} != {"config", "planning_dir", "sha256", "handlers"}
+    if (not isinstance(value, dict)
+            or set(value) - {"guards", "startup", "observers"} != {"config", "planning_dir", "sha256", "handlers"}
             or not isinstance(value["config"], dict) or not isinstance(value["planning_dir"], str)
             or not isinstance(value["sha256"], str) or not re.fullmatch("[a-f0-9]{64}", value["sha256"])
             or not isinstance(value["handlers"], dict) or not value["handlers"].keys() <= DESTINATIONS.keys()):
@@ -171,6 +191,10 @@ def receipt_state(value):
     expected = {harness: group(harness, value["sha256"]) for harness in value["handlers"]}
     if value.get("guards", {}) != (expected if value["config"].get("write_guard") is True else {}):
         raise ValueError(f"{RECEIPT}: invalid managed write guard definition")
+    if "observers" in value:
+        expected_obs = {"claude": observer_groups("claude", value["sha256"])} if "claude" in value["handlers"] else {}
+        if not expected_obs or value["observers"] != expected_obs:
+            raise ValueError(f"{RECEIPT}: invalid managed observer definition")
 
 
 def read_receipt(content, exists):
@@ -213,6 +237,8 @@ def reserved_command(harness, event, command):
         return "DVT_READINESS_ROOT" in command or "workflow-routing/scripts/hook_setup.py" in command
     if event == EVENT:
         return known_group(harness, {"hooks": [{"type": "command", "command": command, "timeout": 2}]})
+    if event in (POST_TOOL, STOP):
+        return harness == "claude" and command.startswith(group(harness, observe_digest="")["hooks"][0]["command"])
     return event == GUARD and command.startswith(group(harness, "")["hooks"][0]["command"])
 
 
@@ -228,7 +254,8 @@ def reconcile(content, exists, harness, before, desired, event):
     commands = (handler.get("command", "") for item in groups for handler in item["hooks"])
     definitions = sum(cmd in reserved or reserved_command(harness, event, cmd) for cmd in commands)
     if len(matches) > 1 or definitions != len(matches) or (not matches and None not in before):
-        raise ValueError(f"{name}: missing, duplicate, unowned or edited managed {event} handler; "
+        label = f"{event} observer" if event in (POST_TOOL, STOP) else event
+        raise ValueError(f"{name}: missing, duplicate, unowned or edited managed {label} handler; "
                          "restore the exact definition from the routing receipt before retrying")
     actual = groups[matches[0]] if matches else None
     if actual == desired:
@@ -247,7 +274,7 @@ def reconcile(content, exists, harness, before, desired, event):
 
 def plan(root, config, routes, original, *, doctor, startup=None):
     """Return ordinary writes plus a transition receipt for interrupted apply."""
-    paths = {name: checked_path(root, name) for name in (RECEIPT, COMPANION)}
+    paths = {name: checked_path(root, name) for name in (RECEIPT, COMPANION, SKILLS_FILE)}
     before = {name: original(path) for name, path in paths.items()}
     receipt, current = read_receipt(before[RECEIPT][0], before[RECEIPT][1] is not None)
     pending = receipt is not None and "previous" in receipt
@@ -273,6 +300,8 @@ def plan(root, config, routes, original, *, doctor, startup=None):
         "sha256": hashlib.sha256(source).hexdigest(),
         "handlers": {harness: group(harness) for harness in routes},
     }
+    if "claude" in routes:
+        desired["observers"] = {"claude": observer_groups("claude", desired["sha256"])}
     if config.get("write_guard"):
         desired["guards"] = {harness: group(harness, desired["sha256"]) for harness in routes}
     if previous and previous["handlers"] and routes and previous["planning_dir"] != desired["planning_dir"]:
@@ -296,6 +325,10 @@ def plan(root, config, routes, original, *, doctor, startup=None):
     if mode is None and doctor and routes:
         raise ValueError(f"{COMPANION}: companion is missing; rerun routing apply")
     after = {COMPANION: source}
+    if routes:
+        after[SKILLS_FILE] = encoded({"version": 1, "skills": delivery_skills(routes)})
+    elif before[SKILLS_FILE][1] is not None:
+        after[SKILLS_FILE] = before[SKILLS_FILE][0]
     for harness, name in DESTINATIONS.items():
         if harness not in desired["handlers"] and not any(
             state and harness in state["handlers"] for state in options
@@ -307,6 +340,11 @@ def plan(root, config, routes, original, *, doctor, startup=None):
         for event, key in ((EVENT, "handlers"), (GUARD, "guards")):
             old = [state.get(key, {}).get(harness) if state else None for state in options]
             new = desired.get(key, {}).get(harness)
+            if new is not None or any(item is not None for item in old):
+                content = reconcile(content, mode is not None or bool(content), harness, old, new, event)
+        for event in (POST_TOOL, STOP):
+            old = [state.get("observers", {}).get(harness, {}).get(event) if state else None for state in options]
+            new = desired.get("observers", {}).get(harness, {}).get(event)
             if new is not None or any(item is not None for item in old):
                 content = reconcile(content, mode is not None or bool(content), harness, old, new, event)
         old = [state.get("startup", {}).get("groups", {}).get(harness) if state else None for state in options]
@@ -424,7 +462,7 @@ def allowed(path, scope):
     return None
 
 
-def effective_handlers(root, client, definitions, session, *, guard):
+def effective_handlers(root, client, definitions, session, *, guard, observer=False):
     """Only the trusted launcher can supply the actual merged, flattened handler set."""
     raw = os.environ.get("DVT_EFFECTIVE_HANDLERS")
     if raw is None and not (root / ".git").is_file():
@@ -435,7 +473,8 @@ def effective_handlers(root, client, definitions, session, *, guard):
             or view.get("session") != session or view.get("definitions") != definitions
             or view.get("fresh", True) is not True or not isinstance(view.get("hooks"), dict)):
         raise ValueError(INHERITED)
-    for event in (START, EVENT, "Stop", GUARD):
+    events = (START, EVENT, POST_TOOL, STOP, GUARD) if observer else (START, EVENT, STOP, GUARD)
+    for event in events:
         seen = view["hooks"].get(event, [])
         if not isinstance(seen, list) or any(not isinstance(item, dict) for item in seen):
             raise ValueError(INHERITED)
@@ -445,7 +484,10 @@ def effective_handlers(root, client, definitions, session, *, guard):
             raise ValueError(INHERITED)
         # The project owns one route and startup, and at most one opted-in guard.
         # Additional capture producers are classified separately by feature doctor.
-        if event != "Stop":
+        if event in (POST_TOOL, STOP):
+            if observer and sum(reserved_command(client, event, h.get("command", "")) for h in seen) != 1:
+                raise ValueError(INHERITED)
+        else:
             count = sum(reserved_command(client, event, h.get("command", "")) for h in seen)
             if count != (1 if event != GUARD else int(guard)):
                 raise ValueError(INHERITED)
@@ -469,14 +511,17 @@ def inspect_handlers(root, client, state, session):
     if disabled:
         raise ValueError(REVIEW)
     if any(reserved_command(client, event, h.get("command", ""))
-           for local in definitions[1:] for event in (START, EVENT, GUARD)
+           for local in definitions[1:] for event in (START, EVENT, GUARD, POST_TOOL, STOP)
            for item in local.get(event, []) for h in item["hooks"]):
         raise ValueError(REVIEW)
+    obs = state.get("observers", {}).get(client, {})
     for event, expected in ((START, startup_group(client)), (EVENT, group(client)),
-                            (GUARD, state.get("guards", {}).get(client))):
+                            (GUARD, state.get("guards", {}).get(client)),
+                            (POST_TOOL, obs.get(POST_TOOL)), (STOP, obs.get(STOP))):
         if expected:
             reconcile(encoded({"hooks": definitions[0]}), True, client, [expected], expected, event)
-    return effective_handlers(root, client, definitions, session, guard=client in state.get("guards", {}))
+    return effective_handlers(root, client, definitions, session, guard=client in state.get("guards", {}),
+                              observer=bool(obs))
 
 
 def readiness(root, release, client, session, *, explicit):

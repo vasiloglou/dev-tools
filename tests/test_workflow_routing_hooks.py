@@ -142,7 +142,9 @@ def test_b2_preserves_existing_and_disabled_handlers(project, install):
     for harness, path in FILES.items():
         current = json.loads((project / path).read_bytes())
         assert current["hooks"][EVENT][0] == initial["hooks"][EVENT][0]
-        assert current["hooks"]["Stop"] == initial["hooks"]["Stop"]
+        # Claude Code keeps the existing Stop handler first and gains the turn observer.
+        assert current["hooks"]["Stop"][:1] == initial["hooks"]["Stop"]
+        assert len(current["hooks"]["Stop"]) == (2 if harness == "claude" else 1)
         assert current["extra"] == initial["extra"]
         command(project, harness)
     codex = (project / FILES["codex"]).read_bytes()

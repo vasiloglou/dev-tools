@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend routing.prompt: the submit context gains the turn token and the companion gains the observer mode.",
+  "files": [
+    "skills/workflow-routing/scripts/prompt.py"
+  ],
+  "receipts": [
+    "9d2966a9de0946808e84bb8bbc3d8d63"
+  ],
+  "version": 1,
+  "id": "26cec77083ca4cb49fb36f6a7017ffe6"
+}

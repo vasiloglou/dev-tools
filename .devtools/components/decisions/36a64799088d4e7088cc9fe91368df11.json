@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend routing.setup to register the observer and install route.py under the ownership receipt.",
+  "files": [
+    "skills/workflow-routing/scripts/hook_setup.py"
+  ],
+  "receipts": [
+    "9d2966a9de0946808e84bb8bbc3d8d63"
+  ],
+  "version": 1,
+  "id": "36a64799088d4e7088cc9fe91368df11"
+}

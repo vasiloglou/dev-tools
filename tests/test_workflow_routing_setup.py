@@ -40,9 +40,12 @@ def write(root, relative, value):
 
 def snapshot(root):
     files = {}
-    for path in root.rglob("*"):
-        if ".git" in path.relative_to(root).parts:
-            continue
+    # Prune .git before descending: background git gc can remove object folders mid-walk.
+    paths = []
+    for folder, dirs, names in os.walk(root, followlinks=True):  # as rglob did
+        dirs[:] = sorted(d for d in dirs if d != ".git")
+        paths.extend(Path(folder) / name for name in (*dirs, *names) if name != ".git")
+    for path in paths:
         if path.is_symlink():
             files[path.relative_to(root)] = ("link", os.readlink(path))
         elif path.is_file():
@@ -180,7 +183,9 @@ def test_a2_preserves_existing_instructions_hooks_and_planning(
     after = snapshot(project)
     for name, value in before.items():
         if name in hook_files and after[name] != value:
-            assert set(json.loads(after[name][1])["hooks"]) == {"UserPromptSubmit"}
+            # Claude Code also gets the turn observer (prompt-skill-routing phase 1).
+            observed = {"PostToolUse", "Stop"} if name == Path(".claude/settings.json") else set()
+            assert set(json.loads(after[name][1])["hooks"]) == {"UserPromptSubmit"} | observed
         elif name != Path("AGENTS.md"):
             assert after[name] == value, name
     assert original.encode() in after[Path("AGENTS.md")][1]
@@ -1078,6 +1083,7 @@ def installed_setup(project, plugin, action, *options, target=None):
 BEFORE_ROUTING = "9d289256ecb8a70d2b7c803e5620b8b85a0b9c5e"
 ORIGINAL_ROUTING = "34a215028cf9b008d1c143000f123f1d19031f8d"
 COMPANION = ".devtools/workflow-routing/prompt.py"
+SKILLS = ".devtools/workflow-routing/skills.json"
 
 
 def extract_plugin(tmp_path, revision, provider):
@@ -1253,7 +1259,7 @@ def test_parity_upgrade(project, tmp_path, revision, workflow, client, provider)
     check_exit(installed_setup(project, plugin, "apply", *request), 0)
     after = snapshot(project)
     changed = {str(p) for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
-    assert changed <= {"AGENTS.md", SETTINGS, COMPANION, native, HOOK_RECEIPT}
+    assert changed <= {"AGENTS.md", SETTINGS, COMPANION, native, HOOK_RECEIPT, SKILLS}
     assert after[Path("AGENTS.md")][0] == before[Path("AGENTS.md")][0]
     guidance = (project / "AGENTS.md").read_bytes()
     assert guidance.startswith(local) and entry.encode() in guidance
@@ -1272,6 +1278,8 @@ def test_parity_upgrade(project, tmp_path, revision, workflow, client, provider)
     hooks = {"UserPromptSubmit": [state["handlers"][client]]}
     if revision == ORIGINAL_ROUTING:
         hooks["PreToolUse"] = [state["guards"][client]]
+    hooks.update({event: [rule] for event, rule in state.get("observers", {}).get(client, {}).items()})
+    assert set(state.get("observers", {}).get(client, {})) == ({"PostToolUse", "Stop"} if client == "claude" else set())
     assert json.loads((project / native).read_bytes())["hooks"] == hooks
     assert (project / COMPANION).read_bytes() == (plugin / PLUGIN_ENTRY).with_name("prompt.py").read_bytes()
     check_exit(installed_setup(project, plugin, "doctor", *roots), 0)
@@ -1781,7 +1789,10 @@ def test_paired_setup(tmp_path, project, provider, workflow, harness):
                           delivery={"codex": "disabled", "claude": "disabled", harness: "plugin"})
     receipt = json.loads((project / HOOK_RECEIPT).read_bytes())["current"]
     assert receipt["config"] == config
-    assert json.loads(settings.read_bytes())["hooks"] == {"UserPromptSubmit": [receipt["handlers"][harness]]}
+    observers = receipt.get("observers", {}).get(harness, {})
+    assert set(observers) == ({"PostToolUse", "Stop"} if harness == "claude" else set())
+    assert json.loads(settings.read_bytes())["hooks"] == {
+        "UserPromptSubmit": [receipt["handlers"][harness]], **{event: [rule] for event, rule in observers.items()}}
     assert set(receipt["handlers"]) == {harness}
     companion = project / ".devtools/workflow-routing/prompt.py"
     assert companion.read_bytes() == (plugin / PLUGIN_ENTRY).with_name("prompt.py").read_bytes()
@@ -2220,7 +2231,10 @@ def test_required_index_delivery(tmp_path, project, provider, workflow, client, 
     # Even matching project-side hashes cannot establish an installed origin.
     import hashlib
     receipt = json.loads((project / HOOK_RECEIPT).read_bytes())
-    receipt["current"]["sha256"] = hashlib.sha256(companion.read_bytes()).hexdigest()
+    digest = receipt["current"]["sha256"]
+    forged = hashlib.sha256(companion.read_bytes()).hexdigest()
+    # Forge the whole receipt, observer commands included, so only the origin check can refuse.
+    receipt = json.loads(json.dumps(receipt).replace(digest, forged))
     (project / HOOK_RECEIPT).write_text(json.dumps(receipt))
     result = invoke(scripts / "components_index.py", project, "workflow-check", "--workflow", workflow,
                     "--target", "search")
