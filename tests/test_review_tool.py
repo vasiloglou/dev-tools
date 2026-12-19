@@ -3407,6 +3407,11 @@ def test_plan_triage_status_recognizes_a_moved_selected_draft(project):
     selected = plan_selection("codex", **PLAN_GRANT).encode()
     assert m["plan_subject"](project, out, gone, blobs={"design/gone.md": selected}) == project / "design/gone.md"
     assert m["plan_subject"](project, out, dict(data, subject="phase"), blobs={name: selected}) is None
+    # PR 229 review F1: another file at the path does not hide the selection the round read.
+    (project / "design/gone.md").write_text("# Replacement\n")
+    assert m["plan_subject"](project, out, gone) is None
+    assert m["plan_subject"](project, out, gone, blobs={"design/gone.md": selected}) == project / "design/gone.md"
+    assert m["plan_subject"](project, out, gone, blobs={"design/gone.md": b"# Unselected\n"}) is None
 
 
 @pytest.mark.parametrize("item", ["### F1 — Missing check", "- F1 – Missing check", "1. F1 - Missing check",

@@ -14320,23 +14320,6 @@
         "stdout": ""
       }
     },
-    "1c242988e71afab722cce4f667a3c2914b4bb1393fe67a2ebdf05203d2576f7e": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:declared_obligations. Issue 228. An obligation ID that spans lines authorizes no declared ID, as phase_tool.obligation_map refuses it. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_declared_obligations.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "1c2b66a9e516e342efa51d31ee76d7593c331665ec8c3ab80db07594a97231a0": {
       "base": {
         "argv": [
@@ -31381,6 +31364,23 @@
         "stdout": ""
       }
     },
+    "3df26ceeef551b15f51dc08b45c1c15cb2aafa2e3b0e14561d4d167e9d9d8609": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:declared_obligations. Issue 228. An obligation ID that spans lines authorizes no declared ID, as phase_tool.obligation_map refuses it. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_declared_obligations.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3df34e6d69d8ccf7bc0568a39cdefd5daa9700d8312ee9e4428865dd9e06fe95": {
       "base": {
         "argv": [
@@ -33875,6 +33875,23 @@
         "stdout": ""
       },
       "disposition": "skills/commit-checks/scripts/check.py:715. Follow each locally assigned table. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4297c6c903e31dd86c2bb700054a960b71768ac9ecd53df2839e3d06bcf72d7c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:plan_subject. Issue 228. With the reviewed bytes supplied, a draft is recognized by its selection line in those bytes, on disk or in the path's history, even when it moved or was replaced; an existing non-file path and callers without the bytes keep the old refusal. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
       "head": {
         "argv": [
           "--check"
@@ -49950,23 +49967,6 @@
         "stdout": ""
       }
     },
-    "609e43ae0cb412f73d939f3a165363bafa55972a92188181737669edc6acacca": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:plan_subject. Issue 228. With the reviewed bytes supplied, a missing draft is recognized by its selection line in those bytes or in the path's history; an existing non-file path and callers without the bytes keep the old refusal. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "60a09637a4f746fffc061a5d0115d75ff1de178a241a3c1615c7193936383d85": {
       "base": {
         "argv": [
@@ -52688,23 +52688,6 @@
     },
     "6550434713174f9fa3a6c3ad720e9a71062afc3b5acf1d02a6463b66736cb666": {
       "disposition": "Probes.install at 1190, workflow_entry.unlink. Remove only the sync workflow entry for the second invocation. The nine configured rows isolate the route action as the cause of exit 1. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "6553e6c9db881c616b86fb06f3815087b08c76f80aaffe8e63ba887495d8e8f5": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:plan_subject. Issue 228. With the reviewed bytes supplied, a missing draft is recognized by its selection line in those bytes or in the path's history; an existing non-file path and callers without the bytes keep the old refusal. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
       "head": {
         "argv": [
           "--check"
@@ -70885,23 +70868,6 @@
         "stdout": ""
       }
     },
-    "881bf990f4f37dd1395e60f820c72b8ab45bb19267c99727979f0727ab9ddcba": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "skills/phase/process-phase/scripts/review_tool.py:plan_subject. Issue 228. With the reviewed bytes supplied, a missing draft is recognized by its selection line in those bytes or in the path's history; an existing non-file path and callers without the bytes keep the old refusal. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "881d2ff8165885bb0ffc0c5fcf824846a08b1c28992d2fbe611fe70a156a7882": {
       "base": {
         "argv": [
@@ -73638,6 +73604,23 @@
         "stdout": ""
       },
       "disposition": "Release build checks generated files at both revisions. The build does not execute commit-checks.scripts.reach_adopt:prepare directly. Sync, upgrade, phase and handoff fixtures exercise their runtime behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8da5ca75c8c3b3c38ec401c77086d63550a2daca31eecd77afddb7089a84d741": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:plan_subject. Issue 228. With the reviewed bytes supplied, a draft is recognized by its selection line in those bytes, on disk or in the path's history, even when it moved or was replaced; an existing non-file path and callers without the bytes keep the old refusal. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
       "head": {
         "argv": [
           "--check"
@@ -77979,6 +77962,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "956d7f1d6f395b8d2dc845f19e5cc0cccca8ae205758b46fa30a07cc8083bb2e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:cmd_status. Issue 228. For a finished round, status reads the reviewed plan bytes before recognizing a plan round, so a marker-selected draft that moved keeps its plan ledger checks. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -89398,6 +89398,23 @@
         "stdout": ""
       }
     },
+    "aa2b5f7423a86c4a85af03c6e8350111fcf32f0aef4a204c230b9a5a98f1bcfb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:plan_subject. Issue 228. With the reviewed bytes supplied, a draft is recognized by its selection line in those bytes, on disk or in the path's history, even when it moved or was replaced; an existing non-file path and callers without the bytes keep the old refusal. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "aa30da6b9020fbff61e379795e3f7c4b23adc037d2a6368697c627c12dbd8ceb": {
       "base": {
         "argv": [
@@ -92656,6 +92673,23 @@
         "stdout": ""
       }
     },
+    "b10f4dd9ea28e252ececf1f8c6f27e2ba2ff3a5faa34220c1452a28dc7eb94d5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:plan_subject. Issue 228. With the reviewed bytes supplied, a draft is recognized by its selection line in those bytes, on disk or in the path's history, even when it moved or was replaced; an existing non-file path and callers without the bytes keep the old refusal. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b118d5af4ee9e2d35b558bbc1fa64097a9e57decec935934ab4e6ef262e31b36": {
       "base": {
         "argv": [
@@ -93935,23 +93969,6 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 2. Local base removed_arm at devtools/plugin_parity.py:check line 1212. The original routing loop, pair comparison and omitted-cell increment remain intact. A grant probe joined the executable set on both paths. The count is now 46. The repair adds positive and negative signature verification to the existing probes, leaving this arm intact. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "b36fb41a8f7873652dd523caab77c0ece1852ddd08b173d9303f6df3d3961e31": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "skills/phase/process-phase/scripts/review_tool.py:cmd_status. Issue 228. status reads the reviewed plan bytes before recognizing a plan round, so a marker-selected draft that moved keeps its plan ledger checks. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
       "head": {
         "argv": [
           "--check"
@@ -113121,6 +113138,23 @@
         "stdout": ""
       }
     },
+    "d83e1acac93747e621d0b5ac3d03aea42c70a29e8eedaa71cdcda08e4f89c708": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:declared_obligations. Issue 228. An obligation ID that spans lines authorizes no declared ID, as phase_tool.obligation_map refuses it. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_declared_obligations.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d848c58d2f50030b59c666ca1f5a6ebc3be1b13659c929b474723f68d3370063": {
       "base": {
         "argv": [
@@ -114019,23 +114053,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "da11ea36c6cb1a35fe3cae6eda8ab4b1fc4b1c4dfe326adba97d7ce0f3b43c5a": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "skills/phase/process-phase/scripts/review_tool.py:declared_obligations. Issue 228. An obligation ID that spans lines authorizes no declared ID, as phase_tool.obligation_map refuses it. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_declared_obligations.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -118044,23 +118061,6 @@
         "stdout": ""
       }
     },
-    "e2142e2035c0641c0aba473d3635c52377e6e397adae7d1b2bb322d2198264b4": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:cmd_status. Issue 228. status reads the reviewed plan bytes before recognizing a plan round, so a marker-selected draft that moved keeps its plan ledger checks. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "e21cd54c3afee25da57f03e53f2ce99438f0568bf520862bfaf0e8e8cbbeef14": {
       "base": {
         "argv": [
@@ -120772,6 +120772,23 @@
         "stdout": ""
       },
       "disposition": "#177 skills/phase/process-phase/scripts/phase_tool.py ontology_call at base line 1340. Roadmap entry uses the selected delivery and preserves the existing fallback for other calls. Replay both builds and exercise setup and init in the roadmap tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e6c5c9e0b56dd4fd211d4dc47a07edbdda7122692eda142c79dbc8721aa4fe9c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:cmd_status. Issue 228. For a finished round, status reads the reviewed plan bytes before recognizing a plan round, so a marker-selected draft that moved keeps its plan ledger checks. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
       "head": {
         "argv": [
           "--check"
@@ -130905,23 +130922,6 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 3. Local base removed_arm at devtools/plugin_parity.py:Probes.milestone_grants line 988. The verifier still checks bad messages, other signers and namespaces at apply and again on a rehashed invalid ledger. The positive fixture now also exercises a signed capture edit. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "fa584b209bdff6da10388b35def6c20846456fcefdeac0fa3727cc434148a5c4": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "skills/phase/process-phase/scripts/review_tool.py:plan_subject. Issue 228. With the reviewed bytes supplied, a missing draft is recognized by its selection line in those bytes or in the path's history; an existing non-file path and callers without the bytes keep the old refusal. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
       "head": {
         "argv": [
           "--check"

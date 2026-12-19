@@ -3632,7 +3632,8 @@ def plan_subject(root, out, brief, *, blobs=None):
 
     ``blobs`` are the reviewed bytes by path, or an empty mapping when they are
     lost. A caller that passes them still recognizes a draft that has since
-    moved: by the selection line in the bytes the round read, or in the path's history.
+    moved or been replaced: by the selection line in the bytes the round read,
+    or in the path's history.
     """
     if brief.get("subject") != "plan":
         return None
@@ -3645,12 +3646,14 @@ def plan_subject(root, out, brief, *, blobs=None):
         if (path.is_relative_to(root) and ".." not in path.parts and path.resolve() == path
                 and not looks_secret(item["path"])):
             if path.is_file():
-                data = path.read_bytes()
+                drafts = [path.read_bytes()]
             elif blobs is None or path.exists():
                 continue
             else:
-                data = blobs.get(item["path"], b"")
-            if (plan_marker(data, b"dvt-plan-review") is not None
+                drafts = []
+            # The bytes the round read count even when another file now sits at the path.
+            drafts += [blobs[item["path"]]] if blobs and item["path"] in blobs else []
+            if (any(plan_marker(data, b"dvt-plan-review") is not None for data in drafts)
                     or selected_in_history(root, "HEAD", ":(literal)" + item["path"])):
                 return path
     return None
@@ -4139,8 +4142,9 @@ def cmd_status(args, settings) -> int:
         brief, run = read_json(out / "brief.json"), read_json(out / "run.json")
         state = run_state(run)
         options = {}
-        reviewed = reviewed_plan(root, brief) if brief.get("subject") == "plan" else None
-        if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief, blobs=reviewed or {}):
+        finished = state == "done" and (out / "review.md").is_file()
+        reviewed = reviewed_plan(root, brief) if finished and brief.get("subject") == "plan" else None
+        if finished and plan_subject(root, out, brief, blobs=reviewed or {}):
             options["obligations"] = plan_obligations(reviewed or {})
             options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
         rows, problems = ledger_problems(root, out, state == "done", **options)
