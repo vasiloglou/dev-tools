@@ -3534,8 +3534,9 @@ def declared_obligations(text):
             if not isinstance(row, dict):
                 return set()
             need = {"id", "defer"} if "defer" in row else {"id", "producer", "consumer"}
-            if (not need <= row.keys() <= need | {"scope"} or row["id"] in ids
-                    or any(not isinstance(v, str) or not v.strip() for v in row.values())):
+            if (not need <= row.keys() <= need | {"scope"}
+                    or any(not isinstance(v, str) or not v.strip() for v in row.values())
+                    or row["id"] in ids):
                 return set()
             ids.add(row["id"])
     except ValueError:
@@ -4130,6 +4131,9 @@ def cmd_status(args, settings) -> int:
             options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
         rows, problems = ledger_problems(root, out, state == "done", **options)
         if "obligations" in options and reviewed is None:
+            # Without the reviewed bytes no citation can be judged, so none is called
+            # unauthorized: the classification stays as the gate requires it.
+            problems = [p for p in problems if not p.endswith(": cite an authorized obligation")]
             problems.append("cannot verify obligations: neither the brief's head nor the disk "
                             "holds the plan bytes this round read")
         if state == "not run":

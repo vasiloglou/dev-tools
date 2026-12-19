@@ -3309,7 +3309,8 @@ def test_plan_triage_declared_obligations(panel, tmp_path):
                     b'dvt-obligation {"id":"a","id":"b","producer":"p","consumer":"c"}\n',
                     b'dvt-obligation {"id":"list","defer":"later"}\n',
                     b'dvt-obligation {"id":"x","producer":"p","consumer":"c","extra":"y"}\n',
-                    b'dvt-obligation ["list"]\n', b'dvt-obligation not json\n', b'dvt-obligation {"id":7}\n',
+                    b'dvt-obligation ["list"]\n', b'dvt-obligation not json\n', b'dvt-obligation {"id":7}\n', b'dvt-obligation {"id":[],"defer":"later"}\n',
+                    b'dvt-obligation {"id":{},"defer":"later"}\n',
                     b'dvt-obligation {"id":" ","defer":"m"}\n', valid):
         assert obligations({"notes/m-plan.md": valid + refused}) == set(), refused
     assert obligations({"notes/m-plan.md": valid + b'dvt-obligation {"id":"s","defer":"m","scope":"outside"}\n'}) \
@@ -3344,6 +3345,10 @@ def test_plan_triage_status_reads_the_reviewed_obligations(project):
     ledger.write_text(plan_ledger(plan_row(Action="add", Obligation="O1", Target="", Disposition="open")))
     code, output = review(project, "status", folder, "--format", "json")
     assert code == 1 and "cannot verify obligations" in output, output
+    # PR 227 round 3 F3: an unverifiable citation is not reported as unauthorized.
+    ledger.write_text(plan_ledger(plan_row(Action="add", Obligation="list", Target="", Disposition="open")))
+    code, output = review(project, "status", folder, "--format", "json")
+    assert "cannot verify obligations" in output and "cite an authorized obligation" not in output, output
 
 
 @pytest.mark.parametrize("item", ["### F1 — Missing check", "- F1 – Missing check", "1. F1 - Missing check",
