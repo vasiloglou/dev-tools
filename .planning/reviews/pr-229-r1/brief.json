@@ -1,0 +1,35 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "status keeps a round's plan ledger checks for a draft selected by its dvt-plan-review line after the draft moves, recognizing it by the selection line in the reviewed bytes or in the path's history.",
+    "Other callers of plan_subject pass no reviewed bytes and behave as before.",
+    "phase_tool.obligation_map refuses an obligation ID that spans lines, and review_tool authorizes no declared ID from such a plan; an ID containing a pipe stays citable as \\| in a ledger cell."
+  ],
+  "created": "2026-12-19T04:07:57.155289+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-229-r1/diff.patch",
+      "sha256": "0a9015791d076e8fc15868d45695207fae65bdac9f727ee1d7685d4b8f1c1fe4"
+    },
+    {
+      "path": ".planning/reviews/issue-228.md",
+      "sha256": "7fa59d3b874f05a9676c7d70c6da4173128b6869e7bb59b316c926c068644c5f"
+    }
+  ],
+  "head": "d2b154bf91cf02f78d4477ac6f72b7a52bc8b73d",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "c51c98a497e520953eb05433d8631f484da73445",
+    "head": "d2b154bf91cf02f78d4477ac6f72b7a52bc8b73d",
+    "number": 229,
+    "title": "Keep plan checks for a moved draft; refuse multi-line obligation IDs",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/229"
+  },
+  "question": "Does this change do what it sets out to do for issue #228, and what does it break or leave out?",
+  "subject": "pr",
+  "version": 1
+}
