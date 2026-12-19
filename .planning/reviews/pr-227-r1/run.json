@@ -1,0 +1,40 @@
+{
+  "argv": [
+    "codex",
+    "exec",
+    "--json",
+    "-m",
+    "gpt-6.2-astra",
+    "-c",
+    "model_reasoning_effort=\"high\"",
+    "--sandbox",
+    "read-only",
+    "--color",
+    "never",
+    "--skip-git-repo-check",
+    "--add-dir",
+    "{dir}",
+    "-o",
+    "{dir}/review.md",
+    "Read {dir}/BRIEF.md and follow it."
+  ],
+  "brief_sha256": "ad3f898c26bef8915185938b73d6a78ddfa95919184ce6bc864a2d8dea9a0275",
+  "codex_session": "start",
+  "effort": "high",
+  "exit": 0,
+  "finished": "2026-12-19T00:35:03+00:00",
+  "model": "gpt-6.2-astra",
+  "pid": 28629,
+  "review_sha256": "e2c23c9cf969d00e26c4b8e9f7d73f06d46a92884ab112bb47e0d6e16b615ad0",
+  "reviewer": "codex",
+  "sanitized_sha256": "cb5f40e1cd6b5490f2ec6d9450e0f5c5a3ad0ba576ca90d2693efcd8585850d9",
+  "started": "2026-12-19T00:33:59+00:00",
+  "state": "done",
+  "stdout": "review.log",
+  "timeout_minutes": 60,
+  "turn_usage": {
+    "cached_input_tokens": 417835,
+    "input_tokens": 474525,
+    "output_tokens": 2945
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "plan_obligations also takes the IDs of dvt-obligation lines in the reviewed draft that start in column one outside fences, under phase_tool.obligation_map's contract, each authorized in the stripped form a ledger cell is read in.",
+    "A declaration obligation_map would refuse, a non-string ID, or JSON too deep to decode authorizes no declared ID and raises nothing; fenced O-numbered rows authorize nothing.",
+    "status resolves obligations from the bytes the round read; when neither the brief's head nor the disk holds them it reports only that it cannot verify them.",
+    "The plugin parity catalog, CASE_SHA256 and the ci_local.sh and release_plugins.py pins match the reviewed reference docs and runner; plugin_parity.py exits 0."
+  ],
+  "created": "2026-12-19T03:35:15.244352+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-227-r6/diff.patch",
+      "sha256": "b741d22d83c3bfadc0ba69120d558e4a5acbe5b1f59b3c19e1d67ae45f29afa0"
+    },
+    {
+      "path": ".planning/reviews/issue-226.md",
+      "sha256": "033cb2ba47a5f9d1e1ed64da68b60658697a28963d8092985ff35f8693b2609e"
+    },
+    {
+      "path": ".planning/reviews/pr-227-r5/review.md",
+      "sha256": "1b653f60a28f762e35f518f3e03ed71e554740df92e07a98e89615f7c0068169"
+    },
+    {
+      "path": ".planning/reviews/pr-227-r5/FINDINGS.md",
+      "sha256": "1c479b8be49be95070375dc03bbc5e5ddb85393e249e530f3ea7db44796412ca"
+    }
+  ],
+  "head": "cd20c78819724e8cca532a81e049a2cde862b1af",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "58a3fd256f0412bcb2e2fcc71602900719f6383a",
+    "head": "cd20c78819724e8cca532a81e049a2cde862b1af",
+    "number": 227,
+    "title": "Accept declared obligation IDs at the plan gate",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/227"
+  },
+  "question": "Does this change do what it sets out to do for issue #226, and do the repairs for round pr-227-r5's findings F1 and F2 hold without breaking anything else?",
+  "subject": "pr",
+  "version": 1
+}

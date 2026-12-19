@@ -1,0 +1,43 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "plan_obligations also takes the IDs of dvt-obligation lines in the reviewed draft that start in column one outside fences, under phase_tool.obligation_map's contract, each authorized in the stripped form a ledger cell is read in.",
+    "A declaration obligation_map would refuse, a non-string ID, or JSON too deep to decode authorizes no declared ID and raises nothing; fenced O-numbered rows authorize nothing.",
+    "status resolves obligations from the bytes the round read; when neither the brief's head nor the disk holds them it reports only that it cannot verify them."
+  ],
+  "created": "2026-12-19T02:20:14.868978+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-227-r5/diff.patch",
+      "sha256": "08c9b7152b60fc16b4d603f3544d3336108f8933eef028ed6c21944b17a5b714"
+    },
+    {
+      "path": ".planning/reviews/issue-226.md",
+      "sha256": "033cb2ba47a5f9d1e1ed64da68b60658697a28963d8092985ff35f8693b2609e"
+    },
+    {
+      "path": ".planning/reviews/pr-227-r4/review.md",
+      "sha256": "97901b931f5cc1deb71e99c8deef3ab5886bba52d3f6fe969dc474279da9e7f0"
+    },
+    {
+      "path": ".planning/reviews/pr-227-r4/FINDINGS.md",
+      "sha256": "b6eb4bab850ba9b77404d05eaa165aee700059286633d171ee75dace6bff2897"
+    }
+  ],
+  "head": "886736fb54f4ca57370bb20e79de61f8db460f7d",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "58a3fd256f0412bcb2e2fcc71602900719f6383a",
+    "head": "886736fb54f4ca57370bb20e79de61f8db460f7d",
+    "number": 227,
+    "title": "Accept declared obligation IDs at the plan gate",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/227"
+  },
+  "question": "Does this change do what it sets out to do for issue #226, and do the repairs for round pr-227-r4's findings F1 and F2 hold without breaking anything else?",
+  "subject": "pr",
+  "version": 1
+}

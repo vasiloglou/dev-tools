@@ -1,0 +1,36 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "plan_obligations also takes the IDs of dvt-obligation lines in the reviewed draft that start in column one outside fences, read as phase_tool.obligation_map reads them.",
+    "Fenced examples authorize nothing, and roadmap plans still read only their frontmatter.",
+    "status resolves obligations from the bytes the round read: the brief's head or the disk, whichever matches the recorded digest. It now agrees with the gate.",
+    "A plan caught by the old gate clears it if its reviewed draft declares the cited ID with dvt-obligation."
+  ],
+  "created": "2026-12-19T00:33:54.253823+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-227-r1/diff.patch",
+      "sha256": "e7791eac899ff50d81bd27562b464cf82ce6333ac41ad473c584a3ff34a726b5"
+    },
+    {
+      "path": ".planning/reviews/issue-226.md",
+      "sha256": "033cb2ba47a5f9d1e1ed64da68b60658697a28963d8092985ff35f8693b2609e"
+    }
+  ],
+  "head": "eb3e4e4c9657648d2993d8cf448b9d21d5f63219",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "58a3fd256f0412bcb2e2fcc71602900719f6383a",
+    "head": "eb3e4e4c9657648d2993d8cf448b9d21d5f63219",
+    "number": 227,
+    "title": "Accept declared obligation IDs at the plan gate",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/227"
+  },
+  "question": "Does this change do what it sets out to do for issue #226, and what does it break or leave out?",
+  "subject": "pr",
+  "version": 1
+}

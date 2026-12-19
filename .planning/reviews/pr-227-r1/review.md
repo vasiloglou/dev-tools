@@ -1,0 +1,23 @@
+<!-- Edited by review_tool.py sanitize: 7 absolute path(s) replaced with <repo> or <home>. The reviewer's words are otherwise unchanged; run.json holds the SHA-256 of the original. -->
+The change fixes the `list` example from issue #226 by inspection. Three cases still contradict the PR’s claims about which obligations an `add` finding may cite. The findings below are from source inspection. I could not execute the reproductions on `beast-3`.
+
+### Findings
+
+**F1 — `status` uses a draft that fails the recorded digest.** Give a completed round a reviewed draft declaring `list`, then inspect it in a shallow checkout where the brief’s head is unavailable and the current plan declares `csv`. For a ledger row citing `csv`, `reviewed_plan` finds no digest match but returns the disk bytes through `(match or found)[0]`. The round’s ledger therefore omits the unauthorized-obligation problem. File coverage can still report the changed plan as `unreviewed`, but that does not correct the ledger result. The native gate requires the retained head and its exact inventory. `status` should report that it cannot verify the reviewed obligations when neither source matches. [Status fallback](<repo>/skills/milestone/process-phase/scripts/review_tool.py:3597) · [Gate inventory check](<repo>/skills/milestone/process-phase/scripts/review_tool.py:3777)
+
+**F2 — An incomplete declaration authorizes an addition.** Put `dvt-obligation {"id":"export","producer":"phase-1"}` at column one and classify a finding as `add` with obligation `export`. The new reader adds `export` to the authorized set. The planning reader raises `ValueError` because the declaration lacks a consumer. A repeated JSON field also gets different treatment because only the planning reader checks for duplicate fields. The component decision describes this as mirroring `obligation_map`, but the two readers now make different decisions on the same plan bytes. [New ID check](<repo>/skills/milestone/process-phase/scripts/review_tool.py:3514) · [Planning declaration contract](<repo>/skills/phase/process-phase/scripts/phase_tool.py:723)
+
+**F3 — A fenced numbered example still authorizes an addition.** Put `O73 Example only` inside a tilde fence in a milestone draft, with no `O73` elsewhere. A ledger row citing `O73` clears the obligation check because the numbered-row matcher scans the entire text before the fence-aware reader runs. This behavior predates the PR, but it leaves C2 false. The new refusal test covers a word ID inside a fence and misses the numbered form. [Numbered-row matcher](<repo>/skills/milestone/process-phase/scripts/review_tool.py:3533) · [Ledger refusal test](<repo>/tests/test_review_tool.py:3302)
+
+### What I checked and found true
+
+- Both named SHA-256 digests matched. The checkout was at `eb3e4e4c`, and the diff from the stated base had the same digest as the supplied patch. The canonical reviewer, synced reviewer, and four installed reviewer copies were byte-identical.
+- For a valid, column-one `dvt-obligation` declaring `list`, the JSON reader preserves the ID and `PlanHistory.verify_rows` supplies it to the existing ledger check. This removes the original refusal for an otherwise intact classification and repair history. The first public checkpoint for C4 is `milestone setup` accepting that history with its original `add/list` row.
+- I traced the declaration-prefix and fence matchers with an indented declaration and a longer tilde fence containing backticks. Their handling agrees with the planning reader for those inputs. For `01-01-PLAN.md`, the filename matcher routes directly to frontmatter, so a body declaration cannot authorize `list`.
+- When the brief’s head contains the matching draft and the current file has been renumbered, `status` selects the head bytes. The existing ledger membership check remains the consumer. F1 concerns what happens when the reviewed bytes are unavailable.
+
+### What I could not check
+
+SSH could not resolve `beast-3` inside the sandbox, and the escalation request to connect failed approval. I kept tests off this Mac. I therefore have no independently observed runtime result for the allowed case, refusal, or fenced control. The new tests exercise the helper and `status`. The existing native recovery test still cites `O1`, so it does not establish the public `milestone setup` outcome for `list`. I also found no changed GND declaration in the diff against which to vary the authorization rule. [Native recovery test](<repo>/tests/test_tools.py:10535)
+
+VERDICT: CHANGES_REQUESTED
