@@ -72,7 +72,8 @@ intended target and actual hook delivery before protected use. A missing hook
 cannot report its absence. Supply the required [range workflow](references/components-check.yml)
 independently of the proposal with full history and trusted base and tip IDs.
 Keep the checker's and adjacent `regex_review.py`'s SHA-256 pins together in
-that trusted job. Verify the pair even when another policy chooses the runner.
+that trusted job. A component scope approval reaches it only through the
+repository variable `DEVTOOLS_COMPONENT_SCOPE_APPROVAL`, never from the checkout. Verify the pair even when another policy chooses the runner.
 An old bundle can silently skip review.
 
 ### Check the hook in a linked worktree

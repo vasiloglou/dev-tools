@@ -36,6 +36,8 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # The owner's component scope approval, set as a repository variable (never committed).
+          DEVTOOLS_COMPONENT_SCOPE_APPROVAL: ${{ vars.DEVTOOLS_COMPONENT_SCOPE_APPROVAL }}
         run: |
           bases=$(git merge-base --all "$BASE_SHA" "$HEAD_SHA") || { echo "fetch and reconcile history"; exit 2; }
           merge_base=${bases%%$'\n'*}

@@ -591,6 +591,8 @@ FACTS: dict[str, list] = {}   # content digest -> [summary, has a docstring, pub
 #                               run-time loads]
 STATE: dict[Path, dict] = {}  # checkout -> what this run knows of its files (see cache_state)
 CACHE = {'on': True}          # off under --no-cache: nothing saved by an earlier run is read, nothing is saved
+# Set only by an explicit --staged or --scope-from-index: the index, not HEAD, is the candidate commit.
+SCOPE_VIEW = {'index': False}
 SPLIT: dict[str, list[str]] = {}  # text -> its words, for the texts a cached inventory has already split
 
 
@@ -3300,7 +3302,7 @@ def committed_scope_file(root, name):
         raise IndexHold('ambiguous_scope', name)
     data = path.read_bytes()
     try:
-        for view in ('HEAD:', ':0:'):
+        for view in (':0:',) if SCOPE_VIEW['index'] else ('HEAD:', ':0:'):
             if git_bytes(root, 'cat-file', 'blob', view + name, repository_view=True) != data:
                 raise IndexHold('ambiguous_scope', name)
     except ValueError as exc:
@@ -3324,9 +3326,14 @@ def authorized_exclusions(root, docs, candidates, modules, aliases):
         approval = index_json(approval_raw)
     except (ValueError, UnicodeError) as exc:
         raise IndexHold('ambiguous_scope', name) from exc
+    # One approved digest, or several while a release moves the scope from one to the next.
+    approved = approval.get('scope_sha256') if isinstance(approval, dict) else None
+    approved = [approved] if isinstance(approved, str) else approved
     if (not isinstance(approval, dict) or set(approval) != {'owner', 'scope_sha256'}
             or not isinstance(approval['owner'], str) or not approval['owner'].strip()
-            or approval['scope_sha256'] != digests[name]
+            or not isinstance(approved, list) or not approved
+            or not all(isinstance(d, str) and re.fullmatch(r'[0-9a-f]{64}', d) for d in approved)
+            or len(set(approved)) != len(approved) or digests[name] not in approved
             or not version_one(scope, 'exclusions') or not isinstance(scope['exclusions'], list)
             or not scope['exclusions']):
         raise IndexHold('ambiguous_scope', name)
@@ -3806,6 +3813,8 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser('init')
     inspect = commands.add_parser('workflow-check', allow_abbrev=False)
     inspect.add_argument('--verify-stdin', action='store_true')
+    inspect.add_argument('--scope-from-index', action='store_true',
+                         help='compare the scope file and its rulings with the index, not HEAD, to prove a staged scope')
     find = commands.add_parser('search', allow_abbrev=False)
     for command in (inspect, find):
         command.add_argument('--workflow')
@@ -3838,6 +3847,8 @@ def main(argv: list[str] | None = None) -> int:
     view.add_argument('--staged', action='store_true')
     view.add_argument('--range', dest='revision_range', metavar='BASE..TIP')
     view.add_argument('--base', default='main', help='branch or commit the change will merge into')
+    diff.add_argument('--scope-from-index', action='store_true',
+                      help='compare the scope file and its rulings with the index, not HEAD (implied by --staged)')
     diff.add_argument('--index-only', action='store_true',
                       help='check index changes against the base; the caller judges search on a separate Git view')
     diff.add_argument('--strict', dest='strict_changed', action='store_true',
@@ -3846,6 +3857,8 @@ def main(argv: list[str] | None = None) -> int:
     rows = commands.add_parser('facts')
     rows.add_argument('--base', default='', help='write the facts as they were at the merge base with this branch or commit')
     rows.add_argument('--search', action='store_true')
+    rows.add_argument('--scope-from-index', action='store_true',
+                      help='compare the scope file and its rulings with the index, not HEAD (implied by --staged)')
     views = rows.add_mutually_exclusive_group()
     views.add_argument('--staged', action='store_true')
     views.add_argument('--range', dest='revision_range')
@@ -3877,6 +3890,7 @@ def main(argv: list[str] | None = None) -> int:
         args, _ = context.parse_known_args(argv, namespace=args)
         args.command = command
         unknown = [parse_error]
+    SCOPE_VIEW['index'] = bool(getattr(args, 'staged', False) or getattr(args, 'scope_from_index', False))
     checked = False
     if args.command in ('workflow-check', 'search'):
         root = args.root.resolve() if args.root is not None else checkout_root()

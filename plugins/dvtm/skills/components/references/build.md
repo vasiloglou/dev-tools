@@ -47,6 +47,45 @@ at its real path once, even if several links point there.
   Check source roots and assignments. If a synced companion differs from the
   installed reader, reconcile their versions through the project’s sync process.
   A valid link grants no exclusion and no permission to follow it for planning.
+  For an excluded folder, see [Scope exclusions and their approval](#scope-exclusions-and-their-approval).
+
+### Scope exclusions and their approval
+
+Source outside the index's roots that is never indexed, such as a generated or
+vendored copy, is kept out only by an owner's exclusion. Three things must agree:
+
+- **`scope.json`** in the docs folder: `{"version": 1, "exclusions": [ROW, ...]}`,
+  rows sorted by `root`. Each row has `root` (a folder, clear of the source roots
+  and the docs folder), `reason`, `ruling` (the path of the ruling file),
+  `ruling_sha256` (the SHA-256 of that file's bytes) and `inventory_sha256`.
+- **The ruling file**: `{"version": 1, "decision": "exclude", "owner": OWNER,
+  "root": ..., "reason": ..., "inventory_sha256": ...}`, repeating the row.
+- **`inventory_sha256`**: the SHA-256 of the compact, key-sorted JSON list of
+  `[path, sha256]` for every source file under the root, plus a newline. Adding
+  or editing any of those files changes it, so the row, the ruling and the
+  approval are renewed together.
+
+The approval is `{"owner": OWNER, "scope_sha256": DIGEST}`, where `DIGEST` is the
+SHA-256 of the committed `scope.json`, or a list of such digests. It is never
+read from the checkout, so a commit cannot approve itself. Set it in the clone
+that runs the checks:
+
+```bash
+git config --local --replace-all devtools.componentScopeApproval '{"owner":"OWNER","scope_sha256":"DIGEST"}'
+```
+
+In CI, store the same JSON in the repository variable
+`DEVTOOLS_COMPONENT_SCOPE_APPROVAL`; the delivered `components-check.yml` passes it
+to the range check. Only a range check reads it, and a value that differs from
+the clone's own approval is refused as a conflict. A pull request from a fork
+may not receive repository variables; its check then holds as before.
+
+When a pull request changes `scope.json`, approve both digests while it is under
+review, so the target branch and other open pull requests keep passing:
+`"scope_sha256": ["OLD", "NEW"]`. After it merges, remove the old digest.
+The staged commit hook judges the index, not `HEAD`: stage `scope.json`, the
+rulings and the folder, then refresh the proof with
+`workflow-check --verify-stdin --scope-from-index` and stage it too.
 
 
 ## 1. Set up and generate what can be generated

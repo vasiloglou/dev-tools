@@ -2693,3 +2693,217 @@ def test_gnd_first_dictionary_only_change(repo, table):
     source.write_text(source.read_text().replace("True: True", "True: False"))
     git(repo, "add", ".")
     assert "library.py:renew" in check(repo, "--staged", code=1)
+
+
+# ci-scope-approval phase 1: an owner-held scope approval in CI and in the staged hook.
+SCOPE_KEY = "devtools.componentScopeApproval"
+SCOPE_VAR = "DEVTOOLS_COMPONENT_SCOPE_APPROVAL"
+
+
+def scope_wire(value):
+    return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode()
+
+
+def scope_sha(data):
+    import hashlib
+
+    return hashlib.sha256(data).hexdigest()
+
+
+def ruled(root, folder, name, reason):
+    """Rule a folder out of the index: its ruling file and its scope.json row."""
+    members = sorted(p.relative_to(root).as_posix() for p in (root / folder).rglob("*.py"))
+    inventory = scope_sha(scope_wire([[p, scope_sha((root / p).read_bytes())] for p in members]))
+    ruling = scope_wire(dict(version=1, decision="exclude", owner="maintainer", root=folder, reason=reason,
+                             inventory_sha256=inventory))
+    (root / "rulings").mkdir(exist_ok=True)
+    (root / f"rulings/{name}.json").write_bytes(ruling)
+    return dict(root=folder, reason=reason, ruling=f"rulings/{name}.json", ruling_sha256=scope_sha(ruling),
+                inventory_sha256=inventory)
+
+
+def exclude(root, body):
+    """Write a generated folder outside the package, the rulings and scope.json; return the scope digest."""
+    put(root, "vendor/gen/a.py", body)
+    rows = [ruled(root, ".devtools/commit-checks", "hook", "Installed hook copy"),
+            ruled(root, "plugin", "plugin", "Delivered plugin copy"), ruled(root, "vendor/gen", "gen", "Generated copy")]
+    scope = scope_wire(dict(version=1, exclusions=rows))
+    (root / "catalog/scope.json").write_bytes(scope)
+    return scope_sha(scope)
+
+
+def scope_approval(*digests):
+    return json.dumps(dict(owner="maintainer", scope_sha256=digests[0] if len(digests) == 1 else list(digests)))
+
+
+def approve(root, value=None):
+    subprocess.run(["git", "config", "--local", "--unset-all", SCOPE_KEY], cwd=root, capture_output=True)
+    if value is not None:
+        git(root, "config", "--local", SCOPE_KEY, value)
+
+
+def scope_env(value=None):
+    env = {k: v for k, v in os.environ.items() if k != SCOPE_VAR}
+    if value is not None:
+        env[SCOPE_VAR] = value
+    return env
+
+
+SCOPED_INDEX = "plugin/skills/components/scripts/components_index.py"
+SCOPE_CORPUS = ROOT / ".planning/milestones/required-component-index/notes/phase-1-corpus/inputs"
+
+
+def prove(root):
+    """Refresh the index proof, which binds the inventory of the scope it was verified under."""
+    git(root, "add", ".")
+    done = subprocess.run([sys.executable, root / SCOPED_INDEX, "workflow-check", "--workflow", "milestone",
+                           "--target", "demo", "--verify-stdin", "--scope-from-index"], cwd=root, capture_output=True,
+                          input=(SCOPE_CORPUS / "queries.json").read_bytes())
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+@pytest.fixture
+def scoped(repo):
+    """A milestone project, like dev-tools, whose plugin-delivered index excludes vendor/gen under an
+    approved scope.json at its base commit. Only a routed workflow reads the scope."""
+    shutil.copytree(ROOT / "plugins/dvtm", repo / "plugin")
+    put(repo, ".planning/milestones/demo/README.md", "demo\n")
+    shutil.copytree(SCOPE_CORPUS / "host", repo / "host")
+    put(repo, ".devtools/components_index.settings.json",
+        {"package_dir": "host", "docs_dir": "catalog", "script_path": SCOPED_INDEX})
+    put(repo, "catalog/COMPONENTS.md", (SCOPE_CORPUS / "entry.md").read_text())
+    run(repo, sys.executable, repo / SCOPED_INDEX, "write")
+    run(repo, sys.executable, INSTALL, "--root", repo)
+    old = exclude(repo, "x = 1\n")
+    approve(repo, scope_approval(old))
+    prove(repo)
+    base = commit(repo, "equipment", bypass=True)
+    return repo, base, old
+
+
+def release(root):
+    """A two-commit release-style range: an unrelated change, then a refresh of the excluded folder."""
+    put(root, "README.md", "notes\n")
+    first = commit(root, "unrelated change", bypass=True)
+    new = exclude(root, "x = 2\n")
+    approve(root, scope_approval(new))
+    prove(root)
+    second = commit(root, "refresh the generated pins", bypass=True)
+    return first, second, new
+
+
+def fresh_clone(root, tmp_path=None):
+    clone = root.with_name(root.name + "-clone")
+    git(root.parent, "clone", "-q", "--no-local", str(root), str(clone))
+    assert subprocess.run(["git", "config", "--local", "--get-all", SCOPE_KEY], cwd=clone,
+                          capture_output=True).returncode == 1
+    return clone
+
+
+def test_scope_approval_staged_hook_accepts_a_scope_change(scoped):
+    root, base, old = scoped
+    new = exclude(root, "x = 2\n")
+    approve(root, scope_approval(new))
+    prove(root)
+    git(root, "add", ".")
+    out = check(root, "--staged", env=scope_env())
+    assert "component index exited 0" in out
+    git(root, "commit", "-qm", "refresh the generated pins", env=scope_env())
+    assert git(root, "rev-parse", "HEAD") != base
+
+
+@pytest.mark.parametrize("case", ["missing", "old", "environment"])
+def test_scope_approval_staged_hook_refuses(scoped, case):
+    root, base, old = scoped
+    new = exclude(root, "x = 2\n")
+    approve(root, scope_approval(new))
+    prove(root)
+    git(root, "add", ".")
+    approve(root, None if case in ("missing", "environment") else scope_approval(old))
+    env = scope_env(scope_approval(new) if case == "environment" else None)
+    out = check(root, "--staged", code=1, env=env)
+    assert "ambiguous_scope" in out
+    git(root, "commit", "-qm", "refresh", code=1, env=env)
+    assert git(root, "rev-parse", "HEAD") == base
+
+
+def test_scope_approval_range_takes_two_digests_from_the_environment(scoped, tmp_path):
+    root, base, old = scoped
+    first, second, new = release(root)
+    clone = fresh_clone(root, tmp_path)
+    out = check(clone, "--range", f"{base}..{second}", env=scope_env(scope_approval(old, new)))
+    assert out.count("component index exited 0") == 2, out
+    check(clone, "--range", f"{base}..{second}", env=scope_env(scope_approval(new, old)))
+
+
+@pytest.mark.parametrize("case", ["none", "empty", "malformed", "empty-list", "repeated", "uppercase", "neither",
+                                  "number", "differing", "committed"])
+def test_scope_approval_range_refusals(scoped, tmp_path, case):
+    root, base, old = scoped
+    first, second, new = release(root)
+    other = scope_sha(b"another scope")
+    if case == "committed":
+        put(root, ".devtools/scope-approval.json", scope_approval(old, new))
+        second = commit(root, "commit an approval", bypass=True)
+    clone = fresh_clone(root, tmp_path)
+    value = {"none": None, "empty": "", "malformed": "{", "committed": None,
+             "empty-list": json.dumps(dict(owner="maintainer", scope_sha256=[])),
+             "repeated": scope_approval(old, new, new),
+             "uppercase": scope_approval(old.upper(), new.upper()),
+             "neither": scope_approval(other),
+             "number": json.dumps(dict(owner="maintainer", scope_sha256=[old, 7])),
+             "differing": scope_approval(old, new)}[case]
+    if case == "differing":
+        approve(clone, scope_approval(new, old))
+    out = check(clone, "--range", f"{base}..{second}", code=1, env=scope_env(value))
+    assert "ambiguous_scope" in out
+
+
+def test_scope_approval_identical_clone_and_environment_values_are_one(scoped, tmp_path):
+    root, base, old = scoped
+    first, second, new = release(root)
+    clone = fresh_clone(root, tmp_path)
+    approve(clone, scope_approval(old, new))
+    check(clone, "--range", f"{base}..{second}", env=scope_env(scope_approval(old, new)))
+
+
+def test_scope_approval_ambiguous_scope_without_the_index_flag(scoped):
+    root, base, old = scoped
+    new = exclude(root, "x = 2\n")
+    approve(root, scope_approval(old, new))
+    prove(root)
+    git(root, "add", ".")
+    index = [sys.executable, root / SCOPED_INDEX, "--root", root, "changed", "--base", base, "--strict"]
+    assert "ambiguous_scope" in run(root, *index, code=1, env=scope_env(scope_approval(old, new)))
+    run(root, *index, "--scope-from-index", env=scope_env())
+    # The flag trusts the index only while the working file matches it.
+    (root / "catalog/scope.json").write_bytes(b"{}\n")
+    assert "ambiguous_scope" in run(root, *index, "--scope-from-index", code=1, env=scope_env())
+
+
+def test_scope_approval_fresh_clone_ci_job(scoped, tmp_path):
+    import textwrap
+
+    root, base, old = scoped
+    first, second, new = release(root)
+    gates = (ROOT / ".github/workflows/gates.yml").read_text()
+    step = gates.split("      - name: Judge every pull-request commit against its parent\n", 1)[1]
+    assert step.split("        run: |\n", 1)[0].strip() == \
+        "env:\n          DEVTOOLS_COMPONENT_SCOPE_APPROVAL: ${{ vars.DEVTOOLS_COMPONENT_SCOPE_APPROVAL }}"
+    body = step.split("        run: |\n", 1)[1].split("\n\n", 1)[0]
+    for template in (CHECK.parents[1] / "references/components-check.yml", ROOT / "examples/components-check.yml"):
+        range_step = template.read_text().split("      - name: Check each pull-request commit\n", 1)[1]
+        assert "          DEVTOOLS_COMPONENT_SCOPE_APPROVAL: ${{ vars.DEVTOOLS_COMPONENT_SCOPE_APPROVAL }}\n" in \
+            range_step.split("        run: |\n", 1)[0]
+    clone = fresh_clone(root, tmp_path)
+    shutil.copytree(CHECK.parent, clone / "skills/commit-checks/scripts")
+    bin_dir = root.with_name(root.name + "-bin")
+    bin_dir.mkdir()
+    (bin_dir / "python3").symlink_to(sys.executable)
+    job = dict(scope_env(scope_approval(old, new)), BASE_SHA=base, HEAD_SHA=second, RUNNER_TEMP=str(bin_dir.parent),
+               PATH=f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
+    script = textwrap.dedent(body)
+    out = run(clone, "bash", "-e", "-c", script, env=job)
+    assert out.count("component index exited 0") == 2, out
+    job.pop(SCOPE_VAR)
+    assert "ambiguous_scope" in run(clone, "bash", "-e", "-c", script, code=1, env=job)

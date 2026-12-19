@@ -36,6 +36,8 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          # The owner's component scope approval, set as a repository variable (never committed).
+          DEVTOOLS_COMPONENT_SCOPE_APPROVAL: ${{ vars.DEVTOOLS_COMPONENT_SCOPE_APPROVAL }}
         run: |
           bases=$(git merge-base --all "$BASE_SHA" "$HEAD_SHA") || { echo "fetch and reconcile history"; exit 2; }
           merge_base=${bases%%$'\n'*}
@@ -83,7 +85,7 @@ jobs:
           import sys
 
           pins = {
-              "check.py": "e1bf35e5725c1db96902d8957c4fe43a48cdd195897fde786edc41f04ae03670",
+              "check.py": "337d8effa47d79797844f58f5b03d380772e38e6a06e7afc1605a0e5559fe616",
               "regex_review.py": "6fdf3e21fdd36cfa55c5ade4221bd583275c51766eab0ac3e5aa9413897ab95d",
           }
           for name, digest in pins.items():
