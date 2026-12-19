@@ -31364,6 +31364,23 @@
         "stdout": ""
       }
     },
+    "3df26ceeef551b15f51dc08b45c1c15cb2aafa2e3b0e14561d4d167e9d9d8609": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:declared_obligations. Issue 228. An obligation ID that spans lines authorizes no declared ID, as phase_tool.obligation_map refuses it. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_declared_obligations.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3df34e6d69d8ccf7bc0568a39cdefd5daa9700d8312ee9e4428865dd9e06fe95": {
       "base": {
         "argv": [
@@ -33858,6 +33875,23 @@
         "stdout": ""
       },
       "disposition": "skills/commit-checks/scripts/check.py:715. Follow each locally assigned table. Replay plugin consistency and exercise staged and range checks in tests/test_commit_checks.py.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4297c6c903e31dd86c2bb700054a960b71768ac9ecd53df2839e3d06bcf72d7c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:plan_subject. Issue 228. With the reviewed bytes supplied, a draft is recognized by its selection line in those bytes, on disk or in the path's history, even when it moved or was replaced; an existing non-file path and callers without the bytes keep the old refusal. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
       "head": {
         "argv": [
           "--check"
@@ -73578,6 +73612,23 @@
         "stdout": ""
       }
     },
+    "8da5ca75c8c3b3c38ec401c77086d63550a2daca31eecd77afddb7089a84d741": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:plan_subject. Issue 228. With the reviewed bytes supplied, a draft is recognized by its selection line in those bytes, on disk or in the path's history, even when it moved or was replaced; an existing non-file path and callers without the bytes keep the old refusal. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8da72871c9525c0c64025a0d7a469178c771c1ef5f388f2812847138f1333e05": {
       "base": {
         "argv": [
@@ -77911,6 +77962,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "956d7f1d6f395b8d2dc845f19e5cc0cccca8ae205758b46fa30a07cc8083bb2e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/milestone/process-phase/scripts/review_tool.py:cmd_status. Issue 228. For a finished round, status reads the reviewed plan bytes before recognizing a plan round, so a marker-selected draft that moved keeps its plan ledger checks. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -89330,6 +89398,23 @@
         "stdout": ""
       }
     },
+    "aa2b5f7423a86c4a85af03c6e8350111fcf32f0aef4a204c230b9a5a98f1bcfb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:plan_subject. Issue 228. With the reviewed bytes supplied, a draft is recognized by its selection line in those bytes, on disk or in the path's history, even when it moved or was replaced; an existing non-file path and callers without the bytes keep the old refusal. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "aa30da6b9020fbff61e379795e3f7c4b23adc037d2a6368697c627c12dbd8ceb": {
       "base": {
         "argv": [
@@ -92580,6 +92665,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 2 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b10f4dd9ea28e252ececf1f8c6f27e2ba2ff3a5faa34220c1452a28dc7eb94d5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:plan_subject. Issue 228. With the reviewed bytes supplied, a draft is recognized by its selection line in those bytes, on disk or in the path's history, even when it moved or was replaced; an existing non-file path and callers without the bytes keep the old refusal. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
       "head": {
         "argv": [
           "--check"
@@ -113036,6 +113138,23 @@
         "stdout": ""
       }
     },
+    "d83e1acac93747e621d0b5ac3d03aea42c70a29e8eedaa71cdcda08e4f89c708": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:declared_obligations. Issue 228. An obligation ID that spans lines authorizes no declared ID, as phase_tool.obligation_map refuses it. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_declared_obligations.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d848c58d2f50030b59c666ca1f5a6ebc3be1b13659c929b474723f68d3370063": {
       "base": {
         "argv": [
@@ -120653,6 +120772,23 @@
         "stdout": ""
       },
       "disposition": "#177 skills/phase/process-phase/scripts/phase_tool.py ontology_call at base line 1340. Roadmap entry uses the selected delivery and preserves the existing fallback for other calls. Replay both builds and exercise setup and init in the roadmap tests.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e6c5c9e0b56dd4fd211d4dc47a07edbdda7122692eda142c79dbc8721aa4fe9c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/phase/process-phase/scripts/review_tool.py:cmd_status. Issue 228. For a finished round, status reads the reviewed plan bytes before recognizing a plan round, so a marker-selected draft that moved keeps its plan ledger checks. Replay plugin consistency and exercise it in tests/test_review_tool.py::test_plan_triage_status_recognizes_a_moved_selected_draft.",
       "head": {
         "argv": [
           "--check"
