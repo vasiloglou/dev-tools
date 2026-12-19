@@ -697,7 +697,7 @@ def opt_in(root, harness, script, guard=False, *, observe=False):
     for binding in (receipt.get("current"), receipt.get("previous")):
         key = "guards" if guard else "observers" if observe else "handlers"
         if (binding and binding["config"] == config and binding["sha256"] == digest
-                and harness in binding["handlers"] and harness in binding.get(key, {})):
+                and harness in binding["handlers"] and isinstance(binding.get(key), dict) and harness in binding[key]):
             planning = Path(binding["planning_dir"])
             if not planning.is_absolute() and ".." not in planning.parts:
                 return config["workflow"], planning
@@ -735,37 +735,68 @@ def sanitize_tool(name):
             and all(c.isascii() and (c.isalnum() or c in "_.:-") for c in name) else "other")
 
 
-def installed_skills(root):
+def _read_json(root, relative):
     try:
-        raw = bounded_file(Path(root).resolve(), SKILLS_FILE)
-    except FileNotFoundError:
+        raw = bounded_file(root, relative)
+        return raw, json.loads(raw, object_pairs_hook=unique_object)
+    except TimeoutError:
+        raise
+    except (OSError, ValueError, RecursionError):
+        return None, None
+
+
+def installed_skills(root):
+    root = Path(root).resolve()
+    _, config = _read_json(root, ROUTING_CONFIG)
+    _, receipt = _read_json(root, LOCAL / "hooks.json")
+    try:
+        digest = hashlib.sha256(bounded_file(root, LOCAL / "prompt.py")).hexdigest()
+    except TimeoutError:
+        raise
+    except (OSError, ValueError):
         return set()
-    data = json.loads(raw, object_pairs_hook=unique_object)
-    if (not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1
-            or not isinstance(data.get("skills"), list)
-            or not all(isinstance(name, str) and name for name in data["skills"])):
-        raise ValueError("invalid skills.json")
+    if (not isinstance(config, dict) or not isinstance(receipt, dict)
+            or type(receipt.get("version")) is not int or receipt["version"] != 1
+            or not isinstance(receipt.get("current"), dict)):
+        return set()
+    expected = {
+        sha for binding in (receipt.get("current"), receipt.get("previous"))
+        if isinstance(binding, dict) and binding.get("config") == config and binding.get("sha256") == digest
+        and isinstance(sha := binding.get("skills_sha256"), str)
+        and len(sha) == 64 and all(c in "0123456789abcdef" for c in sha)
+    }
+    if not expected:
+        return set()
+    raw, data = _read_json(root, SKILLS_FILE)
+    if (raw is None or hashlib.sha256(raw).hexdigest() not in expected
+            or not isinstance(data, dict) or set(data) != {"version", "skills"}
+            or type(data["version"]) is not int or data["version"] != 1
+            or not isinstance(data["skills"], list)
+            or not all(sanitize_tool(name) == name for name in data["skills"])):
+        return set()
     return set(data["skills"])
 
 
-def resolve_skill(root, harness, raw_skill):
+def _match_skill(root, harness, raw_skill):
     if not isinstance(raw_skill, str) or not raw_skill:
-        return "other"
+        return None
+    root = Path(root).resolve()
     skills = installed_skills(root)
     if raw_skill in skills:
         return raw_skill
     prefix, sep, suffix = raw_skill.partition(":")
     if sep and suffix in skills:
-        try:
-            cfg = json.loads(bounded_file(Path(root).resolve(), ROUTING_CONFIG), object_pairs_hook=unique_object)
-        except (FileNotFoundError, OSError, ValueError):
-            cfg = {}
+        _, cfg = _read_json(root, ROUTING_CONFIG)
         providers = cfg.get("providers") if isinstance(cfg, dict) and isinstance(cfg.get("providers"), dict) else {}
         if (isinstance(cfg, dict) and isinstance(cfg.get("delivery"), dict)
                 and cfg["delivery"].get(harness) == "plugin"
                 and prefix == (providers.get(harness) or PROVIDERS.get(cfg.get("workflow")))):
             return suffix
-    return "other"
+    return None
+
+
+def resolve_skill(root, harness, raw_skill):
+    return _match_skill(root, harness, raw_skill) or "other"
 
 
 def _open_private(path, flags):
@@ -842,10 +873,7 @@ def _compact_rows(rows, wt, limit=MAX_TURNS):
         elif kind == "declare" and row.get("turn") not in dropped:
             kept.append(row)
         elif kind != "declare":
-            drop = state.get(sess) == "dropped"
-            if kind == "stop":
-                state.pop(sess, None)
-            if not drop:
+            if state.get(sess) != "dropped":
                 kept.append(row)
     return kept
 
@@ -888,7 +916,7 @@ def _active_skill(turn):
 
 
 def load_turns(rows, wt):
-    turns, by_token, open_sess, last_active = [], {}, {}, {}
+    turns, by_token, open_sess = [], {}, {}
 
     def make(row, has_r, prev=None):
         return {
@@ -907,10 +935,11 @@ def load_turns(rows, wt):
             continue
         kind, sess = row["kind"], row.get("session")
         if kind == "receipt":
+            prev_active = None
             if (prev := open_sess.get(sess)) is not None:
                 prev["superseded"] = prev["superseded"] or (prev["has_receipt"] and not prev["stopped"])
-                last_active[sess] = _active_skill(prev)
-            turn = make(row, True, last_active.get(sess))
+                prev_active = _active_skill(prev)
+            turn = make(row, True, prev_active)
             turns.append(turn)
             if turn["turn"]:
                 by_token[turn["turn"]] = turn
@@ -922,8 +951,7 @@ def load_turns(rows, wt):
             if (turn := open_sess.get(sess)) is None:
                 turn = make(row, False)
                 turns.append(turn)
-                if kind != "stop":
-                    open_sess[sess] = turn
+                open_sess[sess] = turn
             if kind == "tool":
                 tool, skill = row.get("tool", "other"), row.get("skill")
                 turn["tools"].append(tool)
@@ -933,8 +961,6 @@ def load_turns(rows, wt):
                 turn["guard_denied"] = turn["guard_denied"] or row.get("denied") is True
             else:
                 turn["stopped"] = True
-                open_sess.pop(sess, None)
-                last_active[sess] = _active_skill(turn)
     return turns
 
 
@@ -988,28 +1014,47 @@ def record_guard(root, harness, event, *, denied=True):
     })
 
 
+def _normalize_route(root, harness, route_value):
+    if not isinstance(route_value, str):
+        return None
+    if route_value in FIXED_ROUTES:
+        return route_value
+    if route_value.startswith("continue:"):
+        skill = _match_skill(root, harness, route_value.removeprefix("continue:"))
+        return f"continue:{skill}" if skill is not None else None
+    return _match_skill(root, harness, route_value)
+
+
 def declare(root, token, route_value):
     root = Path(root).resolve()
     if not (isinstance(token, str) and len(token) == 16 and all(c in "0123456789abcdef" for c in token)):
         raise Refusal("unknown token")
-    skills = installed_skills(root)
-    if not (isinstance(route_value, str) and (route_value in FIXED_ROUTES or route_value in skills
-            or (route_value.startswith("continue:") and route_value.removeprefix("continue:") in skills))):
+    if not isinstance(route_value, str):
         raise Refusal(f"route outside installed vocabulary: {route_value}")
+    sess = session_hash(os.environ.get("CLAUDE_CODE_SESSION_ID"))
     folder = journal_dir(root)
     if not (folder / JOURNAL_NAME).exists():
         raise Refusal("unknown token")
     with _journal_lock(folder) as locked_path:
+        if not locked_path.exists():
+            raise Refusal("unknown token")
         matches = [t for t in load_turns(_parse_journal(locked_path), worktree_hash(root)) if t["turn"] == token]
         if len(matches) != 1:
             raise Refusal("unknown token")
         turn = matches[0]
+        if sess is None:
+            raise Refusal("missing session")
+        if turn["session"] != sess:
+            raise Refusal("token belongs to another session")
+        normalized = _normalize_route(root, turn["harness"], route_value)
+        if normalized is None:
+            raise Refusal(f"route outside installed vocabulary: {route_value}")
         for flag, reason in ((turn["stopped"], "turn is already settled"), (turn["superseded"], "turn is superseded"),
                              (turn["declared"] is not None, "turn already has a declaration"),
-                             (bool(turn.get("explicit")) and route_value != turn["explicit"], "route conflicts with explicit skill request")):
+                             (bool(turn.get("explicit")) and normalized != turn["explicit"], "route conflicts with explicit skill request")):
             if flag:
                 raise Refusal(reason)
-        _write_rows(locked_path, [{"v": 1, "kind": "declare", "turn": token, "route": route_value, "at": int(time.time())}], append=True)
+        _write_rows(locked_path, [{"v": 1, "kind": "declare", "turn": token, "route": normalized, "at": int(time.time())}], append=True)
 
 
 def report(root, *, last=None, fmt="text"):
@@ -1088,7 +1133,8 @@ def context(event, harness, script):
             "phase": phase, "gate": gate}
     if record:
         data["milestone"], data["revision"] = record
-    if isinstance(event.get("session_id"), str) and event["session_id"]:
+    if (isinstance(event.get("session_id"), str) and event["session_id"]
+            and opt_in(root, harness, script, observe=True)):
         try:
             token = receipt(root, harness, event, workflow=workflow, phase=phase, gate=gate)
         except LOOKUP_ERRORS:
@@ -1387,7 +1433,8 @@ def write_guard(event, harness, script):
             return None
     except LOOKUP_ERRORS:
         reason = "cannot verify every write destination while " + reason
-    if isinstance(event.get("session_id"), str) and event["session_id"]:
+    if (isinstance(event.get("session_id"), str) and event["session_id"]
+            and opt_in(root, harness, script, observe=True)):
         try:
             record_guard(root, harness, event, denied=True)
         except LOOKUP_ERRORS:

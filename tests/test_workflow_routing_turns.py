@@ -5,6 +5,7 @@ notes/phase-1-spec.md, section 8). Each turn is fed through the commands that
 setup installed in the project's Claude Code settings, never through internals.
 """
 import json
+import os
 import secrets
 import shutil
 import subprocess
@@ -44,9 +45,13 @@ def fire(repo, event, payload):
     return outputs
 
 
-def route(repo, *args):
+def route(repo, *args, session=None):
+    """Run prompt.py as the model's Bash call does: Claude Code sets the session for its tools."""
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CODE_SESSION_ID"}
+    if session is not None:
+        env["CLAUDE_CODE_SESSION_ID"] = session
     return subprocess.run([sys.executable, "-I", "-B", str(repo / COMPANION / "prompt.py"), *args],
-                          cwd=repo, capture_output=True, text=True, timeout=5)
+                          cwd=repo, capture_output=True, text=True, timeout=5, env=env)
 
 
 class Session:
@@ -87,7 +92,7 @@ def test_turn_route_ledger(project, install):  # noqa: F811
     session = opted_in(project, install)
 
     token = session.submit("File an issue for the broken link on the adopt page.")
-    declared = route(project, "declare", "--token", token, "--route", "handle-issue")
+    declared = route(project, "declare", "--token", token, "--route", "handle-issue", session=session.id)
     check_exit(declared, 0)
     # The Bash call that ran the declaration reports after it, so it is not late.
     session.tool("Bash", {"command": "python3 .devtools/workflow-routing/prompt.py declare"})
@@ -96,7 +101,7 @@ def test_turn_route_ledger(project, install):  # noqa: F811
 
     # Known-bad control: a declaration with no observed skill use is never routed.
     token = session.submit("File another issue.")
-    check_exit(route(project, "declare", "--token", token, "--route", "handle-issue"), 0)
+    check_exit(route(project, "declare", "--token", token, "--route", "handle-issue", session=session.id), 0)
     session.tool("Bash", {"command": "python3 .devtools/workflow-routing/prompt.py declare"})
     session.stop()
 
@@ -124,7 +129,7 @@ def journal_bytes(repo):
 
 def declare(session, token, value):
     """Declare as the model does: the Bash call that ran it reports afterwards."""
-    check_exit(route(session.repo, "declare", "--token", token, "--route", value), 0)
+    check_exit(route(session.repo, "declare", "--token", token, "--route", value, session=session.id), 0)
     session.tool("Bash", {"command": f"python3 .devtools/workflow-routing/prompt.py declare --route {value}"})
 
 
@@ -291,7 +296,7 @@ def refuse_bad_continue(s):
 
 def refuse_second(s):
     token = s.submit("fix it")
-    check_exit(route(s.repo, "declare", "--token", token, "--route", ISSUE), 0)
+    check_exit(route(s.repo, "declare", "--token", token, "--route", ISSUE, session=s.id), 0)
     return token, REVIEW
 
 
@@ -305,7 +310,7 @@ def test_declare_refusals(project, install, case):  # noqa: F811
     token, value = REFUSALS[case](session)
     before = journal_bytes(project)
     assert before is not None
-    result = route(project, "declare", "--token", token, "--route", value)
+    result = route(project, "declare", "--token", token, "--route", value, session=session.id)
     check_exit(result, 2)
     assert result.stderr.strip()
     assert journal_bytes(project) == before
@@ -439,3 +444,72 @@ def test_r1_f7_other_session_token_refused(project, install):  # noqa: F811
                             timeout=5, env={"PATH": "/usr/bin:/bin", "CLAUDE_CODE_SESSION_ID": second.id})
     check_exit(result, 2)
     assert journal_bytes(project) == before
+
+
+def test_r1_f7_missing_session_refused(project, install):  # noqa: F811
+    """F7: a declaration with no session cannot be bound to its turn."""
+    s = opted_in(project, install)
+    token = s.submit("fix it")
+    before = journal_bytes(project)
+    check_exit(route(project, "declare", "--token", token, "--route", ISSUE), 2)
+    assert journal_bytes(project) == before
+
+
+def test_r1_f8_unbound_skills_file_is_no_vocabulary(project, install):  # noqa: F811
+    """F8: a skills.json that no longer matches its receipt digest supplies no names."""
+    s = opted_in(project, install)
+    skills = project / COMPANION / "skills.json"
+    data = json.loads(skills.read_text())
+    skills.write_text(json.dumps(dict(data, skills=[*data["skills"], "own-skill"])))
+    token = s.submit("deploy")
+    check_exit(route(project, "declare", "--token", token, "--route", "own-skill", session=s.id), 2)
+    check_exit(route(project, "declare", "--token", token, "--route", ISSUE, session=s.id), 2)
+    s.tool("Skill", {"skill": ISSUE})
+    s.stop()
+    rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
+    assert [row.get("skill") for row in rows if row.get("tool") == "Skill"] == ["other"]
+
+
+def test_r1_f10_compaction_keeps_the_last_thousand(project, install):  # noqa: F811
+    """F10: past 1,000 receipts a worktree keeps its last 1,000 and their rows; other worktrees stay."""
+    s = opted_in(project, install)
+    s.submit("first")
+    s.stop()
+    path = journal(project) / "turns.jsonl"
+    first = [json.loads(line) for line in path.read_text().splitlines()]
+    receipt = first[0]
+    rows = [{"v": 1, "kind": "receipt", "turn": "f" * 16, "session": "0" * 16, "harness": "claude",
+             "worktree": "a" * 16, "ordinal": 1, "workflow": "milestone", "phase": "unknown", "gate": "unknown",
+             "previous": None, "at": 1}]
+    for i in range(1000):
+        rows.append(dict(receipt, turn=f"{i:016x}", ordinal=i + 2))
+        rows.append(dict(first[1], at=i))
+    path.write_text("".join(json.dumps(row) + "\n" for row in first + rows))
+    s.submit("last")
+    kept = [json.loads(line) for line in path.read_text().splitlines()]
+    mine = [r["turn"] for r in kept if r["kind"] == "receipt" and r["worktree"] == receipt["worktree"]]
+    assert len(mine) == 1000 and receipt["turn"] not in mine and "0" * 16 not in mine
+    assert "f" * 16 in [r.get("turn") for r in kept]
+    stops = [r for r in kept if r["kind"] == "stop"]
+    assert len(stops) == 999
+
+
+def test_r1_f10_report_last_and_text(project, install):  # noqa: F811
+    """F10: --last limits the report and the text form prints one line per turn."""
+    s = opted_in(project, install)
+    declare(s, s.submit("fix it"), ISSUE)
+    s.tool("Skill", {"skill": ISSUE})
+    s.stop()
+    s.submit("look")
+    s.tool("Read", {"file_path": "README.md"})
+    s.stop()
+    last = route(project, "report", "--last", "1", "--format", "json")
+    check_exit(last, 0)
+    assert [t["verdict"] for t in json.loads(last.stdout)["turns"]] == ["unrouted"]
+    text = route(project, "report")
+    check_exit(text, 0)
+    assert text.stdout.splitlines() == [
+        f"claude declared={ISSUE} used={ISSUE} tools=Bash,Skill verdict=routed",
+        "claude declared=- used=- tools=Read verdict=unrouted",
+    ]
+    check_exit(route(project, "report", "--last", "0"), 2)

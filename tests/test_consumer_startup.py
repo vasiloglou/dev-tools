@@ -251,7 +251,8 @@ def test_t1_setup_scope(w, provider, workflow, client):
     setup(w, "apply", *approved)
     settings = read(w.root / FILES[client])
     assert settings["other"] == "private-marker"
-    assert set(settings["hooks"]) == {"UserPromptSubmit", "SessionStart", "PreToolUse"}
+    observer = {"PostToolUse", "Stop"} if client == "claude" else set()
+    assert set(settings["hooks"]) == {"UserPromptSubmit", "SessionStart", "PreToolUse"} | observer
     assert len(settings["hooks"]["SessionStart"]) == 2 and settings["hooks"]["SessionStart"][0] == CUSTOM
     assert read(w.root / RECEIPT)["current"]["startup"]["target"] == "main"
     event(w, "permission")
@@ -509,7 +510,7 @@ def linked_checkout(w):
     names = [FILES[w.client]] + ([".claude/settings.local.json"] if w.client == "claude" else [])
     definitions = [read(linked / name)["hooks"] for name in names]
     hooks = {event: [handler for obj in definitions for group in obj.get(event, [])
-                     for handler in group["hooks"]] for event in ("SessionStart", "UserPromptSubmit", "Stop")}
+                     for handler in group["hooks"]] for event in ("SessionStart", "UserPromptSubmit", "PostToolUse", "Stop")}
     return dict(version=1, session=SESSION, checkout=str(linked), harness=w.client,
                 definitions=definitions, hooks=hooks)
 
@@ -535,7 +536,8 @@ def test_t6_effective_producers(w, provider, workflow, client):
                        ("fresh", False), ("definitions", []), ("hooks", {})):
         w.env["DVT_EFFECTIVE_HANDLERS"] = json.dumps(dict(view, **{key: value}))
         event(w, "inspect effective")
-    view["hooks"]["Stop"] *= 2
+    # Duplicate the capture producer, not the routing observer, which must stay single.
+    view["hooks"]["Stop"] += [h for h in view["hooks"]["Stop"] if "--observe" not in h.get("command", "")]
     w.env["DVT_EFFECTIVE_HANDLERS"] = json.dumps(view)
     event(w, "capture")
 

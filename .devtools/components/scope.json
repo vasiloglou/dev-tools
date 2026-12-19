@@ -137,16 +137,16 @@
     {
       "root": "plugins/dvtm",
       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
-      "inventory_sha256": "46d502a5798e42bb691b65097c9be9e96b789f93a100608f124e31646fa65309",
+      "inventory_sha256": "2b30cdc83ab3d1c24475d72c74f0ec1873cccf716ddc9047645c05537d004252",
       "ruling": ".devtools/components/scope-rulings/generated-dvtm.json",
-      "ruling_sha256": "f549ed4d4aa8896c45b73adfe30b93e8fe6617eabedc91167561bddd736e3184"
+      "ruling_sha256": "49816514fff867db2b9854bed2f323efac12b06eb376fd76c5afc5a503cb6767"
     },
     {
       "root": "plugins/dvtp",
       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
-      "inventory_sha256": "5cffc99d446f33fa1d82b23b11dc56d6ebaca691a93c34917ba58d26a871184c",
+      "inventory_sha256": "fe9eda85ce9ea258743cadb38de504db902435f1fdd5b012fcad93514ddba459",
       "ruling": ".devtools/components/scope-rulings/generated-dvtp.json",
-      "ruling_sha256": "0158f5ddaaa014fd0a263dda4cca20953844639d421dd0d89df824717240fd98"
+      "ruling_sha256": "5cfbb7e4a08adb0923c0151b9d37468b01b74291bbb2778ae03258ddf51b7481"
     }
   ]
 }

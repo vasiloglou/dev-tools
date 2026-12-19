@@ -2481,6 +2481,7 @@ def test_required_index_lifecycle(tmp_path, project):
 def test_skill_observer(project, install, workflow, claude):
     """T7: one observer per event, a byte-stable reapply, and a tampered companion writes nothing."""
     args, locators = install(workflow, "disabled", claude)
+    write(project, ".claude/skills/own-skill/SKILL.md", "---\nname: own-skill\n---\n")
     before = snapshot(project)
     check_exit(setup(project, "preview", *args), 0)
     assert snapshot(project) == before
@@ -2494,6 +2495,9 @@ def test_skill_observer(project, install, workflow, claude):
         assert len(owned) == 1 and owned[0].endswith(f" claude --observe {digest}"), owned
     skills = json.loads((project / SKILLS).read_text())
     assert skills["version"] == 1 and "workflow-routing" in skills["skills"]
+    assert "own-skill" not in skills["skills"]
+    current = json.loads((project / ".devtools/workflow-routing/hooks.json").read_text())["current"]
+    assert current["skills_sha256"] == hashlib.sha256((project / SKILLS).read_bytes()).hexdigest()
     applied = snapshot(project)
     check_exit(setup(project, "apply", *args), 0)
     assert snapshot(project) == applied

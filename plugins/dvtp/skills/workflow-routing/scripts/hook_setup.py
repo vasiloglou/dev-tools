@@ -90,12 +90,45 @@ def observer_groups(harness, digest):
              STOP: group(harness, observe_digest=digest)} if harness == "claude" else {})
 
 
-def delivery_skills(routes):
-    return sorted({
-        entry.name for route in routes.values() if route.directory.parent.is_dir()
-        for entry in route.directory.parent.iterdir()
-        if not entry.is_symlink() and entry.is_dir() and (entry / "SKILL.md").is_file()
-    })
+def delivery_skills(root, routes):
+    root, skills, inventory = Path(root).resolve(), set(), None
+    for route in routes.values():
+        parent = route.directory.parent
+        if route.provider:
+            names = [
+                entry.name for entry in (parent.iterdir() if parent.is_dir() else ())
+                if not entry.is_symlink() and entry.is_dir() and (entry / "SKILL.md").is_file()
+            ]
+        else:
+            if inventory is None:
+                path = checked_path(root, ".devtools-receipt.json")
+                if not path.is_file():
+                    raise ValueError(".devtools-receipt.json: missing sync receipt")
+                inventory = document(path.read_bytes(), ".devtools-receipt.json").get("files", {})
+                if not isinstance(inventory, dict):
+                    raise ValueError(".devtools-receipt.json: sync receipt has no file inventory")
+            base = parent.resolve().relative_to(root)
+            names = []
+            for dest, record in inventory.items():
+                if not isinstance(record, dict) or not isinstance(record.get("origin"), str) or not record["origin"]:
+                    continue
+                rel = Path(dest)
+                if rel.is_absolute() or ".." in rel.parts or not rel.is_relative_to(base):
+                    continue
+                parts = rel.relative_to(base).parts
+                if len(parts) != 2 or parts[1] != "SKILL.md":
+                    continue
+                if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,64}", parts[0]):
+                    raise ValueError(f"{SKILLS_FILE}: invalid skill name: {parts[0]!r}")
+                entry = parent / parts[0]
+                if (not entry.is_symlink() and entry.is_dir()
+                        and not (entry / "SKILL.md").is_symlink() and (entry / "SKILL.md").is_file()):
+                    names.append(parts[0])
+        for name in names:
+            if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,64}", name):
+                raise ValueError(f"{SKILLS_FILE}: invalid skill name: {name!r}")
+            skills.add(name)
+    return sorted(skills)
 
 
 def checked_path(root, name):
@@ -158,9 +191,12 @@ def receipt_state(value):
     if value is None:
         return
     if (not isinstance(value, dict)
-            or set(value) - {"guards", "startup", "observers"} != {"config", "planning_dir", "sha256", "handlers"}
+            or set(value) - {"guards", "startup", "observers", "skills_sha256"} != {"config", "planning_dir", "sha256", "handlers"}
             or not isinstance(value["config"], dict) or not isinstance(value["planning_dir"], str)
             or not isinstance(value["sha256"], str) or not re.fullmatch("[a-f0-9]{64}", value["sha256"])
+            or ("skills_sha256" in value and (
+                not isinstance(value["skills_sha256"], str) or not re.fullmatch("[a-f0-9]{64}", value["skills_sha256"])
+            ))
             or not isinstance(value["handlers"], dict) or not value["handlers"].keys() <= DESTINATIONS.keys()):
         raise ValueError(f"{RECEIPT}: invalid ownership record")
     # A companion digest alone cannot identify which of two identical
@@ -193,7 +229,7 @@ def receipt_state(value):
         raise ValueError(f"{RECEIPT}: invalid managed write guard definition")
     if "observers" in value:
         expected_obs = {"claude": observer_groups("claude", value["sha256"])} if "claude" in value["handlers"] else {}
-        if not expected_obs or value["observers"] != expected_obs:
+        if not expected_obs or value["observers"] != expected_obs or "skills_sha256" not in value:
             raise ValueError(f"{RECEIPT}: invalid managed observer definition")
 
 
@@ -300,6 +336,9 @@ def plan(root, config, routes, original, *, doctor, startup=None):
         "sha256": hashlib.sha256(source).hexdigest(),
         "handlers": {harness: group(harness) for harness in routes},
     }
+    skills_bytes = encoded({"version": 1, "skills": delivery_skills(root, routes)}) if routes else None
+    if skills_bytes is not None:
+        desired["skills_sha256"] = hashlib.sha256(skills_bytes).hexdigest()
     if "claude" in routes:
         desired["observers"] = {"claude": observer_groups("claude", desired["sha256"])}
     if config.get("write_guard"):
@@ -325,8 +364,8 @@ def plan(root, config, routes, original, *, doctor, startup=None):
     if mode is None and doctor and routes:
         raise ValueError(f"{COMPANION}: companion is missing; rerun routing apply")
     after = {COMPANION: source}
-    if routes:
-        after[SKILLS_FILE] = encoded({"version": 1, "skills": delivery_skills(routes)})
+    if skills_bytes is not None:
+        after[SKILLS_FILE] = skills_bytes
     elif before[SKILLS_FILE][1] is not None:
         after[SKILLS_FILE] = before[SKILLS_FILE][0]
     for harness, name in DESTINATIONS.items():
