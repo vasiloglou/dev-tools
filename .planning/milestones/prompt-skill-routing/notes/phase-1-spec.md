@@ -2,7 +2,8 @@
 
 ## 1. Status
 
-Owner-decided (2026-12-19): approved as proposed, D1–D10 as proposed. The
+Owner-decided (2026-12-19): approved as proposed, D1–D10 as proposed; D7
+amended the same day (agy coder, Claude Code reviewer). The
 ruling in [phase-1-ruling.md](phase-1-ruling.md) binds these exact bytes. No
 implementation file has been created or edited.
 
@@ -188,7 +189,7 @@ journal file prints `no journal for this worktree` and exits 0.
 | D4 | Journal format | JSON lines with a lock and per-worktree compaction (proposed); SQLite would add locking for free but a binary private file the report cannot show Ruling (o) 2026-12-19: owner approved the proposed reading. |
 | D5 | Read-tool set | The §6 D list (proposed). Counting `TodoWrite` and `AskUserQuestion` as reads changes `late-route` verdicts only Ruling (o) 2026-12-19: owner approved the proposed reading. |
 | D6 | Phase split for verdict rows 7–10 | The one verdict function covers all routes now (proposed); phase 2 owns the directive and the live meaning of those routes. The other reading defers rows 7–10, leaving O1's table incomplete Ruling (o) 2026-12-19: owner approved the proposed reading. |
-| D7 | Implementation driver | Claude Code in this session (proposed); the comparison selector for the Codex primary returned `[]`, so no trials either way. Reviewer: one Gemini round (`--reviewer agy`) on the diff Ruling (o) 2026-12-19: owner approved the proposed reading. |
+| D7 | Implementation driver | Claude Code in this session (proposed); the comparison selector for the Codex primary returned `[]`, so no trials either way. Reviewer: one Gemini round (`--reviewer agy`) on the diff Ruling (o) 2026-12-19: owner approved the proposed reading. Amendment (o) 2026-12-19, owner “Proceed with agy”: the coder is Gemini 4 Neon High through Antigravity CLI (`agy`), run by the implement guide's agy recipe in its own sandboxed worktree with a per-round scope check; Claude Code in this session stays the driver and supervisor; the diff review is Claude Code in print mode (`--reviewer claude`), since the coder cannot review its own work. No execution wave is selected. agy implementation usage has no installed capture source, so the phase record stays pending on usage evidence until a measured turn re-verifies the work. |
 | D8 | Commit-hook readiness | The inspector exited 1: the shared hook at `~/.local/share/dev-tools/git-hooks/pre-commit` runs the Codex marketplace copy of `check.py`, not the project line. (a) a phase-scoped owner exception, since commits are checked by that hook and by `check.py --range` before the PR (proposed); (b) add the project line to the shared hook, which changes every repository using it Ruling (o) 2026-12-19: owner approved the proposed reading. |
 | D9 | Observer latency ceiling | p95 under 150 ms per event on beast-3 (proposed), measured in T5 Ruling (o) 2026-12-19: owner approved the proposed reading. |
 | D10 | Spec review | None (proposed): the plan had its round; the diff gets one Ruling (o) 2026-12-19: owner approved the proposed reading. |
@@ -284,4 +285,4 @@ dvt-estimate {"source":[380,620],"tests":[350,650],"fixtures":[0,60],"generated"
 ## 11. Approval instrument
 
 Proposed: this prose, with §8 T2 as the narrated corpus (D1). One Gemini
-review of the diff. No spec review round (D10), no trials, no full suite.
+review of the diff. (o) Amended by D7: one Claude Code review of the diff. No spec review round (D10), no trials, no full suite.

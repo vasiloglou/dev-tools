@@ -34,12 +34,12 @@
   "plan_record": "001-plan.md",
   "plan_record_sha256": "c80080f1181b6edab49e65b3ee87419d4dd2c67f13c931be192d1d3aab6614c8",
   "plan_sha256": "8287e4e3487e7a25cdd7861eca188441b30e377cda5ebda3e5741dcfc5d8aa6e",
-  "spec_sha256": "803a5bb3ba94d0ca0090e3b2d64b8395c4198703299bdaf8ae9d14f56c863eea",
-  "ruling_sha256": "6bb48223a607f7cbdba028a77181135f3b74344d4dd8eaff52347092051bdd55",
+  "spec_sha256": "bbbc958d81dd42532020cf1c72fcb1fb81739d37a68d496136bf66ab5713b3e3",
+  "ruling_sha256": "fb65b087c4039c465a98fec5ef8f592e2788dddad393ce226dc2f00bc4eaf22c",
   "decision": "owner approved",
   "delegation_sha256": null,
   "hook_exception": "owner approved",
-  "previous": null,
+  "previous": "2ba0c5814137a34b756382c5ffda7823073b6e6652f9669bdab1a3a4cdb05556",
   "dependencies": {},
   "obligations": {
     "O1": [
