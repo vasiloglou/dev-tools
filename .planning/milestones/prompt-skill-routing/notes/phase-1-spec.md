@@ -3,9 +3,10 @@
 ## 1. Status
 
 Owner-decided (2026-12-19): approved as proposed, D1–D10 as proposed; D7
-amended the same day (agy coder, Claude Code reviewer). The
-ruling in [phase-1-ruling.md](phase-1-ruling.md) binds these exact bytes. No
-implementation file has been created or edited.
+amended the same day (agy coder, Claude Code reviewer); D3 amended the same
+day (route code folded into `prompt.py`, finding F1 in §12). The
+ruling in [phase-1-ruling.md](phase-1-ruling.md) binds these exact bytes. Implementation
+started at the phase-start checkpoint; see §12.
 
 ## 2. Provenance
 
@@ -43,7 +44,7 @@ and `doctor` on a fixture with handlers removed”; “`tests/test_workflow_rout
 ## 4. Standing design rules
 
 - **A script change comes with a test.** `prompt.py` (`context`, `main`, new
-  `observe`), the new `route.py` (`declare`, `report`, `verdict`) and
+  `observe`, and the new `declare`, `report`, `verdict`) and
   `hook_setup.py` (`group`, `effective_handlers`) are each exercised by T1–T9,
   which fail on the base because the module and handlers do not exist.
 - **The plugins are rebuilt, and released under a new version.** The
@@ -55,7 +56,7 @@ and `doctor` on a fixture with handlers removed”; “`tests/test_workflow_rout
 - **Shared skills stay general.** The ledger, routes and verdicts hold for any
   opted-in repository; nothing names dev-tools paths or this owner.
 - **Both agents read the same file.** The skill text names the companion path
-  `.devtools/workflow-routing/route.py`, which both clients run the same way;
+  `.devtools/workflow-routing/prompt.py`, which both clients run the same way;
   Codex handlers stay unregistered in this phase and the text says so.
 - **Captures on the site are real output.** No site capture in this phase;
   phase 3 owns the site (O10).
@@ -64,12 +65,12 @@ and `doctor` on a fixture with handlers removed”; “`tests/test_workflow_rout
   The routing page's report section is phase 3.
 
 **GND-first (Incremental).** Decision `turn-route-verdict`, sole rule owner
-`route.verdict`, first public result `route.py report` on the T1 turn. Reuse:
+`route.verdict`, first public result `prompt.py report` on the T1 turn. Reuse:
 none for the rule; it is new. Independent expected results are the §8 T2
 table rows, written before code. Refusal control: T3. Bypass control: the T1
 declaration-only turn must not be `routed`.
 
-dvt-premises {"claims":{"skill-payload":{"kind":"assumption","statement":"Claude Code PostToolUse for the Skill tool carries tool_name Skill and the skill name in tool_input.skill."},"isolated-path":{"kind":"assumption","statement":"python -I leaves the script directory off sys.path, so the companion must load route.py by path."}},"depends":[]}
+dvt-premises {"claims":{"skill-payload":{"kind":"assumption","statement":"Claude Code PostToolUse for the Skill tool carries tool_name Skill and the skill name in tool_input.skill."},"isolated-path":{"kind":"assumption","statement":"python -I leaves the script directory off sys.path, so the journal code must live in the companion file itself."}},"depends":[]}
 
 Both are assumptions: the synthetic tests feed the payload shape directly, and
 phase 3's live run is the first observation of it. A different field name
@@ -77,7 +78,7 @@ changes one adapter line, not the design.
 
 ## 5. Goal
 
-`route.py report` exits 0 and prints the §6 D verdict for every synthetic
+`prompt.py report` exits 0 and prints the §6 D verdict for every synthetic
 Claude turn in T2, with `routed` for the MVP turn and `mismatch` for its
 declaration-only control; every refusal in T3 exits 2 and writes no row; the
 marker scan in T4 finds zero prompt markers; the setup cases in T7 exit 0 on
@@ -95,15 +96,16 @@ milestone search “prompt hook routing context”):
 | Opt-in, root and provider checks | `routing.prompt` `opt_in`, `event_root` | reuse |
 | Hook groups, ownership receipt, effective-handler check | `routing.setup` `group`, `effective_handlers` | adapt |
 | Private store under the Git common directory | `coders.capture` journal pattern, `usage_accounting` common-dir lookup | adapt the pattern; new file, no import (the companion runs with `-I`) |
-| Turn journal, declaration, verdicts, report | nothing | new: `skills/workflow-routing/scripts/route.py` |
+| Turn journal, declaration, verdicts, report | nothing | new functions in `skills/workflow-routing/scripts/prompt.py` (D3 amended) |
 
 ### A. Companion layout
 
-Setup installs `route.py` beside `prompt.py` under `.devtools/workflow-routing/`
-and records its SHA-256 in `hooks.json` as `route_sha256` in each binding.
-`prompt.py` loads it with `runpy.run_path` only after its bytes match that
-digest; a mismatch makes the observer a silent no-op and `doctor` reports it.
-(D3)
+The journal, declaration, verdict and report code lives in the one companion,
+`.devtools/workflow-routing/prompt.py`, bound by the existing `sha256` in
+`hooks.json`. No second companion file is installed: an adopter's component
+index exempts only the verified `prompt.py` (finding F1). A companion whose
+bytes no longer match makes the observer a silent no-op and `doctor` reports
+it. (D3, amended)
 
 ### B. Receipt and declaration
 
@@ -112,15 +114,15 @@ On UserPromptSubmit, after `opt_in` succeeds, `context` calls
 `additionalContext` object, keeping the 2 KiB envelope bound:
 
 ```json
-{"turn": "<16 hex>", "route": "Before any tool other than a read, run: python3 .devtools/workflow-routing/route.py declare --token <16 hex> --route <skill|continue:skill|read-only|clarify|none>"}
+{"turn": "<16 hex>", "route": "Before any tool other than a read, run: python3 .devtools/workflow-routing/prompt.py declare --token <16 hex> --route <skill|continue:skill|read-only|clarify|none>"}
 ```
 
 Phase 2 owns the directive's wording and policy; this phase ships the one
 sentence above.
 
 ```text
-route.py declare --token T --route R      exit 0 wrote, 2 refused (stderr names the reason)
-route.py report [--last N] [--format text|json]   exit 0, 2 on an unreadable journal
+prompt.py declare --token T --route R     exit 0 wrote, 2 refused (stderr names the reason)
+prompt.py report [--last N] [--format text|json]  exit 0, 2 on an unreadable journal
 ```
 
 `declare` refuses, writing nothing: an unknown token; a token whose turn is
@@ -160,7 +162,7 @@ is `unsettled`; the last receipt with no stop yet reports `open`, not a
 verdict. Read tools for Claude: `Read`, `Grep`, `Glob`, `LS`, `NotebookRead`,
 `WebFetch`, `WebSearch`, `Skill`, `TodoWrite`, `ToolSearch`, `AskUserQuestion`.
 Every other tool, including `Bash` and MCP tools, is not a read. The `Bash`
-call that runs `route.py declare` writes its declare row before its own
+call that runs `prompt.py declare` writes its declare row before its own
 PostToolUse row, so it never counts as late. (D5, D6)
 
 ### E. Observer
@@ -175,8 +177,8 @@ digest or companion check fails, it exits 0 and writes nothing.
 `hook_setup.group` gains the observer groups for Claude; `effective_handlers`
 counts exactly one observer for PostToolUse and Stop when routing is enabled
 for Claude. Setup writes `skills.json` from the selected installation's skill
-directory names and adds `route.py` to the ownership receipt. `doctor` reports
-the observer as missing, tampered or present. `route.py report` with no
+directory names; the ownership receipt keeps its one companion digest. `doctor` reports
+the observer as missing, tampered or present. `prompt.py report` with no
 journal file prints `no journal for this worktree` and exits 0.
 
 ## 7. Decisions
@@ -185,7 +187,7 @@ journal file prints `no journal for this worktree` and exits 0.
 | --- | --- | --- |
 | D1 | Approval instrument | (a) this prose with the §8 T2 table as the narrated corpus, approved before code (proposed: the verdict table is a validation predicate, so the corpus rows are the expected results); (b) a separate fixture corpus first, about one extra session Ruling (o) 2026-12-19: owner approved the proposed reading. |
 | D2 | Vocabulary source | (a) setup writes `skills.json` from the selected installation (proposed: one file, bound by the receipt); (b) scan plugin and sync folders at every declare: slower, and the hook cannot see the plugin root Ruling (o) 2026-12-19: owner approved the proposed reading. |
-| D3 | Where the journal code lives | (a) `route.py` companion loaded by digest (proposed); (b) all inside `prompt.py`: one file but 1,048 lines already and the CLI would share its harness-only `main` Ruling (o) 2026-12-19: owner approved the proposed reading. |
+| D3 | Where the journal code lives | (a) `route.py` companion loaded by digest (proposed); (b) all inside `prompt.py`: one file but 1,048 lines already and the CLI would share its harness-only `main` Ruling (o) 2026-12-19: owner approved the proposed reading. Amendment (o) 2026-12-19, owner “Fold into prompt.py”: reading (b), after finding F1; `prompt.py` takes `declare` and `report` as its first argument beside the harness names. |
 | D4 | Journal format | JSON lines with a lock and per-worktree compaction (proposed); SQLite would add locking for free but a binary private file the report cannot show Ruling (o) 2026-12-19: owner approved the proposed reading. |
 | D5 | Read-tool set | The §6 D list (proposed). Counting `TodoWrite` and `AskUserQuestion` as reads changes `late-route` verdicts only Ruling (o) 2026-12-19: owner approved the proposed reading. |
 | D6 | Phase split for verdict rows 7–10 | The one verdict function covers all routes now (proposed); phase 2 owns the directive and the live meaning of those routes. The other reading defers rows 7–10, leaving O1's table incomplete Ruling (o) 2026-12-19: owner approved the proposed reading. |
@@ -208,7 +210,7 @@ reuses the `project` and `install` fixtures of `test_workflow_routing_setup.py`.
 | T5 `test_observer_latency` | 50 PostToolUse events | p95 below D9's ceiling |
 | T6 `test_no_journal_and_doctor` | Opted-in project with observer handlers removed | report prints `no journal for this worktree`, exit 0; doctor names the missing observer |
 | T6b `test_not_opted_in` | Same events in a project without routing | no journal directory created |
-| T7 `test_workflow_routing_setup.py -k skill_observer` | Preview, apply, reapply on both plugins and sync; tampered `route.py` | one observer per event, byte-stable reapply; tampered companion writes nothing and doctor reports it |
+| T7 `test_workflow_routing_setup.py -k skill_observer` | Preview, apply, reapply on both plugins and sync; tampered `prompt.py` | one observer per event, byte-stable reapply; tampered companion writes nothing and doctor reports it |
 | T8 | Packaging | `build_plugins.py --check --parity-base` exits 0 |
 | T9 | Installed parity | `bash devtools/ci_local.sh parity` exits 0 (slow, once before the record) |
 
@@ -276,7 +278,7 @@ enforcing a route; any change to owner gates or the write guard's decisions.
 
 ## 10. Size
 
-`route.py` new, about 300 lines; `prompt.py` about 60 added; `hook_setup.py`
+`prompt.py` about 360 added (D3 amended); `hook_setup.py`
 and `setup.py` about 80; skill text and `docs/adopt.html` about 30. Budget the
 first 90 implementation minutes for T1, then report before T2–T9.
 
@@ -286,3 +288,17 @@ dvt-estimate {"source":[380,620],"tests":[350,650],"fixtures":[0,60],"generated"
 
 Proposed: this prose, with §8 T2 as the narrated corpus (D1). One Gemini
 review of the diff. (o) Amended by D7: one Claude Code review of the diff. No spec review round (D10), no trials, no full suite.
+
+## 12. Implementation findings
+
+- **F1 (refutes D3 reading (a)).** With a separate `route.py` installed under
+  `.devtools/workflow-routing/`, the adopter-side component index refuses with
+  `ambiguous_scope` at `.devtools/workflow-routing/route.py`: it exempts only
+  the verified `prompt.py` (`skills/components/scripts/components_index.py`,
+  the `verified_routing_companion` branch), which is outside this phase's
+  paths. Seen on beast-3 in 12 cases of `tests/test_workflow_routing_setup.py`
+  (agy round 2). Repair: D3 amended to reading (b).
+- **F2 (impact, expected).** Existing setup and hook tests pin the pre-observer
+  hook set and installed files (`test_workflow_routing_setup.py` lines 183,
+  1256, 1784; `test_workflow_routing_hooks.py` `test_b2`). They change with the
+  observer and `skills.json`, inside the approved paths.

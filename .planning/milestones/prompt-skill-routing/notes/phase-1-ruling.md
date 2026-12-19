@@ -15,4 +15,6 @@ an empty list). No phase dependencies.
 
 2026-12-19. Owner amendment in conversation: “Proceed with agy”. D7 changes: Gemini 4 Neon High through agy writes the code under this session's supervision, Claude Code in print mode reviews the diff, and the phase record stays pending on agy usage evidence. Driver, paths, requirements and verification are unchanged. The owner approved the amended bytes below.
 
-dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"prompt-skill-routing","phase":"phase-1","scope":"spec","plan_sha256":"8287e4e3487e7a25cdd7861eca188441b30e377cda5ebda3e5741dcfc5d8aa6e","spec_sha256":"bbbc958d81dd42532020cf1c72fcb1fb81739d37a68d496136bf66ab5713b3e3","decision":"owner approved","delegation_sha256":null,"hook_exception":"owner approved"}
+Amendment (o) 2026-12-19: owner "Fold into prompt.py" -- D3 amended to reading (b) after implementation finding F1 (a separate route.py companion is refused by the adopter component index); spec sections 1, 4, 5, 6 A-F, 7 D3, 8 T7, 10 and 12 changed accordingly; paths, obligations and requirements unchanged.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"prompt-skill-routing","phase":"phase-1","scope":"spec","plan_sha256":"8287e4e3487e7a25cdd7861eca188441b30e377cda5ebda3e5741dcfc5d8aa6e","spec_sha256":"770d39193864918229f062771066bfd652f7ed49d220d9ac92280ee64d1c46d1","decision":"owner approved","delegation_sha256":null,"hook_exception":"owner approved"}
