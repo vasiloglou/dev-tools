@@ -3323,6 +3323,14 @@ def test_plan_triage_declared_obligations(panel, tmp_path):
                         b'dvt-obligation {"id":"csv","defer":"m"}\n'}) == {"list", "csv"}
     deep = b'dvt-obligation {"id":' + b"[" * 100000 + b"]" * 100000 + b',"defer":"later"}\n'
     assert obligations({"notes/m-plan.md": valid + deep}) == set()
+    # Issue 228: an ID no ledger cell can hold refuses, as phase_tool.obligation_map refuses it.
+    for broken in ("export\\ncsv", "a\\u2028b", "a\\rb"):
+        line = ('dvt-obligation {"id":"%s","defer":"later"}\n' % broken).encode()
+        assert obligations({"notes/m-plan.md": valid + line}) == set(), broken
+    assert obligations({"notes/m-plan.md": valid + b'dvt-obligation {"id":"a|b\\n","defer":"later"}\n'}) \
+        == {"list", "a|b"}
+    assert not check(tmp_path, plan_ledger(dict(row, Obligation="a\\|b")), False, plan_answers={"codex": DEFECT},
+                     obligations={"a|b"})[1]
     # PR 227 review F3: a fenced numbered row authorizes nothing either.
     assert obligations({"notes/m-plan.md": b"~~~\nO73 Example only\n~~~\n```md\n| O74 | row |\n```\nO75 Real\n"}) \
         == {"O75"}
@@ -3357,6 +3365,48 @@ def test_plan_triage_status_reads_the_reviewed_obligations(project):
     ledger.write_text(plan_ledger(plan_row(Action="add", Obligation="list", Target="", Disposition="open")))
     code, output = review(project, "status", folder, "--format", "json")
     assert "cannot verify obligations" in output and "cite an authorized obligation" not in output, output
+
+
+def test_plan_triage_status_recognizes_a_moved_selected_draft(project):
+    # Issue 228: a draft selected by its dvt-plan-review line stays a plan subject after it moves.
+    import runpy
+    folder, name = "reviews/plan-r1", "design/draft.md"
+    draft = project / name
+    draft.parent.mkdir()
+    text = '# Draft\n\ndvt-obligation {"id":"list","producer":"phase-1","consumer":"phase-1"}\n'
+    draft.write_text(text)
+    commit(project, "draft")
+    assert review(project, "brief", folder, "--subject", "plan", "--question", "Can this be built?",
+                  "--file", name)[0] == 0
+    assert review(project, "run", folder, "--wait", FAKE_REVIEW=DEFECT)[0] == 0
+    draft.write_text(plan_selection("codex", **PLAN_GRANT) + text)
+    commit(project, "select")
+    draft.write_text(text)
+    commit(project, "the selection line is removable")
+    ledger = project / folder / "FINDINGS.md"
+    ledger.write_text(plan_ledger(plan_row(Action="add", Obligation="csv", Target="", Disposition="open")))
+    refusal = "codex/F1: cite an authorized obligation"
+    assert refusal in review(project, "status", folder, "--format", "json")[1]
+    draft.rename(project / "design/moved.md")
+    commit(project, "move the draft")
+    code, output = review(project, "status", folder, "--format", "json")
+    assert code == 1 and refusal in output, output
+    ledger.write_text(plan_ledger(plan_row(Action="add", Obligation="list", Target="", Disposition="open")))
+    assert "obligation" not in review(project, "status", folder, "--format", "json")[1]
+    brief = project / folder / "brief.json"
+    data = json.loads(brief.read_text())
+    brief.write_text(json.dumps(dict(data, head="f" * 40)))
+    code, output = review(project, "status", folder, "--format", "json")
+    assert code == 1 and "cannot verify obligations" in output and refusal not in output, output
+    # The reviewed bytes carry the selection themselves when history does not.
+    m = runpy.run_path(str(ROOT / "plugins/dvtm/skills/process-phase/scripts/review_tool.py"))
+    gone = dict(data, files=[dict(path="design/gone.md", sha256="0" * 64)])
+    out = project / folder
+    assert m["plan_subject"](project, out, gone) is None
+    assert m["plan_subject"](project, out, gone, blobs={"design/gone.md": b"# Unselected\n"}) is None
+    selected = plan_selection("codex", **PLAN_GRANT).encode()
+    assert m["plan_subject"](project, out, gone, blobs={"design/gone.md": selected}) == project / "design/gone.md"
+    assert m["plan_subject"](project, out, dict(data, subject="phase"), blobs={name: selected}) is None
 
 
 @pytest.mark.parametrize("item", ["### F1 — Missing check", "- F1 – Missing check", "1. F1 - Missing check",

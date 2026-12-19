@@ -242,7 +242,8 @@ and command. Every addition depends directly or transitively on its proof.
 The executable check must judge the output described by `expected`.
 
 Under §4 use `### Phase 1` headings and give each obligation a stable ID,
-producer and first consumer. Preserve the ID when moving it. For example,
+producer and first consumer. Keep the ID on one line: a findings ledger
+cites it in one table cell. Preserve the ID when moving it. For example,
 
 ```text
 dvt-obligation {"id":"list","producer":"phase-1","consumer":"phase-1"}

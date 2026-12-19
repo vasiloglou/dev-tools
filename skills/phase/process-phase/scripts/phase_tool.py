@@ -728,6 +728,9 @@ def obligation_map(text):
                 or any(not isinstance(v, str) or not v.strip() for v in row.values())
                 or row["id"] in result):
             raise ValueError("expected distinct obligation IDs with producer and consumer or deferral target")
+        if len(row["id"].strip().splitlines()) != 1:
+            # A findings ledger cites an ID in one table cell, read stripped.
+            raise ValueError("expected each obligation ID on one line, so a findings ledger cell can cite it")
         result[row.pop("id")] = row
     return result
 

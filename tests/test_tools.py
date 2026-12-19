@@ -13446,6 +13446,22 @@ def test_planning_growth_r1_regression_roadmap_files(roadmap_scan, ending):
     assert (total["sha256"], total["obligations"], total["gates"]) == (plan_set_digest(first, second), 1, 0)
     first.write_text('dvt-obligation {"id":"csv","defer":"elsewhere"}\n')
     p.run("status", "--planning", "--phase", "01", error="PLANNING", code=0, message="distinct obligation")
+    # Issue 228: no ledger cell can hold an ID that spans lines, so planning refuses it before review.
+    first.write_text('dvt-obligation {"id":"export\\ncsv","defer":"elsewhere"}\n')
+    p.run("status", "--planning", "--phase", "01", error="PLANNING", code=0, message="one line")
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+def test_planning_obligation_ids_fit_a_ledger_cell(side):
+    import runpy
+    reader = runpy.run_path(str(ROOT / "plugins" / side / "skills/process-phase/scripts/phase_tool.py"))["obligation_map"]
+    line = 'dvt-obligation {"id":%s,"defer":"later"}\n'
+    for key in ("export\ncsv", "a\u2028b", "a\rb", "a\x0bb"):
+        with pytest.raises(ValueError, match="one line"):
+            reader(line % json.dumps(key))
+    # Surrounding whitespace is stripped by the ledger reader, and a pipe is written escaped.
+    for key in ("list", " list ", "csv\n", "a|b", "two words"):
+        assert list(reader(line % json.dumps(key))) == [key]
 
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])

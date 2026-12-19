@@ -307,7 +307,9 @@ a column-one `dvt-obligation` ID, both outside fences. A declaration that
 `status --planning` would refuse authorizes no declared ID. `status` and the
 plan gate both read the reviewed bytes, not the plan as it is now; when
 neither the brief's head nor the disk holds them, `status` says it cannot
-verify the obligations.
+verify the obligations. A draft selected by its `dvt-plan-review` line keeps
+these checks after it moves. Planning refuses an ID that spans lines, since
+no ledger cell can cite it; write a `|` in an ID as `\|` in the cell.
 
 Ask each seat for explicit finding IDs. [Issue #178](https://github.com/vasiloglou/dev-tools/issues/178)
 illustrates two of the twelve numbered findings AGY returned. Record

@@ -499,7 +499,7 @@
     "skills/process-milestone-phase/references/milestone-record-format.md": "2857a5158d69cd1fa3d8ad0e2bf305acdb13ea8188d0a507c948b8323c16bb86",
     "skills/process-milestone-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
     "skills/process-milestone-phase/references/review-convergence.md": "a77595b49b28f51e5cb806b69f656abca95bbf05a7bd7f110a4f99bbd6abb1c8",
-    "skills/process-milestone-phase/references/review-tool.md": "59780659db4d27cfd05d06cd5a902056c3f79822c9d1eee14872a4c5f885b382",
+    "skills/process-milestone-phase/references/review-tool.md": "5abcc8db9bea00f81ddb140858b5499006527f4e5cf8e9164f14ba9aa06df897",
     "skills/process-milestone-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
     "skills/process-milestone-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
     "skills/process-milestone-phase/references/standing-rules.md": "91dd2fd953ef81e00bdd1775684298ce901254f9e4b9fe9ef0b39a5b2484a007",
@@ -534,7 +534,7 @@
     },
     "skills/process-phase/references/review-and-record.md": "cdf19143e149fe7b2824556f43073c9b78960320b262a7113c46dd49df437ca9",
     "skills/process-phase/references/review-convergence.md": "a77595b49b28f51e5cb806b69f656abca95bbf05a7bd7f110a4f99bbd6abb1c8",
-    "skills/process-phase/references/review-tool.md": "59780659db4d27cfd05d06cd5a902056c3f79822c9d1eee14872a4c5f885b382",
+    "skills/process-phase/references/review-tool.md": "5abcc8db9bea00f81ddb140858b5499006527f4e5cf8e9164f14ba9aa06df897",
     "skills/process-phase/references/routing-planning-root.md": "375ae9aa7332311a94cec997f3602832c1ba355167b856f840d773e1c0897194",
     "skills/process-phase/references/spec-note-contract.md": "a3ccb44cb20e47a9a224f7c48db314d4b515105e440e1cf7830db8df13e56e81",
     "skills/process-phase/references/specify.md": {
@@ -637,8 +637,8 @@
     },
     "skills/route-roadmap-phase/agents/openai.yaml": "8619a54e8c098122a7f3881394f84ca89b684366e848233a29ad18b6ec363935",
     "skills/start-milestone/SKILL.md": {
-      "dvtp": "efef455640e7f9bffe17afed2c9bbf6afa61e5513303ed0775d5e790a1ddf46f",
-      "dvtm": "4be43d22ee517f0b175bf71ee03566cf89da2a361f94ab05393c2cf676344dbc"
+      "dvtp": "66e0bc39545d09544d7492c33555ff7c48854718146a7dd89505f7d7c24e2c2e",
+      "dvtm": "ce7462ab7da40cfbe4ed4cdfe882b7c523ccd36f9a8ec432445dd4b78cc4225d"
     },
     "skills/workflow-routing/SKILL.md": {
       "dvtp": "dd2f1fa4eb00fed3c8d9f022ed00d6022a9a089364c1856a9833946fa3cd9b9e",

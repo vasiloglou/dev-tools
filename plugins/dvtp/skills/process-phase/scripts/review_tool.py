@@ -3517,8 +3517,8 @@ def declared_obligations(text):
 
     A declaration starts in column one outside a fence, so fenced examples
     authorize nothing. Where obligation_map would refuse the plan (a repeated
-    field, a missing producer, consumer or deferral, a repeated ID, JSON too
-    deep to read), no declared ID is authorized. A ledger cell is read
+    field, a missing producer, consumer or deferral, a repeated ID, an ID
+    that spans lines, JSON too deep to read), no declared ID is authorized. A ledger cell is read
     stripped, so each ID is authorized in its stripped form.
     """
     def fields(pairs):
@@ -3537,7 +3537,7 @@ def declared_obligations(text):
             need = {"id", "defer"} if "defer" in row else {"id", "producer", "consumer"}
             if (not need <= row.keys() <= need | {"scope"}
                     or any(not isinstance(v, str) or not v.strip() for v in row.values())
-                    or row["id"] in seen):
+                    or row["id"] in seen or len(row["id"].strip().splitlines()) != 1):
                 return set()
             seen.add(row["id"])
             # Ledger cells are read stripped, so an ID is cited by its stripped form.
@@ -3627,8 +3627,13 @@ def reviewed_plan(root, brief):
     return blobs
 
 
-def plan_subject(root, out, brief):
-    """Recognize the input independently of round location or a removable selection line."""
+def plan_subject(root, out, brief, *, blobs=None):
+    """Recognize the input independently of round location or a removable selection line.
+
+    ``blobs`` are the reviewed bytes by path, or an empty mapping when they are
+    lost. A caller that passes them still recognizes a draft that has since
+    moved: by the selection line in the bytes the round read, or in the path's history.
+    """
     if brief.get("subject") != "plan":
         return None
     for item in brief["files"]:
@@ -3638,8 +3643,14 @@ def plan_subject(root, out, brief):
                      or any((path.parent / "reviews").glob("plan-r*")))):
             return path
         if (path.is_relative_to(root) and ".." not in path.parts and path.resolve() == path
-                and not looks_secret(item["path"]) and path.is_file()):
-            if (plan_marker(path.read_bytes(), b"dvt-plan-review") is not None
+                and not looks_secret(item["path"])):
+            if path.is_file():
+                data = path.read_bytes()
+            elif blobs is None or path.exists():
+                continue
+            else:
+                data = blobs.get(item["path"], b"")
+            if (plan_marker(data, b"dvt-plan-review") is not None
                     or selected_in_history(root, "HEAD", ":(literal)" + item["path"])):
                 return path
     return None
@@ -4128,8 +4139,8 @@ def cmd_status(args, settings) -> int:
         brief, run = read_json(out / "brief.json"), read_json(out / "run.json")
         state = run_state(run)
         options = {}
-        if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief):
-            reviewed = reviewed_plan(root, brief)
+        reviewed = reviewed_plan(root, brief) if brief.get("subject") == "plan" else None
+        if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief, blobs=reviewed or {}):
             options["obligations"] = plan_obligations(reviewed or {})
             options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
         rows, problems = ledger_problems(root, out, state == "done", **options)
