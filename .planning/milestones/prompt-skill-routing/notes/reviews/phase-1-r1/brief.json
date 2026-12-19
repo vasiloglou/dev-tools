@@ -1,0 +1,153 @@
+{
+  "base": "fee0a39fe8d50f2837f149bb1481215d0fe84729",
+  "base_commit": "fee0a39fe8d50f2837f149bb1481215d0fe84729",
+  "claims": [],
+  "created": "2026-12-19T22:41:59.824141+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "8fe1a6b29f6e7c8fcdd5be0c70549dd7094f9191eb665f19f528f6bf063f014b"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "b7f2957ec5988114dbdcb9aed481276920f46c2025f72522dcabeed674a97060"
+    },
+    {
+      "path": ".devtools/components/decisions/26cec77083ca4cb49fb36f6a7017ffe6.json",
+      "sha256": "5577d47a179dc17fe254addcd338480af720da135371668864d72caa259f33fa"
+    },
+    {
+      "path": ".devtools/components/decisions/36a64799088d4e7088cc9fe91368df11.json",
+      "sha256": "7eb079b0cc7b7ce227f9ff2fa471c2c7dd3b2d42747fba7caca349675c8fb85e"
+    },
+    {
+      "path": ".devtools/components/decisions/6813b13f5d0c486c8f433b05d1fe6e96.json",
+      "sha256": "2d049d5cfb9b11ad8d03e7a01972a9a4371f6db1df65070d7cb375ed9e9b6a06"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "295f915eb7f128e7a73bc6dde8db93812963fabdf3644482bbe720640ed2f380"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtm.json",
+      "sha256": "f549ed4d4aa8896c45b73adfe30b93e8fe6617eabedc91167561bddd736e3184"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtp.json",
+      "sha256": "0158f5ddaaa014fd0a263dda4cca20953844639d421dd0d89df824717240fd98"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "ff99caf0e62896ef33f291ec54198cc54e3dd55d2f4565974e3379157bf6b927"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "689b6285758c683c26958bd051a6fa8bc0a234b3d5cbbb4d0378096f57fedf99"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/phase-1-REACH-START.json",
+      "sha256": "21b585c8fdf25a3aa4357ccc82229d99ef9546d37a8b32785afeda13048deb8e"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/phase-1-approval.json",
+      "sha256": "28ad766e46d866da58462e5af6193f1ae3d53b10013c5de3bcd93231f8099bd7"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/phase-1-progress.json",
+      "sha256": "28a42add648770547433d2433c122c1fa3043f6b44ba1f62236d621acaf665d6"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/phase-1-ruling.md",
+      "sha256": "371ae26bd4d94e0814920433f0e0b25264554a9106cb6ee97f95a495a94454fc"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/phase-1-spec.md",
+      "sha256": "770d39193864918229f062771066bfd652f7ed49d220d9ac92280ee64d1c46d1"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "79458421b78f328cd7bf764d6371cf80e237ce5702a16e1c01e59266ee900733"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "013fb4e67d5d094f0fafbe5bb97a5b0f9c667b195ce09954eaacb0d556992083"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "ef20a4cc01068ac735a6fd498dcce821c42afdf65265dcce53b38633900b32e7"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/SKILL.md",
+      "sha256": "50cd5bccb7b6dba714b1ff0f3eca51a591362bd1517bc1a37099385156fa80e6"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/hook_setup.py",
+      "sha256": "01613a0f21ef55725fa550be8bab34a1dccfbff1dd3c47baebc59ad284f732dc"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/prompt.py",
+      "sha256": "9a71093cb4f99b74f376dfe9ff2d981310d154bb6f71988646ac0c98ad5f4c47"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/setup.py",
+      "sha256": "05bfa03712c0ea5dc5930bac13cc9b822afb59ed4c574febe8e6882947e49ae9"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "034cc63f334b552dc524c33cf5a6eaabb71061530f609df10a98da5d72c365cc"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/SKILL.md",
+      "sha256": "8837702cb4557df68e65988233fbe65fd53895b05b1009a338416a1df4e856d1"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/hook_setup.py",
+      "sha256": "01613a0f21ef55725fa550be8bab34a1dccfbff1dd3c47baebc59ad284f732dc"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/prompt.py",
+      "sha256": "9a71093cb4f99b74f376dfe9ff2d981310d154bb6f71988646ac0c98ad5f4c47"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/setup.py",
+      "sha256": "05bfa03712c0ea5dc5930bac13cc9b822afb59ed4c574febe8e6882947e49ae9"
+    },
+    {
+      "path": "skills/workflow-routing/SKILL.md",
+      "sha256": "344c9a713a2dae37a7c4b128dc362d1d853aabe5c9d7a5791ae1cb044f0c8542"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/hook_setup.py",
+      "sha256": "01613a0f21ef55725fa550be8bab34a1dccfbff1dd3c47baebc59ad284f732dc"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/prompt.py",
+      "sha256": "9a71093cb4f99b74f376dfe9ff2d981310d154bb6f71988646ac0c98ad5f4c47"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/setup.py",
+      "sha256": "05bfa03712c0ea5dc5930bac13cc9b822afb59ed4c574febe8e6882947e49ae9"
+    },
+    {
+      "path": "tests/test_workflow_routing_hooks.py",
+      "sha256": "ca349a99c324717273ff55fdcb7e78ceda17f76a2b1fba199dc19302d768757f"
+    },
+    {
+      "path": "tests/test_workflow_routing_setup.py",
+      "sha256": "f9712b7ad5bd88b5139283070fce5efd9f389a871079c0d2df7e48c2be672088"
+    },
+    {
+      "path": "tests/test_workflow_routing_turns.py",
+      "sha256": "11884ab30c5c194f115a486b69199fe439a0c4e79d6e830a625250968a2c796c"
+    }
+  ],
+  "head": "0ba249fbcf78d4b2688508dd4b7768760d5125a1",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does this diff implement the approved phase 1 spec, and where can a legal hook event, journal state or setup input produce a wrong verdict, a refused or accepted declaration contrary to the spec, prompt text in the journal, or a broken setup, doctor or existing hook?",
+  "subject": "phase",
+  "version": 1
+}

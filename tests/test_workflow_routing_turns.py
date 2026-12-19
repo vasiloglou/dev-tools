@@ -387,3 +387,55 @@ def test_not_opted_in(project, install, tmp_path):  # noqa: F811
     assert not journal(other).exists()
     check_exit(route(other, "report"), 0)
     assert not journal(other).exists()
+
+
+# --- Regression cases for review round phase-1-r1 ----------------------------------
+
+
+def test_r1_f2_no_receipt_without_observer(project, install):  # noqa: F811
+    """F2: a prompt in a project whose observer is not registered issues no token and keeps no journal."""
+    args, _ = install("milestone", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    command, = [c for c in json.loads((project / ".codex/hooks.json").read_bytes())["hooks"][SUBMIT][0]["hooks"]]
+    result = subprocess.run(command["command"], shell=True, cwd=project, capture_output=True, text=True, timeout=5,
+                            input=json.dumps({"cwd": str(project), "hook_event_name": SUBMIT,
+                                              "session_id": "codex-session", "prompt": "fix it"}))
+    check_exit(result, 0)
+    context = json.loads(json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"])
+    assert "turn" not in context and "route" not in context
+    assert not journal(project).exists()
+
+
+def test_r1_f3_second_stop_stays_in_its_turn(project, install):  # noqa: F811
+    """F3: a blocked Stop hook lets Claude continue; the turn keeps its rows until the next receipt."""
+    s = opted_in(project, install)
+    declare(s, s.submit("fix it"), ISSUE)
+    s.tool("Skill", {"skill": ISSUE})
+    s.stop()
+    s.tool("Edit", {"file_path": "README.md"})
+    s.stop()
+    declare(s, s.submit("and the next one"), f"continue:{ISSUE}")
+    s.stop()
+    assert verdicts(project) == ["routed", "routed"]
+
+
+def test_r1_f5_declare_accepts_plugin_qualified_name(project, install):  # noqa: F811
+    """F5: the plugin-qualified name the observer accepts is accepted by declare."""
+    s = opted_in(project, install)
+    declare(s, s.submit("fix it"), f"dvtm:{ISSUE}")
+    s.tool("Skill", {"skill": f"dvtm:{ISSUE}"})
+    s.stop()
+    assert [(t["declared"], t["verdict"]) for t in report(project)["turns"]] == [(ISSUE, "routed")]
+
+
+def test_r1_f7_other_session_token_refused(project, install):  # noqa: F811
+    """F7: a token belongs to its session; another session's open token is refused."""
+    first, second = opted_in(project, install), Session(project)
+    token = first.submit("fix it")
+    second.submit("something else")
+    before = journal_bytes(project)
+    result = subprocess.run([sys.executable, "-I", "-B", str(project / COMPANION / "prompt.py"), "declare",
+                             "--token", token, "--route", ISSUE], cwd=project, capture_output=True, text=True,
+                            timeout=5, env={"PATH": "/usr/bin:/bin", "CLAUDE_CODE_SESSION_ID": second.id})
+    check_exit(result, 2)
+    assert journal_bytes(project) == before
