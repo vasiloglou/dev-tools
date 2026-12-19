@@ -38,7 +38,7 @@ def fire(repo, event, payload):
 
 
 def route(repo, *args):
-    return subprocess.run([sys.executable, "-I", "-B", str(repo / COMPANION / "route.py"), *args],
+    return subprocess.run([sys.executable, "-I", "-B", str(repo / COMPANION / "prompt.py"), *args],
                           cwd=repo, capture_output=True, text=True, timeout=5)
 
 
@@ -83,14 +83,14 @@ def test_turn_route_ledger(project, install):  # noqa: F811
     declared = route(project, "declare", "--token", token, "--route", "handle-issue")
     check_exit(declared, 0)
     # The Bash call that ran the declaration reports after it, so it is not late.
-    session.tool("Bash", {"command": "python3 .devtools/workflow-routing/route.py declare"})
+    session.tool("Bash", {"command": "python3 .devtools/workflow-routing/prompt.py declare"})
     session.tool("Skill", {"skill": "handle-issue"})
     session.stop()
 
     # Known-bad control: a declaration with no observed skill use is never routed.
     token = session.submit("File another issue.")
     check_exit(route(project, "declare", "--token", token, "--route", "handle-issue"), 0)
-    session.tool("Bash", {"command": "python3 .devtools/workflow-routing/route.py declare"})
+    session.tool("Bash", {"command": "python3 .devtools/workflow-routing/prompt.py declare"})
     session.stop()
 
     turns = report(project)["turns"]
