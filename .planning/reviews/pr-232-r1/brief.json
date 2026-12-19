@@ -1,0 +1,32 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "For --harness claude, a lifecycle event without turn_id binds the run to the event's prompt_id, so submit and stop bind to the same prompt and a delayed Stop for an older prompt no longer closes a newer run.",
+    "An event without prompt_id still records an unnumbered run, as before.",
+    "check --harness claude without DVT_CURRENT_TURN reads the current prompt's promptId from the session's own transcript under --trace-root, and refuses when the transcript is missing, ambiguous, a symbolic link or outside the root, or when a newer prompt has started.",
+    "DVT_CURRENT_TURN still overrides."
+  ],
+  "created": "2026-12-19T06:48:34.214730+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-232-r1/diff.patch",
+      "sha256": "4d06409063f64accf30eaefc83a510c76d6a7b8406d96b94564daece5c0030c6"
+    }
+  ],
+  "head": "2f5a4dd6300d8fc5fdea159bdd6bb7c8528c1bcb",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "596696d352dc69d54ab8174e481869fa4bf6bf97",
+    "head": "2f5a4dd6300d8fc5fdea159bdd6bb7c8528c1bcb",
+    "number": 232,
+    "title": "Measure Claude Code driver turns without a launcher",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/232"
+  },
+  "question": "Does this change let a Claude Code driver pass the phase entry and completion checks with a turn binding that comes from the client rather than the agent, and what does it break or leave unsafe?",
+  "subject": "pr",
+  "version": 1
+}
