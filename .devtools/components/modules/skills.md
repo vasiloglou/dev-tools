@@ -1767,7 +1767,7 @@ Read a milestone roadmap and its committed evidence from local Git snapshots.
 | `preview(root, name, *, harness, selected, observer, operation)` | function | 922 | (no docstring) |
 | `run(root, name, *, harness, selected, workers, supervisor)` | function | 953 | Dispatch through the trusted host supplied by the invoking application. |
 | `resume(root, name, *, harness, supervisor)` | function | 961 | Resume the selection authenticated by the invoking supervisor. |
-| `main(argv, *, observer, supervisor)` | function | 968 | (no docstring) |
+| `main(argv, *, observer, supervisor)` | function | 978 | (no docstring) |
 
 ## skills.milestone.process-roadmap.scripts.worker — `skills/milestone/process-roadmap/scripts/worker.py`
 Components: milestone.preview
