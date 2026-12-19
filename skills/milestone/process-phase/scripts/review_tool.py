@@ -3526,7 +3526,7 @@ def declared_obligations(text):
             raise ValueError("duplicate planning field")
         return dict(pairs)
 
-    ids = set()
+    ids, seen = set(), set()
     try:
         for line in unfenced_plan_lines(text):
             if not line.startswith("dvt-obligation "):
@@ -3537,8 +3537,9 @@ def declared_obligations(text):
             need = {"id", "defer"} if "defer" in row else {"id", "producer", "consumer"}
             if (not need <= row.keys() <= need | {"scope"}
                     or any(not isinstance(v, str) or not v.strip() for v in row.values())
-                    or row["id"].strip() in ids):
+                    or row["id"] in seen):
                 return set()
+            seen.add(row["id"])
             # Ledger cells are read stripped, so an ID is cited by its stripped form.
             ids.add(row["id"].strip())
     except (ValueError, RecursionError):

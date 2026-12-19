@@ -3318,7 +3318,9 @@ def test_plan_triage_declared_obligations(panel, tmp_path):
     # PR 227 round 4: an ID is cited by its stripped form, and JSON too deep to read refuses.
     assert obligations({"notes/m-plan.md": b'dvt-obligation {"id":"list ","producer":"p","consumer":"c"}\n'}) \
         == {"list"}
-    assert obligations({"notes/m-plan.md": valid + b'dvt-obligation {"id":" list","defer":"m"}\n'}) == set()
+    # Round 5 F2: IDs distinct as planning reads them stay valid even when they strip alike.
+    assert obligations({"notes/m-plan.md": valid + b'dvt-obligation {"id":" list","defer":"m"}\n'
+                        b'dvt-obligation {"id":"csv","defer":"m"}\n'}) == {"list", "csv"}
     deep = b'dvt-obligation {"id":' + b"[" * 100000 + b"]" * 100000 + b',"defer":"later"}\n'
     assert obligations({"notes/m-plan.md": valid + deep}) == set()
     # PR 227 review F3: a fenced numbered row authorizes nothing either.
