@@ -866,7 +866,8 @@ def verdict(turn):
     if turn.get("explicit") and declared != turn["explicit"]:
         return "mismatch"
     if declared in ("read-only", "clarify"):
-        return "mismatch" if used or any(t not in READ_TOOLS for t in tools) else declared
+        non_read = any(t not in READ_TOOLS for i, t in enumerate(tools) if not (i == at and t == "Bash"))
+        return "mismatch" if used or non_read else declared
     if declared == "none":
         return "mismatch" if used else "lane"
     if declared.startswith("continue:"):

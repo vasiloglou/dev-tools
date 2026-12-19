@@ -41,6 +41,14 @@ Apply registers one project `UserPromptSubmit` handler per enabled harness and
 installs its portable companion and ownership receipt under
 `.devtools/workflow-routing/`. Keep them with the project hook settings. The
 hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
+For Claude Code it also registers one `PostToolUse` and one `Stop` observer,
+bound to the companion's digest, and writes the installed skill names to
+`skills.json`. Each prompt's context then carries a turn token and the
+`prompt.py declare` command for its route. The observer keeps tool names and
+installed skill names, never prompt text, in a private journal under the Git
+common directory. `prompt.py report` prints each turn's verdict, or
+`no journal for this worktree` when no observer ran. Doctor names a missing,
+edited or tampered observer.
 After updating the delivered skills, preview and apply again. Resolve reported
 ownership conflicts before changing the installed copies.
 

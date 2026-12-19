@@ -876,7 +876,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - used_by: (none)
 - run_by: plugins.parity
 - tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py, tests/test_workflow_routing_turns.py
-- reread: 2026-12-15. Preserve Unicode whitespace in Git and state branch names. Match primary phase ownership and explicit aliases using the configured prefix. The standalone hook reads bounded worktree files and committed blobs without importing phase_tool.
+- reread: 2026-12-19. The read-only and clarify verdicts leave out only the Bash call that ran the turn's own declaration; any later non-read tool is still a mismatch.
 
 ## The component index
 

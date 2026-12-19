@@ -1,4 +1,5 @@
 """Owner-approved offline corpus for workflow routing setup."""
+import hashlib
 import json
 import os
 import runpy
@@ -2473,3 +2474,43 @@ def test_required_index_lifecycle(tmp_path, project):
     verify_entry_fixture(project, scripts, component="host.greeting", positive="welcome visitor")
     assert inspect(0) == "Ready" and "host/, tools/" in catalog.read_text()
     assert json.loads(settings.read_text())["docs_dir"] == "map"
+
+
+@pytest.mark.parametrize("workflow", PLUGINS)
+@pytest.mark.parametrize("claude", ("plugin", "sync"))
+def test_skill_observer(project, install, workflow, claude):
+    """T7: one observer per event, a byte-stable reapply, and a tampered companion writes nothing."""
+    args, locators = install(workflow, "disabled", claude)
+    before = snapshot(project)
+    check_exit(setup(project, "preview", *args), 0)
+    assert snapshot(project) == before
+    check_exit(setup(project, "apply", *args), 0)
+    companion = project / COMPANION
+    digest = hashlib.sha256(companion.read_bytes()).hexdigest()
+    hooks = json.loads((project / ".claude/settings.json").read_text())["hooks"]
+    for event in ("PostToolUse", "Stop"):
+        owned = [handler["command"] for group in hooks[event] for handler in group["hooks"]
+                 if COMPANION in handler["command"]]
+        assert len(owned) == 1 and owned[0].endswith(f" claude --observe {digest}"), owned
+    skills = json.loads((project / SKILLS).read_text())
+    assert skills["version"] == 1 and "workflow-routing" in skills["skills"]
+    applied = snapshot(project)
+    check_exit(setup(project, "apply", *args), 0)
+    assert snapshot(project) == applied
+
+    companion.write_bytes(companion.read_bytes() + b"# tampered\n")
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=project,
+                            capture_output=True, text=True, check=True).stdout.strip()
+    for event in ("PostToolUse", "Stop"):
+        for group in hooks[event]:
+            for handler in group["hooks"]:
+                if COMPANION in handler["command"]:
+                    result = subprocess.run(handler["command"], shell=True, cwd=project, capture_output=True,
+                                            text=True, timeout=5, input=json.dumps({
+                                                "cwd": str(project), "hook_event_name": event, "session_id": "s",
+                                                "tool_name": "Read", "tool_input": {}, "tool_response": {}}))
+                    check_exit(result, 0)
+    assert not (Path(common) / "dev-tools/routing").exists()
+    doctor = setup(project, "doctor", *locators)
+    assert doctor.returncode != 0
+    assert "prompt.py" in doctor.stdout + doctor.stderr
