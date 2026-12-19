@@ -3494,14 +3494,13 @@ def _requirement_items(value, *, inline):
     yield value[start:].strip()
 
 
-def declared_obligations(text):
-    """IDs of dvt-obligation declarations, read as phase_tool.obligation_map reads them.
+def unfenced_plan_lines(text):
+    """Yield the lines outside backtick and tilde fences, as phase_tool.unfenced_lines reads them.
 
-    A declaration starts in column one outside backtick or tilde fences, so the
-    skill's fenced examples never authorize anything. A synced milestone helper
-    can run without phase_tool beside it, so the reading is mirrored here.
+    A synced milestone helper can run without phase_tool beside it, so the
+    reading is mirrored here.
     """
-    ids, fence = set(), None
+    fence = None
     for line in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):
         marker = re.match(r" {0,3}(`{3,}|~{3,})", line)
         if fence:
@@ -3509,14 +3508,38 @@ def declared_obligations(text):
                 fence = None
         elif marker and not (marker[1][0] == "`" and "`" in line[marker.end():]):
             fence = marker[1]
-        elif line.startswith("dvt-obligation "):
-            try:
-                row = json.loads(line[len("dvt-obligation"):])
-            except ValueError:
+        else:
+            yield line
+
+
+def declared_obligations(text):
+    """IDs of dvt-obligation declarations, under phase_tool.obligation_map's contract.
+
+    A declaration starts in column one outside a fence, so fenced examples
+    authorize nothing. Where obligation_map would refuse the plan (a repeated
+    field, a missing producer, consumer or deferral, a repeated ID), no
+    declared ID is authorized.
+    """
+    def fields(pairs):
+        if len(dict(pairs)) != len(pairs):
+            raise ValueError("duplicate planning field")
+        return dict(pairs)
+
+    ids = set()
+    try:
+        for line in unfenced_plan_lines(text):
+            if not line.startswith("dvt-obligation "):
                 continue
-            key = row.get("id") if isinstance(row, dict) else None
-            if isinstance(key, str) and key.strip() and key == key.strip():
-                ids.add(key)
+            row = json.loads(line[len("dvt-obligation"):], object_pairs_hook=fields)
+            if not isinstance(row, dict):
+                return set()
+            need = {"id", "defer"} if "defer" in row else {"id", "producer", "consumer"}
+            if (not need <= row.keys() <= need | {"scope"} or row["id"] in ids
+                    or any(not isinstance(v, str) or not v.strip() for v in row.values())):
+                return set()
+            ids.add(row["id"])
+    except ValueError:
+        return set()
     return ids
 
 
@@ -3530,7 +3553,8 @@ def plan_obligations(blobs):
     for path, data in blobs.items():
         text = data.decode()
         if not ROADMAP_PLAN.fullmatch(Path(path).name):
-            ids.update(re.findall(r"(?m)^[ \t|#*+-]*(O\d+[a-z]?)(?=\W|$)", text))
+            ids.update(re.findall(r"(?m)^[ \t|#*+-]*(O\d+[a-z]?)(?=\W|$)",
+                                  "\n".join(unfenced_plan_lines(text))))
             ids.update(declared_obligations(text))
             continue
         front = re.split(r"(?m)^---[ \t]*\r?$", text, maxsplit=2)
@@ -3577,7 +3601,7 @@ def reviewed_plan(root, brief):
 
     Each file is taken from the brief's head commit or the disk, whichever
     matches the digest the brief recorded, so a later draft cannot make status
-    disagree with milestone setup. With neither matching, the head's copy.
+    disagree with milestone setup. None when a file matches neither.
     """
     head, blobs = brief.get("head"), {}
     for item in brief["files"]:
@@ -3593,8 +3617,9 @@ def reviewed_plan(root, brief):
         if path.resolve() == path and path.is_file():
             found.append(path.read_bytes())
         match = [data for data in found if panel_digest(data) == item.get("sha256")]
-        if match or found:
-            blobs[item["path"]] = (match or found)[0]
+        if not match:
+            return None
+        blobs[item["path"]] = match[0]
     return blobs
 
 
@@ -4100,9 +4125,13 @@ def cmd_status(args, settings) -> int:
         state = run_state(run)
         options = {}
         if state == "done" and (out / "review.md").is_file() and plan_subject(root, out, brief):
-            options["obligations"] = plan_obligations(reviewed_plan(root, brief))
+            reviewed = reviewed_plan(root, brief)
+            options["obligations"] = plan_obligations(reviewed or {})
             options["plan_answers"] = {run["reviewer"]: (out / "review.md").read_text(encoding="utf-8")}
         rows, problems = ledger_problems(root, out, state == "done", **options)
+        if "obligations" in options and reviewed is None:
+            problems.append("cannot verify obligations: neither the brief's head nor the disk "
+                            "holds the plan bytes this round read")
         if state == "not run":
             problems.insert(0, f"not run yet: review_tool.py run {shown(root, out)}")
         elif state in ("starting", "running"):

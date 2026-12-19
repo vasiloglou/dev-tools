@@ -3292,7 +3292,6 @@ def test_plan_triage_declared_obligations(panel, tmp_path):
             b'dvt-obligation {"id":"csv","defer":"export milestone"}\n'
             b"O3 Numbered rows still count\n"
             b'  dvt-obligation {"id":"indented"}\nprefix dvt-obligation {"id":"inline"}\n'
-            b'dvt-obligation not json\ndvt-obligation {"id":7}\ndvt-obligation {"id":" pad"}\n'
             b'```text\ndvt-obligation {"id":"example"}\n```\n'
             b'~~~~\n```\ndvt-obligation {"id":"nested"}\n~~~~\n')
     assert obligations({"notes/m-plan.md": plan}) == {"list", "csv", "O3"}
@@ -3304,6 +3303,20 @@ def test_plan_triage_declared_obligations(panel, tmp_path):
         obligations=obligations({"notes/m-plan.md": plan}))[1]
     # Roadmap plans keep reading only their frontmatter.
     assert not obligations({"01-01-PLAN.md": plan})
+    # PR 227 review F2: what phase_tool.obligation_map refuses authorizes no declared ID.
+    valid = b'dvt-obligation {"id":"list","producer":"phase-1","consumer":"phase-1"}\n'
+    for refused in (b'dvt-obligation {"id":"export","producer":"phase-1"}\n',
+                    b'dvt-obligation {"id":"a","id":"b","producer":"p","consumer":"c"}\n',
+                    b'dvt-obligation {"id":"list","defer":"later"}\n',
+                    b'dvt-obligation {"id":"x","producer":"p","consumer":"c","extra":"y"}\n',
+                    b'dvt-obligation ["list"]\n', b'dvt-obligation not json\n', b'dvt-obligation {"id":7}\n',
+                    b'dvt-obligation {"id":" ","defer":"m"}\n', valid):
+        assert obligations({"notes/m-plan.md": valid + refused}) == set(), refused
+    assert obligations({"notes/m-plan.md": valid + b'dvt-obligation {"id":"s","defer":"m","scope":"outside"}\n'}) \
+        == {"list", "s"}
+    # PR 227 review F3: a fenced numbered row authorizes nothing either.
+    assert obligations({"notes/m-plan.md": b"~~~\nO73 Example only\n~~~\n```md\n| O74 | row |\n```\nO75 Real\n"}) \
+        == {"O75"}
 
 
 def test_plan_triage_status_reads_the_reviewed_obligations(project):
@@ -3323,6 +3336,14 @@ def test_plan_triage_status_reads_the_reviewed_obligations(project):
     ledger.write_text(plan_ledger(plan_row(Action="add", Obligation="O1", Target="", Disposition="open")))
     code, output = review(project, "status", folder, "--format", "json")
     assert "codex/F1: cite an authorized obligation" in output, output
+    # PR 227 review F1: without the reviewed bytes status cannot verify, and says so.
+    brief = project / folder / "brief.json"
+    data = json.loads(brief.read_text())
+    data["head"] = "f" * 40
+    brief.write_text(json.dumps(data))
+    ledger.write_text(plan_ledger(plan_row(Action="add", Obligation="O1", Target="", Disposition="open")))
+    code, output = review(project, "status", folder, "--format", "json")
+    assert code == 1 and "cannot verify obligations" in output, output
 
 
 @pytest.mark.parametrize("item", ["### F1 — Missing check", "- F1 – Missing check", "1. F1 - Missing check",
