@@ -1,0 +1,149 @@
+{
+  "base": "2812dfd3",
+  "base_commit": "2812dfd3dea93c63a6a46278fb9dd84a54c0a042",
+  "claims": [],
+  "created": "2026-12-20T15:20:18.549852+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/reviews/phase-2-r1/diff.patch",
+      "sha256": "9eb9915e711318a812de60953653ba8cba960f92bb4be22c9e9271023f3239f5"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "86ff2537d3a2888a4fd7c8baced328d678cb9542ee6c62eca2d2a711b07ca0d8"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "bba0d987cd5a7f4f5969b5574f5cf8252b6c34c53712b9291552b49b429a8f12"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "d82451e87d699577a22aeedff181e67032366a53fc223e835671d7651742b486"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/ci-local.json",
+      "sha256": "28ae417fb49181d9c04075190510fd746f3e01eb38a282164466c6a4eb8cff3f"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtm.json",
+      "sha256": "4f7a9d1ba8ae71d7fcf149ba361820d5b9be79cb158da9800daa2ad43bc75759"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtp.json",
+      "sha256": "1f2e7dc69ec9e4175d3eb63dd28a8845360d6f57ae13a8460afbe325aa1afdde"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "40ec88230da6a7ee02ae461e892964a6179ade2079423ba99e016b6a9c47d784"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "a97d70b4adbac40b55df01923ee7466e92bc4f8b13de07af435ae36fba26d634"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "7c00f29df67ea48e5f1c2ce9903ad6f3038b934cb2b81b803174e283a61161ba"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "12b38caa80b9f45ff79e3c2f55e143979fde2be0bfac188e5770d19e4ffb1d9e"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "118960ff355a1c35e2b9078fb07e4e7beac3eaa7571e0288dd86ff68b5770f4d"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "8f05d20aff92328ffa63b8121c46b47d6b460cbca68393b5a6fc51f176d23a14"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "5715fb4220942f546c58be233eff38dffa8babddeb962f830ff278414cdccacf"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "184535aad50cf2b666f3c8d46269a069568d6f7a33ecd5445070af6e7ba99e41"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/SKILL.md",
+      "sha256": "5f957c3e1c9aeb98586c755155e79e969115b045e76a3fccf325b17e3c6ea9d5"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/hook_setup.py",
+      "sha256": "7e556b89d3eac17ebab2a63e4c6ba5ad59c792d88595057e14c73ccb8f60fef1"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/prompt.py",
+      "sha256": "edab806bc860f5c75048986c449a2da54472db537ad3e2d6ba0d0a2cafdc0e92"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/setup.py",
+      "sha256": "5357e22d9422716cfd8d64fe4089f2bee63f202ec1d8439ed8e11e28e0937f9d"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "89534066f07e6e73134db747f13317642df63f26992c70a388290ef2cf1ab9bb"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/SKILL.md",
+      "sha256": "a85842cfb69196c5b290c837c68e0b4e6b1724e2059f3f1c2171400614941aaa"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/hook_setup.py",
+      "sha256": "7e556b89d3eac17ebab2a63e4c6ba5ad59c792d88595057e14c73ccb8f60fef1"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/prompt.py",
+      "sha256": "edab806bc860f5c75048986c449a2da54472db537ad3e2d6ba0d0a2cafdc0e92"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/setup.py",
+      "sha256": "5357e22d9422716cfd8d64fe4089f2bee63f202ec1d8439ed8e11e28e0937f9d"
+    },
+    {
+      "path": "skills/workflow-routing/SKILL.md",
+      "sha256": "de9db8d31240500e2a5d2194a9cf405af935c97485c0b5c2c397205ebc264a3d"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/hook_setup.py",
+      "sha256": "7e556b89d3eac17ebab2a63e4c6ba5ad59c792d88595057e14c73ccb8f60fef1"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/prompt.py",
+      "sha256": "edab806bc860f5c75048986c449a2da54472db537ad3e2d6ba0d0a2cafdc0e92"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/setup.py",
+      "sha256": "5357e22d9422716cfd8d64fe4089f2bee63f202ec1d8439ed8e11e28e0937f9d"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "64caa2ddc43e414f4abdc5d49f5ee5ec573af7a14650411cb02db5aac78e4375"
+    },
+    {
+      "path": "tests/test_workflow_routing_hooks.py",
+      "sha256": "5a5c548dfaccb3f92a3b6c8790c82a55eff38505a1ef6ab51ad4da58afde01a3"
+    },
+    {
+      "path": "tests/test_workflow_routing_setup.py",
+      "sha256": "5b5c795823eb522fd6cd62aea9bfa169c03416886b7c62c3e3d0f4af7402afea"
+    },
+    {
+      "path": "tests/test_workflow_routing_turns.py",
+      "sha256": "fa66b02039aeb5200e0ef45745124ec4123ae34fd2c1a079b6550b5d5a1bcff6"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/phase-2-spec.md",
+      "sha256": "0169ee438442d33f087baed72ffef961cd4b333a0a303c9271224460653db9b6"
+    }
+  ],
+  "head": "f58dad6cd0e25846b2f23e5b08734bacd64d685d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does this diff implement the approved phase 2 spec, and where can a legal Codex or Claude hook event, prompt, journal state or setup input produce a wrong verdict, a skill recorded as used that was not, prompt or command text in the journal, a declaration accepted or refused contrary to the spec, or a broken setup, doctor or existing hook?",
+  "subject": "phase",
+  "version": 1
+}

@@ -876,7 +876,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - used_by: (none)
 - run_by: plugins.parity
 - tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py, tests/test_workflow_routing_turns.py
-- reread: 2026-12-20. The observer accepts Codex events, counting a shell read of an installed SKILL.md as skill use; receipts record an explicit /skill or $skill request; the directive names the previous turn's skill; declare falls back to CODEX_THREAD_ID (issue 233, phase 2).
+- reread: 2026-12-20. Codex skill use counts only for a reader command on an existing installed SKILL.md, found through punctuation, cd and one nested shell; declare picks the session variable by the turn's harness; Codex Bash before the declaration reports unobservable (issue 233, phase 2 review round 1).
 
 ## The component index
 

@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import secrets
+import shlex
 import shutil
 import subprocess
 import sys
@@ -620,11 +621,18 @@ def codex_route(repo, *args, thread=None):
 
 
 class CodexSession:
-    def __init__(self, repo):
+    def __init__(self, repo, plugin_root=None):
         self.repo = repo
+        self.plugin_root = Path(plugin_root) if plugin_root is not None else None
         self.id = str(uuid.uuid4())
         self.last_raw = ""
         self.last_context = None
+
+    def skill_path(self, skill=ISSUE):
+        assert self.plugin_root is not None
+        path = self.plugin_root / "skills" / skill / "SKILL.md"
+        assert path.is_file(), path
+        return path
 
     def submit(self, prompt):
         outputs = [o for o in codex_fire(self.repo, SUBMIT, {"session_id": self.id, "prompt": prompt}) if o]
@@ -638,14 +646,17 @@ class CodexSession:
         assert token in context["route"]
         return token
 
-    def tool(self, name, tool_input):
-        codex_fire(self.repo, "PostToolUse", {
+    def tool(self, name, tool_input, cwd=None):
+        payload = {
             "session_id": self.id, "tool_name": name, "tool_input": tool_input,
             "tool_response": "", "tool_use_id": f"call_{secrets.token_hex(4)}",
-        })
+        }
+        if cwd is not None:
+            payload["cwd"] = str(cwd)
+        codex_fire(self.repo, "PostToolUse", payload)
 
-    def bash(self, command):
-        self.tool("Bash", {"command": command})
+    def bash(self, command, cwd=None):
+        self.tool("Bash", {"command": command}, cwd=cwd)
 
     def stop(self):
         codex_fire(self.repo, "Stop", {
@@ -654,9 +665,10 @@ class CodexSession:
 
 
 def codex_opted_in(project, install, workflow="milestone"):  # noqa: F811
-    args, _ = install(workflow, "plugin", "disabled")
+    args, locators = install(workflow, "plugin", "disabled")
     check_exit(setup(project, "apply", *args), 0)
-    return CodexSession(project)
+    plugin_root = locators[locators.index("--codex-plugin-root") + 1]
+    return CodexSession(project, plugin_root)
 
 
 def codex_declare(session, token, value):
@@ -670,9 +682,9 @@ def test_codex_skill_read_routed_and_private(project, install):  # noqa: F811
     canaries = [secrets.token_hex(6) for _ in range(3)]
     token = s.submit(f"File an issue for {canaries[0]}.")
     codex_declare(s, token, ISSUE)
-    s.bash(f"cat /abs/path/{canaries[1]}/.agents/skills/{ISSUE}/SKILL.md")
+    s.bash(f"cat {shlex.quote(str(s.skill_path(ISSUE)))} # {canaries[1]}")
     s.bash(f"echo 'unterminated {canaries[2]}")
-    s.bash("cat /abs/path/.agents/skills/not-installed/SKILL.md")
+    s.bash(f"cat {shlex.quote(str(s.plugin_root / 'skills/not-installed/SKILL.md'))}")
     s.stop()
 
     turns = report(project)["turns"]
@@ -699,21 +711,22 @@ def test_codex_declare_only_control_mismatch(project, install):  # noqa: F811
 
 
 def test_codex_late_route(project, install):  # noqa: F811
-    """Codex late-route fires only for a non-Bash non-read tool before declaration."""
+    """Codex Bash before declaration gives unobservable; non-Bash non-read gives late-route."""
     s = codex_opted_in(project, install)
+    skill_cmd = f"cat {shlex.quote(str(s.skill_path(ISSUE)))}"
     token1 = s.submit("File an issue.")
     s.bash("ls")
     codex_declare(s, token1, ISSUE)
-    s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+    s.bash(skill_cmd)
     s.stop()
 
     token2 = s.submit("File another issue.")
     s.tool("apply_patch", {"command": "*** Begin Patch\n*** Add File: src/a.txt\n+x\n*** End Patch\n"})
     codex_declare(s, token2, ISSUE)
-    s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+    s.bash(skill_cmd)
     s.stop()
 
-    assert verdicts(project) == ["routed", "late-route"]
+    assert verdicts(project) == ["unobservable", "late-route"]
 
 
 def test_codex_read_only_unobservable_and_mismatch(project, install):  # noqa: F811
@@ -775,19 +788,20 @@ def test_route_policy_explicit_request_and_refusal(project, install, harness):  
 def test_route_policy_directive_continuation_and_budget(project, install, harness):  # noqa: F811
     """T5: turn 2 after routed handle-issue names continue:handle-issue and the gate within 2048 bytes."""
     delivery = ("disabled", "plugin") if harness == "claude" else ("plugin", "disabled")
-    args, _ = install("phase", *delivery)
+    args, locators = install("phase", *delivery)
     check_exit(setup(project, "apply", *args), 0)
     (project / ".planning").mkdir(exist_ok=True)
     (project / ".planning/STATE.md").write_text('---\ncurrent_phase: "01"\nphase_status: context_approved\n---\n')
     (project / ".planning/ROADMAP.md").write_text("## Phase 1: Example\n- **Status:** context_approved\n")
-    s = Session(project) if harness == "claude" else CodexSession(project)
+    plugin_root = locators[locators.index("--codex-plugin-root") + 1] if harness == "codex" else None
+    s = Session(project) if harness == "claude" else CodexSession(project, plugin_root)
     token1 = s.submit("Triage issue 42.")
     if harness == "claude":
         declare(s, token1, ISSUE)
         s.tool("Skill", {"skill": ISSUE})
     else:
         codex_declare(s, token1, ISSUE)
-        s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+        s.bash(f"cat {shlex.quote(str(s.skill_path(ISSUE)))}")
     s.stop()
 
     fn = fire if harness == "claude" else codex_fire
@@ -810,7 +824,7 @@ def test_codex_declare_session_env(project, install):  # noqa: F811
     s = codex_opted_in(project, install)
     token1 = s.submit("File an issue.")
     check_exit(codex_route(project, "declare", "--token", token1, "--route", ISSUE, thread=s.id), 0)
-    s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+    s.bash(f"cat {shlex.quote(str(s.skill_path(ISSUE)))}")
     s.stop()
 
     token2 = s.submit("File another issue.")
@@ -832,19 +846,20 @@ def test_codex_declare_session_env(project, install):  # noqa: F811
 def test_route_policy_short_approval_keeps_gate_and_planning(project, install, harness):  # noqa: F811
     """T7: short approval 'yes' declared continue:handle-issue is routed and leaves gate and .planning unchanged."""
     delivery = ("disabled", "plugin") if harness == "claude" else ("plugin", "disabled")
-    args, _ = install("phase", *delivery)
+    args, locators = install("phase", *delivery)
     check_exit(setup(project, "apply", *args), 0)
     (project / ".planning").mkdir(exist_ok=True)
     (project / ".planning/STATE.md").write_text('---\ncurrent_phase: "01"\nphase_status: context_approved\n---\n')
     (project / ".planning/ROADMAP.md").write_text("## Phase 1: Example\n- **Status:** context_approved\n")
-    s = Session(project) if harness == "claude" else CodexSession(project)
+    plugin_root = locators[locators.index("--codex-plugin-root") + 1] if harness == "codex" else None
+    s = Session(project) if harness == "claude" else CodexSession(project, plugin_root)
     token1 = s.submit("Triage issue 7.")
     if harness == "claude":
         declare(s, token1, ISSUE)
         s.tool("Skill", {"skill": ISSUE})
     else:
         codex_declare(s, token1, ISSUE)
-        s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+        s.bash(f"cat {shlex.quote(str(s.skill_path(ISSUE)))}")
     s.stop()
 
     def planning_bytes():
@@ -878,8 +893,9 @@ def test_route_policy_short_approval_keeps_gate_and_planning(project, install, h
 def test_codex_continue_clarify_and_none(project, install):  # noqa: F811
     """T8: Codex continue:, clarify and none turns plus their known-bad controls."""
     s = codex_opted_in(project, install)
+    skill_cmd = f"cat {shlex.quote(str(s.skill_path(ISSUE)))}"
     codex_declare(s, s.submit("File an issue."), ISSUE)
-    s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+    s.bash(skill_cmd)
     s.stop()
 
     codex_declare(s, s.submit("Keep going."), f"continue:{ISSUE}")
@@ -904,9 +920,199 @@ def test_codex_continue_clarify_and_none(project, install):  # noqa: F811
     s.stop()
 
     codex_declare(s, s.submit("Fix the typo."), "none")
-    s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+    s.bash(skill_cmd)
     s.stop()
 
     assert verdicts(project) == [
         "routed", "routed", "clarify", "unobservable", "mismatch", "lane", "mismatch", "mismatch",
+    ]
+
+
+# --- Regression cases for review round phase-2-r1 ----------------------------------
+
+
+def test_p2_r1_f1_codex_skill_read_punctuation_cd_and_nested_shell(project, install):  # noqa: F811
+    """P2-R1 F1: Codex skill reads with shell punctuation, cd from event cwd, comments and one nested shell."""
+    args, _ = install("milestone", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    s = CodexSession(project)
+    skill = "process-phase"
+    rel = f".agents/skills/{skill}/SKILL.md"
+    commands = [
+        (f"cat {rel}; echo done", None),
+        (f"cat {rel}|head -40", None),
+        (f"cat {rel}>/dev/null", None),
+        (f"(cat {rel})", None),
+        (f"cat {rel}&&echo ok", None),
+        (f"cd .agents/skills/{skill} && cat SKILL.md", None),
+        (f"bash -lc 'cat {rel} | head -100'", None),
+        (f"cat {rel} # it's the skill", None),
+        (f"sh -c 'cd .agents/skills/{skill} && sed -n \"1,20p\" SKILL.md'", None),
+        (f"zsh -lc 'nl -ba {rel}'", None),
+        (f"head -n 20 .agents/skills/{skill}/references/../SKILL.md", None),
+        (f"cat {skill}/SKILL.md", project / ".agents/skills"),
+    ]
+    for command, cwd in commands:
+        codex_declare(s, s.submit("Run the phase."), skill)
+        s.bash(command, cwd=cwd)
+        s.stop()
+
+    turns = report(project)["turns"]
+    assert [(t["used"], t["verdict"]) for t in turns] == [([skill], "routed")] * len(commands)
+
+
+def test_p2_r1_f2_codex_non_read_or_uninstalled_path_not_used(project, install, tmp_path):  # noqa: F811
+    """P2-R1 F2: writes, deletes, echoes, mentions, nonexistent and non-installed paths never count as skill use."""
+    args, _ = install("milestone", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    s = CodexSession(project)
+    skill = "process-phase"
+    rel = f".agents/skills/{skill}/SKILL.md"
+    outside = tmp_path / f"other/{skill}/SKILL.md"
+    for extra in (
+        project / f"plugins/dvtp/skills/{skill}/SKILL.md",
+        project / f"docs/{skill}/SKILL.md",
+        outside,
+    ):
+        extra.parent.mkdir(parents=True, exist_ok=True)
+        extra.write_text("# not an installed skill delivery path\n")
+
+    codex_declare(s, s.submit("Run the phase."), skill)
+    for command in (
+        f"rm {rel}",
+        f"echo x > {rel}",
+        f"cat /dev/null > {rel}",
+        f"sed -i 's/a/b/' {rel}",
+        f"git commit -m 'rewrite {rel}'",
+        f"cat /nonexistent/skills/{skill}/SKILL.md",
+        f"cat plugins/dvtp/skills/{skill}/SKILL.md",
+        f"cat docs/{skill}/SKILL.md",
+        f"echo see {rel}",
+        f"cat {shlex.quote(str(outside))}",
+        f"bash -lc 'bash -lc \"cat {rel}\"'",
+        f"cat {rel}; echo 'unterminated",
+    ):
+        s.bash(command)
+    s.stop()
+
+    turn, = report(project)["turns"]
+    assert turn["used"] == []
+    assert "Skill" not in turn["tools"]
+    assert turn["verdict"] == "mismatch"
+
+
+def test_p2_r1_f3_codex_declare_selects_session_env_by_harness(project, install):  # noqa: F811
+    """P2-R1 F3: declare selects CODEX_THREAD_ID for codex turns and CLAUDE_CODE_SESSION_ID for claude turns."""
+    args, locators = install("milestone", "plugin", "plugin")
+    check_exit(setup(project, "apply", *args), 0)
+    plugin_root = locators[locators.index("--codex-plugin-root") + 1]
+    codex_s, claude_s = CodexSession(project, plugin_root), Session(project)
+
+    def run_declare(token, value, **vars_):
+        env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID")}
+        env.update(vars_)
+        return subprocess.run([sys.executable, "-I", "-B", str(project / COMPANION / "prompt.py"),
+                               "declare", "--token", token, "--route", value],
+                              cwd=project, capture_output=True, text=True, timeout=5, env=env)
+
+    both = {"CLAUDE_CODE_SESSION_ID": claude_s.id, "CODEX_THREAD_ID": codex_s.id}
+    codex_tok = codex_s.submit("File an issue.")
+    check_exit(run_declare(codex_tok, ISSUE, **both), 0)
+    codex_s.bash(f"cat {shlex.quote(str(codex_s.skill_path(ISSUE)))}")
+    codex_s.stop()
+
+    claude_tok = claude_s.submit("File an issue.")
+    check_exit(run_declare(claude_tok, ISSUE, **both), 0)
+    claude_s.tool("Skill", {"skill": ISSUE})
+    claude_s.stop()
+
+    codex_tok2 = codex_s.submit("Another issue.")
+    before = journal_bytes(project)
+    check_exit(run_declare(codex_tok2, ISSUE, CLAUDE_CODE_SESSION_ID=codex_s.id), 2)
+    assert journal_bytes(project) == before
+    codex_s.stop()
+
+    claude_tok2 = claude_s.submit("Another issue.")
+    before = journal_bytes(project)
+    check_exit(run_declare(claude_tok2, ISSUE, CODEX_THREAD_ID=claude_s.id), 2)
+    assert journal_bytes(project) == before
+    claude_s.stop()
+
+    assert verdicts(project) == ["routed", "routed", "unrouted", "unrouted"]
+
+
+def test_p2_r1_f4_codex_bash_before_declare_unobservable(project, install):  # noqa: F811
+    """P2-R1 F4: Codex Bash before declaration reports unobservable where it would otherwise pass."""
+    s = codex_opted_in(project, install)
+    skill_cmd = f"cat {shlex.quote(str(s.skill_path(ISSUE)))}"
+
+    t1 = s.submit("File an issue.")
+    s.bash("rm -rf src")
+    codex_declare(s, t1, ISSUE)
+    s.bash(skill_cmd)
+    s.stop()
+
+    # A skill read before declaration is a read, not an unobservable Bash call.
+    t2 = s.submit("File another issue.")
+    s.bash(skill_cmd)
+    codex_declare(s, t2, ISSUE)
+    s.stop()
+
+    t3 = s.submit("Keep going.")
+    s.bash("ls")
+    codex_declare(s, t3, f"continue:{ISSUE}")
+    s.stop()
+
+    t4 = s.submit("Fix the typo.")
+    s.bash("ls")
+    codex_declare(s, t4, "none")
+    s.stop()
+
+    # A turn that would fail stays mismatch rather than unobservable.
+    t5 = s.submit("File one more issue.")
+    s.bash("ls")
+    codex_declare(s, t5, ISSUE)
+    s.stop()
+
+    assert verdicts(project) == ["unobservable", "routed", "unobservable", "unobservable", "mismatch"]
+
+
+def test_p2_r1_f5_codex_receipt_without_observers_issues_no_token_or_journal(project, install):  # noqa: F811
+    """P2-R1 F5: Codex-only setup with observers removed from receipt current issues no token and writes no journal."""
+    args, _ = install("milestone", "plugin", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    receipt_path = project / COMPANION / "hooks.json"
+    receipt = json.loads(receipt_path.read_text())
+    assert "observers" in receipt["current"]
+    del receipt["current"]["observers"]
+    receipt_path.write_text(json.dumps(receipt, indent=2) + "\n")
+
+    out, = [o for o in codex_fire(project, SUBMIT, {"session_id": "codex-session", "prompt": "fix it"}) if o]
+    context = json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])
+    assert context["workflow"] == "milestone"
+    assert "turn" not in context and "route" not in context
+    assert not journal(project).exists()
+
+
+def test_p2_r1_f6_codex_skills_read_journaled_as_other(project, install):  # noqa: F811
+    """P2-R1 F6: a Codex tool named skills.read is journaled as other."""
+    s = codex_opted_in(project, install)
+    codex_declare(s, s.submit("What does this module do?"), "read-only")
+    s.tool("skills.read", {"skill": ISSUE})
+    s.stop()
+
+    token2 = s.submit("File an issue.")
+    s.tool("skills.read", {"skill": ISSUE})
+    codex_declare(s, token2, ISSUE)
+    s.bash(f"cat {shlex.quote(str(s.skill_path(ISSUE)))}")
+    s.stop()
+
+    rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
+    tool_names = [row["tool"] for row in rows if row.get("kind") == "tool"]
+    assert "skills.read" not in tool_names
+    assert tool_names.count("other") == 2
+    turns = report(project)["turns"]
+    assert [(t["tools"], t["verdict"]) for t in turns] == [
+        (["Bash", "other"], "mismatch"),
+        (["other", "Bash", "Skill"], "late-route"),
     ]

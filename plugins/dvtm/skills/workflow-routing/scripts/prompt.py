@@ -815,19 +815,99 @@ def _explicit_skill(root, harness, prompt):
     return _match_skill(root, harness, words[0][1:])
 
 
-def _codex_skill_command(root, command):
+READERS = frozenset({"cat", "head", "tail", "sed", "nl", "less", "more", "bat"})
+SHELLS = frozenset({"bash", "sh", "zsh"})
+
+
+def _split_simple(command):
+    lex = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lex.whitespace_split = True
+    commands, current = [], []
+    for tok in list(lex):
+        if tok and all(ch in ";|&()" for ch in tok):
+            if current:
+                commands.append(("cmd", current))
+                current = []
+            for ch in tok:
+                if ch in "()":
+                    commands.append((ch, None))
+        else:
+            current.append(tok)
+    if current:
+        commands.append(("cmd", current))
+    return commands
+
+
+def _codex_skill_command(root, command, cwd=None, _depth=0):
+    root = Path(root).resolve()
+    cur = Path(cwd) if isinstance(cwd, (str, Path)) and str(cwd) else root
     try:
-        tokens = shlex.split(command)
+        items = _split_simple(command)
     except ValueError:
         return None
-    skills = None
-    for token in tokens:
-        if token.endswith("/SKILL.md") and "\x00" not in token:
-            name = Path(token).parent.name
+    skills, stack = None, []
+    for kind, tokens in items:
+        if kind == "(":
+            stack.append(cur)
+            continue
+        if kind == ")":
+            cur = stack.pop() if stack else cur
+            continue
+        args, skip = [], False
+        for tok in tokens:
+            if skip:
+                skip = False
+            elif tok and all(ch in "<>|&" for ch in tok):
+                skip = tok != "<"
+            else:
+                args.append(tok)
+        while args and "=" in args[0] and args[0].split("=", 1)[0].isidentifier():
+            args.pop(0)
+        if not args:
+            continue
+        prog, rest = Path(args[0]).name, args[1:]
+        if prog == "cd":
+            target = next((a for a in rest if a not in ("-L", "-P", "--")), None)
+            try:
+                if target is None:
+                    cur = Path.home()
+                elif target != "-" and "\x00" not in target:
+                    cur = cur / (Path(target).expanduser() if target.startswith("~") else Path(target))
+            except (OSError, ValueError, RuntimeError):
+                pass
+            continue
+        if _depth == 0 and prog in SHELLS:
+            script = (rest[1] if len(rest) >= 2 and rest[0] in ("-c", "-lc", "-cl")
+                      else rest[2] if len(rest) >= 3 and rest[0] == "-l" and rest[1] == "-c" else None)
+            if script is not None and (found := _codex_skill_command(root, script, cur, _depth=1)) is not None:
+                return found
+            continue
+        if prog not in READERS:
+            continue
+        if prog == "sed" and any(
+            a == "--in-place" or a.startswith("--in-place=")
+            or (a.startswith("-") and not a.startswith(("--", "-e", "-f")) and "i" in a[1:])
+            for a in (rest[:rest.index("--")] if "--" in rest else rest)
+        ):
+            continue
+        for arg in rest:
+            if not arg or "\x00" in arg or arg.endswith("/"):
+                continue
+            try:
+                raw = Path(arg).expanduser() if arg.startswith("~/") else Path(arg)
+                path = (cur / raw).resolve()
+                if path.name != "SKILL.md" or path.parent.parent.name != "skills":
+                    continue
+                if path.is_relative_to(root) and path.parent.parent != root / ".agents/skills":
+                    continue
+                if not stat.S_ISREG(path.stat().st_mode):
+                    continue
+            except (OSError, ValueError, RuntimeError):
+                continue
             if skills is None:
                 skills = installed_skills(root)
-            if name in skills:
-                return name
+            if path.parent.name in skills:
+                return path.parent.name
     return None
 
 
@@ -926,19 +1006,22 @@ def verdict(turn):
         return "unrouted"
     if turn.get("explicit") and declared != turn["explicit"]:
         return "mismatch"
+    pre_bash = codex and at is not None and "Bash" in tools[:at]
     if declared in ("read-only", "clarify"):
         non_read = [t for i, t in enumerate(tools) if t not in READ_TOOLS and not (i == at and t == "Bash")]
         if used or any(not (codex and t == "Bash") for t in non_read):
             return "mismatch"
         return "unobservable" if non_read else declared
     if declared == "none":
-        return "mismatch" if used else "lane"
+        return "mismatch" if used else ("unobservable" if pre_bash else "lane")
     if declared.startswith("continue:"):
         target = declared.removeprefix("continue:")
         if any(s != target for s in used):
             return "mismatch"
-        return "routed" if target and (target in used or turn.get("previous") == target) else "mismatch"
-    return "routed" if declared in used and all(s == declared for s in used) else "mismatch"
+        ok = bool(target and (target in used or turn.get("previous") == target))
+        return ("unobservable" if pre_bash else "routed") if ok else "mismatch"
+    ok = declared in used and all(s == declared for s in used)
+    return ("unobservable" if pre_bash else "routed") if ok else "mismatch"
 
 
 def _active_skill(turn):
@@ -1042,13 +1125,14 @@ def record_observe(root, harness, event):
     row = {"v": 1, "kind": "tool" if name == "PostToolUse" else "stop", "session": sess,
            "harness": harness, "worktree": worktree_hash(root), "at": int(time.time())}
     if name == "PostToolUse":
-        row["tool"] = sanitize_tool(event.get("tool_name"))
+        tool_name = event.get("tool_name")
+        row["tool"] = "other" if harness == "codex" and tool_name == "skills.read" else sanitize_tool(tool_name)
         inputs = event.get("tool_input")
         if row["tool"] == "Skill":
             row["skill"] = resolve_skill(root, harness, inputs.get("skill") if isinstance(inputs, dict) else None)
         elif (harness == "codex" and row["tool"] == "Bash"
               and isinstance(inputs, dict) and isinstance(inputs.get("command"), str)):
-            if (skill := _codex_skill_command(root, inputs["command"])) is not None:
+            if (skill := _codex_skill_command(root, inputs["command"], event.get("cwd"))) is not None:
                 row["tool"], row["skill"] = "Skill", skill
     return _append_event(root, row)
 
@@ -1078,7 +1162,6 @@ def declare(root, token, route_value):
         raise Refusal("unknown token")
     if not isinstance(route_value, str):
         raise Refusal(f"route outside installed vocabulary: {route_value}")
-    sess = session_hash(os.environ.get("CLAUDE_CODE_SESSION_ID") or os.environ.get("CODEX_THREAD_ID"))
     folder = journal_dir(root)
     if not (folder / JOURNAL_NAME).exists():
         raise Refusal("unknown token")
@@ -1089,6 +1172,8 @@ def declare(root, token, route_value):
         if len(matches) != 1:
             raise Refusal("unknown token")
         turn = matches[0]
+        env_var = {"codex": "CODEX_THREAD_ID", "claude": "CLAUDE_CODE_SESSION_ID"}.get(turn["harness"])
+        sess = session_hash(os.environ.get(env_var)) if env_var else None
         if sess is None:
             raise Refusal("missing session")
         if turn["session"] != sess:
