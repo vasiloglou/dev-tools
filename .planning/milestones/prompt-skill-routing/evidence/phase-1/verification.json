@@ -1,0 +1,81 @@
+{
+  "head": "6389d14f43dc5d8a3b3320ad786403b712372295",
+  "approval_sha256": "d2dc05610816ec201a0526497149ba7381d388bfc32b6d11d09ee39a5b00d413",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py::test_turn_route_ledger",
+      "exit": 0,
+      "output": "1 passed in 1.81s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py -k \"turn_route_ledger or verdict_table or declare_refusals\"",
+      "exit": 0,
+      "output": "21 passed, 12 deselected in 13.85s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py -k \"holds_no_prompt or observer_latency\"",
+      "exit": 0,
+      "output": "2 passed, 31 deselected in 5.57s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py -k \"no_journal or not_opted_in\"",
+      "exit": 0,
+      "output": "2 passed, 31 deselected in 1.00s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_setup.py -k skill_observer",
+      "exit": 0,
+      "output": "6 passed, 386 deselected in 5.47s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base 596696d352dc69d54ab8174e481869fa4bf6bf97",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py -k r1_",
+      "exit": 0,
+      "output": "8 passed, 25 deselected in 5.43s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py",
+      "exit": 0,
+      "output": "33 passed in 25.50s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest --with pytest-xdist python -m pytest -q -n 4 tests/test_workflow_routing_setup.py tests/test_workflow_routing_hooks.py tests/test_workflow_routing_guard.py tests/test_consumer_startup.py tests/test_plugin_parity.py",
+      "exit": 1,
+      "output": "2 failed, 1150 passed in 1845.37s (0:30:45)"
+    },
+    {
+      "command": "\"$P/bin/dvt-python\" \"$P/skills/components/scripts/components_index.py\" changed --base 596696d352dc69d54ab8174e481869fa4bf6bf97 --strict",
+      "exit": 0,
+      "output": "changed against 596696d352dc69d54ab8174e481869fa4bf6bf97 (596696d): 56 file(s) differ; 0 to fix, 0 warning(s), 0 to reread"
+    },
+    {
+      "command": "\"$P/bin/dvt-python\" \"$P/skills/commit-checks/scripts/reach_gate.py\" phase --target origin/main --state .planning/milestones/prompt-skill-routing/notes/phase-1-REACH-START.json --summary",
+      "exit": 0,
+      "output": "enforced local: 26 obligations, 0 missing"
+    },
+    {
+      "command": "python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 1,
+      "output": "component index exited 1"
+    },
+    {
+      "command": "python skills/commit-checks/scripts/check.py --range d2a6e2d2..HEAD",
+      "exit": 0,
+      "output": "component search exited 0"
+    }
+  ],
+  "slow": {
+    "command": "bash devtools/ci_local.sh parity",
+    "exit": 0,
+    "output": "plugin parity: 8 solo, 12 dual, 207 paths, 61 executable pairs, 0 skipped, sha256=35d7f313f34386c03a65e9dae5d0e9fcc7d721ed513af85ae0f7fa3ec0e57c29"
+  },
+  "refactoring": {
+    "decision": "none needed",
+    "reason": "The phase added the turn ledger to prompt.py and the observer and vocabulary to hook_setup.py and changed no other component's structure; round 6 removed the two Boolean helpers round 5 added. Deferred with targets: one home for the tool-name rule (phase 2), the second sync name check (phase 2), and prompt.py's size (a later milestone owning verified_routing_companion)."
+  },
+  "round": 1
+}
