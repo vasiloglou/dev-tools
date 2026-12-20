@@ -2518,3 +2518,22 @@ def test_skill_observer(project, install, workflow, claude):
     doctor = setup(project, "doctor", *locators)
     assert doctor.returncode != 0
     assert "prompt.py" in doctor.stdout + doctor.stderr
+
+
+@pytest.mark.parametrize("claude", ("plugin", "sync"))
+def test_skill_observer_refuses_an_unnamed_skill(project, install, claude):
+    """R8: a delivered skill whose name breaks the tool-name characters stops setup; nothing is written."""
+    args, locators = install("milestone", "disabled", claude)
+    bad = "bad name"
+    if claude == "plugin":
+        write(Path(locators[1]), f"skills/{bad}/SKILL.md", "---\nname: bad\n---\n")
+    else:
+        receipt = project / ".devtools-receipt.json"
+        data = json.loads(receipt.read_text())
+        data["files"][f".claude/skills/{bad}/SKILL.md"] = {"origin": "skills/workflow-routing/SKILL.md"}
+        receipt.write_text(json.dumps(data))
+    before = snapshot(project)
+    result = setup(project, "apply", *args)
+    assert result.returncode != 0
+    assert f"invalid skill name: {bad!r}" in result.stdout + result.stderr
+    assert snapshot(project) == before
