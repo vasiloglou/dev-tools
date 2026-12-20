@@ -6,7 +6,8 @@ Owner-decided (2026-12-19): approved as proposed, D1–D10 as proposed; D7
 amended the same day (agy coder, Claude Code reviewer); D3 amended the same
 day (route code folded into `prompt.py`, finding F1 in §12); amended again
 the same day after review round phase-1-r1 (owner “Approve as proposed”: the
-dispositions in §12 R1–R10). The
+dispositions in §12 R1–R10); amended again the same day after T9 (owner
+“yes”: finding F4 in §12). The
 ruling in [phase-1-ruling.md](phase-1-ruling.md) binds these exact bytes. Implementation
 started at the phase-start checkpoint; see §12.
 
@@ -185,10 +186,11 @@ digest or companion check fails, it exits 0 and writes nothing.
 
 `hook_setup.group` gains the observer groups for Claude; `effective_handlers`
 counts exactly one observer for PostToolUse and Stop when routing is enabled
-for Claude. Setup writes `skills.json` from the selected installation's skill
+for Claude. When Claude is routed, setup writes `skills.json` from the selected installation's skill
 directory names, under sync only the skills the `.devtools-receipt.json`
 inventory says were delivered; each name must match the tool-name characters
-of §6 C. The ownership receipt keeps its one companion digest and adds
+of §6 C. A setup that routes only Codex writes no `skills.json`. The ownership
+receipt keeps its one companion digest and, with `skills.json`, adds
 `skills_sha256`, the digest of `skills.json`; the observer and `declare` treat
 a mismatching or invalid `skills.json` as an empty vocabulary. `doctor` reports
 the observer as missing, tampered or present. `prompt.py report` with no
@@ -326,6 +328,17 @@ review of the diff. (o) Amended by D7: one Claude Code review of the diff. No sp
   required Claude observer makes 16 cases fail. The file joins the approved
   paths and the impact closure; its fixture flattens `PostToolUse`, and the
   Stop-duplication case duplicates the capture producer only.
+- **F4 (impact, missed by this spec; found by T9).** The installed-parity
+  runner pins the reviewed bytes of both `workflow-routing/SKILL.md` copies in
+  `tests/fixtures/plugin-parity/cells.json`, the Claude hook set and the
+  number of files setup changes, and `devtools/ci_local.sh` and
+  `devtools/release_plugins.py` pin the runner's and the catalog's SHA-256.
+  A Codex-only setup also wrote a `skills.json` nothing reads. Repair, owner
+  ruling 2026-12-19 “yes”: setup writes `skills.json` only when Claude is
+  routed (§6 F); the catalog takes the two reviewed `SKILL.md` digests; the
+  runner expects the Claude observer groups and `skills.json` for a Claude
+  setup; `devtools/ci_local.sh` and `devtools/release_plugins.py` join the
+  approved paths for those two pins only.
 
 Review round [phase-1-r1](reviews/phase-1-r1/FINDINGS.md), owner ruling
 2026-12-19 “Approve as proposed”:
