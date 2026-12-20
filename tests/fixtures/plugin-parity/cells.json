@@ -422,8 +422,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "baf511a294e2758fff870504ee55c94666d3db5ced6c97818c88a109063aa698",
     "skills/coders/SKILL.md": {
-      "dvtp": "277052bce242182b08202891d0726287e60b4f7cc310124e50e3715956422427",
-      "dvtm": "33c870b3bf1880379c66d2c7352064de318e307e349bee759d4d50d28ad7a53a"
+      "dvtp": "b2287c4b06917b92ef1a73453c64767dd46430806dc238c2c36dc213d361f3e6",
+      "dvtm": "09d5d5fd3278c27b0736171a16c2165c8ed1034f56fb4c9d4619929ca3c9e155"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtp": "d4112dd55d95bc38b0caf8eb1a6833571c7756a880bae9797ee1ff5960c28850",
@@ -491,8 +491,8 @@
     },
     "skills/phase-tests/references/examples.md": "6255f2070ecea2a973a1233c469dd74db21b000f1bd8f3becdeb530bd9dbc23e",
     "skills/process-milestone-phase/SKILL.md": {
-      "dvtp": "2c9e5f6400b6a7bb5cac6849d0ca18c88fa6b442c3e7f0e5d36e5f72ec7d966d",
-      "dvtm": "e4335e797b74871c410e13a3c186b2111e3596144b17a1c9628fda9a0395e528"
+      "dvtp": "11634450ac8e30004de3cb94978f86c2870a09b2701dc1708dab7be4209ea8f6",
+      "dvtm": "6ce0a6e82683d2f011591fb2cab5fe3b4ce633409a1c894b4a3994fc7a19da74"
     },
     "skills/process-milestone-phase/references/agent-delegation.md": "820a8f256d3b5f3b9b10eae7482752b2f96620fae3802a027204c8266da65164",
     "skills/process-milestone-phase/references/architect-overrides.md": "468d535ea4216e7974ef2c285677088dd5ab976782f591d7dea0d21d70180638",
