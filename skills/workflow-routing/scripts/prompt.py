@@ -734,7 +734,7 @@ def directive(token, active=None, explicit=None, gate=None):
     else:
         route = "<skill|continue:skill|read-only|clarify|none>"
     return (f"Declare the route in every turn, including a read-only question or a short reply, "
-            f"before any tool other than a read. Run: ${{DVT_PYTHON:-python3}} .devtools/workflow-routing/prompt.py "
+            f"before any tool other than a read. Run: \"${{DVT_PYTHON:-python3}}\" .devtools/workflow-routing/prompt.py "
             f"declare --token {token} --route {route}. Gate: {gate or 'unknown'}. Routing grants no approval.")
 
 

@@ -1197,7 +1197,7 @@ def test_directive_requires_every_turn_and_uses_dvt_python(project, install, har
         return json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])
 
     def check_common(text):
-        assert "${DVT_PYTHON:-python3} .devtools/workflow-routing/prompt.py declare" in text
+        assert '"${DVT_PYTHON:-python3}" .devtools/workflow-routing/prompt.py declare' in text
         assert " python3 " not in text
         lower = text.lower()
         assert "every turn" in lower

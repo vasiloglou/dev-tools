@@ -1,0 +1,73 @@
+{
+  "base": "967b380b",
+  "base_commit": "967b380b2602bbb5d4c794760aa9a471d47ed36b",
+  "claims": [],
+  "created": "2026-12-20T23:33:28.594732+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "9f52a01b1015bf8affd16aa5930b9110a9c9b158e41dc7c9471d1435364a918b"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "728add052ca3aca0ab0a8a9df7ba6477392f35af216aaf28c0d26aa247491872"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "0af180afd287d68c019f9210094251b629f161881e29e5dd35edccd370aaff78"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtm.json",
+      "sha256": "8a04699641b56976efc185bcf43be17e2643d67577499819608201756ee684c8"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtp.json",
+      "sha256": "9fffb716428321cbc79e00a71401d27d25f800e878c1463026f0f9d0a98e1efb"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "d2dede27c2c502641064bde159d7129e7394da65c9ba81299c18e1f77cbd260e"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "6947c26cec5d25f46c5e0e7680ae1852fa005c55a13d2a170e0dc4aefc3c2059"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/auto-intake.md",
+      "sha256": "3cd231259d1d8649ebe9dff0af6d07f2b70102e33f6ca179186d554fe54b1133"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "5f31cb524cc9dbefaa1221f08dee8b018ef302f3a3726ffb4085d32be0e6b162"
+    },
+    {
+      "path": "plugins/dvtm/skills/workflow-routing/scripts/prompt.py",
+      "sha256": "33d085a9ffd17d179148cc5276846f269651747ab9c9c4500af8a5798a3f567b"
+    },
+    {
+      "path": "plugins/dvtp/skills/workflow-routing/scripts/prompt.py",
+      "sha256": "33d085a9ffd17d179148cc5276846f269651747ab9c9c4500af8a5798a3f567b"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/prompt.py",
+      "sha256": "33d085a9ffd17d179148cc5276846f269651747ab9c9c4500af8a5798a3f567b"
+    },
+    {
+      "path": "tests/test_workflow_routing_turns.py",
+      "sha256": "2b606bfe552a8ce38140207e41213bdfc5f7989347b3e140198486f863d676e4"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/phase-3-spec.md",
+      "sha256": "745d51795bcf4f1fc9be88765e25d4ab2f5cc43625d7a4620ab10ac3e366b16f"
+    }
+  ],
+  "head": "e358657a68de7a391360edfda07aa3a14d0d4c73",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "After this diff, does every turn the live rehearsal ran get its intended verdict for the right reason: a Claude /skill prompt counted as use only when Claude Code really loaded that skill, never for Codex or a $skill prompt, the directive asking for a declaration in every turn without changing the route forms, and nothing about the prompt text reaching the journal?",
+  "subject": "phase",
+  "version": 1
+}
