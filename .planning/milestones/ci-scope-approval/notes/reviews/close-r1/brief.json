@@ -1,0 +1,33 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-20T00:00:53.183841+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/ci-scope-approval/notes/ci-scope-approval-plan.md",
+      "sha256": "6ac9805e6fc12beb8a0d4d13fc27572aada349e14a97ec8f7a8d69e0ba5508da"
+    },
+    {
+      "path": ".planning/milestones/ci-scope-approval/001-plan.md",
+      "sha256": "5d77968242fc48bf46ee6338e331bc6eb4f160aadb2592f81e1b7d80a8b40e55"
+    },
+    {
+      "path": ".planning/milestones/ci-scope-approval/002-phase-1.md",
+      "sha256": "503319e51db24754c7accaca3d92d2203554953e2ae53fcbe34463a1a54d158d"
+    },
+    {
+      "path": ".planning/milestones/ci-scope-approval/notes/close-gates.md",
+      "sha256": "6ff4a50b44df11b585168b91cbf2da68ad7fef2ff2f74b1f27c315c2dfcebe85"
+    }
+  ],
+  "head": "ec308e15c383f0f4541af0879b8dc27333d18465",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the milestone meet its goal and completion predicates as the records and gate outputs show, and is any question left unanswered or wrongly dispositioned?",
+  "subject": "close",
+  "version": 1
+}

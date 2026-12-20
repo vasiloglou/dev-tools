@@ -6849,6 +6849,23 @@
         "stdout": ""
       }
     },
+    "0cce4135090295859e0444cc2645b1562bc68eefa0d5d27d33b641e8c1a914c6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:snapshot (removed_arm, base lines 1008-1040, base 146cbed5 with the re-pinned parity catalog). Retained and changed. The isolated checkout still copies the clone's approvals; a range check also adds DEVTOOLS_COMPONENT_SCOPE_APPROVAL unless the clone holds the same bytes, and a staged check never reads it. Exercised by the range, refusal, identical and fresh_clone_ci_job scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0cdddc4fad9845469cd3f4b06cebac2b6cb53a9df7afc5f574b15e30a72fa7b8": {
       "base": {
         "argv": [
@@ -9798,6 +9815,23 @@
         "stdout": ""
       }
     },
+    "12edde4ff26c5002fd66f922d3f8dab3fa9a0d171deadff23758e98b9a144023": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:check_view (removed_arm, base lines 861-861). Retained and changed. A staged judgment now also passes --scope-from-index when the installed reader's help lists it, through the same help probe as --index-only, so an older reader keeps its call. Exercised by the staged scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "12f38b34418f91685f17d1a7129975ff4de792be5cf2ffafba9106dbdb3c5375": {
       "disposition": "Integration #174. skills/coders/scripts/usage_capture.py main line 1318, dependency coders.scripts.usage_capture:launch_close (unproved). Replay the changed enclosing subject. Build checks packaging only. The focused installed tests check launch, reporting and refusal outcomes separately.",
       "head": {
@@ -11105,6 +11139,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 4. Local base removed_arm at devtools/plugin_parity.py:Probes.milestone_grants line 993. The original signer and capture evidence remains in the fixture. The expanded probe checks a reserved call and a refused second use while capacity remains. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "15b696a2f2bfc2a77483bd64ce8e5a0f1d787a04791083004aaf8c7a037ca896": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:snapshot (removed_arm, base lines 1008-1040, base 146cbed5 after #232 and #234). Retained and changed. The isolated checkout still copies the clone's approvals; a range check also adds DEVTOOLS_COMPONENT_SCOPE_APPROVAL unless the clone holds the same bytes, and a staged check never reads it. Exercised by the range, refusal, identical and fresh_clone_ci_job scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"
@@ -15131,6 +15182,23 @@
         "stdout": ""
       }
     },
+    "1dac2833b1add6c9301491a824d48744d738a80983db81cfe271fbbad6e14c21": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:snapshot (removed_arm, base lines 1051-1051, base 146cbed5 with the re-pinned parity catalog). Retained and changed. The isolated checkout still copies the clone's approvals; a range check also adds DEVTOOLS_COMPONENT_SCOPE_APPROVAL unless the clone holds the same bytes, and a staged check never reads it. Exercised by the range, refusal, identical and fresh_clone_ci_job scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1dac3aef37ee2367055bbc36a63de053244f3e79d1650023a8f92f35f81093d7": {
       "base": {
         "argv": [
@@ -15766,6 +15834,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5, merge base skills/commit-checks/scripts/check.py locations line 146. Retained. A conventional Claude index can replace a missing unselected default only if that copy exists. Compare build --check at both endpoints for package consistency. Branch execution remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1f402dc841405c39a5eab0dbd21396214376ddddcb9e3e0e75ab78067c542465": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:snapshot (removed_arm, base lines 1051-1051). Retained and changed. The isolated checkout still copies the clone's approvals; a range check also adds DEVTOOLS_COMPONENT_SCOPE_APPROVAL unless the clone holds the same bytes, and a staged check never reads it. Exercised by the range, refusal, identical and fresh_clone_ci_job scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"
@@ -16738,6 +16823,23 @@
     },
     "20f3a6fa793ac1523dd8ef3f83aa09c417d566f2114911e6c60d3c5c7328142f": {
       "disposition": "Probes.install at 939, write_text. Replace the fixture's Codex declarations for each scenario, keeping submission and stop in the same document. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "210c188dea3a13e9d58d70a4c2f1aae097668a687922a99052af4f312f246930": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:snapshot (removed_arm, base lines 1060-1066, base 146cbed5 with the re-pinned parity catalog). Retained and changed. The isolated checkout still copies the clone's approvals; a range check also adds DEVTOOLS_COMPONENT_SCOPE_APPROVAL unless the clone holds the same bytes, and a staged check never reads it. Exercised by the range, refusal, identical and fresh_clone_ci_job scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"
@@ -24135,6 +24237,23 @@
         "stdout": ""
       }
     },
+    "2fe8b8e54888e332929809760be4d8e0650a2055c4a5a2a5e2c790a8317b0512": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:snapshot (removed_arm, base lines 1008-1040). Retained and changed. The isolated checkout still copies the clone's approvals; a range check also adds DEVTOOLS_COMPONENT_SCOPE_APPROVAL unless the clone holds the same bytes, and a staged check never reads it. Exercised by the range, refusal, identical and fresh_clone_ci_job scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2feed221bcac183268b71de5645b0172b7e4435e3e87e8cf214392c3753edced": {
       "base": {
         "argv": [
@@ -25354,6 +25473,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "32319124331fe4fd257d4b100071e868d351db16775f35fe01adcb6affc2167e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:main (removed_arm, base lines 3920-4061). Retained and changed. main sets the index view from --staged or --scope-from-index and refuses --scope-from-index with --range (exit 2). Exercised by test_scope_approval_index_flag_is_refused_for_a_range and the staged cases. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"
@@ -26920,6 +27056,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "34f96b5867c5d6a2a268faaa73838bf76046fb17f19e4a89ea1d109a52c89ebb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:authorized_exclusions (removed_arm, base lines 3332-3332, base 146cbed5 after #232 and #234). Retained and changed. An approval may name one digest or a nonempty list of unique lowercase digests; anything else stays ambiguous_scope. Exercised by the scope_approval range and refusal cases in tests/test_commit_checks.py and the scope cases in tests/test_tools.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -49967,6 +50120,23 @@
         "stdout": ""
       }
     },
+    "60852bc5cae7fdabd1998a7ad3537e70dcefbbada112a2dba5287dd8632a1cf1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:check_view (removed_arm, base lines 861-861, base 146cbed5 with the re-pinned parity catalog). Retained and changed. A staged judgment now also passes --scope-from-index when the installed reader's help lists it, through the same help probe as --index-only, so an older reader keeps its call. Exercised by the staged scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "60a09637a4f746fffc061a5d0115d75ff1de178a241a3c1615c7193936383d85": {
       "base": {
         "argv": [
@@ -59627,6 +59797,23 @@
         "stdout": ""
       }
     },
+    "73321ff38fa40098317ae9b527a3bfa4e99c537a5eed21da3117729fe72d2ef0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:committed_scope_file (removed_arm, base lines 3304-3305, base 146cbed5 with the re-pinned parity catalog). Retained and changed. With --staged or --scope-from-index the scope file and its rulings are read from the index only; otherwise HEAD and the index must both match, as before. Exercised by the staged accept and refuse cases and test_scope_approval_ambiguous_scope_without_the_index_flag. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7332b34cf36019c4f9fed02861108f84e96a433a515d754da7dbd524eab3d254": {
       "base": {
         "argv": [
@@ -59795,6 +59982,23 @@
         "stdout": ""
       },
       "disposition": "The build root checks generated delivery at both revisions. It does not run sync:cmd_apply directly. Separate sync and workflow fixtures exercise project installation and the protected custom runner.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7390cb7af342c0095c2833d60f0e01b57c716375db8fd2da0488209a355c88d7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:check_view (removed_arm, base lines 859-861, base 146cbed5 with the re-pinned parity catalog). Retained and changed. A staged judgment now also passes --scope-from-index when the installed reader's help lists it, through the same help probe as --index-only, so an older reader keeps its call. Exercised by the staged scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"
@@ -62087,6 +62291,23 @@
     },
     "77cc6f0b704c9e2d0eee11734c546363cfcb7bc19533780ba9f6551cc89df9be": {
       "disposition": "Probes.install at 936, saved.items. Iterate over the saved local declarations and module page to restore all three original files. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "77e7f8c5e36cab246f122508adde6ae60eddc08b641e34b7e4f577432860e68b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:authorized_exclusions (removed_arm, base lines 3332-3332). Retained and changed. An approval may name one digest or a nonempty list of unique lowercase digests; anything else stays ambiguous_scope. Exercised by the scope_approval range and refusal cases in tests/test_commit_checks.py and the scope cases in tests/test_tools.py. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"
@@ -65798,6 +66019,23 @@
         "stdout": ""
       }
     },
+    "7e86971e1e0ae0872de886c8a341a95b9e54d4083fccc946faf6fa003e652b26": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:main (removed_arm, base lines 3920-4061, base 146cbed5 after #232 and #234). Retained and changed. main sets the index view from --staged or --scope-from-index and refuses --scope-from-index with --range (exit 2). Exercised by test_scope_approval_index_flag_is_refused_for_a_range and the staged cases. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7e88a329114daf14bea730960f0b2fa6f65f38e33790ab45153229d238239aa1": {
       "base": {
         "argv": [
@@ -67415,6 +67653,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "81b08b36f301695dd8581b32248dad608c454e9e7fd226a26a95c8aa75c7a205": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:main (removed_arm, base lines 3920-4061, base 146cbed5 with the re-pinned parity catalog). Retained and changed. main sets the index view from --staged or --scope-from-index and refuses --scope-from-index with --range (exit 2). Exercised by test_scope_approval_index_flag_is_refused_for_a_range and the staged cases. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -70276,6 +70531,23 @@
         "stdout": ""
       },
       "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 860, subject coders.scripts.usage_accounting:build_snapshot (unproved). Allow explicit launch import with optional matched native or driver input, retaining old defaults. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "86be4507a115c4b4fa7595f3d0964457a1d3b95e317b37d3954d8bc46b571e16": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:committed_scope_file (removed_arm, base lines 3305-3305, base 146cbed5 with the re-pinned parity catalog). Retained and changed. With --staged or --scope-from-index the scope file and its rulings are read from the index only; otherwise HEAD and the index must both match, as before. Exercised by the staged accept and refuse cases and test_scope_approval_ambiguous_scope_without_the_index_flag. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"
@@ -74971,6 +75243,23 @@
         "stdout": ""
       }
     },
+    "8ff350cab8ce0593e2507c7c1a2656239339bb8ca3349f3aa4a3b24c477f832f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:authorized_exclusions (removed_arm, base lines 3332-3332, base 146cbed5 with the re-pinned parity catalog). Retained and changed. An approval may name one digest or a nonempty list of unique lowercase digests; anything else stays ambiguous_scope. Exercised by the scope_approval range and refusal cases in tests/test_commit_checks.py and the scope cases in tests/test_tools.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8ff6f69bd554f24d72be6a26626c077d9524da88c3070a441958b65f4eef016a": {
       "base": {
         "argv": [
@@ -76516,6 +76805,23 @@
         "stdout": ""
       },
       "disposition": "Dependency exposure integration against 75f7b338. devtools/plugin_parity.py guidance at base line 254. Check that dependency exposure uses the roadmap guard while retaining both provider routes. The installed probes exercise both workflows and refusal of the other provider. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "92c1a9dcf8574697a7583d26362e9f326083e3bf7554fea88d9136174c02563e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:snapshot (removed_arm, base lines 1060-1066). Retained and changed. The isolated checkout still copies the clone's approvals; a range check also adds DEVTOOLS_COMPONENT_SCOPE_APPROVAL unless the clone holds the same bytes, and a staged check never reads it. Exercised by the range, refusal, identical and fresh_clone_ci_job scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"
@@ -79027,6 +79333,23 @@
         "stdout": ""
       }
     },
+    "979ca1369e07f1d738b96f8b03a05e294261df1cd7424c956f0a9e7662db939f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:snapshot (removed_arm, base lines 1051-1051, base 146cbed5 after #232 and #234). Retained and changed. The isolated checkout still copies the clone's approvals; a range check also adds DEVTOOLS_COMPONENT_SCOPE_APPROVAL unless the clone holds the same bytes, and a staged check never reads it. Exercised by the range, refusal, identical and fresh_clone_ci_job scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "979da6bb396438a2ae5ef1843a613164c4395817127aa7a9baae704b7b4a8ce7": {
       "disposition": "Phase 5. Probes.install line 1157, column 28, all. Require a nonempty explanation after every action. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -80796,6 +81119,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9aebc2eb1cb29624492ea886b7764533ceb8f1b52d06970b5bb9bf9377298bb5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:snapshot (removed_arm, base lines 1060-1066, base 146cbed5 after #232 and #234). Retained and changed. The isolated checkout still copies the clone's approvals; a range check also adds DEVTOOLS_COMPONENT_SCOPE_APPROVAL unless the clone holds the same bytes, and a staged check never reads it. Exercised by the range, refusal, identical and fresh_clone_ci_job scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -85343,6 +85683,23 @@
         "stdout": ""
       }
     },
+    "a335bb90933d222f8fceee6a6585697611f0b6a83226be8d0aae047dbe21ce33": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:check_view (removed_arm, base lines 859-861, base 146cbed5 after #232 and #234). Retained and changed. A staged judgment now also passes --scope-from-index when the installed reader's help lists it, through the same help probe as --index-only, so an older reader keeps its call. Exercised by the staged scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a33ba1a31ad659d5879249a62edf3e0bf49598df776f5dd73e74ec60408dc960": {
       "base": {
         "argv": [
@@ -86235,6 +86592,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a4ca4f66cecccf05bd3d59a554ff7f30679ce61de30abb86247dce0925c016e9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:main (removed_arm, base lines 3870-3870, base 146cbed5 with the re-pinned parity catalog). Retained and changed. main sets the index view from --staged or --scope-from-index and refuses --scope-from-index with --range (exit 2). Exercised by test_scope_approval_index_flag_is_refused_for_a_range and the staged cases. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -98771,6 +99145,23 @@
         "stdout": ""
       }
     },
+    "bcb30423e27c4d8de2bf84198a9eab61e08ecf33c4d7ab5f5e50dea4c25141cd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:committed_scope_file (removed_arm, base lines 3305-3305). Retained and changed. With --staged or --scope-from-index the scope file and its rulings are read from the index only; otherwise HEAD and the index must both match, as before. Exercised by the staged accept and refuse cases and test_scope_approval_ambiguous_scope_without_the_index_flag. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bcb5c0abfdacd2d26de9c9d829687ce226c07634981008a650ef265d536030b2": {
       "base": {
         "argv": [
@@ -103901,6 +104292,23 @@
         "stdout": ""
       }
     },
+    "c705b815680c5b645104cd20c87a6f7aa01113feab281541af28607c357c5850": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:main (removed_arm, base lines 3870-3870, base 146cbed5 after #232 and #234). Retained and changed. main sets the index view from --staged or --scope-from-index and refuses --scope-from-index with --range (exit 2). Exercised by test_scope_approval_index_flag_is_refused_for_a_range and the staged cases. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c70ebc0eb9ae75f31546d9c95bf3bae145a3acc25b944798afa3752da97e4d81": {
       "base": {
         "argv": [
@@ -107122,6 +107530,23 @@
         "stdout": ""
       },
       "disposition": "Replay the configured builder on the comparison base and candidate. Its entry does not call the callback or setup handlers. The companion distinguishes prompt and guard receipt bindings while preserving the enabled harness check. C1 and C5 cover absent opt-in, disabled hooks and changed companion bytes.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ccc97f422d3eef712c6d7860774c6e9f611409b89baae09518bcc158f9435efc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:committed_scope_file (removed_arm, base lines 3305-3305, base 146cbed5 after #232 and #234). Retained and changed. With --staged or --scope-from-index the scope file and its rulings are read from the index only; otherwise HEAD and the index must both match, as before. Exercised by the staged accept and refuse cases and test_scope_approval_ambiguous_scope_without_the_index_flag. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"
@@ -117123,6 +117548,23 @@
         "stdout": ""
       }
     },
+    "e038b93699b3fca2b708f8f196bd15380385bd8ec934eb8c3effcb4a6633633b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:check_view (removed_arm, base lines 861-861, base 146cbed5 after #232 and #234). Retained and changed. A staged judgment now also passes --scope-from-index when the installed reader's help lists it, through the same help probe as --index-only, so an older reader keeps its call. Exercised by the staged scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e03bc043e694146088916274365c0a370ed2feda90a278b7423f9919b006ec7e": {
       "base": {
         "argv": [
@@ -120875,6 +121317,23 @@
         "stdout": ""
       }
     },
+    "e6dc14da46e6a94621d07b0842f68e0ed2fed4670c538c53abb965dac78d763d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:committed_scope_file (removed_arm, base lines 3304-3305). Retained and changed. With --staged or --scope-from-index the scope file and its rulings are read from the index only; otherwise HEAD and the index must both match, as before. Exercised by the staged accept and refuse cases and test_scope_approval_ambiguous_scope_without_the_index_flag. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e6e5e6b00196e36bbfe758f1b210c4f7fe706ad2b78fd555523fd1c6a3f1ef7b": {
       "base": {
         "argv": [
@@ -121894,6 +122353,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1076. The public operation still selects its original lock and calls _restrict inside it. The same marker rules serve authenticated record under the decision lock. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e8a5178efce74d84a2ea196cdf2b424ecd3592ffe5ed48648262709bfd1dc700": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:committed_scope_file (removed_arm, base lines 3304-3305, base 146cbed5 after #232 and #234). Retained and changed. With --staged or --scope-from-index the scope file and its rulings are read from the index only; otherwise HEAD and the index must both match, as before. Exercised by the staged accept and refuse cases and test_scope_approval_ambiguous_scope_without_the_index_flag. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"
@@ -123384,6 +123860,23 @@
     },
     "ebe62226ee2cd11864094bd1f1acd87eb53e86b055ab61075c3274d7b9dc6487": {
       "disposition": "Phase 6. locations line 332, column 15, locate. Check the candidate manifest using a project-relative path. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ebededa77c9d1d487303b5c211b94fd1e192448730e5f08ddef0c8ae418896dd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/components/scripts/components_index.py:main (removed_arm, base lines 3870-3870). Retained and changed. main sets the index view from --staged or --scope-from-index and refuses --scope-from-index with --range (exit 2). Exercised by test_scope_approval_index_flag_is_refused_for_a_range and the staged cases. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"
@@ -133830,6 +134323,23 @@
     },
     "ff68fc133e039ab1d4e04fb28153968fba0fc995296e06f9fc69bae4d1cbcd52": {
       "disposition": "Probes.install at 897, page.unlink. Remove the required root module page and keep its reference and source. The index must report partial setup. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ff69c44b7dddd1ae47e6d02c1314de9fc74b077bc17b029d7fbd24b76fbf122b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "ci-scope-approval phase 1, skills/commit-checks/scripts/check.py:check_view (removed_arm, base lines 859-861). Retained and changed. A staged judgment now also passes --scope-from-index when the installed reader's help lists it, through the same help probe as --index-only, so an older reader keeps its call. Exercised by the staged scope_approval cases in tests/test_commit_checks.py. Compare build --check at both endpoints for package consistency.",
       "head": {
         "argv": [
           "--check"

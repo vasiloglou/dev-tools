@@ -1,0 +1,25 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The approval is never read from the checkout, a commit, a pull request or the scope file; locally it comes from the clone's git config, in CI from an owner-set repository variable a pull request cannot change.",
+    "In the staged view comparing scope.json and its rulings with the index, not the parent HEAD, keeps the check on the candidate commit.",
+    "One core phase covers O1 to O4, and the dvt-mvp command can judge the stated expected result."
+  ],
+  "created": "2026-12-19T09:08:23.915822+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/ci-scope-approval/notes/ci-scope-approval-plan.md",
+      "sha256": "8ca3132229112c7d75b29321a196c6bc66e605bc30fa0a7518bc92fe144d6472"
+    }
+  ],
+  "head": "bfe073638c77273b09d5ff83860c253a85bba59c",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Is this plan implementable as written, and does it let CI and the staged hook verify an owner-approved scope without weakening ruling D3 or any other refusal? What is missing, wrong or unsafe?",
+  "subject": "plan",
+  "version": 1
+}

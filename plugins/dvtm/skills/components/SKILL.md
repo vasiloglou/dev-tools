@@ -312,7 +312,9 @@ The index must change in the same commit as the code.
   summary line the check printed. Both adopter examples deliver `.github/workflows/components-check.yml`. Its
   commit checks run the strict change comparison for each revision against its parent.
   An unrelated commit can proceed while older modules await assignment. With `require_search`
-  enabled, each revision must carry the search evidence its changes require.
+  enabled, each revision must carry the search evidence its changes require. A project with
+  scope exclusions sets its approval as the repository variable `DEVTOOLS_COMPONENT_SCOPE_APPROVAL`
+  ([Scope exclusions and their approval](references/build.md#scope-exclusions-and-their-approval)).
 
 ## Workflow entry
 

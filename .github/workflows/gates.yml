@@ -116,6 +116,8 @@ jobs:
             python3 -m pip install pytest
           fi
       - name: Judge every pull-request commit against its parent
+        env:
+          DEVTOOLS_COMPONENT_SCOPE_APPROVAL: ${{ vars.DEVTOOLS_COMPONENT_SCOPE_APPROVAL }}
         run: |
           export GIT_NO_REPLACE_OBJECTS=1
           test "$(git rev-parse HEAD)" = "$HEAD_SHA"

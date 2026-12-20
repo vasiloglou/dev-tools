@@ -426,18 +426,18 @@
       "dvtm": "09d5d5fd3278c27b0736171a16c2165c8ed1034f56fb4c9d4619929ca3c9e155"
     },
     "skills/commit-checks/SKILL.md": {
-      "dvtp": "d4112dd55d95bc38b0caf8eb1a6833571c7756a880bae9797ee1ff5960c28850",
-      "dvtm": "8341147139981477fc5850d6bab7802c4d087950e19f8322afed1a26f065bc8b"
+      "dvtp": "739b8ee5cf1c220395a1e41fab9b290d084d0639e18dfc246d373a9d52123cbb",
+      "dvtm": "1ac08d6f08daef5f03d5859ac7c4207b3715bd70adc74b3bab772fef8e2eaee1"
     },
-    "skills/commit-checks/references/components-check.yml": "efdebfaeff5e1cf52aaf0c7da1436fa50857bd52dc94a9ceefeb345953d068d2",
+    "skills/commit-checks/references/components-check.yml": "0f574e31bfc9d371a372720e4dc16de9874459cf97baff7952c19d6cc3792ee0",
     "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
     "skills/commit-checks/references/upgrade-prior.json": "3d99f133c862a1ceac00d9976846abda4c3e32d4a095dcba642a26be68958b2f",
     "skills/commit-checks/scripts/reach_evidence.orm.json": "864ff776cbd6bf5fa2bc392300213652ac9dccf0e7f73ac637be87214c2f41a3",
     "skills/components/SKILL.md": {
-      "dvtm": "4b501252e5ad43be77683fbaaac9c74a72944ee4800a786043156f05581b57cf",
-      "dvtp": "b91179d613606c935277e6c638cdc8f7930b404bbf2b976c84a19e9acb28eefb"
+      "dvtm": "741ce0b5e8e194c3de9907151099761baff6a0eb0590d11ac0e96e5daff2923d",
+      "dvtp": "9752cc86f088998e0304b11472509fd758b19c31b62d6cb3a27cb76e58bea800"
     },
-    "skills/components/references/build.md": "acb2a7c587660005cfbbb63f2eb1788be2016ab1f25b71b5fa3bc489ac4d03c5",
+    "skills/components/references/build.md": "65cd92fa4e89baefde3840f33b7a94a857d2c6fa35c60d1bf579a53a14340f47",
     "skills/components/references/handoff-rules.json": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36",
     "skills/components/references/phase-branch-rules.json": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9",
     "skills/components/references/phase-prerequisite-rules.json": "f4d99ee2a0ace2b7e835b3e50ecb26942b878a2f27c02d722a872f109c1c2051",

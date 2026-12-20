@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "ci-scope-approval phase 1 extends the existing approval read and scope-file comparison (commits.check, components.index); no new module",
+  "files": [
+    "skills/components/scripts/components_index.py"
+  ],
+  "receipts": [
+    "7ddcc75b1eea43be81738c47bceaab64"
+  ],
+  "version": 1,
+  "id": "0d78d90fc6824e948285653b5672520f"
+}
