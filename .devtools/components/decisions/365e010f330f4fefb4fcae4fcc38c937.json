@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Extend coders.capture's check_phase with claude_current_prompt, which reads the promptId of a Claude Code session transcript under the hook's trace root. cleanup.scan (disk_cleanup.sessions) only lists session files by age and size for cleanup; it reads no prompt IDs and applies no trace-root refusal, so it is not reused.",
+  "files": [
+    "skills/coders/scripts/usage_capture.py"
+  ],
+  "receipts": [
+    "1a2d8219f8874c2b8479d038029a4731"
+  ],
+  "version": 1,
+  "id": "365e010f330f4fefb4fcae4fcc38c937"
+}

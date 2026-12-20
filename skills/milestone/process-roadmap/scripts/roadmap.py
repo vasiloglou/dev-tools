@@ -965,8 +965,21 @@ def resume(root, name, *, harness, supervisor=None):
     return runpy.run_path(str(script))["resume"](root, name, harness=harness, supervisor=supervisor)
 
 
+USAGE = """usage: roadmap.py NAME [preview|status|run|resume] [options]
+
+Read the milestone roadmap NAME and its committed evidence from local Git snapshots.
+
+  preview, status  --harness HARNESS [--select UNIT]
+  run              --harness HARNESS [--select UNIT] --workers N
+  resume           --harness HARNESS
+"""
+
+
 def main(argv=None, *, observer=None, supervisor=None):
     args = list(sys.argv[1:] if argv is None else argv)
+    if args in (["--help"], ["-h"]):
+        sys.stdout.write(USAGE)
+        return 0
     old_bytecode = sys.dont_write_bytecode
     sys.dont_write_bytecode = True
     try:

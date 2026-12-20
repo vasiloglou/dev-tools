@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "Keep the transcript reader in coders.capture and add trace_path, the same canonical-path and trace-root test measure_trace applies, so the submit hook can record the transcript. components.index verified_routing_companion verifies a routing prompt's companion file, not a transcript's prompt ID, so it is not reused.",
+  "files": [
+    "skills/coders/scripts/usage_capture.py"
+  ],
+  "receipts": [
+    "892365a72b044accab0d1b776f92119b"
+  ],
+  "version": 1,
+  "id": "0f34a688681849ec8322fabceedc37c6"
+}

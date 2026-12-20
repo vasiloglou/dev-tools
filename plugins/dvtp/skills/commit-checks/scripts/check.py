@@ -29,6 +29,7 @@ RULES = "skills/components/scripts/rules_check.py"
 PHASE = "skills/phase/process-phase/scripts/phase_tool.py"
 SETTINGS = ".devtools/commit-checks.settings.json"
 OVERRIDES = ".devtools/commit-overrides"
+SCOPE_APPROVAL = "DEVTOOLS_COMPONENT_SCOPE_APPROVAL"
 REACH_POLICY = ".devtools/reachability.json"
 REACH_PREFERENCE = ".devtools/reach-upgrade.json"
 UNIT = "skills/commit-checks"
@@ -853,12 +854,13 @@ def check_view(root, env, parent, paths, staged, sha, merge):
         else:
             changed = [sys.executable, "-I", index, "--root", root, "changed"]
             index_args = ["--base", parent, "--strict"]
-            if search:
-                # Earlier installed indexes combine this judgment with working-tree
-                # search. Keep their incremental checks; newer copies can judge search once.
+            # Earlier installed indexes combine this judgment with working-tree search,
+            # and compare the scope file with HEAD only. Pass what this copy understands.
+            wanted = (["--index-only"] if search else []) + (["--scope-from-index"] if staged else [])
+            if wanted:
                 help_text = subprocess.run([*changed, "--help"], cwd=root, env=env, capture_output=True)
-                if help_text.returncode == 0 and b"--index-only" in help_text.stdout:
-                    index_args.append("--index-only")
+                index_args += [flag for flag in wanted
+                               if help_text.returncode == 0 and flag.encode() in help_text.stdout]
             status = max(status, run_check(root, env, "component index", [*changed, *index_args]))
         if search:
             view = ["--staged"] if staged else ["--range", parent + ".." + sha]
@@ -1042,12 +1044,17 @@ def snapshot(repo, prefix, temp, env, staged, sha, parent, merge):
         tree = sha
         git(root, "update-ref", "--no-deref", "HEAD", sha, env=env)
     git(root, "read-tree", "--reset", "-u", tree, env=env)
-    # Only the local owner approval follows the checkout. The reader still verifies
-    # the scope, rulings and inventory against the isolated tree.
+    # Only an owner approval from outside the checkout follows it: the clone's local
+    # configuration, and for a committed range the CI job's repository variable. The
+    # reader still verifies the scope, rulings and inventory against the isolated tree.
     key = "devtools.componentScopeApproval"
     approvals = subprocess.run(["git", "-C", repo, "config", "--local", "--no-includes", "-z", "--get-all", key],
                                env=env, capture_output=True)
-    for approval in approvals.stdout.split(b"\0")[:-1]:
+    values = approvals.stdout.split(b"\0")[:-1]
+    variable = b"" if staged else os.fsencode(env.get(SCOPE_APPROVAL, ""))
+    if variable and variable not in values:  # A different value conflicts, and the reader refuses both.
+        values.append(variable)
+    for approval in values:
         git(root, "config", "--local", "--add", key, os.fsdecode(approval), env=env)
     project = inside(root, prefix)
     if not project.is_dir():

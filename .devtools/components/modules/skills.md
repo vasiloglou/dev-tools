@@ -232,52 +232,55 @@ Bind and retain opt-in local usage for interactive turns and reviews.
 | `driver_coverage(run)` | function | 128 | (no docstring) |
 | `peers(state, run)` | function | 173 | Other sessions can take over only within the same implementation activation. |
 | `admit(state, run, scope, revision)` | function | 180 | Replace the implementation admission, even on a change of driver session. |
-| `check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final, cur…` | function | 190 | (no docstring) |
-| `identifier(harness, value)` | function | 252 | (no docstring) |
-| `start_run(state, key, harness, session, turn, at, role)` | function | 256 | (no docstring) |
-| `annotate(row, run, role)` | function | 272 | (no docstring) |
-| `measure_trace(harness, raw_path, root, worktree, run, ended, event, child, *, delegated)` | function | 277 | (no docstring) |
-| `hook(location, harness, event, trace_root)` | function | 314 | (no docstring) |
-| `delegated_label(value)` | function | 378 | (no docstring) |
-| `delegated_scope(location, repo, scope_file, trace_root)` | function | 384 | (no docstring) |
-| `member_list(values, harness)` | function | 430 | (no docstring) |
-| `close_inventory(binding, event, attempts)` | function | 439 | (no docstring) |
-| `capture_descendant(binding, attempts, event, worktree, trace_root, driver)` | function | 460 | (no docstring) |
-| `delegate(location, repo, scope, event, *, trace_root)` | function | 541 | (no docstring) |
-| `launch_path(path, worktree)` | function | 604 | (no docstring) |
-| `launch_parent(consent, driver, native)` | function | 618 | (no docstring) |
-| `review_scope_bytes(path)` | function | 659 | Read the exact private bytes bound by the review parent and the registration. |
-| `launch_consent(path, expected_sha256)` | function | 668 | (no docstring) |
-| `launch_state(repo, scope, *, register, expected_sha256)` | function | 678 | (no docstring) |
-| `launch_id(binding, key)` | function | 712 | (no docstring) |
-| `register_launch(repo, scope, source, *, attempt, at, expected_sha256)` | function | 716 | Claim one dispatch. The returned private handle binds stream evidence and settlement. |
-| `claimed_attempt(state, binding, attempt)` | function | 730 | (no docstring) |
-| `launch_close(repo, scope, inventory)` | function | 743 | (no docstring) |
-| `original_times(rows, previous)` | function | 759 | (no docstring) |
-| `launch_progress(repo, scope, attempt, observations, issues)` | function | 769 | (no docstring) |
-| `settle_receipt(repo, scope, attempt, terminal)` | function | 777 | Commit an adapter result, or recover only the durable receipt for this claim. |
-| `finish_launch(repo, scope, attempt, *, at, outcome, observations, issues)` | function | 817 | Write terminal proof before journal settlement. Recovery never calls the adapter. |
-| `LaunchStream` | class | 823 | One delivery. Only completed increments or explicitly covered totals carry counters. |
-| `LaunchStream.bind_session(self, session)` | method | 838 | (no docstring) |
-| `LaunchStream.local_key(self, kind, key)` | method | 848 | (no docstring) |
-| `LaunchStream.retain(self, identity, model, basis, amounts, *, inclusive, covers, confirmed_response)` | method | 851 | (no docstring) |
-| `LaunchStream.codex_usage(self, item, identity, covers)` | method | 879 | (no docstring) |
-| `LaunchStream.codex(self, item)` | method | 895 | (no docstring) |
-| `LaunchStream.agy(self, item)` | method | 965 | (no docstring) |
-| `LaunchStream.claude(self, item)` | method | 991 | (no docstring) |
-| `read_launch_events(stream, *, source, attempt, declared_model, progress)` | function | 1010 | Read newline-terminated byte records. A progress callback receives normalized evidence only. |
-| `launch_lines(chunks)` | function | 1039 | (no docstring) |
-| `tee_launch_lines(stream, output)` | function | 1052 | (no docstring) |
-| `codex_exec_model(argv, repo)` | function | 1062 | Check the actual exec options, excluding option values and the literal prompt. |
-| `launch_codex(argv, repo, scope, *, attempt, stdout, stderr)` | function | 1096 | (no docstring) |
-| `review_argv(argv, harness)` | function | 1141 | (no docstring) |
-| `stream_events(stream)` | function | 1148 | (no docstring) |
-| `review_result(events, run, declared_model, sink)` | function | 1157 | (no docstring) |
-| `claim_review(cwd, harness, launch)` | function | 1211 | (no docstring) |
-| `finish_review(cwd, launch, claim, code, failure, rows, gaps)` | function | 1219 | (no docstring) |
-| `scoped_review(argv, cwd, harness, declared_model, sink, log, timeout, launch)` | function | 1231 | (no docstring) |
-| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout, *, launch)` | function | 1302 | Run the opted-in reviewer without passing its free-form stream into the journal. |
-| `main(argv)` | function | 1343 | (no docstring) |
+| `trace_path(raw_path, root)` | function | 190 | The event's transcript path when it is canonical and under the authorized trace root. |
+| `claude_current_prompt(recorded)` | function | 200 | Read the current prompt ID from the transcript the submit hook recorded for this run. |
+| `current_driver_turn(harness, run, current_turn)` | function | 225 | (no docstring) |
+| `check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final, cur…` | function | 234 | (no docstring) |
+| `identifier(harness, value)` | function | 297 | (no docstring) |
+| `start_run(state, key, harness, session, turn, at, role)` | function | 301 | (no docstring) |
+| `annotate(row, run, role)` | function | 317 | (no docstring) |
+| `measure_trace(harness, raw_path, root, worktree, run, ended, event, child, *, delegated)` | function | 322 | (no docstring) |
+| `hook(location, harness, event, trace_root)` | function | 359 | (no docstring) |
+| `delegated_label(value)` | function | 427 | (no docstring) |
+| `delegated_scope(location, repo, scope_file, trace_root)` | function | 433 | (no docstring) |
+| `member_list(values, harness)` | function | 479 | (no docstring) |
+| `close_inventory(binding, event, attempts)` | function | 488 | (no docstring) |
+| `capture_descendant(binding, attempts, event, worktree, trace_root, driver)` | function | 509 | (no docstring) |
+| `delegate(location, repo, scope, event, *, trace_root)` | function | 590 | (no docstring) |
+| `launch_path(path, worktree)` | function | 653 | (no docstring) |
+| `launch_parent(consent, driver, native)` | function | 667 | (no docstring) |
+| `review_scope_bytes(path)` | function | 708 | Read the exact private bytes bound by the review parent and the registration. |
+| `launch_consent(path, expected_sha256)` | function | 717 | (no docstring) |
+| `launch_state(repo, scope, *, register, expected_sha256)` | function | 727 | (no docstring) |
+| `launch_id(binding, key)` | function | 761 | (no docstring) |
+| `register_launch(repo, scope, source, *, attempt, at, expected_sha256)` | function | 765 | Claim one dispatch. The returned private handle binds stream evidence and settlement. |
+| `claimed_attempt(state, binding, attempt)` | function | 779 | (no docstring) |
+| `launch_close(repo, scope, inventory)` | function | 792 | (no docstring) |
+| `original_times(rows, previous)` | function | 808 | (no docstring) |
+| `launch_progress(repo, scope, attempt, observations, issues)` | function | 818 | (no docstring) |
+| `settle_receipt(repo, scope, attempt, terminal)` | function | 826 | Commit an adapter result, or recover only the durable receipt for this claim. |
+| `finish_launch(repo, scope, attempt, *, at, outcome, observations, issues)` | function | 866 | Write terminal proof before journal settlement. Recovery never calls the adapter. |
+| `LaunchStream` | class | 872 | One delivery. Only completed increments or explicitly covered totals carry counters. |
+| `LaunchStream.bind_session(self, session)` | method | 887 | (no docstring) |
+| `LaunchStream.local_key(self, kind, key)` | method | 897 | (no docstring) |
+| `LaunchStream.retain(self, identity, model, basis, amounts, *, inclusive, covers, confirmed_response)` | method | 900 | (no docstring) |
+| `LaunchStream.codex_usage(self, item, identity, covers)` | method | 928 | (no docstring) |
+| `LaunchStream.codex(self, item)` | method | 944 | (no docstring) |
+| `LaunchStream.agy(self, item)` | method | 1014 | (no docstring) |
+| `LaunchStream.claude(self, item)` | method | 1040 | (no docstring) |
+| `read_launch_events(stream, *, source, attempt, declared_model, progress)` | function | 1059 | Read newline-terminated byte records. A progress callback receives normalized evidence only. |
+| `launch_lines(chunks)` | function | 1088 | (no docstring) |
+| `tee_launch_lines(stream, output)` | function | 1101 | (no docstring) |
+| `codex_exec_model(argv, repo)` | function | 1111 | Check the actual exec options, excluding option values and the literal prompt. |
+| `launch_codex(argv, repo, scope, *, attempt, stdout, stderr)` | function | 1145 | (no docstring) |
+| `review_argv(argv, harness)` | function | 1190 | (no docstring) |
+| `stream_events(stream)` | function | 1197 | (no docstring) |
+| `review_result(events, run, declared_model, sink)` | function | 1206 | (no docstring) |
+| `claim_review(cwd, harness, launch)` | function | 1260 | (no docstring) |
+| `finish_review(cwd, launch, claim, code, failure, rows, gaps)` | function | 1268 | (no docstring) |
+| `scoped_review(argv, cwd, harness, declared_model, sink, log, timeout, launch)` | function | 1280 | (no docstring) |
+| `capture_review(argv, cwd, journal, harness, declared_model, sink, log, timeout, *, launch)` | function | 1351 | Run the opted-in reviewer without passing its free-form stream into the journal. |
+| `main(argv)` | function | 1392 | (no docstring) |
 
 ## skills.coders.scripts.usage_controller — `skills/coders/scripts/usage_controller.py`
 Components: coders.controller
@@ -379,34 +382,34 @@ Check the Git index before a commit or replay every commit in BASE..TIP.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `inside(root, name)` | function | 40 | (no docstring) |
-| `read_object(path)` | function | 47 | (no docstring) |
-| `git(root, *args, env, data, optional)` | function | 56 | (no docstring) |
-| `skill_target(root, link)` | function | 66 | Resolve a skill directory link without probing a target outside the checkout. |
-| `feature_path(root, name, *, directory, local, skill_links)` | function | 82 | Validate each component before looking below it, including missing leaves. |
-| `project_path(root, name, **options)` | function | 112 | Allow the shared skills convention only inside the inspected checkout. |
-| `feature_sources(root)` | function | 117 | Validate both mappings, even when a receipt would hide an unsafe config entry. |
-| `feature_context(root, *, harness, inspect_local, delivery_root, setup_route) -> dict` | function | 146 | Resolve public intent first. A setup projection cannot authorize local inspection. |
-| `routing_reader(*, passive_root)` | function | 235 | Use our own resolver, never Python selected by the snapshot being judged. |
-| `project_route(root)` | function | 255 | (no docstring) |
-| `locations(root, *, route)` | function | 267 | Find installed tools from the sync map, plugin settings or conventional destinations. |
-| `requirements(root, *, route)` | function | 412 | (no docstring) |
-| `public_gnd_source(value)` | function | 449 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
-| `gnd_revision(root, command, env, passive)` | function | 459 | Resolve the selected entry point's VCS provenance, when it is observable. |
-| `readiness(root, required, command, env, passive, *, provenance)` | function | 508 | (no docstring) |
-| `reachability_status(root, revisions, *, working, reader)` | function | 533 | Report whether the checked snapshots select reachability and why. |
-| `run_check(root, env, label, argv)` | function | 581 | (no docstring) |
-| `command_overrides(root, paths, phase, planning)` | function | 595 | (no docstring) |
-| `replay_decision(root, env, checker, path, data)` | function | 623 | Change only the input, then only the model, in disposable project copies. |
-| `boolean_consumers(source, name)` | function | 675 | Inventory the single-input Python predicates supported by adoption, without importing them. |
-| `changed_consumers(root, env, parent, paths, scripts)` | function | 771 | (no docstring) |
-| `check_decisions(root, env, parent, paths, scripts)` | function | 792 | (no docstring) |
-| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 834 | (no docstring) |
-| `governed(root, action, *args, others)` | function | 923 | Run the installed verifier before any checkout-provided commands. |
-| `regex_selected(repo, prefix, *, tree, head, target)` | function | 940 | Only absence at every authority permits a legacy delivery without the reader. |
-| `regex_status(repo, prefix, *, tree, head, target, parents) -> int` | function | 961 | Judge the frozen tree before any checkout-provided commands. |
-| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 995 | (no docstring) |
-| `main()` | function | 1070 | (no docstring) |
+| `inside(root, name)` | function | 41 | (no docstring) |
+| `read_object(path)` | function | 48 | (no docstring) |
+| `git(root, *args, env, data, optional)` | function | 57 | (no docstring) |
+| `skill_target(root, link)` | function | 67 | Resolve a skill directory link without probing a target outside the checkout. |
+| `feature_path(root, name, *, directory, local, skill_links)` | function | 83 | Validate each component before looking below it, including missing leaves. |
+| `project_path(root, name, **options)` | function | 113 | Allow the shared skills convention only inside the inspected checkout. |
+| `feature_sources(root)` | function | 118 | Validate both mappings, even when a receipt would hide an unsafe config entry. |
+| `feature_context(root, *, harness, inspect_local, delivery_root, setup_route) -> dict` | function | 147 | Resolve public intent first. A setup projection cannot authorize local inspection. |
+| `routing_reader(*, passive_root)` | function | 236 | Use our own resolver, never Python selected by the snapshot being judged. |
+| `project_route(root)` | function | 256 | (no docstring) |
+| `locations(root, *, route)` | function | 268 | Find installed tools from the sync map, plugin settings or conventional destinations. |
+| `requirements(root, *, route)` | function | 413 | (no docstring) |
+| `public_gnd_source(value)` | function | 450 | Match the public repository across the ordinary Git HTTPS and SSH spellings. |
+| `gnd_revision(root, command, env, passive)` | function | 460 | Resolve the selected entry point's VCS provenance, when it is observable. |
+| `readiness(root, required, command, env, passive, *, provenance)` | function | 509 | (no docstring) |
+| `reachability_status(root, revisions, *, working, reader)` | function | 534 | Report whether the checked snapshots select reachability and why. |
+| `run_check(root, env, label, argv)` | function | 582 | (no docstring) |
+| `command_overrides(root, paths, phase, planning)` | function | 596 | (no docstring) |
+| `replay_decision(root, env, checker, path, data)` | function | 624 | Change only the input, then only the model, in disposable project copies. |
+| `boolean_consumers(source, name)` | function | 676 | Inventory the single-input Python predicates supported by adoption, without importing them. |
+| `changed_consumers(root, env, parent, paths, scripts)` | function | 772 | (no docstring) |
+| `check_decisions(root, env, parent, paths, scripts)` | function | 793 | (no docstring) |
+| `check_view(root, env, parent, paths, staged, sha, merge)` | function | 835 | (no docstring) |
+| `governed(root, action, *args, others)` | function | 925 | Run the installed verifier before any checkout-provided commands. |
+| `regex_selected(repo, prefix, *, tree, head, target)` | function | 942 | Only absence at every authority permits a legacy delivery without the reader. |
+| `regex_status(repo, prefix, *, tree, head, target, parents) -> int` | function | 963 | Judge the frozen tree before any checkout-provided commands. |
+| `snapshot(repo, prefix, temp, env, staged, sha, parent, merge)` | function | 997 | (no docstring) |
+| `main()` | function | 1077 | (no docstring) |
 
 ## skills.commit-checks.scripts.feature_choices — `skills/commit-checks/scripts/feature_choices.py`
 Components: commits.choices
@@ -788,122 +791,122 @@ Generate and search the component catalog using source ASTs, never package impor
 | `cell(text) -> str` | function | 545 | (no docstring) |
 | `table(rows) -> list[str]` | function | 549 | (no docstring) |
 | `module_inventory(root, entries, cache) -> tuple[dict, list[dict]]` | function | 556 | The generated module pages and one search hit per module. |
-| `file_facts(root, relative, trust) -> list` | function | 597 | [summary, has a docstring, public symbol rows, imports, whole docstring, private symbol rows, run-time |
-| `top_level(rows) -> list[dict]` | function | 630 | The symbol rows without the methods: what `symbols(tree, methods=False)` gives. |
-| `cache_path(root) -> Path` | function | 635 | Where the facts read from the source files are kept: outside the checkout, one file per checkout. |
-| `cache_stamp() -> list` | function | 641 | What the kept facts depend on besides the content of a file. |
-| `cache_state(root) -> dict` | function | 647 | What earlier runs kept for this checkout, read once per run. |
-| `save_caches() -> None` | function | 668 | (no docstring) |
-| `write_cache(root, state) -> None` | function | 675 | (no docstring) |
-| `DependencyDiagnostic` | class(str) | 693 | An unavailable distribution or module, still printable by standalone commands. |
-| `external_source(dist, dotted) -> Path` | function | 697 | Locate metadata-owned source first, or probe only the top-level package spec. |
-| `external_inventory(root) -> tuple[dict, list[dict], dict, list[str]]` | function | 719 | (no docstring) |
-| `verb_block(entries) -> str` | function | 757 | (no docstring) |
-| `subsystem(entry) -> bool` | function | 768 | (no docstring) |
-| `import_nodes(tree)` | function | 772 | Walk runtime imports, excluding TYPE_CHECKING bodies but retaining else arms. |
-| `raw_imports(tree) -> list` | function | 784 | The runtime imports of a module as [level, module, names]; level -1 is a plain `import`. |
-| `text_imports(text, name) -> list` | function | 792 | The imports of source that is not a file here (a file as it was at another commit). |
-| `resolve_imports(tree, path, available) -> set[str]` | function | 797 | Resolve only the project's own modules; from-import symbols fall back to their base. |
-| `scope_parameters(scope) -> set[str]` | function | 844 | (no docstring) |
-| `bind_names(node, table) -> None` | function | 856 | Add to a scope's table what one node of its body binds: name -> [(kind, what)]. |
-| `run_loads(tree) -> list` | function | 913 | The scripts a module loads or runs by path: [line, how, steps], steps None when unread. |
-| `text_loads(text, name) -> list` | function | 1159 | The run-time loads of source that is not a file here (a file as it was at another commit). |
-| `resolve_loads(rows, path, available) -> tuple[dict[str, list], list]` | function | 1164 | (each module of `available` the rows reach from `path`, with the [line, how] of the calls that reach |
-| `module_graph(root, entries, overrides) -> tuple[dict, dict, dict, dict]` | function | 1200 | The files of the package, optionally at a base revision: the components that hold each |
-| `component_graph(root, entries, overrides, files) -> dict` | function | 1234 | Map component pairs to sorted module evidence, optionally at a base revision. |
-| `run_graph(root, entries, overrides, files) -> dict` | function | 1247 | Map component pairs to the run-time loads between them, optionally at a base revision: for each |
-| `private(path) -> bool` | function | 1269 | Whether a package file is private by its name: the file, or a folder above it inside the |
-| `relations(entries, edges, runs) -> dict` | function | 1276 | (no docstring) |
-| `direct_edges(edges) -> dict` | function | 1295 | The edges without the imports a package __init__ makes: re-exporting its own modules is not a tangle. |
-| `cycle_groups(pairs) -> list[list[str]]` | function | 1300 | The groups of two or more names that reach each other along (caller, callee) pairs, largest first. |
-| `listing(ids, cap) -> str` | function | 1335 | (no docstring) |
-| `rewrite(text, entries, edges, runs) -> str` | function | 1342 | Replace only generated fields, preserving the authored catalog content. |
-| `graph_text(entries, edges, runs) -> str` | function | 1367 | (no docstring) |
-| `components_text(root, entries, edges, runs) -> str` | function | 1392 | (no docstring) |
-| `build_index(root) -> tuple[dict[str, str], list[str]]` | function | 1404 | (no docstring) |
-| `tokens(text) -> set[str]` | function | 1415 | (no docstring) |
-| `recorded_external(root) -> tuple[list[dict], dict[str, str]]` | function | 1423 | Search the recorded catalog even without the dependency installed. |
-| `tree_search_settings(root, tree) -> dict` | function | 1444 | Configuration belongs to the same Git view as its module and evidence files. |
-| `search_inputs(root, tree, settings) -> dict[str, bytes]` | function | 1461 | Read counted modules and structured evidence from one tree, index tree, or checkout. |
-| `SearchFinding` | class(ValueError) | 1491 | A readable search record violates a mandatory requirement. |
-| `SearchInputError` | class(ValueError) | 1495 | The supplied evidence or rule document could not be read. |
-| `search_json(path, raw)` | function | 1499 | (no docstring) |
-| `project_search_rules(files, docs)` | function | 1506 | (no docstring) |
-| `validate_search_record(kind, identifier, row)` | function | 1516 | (no docstring) |
-| `search_records(files, kind, docs, *, baseline)` | function | 1548 | Only a complete valid record can supply evidence, even in the comparison's parent. |
-| `record_strings(record, key)` | function | 1566 | (no docstring) |
-| `view_file(root, tree, name) -> bytes \| None` | function | 1573 | (no docstring) |
-| `phase_register(root, tree)` | function | 1590 | (no docstring) |
-| `ontology_receipt_current(root, tree, head, catalogue, binding)` | function | 1611 | Check the bound snapshot, catalogue and cited source in the selected view. |
-| `receipt_ancestors(root, revision, heads, *, limit)` | function | 1643 | Share a bounded history walk. Resolve older or missing heads individually. |
-| `search_facts(root, files, revision, docs, *, tree, baseline)` | function | 1656 | (no docstring) |
-| `search_comparison(root, parent, tree, revision, label, staged)` | function | 1709 | (no docstring) |
-| `search_views(root, base, staged, revision_range)` | function | 1756 | (no docstring) |
-| `lead_names(data, path)` | function | 1779 | Optional duplicate leads can only use sources with readable definitions. |
-| `judge_search(root, comparisons, *, stdout)` | function | 1787 | (no docstring) |
-| `search_file_paths(root, names)` | function | 1804 | Give the two evidence writers the same project-relative spelling as Git. |
-| `check_search_brief(root, args)` | function | 1817 | (no docstring) |
-| `record_search(root, query, hits, ontology) -> str` | function | 1875 | Publish a complete receipt under an independent id for each explicit search. |
-| `write_record(root, kind, record)` | function | 1886 | (no docstring) |
-| `search(root, query, limit, *, entries, modules, external, cache, exclude_terms) -> list[dict]` | function | 1905 | The hits that share a word with the query, best first, each with its ``matched`` words. |
-| `ontology_search(root, path, query, entries, limit)` | function | 1945 | Look up exact IDs in current reviewed assertions and show their source provenance. |
-| `coverage_line(root, entries) -> str` | function | 2053 | (no docstring) |
-| `generated_paths(root) -> set[str]` | function | 2060 | (no docstring) |
-| `external_skips(root) -> dict[str, str]` | function | 2065 | Explain recorded inventories that cannot be reproduced by this installation. |
-| `generated_bytes(text) -> bytes` | function | 2082 | A generated file's text as it is written and checked: UTF-8, with a module name that is not UTF-8 (held as |
-| `stale_files(root, files) -> list[str]` | function | 2088 | Return sorted stale or missing index paths without writing or printing. |
-| `write_or_check(root, check, strict) -> int` | function | 2098 | (no docstring) |
-| `git(root, *args, check) -> str` | function | 2131 | Output of a git command run in `root`; '' when it fails and `check` is off. |
-| `shown(text) -> str` | function | 2144 | Text as one line of output or of a generated page holds it: a backslash doubled, and each character that is |
-| `git_bytes(root, *args, repository_view) -> bytes` | function | 2152 | The output of a git command run in `root`, as the bytes git wrote: no newline translated, no name decoded. |
-| `git_paths(root, *args) -> list[str]` | function | 2164 | The fields of a git command run with -z, each a name as the file system spells it. |
-| `tree_files(root, tree)` | function | 2173 | Regular blob paths at an immutable tree, relative to the project's root. |
-| `files_at(root, commit, paths) -> dict[str, bytes]` | function | 2180 | The bytes each path (relative to `root`) had at a commit, read with one git process. |
-| `package_imports(root) -> dict[str, set[str]]` | function | 2217 | Each package module -> the package modules it imports at run time. |
-| `draft(root, entries, only, by_importers) -> list[str]` | function | 2223 | Stub entries for the modules no component covers: a starting point, never a catalog. |
-| `resolve_base(root, base) -> tuple[str, str]` | function | 2282 | The ref to compare with for `base`, and a line to print when it is not the one asked for ('' otherwise). |
-| `base_snapshot(root, base) -> tuple[str, str, dict, list[dict], dict, str, dict]` | function | 2314 | The checkout as it was at the merge base with `base`. |
-| `capability_functions(data, path) -> list[dict]` | function | 2352 | The public callable shapes and query text in an indexed Python module. |
-| `prior_capabilities(root, anchor, entries)` | function | 2369 | Read indexed module capabilities from the same base that the check judges. |
-| `capability_leads(root, anchor, paths, entries, blobs)` | function | 2383 | Rank the strongest prior counterpart for each changed public callable. |
-| `changed(root, base, strict) -> int` | function | 2412 | Check the index against the files that differ from the merge base with `base`. |
-| `attribute_stores(root, modules, base_blobs)` | function | 2583 | Direct attribute stores in these modules, from the same bytes as the facts view. |
-| `facts(root, base, modules, notes) -> dict` | function | 2596 | The catalog, the import graph and the run-time loads as rows of facts, for a rule checker. |
-| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 2682 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
-| `is_retired(entry) -> bool` | function | 2715 | (no docstring) |
-| `outside_importers(root, package) -> dict[str, list[str]]` | function | 2719 | Package module -> the files in tests/ and the extra source directories that import it. |
-| `some(items, cap) -> str` | function | 2737 | (no docstring) |
-| `review(root, areas, everything) -> list[str]` | function | 2742 | Leads for a review of the index. Each one is a place to look, not a finding. |
-| `show(root, name) -> list[str]` | function | 2944 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
-| `reach_relative(value)` | function | 3000 | (no docstring) |
-| `pinned_reach_view(root, dest, commit, payload)` | function | 3007 | Write the immutable inputs read by the source-only worker. |
-| `run_reach_query(args)` | function | 3028 | (no docstring) |
-| `IndexHold` | class(ValueError) | 3071 | (no docstring) |
-| `wire(value)` | function | 3077 | (no docstring) |
-| `index_json(raw)` | function | 3082 | (no docstring) |
-| `index_result(workflow, target, catalog_name, cause, detail)` | function | 3091 | (no docstring) |
-| `safe_index_path(root, name, *, kind)` | function | 3114 | (no docstring) |
-| `workflow_route(root, requested)` | function | 3135 | Use the selected delivery's resolver without using a plugin name as a workflow default. |
-| `sync_sources(root)` | function | 3207 | Match individual receipt entries to the project's selected sync source and destination. |
-| `delivered_source(root, name, records, units)` | function | 3238 | (no docstring) |
-| `verified_routing_companion(root, routing, records, units)` | function | 3266 | Bind the project prompt hook to the current route and the selected setup's own sibling. |
-| `committed_scope_file(root, name)` | function | 3297 | (no docstring) |
-| `authorized_exclusions(root, docs, candidates, modules, aliases)` | function | 3311 | (no docstring) |
-| `overlaps(left, right)` | function | 3368 | (no docstring) |
-| `directory_aliases(root, names, tracked, roots, docs, boundaries)` | function | 3372 | Bind one-hop links to real indexed directories without walking through links. |
-| `workflow_scope(root, routing)` | function | 3429 | (no docstring) |
-| `index_inventory(root, scope)` | function | 3517 | (no docstring) |
-| `index_digest(value)` | function | 3534 | (no docstring) |
-| `version_one(value, *fields)` | function | 3538 | (no docstring) |
-| `read_proof(raw)` | function | 3543 | (no docstring) |
-| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3570 | (no docstring) |
-| `workflow_index(root, *, workflow, target, probes, routing)` | function | 3616 | Return the same decision for entry, lookup and explicit proof publication. |
-| `WorkflowArgumentError` | class(ValueError) | 3723 | (no docstring) |
-| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3727 | (no docstring) |
-| `IndexArgumentParser.error(self, message)` | method | 3728 | (no docstring) |
-| `workflow_selectors(workflow, target)` | function | 3735 | (no docstring) |
-| `workflow_entry(args, root, unknown)` | function | 3743 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
-| `main(argv) -> int` | function | 3784 | (no docstring) |
+| `file_facts(root, relative, trust) -> list` | function | 599 | [summary, has a docstring, public symbol rows, imports, whole docstring, private symbol rows, run-time |
+| `top_level(rows) -> list[dict]` | function | 632 | The symbol rows without the methods: what `symbols(tree, methods=False)` gives. |
+| `cache_path(root) -> Path` | function | 637 | Where the facts read from the source files are kept: outside the checkout, one file per checkout. |
+| `cache_stamp() -> list` | function | 643 | What the kept facts depend on besides the content of a file. |
+| `cache_state(root) -> dict` | function | 649 | What earlier runs kept for this checkout, read once per run. |
+| `save_caches() -> None` | function | 670 | (no docstring) |
+| `write_cache(root, state) -> None` | function | 677 | (no docstring) |
+| `DependencyDiagnostic` | class(str) | 695 | An unavailable distribution or module, still printable by standalone commands. |
+| `external_source(dist, dotted) -> Path` | function | 699 | Locate metadata-owned source first, or probe only the top-level package spec. |
+| `external_inventory(root) -> tuple[dict, list[dict], dict, list[str]]` | function | 721 | (no docstring) |
+| `verb_block(entries) -> str` | function | 759 | (no docstring) |
+| `subsystem(entry) -> bool` | function | 770 | (no docstring) |
+| `import_nodes(tree)` | function | 774 | Walk runtime imports, excluding TYPE_CHECKING bodies but retaining else arms. |
+| `raw_imports(tree) -> list` | function | 786 | The runtime imports of a module as [level, module, names]; level -1 is a plain `import`. |
+| `text_imports(text, name) -> list` | function | 794 | The imports of source that is not a file here (a file as it was at another commit). |
+| `resolve_imports(tree, path, available) -> set[str]` | function | 799 | Resolve only the project's own modules; from-import symbols fall back to their base. |
+| `scope_parameters(scope) -> set[str]` | function | 846 | (no docstring) |
+| `bind_names(node, table) -> None` | function | 858 | Add to a scope's table what one node of its body binds: name -> [(kind, what)]. |
+| `run_loads(tree) -> list` | function | 915 | The scripts a module loads or runs by path: [line, how, steps], steps None when unread. |
+| `text_loads(text, name) -> list` | function | 1161 | The run-time loads of source that is not a file here (a file as it was at another commit). |
+| `resolve_loads(rows, path, available) -> tuple[dict[str, list], list]` | function | 1166 | (each module of `available` the rows reach from `path`, with the [line, how] of the calls that reach |
+| `module_graph(root, entries, overrides) -> tuple[dict, dict, dict, dict]` | function | 1202 | The files of the package, optionally at a base revision: the components that hold each |
+| `component_graph(root, entries, overrides, files) -> dict` | function | 1236 | Map component pairs to sorted module evidence, optionally at a base revision. |
+| `run_graph(root, entries, overrides, files) -> dict` | function | 1249 | Map component pairs to the run-time loads between them, optionally at a base revision: for each |
+| `private(path) -> bool` | function | 1271 | Whether a package file is private by its name: the file, or a folder above it inside the |
+| `relations(entries, edges, runs) -> dict` | function | 1278 | (no docstring) |
+| `direct_edges(edges) -> dict` | function | 1297 | The edges without the imports a package __init__ makes: re-exporting its own modules is not a tangle. |
+| `cycle_groups(pairs) -> list[list[str]]` | function | 1302 | The groups of two or more names that reach each other along (caller, callee) pairs, largest first. |
+| `listing(ids, cap) -> str` | function | 1337 | (no docstring) |
+| `rewrite(text, entries, edges, runs) -> str` | function | 1344 | Replace only generated fields, preserving the authored catalog content. |
+| `graph_text(entries, edges, runs) -> str` | function | 1369 | (no docstring) |
+| `components_text(root, entries, edges, runs) -> str` | function | 1394 | (no docstring) |
+| `build_index(root) -> tuple[dict[str, str], list[str]]` | function | 1406 | (no docstring) |
+| `tokens(text) -> set[str]` | function | 1417 | (no docstring) |
+| `recorded_external(root) -> tuple[list[dict], dict[str, str]]` | function | 1425 | Search the recorded catalog even without the dependency installed. |
+| `tree_search_settings(root, tree) -> dict` | function | 1446 | Configuration belongs to the same Git view as its module and evidence files. |
+| `search_inputs(root, tree, settings) -> dict[str, bytes]` | function | 1463 | Read counted modules and structured evidence from one tree, index tree, or checkout. |
+| `SearchFinding` | class(ValueError) | 1493 | A readable search record violates a mandatory requirement. |
+| `SearchInputError` | class(ValueError) | 1497 | The supplied evidence or rule document could not be read. |
+| `search_json(path, raw)` | function | 1501 | (no docstring) |
+| `project_search_rules(files, docs)` | function | 1508 | (no docstring) |
+| `validate_search_record(kind, identifier, row)` | function | 1518 | (no docstring) |
+| `search_records(files, kind, docs, *, baseline)` | function | 1550 | Only a complete valid record can supply evidence, even in the comparison's parent. |
+| `record_strings(record, key)` | function | 1568 | (no docstring) |
+| `view_file(root, tree, name) -> bytes \| None` | function | 1575 | (no docstring) |
+| `phase_register(root, tree)` | function | 1592 | (no docstring) |
+| `ontology_receipt_current(root, tree, head, catalogue, binding)` | function | 1613 | Check the bound snapshot, catalogue and cited source in the selected view. |
+| `receipt_ancestors(root, revision, heads, *, limit)` | function | 1645 | Share a bounded history walk. Resolve older or missing heads individually. |
+| `search_facts(root, files, revision, docs, *, tree, baseline)` | function | 1658 | (no docstring) |
+| `search_comparison(root, parent, tree, revision, label, staged)` | function | 1711 | (no docstring) |
+| `search_views(root, base, staged, revision_range)` | function | 1758 | (no docstring) |
+| `lead_names(data, path)` | function | 1781 | Optional duplicate leads can only use sources with readable definitions. |
+| `judge_search(root, comparisons, *, stdout)` | function | 1789 | (no docstring) |
+| `search_file_paths(root, names)` | function | 1806 | Give the two evidence writers the same project-relative spelling as Git. |
+| `check_search_brief(root, args)` | function | 1819 | (no docstring) |
+| `record_search(root, query, hits, ontology) -> str` | function | 1877 | Publish a complete receipt under an independent id for each explicit search. |
+| `write_record(root, kind, record)` | function | 1888 | (no docstring) |
+| `search(root, query, limit, *, entries, modules, external, cache, exclude_terms) -> list[dict]` | function | 1907 | The hits that share a word with the query, best first, each with its ``matched`` words. |
+| `ontology_search(root, path, query, entries, limit)` | function | 1947 | Look up exact IDs in current reviewed assertions and show their source provenance. |
+| `coverage_line(root, entries) -> str` | function | 2055 | (no docstring) |
+| `generated_paths(root) -> set[str]` | function | 2062 | (no docstring) |
+| `external_skips(root) -> dict[str, str]` | function | 2067 | Explain recorded inventories that cannot be reproduced by this installation. |
+| `generated_bytes(text) -> bytes` | function | 2084 | A generated file's text as it is written and checked: UTF-8, with a module name that is not UTF-8 (held as |
+| `stale_files(root, files) -> list[str]` | function | 2090 | Return sorted stale or missing index paths without writing or printing. |
+| `write_or_check(root, check, strict) -> int` | function | 2100 | (no docstring) |
+| `git(root, *args, check) -> str` | function | 2133 | Output of a git command run in `root`; '' when it fails and `check` is off. |
+| `shown(text) -> str` | function | 2146 | Text as one line of output or of a generated page holds it: a backslash doubled, and each character that is |
+| `git_bytes(root, *args, repository_view) -> bytes` | function | 2154 | The output of a git command run in `root`, as the bytes git wrote: no newline translated, no name decoded. |
+| `git_paths(root, *args) -> list[str]` | function | 2166 | The fields of a git command run with -z, each a name as the file system spells it. |
+| `tree_files(root, tree)` | function | 2175 | Regular blob paths at an immutable tree, relative to the project's root. |
+| `files_at(root, commit, paths) -> dict[str, bytes]` | function | 2182 | The bytes each path (relative to `root`) had at a commit, read with one git process. |
+| `package_imports(root) -> dict[str, set[str]]` | function | 2219 | Each package module -> the package modules it imports at run time. |
+| `draft(root, entries, only, by_importers) -> list[str]` | function | 2225 | Stub entries for the modules no component covers: a starting point, never a catalog. |
+| `resolve_base(root, base) -> tuple[str, str]` | function | 2284 | The ref to compare with for `base`, and a line to print when it is not the one asked for ('' otherwise). |
+| `base_snapshot(root, base) -> tuple[str, str, dict, list[dict], dict, str, dict]` | function | 2316 | The checkout as it was at the merge base with `base`. |
+| `capability_functions(data, path) -> list[dict]` | function | 2354 | The public callable shapes and query text in an indexed Python module. |
+| `prior_capabilities(root, anchor, entries)` | function | 2371 | Read indexed module capabilities from the same base that the check judges. |
+| `capability_leads(root, anchor, paths, entries, blobs)` | function | 2385 | Rank the strongest prior counterpart for each changed public callable. |
+| `changed(root, base, strict) -> int` | function | 2414 | Check the index against the files that differ from the merge base with `base`. |
+| `attribute_stores(root, modules, base_blobs)` | function | 2585 | Direct attribute stores in these modules, from the same bytes as the facts view. |
+| `facts(root, base, modules, notes) -> dict` | function | 2598 | The catalog, the import graph and the run-time loads as rows of facts, for a rule checker. |
+| `entry_commits(root) -> dict[str, tuple[str, int, str]]` | function | 2684 | Component id -> (commit, time, field) of the newest of its lines that date it: does, verbs, flow, and |
+| `is_retired(entry) -> bool` | function | 2717 | (no docstring) |
+| `outside_importers(root, package) -> dict[str, list[str]]` | function | 2721 | Package module -> the files in tests/ and the extra source directories that import it. |
+| `some(items, cap) -> str` | function | 2739 | (no docstring) |
+| `review(root, areas, everything) -> list[str]` | function | 2744 | Leads for a review of the index. Each one is a place to look, not a finding. |
+| `show(root, name) -> list[str]` | function | 2946 | One component as a reviewer needs it: the entry, then each module with its names and its imports. |
+| `reach_relative(value)` | function | 3002 | (no docstring) |
+| `pinned_reach_view(root, dest, commit, payload)` | function | 3009 | Write the immutable inputs read by the source-only worker. |
+| `run_reach_query(args)` | function | 3030 | (no docstring) |
+| `IndexHold` | class(ValueError) | 3073 | (no docstring) |
+| `wire(value)` | function | 3079 | (no docstring) |
+| `index_json(raw)` | function | 3084 | (no docstring) |
+| `index_result(workflow, target, catalog_name, cause, detail)` | function | 3093 | (no docstring) |
+| `safe_index_path(root, name, *, kind)` | function | 3116 | (no docstring) |
+| `workflow_route(root, requested)` | function | 3137 | Use the selected delivery's resolver without using a plugin name as a workflow default. |
+| `sync_sources(root)` | function | 3209 | Match individual receipt entries to the project's selected sync source and destination. |
+| `delivered_source(root, name, records, units)` | function | 3240 | (no docstring) |
+| `verified_routing_companion(root, routing, records, units)` | function | 3268 | Bind the project prompt hook to the current route and the selected setup's own sibling. |
+| `committed_scope_file(root, name)` | function | 3299 | (no docstring) |
+| `authorized_exclusions(root, docs, candidates, modules, aliases)` | function | 3313 | (no docstring) |
+| `overlaps(left, right)` | function | 3375 | (no docstring) |
+| `directory_aliases(root, names, tracked, roots, docs, boundaries)` | function | 3379 | Bind one-hop links to real indexed directories without walking through links. |
+| `workflow_scope(root, routing)` | function | 3436 | (no docstring) |
+| `index_inventory(root, scope)` | function | 3524 | (no docstring) |
+| `index_digest(value)` | function | 3541 | (no docstring) |
+| `version_one(value, *fields)` | function | 3545 | (no docstring) |
+| `read_proof(raw)` | function | 3550 | (no docstring) |
+| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3577 | (no docstring) |
+| `workflow_index(root, *, workflow, target, probes, routing)` | function | 3623 | Return the same decision for entry, lookup and explicit proof publication. |
+| `WorkflowArgumentError` | class(ValueError) | 3730 | (no docstring) |
+| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3734 | (no docstring) |
+| `IndexArgumentParser.error(self, message)` | method | 3735 | (no docstring) |
+| `workflow_selectors(workflow, target)` | function | 3742 | (no docstring) |
+| `workflow_entry(args, root, unknown)` | function | 3750 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
+| `main(argv) -> int` | function | 3791 | (no docstring) |
 
 ## skills.components.scripts.ontology_admission — `skills/components/scripts/ontology_admission.py`
 Components: components.ontology
@@ -1767,7 +1770,7 @@ Read a milestone roadmap and its committed evidence from local Git snapshots.
 | `preview(root, name, *, harness, selected, observer, operation)` | function | 922 | (no docstring) |
 | `run(root, name, *, harness, selected, workers, supervisor)` | function | 953 | Dispatch through the trusted host supplied by the invoking application. |
 | `resume(root, name, *, harness, supervisor)` | function | 961 | Resume the selection authenticated by the invoking supervisor. |
-| `main(argv, *, observer, supervisor)` | function | 968 | (no docstring) |
+| `main(argv, *, observer, supervisor)` | function | 978 | (no docstring) |
 
 ## skills.milestone.process-roadmap.scripts.worker — `skills/milestone/process-roadmap/scripts/worker.py`
 Components: milestone.preview

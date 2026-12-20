@@ -187,6 +187,50 @@ def admit(state, run, scope, revision):
     run["governed"] = dict(scope=scope, revision=revision)
 
 
+def trace_path(raw_path, root):
+    """The event's transcript path when it is canonical and under the authorized trace root."""
+    if not isinstance(raw_path, str) or not raw_path or root is None:
+        return None
+    path, allowed = Path(raw_path), root.expanduser().resolve()
+    if not path.is_absolute() or path.resolve() != path or not path.is_relative_to(allowed):
+        return None
+    return path
+
+
+def claude_current_prompt(recorded):
+    """Read the current prompt ID from the transcript the submit hook recorded for this run.
+
+    Fail closed: a user row without a prompt ID or a line that does not parse leaves no current prompt.
+    """
+    if not isinstance(recorded, str) or not recorded:
+        return None
+    path = Path(recorded)
+    if not path.is_absolute() or path.is_symlink() or path.resolve() != path or not path.is_file():
+        return None
+    prompt = None
+    with path.open("rb") as stream:
+        for raw in stream:
+            if not raw.strip():
+                continue
+            try:
+                entry = history.decode(raw)
+            except (ValueError, UnicodeError):
+                return None
+            if entry.get("type") == "user":
+                value = entry.get("promptId")
+                prompt = value if isinstance(value, str) and value.strip() else None
+    return prompt
+
+
+def current_driver_turn(harness, run, current_turn):
+    value = os.environ.get("DVT_CURRENT_TURN") if current_turn is None else current_turn
+    if not value and harness == "claude":
+        # Claude Code names each prompt in its hooks (prompt_id) and transcript (promptId). Read only
+        # the transcript the submit hook recorded, never a path the caller supplies.
+        value = claude_current_prompt(run.get("transcript"))
+    return identifier(harness, value)
+
+
 def check_phase(location, repo, milestone, phase, harness, session, completed, list_runs, *, final=None, current_turn=None):
     worktree = history.git_owner(repo.resolve())
     if worktree is None:
@@ -213,10 +257,11 @@ def check_phase(location, repo, milestone, phase, harness, session, completed, l
     if completed is None:
         active = [run for run in candidates if run["status"] == "open"]
         if len(active) == 1:
-            current = identifier(harness, os.environ.get("DVT_CURRENT_TURN") if current_turn is None else current_turn)
+            current = current_driver_turn(harness, active[0], current_turn)
             if current is None or active[0].get("turn") != current:
                 raise ValueError("missing or different current turn. Start a fresh prompt with a trusted "
-                                 "launcher supplying DVT_CURRENT_TURN and matching submit and stop events")
+                                 "launcher supplying DVT_CURRENT_TURN (or, for Claude Code, a submit hook "
+                                 "recording the session transcript) and matching submit and stop events")
             return active[0]["id"]
         if active:
             raise ValueError("Multiple open runs match this driver. Inspect --runs before resuming.")
@@ -320,7 +365,8 @@ def hook(location, harness, event, trace_root):
         return
     worktree = history.git_owner(Path(raw_cwd).resolve())
     session = identifier(harness, event.get("session_id"))
-    turn = identifier(harness, event.get("turn_id"))
+    # Claude Code hooks carry the prompt's ID as prompt_id rather than turn_id.
+    turn = identifier(harness, event.get("turn_id") or (event.get("prompt_id") if harness == "claude" else None))
     if worktree is None or session is None:
         return
     key, at = history.digest(str(worktree)), now()
@@ -336,7 +382,10 @@ def hook(location, harness, event, trace_root):
                 if turn is None or row["turn"] != turn:
                     row.update(status="superseded", ended=at)
                     row["issues"] = {**row.get("issues", {}), "ambiguous_start": 1}
-            start_run(state, key, harness, session, turn, at)
+            run = start_run(state, key, harness, session, turn, at)
+            if run is not None and harness == "claude":
+                path = trace_path(event.get("transcript_path"), trace_root)
+                run["transcript"] = str(path) if path else None
             return
         # A delayed stop without a turn cannot identify a newer numbered run.
         # Unnumbered events remain usable for historical accounting only.

@@ -323,6 +323,19 @@ disposable copy of the policy with the existing mappings, rulings and exclusions
 Bring the live mode change to the owner after release. Restore the previous
 policy before rolling back a reader. [Ownership policy](docs/ontology.html#policy)
 
+### A release changes the component scope
+
+Every version bump changes the generated folders under `plugins/`, which
+`.devtools/components/scope.json` excludes by inventory, so a release changes
+`scope.json` and needs the owner's approval of its new digest
+([the format](skills/components/references/build.md#scope-exclusions-and-their-approval)).
+The owner adds the new digest beside the old one, in the clone's
+`devtools.componentScopeApproval` and in the repository variable
+`DEVTOOLS_COMPONENT_SCOPE_APPROVAL`, before dispatching the manual PR checks, so
+`main` and other open pull requests keep passing. After the release merges, the
+owner removes the old digest from both. A clone shared by several worktrees has
+one approval for all of them: list every digest its open branches need.
+
 ## What makes a change easy to accept
 
 The skill text is the product: changing a sentence changes how an agent behaves in every
