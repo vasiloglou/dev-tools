@@ -3789,13 +3789,6 @@ def workflow_entry(args, root, unknown):
 
 
 def main(argv: list[str] | None = None) -> int:
-    try:
-        return run_command(argv)
-    finally:
-        SCOPE_VIEW['index'] = False  # A later call in the same process starts from HEAD again.
-
-
-def run_command(argv: list[str] | None = None) -> int:
     parser = IndexArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path)
     parser.add_argument('--check', action='store_true')

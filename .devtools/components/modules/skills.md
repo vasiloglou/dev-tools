@@ -904,7 +904,6 @@ Generate and search the component catalog using source ASTs, never package impor
 | `workflow_selectors(workflow, target)` | function | 3742 | (no docstring) |
 | `workflow_entry(args, root, unknown)` | function | 3750 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
 | `main(argv) -> int` | function | 3791 | (no docstring) |
-| `run_command(argv) -> int` | function | 3798 | (no docstring) |
 
 ## skills.components.scripts.ontology_admission — `skills/components/scripts/ontology_admission.py`
 Components: components.ontology

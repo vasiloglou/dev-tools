@@ -4,5 +4,5 @@
   "owner": "Nikolaos Vasiloglou",
   "root": "plugins/dvtm",
   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
-  "inventory_sha256": "aeb502fe4ff6229852f73d44ab410b21548c9f34f57bee4226345c05a520393b"
+  "inventory_sha256": "2aa221e049f10c828ebd6646f56e9f764a214621b5cdb02d656ebbf9661bc01f"
 }

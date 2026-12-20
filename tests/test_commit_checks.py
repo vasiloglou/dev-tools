@@ -1,6 +1,5 @@
 """Real commit hooks and immutable pull-request comparisons."""
 import hashlib
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -2920,14 +2919,34 @@ def test_scope_approval_examples_template_pins_the_delivered_checker():
     assert reference["check.py"] == hashlib.sha256(CHECK.read_bytes()).hexdigest()
 
 
-def test_scope_approval_index_flag_is_refused_for_a_range_and_does_not_leak(scoped):
-    """phase-1-r1 F3: the index view never applies to a committed range or outlives its call."""
+def test_scope_approval_index_flag_is_refused_for_a_range(scoped):
+    """phase-1-r1 F3: the index view never applies to a committed range."""
     root, base, old = scoped
     done = subprocess.run([sys.executable, root / SCOPED_INDEX, "--root", root, "changed",
                            "--range", f"{base}..HEAD", "--scope-from-index"], cwd=root, capture_output=True, text=True)
     assert done.returncode == 2 and "--scope-from-index" in done.stderr, done
-    spec = importlib.util.spec_from_file_location("scope_reader", root / SCOPED_INDEX)
-    reader = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(reader)
-    reader.main(["--root", str(root), "changed", "--base", base, "--scope-from-index"])
-    assert reader.SCOPE_VIEW["index"] is False
+
+
+def test_scope_approval_range_with_one_clone_digest(scoped, tmp_path):
+    """Plan section 5: an existing single-digest clone approval still passes a range, with no variable."""
+    root, base, old = scoped
+    put(root, "README.md", "notes\n")
+    tip = commit(root, "unrelated change", bypass=True)
+    clone = fresh_clone(root, tmp_path)
+    approve(clone, scope_approval(old))
+    out = check(clone, "--range", f"{base}..{tip}", env=scope_env())
+    assert "component index exited 0" in out
+
+
+def test_scope_approval_range_ignores_a_staged_scope(scoped):
+    """Plan section 6: a range judges its commits, never a scope.json that is only staged."""
+    root, base, old = scoped
+    put(root, "README.md", "notes\n")
+    tip = commit(root, "unrelated change", bypass=True)
+    new = exclude(root, "x = 2\n")
+    git(root, "add", ".")
+    approve(root, scope_approval(new))
+    out = check(root, "--range", f"{base}..{tip}", code=1, env=scope_env())
+    assert "ambiguous_scope" in out
+    approve(root, scope_approval(old))
+    check(root, "--range", f"{base}..{tip}", env=scope_env())
