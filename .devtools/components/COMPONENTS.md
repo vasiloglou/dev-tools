@@ -823,7 +823,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-19. Verify the 0.2.98 catalog and runner digests before tagging; the checks are unchanged.
+- reread: 2026-12-20. Still accurate. Verify the runner digest of the re-pinned plugin_parity.py before tagging (PR 241); the checks are unchanged.
 
 ## Taking the skills into a project
 
