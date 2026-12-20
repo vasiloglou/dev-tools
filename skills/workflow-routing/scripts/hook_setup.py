@@ -336,7 +336,7 @@ def plan(root, config, routes, original, *, doctor, startup=None):
         "sha256": hashlib.sha256(source).hexdigest(),
         "handlers": {harness: group(harness) for harness in routes},
     }
-    skills_bytes = encoded({"version": 1, "skills": delivery_skills(root, routes)}) if routes else None
+    skills_bytes = encoded({"version": 1, "skills": delivery_skills(root, routes)}) if "claude" in routes else None
     if skills_bytes is not None:
         desired["skills_sha256"] = hashlib.sha256(skills_bytes).hexdigest()
     if "claude" in routes:
