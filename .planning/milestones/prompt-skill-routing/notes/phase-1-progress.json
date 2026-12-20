@@ -1,10 +1,10 @@
 {
   "action": "amend",
-  "approval_sha256": "31186ca4fa3ff8b732c0923169ef852e74482667e8e8f5dd442a9981f0e2ceb2",
-  "head": "46ce19db040880f55d712dbfc416f8e11bec218f",
+  "approval_sha256": "d2dc05610816ec201a0526497149ba7381d388bfc32b6d11d09ee39a5b00d413",
+  "head": "ce6563361db03507326f4057414483d114015b68",
   "milestone": "prompt-skill-routing",
   "phase": "phase-1",
   "planning_dir": ".planning",
-  "previous": "28a42add648770547433d2433c122c1fa3043f6b44ba1f62236d621acaf665d6",
+  "previous": "429fd884226a668fd7565116112098a4fc3bc18402d78e4f742210b78a8f712f",
   "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
 }
