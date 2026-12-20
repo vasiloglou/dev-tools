@@ -4,6 +4,7 @@ The cases follow the approved spec (.planning/milestones/prompt-skill-routing/
 notes/phase-1-spec.md, section 8). Each turn is fed through the commands that
 setup installed in the project's Claude Code settings, never through internals.
 """
+import hashlib
 import json
 import os
 import secrets
@@ -513,3 +514,61 @@ def test_r1_f10_report_last_and_text(project, install):  # noqa: F811
         "claude declared=- used=- tools=Read verdict=unrouted",
     ]
     check_exit(route(project, "report", "--last", "0"), 2)
+
+
+def test_r2_f1_missing_observer_leaves_turns_unsettled(project, install):  # noqa: F811
+    """R2 F1: with the observer removed, prompts still get receipts; report shows them unsettled and doctor names it."""
+    args, locators = install("milestone", "disabled", "plugin")
+    check_exit(setup(project, "apply", *args), 0)
+    settings = project / SETTINGS
+    data = json.loads(settings.read_bytes())
+    for event in ("PostToolUse", "Stop"):
+        data["hooks"][event] = [group for group in data["hooks"].get(event, [])
+                                if not any(f"{COMPANION}/prompt.py" in h.get("command", "") for h in group["hooks"])]
+        if not data["hooks"][event]:
+            del data["hooks"][event]
+    settings.write_text(json.dumps(data, indent=2) + "\n")
+    s = Session(project)
+    s.submit("first")
+    s.submit("second")
+    assert verdicts(project) == ["unsettled", "open"]
+    doctor = setup(project, "doctor", *locators)
+    assert doctor.returncode != 0 and "PostToolUse observer" in doctor.stdout + doctor.stderr
+
+
+HOOK_WITH_SLOW_BINDING = """
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("companion", sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+bound = module.opt_in
+def slow(*args, **kwargs):
+    if kwargs.get("observe"):
+        raise TimeoutError
+    return bound(*args, **kwargs)
+module.opt_in = slow
+sys.exit(module.main(sys.argv[2:]))
+"""
+
+
+@pytest.mark.parametrize("event", ["guard", "prompt"])
+def test_r2_f2_slow_journal_binding_keeps_the_hook_answer(project, install, event):  # noqa: F811
+    """R2 F2: the alarm firing in the observer binding check never changes the guard's or the prompt hook's answer."""
+    s = guarded(project, install)
+    companion = project / COMPANION / "prompt.py"
+    digest = hashlib.sha256(companion.read_bytes()).hexdigest()
+    if event == "guard":
+        argv, payload = ["claude", "--guard", digest], {
+            "hook_event_name": "PreToolUse", "session_id": s.id, "tool_name": "Write",
+            "tool_input": {"file_path": str(project / TARGET), "content": "fixture"}}
+    else:
+        argv, payload = ["claude"], {"hook_event_name": SUBMIT, "session_id": s.id, "prompt": "fix it"}
+    result = subprocess.run([sys.executable, "-I", "-B", "-c", HOOK_WITH_SLOW_BINDING, str(companion), *argv],
+                            cwd=project, capture_output=True, text=True, timeout=10,
+                            input=json.dumps({"cwd": str(project), **payload}))
+    check_exit(result, 0)
+    if event == "guard":
+        assert json.loads(result.stdout)["hookSpecificOutput"]["permissionDecision"] == "deny"
+    else:
+        context = json.loads(json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"])
+        assert context["workflow"] == "milestone" and "turn" not in context
