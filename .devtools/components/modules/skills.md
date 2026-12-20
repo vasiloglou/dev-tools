@@ -2675,29 +2675,29 @@ Read worktree-bound context, guard native writes, and maintain the turn-route le
 | `worktree_hash(root)` | function | 721 | (no docstring) |
 | `session_hash(session_id)` | function | 725 | (no docstring) |
 | `directive(token, active, explicit, gate)` | function | 729 | (no docstring) |
-| `sanitize_tool(name)` | function | 740 | (no docstring) |
-| `installed_skills(root)` | function | 755 | (no docstring) |
-| `resolve_skill(root, harness, raw_skill)` | function | 805 | (no docstring) |
-| `verdict(turn)` | function | 993 | (no docstring) |
-| `load_turns(rows, wt)` | function | 1036 | (no docstring) |
-| `receipt(root, harness, event, *, workflow, phase, gate)` | function | 1110 | (no docstring) |
-| `record_observe(root, harness, event)` | function | 1120 | (no docstring) |
-| `record_guard(root, harness, event, *, denied)` | function | 1140 | (no docstring) |
-| `declare(root, token, route_value)` | function | 1159 | (no docstring) |
-| `report(root, *, last, fmt)` | function | 1192 | (no docstring) |
-| `route_cli(argv)` | function | 1209 | (no docstring) |
-| `event_root(event, script, name)` | function | 1231 | (no docstring) |
-| `context(event, harness, script)` | function | 1243 | (no docstring) |
-| `observe(event, harness, script)` | function | 1289 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 1297 | Read bounded regular blob bytes from a Git revision. |
-| `plan_approval_revision(root, planning, head, phase)` | function | 1310 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
-| `roadmap_gate(root, planning, head)` | function | 1346 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 1410 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 1463 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 1495 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 1531 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 1582 | (no docstring) |
-| `main(argv)` | function | 1586 | (no docstring) |
+| `sanitize_tool(name)` | function | 741 | (no docstring) |
+| `installed_skills(root)` | function | 756 | (no docstring) |
+| `resolve_skill(root, harness, raw_skill)` | function | 806 | (no docstring) |
+| `verdict(turn)` | function | 994 | (no docstring) |
+| `load_turns(rows, wt)` | function | 1037 | (no docstring) |
+| `receipt(root, harness, event, *, workflow, phase, gate)` | function | 1118 | (no docstring) |
+| `record_observe(root, harness, event)` | function | 1128 | (no docstring) |
+| `record_guard(root, harness, event, *, denied)` | function | 1148 | (no docstring) |
+| `declare(root, token, route_value)` | function | 1167 | (no docstring) |
+| `report(root, *, last, fmt)` | function | 1200 | (no docstring) |
+| `route_cli(argv)` | function | 1217 | (no docstring) |
+| `event_root(event, script, name)` | function | 1239 | (no docstring) |
+| `context(event, harness, script)` | function | 1251 | (no docstring) |
+| `observe(event, harness, script)` | function | 1297 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 1305 | Read bounded regular blob bytes from a Git revision. |
+| `plan_approval_revision(root, planning, head, phase)` | function | 1318 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
+| `roadmap_gate(root, planning, head)` | function | 1354 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 1418 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 1471 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 1503 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 1539 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 1590 | (no docstring) |
+| `main(argv)` | function | 1594 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup

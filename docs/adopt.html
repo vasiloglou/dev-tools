@@ -885,7 +885,15 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     or <code>CODEX_THREAD_ID</code> in Codex, and refuses without either. In
     Codex a skill counts as used when a shell command reads its installed
     <code>SKILL.md</code>; a Codex <code>read-only</code> turn that runs other
-    shell commands reports <code>unobservable</code>. The
+    shell commands reports <code>unobservable</code>. Every turn declares: a
+    question as <code>read-only</code> and a short reply as <code>none</code>.
+    A Claude Code prompt that starts with <code>/&lt;skill&gt;</code> counts as use
+    of that skill, because Claude Code loads the skill into the prompt without
+    a tool call. Codex's <code>workspace-write</code> sandbox keeps
+    <code>.git</code> read-only, so Codex asks for approval to run
+    <code>declare</code>, which writes the journal. Approve it for the session,
+    or add <code>dev-tools/routing</code> under the Git common directory to the
+    sandbox's writable roots. The
     observer keeps tool names and installed skill names, never prompt text, in
     a private journal under the Git common directory. To see each turn's
     declared route, the skills it used and its verdict, run the command below.

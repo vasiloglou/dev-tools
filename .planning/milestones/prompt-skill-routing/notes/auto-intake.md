@@ -58,3 +58,16 @@ attestation is written. Each phase keeps its spec, a ruling recorded in the
 spec, focused tests, one independent review round and a plain numbered
 record. Phase 1 gets a plain record now; its committed native files stay as
 history.
+
+## 2026-12-20, phase 3 live-run fixes
+
+The first live Claude Code run reported every turn `unrouted`. The owner
+answered "Approve all" to:
+- fixing the directive so every turn declares, and naming `${DVT_PYTHON:-python3}`;
+- counting a Claude `/<skill>` prompt as use of that skill;
+- rerunning the four Claude turns;
+- trusting the rehearsal folder in Codex for its four turns, with the entry removed afterwards.
+
+The coordinating session relayed the owner's instruction not to set
+`devtools.componentScopeApproval`. A changed `scope.json` digest goes to the
+owner, and the hook is not skipped without the owner's approval for that round.

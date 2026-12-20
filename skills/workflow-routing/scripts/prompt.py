@@ -733,7 +733,8 @@ def directive(token, active=None, explicit=None, gate=None):
         route = f"continue:{active} (default for follow-up; or <skill|read-only|clarify|none>)"
     else:
         route = "<skill|continue:skill|read-only|clarify|none>"
-    return (f"Before any tool other than a read, run: python3 .devtools/workflow-routing/prompt.py "
+    return (f"Declare the route in every turn, including a read-only question or a short reply, "
+            f"before any tool other than a read. Run: ${{DVT_PYTHON:-python3}} .devtools/workflow-routing/prompt.py "
             f"declare --token {token} --route {route}. Gate: {gate or 'unknown'}. Routing grants no approval.")
 
 
@@ -1037,14 +1038,17 @@ def load_turns(rows, wt):
     turns, by_token, open_sess = [], {}, {}
 
     def make(row, has_r, prev=None):
+        harness = row.get("harness", "claude")
+        invoked = row.get("invoked") if has_r and harness == "claude" else None
+        used = [invoked] if isinstance(invoked, str) and invoked and invoked != "other" else []
         return {
             "turn": row.get("turn") if has_r else None, "session": row.get("session"),
-            "harness": row.get("harness", "claude"), "worktree": row.get("worktree", wt),
+            "harness": harness, "worktree": row.get("worktree", wt),
             "ordinal": row.get("ordinal") if has_r else None, "workflow": row.get("workflow") if has_r else None,
             "phase": row.get("phase") if has_r else None, "gate": row.get("gate") if has_r else None,
             "previous": row["previous"] if has_r and "previous" in row else prev,
             "explicit": row.get("explicit") if has_r else None, "has_receipt": has_r, "declared": None,
-            "declared_at_index": None, "tools": [], "used": [], "guard_denied": False, "stopped": False,
+            "declared_at_index": None, "tools": [], "used": used, "guard_denied": False, "stopped": False,
             "superseded": False,
         }
 
@@ -1087,7 +1091,9 @@ def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown"
     if sess is None:
         return None, None, None
     root, wt = Path(root).resolve(), worktree_hash(root)
-    explicit = _explicit_skill(root, harness, event.get("prompt") if isinstance(event, dict) else None)
+    prompt_text = event.get("prompt") if isinstance(event, dict) else None
+    explicit = _explicit_skill(root, harness, prompt_text)
+    invoked = explicit if harness == "claude" and explicit is not None and prompt_text.lstrip().startswith("/") else None
     with _journal_lock(journal_dir(root)) as journal_path:
         rows = _parse_journal(journal_path) if journal_path.exists() else []
         sess_turns = [t for t in load_turns(rows, wt) if t["session"] == sess]
@@ -1101,6 +1107,8 @@ def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown"
                "gate": gate, "previous": previous, "at": int(time.time())}
         if explicit is not None:
             row["explicit"] = explicit
+        if invoked is not None:
+            row["invoked"] = invoked
         rows.append(row)
         compacted = _compact_rows(rows, wt)
         _write_rows(journal_path, compacted if compacted is not None else [row], append=compacted is None)

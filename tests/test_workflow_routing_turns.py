@@ -1116,3 +1116,112 @@ def test_p2_r1_f6_codex_skills_read_journaled_as_other(project, install):  # noq
         (["Bash", "other"], "mismatch"),
         (["other", "Bash", "Skill"], "late-route"),
     ]
+
+
+# --- Phase 3: live-rehearsal fixes -----------------------------------------------
+
+
+def test_claude_slash_invocation_counts_as_use_and_continues(project, install):  # noqa: F811
+    """Claude /<skill> counts as skill use with only read tools and feeds continue:<skill> on the next turn."""
+    s = opted_in(project, install)
+    canary = secrets.token_hex(6)
+
+    token1 = s.submit(f"/{ISSUE} what about {canary}?")
+    rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
+    receipt1 = [r for r in rows if r["kind"] == "receipt" and r["turn"] == token1][0]
+    assert receipt1["explicit"] == ISSUE
+    assert receipt1["invoked"] == ISSUE
+    for path in journal(project).rglob("*"):
+        if path.is_file():
+            assert canary.encode() not in path.read_bytes()
+
+    declare(s, token1, ISSUE)
+    s.tool("Read", {"file_path": "README.md"})
+    s.stop()
+
+    out2, = [o for o in fire(project, SUBMIT, {"session_id": s.id, "prompt": "Tell me more."}) if o]
+    assert len(out2.encode()) <= 2048
+    ctx2 = json.loads(json.loads(out2)["hookSpecificOutput"]["additionalContext"])
+    assert f"continue:{ISSUE}" in ctx2["route"]
+    rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
+    receipt2 = [r for r in rows if r["kind"] == "receipt" and r["turn"] == ctx2["turn"]][0]
+    assert receipt2["previous"] == ISSUE
+    assert "invoked" not in receipt2
+
+    check_exit(route(project, "declare", "--token", ctx2["turn"], "--route", f"continue:{ISSUE}", session=s.id), 0)
+    s.stop()
+
+    turns = report(project)["turns"]
+    assert [(t["harness"], t["declared"], t["used"], t["verdict"]) for t in turns] == [
+        ("claude", ISSUE, [ISSUE], "routed"),
+        ("claude", f"continue:{ISSUE}", [], "routed"),
+    ]
+
+
+def test_codex_dollar_invocation_without_skill_read_stays_mismatch(project, install):  # noqa: F811
+    """Codex $<skill> (and /<skill>) and Claude $<skill> still need observed skill use."""
+    args, locators = install("milestone", "plugin", "plugin")
+    check_exit(setup(project, "apply", *args), 0)
+    plugin_root = locators[locators.index("--codex-plugin-root") + 1]
+    codex_s, claude_s = CodexSession(project, plugin_root), Session(project)
+
+    for prompt in (f"${ISSUE} question", f"/{ISSUE} question"):
+        token = codex_s.submit(prompt)
+        codex_declare(codex_s, token, ISSUE)
+        codex_s.stop()
+
+    claude_tok = claude_s.submit(f"${ISSUE} question")
+    declare(claude_s, claude_tok, ISSUE)
+    claude_s.stop()
+
+    rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
+    receipts = [r for r in rows if r["kind"] == "receipt"]
+    assert all("invoked" not in r for r in receipts)
+    turns = report(project)["turns"]
+    assert [(t["harness"], t["declared"], t["used"], t["verdict"]) for t in turns] == [
+        ("codex", ISSUE, [], "mismatch"),
+        ("codex", ISSUE, [], "mismatch"),
+        ("claude", ISSUE, [], "mismatch"),
+    ]
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_directive_requires_every_turn_and_uses_dvt_python(project, install, harness):  # noqa: F811
+    """Directive uses ${DVT_PYTHON:-python3} and requires declaring in every turn within budget."""
+    s = opted_in(project, install) if harness == "claude" else codex_opted_in(project, install)
+    fn = fire if harness == "claude" else codex_fire
+
+    def submit_ctx(prompt):
+        out, = [o for o in fn(project, SUBMIT, {"session_id": s.id, "prompt": prompt}) if o]
+        assert len(out.encode()) <= 2048
+        return json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])
+
+    def check_common(text):
+        assert "${DVT_PYTHON:-python3} .devtools/workflow-routing/prompt.py declare" in text
+        assert " python3 " not in text
+        lower = text.lower()
+        assert "every turn" in lower
+        assert "read-only" in lower and "short reply" in lower
+        assert "before any tool other than a read" in lower
+        assert "Gate: unknown." in text
+        assert "Routing grants no approval." in text
+
+    ctx1 = submit_ctx("What does this module do?")
+    check_common(ctx1["route"])
+    assert "--route <skill|continue:skill|read-only|clarify|none>." in ctx1["route"]
+    s.stop()
+
+    ctx2 = submit_ctx(f"/{ISSUE} question")
+    check_common(ctx2["route"])
+    assert f"--route {ISSUE}." in ctx2["route"]
+    if harness == "claude":
+        declare(s, ctx2["turn"], ISSUE)
+    else:
+        codex_declare(s, ctx2["turn"], ISSUE)
+        s.bash(f"cat {shlex.quote(str(s.skill_path(ISSUE)))}")
+    s.stop()
+
+    ctx3 = submit_ctx("ok, thanks")
+    check_common(ctx3["route"])
+    assert f"--route continue:{ISSUE} (default for follow-up; or <skill|read-only|clarify|none>)." in ctx3["route"]
+    s.stop()

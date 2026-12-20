@@ -880,7 +880,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - used_by: (none)
 - run_by: plugins.parity
 - tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py, tests/test_workflow_routing_turns.py
-- reread: 2026-12-20. Codex skill use counts only for a reader command on an existing installed SKILL.md, found through punctuation, cd and one nested shell; declare picks the session variable by the turn's harness; Codex Bash before the declaration reports unobservable (issue 233, phase 2 review round 1).
+- reread: 2026-12-20. The directive asks for a declaration in every turn and names ${DVT_PYTHON:-python3}; a Claude prompt that starts with /<installed skill> records that skill as invoked and counts it as used (issue 233, phase 3 live run).
 
 ## The component index
 
