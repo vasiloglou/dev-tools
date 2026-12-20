@@ -653,6 +653,37 @@ def test_synced_mapped_index_trial(project):
     assert action(repo, "advice") == ""
 
 
+def test_enable_refuses_project_reader_the_release_holds(project):
+    """Issue 236: a copy no delivery lists cannot read a workflow project."""
+    repo, _ = project
+    copy, delivered = "scripts/components_index.py", f"{UNIT}/plugin/{COMPONENT_INDEX}"
+    put(repo, ".planning/phases/01-first/01-PLAN.md", "# Phase 1\n")
+    put(repo, ".devtools/components_index.settings.json", json.dumps({"script_path": copy}))
+    for reader in ((PLUGIN/COMPONENT_INDEX).read_bytes(), b"# the reader of an earlier release\n"):
+        put(repo, copy, reader)
+        base = save(repo)
+        error = action(repo, "enable", "--target", base, "--root", "demo", code=2)
+        assert copy in error and "missing_reader" in error and delivered in error
+        assert "reconcile component index writer" not in error
+        assert (repo/copy).read_bytes() == reader and git(repo, "status", "--porcelain") == ""
+    git(repo, "rm", "-q", copy, ".devtools/components_index.settings.json")
+    base = save(repo)
+    result = json.loads(action(repo, "enable", "--target", base, "--root", "demo"))
+    assert result["status"] == "adoption-trial" and result["evidence_ok"]
+    assert delivered in result["written"]
+
+
+def test_enable_keeps_project_reader_without_a_workflow(project):
+    repo, _ = project
+    copy = "scripts/components_index.py"
+    put(repo, ".devtools/components_index.settings.json", json.dumps({"script_path": copy}))
+    put(repo, copy, (PLUGIN/COMPONENT_INDEX).read_bytes())
+    base = save(repo)
+    result = json.loads(action(repo, "enable", "--target", base, "--root", "demo"))
+    assert result["status"] == "adoption-trial" and result["evidence_ok"]
+    assert [row["path"] for row in result["checks"] if row["name"] == "index"] == [copy]
+
+
 def test_dirty_catalog_and_nested_sync_advice(project, tmp_path):
     repo, _ = project
     catalog = "docs/components/COMPONENTS.md"

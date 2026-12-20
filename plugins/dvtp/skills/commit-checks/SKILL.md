@@ -574,6 +574,15 @@ reconcile local edits separately. Never use the project's own bundle as the
 reference. Inspect the committed result again. Keep the workflow's existing
 reach gates and the project's capture choices.
 
+A project can hold its own copy of the component index reader, such as
+`${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py` named by `script_path` in
+`.devtools/components_index.settings.json`. If no delivery lists that copy
+and the project has a workflow, the reader stops there with `missing_reader`,
+and so does the commit hook. `enable` refuses that project and names the
+copy. Delete the copy and the `script_path` setting, commit and retry. Then
+run the delivered reader wherever the project's notes call the copy:
+`.devtools/commit-checks/plugin/skills/components/scripts/components_index.py`.
+
 1. Run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <release>/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main`. Substitute the actual PR target or a full offline commit. Show the maintainer each selectable command, source directory, scope and both endpoint bindings.
 2. Ask which roots to enable and whether to run the trial in this project's test environment. Run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <release>/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND` after that choice. Repeat `--root` for additional commands. For manual selection use `--root logical=path.py:callable` or a trailing colon for a script. Omit roots for an existing policy. Use `--include-path PATH` for each additional uncommitted source or evidence file to include.
 3. Report the proposed SHA, changed paths, obligation count and evidence status. Review and commit the reported project files through the usual workflow. A first adoption with missing receipts is advisory. On an enabled base, missing evidence exits 1. For an explicit deferral run `decline --project .`; use `reconsider --project .` to resume prompts. Preserve custom workflow and hook decisions.
