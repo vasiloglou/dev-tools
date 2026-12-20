@@ -809,7 +809,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +15 more (graph.md)
 - run_by: plugins.release
 - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
-- reread: 2026-12-19. Pin the reviewed workflow-routing SKILL.md bytes and expect the Claude turn observer and skills.json in a Claude setup (issue 233).
+- reread: 2026-12-20. Pin the corrected workflow-routing SKILL.md bytes after review round phase-1-r2 (issue 233).
 
 ### plugins.release
 - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax and the reviewed workflow entry and first-search probes. Pin the catalog and runner that exercise delegated usage in both packages, including the isolated accounting preview. Verify the runner and catalog pins covering external launch accounting. Verify the paired roadmap instructions.
@@ -823,7 +823,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - also_runs: plugins.parity
 - tests: tests/test_release_plugins.py
 - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
-- reread: 2026-12-19. Verify the catalog and runner digests refreshed for the Claude turn observer before tagging.
+- reread: 2026-12-20. Verify the catalog and runner digests refreshed after review round phase-1-r2 before tagging.
 
 ## Taking the skills into a project
 
@@ -876,7 +876,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - used_by: (none)
 - run_by: plugins.parity
 - tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py, tests/test_workflow_routing_turns.py
-- reread: 2026-12-19. A receipt only where the observer is bound; a Stop settles a turn that keeps its rows until the next receipt; declare checks the session and accepts plugin-qualified names; the vocabulary comes only from a skills.json that matches its receipt digest.
+- reread: 2026-12-20. The observer binding check runs inside the existing error handling in the prompt hook and the guard denial, so the hook alarm there never changes the hook's answer.
 
 ## The component index
 
@@ -1182,7 +1182,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: plugins.release -> plugins.build
 - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
-- reread: 2026-12-19. Align release and CI pins with the refreshed parity catalog and runner.
+- reread: 2026-12-20. Align release and CI pins with the parity catalog and runner refreshed after phase-1-r2.
 
 ### subsystem.rule_check
 - does: For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.

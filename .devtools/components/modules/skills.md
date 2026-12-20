@@ -2685,16 +2685,16 @@ Read worktree-bound context, guard native writes, and maintain the turn-route le
 | `route_cli(argv)` | function | 1077 | (no docstring) |
 | `event_root(event, script, name)` | function | 1099 | (no docstring) |
 | `context(event, harness, script)` | function | 1111 | (no docstring) |
-| `observe(event, harness, script)` | function | 1156 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 1164 | Read bounded regular blob bytes from a Git revision. |
-| `plan_approval_revision(root, planning, head, phase)` | function | 1177 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
-| `roadmap_gate(root, planning, head)` | function | 1213 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 1277 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 1330 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 1362 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 1398 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 1449 | (no docstring) |
-| `main(argv)` | function | 1453 | (no docstring) |
+| `observe(event, harness, script)` | function | 1157 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 1165 | Read bounded regular blob bytes from a Git revision. |
+| `plan_approval_revision(root, planning, head, phase)` | function | 1178 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
+| `roadmap_gate(root, planning, head)` | function | 1214 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 1278 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 1331 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 1363 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 1399 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 1450 | (no docstring) |
+| `main(argv)` | function | 1454 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup

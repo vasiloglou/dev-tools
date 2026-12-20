@@ -1133,10 +1133,11 @@ def context(event, harness, script):
             "phase": phase, "gate": gate}
     if record:
         data["milestone"], data["revision"] = record
-    if (isinstance(event.get("session_id"), str) and event["session_id"]
-            and opt_in(root, harness, script, observe=True)):
+    if isinstance(event.get("session_id"), str) and event["session_id"]:
+        token = None
         try:
-            token = receipt(root, harness, event, workflow=workflow, phase=phase, gate=gate)
+            if opt_in(root, harness, script, observe=True):
+                token = receipt(root, harness, event, workflow=workflow, phase=phase, gate=gate)
         except LOOKUP_ERRORS:
             token = None
         if token:
@@ -1433,10 +1434,10 @@ def write_guard(event, harness, script):
             return None
     except LOOKUP_ERRORS:
         reason = "cannot verify every write destination while " + reason
-    if (isinstance(event.get("session_id"), str) and event["session_id"]
-            and opt_in(root, harness, script, observe=True)):
+    if isinstance(event.get("session_id"), str) and event["session_id"]:
         try:
-            record_guard(root, harness, event, denied=True)
+            if opt_in(root, harness, script, observe=True):
+                record_guard(root, harness, event, denied=True)
         except LOOKUP_ERRORS:
             pass
     return {"hookSpecificOutput": {"hookEventName": GUARD, "permissionDecision": "deny",

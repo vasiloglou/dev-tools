@@ -880,12 +880,16 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>Stop</code> observer bound to the companion's digest, and writes the
     installed skill names to <code>.devtools/workflow-routing/skills.json</code>.
     Each prompt's context carries a turn token and the
-    <code>prompt.py declare</code> command that records the turn's route. The
+    <code>prompt.py declare</code> command that records the turn's route.
+    <code>declare</code> reads the session from <code>CLAUDE_CODE_SESSION_ID</code>,
+    which Claude Code sets for its Bash tool, and refuses without it. The
     observer keeps tool names and installed skill names, never prompt text, in
     a private journal under the Git common directory. To see each turn's
     declared route, the skills it used and its verdict, run the command below.
-    Without the observer it prints <code>no journal for this worktree</code>,
-    and doctor names the missing step.</p>
+    Before any prompt hook has run it prints
+    <code>no journal for this worktree</code>. If the observer is missing,
+    turns stay <code>open</code> or <code>unsettled</code>, and doctor names
+    the missing step.</p>
 <pre class="code">python3 .devtools/workflow-routing/prompt.py report --last 20</pre>
   <p>For guard changes and upgrades, select every active delivery explicitly.
     To disable a route or move between plugin and sync, use that client's current setup script
