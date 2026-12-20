@@ -58022,6 +58022,23 @@
         "stdout": ""
       }
     },
+    "6f4615a0913c7d5b80f4caf5ba28824192dffc7b9251af36d23f5cd03263f9b5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 240, skills/commit-checks/scripts/install.py:delivery_sources (removed_arm, base line 96, base 2b97da24). Retained and extended: the delivered plugin pattern tuple keeps every earlier pattern and adds skills/workflow-routing/scripts/prompt.py, so the delivered copy verifies the routed prompt hook as the installed plugin does. Exercised by test_delivered_and_installed_copies_verify_the_routing_companion in tests/test_workflow_routing_setup.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6f4b3083fecad055e6826991143610dc4bcbce8fd579b4d044afc3331d1d9a37": {
       "disposition": "Probes.install at 903, json.dumps. Serialize project enablement and the project-wide disable flag before writing Claude settings. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
       "head": {

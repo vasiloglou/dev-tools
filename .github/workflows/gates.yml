@@ -95,7 +95,15 @@ jobs:
         name: Check the component index
         run: python3 plugins/dvtm/skills/components/scripts/components_index.py --check --strict
       - name: Verify the proposed revision admits a milestone
-        run: python3 plugins/dvtm/skills/components/scripts/ontology_admission.py start --kind milestone --target ci-ownership-check
+        env:
+          DEVTOOLS_COMPONENT_SCOPE_APPROVAL: ${{ vars.DEVTOOLS_COMPONENT_SCOPE_APPROVAL }}
+        run: |
+          # Only the owner-held repository variable approves scope.json here, as check.py
+          # does for a committed range. Empty, it adds nothing and the reader refuses.
+          if [ -n "$DEVTOOLS_COMPONENT_SCOPE_APPROVAL" ]; then
+            git config --local --add devtools.componentScopeApproval "$DEVTOOLS_COMPONENT_SCOPE_APPROVAL"
+          fi
+          python3 plugins/dvtm/skills/components/scripts/ontology_admission.py start --kind milestone --target ci-ownership-check
 
   commits:
     if: github.event_name == 'workflow_dispatch' && inputs.pr_number
