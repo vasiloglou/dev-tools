@@ -471,6 +471,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - raise version: plugins.release
 - raw review diff: review.rounds
 - reach_probe.py). pin the verifier to the comparison base and enforce cumulative and phase-local obligations using a phase start retained across branch renames (reach_gate.py). remove temporary report output when publication fails and preserve the previous destination. report machine-readable project upgrade options: commits.check
+- read current claude prompt: coders.capture
 - read file blob: coders.attribution
 - read prompt hook context: routing.prompt
 - read the upstream tree: sync.copies
@@ -739,8 +740,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - reread: 2026-12-17. Validate agy review measurements through launch journal import and snapshot replay.
 
 ### coders.capture
-- does: Install stable Codex hooks after approval, check private journal placement and refresh the capture pair from the selected dvt Git installation. Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion. On missing local entry, diagnose one matching open run in a registered sibling worktree from the same journal. Skip malformed sibling keys and bindings and registered paths that cannot have a journal key (usage_capture.py). Bind entry to the current launcher turn and distinguish an open driver in another checkout. Preserve historical queries and verify governed admission separately. The delegate command binds native descendant events to a private scope and records closure separately from driver turns. Validate the initial Codex turn and reject mismatched child traces before journal updates. Register opted-in external helpers and reviewers before dispatch, retain incremental usage and settle private launch receipts across restarts.
-- verbs: update Codex usage hooks, capture live token usage, arm phase journal, bind worktree phase, capture model responses, capture reviewer usage, record interrupted turn, verify phase capture, fresh driver turn
+- does: Install stable Codex hooks after approval, check private journal placement and refresh the capture pair from the selected dvt Git installation. Bind interactive turns and reviewer launches to a private journal and retain allowlisted usage. check_phase verifies the exact implementation session, run and activation at numbered milestone phase entry and completion. On missing local entry, diagnose one matching open run in a registered sibling worktree from the same journal. Skip malformed sibling keys and bindings and registered paths that cannot have a journal key (usage_capture.py). Bind entry to the current launcher turn and distinguish an open driver in another checkout. For Claude Code, bind hooks by the event's prompt_id, record the submit event's transcript under the hook's trace root (trace_path) and read the current prompt for entry from that recorded transcript only, failing closed (claude_current_prompt), when no launcher turn is supplied. Preserve historical queries and verify governed admission separately. The delegate command binds native descendant events to a private scope and records closure separately from driver turns. Validate the initial Codex turn and reject mismatched child traces before journal updates. Register opted-in external helpers and reviewers before dispatch, retain incremental usage and settle private launch receipts across restarts.
+- verbs: update Codex usage hooks, capture live token usage, arm phase journal, bind worktree phase, capture model responses, capture reviewer usage, record interrupted turn, verify phase capture, fresh driver turn, read current Claude prompt
 - status: canonical
 - modules: skills/coders/scripts/codex_hooks.py, skills/coders/scripts/usage_capture.py
 - uses: (none)
@@ -748,7 +749,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: commits.check, milestone.grants, phase.state, plugins.parity
 - part_of: subsystem.measured_turn
 - tests: tests/test_codex_hooks.py, tests/test_usage_capture.py, tests/test_governed_completion.py
-- reread: 2026-12-17. Count completed agy response usage once and preserve missing usage as a gap.
+- reread: 2026-12-19. Bind Claude Code driver turns by prompt_id without a launcher, reading only the transcript the submit hook recorded (issue 231, review pr-232-r1).
 
 ### coders.controller
 - does: Qualify and drive one bounded Codex turn, verify native phase evidence and mediate writes to authorized files. Bind the installed provider and validate the route before admission. Check fresh private completion, receipt consistency and the current repair or recovery stage before advancing the workflow through independent review and close. Settle audited reservations before recovery. Check the active turn ID at entry and again before authorizing each write.
@@ -1055,7 +1056,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - run_by: plugins.parity
 - also_runs: phase.state, routing.setup, coders.controller
 - tests: tests/test_process_roadmap.py, tests/test_plugin_parity.py, tests/test_plugins.py, tests/test_sync.py, tests/test_process_roadmap_dispatch.py, tests/test_dispatch_delivery.py
-- reread: 2026-12-17. Check controller capacity against both approved limits and authorize requalification through the existing worker debits.
+- reread: 2026-12-19. A lone -h or --help prints usage and exits 0 instead of reading it as a roadmap name.
 
 ### milestone.permissions
 - does: Compare one milestone action with complete alternatives and report eligibility or changed fields without granting permission.
@@ -1171,7 +1172,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
 - members_uses: (none)
 - flow: coders.controller -> coders.usage -> coders.capture
 - notes: The controller uses the accounting helpers to verify the checkout and read the journal. Capture arms the worktree, records the matching events and uses the accounting reader for native model observations.
-- reread: 2026-12-17. Confirmed startup refusals preserve work capacity. Measured launches and independent reviews share the milestone spending limit.
+- reread: 2026-12-19. A Claude Code driver now binds by prompt_id and its entry reads only the transcript the submit hook recorded; the subsystem's entry and completion contract is unchanged.
 
 ### subsystem.release
 - does: Build, compare and release dvtm and dvtp from a common renderer. Use the inventory to check exports before writing a new version or creating a tag. Require complete results from the pinned parity runner for both plugins, including the offline plan review fixture, before tagging. The installed probes cover both approval and refusal when a decision relies on existing behavior. Check the installed Prove workflow and its case inventory in both release and CI gates. The paired checks include native child usage and refusal cases. Paired probes check single-writer review dispatch and helper recovery boundaries.

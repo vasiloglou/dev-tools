@@ -2641,3 +2641,21 @@ def test_pr190_round19_status(story, capsysbinary, case):
         assert fields["next"] == "reconcile-effects"
     else:
         assert "live=unavailable" in out and fields["worker"] == "?"
+
+
+@pytest.mark.parametrize("flag", ["--help", "-h"])
+def test_help_prints_usage_without_reading_a_roadmap(tmp_path, flag):
+    import subprocess
+    result = subprocess.run([sys.executable, "-I", "-B", str(ENTRY), flag], cwd=tmp_path,
+                            capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert result.stderr == ""
+    assert result.stdout.startswith("usage: roadmap.py NAME [preview|status|run|resume]")
+    assert "--harness" in result.stdout and "--select" in result.stdout and "--workers" in result.stdout
+
+
+def test_a_help_flag_after_the_name_is_still_an_invalid_option(tmp_path, capsys):
+    main = runpy.run_path(str(ENTRY))["main"]
+    os.chdir(tmp_path)
+    assert main([NAME, "--help"]) == 2
+    assert capsys.readouterr().err == "error invalid-option\n"
