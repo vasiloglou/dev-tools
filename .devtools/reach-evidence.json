@@ -134294,6 +134294,23 @@
         "stdout": ""
       }
     },
+    "ff21c38b5fb0c4b607b0ff90ee5f07bf9d701aa957db297d0bcb83ab0398c1ce": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 240, skills/commit-checks/scripts/install.py:delivery_sources (removed_arm, base line 96, base 2b97da24, with the re-pinned PR workflow and parity runner). Retained and extended: the delivered plugin pattern tuple keeps every earlier pattern and adds skills/workflow-routing/scripts/prompt.py, so the delivered copy verifies the routed prompt hook as the installed plugin does. Exercised by test_delivered_and_installed_copies_verify_the_routing_companion in tests/test_workflow_routing_setup.py. Compare build --check at both endpoints for package consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ff54d3fd51ff5c568adcea9f52bfb35c417b22ed1a1b77a082273859daf56416": {
       "base": {
         "argv": [
