@@ -47,3 +47,14 @@ Scope trims, applied in each phase's spec as owner-ruled deferrals:
   reading the journal and the transcript; there is no automated grader.
 
 Declined: none. Phase 1 stops at edced280, verified and not attested.
+
+## 2026-12-20: native phase checker dropped
+
+Owner instruction, in chat: "drop it", after the native checker (phase_tool.py
+milestone) refused to start phase 2 without a verified phase 1 record, which
+needs agy usage evidence that cannot be observed. For phase 2, phase 3 and the
+close, no phase-N-approval.json, phase-N-progress.json, verification.json or
+attestation is written. Each phase keeps its spec, a ruling recorded in the
+spec, focused tests, one independent review round and a plain numbered
+record. Phase 1 gets a plain record now; its committed native files stay as
+history.
