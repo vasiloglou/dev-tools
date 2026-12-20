@@ -2459,3 +2459,29 @@ def test_required_index_lifecycle(tmp_path, project):
     verify_entry_fixture(project, scripts, component="host.greeting", positive="welcome visitor")
     assert inspect(0) == "Ready" and "host/, tools/" in catalog.read_text()
     assert json.loads(settings.read_text())["docs_dir"] == "map"
+
+
+@pytest.mark.parametrize("harness", DESTINATIONS)
+def test_delivered_and_installed_copies_verify_the_routing_companion(tmp_path, project, monkeypatch, harness):
+    """Issue 240: the commit-checks copy and the installed plugin must agree on the routed prompt hook."""
+    plugin = paired_plugin(tmp_path, "dvtp")
+    client_settings(project, harness, dvtp=True)
+    roots = (f"--{harness}-plugin-root", plugin)
+    check_exit(installed_setup(project, plugin, "apply", "--workflow", "phase", f"--{harness}", "plugin", *roots), 0)
+    unit = project / ".devtools/commit-checks"
+    runpy.run_path(str(plugin / "skills/commit-checks/scripts/install.py"))["deliver"](unit, "plugin")
+    monkeypatch.chdir(project)
+    verdicts = {}
+    for copy in (plugin, unit / "plugin"):
+        index = runpy.run_path(str(copy / "skills/components/scripts/components_index.py"))
+        assert index["PLUGIN"] == copy
+        workflow, routing = index["workflow_route"](project.resolve(), None)
+        assert workflow == "phase"
+        verdicts[copy] = index["verified_routing_companion"](project.resolve(), routing, *index["sync_sources"](project))
+    assert verdicts == {plugin: True, unit / "plugin": True}
+    # The delivered companion source is the bound one: a changed copy no longer verifies.
+    delivered = unit / "plugin/skills/workflow-routing/scripts/prompt.py"
+    delivered.write_bytes(delivered.read_bytes() + b"# changed\n")
+    index = runpy.run_path(str(unit / "plugin/skills/components/scripts/components_index.py"))
+    _, routing = index["workflow_route"](project.resolve(), None)
+    assert index["verified_routing_companion"](project.resolve(), routing, *index["sync_sources"](project)) is False
