@@ -2911,6 +2911,41 @@ def test_scope_approval_fresh_clone_ci_job(scoped, tmp_path):
     assert "ambiguous_scope" in run(clone, "bash", "-e", "-c", script, code=1, env=job)
 
 
+def test_scope_approval_plugin_job_admission_wiring(tmp_path):
+    """PR 241: the Plugin checks admission step takes the approval from the repository variable alone."""
+    import textwrap
+
+    gates = (ROOT / ".github/workflows/gates.yml").read_text()
+    step = gates.split("      - name: Verify the proposed revision admits a milestone\n", 1)[1]
+    head, body = step.split("        run: |\n", 1)
+    assert head.strip() == "env:\n          DEVTOOLS_COMPONENT_SCOPE_APPROVAL: ${{ vars.DEVTOOLS_COMPONENT_SCOPE_APPROVAL }}"
+    script = textwrap.dedent(body.split("\n\n", 1)[0])
+    assert "ontology_admission.py start --kind milestone --target ci-ownership-check" in script
+    repo = tmp_path / "runner checkout"
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    # Stand in for the admission: report the approvals the reader would see in local config.
+    shim = bin_dir / "python3"
+    shim.write_text("#!/bin/sh\ngit config --local --get-all devtools.componentScopeApproval || echo none\n")
+    shim.chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != SCOPE_VAR}
+    env["PATH"] = f"{bin_dir}{os.pathsep}{env['PATH']}"
+    approval = '{"owner":"o","scope_sha256":["' + "a" * 64 + '"]}'
+
+    def admit(**extra):
+        done = subprocess.run(["bash", "-e", "-c", script], cwd=repo, env={**env, **extra},
+                              capture_output=True, text=True)
+        assert done.returncode == 0, done
+        subprocess.run(["git", "-C", repo, "config", "--local", "--unset-all",
+                        "devtools.componentScopeApproval"], capture_output=True)
+        return done.stdout.strip()
+
+    assert admit(**{SCOPE_VAR: approval}) == approval
+    assert admit(**{SCOPE_VAR: ""}) == "none"
+    assert admit() == "none"
+
+
 def test_scope_approval_examples_template_pins_the_delivered_checker():
     """phase-1-r1 F2: the examples copy must pin the checker it delivers, as the reference does."""
     pin = re.compile(r'"(check\.py|regex_review\.py)": "([0-9a-f]{64})"')

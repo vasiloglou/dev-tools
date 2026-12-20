@@ -90,6 +90,8 @@ def delivery_sources(origin, adoption):
         package = [plugin / manifest]
         for pattern in ("skills/components/scripts/*.py", "skills/components/scripts/*.orm.json", "skills/components/references/*-rules.json",
                         "skills/workflow-routing/scripts/setup.py", "skills/workflow-routing/scripts/hook_setup.py",
+                        # The routed prompt hook is verified against its sibling source (issue 240).
+                        "skills/workflow-routing/scripts/prompt.py",
                         "skills/process-phase/scripts/*.py", "skills/process-phase/scripts/gates.json",
                         "skills/process-phase/references/*.md", "skills/process-phase/templates/**/*.md",
                         "skills/process-phase/templates/**/*.txt"):
