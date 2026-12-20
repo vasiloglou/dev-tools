@@ -7,7 +7,8 @@ amended the same day (agy coder, Claude Code reviewer); D3 amended the same
 day (route code folded into `prompt.py`, finding F1 in §12); amended again
 the same day after review round phase-1-r1 (owner “Approve as proposed”: the
 dispositions in §12 R1–R10); amended again the same day after T9 (owner
-“yes”: finding F4 in §12). The
+“yes”: finding F4 in §12); amended again after review round phase-1-r2
+(owner “Approve as proposed”: the dispositions in §12 R2-F1 to R2-S3). The
 ruling in [phase-1-ruling.md](phase-1-ruling.md) binds these exact bytes. Implementation
 started at the phase-start checkpoint; see §12.
 
@@ -74,10 +75,12 @@ none for the rule; it is new. Independent expected results are the §8 T2
 table rows, written before code. Refusal control: T3. Bypass control: the T1
 declaration-only turn must not be `routed`.
 
-dvt-premises {"claims":{"skill-payload":{"kind":"assumption","statement":"Claude Code PostToolUse for the Skill tool carries tool_name Skill and the skill name in tool_input.skill."},"isolated-path":{"kind":"assumption","statement":"python -I leaves the script directory off sys.path, so the journal code must live in the companion file itself."}},"depends":[]}
+dvt-premises {"claims":{"skill-payload":{"kind":"assumption","statement":"Claude Code PostToolUse for the Skill tool carries tool_name Skill and the skill name in tool_input.skill."},"isolated-path":{"kind":"assumption","statement":"python -I leaves the script directory off sys.path, so the journal code must live in the companion file itself."},"session-env":{"kind":"assumption","statement":"Claude Code sets CLAUDE_CODE_SESSION_ID in its Bash tool's environment to the session_id its hooks receive, so prompt.py declare can bind a token to its session."}},"depends":[]}
 
-Both are assumptions: the synthetic tests feed the payload shape directly, and
-phase 3's live run is the first observation of it. A different field name
+All three are assumptions: the synthetic tests feed the payload shape and the
+session variable directly, and phase 3's live run is the first observation of
+them. Without the variable every declaration is refused and turns report
+`unrouted`. A different field name
 changes one adapter line, not the design.
 
 ## 5. Goal
@@ -357,3 +360,19 @@ Review round [phase-1-r1](reviews/phase-1-r1/FINDINGS.md), owner ruling
 - **R9** completeness: no GND model rule; `verdict` is the sole owner (§4).
 - **R10** completeness: tests for compaction, `report --last`, text rows and
   `effective_handlers(observer=True)` come with the fixes.
+
+Review round [phase-1-r2](reviews/phase-1-r2/FINDINGS.md), owner ruling
+2026-12-20 “Approve as proposed”:
+
+- **R2-F1** hardening: with the observer removed from settings, prompts still
+  get receipts and the report shows those turns `open` or `unsettled`; the
+  documents say so instead of “no journal”, which stays the answer when no
+  prompt hook has run.
+- **R2-F2** blocking: the observer binding check runs inside the existing
+  error handling in `context` and in the guard's denial path, so the hook
+  alarm there never changes the hook's answer.
+- **R2-F3** completeness: the `session-env` premise above; the documents name
+  `CLAUDE_CODE_SESSION_ID`.
+- **R2-S1 to R2-S3** rejected: committed records are not edited, approval
+  paths are retained, and the native verifier reads exactly the approved
+  requirement commands.
