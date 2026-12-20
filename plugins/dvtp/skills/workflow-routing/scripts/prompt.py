@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import shlex
 import signal
 import stat
 import subprocess
@@ -725,9 +726,15 @@ def session_hash(session_id):
     return hashlib.sha256(session_id.encode("utf-8")).hexdigest()[:16] if isinstance(session_id, str) and session_id else None
 
 
-def directive(token):
+def directive(token, active=None, explicit=None, gate=None):
+    if explicit:
+        route = explicit
+    elif active:
+        route = f"continue:{active} (default for follow-up; or <skill|read-only|clarify|none>)"
+    else:
+        route = "<skill|continue:skill|read-only|clarify|none>"
     return (f"Before any tool other than a read, run: python3 .devtools/workflow-routing/prompt.py "
-            f"declare --token {token} --route <skill|continue:skill|read-only|clarify|none>")
+            f"declare --token {token} --route {route}. Gate: {gate or 'unknown'}. Routing grants no approval.")
 
 
 def sanitize_tool(name):
@@ -797,6 +804,31 @@ def _match_skill(root, harness, raw_skill):
 
 def resolve_skill(root, harness, raw_skill):
     return _match_skill(root, harness, raw_skill) or "other"
+
+
+def _explicit_skill(root, harness, prompt):
+    if not isinstance(prompt, str):
+        return None
+    words = prompt.split(None, 1)
+    if not words or words[0][:1] not in ("/", "$"):
+        return None
+    return _match_skill(root, harness, words[0][1:])
+
+
+def _codex_skill_command(root, command):
+    try:
+        tokens = shlex.split(command)
+    except ValueError:
+        return None
+    skills = None
+    for token in tokens:
+        if token.endswith("/SKILL.md") and "\x00" not in token:
+            name = Path(token).parent.name
+            if skills is None:
+                skills = installed_skills(root)
+            if name in skills:
+                return name
+    return None
 
 
 def _open_private(path, flags):
@@ -885,17 +917,20 @@ def verdict(turn):
         return "unsettled" if turn.get("superseded") else "open"
     if turn.get("guard_denied"):
         return "gate-skipped"
-    declared = turn.get("declared")
+    declared, codex = turn.get("declared"), turn.get("harness") == "codex"
     tools, used, at = turn.get("tools") or [], turn.get("used") or [], turn.get("declared_at_index")
-    if declared is not None and at is not None and any(t not in READ_TOOLS for t in tools[:at]):
+    if declared is not None and at is not None and any(
+            t not in READ_TOOLS and not (codex and t == "Bash") for t in tools[:at]):
         return "late-route"
     if declared is None:
         return "unrouted"
     if turn.get("explicit") and declared != turn["explicit"]:
         return "mismatch"
     if declared in ("read-only", "clarify"):
-        non_read = any(t not in READ_TOOLS for i, t in enumerate(tools) if not (i == at and t == "Bash"))
-        return "mismatch" if used or non_read else declared
+        non_read = [t for i, t in enumerate(tools) if t not in READ_TOOLS and not (i == at and t == "Bash")]
+        if used or any(not (codex and t == "Bash") for t in non_read):
+            return "mismatch"
+        return "unobservable" if non_read else declared
     if declared == "none":
         return "mismatch" if used else "lane"
     if declared.startswith("continue:"):
@@ -964,11 +999,12 @@ def load_turns(rows, wt):
     return turns
 
 
-def receipt(root, harness, event, *, workflow="unknown", phase="unknown", gate="unknown"):
+def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown", gate="unknown"):
     sess = session_hash(event.get("session_id") if isinstance(event, dict) else None)
     if sess is None:
-        return None
+        return None, None, None
     root, wt = Path(root).resolve(), worktree_hash(root)
+    explicit = _explicit_skill(root, harness, event.get("prompt") if isinstance(event, dict) else None)
     with _journal_lock(journal_dir(root)) as journal_path:
         rows = _parse_journal(journal_path) if journal_path.exists() else []
         sess_turns = [t for t in load_turns(rows, wt) if t["session"] == sess]
@@ -976,13 +1012,20 @@ def receipt(root, harness, event, *, workflow="unknown", phase="unknown", gate="
         token = secrets.token_hex(8)
         while token in used_tokens:
             token = secrets.token_hex(8)
+        previous = _active_skill(sess_turns[-1]) if sess_turns else None
         row = {"v": 1, "kind": "receipt", "turn": token, "session": sess, "harness": harness, "worktree": wt,
                "ordinal": sum(1 for t in sess_turns if t["has_receipt"]) + 1, "workflow": workflow, "phase": phase,
-               "gate": gate, "previous": _active_skill(sess_turns[-1]) if sess_turns else None, "at": int(time.time())}
+               "gate": gate, "previous": previous, "at": int(time.time())}
+        if explicit is not None:
+            row["explicit"] = explicit
         rows.append(row)
         compacted = _compact_rows(rows, wt)
         _write_rows(journal_path, compacted if compacted is not None else [row], append=compacted is None)
-    return token
+    return token, previous, explicit
+
+
+def receipt(root, harness, event, *, workflow="unknown", phase="unknown", gate="unknown"):
+    return _record_receipt(root, harness, event, workflow=workflow, phase=phase, gate=gate)[0]
 
 
 def _append_event(root, row):
@@ -1000,9 +1043,13 @@ def record_observe(root, harness, event):
            "harness": harness, "worktree": worktree_hash(root), "at": int(time.time())}
     if name == "PostToolUse":
         row["tool"] = sanitize_tool(event.get("tool_name"))
+        inputs = event.get("tool_input")
         if row["tool"] == "Skill":
-            inputs = event.get("tool_input")
             row["skill"] = resolve_skill(root, harness, inputs.get("skill") if isinstance(inputs, dict) else None)
+        elif (harness == "codex" and row["tool"] == "Bash"
+              and isinstance(inputs, dict) and isinstance(inputs.get("command"), str)):
+            if (skill := _codex_skill_command(root, inputs["command"])) is not None:
+                row["tool"], row["skill"] = "Skill", skill
     return _append_event(root, row)
 
 
@@ -1031,7 +1078,7 @@ def declare(root, token, route_value):
         raise Refusal("unknown token")
     if not isinstance(route_value, str):
         raise Refusal(f"route outside installed vocabulary: {route_value}")
-    sess = session_hash(os.environ.get("CLAUDE_CODE_SESSION_ID"))
+    sess = session_hash(os.environ.get("CLAUDE_CODE_SESSION_ID") or os.environ.get("CODEX_THREAD_ID"))
     folder = journal_dir(root)
     if not (folder / JOURNAL_NAME).exists():
         raise Refusal("unknown token")
@@ -1134,14 +1181,14 @@ def context(event, harness, script):
     if record:
         data["milestone"], data["revision"] = record
     if isinstance(event.get("session_id"), str) and event["session_id"]:
-        token = None
+        token = active = explicit = None
         try:
             if opt_in(root, harness, script, observe=True):
-                token = receipt(root, harness, event, workflow=workflow, phase=phase, gate=gate)
+                token, active, explicit = _record_receipt(root, harness, event, workflow=workflow, phase=phase, gate=gate)
         except LOOKUP_ERRORS:
             token = None
         if token:
-            candidate = dict(data, turn=token, route=directive(token))
+            candidate = dict(data, turn=token, route=directive(token, active, explicit, gate))
             probe = {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": json.dumps(candidate)}}
             if len(json.dumps(probe).encode()) + 1 <= 2048:
                 data = candidate
@@ -1155,7 +1202,7 @@ def context(event, harness, script):
 
 
 def observe(event, harness, script):
-    name = event.get("hook_event_name") if harness == "claude" and isinstance(event, dict) else None
+    name = event.get("hook_event_name") if harness in TOOLS and isinstance(event, dict) else None
     root = event_root(event, script, name) if name in OBSERVE_EVENTS else None
     if root and opt_in(root, harness, script, observe=True):
         record_observe(root, harness, event)

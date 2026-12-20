@@ -876,13 +876,16 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>.claude/skills/</code> for Claude Code. Routing setup owns its delimited
     block, the import it adds and <code>.devtools/workflow-routing.json</code>.
     The adopting repository owns the remaining instructions and project policy.</p>
-  <p>For Claude Code, apply also registers a <code>PostToolUse</code> and a
+  <p>For Claude Code and Codex, apply also registers a <code>PostToolUse</code> and a
     <code>Stop</code> observer bound to the companion's digest, and writes the
     installed skill names to <code>.devtools/workflow-routing/skills.json</code>.
     Each prompt's context carries a turn token and the
     <code>prompt.py declare</code> command that records the turn's route.
     <code>declare</code> reads the session from <code>CLAUDE_CODE_SESSION_ID</code>,
-    which Claude Code sets for its Bash tool, and refuses without it. The
+    or <code>CODEX_THREAD_ID</code> in Codex, and refuses without either. In
+    Codex a skill counts as used when a shell command reads its installed
+    <code>SKILL.md</code>; a Codex <code>read-only</code> turn that runs other
+    shell commands reports <code>unobservable</code>. The
     observer keeps tool names and installed skill names, never prompt text, in
     a private journal under the Git common directory. To see each turn's
     declared route, the skills it used and its verdict, run the command below.

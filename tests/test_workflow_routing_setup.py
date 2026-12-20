@@ -184,9 +184,8 @@ def test_a2_preserves_existing_instructions_hooks_and_planning(
     after = snapshot(project)
     for name, value in before.items():
         if name in hook_files and after[name] != value:
-            # Claude Code also gets the turn observer (prompt-skill-routing phase 1).
-            observed = {"PostToolUse", "Stop"} if name == Path(".claude/settings.json") else set()
-            assert set(json.loads(after[name][1])["hooks"]) == {"UserPromptSubmit"} | observed
+            # Both harnesses also get the turn observer (prompt-skill-routing phases 1 and 2).
+            assert set(json.loads(after[name][1])["hooks"]) == {"UserPromptSubmit", "PostToolUse", "Stop"}
         elif name != Path("AGENTS.md"):
             assert after[name] == value, name
     assert original.encode() in after[Path("AGENTS.md")][1]
@@ -1280,7 +1279,7 @@ def test_parity_upgrade(project, tmp_path, revision, workflow, client, provider)
     if revision == ORIGINAL_ROUTING:
         hooks["PreToolUse"] = [state["guards"][client]]
     hooks.update({event: [rule] for event, rule in state.get("observers", {}).get(client, {}).items()})
-    assert set(state.get("observers", {}).get(client, {})) == ({"PostToolUse", "Stop"} if client == "claude" else set())
+    assert set(state.get("observers", {}).get(client, {})) == {"PostToolUse", "Stop"}
     assert json.loads((project / native).read_bytes())["hooks"] == hooks
     assert (project / COMPANION).read_bytes() == (plugin / PLUGIN_ENTRY).with_name("prompt.py").read_bytes()
     check_exit(installed_setup(project, plugin, "doctor", *roots), 0)
@@ -1696,7 +1695,8 @@ def test_paired_sync_ownership(project, tmp_path, install, caller):
     check_exit(invoke(synced, project, "apply", "--project", ".", *options), 0)
     check_exit(installed_setup(project, plugin, "doctor", *roots), 0)
     assert not json.loads((project / ".claude/settings.json").read_bytes())["hooks"]
-    assert set(json.loads((project / ".codex/hooks.json").read_bytes())["hooks"]) == {"UserPromptSubmit", "PreToolUse"}
+    assert set(json.loads((project / ".codex/hooks.json").read_bytes())["hooks"]) == {
+        "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"}
 
 
 def test_paired_sync_replacement(project, tmp_path, install):
@@ -1791,7 +1791,7 @@ def test_paired_setup(tmp_path, project, provider, workflow, harness):
     receipt = json.loads((project / HOOK_RECEIPT).read_bytes())["current"]
     assert receipt["config"] == config
     observers = receipt.get("observers", {}).get(harness, {})
-    assert set(observers) == ({"PostToolUse", "Stop"} if harness == "claude" else set())
+    assert set(observers) == {"PostToolUse", "Stop"}
     assert json.loads(settings.read_bytes())["hooks"] == {
         "UserPromptSubmit": [receipt["handlers"][harness]], **{event: [rule] for event, rule in observers.items()}}
     assert set(receipt["handlers"]) == {harness}
@@ -2537,3 +2537,71 @@ def test_skill_observer_refuses_an_unnamed_skill(project, install, claude):
     assert result.returncode != 0
     assert f"invalid skill name: {bad!r}" in result.stdout + result.stderr
     assert snapshot(project) == before
+
+
+@pytest.mark.parametrize("workflow", PLUGINS)
+@pytest.mark.parametrize("codex", ("plugin", "sync"))
+def test_codex_observer(project, install, workflow, codex):
+    """T9: Codex observer registers and doctors in both plugins and sync; tampering is reported."""
+    args, locators = install(workflow, codex, "disabled")
+    write(project, ".agents/skills/own-skill/SKILL.md", "---\nname: own-skill\n---\n")
+    before = snapshot(project)
+    check_exit(setup(project, "preview", *args), 0)
+    assert snapshot(project) == before
+    check_exit(setup(project, "apply", *args), 0)
+    companion = project / COMPANION
+    digest = hashlib.sha256(companion.read_bytes()).hexdigest()
+    hooks_path = project / ".codex/hooks.json"
+    hooks = json.loads(hooks_path.read_text())["hooks"]
+    for event in ("PostToolUse", "Stop"):
+        owned = [handler["command"] for group in hooks[event] for handler in group["hooks"]
+                 if COMPANION in handler["command"]]
+        assert len(owned) == 1 and owned[0].endswith(f" codex --observe {digest}"), owned
+    skills = json.loads((project / SKILLS).read_text())
+    assert skills["version"] == 1 and "workflow-routing" in skills["skills"]
+    assert "own-skill" not in skills["skills"]
+    current = json.loads((project / HOOK_RECEIPT).read_text())["current"]
+    assert current["skills_sha256"] == hashlib.sha256((project / SKILLS).read_bytes()).hexdigest()
+    assert set(current["observers"]["codex"]) == {"PostToolUse", "Stop"}
+    entry = None if codex == "plugin" else project / ".agents/skills/workflow-routing/scripts/setup.py"
+    applied = snapshot(project)
+    doctor_ok = setup(project, "doctor", *locators, entry=entry)
+    check_exit(doctor_ok, 0)
+    assert "PostToolUse and Stop observer" in doctor_ok.stdout
+    check_exit(setup(project, "apply", *args), 0)
+    assert snapshot(project) == applied
+
+    saved_hooks = hooks_path.read_bytes()
+    tampered = json.loads(saved_hooks)
+    tampered["hooks"]["PostToolUse"][0]["hooks"][0]["timeout"] = 99
+    hooks_path.write_text(json.dumps(tampered, indent=2) + "\n")
+    doctor_bad = setup(project, "doctor", *locators, entry=entry)
+    assert doctor_bad.returncode != 0
+    assert "PostToolUse observer" in doctor_bad.stdout + doctor_bad.stderr
+    hooks_path.write_bytes(saved_hooks)
+
+    tampered = json.loads(saved_hooks)
+    del tampered["hooks"]["Stop"]
+    hooks_path.write_text(json.dumps(tampered, indent=2) + "\n")
+    doctor_missing = setup(project, "doctor", *locators, entry=entry)
+    assert doctor_missing.returncode != 0
+    assert "Stop observer" in doctor_missing.stdout + doctor_missing.stderr
+    hooks_path.write_bytes(saved_hooks)
+
+    companion.write_bytes(companion.read_bytes() + b"# tampered\n")
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=project,
+                            capture_output=True, text=True, check=True).stdout.strip()
+    for event in ("PostToolUse", "Stop"):
+        for group in hooks[event]:
+            for handler in group["hooks"]:
+                if COMPANION in handler["command"]:
+                    result = subprocess.run(handler["command"], shell=True, cwd=project, capture_output=True,
+                                            text=True, timeout=5, input=json.dumps({
+                                                "cwd": str(project), "hook_event_name": event, "session_id": "s",
+                                                "tool_name": "Bash", "tool_input": {"command": "ls"},
+                                                "tool_response": ""}))
+                    check_exit(result, 0)
+    assert not (Path(common) / "dev-tools/routing").exists()
+    doctor_drift = setup(project, "doctor", *locators, entry=entry)
+    assert doctor_drift.returncode != 0
+    assert "prompt.py" in doctor_drift.stdout + doctor_drift.stderr

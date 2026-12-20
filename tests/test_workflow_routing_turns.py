@@ -398,18 +398,26 @@ def test_not_opted_in(project, install, tmp_path):  # noqa: F811
 # --- Regression cases for review round phase-1-r1 ----------------------------------
 
 
-def test_r1_f2_no_receipt_without_observer(project, install):  # noqa: F811
-    """F2: a prompt in a project whose observer is not registered issues no token and keeps no journal."""
+def test_r1_f2_codex_missing_observer_leaves_turns_unsettled(project, install):  # noqa: F811
+    """F2, as revised by phase 2: Codex now registers the observer; with it removed, turns stay open or unsettled."""
     args, _ = install("milestone", "plugin", "disabled")
     check_exit(setup(project, "apply", *args), 0)
-    command, = [c for c in json.loads((project / ".codex/hooks.json").read_bytes())["hooks"][SUBMIT][0]["hooks"]]
-    result = subprocess.run(command["command"], shell=True, cwd=project, capture_output=True, text=True, timeout=5,
-                            input=json.dumps({"cwd": str(project), "hook_event_name": SUBMIT,
-                                              "session_id": "codex-session", "prompt": "fix it"}))
-    check_exit(result, 0)
-    context = json.loads(json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"])
-    assert "turn" not in context and "route" not in context
-    assert not journal(project).exists()
+    hooks_file = project / ".codex/hooks.json"
+    data = json.loads(hooks_file.read_bytes())
+    for event in ("PostToolUse", "Stop"):
+        data["hooks"][event] = [group for group in data["hooks"].get(event, [])
+                                if not any("--observe" in h.get("command", "") for h in group["hooks"])]
+        if not data["hooks"][event]:
+            del data["hooks"][event]
+    hooks_file.write_text(json.dumps(data, indent=2) + "\n")
+    command, = [c for c in data["hooks"][SUBMIT][0]["hooks"]]
+    for prompt in ("first", "second"):
+        result = subprocess.run(command["command"], shell=True, cwd=project, capture_output=True, text=True, timeout=5,
+                                input=json.dumps({"cwd": str(project), "hook_event_name": SUBMIT,
+                                                  "session_id": "codex-session", "prompt": prompt}))
+        check_exit(result, 0)
+        assert "turn" in json.loads(json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"])
+    assert verdicts(project) == ["unsettled", "open"]
 
 
 def test_r1_f3_second_stop_stays_in_its_turn(project, install):  # noqa: F811
@@ -572,3 +580,333 @@ def test_r2_f2_slow_journal_binding_keeps_the_hook_answer(project, install, even
     else:
         context = json.loads(json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"])
         assert context["workflow"] == "milestone" and "turn" not in context
+
+
+# --- Phase 2: routing policy and the Codex adapter ---------------------------------
+
+CODEX_HOOKS = ".codex/hooks.json"
+
+
+def codex_commands(repo, event):
+    """Return the routing companion's commands registered for one Codex event."""
+    hooks = json.loads((repo / CODEX_HOOKS).read_bytes())["hooks"].get(event, [])
+    return [handler["command"] for group in hooks for handler in group["hooks"]
+            if f"{COMPANION}/prompt.py" in handler.get("command", "")]
+
+
+def codex_fire(repo, event, payload):
+    """Deliver one Codex 0.178 event to every routing handler setup installed for it."""
+    commands = codex_commands(repo, event)
+    assert commands, f"setup installed no Codex routing handler for {event}"
+    base = {"cwd": str(repo), "hook_event_name": event, "model": "gpt-5.4",
+            "permission_mode": "default", "transcript_path": str(repo / "transcript.jsonl"),
+            "turn_id": "turn-1"}
+    outputs = []
+    for command in commands:
+        result = subprocess.run(command, shell=True, cwd=repo, capture_output=True, text=True,
+                                input=json.dumps({**base, **payload}), timeout=5)
+        check_exit(result, 0)
+        outputs.append(result.stdout)
+    return outputs
+
+
+def codex_route(repo, *args, thread=None):
+    """Run prompt.py as a Codex shell call: CODEX_THREAD_ID carries the session."""
+    env = {k: v for k, v in os.environ.items() if k not in ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID")}
+    if thread is not None:
+        env["CODEX_THREAD_ID"] = thread
+    return subprocess.run([sys.executable, "-I", "-B", str(repo / COMPANION / "prompt.py"), *args],
+                          cwd=repo, capture_output=True, text=True, timeout=5, env=env)
+
+
+class CodexSession:
+    def __init__(self, repo):
+        self.repo = repo
+        self.id = str(uuid.uuid4())
+        self.last_raw = ""
+        self.last_context = None
+
+    def submit(self, prompt):
+        outputs = [o for o in codex_fire(self.repo, SUBMIT, {"session_id": self.id, "prompt": prompt}) if o]
+        assert len(outputs) == 1
+        self.last_raw = outputs[0]
+        assert len(self.last_raw.encode()) <= 2048
+        context = json.loads(json.loads(self.last_raw)["hookSpecificOutput"]["additionalContext"])
+        self.last_context = context
+        token = context["turn"]
+        assert len(token) == 16 and int(token, 16) >= 0
+        assert token in context["route"]
+        return token
+
+    def tool(self, name, tool_input):
+        codex_fire(self.repo, "PostToolUse", {
+            "session_id": self.id, "tool_name": name, "tool_input": tool_input,
+            "tool_response": "", "tool_use_id": f"call_{secrets.token_hex(4)}",
+        })
+
+    def bash(self, command):
+        self.tool("Bash", {"command": command})
+
+    def stop(self):
+        codex_fire(self.repo, "Stop", {
+            "session_id": self.id, "stop_hook_active": False, "last_assistant_message": "done",
+        })
+
+
+def codex_opted_in(project, install, workflow="milestone"):  # noqa: F811
+    args, _ = install(workflow, "plugin", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    return CodexSession(project)
+
+
+def codex_declare(session, token, value):
+    check_exit(codex_route(session.repo, "declare", "--token", token, "--route", value, thread=session.id), 0)
+    session.bash(f"python3 .devtools/workflow-routing/prompt.py declare --token {token} --route {value}")
+
+
+def test_codex_skill_read_routed_and_private(project, install):  # noqa: F811
+    """T1: Codex SKILL.md read yields routed; failed shlex split stays Bash; no command text enters the journal."""
+    s = codex_opted_in(project, install)
+    canaries = [secrets.token_hex(6) for _ in range(3)]
+    token = s.submit(f"File an issue for {canaries[0]}.")
+    codex_declare(s, token, ISSUE)
+    s.bash(f"cat /abs/path/{canaries[1]}/.agents/skills/{ISSUE}/SKILL.md")
+    s.bash(f"echo 'unterminated {canaries[2]}")
+    s.bash("cat /abs/path/.agents/skills/not-installed/SKILL.md")
+    s.stop()
+
+    turns = report(project)["turns"]
+    assert [(t["harness"], t["declared"], t["used"], t["tools"], t["verdict"]) for t in turns] == [
+        ("codex", ISSUE, [ISSUE], ["Bash", "Skill", "Bash", "Bash"], "routed"),
+    ]
+    files = [path for path in journal(project).rglob("*") if path.is_file()]
+    assert files
+    for path in files:
+        data = path.read_bytes()
+        for forbidden in (*canaries, "SKILL.md", "cat ", "not-installed"):
+            assert forbidden.encode() not in data, (path.name, forbidden)
+
+
+def test_codex_declare_only_control_mismatch(project, install):  # noqa: F811
+    """T2: a Codex declaration with no observed SKILL.md read is mismatch, never routed."""
+    s = codex_opted_in(project, install)
+    codex_declare(s, s.submit("File an issue."), ISSUE)
+    s.stop()
+    turns = report(project)["turns"]
+    assert [(t["harness"], t["declared"], t["used"], t["verdict"]) for t in turns] == [
+        ("codex", ISSUE, [], "mismatch"),
+    ]
+
+
+def test_codex_late_route(project, install):  # noqa: F811
+    """Codex late-route fires only for a non-Bash non-read tool before declaration."""
+    s = codex_opted_in(project, install)
+    token1 = s.submit("File an issue.")
+    s.bash("ls")
+    codex_declare(s, token1, ISSUE)
+    s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+    s.stop()
+
+    token2 = s.submit("File another issue.")
+    s.tool("apply_patch", {"command": "*** Begin Patch\n*** Add File: src/a.txt\n+x\n*** End Patch\n"})
+    codex_declare(s, token2, ISSUE)
+    s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+    s.stop()
+
+    assert verdicts(project) == ["routed", "late-route"]
+
+
+def test_codex_read_only_unobservable_and_mismatch(project, install):  # noqa: F811
+    """T3: Codex read-only with Bash ls is unobservable; with apply_patch is mismatch."""
+    s = codex_opted_in(project, install)
+    codex_declare(s, s.submit("What does this module do?"), "read-only")
+    s.bash("ls")
+    s.stop()
+
+    codex_declare(s, s.submit("What does this module do?"), "read-only")
+    s.tool("apply_patch", {"command": "*** Begin Patch\n*** Add File: src/x.txt\n+hi\n*** End Patch\n"})
+    s.stop()
+
+    # apply_patch touching a SKILL.md path is never misread as a skill read.
+    codex_declare(s, s.submit("What does this module do?"), "read-only")
+    s.tool("apply_patch", {
+        "command": f"*** Begin Patch\n*** Update File: .agents/skills/{ISSUE}/SKILL.md\n@@\n-a\n+b\n*** End Patch\n",
+    })
+    s.stop()
+
+    assert verdicts(project) == ["unobservable", "mismatch", "mismatch"]
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_route_policy_explicit_request_and_refusal(project, install, harness):  # noqa: F811
+    """T4: /skill and $provider:skill bind explicit on the receipt and refuse conflicting declarations."""
+    s = opted_in(project, install) if harness == "claude" else codex_opted_in(project, install)
+    dec = (
+        (lambda tok, val: route(project, "declare", "--token", tok, "--route", val, session=s.id))
+        if harness == "claude"
+        else (lambda tok, val: codex_route(project, "declare", "--token", tok, "--route", val, thread=s.id))
+    )
+    for prompt in (f"/{ISSUE} fix", f"$dvtm:{ISSUE}"):
+        token = s.submit(prompt)
+        rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
+        receipt_row = [r for r in rows if r["kind"] == "receipt" and r["turn"] == token][0]
+        assert receipt_row["explicit"] == ISSUE
+        if harness == "codex":
+            assert f"--route {ISSUE}." in s.last_context["route"]
+            assert "Routing grants no approval." in s.last_context["route"]
+        before = journal_bytes(project)
+        refused = dec(token, "read-only")
+        check_exit(refused, 2)
+        assert refused.stderr.strip()
+        assert journal_bytes(project) == before
+        check_exit(dec(token, ISSUE), 0)
+        s.stop()
+
+    for prompt in ("/foo fix", f"$dvtp:{ISSUE}"):
+        token = s.submit(prompt)
+        rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
+        receipt_row = [r for r in rows if r["kind"] == "receipt" and r["turn"] == token][0]
+        assert "explicit" not in receipt_row
+        check_exit(dec(token, "read-only"), 0)
+        s.stop()
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_route_policy_directive_continuation_and_budget(project, install, harness):  # noqa: F811
+    """T5: turn 2 after routed handle-issue names continue:handle-issue and the gate within 2048 bytes."""
+    delivery = ("disabled", "plugin") if harness == "claude" else ("plugin", "disabled")
+    args, _ = install("phase", *delivery)
+    check_exit(setup(project, "apply", *args), 0)
+    (project / ".planning").mkdir(exist_ok=True)
+    (project / ".planning/STATE.md").write_text('---\ncurrent_phase: "01"\nphase_status: context_approved\n---\n')
+    (project / ".planning/ROADMAP.md").write_text("## Phase 1: Example\n- **Status:** context_approved\n")
+    s = Session(project) if harness == "claude" else CodexSession(project)
+    token1 = s.submit("Triage issue 42.")
+    if harness == "claude":
+        declare(s, token1, ISSUE)
+        s.tool("Skill", {"skill": ISSUE})
+    else:
+        codex_declare(s, token1, ISSUE)
+        s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+    s.stop()
+
+    fn = fire if harness == "claude" else codex_fire
+    out, = [o for o in fn(project, SUBMIT, {"session_id": s.id, "prompt": "Continue with the next step."}) if o]
+    assert len(out.encode()) <= 2048
+    ctx = json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])
+    assert ctx["phase"] == "01" and ctx["gate"] == "context_approved"
+    assert f"continue:{ISSUE}" in ctx["route"]
+    assert "context_approved" in ctx["route"]
+    assert "Routing grants no approval." in ctx["route"]
+
+    no_tok, = [o for o in fn(project, SUBMIT, {"prompt": "status"}) if o]
+    no_tok_ctx = json.loads(json.loads(no_tok)["hookSpecificOutput"]["additionalContext"])
+    assert "turn" not in no_tok_ctx and "route" not in no_tok_ctx
+    assert no_tok_ctx["gate"] == "context_approved"
+
+
+def test_codex_declare_session_env(project, install):  # noqa: F811
+    """T6: declare accepts CODEX_THREAD_ID when CLAUDE_CODE_SESSION_ID is unset, and refuses neither."""
+    s = codex_opted_in(project, install)
+    token1 = s.submit("File an issue.")
+    check_exit(codex_route(project, "declare", "--token", token1, "--route", ISSUE, thread=s.id), 0)
+    s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+    s.stop()
+
+    token2 = s.submit("File another issue.")
+    before = journal_bytes(project)
+    missing = codex_route(project, "declare", "--token", token2, "--route", ISSUE, thread=None)
+    check_exit(missing, 2)
+    assert missing.stderr.strip()
+    assert journal_bytes(project) == before
+
+    wrong = codex_route(project, "declare", "--token", token2, "--route", ISSUE, thread=str(uuid.uuid4()))
+    check_exit(wrong, 2)
+    assert journal_bytes(project) == before
+    s.stop()
+
+    assert verdicts(project) == ["routed", "unrouted"]
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_route_policy_short_approval_keeps_gate_and_planning(project, install, harness):  # noqa: F811
+    """T7: short approval 'yes' declared continue:handle-issue is routed and leaves gate and .planning unchanged."""
+    delivery = ("disabled", "plugin") if harness == "claude" else ("plugin", "disabled")
+    args, _ = install("phase", *delivery)
+    check_exit(setup(project, "apply", *args), 0)
+    (project / ".planning").mkdir(exist_ok=True)
+    (project / ".planning/STATE.md").write_text('---\ncurrent_phase: "01"\nphase_status: context_approved\n---\n')
+    (project / ".planning/ROADMAP.md").write_text("## Phase 1: Example\n- **Status:** context_approved\n")
+    s = Session(project) if harness == "claude" else CodexSession(project)
+    token1 = s.submit("Triage issue 7.")
+    if harness == "claude":
+        declare(s, token1, ISSUE)
+        s.tool("Skill", {"skill": ISSUE})
+    else:
+        codex_declare(s, token1, ISSUE)
+        s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+    s.stop()
+
+    def planning_bytes():
+        return {p.relative_to(project): p.read_bytes()
+                for p in sorted((project / ".planning").rglob("*")) if p.is_file()}
+
+    def gate_facts(prompt_text):
+        fn = fire if harness == "claude" else codex_fire
+        out, = [o for o in fn(project, SUBMIT, {"session_id": s.id, "prompt": prompt_text}) if o]
+        ctx = json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])
+        return ctx, (ctx["workflow"], ctx["phase"], ctx["gate"])
+
+    before_planning = planning_bytes()
+    ctx_yes, before_gate = gate_facts("yes")
+    assert before_gate == ("phase", "01", "context_approved")
+    assert "Routing grants no approval." in ctx_yes["route"]
+    assert f"continue:{ISSUE}" in ctx_yes["route"]
+    if harness == "claude":
+        declare(s, ctx_yes["turn"], f"continue:{ISSUE}")
+    else:
+        codex_declare(s, ctx_yes["turn"], f"continue:{ISSUE}")
+    s.stop()
+
+    assert planning_bytes() == before_planning
+    _, after_gate = gate_facts("status?")
+    s.stop()
+    assert after_gate == before_gate
+    assert verdicts(project)[:2] == ["routed", "routed"]
+
+
+def test_codex_continue_clarify_and_none(project, install):  # noqa: F811
+    """T8: Codex continue:, clarify and none turns plus their known-bad controls."""
+    s = codex_opted_in(project, install)
+    codex_declare(s, s.submit("File an issue."), ISSUE)
+    s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+    s.stop()
+
+    codex_declare(s, s.submit("Keep going."), f"continue:{ISSUE}")
+    s.stop()
+
+    codex_declare(s, s.submit("Do the thing."), "clarify")
+    s.stop()
+
+    codex_declare(s, s.submit("Do the thing."), "clarify")
+    s.bash("ls")
+    s.stop()
+
+    codex_declare(s, s.submit("Do the thing."), "clarify")
+    s.tool("apply_patch", {"command": "*** Begin Patch\n*** Add File: src/z.txt\n+z\n*** End Patch\n"})
+    s.stop()
+
+    codex_declare(s, s.submit("Fix the typo."), "none")
+    s.bash("ls")
+    s.stop()
+
+    codex_declare(s, s.submit("Keep going after none."), f"continue:{ISSUE}")
+    s.stop()
+
+    codex_declare(s, s.submit("Fix the typo."), "none")
+    s.bash(f"cat /abs/path/.agents/skills/{ISSUE}/SKILL.md")
+    s.stop()
+
+    assert verdicts(project) == [
+        "routed", "routed", "clarify", "unobservable", "mismatch", "lane", "mismatch", "mismatch",
+    ]

@@ -641,8 +641,8 @@
       "dvtm": "ce7462ab7da40cfbe4ed4cdfe882b7c523ccd36f9a8ec432445dd4b78cc4225d"
     },
     "skills/workflow-routing/SKILL.md": {
-      "dvtp": "cb24c1184afb14bf2660663d565656bf0239df55ad8480a33c0873d9b9e8aedf",
-      "dvtm": "a0c1dd0052be41c6915f10302f24f5585054500d059ccd06f6dfb8fb87e8e504"
+      "dvtp": "a85842cfb69196c5b290c837c68e0b4e6b1724e2059f3f1c2171400614941aaa",
+      "dvtm": "5f957c3e1c9aeb98586c755155e79e969115b045e76a3fccf325b17e3c6ea9d5"
     },
     "skills/commit-checks/references/feature-inventory.json": "8b27875f16a1c619d85790611e8821631f0819e6f25c3a2f13c7eed2c0679ca7"
   },
@@ -665,7 +665,9 @@
         ],
         [
           [
+            "PostToolUse",
             "SessionStart",
+            "Stop",
             "UserPromptSubmit"
           ],
           "Review release choices and installed units with feature choices preview.",

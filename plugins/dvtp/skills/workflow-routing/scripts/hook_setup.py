@@ -87,7 +87,7 @@ def group(harness, guard_digest=None, *, observe_digest=None, matcher=None):
 
 def observer_groups(harness, digest):
     return ({POST_TOOL: group(harness, observe_digest=digest, matcher="*"),
-             STOP: group(harness, observe_digest=digest)} if harness == "claude" else {})
+             STOP: group(harness, observe_digest=digest)} if harness in DESTINATIONS else {})
 
 
 def delivery_skills(root, routes):
@@ -228,8 +228,9 @@ def receipt_state(value):
     if value.get("guards", {}) != (expected if value["config"].get("write_guard") is True else {}):
         raise ValueError(f"{RECEIPT}: invalid managed write guard definition")
     if "observers" in value:
-        expected_obs = {"claude": observer_groups("claude", value["sha256"])} if "claude" in value["handlers"] else {}
-        if not expected_obs or value["observers"] != expected_obs or "skills_sha256" not in value:
+        expected_obs = {harness: observer_groups(harness, value["sha256"]) for harness in value["handlers"]}
+        allowed_obs = (expected_obs, {"claude": expected_obs["claude"]}) if "claude" in expected_obs else (expected_obs,)
+        if not expected_obs or value["observers"] not in allowed_obs or "skills_sha256" not in value:
             raise ValueError(f"{RECEIPT}: invalid managed observer definition")
 
 
@@ -274,7 +275,7 @@ def reserved_command(harness, event, command):
     if event == EVENT:
         return known_group(harness, {"hooks": [{"type": "command", "command": command, "timeout": 2}]})
     if event in (POST_TOOL, STOP):
-        return harness == "claude" and command.startswith(group(harness, observe_digest="")["hooks"][0]["command"])
+        return command.startswith(group(harness, observe_digest="")["hooks"][0]["command"])
     return event == GUARD and command.startswith(group(harness, "")["hooks"][0]["command"])
 
 
@@ -336,11 +337,10 @@ def plan(root, config, routes, original, *, doctor, startup=None):
         "sha256": hashlib.sha256(source).hexdigest(),
         "handlers": {harness: group(harness) for harness in routes},
     }
-    skills_bytes = encoded({"version": 1, "skills": delivery_skills(root, routes)}) if "claude" in routes else None
+    skills_bytes = encoded({"version": 1, "skills": delivery_skills(root, routes)}) if routes else None
     if skills_bytes is not None:
         desired["skills_sha256"] = hashlib.sha256(skills_bytes).hexdigest()
-    if "claude" in routes:
-        desired["observers"] = {"claude": observer_groups("claude", desired["sha256"])}
+        desired["observers"] = {harness: observer_groups(harness, desired["sha256"]) for harness in routes}
     if config.get("write_guard"):
         desired["guards"] = {harness: group(harness, desired["sha256"]) for harness in routes}
     if previous and previous["handlers"] and routes and previous["planning_dir"] != desired["planning_dir"]:

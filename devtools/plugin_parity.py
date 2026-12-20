@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "2e7abc77da2df18b092fa641cc622a7b6512dd331f9746ca97d11a52c8c57f8d"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "b75dc7b5bb33f27c493a8ab87a997765005dd629f7de77f509b6acdc7dccf08f"
+CASE_SHA256 = "64caa2ddc43e414f4abdc5d49f5ee5ec573af7a14650411cb02db5aac78e4375"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -474,9 +474,7 @@ def exercise_route(project, plugins, provider, mode, client):
     updates = call(provider, "apply", *args, writes=True)
     after = _snapshot(root)
     settings = ".codex/hooks.json" if client == "codex" else ".claude/settings.json"
-    changed = {"AGENTS.md", "CLAUDE.md", CONFIG, RECEIPT, COMPANION, settings}
-    if client == "claude":
-        changed.add(".devtools/workflow-routing/skills.json")
+    changed = {"AGENTS.md", "CLAUDE.md", CONFIG, RECEIPT, COMPANION, settings, ".devtools/workflow-routing/skills.json"}
 
     actual = {p for p in before.keys() | after.keys() if before.get(p) != after.get(p)}
     expected = {project.relative_to(root) / path for path in (*changed, ".devtools/workflow-routing")}
@@ -497,7 +495,7 @@ def exercise_route(project, plugins, provider, mode, client):
     wanted = {"hooks": {"UserPromptSubmit": [receipt["handlers"][client]]}}
     if client == "claude":
         wanted["enabledPlugins"] = {p + "@dvt": True for p in plugins}
-        wanted["hooks"].update({event: [group] for event, group in receipt["observers"]["claude"].items()})
+    wanted["hooks"].update({event: [group] for event, group in receipt["observers"][client].items()})
     require(hooks == wanted, "unexpected hook or lost project setting")
     require(f"{mode} routing is configured" in call(provider, "doctor", locator, plugin), "doctor missed route")
     selector = ["--harness", client]
@@ -4140,7 +4138,7 @@ def route_observations(lane, cell, result):
             action, code, out, err = event
             require(err and not out if code else out, f"{lane} {cell}: empty {action} observation")
             actual.append((action, code))
-    require(actual == expected and len(effects) == 7 + (client == "claude"), f"incomplete route observations: {lane} {cell}")
+    require(actual == expected and len(effects) == 8, f"incomplete route observations: {lane} {cell}")
 
 
 def probe_batches(requests):
