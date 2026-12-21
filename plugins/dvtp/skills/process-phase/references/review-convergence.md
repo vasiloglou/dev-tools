@@ -52,11 +52,12 @@ Check `ok` even on exit 0. Without this reader use the same comparison by hand.
 
 ## Plan rounds and approval
 
-With `auto=true`, use the first plan or spec gate where a real design
-choice arises. Compare the proposal with the simplest alternative that
-meets the same acceptance criteria. Choose the simpler approach unless
-a requirement or demonstrated cost rules it out. Give the reason in the
-existing ruling. Skip the comparison when only one approach fits.
+In either mode, compare designs at the first plan or spec gate with a real
+choice. Consider the simplest alternative that meets the same acceptance
+criteria. Skip the comparison when only one approach fits.
+Prefer the simpler approach unless a requirement or demonstrated cost
+rules it out. Present the choice to the owner at a manual gate. With
+`auto=true`, decide within the delegation. Give the reason in the existing ruling.
 
 A new milestone plan needs one independent review. Roadmap plans need none
 unless the owner selects one. Keep the existing permissions for the tool,
@@ -145,10 +146,10 @@ them — never estimate them:
 - **the same-seat trend** — one seat's finding count, round over round.
 
 **Stop when the self-inflicted ratio exceeds one half, or when same-seat counts
-are flat-to-rising for two consecutive rounds while severity falls.** At that
-point the review is measuring the repair process, not the artifact: each repair
-round is manufacturing the next round's findings. The next instrument is code,
-not another round.
+are flat-to-rising for two consecutive rounds while severity falls.** These
+signals measure review convergence. A finding about repaired code alone
+does not establish that the repair caused the defect. When the stop rule
+fires, the next instrument is code. End the review rounds.
 
 A falling severity ceiling over flat-or-rising counts is the *signature* of the
 stop condition, not a reason to continue. It means the design has stopped yielding and the prose has
@@ -253,12 +254,20 @@ dispositions it, not by the reviewer:
 | **hardening** | a real defect with a real consequence, but the demonstration still stands: an unexercised branch, a reader untotal over bytes nobody sends yet, a race under conditions not yet reached | fixed in-phase **only** when this phase's own deliverable is the thing it hardens; otherwise an open-questions row with a named target |
 | **completeness** | the artifact becomes more complete or more consistent, and no user-observable behaviour changes: wording normalized, a table restated, a census recounted, a boundary rephrased in the contract's exact words | **deferred by default**, batched to milestone close; fixing one in-phase costs a sentence saying why it could not wait |
 
-With `auto=true`, if the findings ledger shows that a repair introduced a
-new blocker, reconsider the design before patching again, including during
-PR review. Could removing or replacing the mechanism resolve the blocker
-while preserving required behavior? Use the existing disposition to explain
-the choice. Resolve every blocker and respect the review stop rule. Work
-within delegated scope and ask only if the decision exceeds it.
+In either mode, including during PR review, reconsider the method before
+another patch if a repair introduced a blocker or a reproduced failure
+exposes the same faulty decision after repair, even on a different input.
+Compare the earlier code to distinguish a residual from a regression.
+Trace the rule, where it is applied and the observed effect. Two findings
+in the same file can have unrelated causes. Recurrence does not require
+consecutive review rounds.
+
+Use the [standing rules](standing-rules.md) to check a nearby input and a
+known-good case. Explain in the existing `Notes` cell whether to remove,
+replace or retain the mechanism. A sound rule applied incorrectly may need
+only a local fix. Respect the review stop rule, resolve blockers and keep
+all required checks. Reconsideration grants no new permission to edit,
+change approved scope or alter approved behavior.
 
 Three consequences:
 

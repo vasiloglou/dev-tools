@@ -1814,6 +1814,15 @@ def test_verified_native_guidance(installed, side):
         assert "--usage-stdin" in skill(name) and "verification.json" in skill(name)
     assert "attest-close" in skill("process-milestone")
     assert "milestone-phase/2" in skill("process-milestone-phase")
+    review = package / "skills/process-milestone-phase/references/review-convergence.md"
+    guidance = " ".join(review.read_text().split())
+    assert "In either mode, compare" in guidance and "one approach fits" in guidance
+    assert "Give the reason in the existing ruling" in guidance
+    assert "the next instrument is code" in guidance
+    assert "In either mode, including during PR review" in guidance
+    assert "same faulty decision" in guidance and "existing `Notes`" in guidance
+    phase = " ".join(skill("process-milestone-phase").split())
+    assert "In either mode, compare the handwritten" in phase and "before extending it" in phase
     for name in ("start-milestone", "process-milestone", "process-milestone-phase", "dev-handoff", "dev-takeover"):
         text = skill(name).split("\n# ", 1)[1]
         assert "milestone_intake.py" in text and "${CLAUDE_PLUGIN_ROOT}" in text and "Codex" in text

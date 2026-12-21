@@ -951,6 +951,11 @@ PY</pre>
     Adoption of earlier notes needs an explicit ruling. Existing
     workflows, including synced copies, can continue without conversion.</p>
   <h3 id="planning-growth">What grew between drafts?</h3>
+  <p>At the first plan or spec gate with a real choice, compare the proposal
+    with the simplest design that meets every criterion. The owner decides at a manual
+    gate. With <code>auto=true</code>, the agent decides within its delegation.
+    Revisit the choice if the implementation grows materially or the owner
+    asks to simplify. A routine fix with one clear approach needs no comparison.</p>
   <p>At each retained draft, review and amendment, run
     <code>phase_tool.py status --planning --milestone reader --phase phase-1 --format json</code>.
     Check <code>ok</code> even on exit 0. In <code>data.planning_growth.items</code>,
@@ -1243,6 +1248,11 @@ Counts: 1 finding, 1 blocking, 0 hardening,
   <div class="feature flip">
     <div>
       <h3>The same review every time</h3>
+      <p>In either mode, reconsider the method if a repair introduces a blocker
+        or the same faulty decision recurs, even on a different input.
+        A reader that still mistakes prose for a declaration is one example.
+        Check the earlier code and explain the choice in the finding’s existing
+        <code>Notes</code> cell. The review and approval rules stay the same.</p>
       <p>A helper script, <code>review_tool.py</code>, ships with the skills. It writes the brief: the question without the author's answer, each file to read with its fingerprint, and a rule against opening credential files. For a phase's diff or a pull request the brief also tells the reviewer to look for code that fits its tests and not the general case (a regular expression over text a parser already reads, a branch on one literal name) and to show each case with an input the tests lack. It then starts the reviewer in the other tool (Codex, read-only, when Claude Code does the work; Claude Code in plan mode when Codex does) in the background, and keeps its answer word for word. When Codex drives, the helper passes the brief to Claude Code as a positional prompt after <code>--</code>.</p>
       <p>A project can select Kimi for a native phase or close review through its protected review settings. Each round binds the completed command, observed model and high effort to the brief and answer. The attestation names the final reviewer. For a clean milestone phase, use <code>brief --compact-kimi-phase</code> and name the phase spec with <code>--file</code>. Kimi receives the question, claims, full diff, named specs and a verified inventory of paths and hashes. Close reviews carry the complete close inputs.</p>
       <p>Projects that require <code>review-panel</code> prepare a single pinned input. Full reviews use the current different-harness answer from the coordinator. Light reviews report the panel's advisory findings. Activation requires all seven routes to qualify under their read-only controls and high effort ceiling. Projects select panel mode through their review tool settings.</p>
