@@ -82,8 +82,8 @@ class Session:
         fire(self.repo, "PostToolUse", {"session_id": self.id, "tool_name": name,
                                         "tool_input": tool_input, "tool_response": {}})
 
-    def stop(self):
-        fire(self.repo, "Stop", {"session_id": self.id, "stop_hook_active": False})
+    def stop(self, continued=False):
+        fire(self.repo, "Stop", {"session_id": self.id, "stop_hook_active": continued})
 
 
 def report(repo):
@@ -430,13 +430,13 @@ def test_r1_f2_codex_missing_observer_leaves_turns_unsettled(project, install): 
 
 
 def test_r1_f3_second_stop_stays_in_its_turn(project, install):  # noqa: F811
-    """F3: a blocked Stop hook lets Claude continue; the turn keeps its rows until the next receipt."""
+    """F3: a blocked Stop hook lets Claude continue; its Stop says so, and the turn keeps those rows."""
     s = opted_in(project, install)
     declare(s, s.submit("fix it"), ISSUE)
     s.tool("Skill", {"skill": ISSUE})
     s.stop()
     s.tool("Edit", {"file_path": "README.md"})
-    s.stop()
+    s.stop(continued=True)
     declare(s, s.submit("and the next one"), f"continue:{ISSUE}")
     s.stop()
     assert verdicts(project) == ["routed", "routed"]
@@ -1393,12 +1393,90 @@ def test_close_r1_f10_follow_up_keeps_active_skill_across_no_skill_turns(project
     assert receipts[tok_after_ro] == ISSUE
     assert receipts[tok_after_clarify] == ISSUE
     assert receipts[tok_after_mismatch] is None
+    # Owner ruling on the second half (issue 246): a claim after a claim is unobservable, not routed.
     assert verdicts(project) == [
-        "routed", "routed", "lane", "routed",
-        "routed", "routed", "read-only", "routed",
+        "routed", "routed", "lane", "unobservable",
+        "routed", "routed", "read-only", "unobservable",
         "routed", "clarify", "routed",
         "routed", "mismatch", "mismatch",
     ]
+
+
+def test_close_r1_f6_rows_after_a_settled_turn_are_a_missed_receipt(project, install):  # noqa: F811
+    """Close-r1 F6: a turn whose prompt hook wrote no receipt shows as no-delivery and keeps the active skill."""
+    s = opted_in(project, install)
+    declare(s, s.submit("What does this do?"), "read-only")
+    s.tool("Read", {"file_path": "README.md"})
+    s.stop()
+    s.tool("Write", {"file_path": "README.md"})  # the next prompt's receipt was never written
+    s.tool("Bash", {"command": "make"})
+    s.stop()
+    assert verdicts(project) == ["read-only", "no-delivery"]
+
+    t = Session(project)
+    declare(t, t.submit("File an issue."), ISSUE)
+    t.tool("Skill", {"skill": ISSUE})
+    t.stop()
+    t.tool("Edit", {"file_path": "README.md"})
+    t.stop()
+    t.stop()  # a repeated Stop adds no turn
+    declare(t, t.submit("Keep going."), f"continue:{ISSUE}")
+    t.stop()
+    assert verdicts(project)[2:] == ["routed", "no-delivery", "routed"]
+
+
+def test_close_r1_f7_claude_read_only_turn_with_bash_is_unobservable(project, install):  # noqa: F811
+    """Close-r1 F7: Claude cannot class a shell command or subagent as a read, so it is unobservable, as in Codex."""
+    s = opted_in(project, install)
+    declare(s, s.submit("What changed?"), "read-only")
+    s.tool("Bash", {"command": "git log --oneline -5"})
+    s.stop()
+    token = s.submit("Which file?")
+    check_exit(route(project, "declare", "--token", token, "--route", "clarify", session=s.id), 0)
+    s.tool("Read", {"file_path": "README.md"})  # a read lands before the declaration's own Bash report
+    s.tool("Bash", {"command": "python3 .devtools/workflow-routing/prompt.py declare"})
+    s.stop()
+    declare(s, s.submit("Look around."), "read-only")
+    s.tool("Agent", {"prompt": "survey"})
+    s.stop()
+    declare(s, s.submit("And now?"), "read-only")
+    s.tool("Edit", {"file_path": "README.md"})
+    s.stop()
+    assert verdicts(project) == ["unobservable", "clarify", "unobservable", "mismatch"]
+
+
+def test_close_r1_f10_claims_alone_do_not_keep_a_turn_routed(project, install):  # noqa: F811
+    """Close-r1 F10, second half: routed once after an observed use; later claims alone are unobservable."""
+    s = opted_in(project, install)
+    declare(s, s.submit("File an issue."), ISSUE)
+    s.tool("Skill", {"skill": ISSUE})
+    s.stop()
+    for prompt in ("Keep going.", "And the tests.", "Push it."):
+        declare(s, s.submit(prompt), f"continue:{ISSUE}")
+        s.tool("Edit", {"file_path": "README.md"})
+        s.stop()
+    declare(s, s.submit("Once more."), f"continue:{ISSUE}")
+    s.tool("Skill", {"skill": ISSUE})
+    s.stop()
+    declare(s, s.submit("Finish."), f"continue:{ISSUE}")
+    s.stop()
+    assert verdicts(project) == ["routed", "routed", "unobservable", "unobservable", "routed", "routed"]
+
+
+def test_close_r1_f12_an_unreadable_journal_line_is_skipped(project, install):  # noqa: F811
+    """Close-r1 F12: one unparsable line no longer stops turn tokens; report counts it."""
+    s = opted_in(project, install)
+    declare(s, s.submit("What does this do?"), "read-only")
+    s.stop()
+    with open(journal(project) / "turns.jsonl", "ab") as out:
+        out.write(b'{"v":1,"kind":"tool"\n\xff\xfe not json\n[1,2]\n')
+    declare(s, s.submit("And this?"), "read-only")  # submit asserts a turn token is issued
+    s.stop()
+    assert verdicts(project) == ["read-only", "read-only"]
+    assert report(project)["skipped_lines"] == 3
+    text = route(project, "report")
+    check_exit(text, 0)
+    assert text.stdout.rstrip().endswith("3 unreadable journal lines skipped")
 
 
 def test_close_r1_f5_codex_other_tool_unobservable(project, install):  # noqa: F811
