@@ -7,6 +7,7 @@ setup installed in the project's Claude Code settings, never through internals.
 import hashlib
 import json
 import os
+import re
 import secrets
 import shlex
 import shutil
@@ -1848,3 +1849,176 @@ def test_pr249_r1_f4_shell_flags_name_options_and_dry_runs(project, install):  #
         (f"sh -onoclobber a b c 'cat {REL}'", False),
     ]
     assert _issue_246_turns(project, install, cases) == [READ, READ] + [MISSED] * 4
+
+
+# --- Issue 246, Codex group ---------------------------------------------------------
+
+
+def directive_command(session, token, value):
+    """The declare command exactly as the turn's directive gave it, with the route filled in."""
+    text = session.last_context["route"]
+    prefix = re.search(r"Run: (.+?) \.devtools/workflow-routing/prompt\.py declare", text).group(1)
+    return f"{prefix} .devtools/workflow-routing/prompt.py declare --token {token} --route {value}"
+
+
+def declare_rows(repo):
+    rows = [json.loads(line) for line in (journal(repo) / "turns.jsonl").read_text().splitlines()]
+    return [(row["turn"], row["route"]) for row in rows if row["kind"] == "declare"]
+
+
+@pytest.mark.parametrize("wrap", ["{}", "bash -lc {!r}", "cd . && {} 2>&1", "{} || true"])
+def test_issue_246_codex_observer_records_the_declaration_a_sandbox_blocked(project, install, wrap):  # noqa: F811
+    """close-r1 F3: the declare command could not write the journal; the observer, outside the sandbox, records it."""
+    s = codex_opted_in(project, install)
+    token = s.submit("File an issue.")
+    s.bash(wrap.format(directive_command(s, token, ISSUE)))  # the command ran in the sandbox and wrote nothing
+    s.bash(f"cat {shlex.quote(str(s.skill_path(ISSUE)))}")
+    s.stop()
+
+    assert declare_rows(project) == [(token, ISSUE)]
+    turn, = report(project)["turns"]
+    assert (turn["declared"], turn["used"], turn["tools"], turn["verdict"]) == (
+        ISSUE, [ISSUE], ["Bash", "Skill"], "routed")
+
+
+def test_issue_246_codex_observer_does_not_repeat_a_declaration_that_was_written(project, install):  # noqa: F811
+    """Outside a sandbox the command writes its own row; the observer adds none, and a second route is refused."""
+    s = codex_opted_in(project, install)
+    token = s.submit("File an issue.")
+    check_exit(codex_route(project, "declare", "--token", token, "--route", ISSUE, thread=s.id), 0)
+    s.bash(directive_command(s, token, ISSUE))
+    s.bash(directive_command(s, token, "none"))
+    s.stop()
+
+    assert declare_rows(project) == [(token, ISSUE)]
+
+
+def test_issue_246_codex_observer_refuses_what_declare_refuses(project, install, tmp_path):  # noqa: F811
+    """Only this project's declare command, for this session's open turn and an installed route, is recorded."""
+    s = codex_opted_in(project, install)
+    other = CodexSession(project, s.plugin_root)
+    foreign = other.submit("Another session's turn.")
+    token = s.submit("File an issue.")
+    command = directive_command(s, token, ISSUE)
+    elsewhere = tmp_path / "elsewhere/.devtools/workflow-routing/prompt.py"
+    elsewhere.parent.mkdir(parents=True)
+    elsewhere.write_text("")
+    for refused in (
+        f"echo {command}",
+        f"echo {shlex.quote(command)}",
+        command.replace(token, "0" * 16),
+        command.replace(token, foreign),
+        command.replace(f"--route {ISSUE}", "--route not-installed"),
+        command.replace(f"--route {ISSUE}", ""),
+        command + " --extra",
+        command.replace(".devtools/workflow-routing/prompt.py", shlex.quote(str(elsewhere))),
+        command.replace(" declare ", " report "),
+        f"cd {shlex.quote(str(elsewhere.parent))} && python3 prompt.py declare --token {token} --route {ISSUE}",
+    ):
+        s.bash(refused)
+    s.stop()
+    late = s.submit("A second prompt.")
+    s.bash(directive_command(s, token, ISSUE))  # the first turn is settled
+    s.stop()
+
+    assert declare_rows(project) == []
+    assert verdicts(project)[-2:] == ["unrouted", "unrouted"] and late != token
+
+
+def test_issue_246_claude_observer_records_no_declaration(project, install):  # noqa: F811
+    """The rule is Codex's: a Claude Code Bash row is never read for a declaration."""
+    s = opted_in(project, install)
+    token = s.submit("File an issue.")
+    s.tool("Bash", {"command": f"python3 .devtools/workflow-routing/prompt.py declare --token {token} --route {ISSUE}"})
+    s.stop()
+
+    assert declare_rows(project) == []
+
+
+def read_only_journal(repo):
+    """What a sandbox that keeps .git read-only does to the journal's lock, for a user who is not root."""
+    lock = journal(repo) / "turns.lock"
+    lock.chmod(0o400)
+    return lock
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root opens a read-only lock")
+def test_issue_246_codex_declare_exits_0_when_the_journal_is_read_only(project, install):  # noqa: F811
+    """close-r1 F3: a valid declaration that cannot be written exits 0 and writes nothing; an invalid one still fails."""
+    s = codex_opted_in(project, install)
+    token = s.submit("File an issue.")
+    read_only_journal(project)
+    before = journal_bytes(project)
+
+    left = codex_route(project, "declare", "--token", token, "--route", ISSUE, thread=s.id)
+    check_exit(left, 0)
+    assert "observer" in left.stdout and left.stderr == ""
+    for args, thread in ((("--token", token, "--route", "not-installed"), s.id),
+                         (("--token", "0" * 16, "--route", ISSUE), s.id),
+                         (("--token", token, "--route", ISSUE), str(uuid.uuid4())),
+                         (("--token", token, "--route", ISSUE), None)):
+        refused = codex_route(project, "declare", *args, thread=thread)
+        check_exit(refused, 2)
+        assert refused.stderr.startswith("route: ") and "Errno" not in refused.stderr
+    assert journal_bytes(project) == before
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root opens a read-only lock")
+def test_issue_246_claude_declare_still_fails_when_the_journal_is_read_only(project, install):  # noqa: F811
+    """Claude Code has no observer that records a declaration, so a write that fails stays an error."""
+    s = opted_in(project, install)
+    token = s.submit("File an issue.")
+    read_only_journal(project)
+
+    failed = route(project, "declare", "--token", token, "--route", ISSUE, session=s.id)
+    check_exit(failed, 2)
+    assert "Errno" in failed.stderr
+
+
+SEATBELT = "/usr/bin/sandbox-exec"
+
+
+def seatbelt_runs():
+    try:
+        return subprocess.run([SEATBELT, "-p", "(version 1)(allow default)", "/usr/bin/true"],
+                              capture_output=True, timeout=5).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="Seatbelt is the macOS sandbox Codex uses")
+def test_issue_246_codex_declare_under_a_real_read_only_git_sandbox(project, install):  # noqa: F811
+    """The consumer's own condition: Seatbelt denies every write under .git, as Codex's workspace-write does."""
+    if not seatbelt_runs():
+        pytest.skip("sandbox-exec cannot start here")
+    s = codex_opted_in(project, install)
+    token = s.submit("File an issue.")
+    git_dir = (project / ".git").resolve()
+    profile = f'(version 1)(allow default)(deny file-write* (subpath "{git_dir}"))'
+    before = journal_bytes(project)
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CODE_SESSION_ID"} | {"CODEX_THREAD_ID": s.id}
+    argv = [sys.executable, "-I", "-B", str(project / COMPANION / "prompt.py"), "declare", "--token", token, "--route", ISSUE]
+
+    result = subprocess.run([SEATBELT, "-p", profile, *argv], cwd=project, capture_output=True, text=True, timeout=10, env=env)
+    check_exit(result, 0)
+    assert "observer" in result.stdout
+    assert journal_bytes(project) == before
+    s.bash(directive_command(s, token, ISSUE))
+    s.bash(f"cat {shlex.quote(str(s.skill_path(ISSUE)))}")
+    s.stop()
+
+    assert verdicts(project) == ["routed"]
+
+
+def test_issue_246_codex_plugin_cache_read_is_credited(project, install, tmp_path):  # noqa: F811
+    """codex-plugin-skill-read: Codex 0.179 loads a plugin skill with cat of its copy in the plugin cache."""
+    s = codex_opted_in(project, install)
+    cache = tmp_path / "home/.codex/plugins/cache/dvt/dvtm/0.2.104"
+    shutil.copytree(s.plugin_root, cache)
+    token = s.submit(f"Use the ${ISSUE} skill.")
+    codex_declare(s, token, ISSUE)
+    s.bash(f"cat {cache}/skills/{ISSUE}/SKILL.md")
+    s.stop()
+
+    turn, = report(project)["turns"]
+    assert (turn["used"], turn["tools"], turn["verdict"]) == ([ISSUE], ["Bash", "Skill"], "routed")

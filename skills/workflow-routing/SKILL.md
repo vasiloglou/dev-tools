@@ -60,7 +60,9 @@ use the skill is `routed` only right after an observed use of it; a later one
 reports `unobservable`, and the skill stays active. Rows after a turn's Stop,
 with no new prompt receipt, form a `no-delivery` turn, unless their Stop reports
 that a blocked Stop hook made the assistant continue. Codex's `workspace-write` sandbox keeps
-`.git` read-only, so Codex asks to approve `declare`. Each prompt's context then carries a turn token and the
+`.git` read-only, so `declare` cannot write the journal there: it checks the declaration,
+exits 0 and leaves the row to the Codex observer, which runs outside the sandbox and records
+it from the command. No approval is needed. Each prompt's context then carries a turn token and the
 `prompt.py declare` command for its route. The command starts with
 `.devtools/bin/dvt-python` under sync delivery, otherwise with the absolute path of
 the interpreter that ran the hook, so a Claude Code prefix allow rule can admit it;

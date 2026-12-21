@@ -1037,12 +1037,37 @@ def _shell_script(rest):
     return rest[i] if has_c and runs and i < len(rest) else None
 
 
-def _codex_skill_command(root, command, cwd=None, _depth=0):
+def _declare_command(root, cur, args):
+    """The (token, route) of this project's `prompt.py declare` call, or None for any other command."""
+    launcher = Path(args[0]).name
+    if not (re.fullmatch(r"python[0-9.]*|dvt-python", launcher) or args[0] in (sys.executable, "${DVT_PYTHON:-python3}")):
+        return None
+    at = next((i for i, arg in enumerate(args[1:], 1) if not arg.startswith("-")), None)
+    if at is None or args[at + 1:at + 2] != ["declare"] or "\x00" in args[at]:
+        return None
+    try:
+        if (cur / args[at]).resolve() != root / LOCAL / "prompt.py":
+            return None
+    except (OSError, ValueError, RuntimeError):
+        return None
+    values, rest = {}, args[at + 2:]
+    while rest and rest[-1].isdigit():  # the descriptor of a redirection such as 2>&1, which the lexer splits off
+        rest.pop()
+    while rest:
+        name, _, value = rest.pop(0).partition("=")
+        if name not in ("--token", "--route") or name in values or not (value or rest):
+            return None
+        values[name] = value or rest.pop(0)
+    return (values["--token"], values["--route"]) if len(values) == 2 else None
+
+
+def _codex_skill_command(root, command, cwd=None, _depth=0, declared=None):
     """The skills a Codex shell command reads, and whether it also ran anything else.
 
     Returns (skills, other): the installed skills whose SKILL.md a reader opened, in
     order and once each, and True when any command other than `cd` or such a read ran.
-    A command the shell lexer cannot split is all other.
+    A command the shell lexer cannot split is all other. With declared, a list, each
+    declare call of this project's companion is added to it as (token, route).
     """
     root = Path(root).resolve()
     cur = Path(cwd) if isinstance(cwd, (str, Path)) and str(cwd) else root
@@ -1089,10 +1114,12 @@ def _codex_skill_command(root, command, cwd=None, _depth=0):
                 pass
             continue
         if _depth == 0 and prog in SHELLS and (script := _shell_script(rest)) is not None:
-            inner, inner_other = _codex_skill_command(root, script, cur, _depth=1)
+            inner, inner_other = _codex_skill_command(root, script, cur, _depth=1, declared=declared)
             found.extend(s for s in inner if s not in found)
             other = other or inner_other
             continue
+        if declared is not None and (call := _declare_command(root, cur, args)) is not None:
+            declared.append(call)
         read = None
         if prog in READERS and not (prog == "sed" and any(
             a == "--in-place" or a.startswith("--in-place=")
@@ -1393,8 +1420,18 @@ def _append_event(root, row):
     return _append_events(root, [row])
 
 
-def _append_events(root, rows):
-    with _journal_lock(journal_dir(Path(root).resolve())) as journal_path:
+def _append_events(root, rows, sess=None, declared=()):
+    """Append one command's rows. A declaration the command carried goes first when its own run wrote none:
+    Codex's workspace-write sandbox keeps .git read-only, and the observer runs outside it (close-r1 F3)."""
+    root = Path(root).resolve()
+    with _journal_lock(journal_dir(root)) as journal_path:
+        for token, value in declared:
+            try:
+                route_value = _declaration(root, journal_path, token, value, sess)[1]
+            except ValueError:  # a Refusal, or no journal to read
+                continue
+            rows = [{"v": 1, "kind": "declare", "turn": token, "route": route_value, "at": int(time.time())}, *rows]
+            break
         _write_rows(journal_path, rows, append=True)
     return True
 
@@ -1423,11 +1460,13 @@ def record_observe(root, harness, event):
             row["skill"] = resolve_skill(root, harness, inputs.get("skill") if isinstance(inputs, dict) else None)
         elif (harness == "codex" and row["tool"] == "Bash"
               and isinstance(inputs, dict) and isinstance(inputs.get("command"), str)):
-            skills, other = _codex_skill_command(root, inputs["command"], event.get("cwd"))
+            declared = []
+            skills, other = _codex_skill_command(root, inputs["command"], event.get("cwd"), declared=declared)
+            rows = [row]
             if skills:
-                rows = [row] if other else []
-                rows += [{**row, "tool": "Skill", "skill": skill} for skill in skills]
-                return _append_events(root, rows)
+                rows = ([row] if other else []) + [{**row, "tool": "Skill", "skill": skill} for skill in skills]
+            if skills or declared:
+                return _append_events(root, rows, sess, declared)
     return _append_event(root, row)
 
 
@@ -1450,37 +1489,53 @@ def _normalize_route(root, harness, route_value):
     return _match_skill(root, harness, route_value)
 
 
-def declare(root, token, route_value):
-    root = Path(root).resolve()
+def _declaration(root, path, token, route_value, session=None):
+    """The turn a declaration names and its normalized route, or a Refusal. session is the observer's
+    hashed session; without it the session comes from the harness's variable in the environment."""
     if not (isinstance(token, str) and len(token) == 16 and all(c in "0123456789abcdef" for c in token)):
         raise Refusal("unknown token")
     if not isinstance(route_value, str):
         raise Refusal(f"route outside installed vocabulary: {route_value}")
+    matches = [t for t in load_turns(_parse_journal(path), worktree_hash(root)) if t["turn"] == token]
+    if len(matches) != 1:
+        raise Refusal("unknown token")
+    turn = matches[0]
+    if session is None:
+        env_var = {"codex": "CODEX_THREAD_ID", "claude": "CLAUDE_CODE_SESSION_ID"}.get(turn["harness"])
+        session = session_hash(os.environ.get(env_var)) if env_var else None
+        if session is None:
+            raise Refusal("missing session")
+    if turn["session"] != session:
+        raise Refusal("token belongs to another session")
+    normalized = _normalize_route(root, turn["harness"], route_value)
+    if normalized is None:
+        raise Refusal(f"route outside installed vocabulary: {route_value}")
+    for flag, reason in ((turn["stopped"], "turn is already settled"), (turn["superseded"], "turn is superseded"),
+                         (turn["declared"] is not None, "turn already has a declaration"),
+                         (bool(turn.get("explicit")) and normalized != turn["explicit"], "route conflicts with explicit skill request")):
+        if flag:
+            raise Refusal(reason)
+    return turn, normalized
+
+
+def declare(root, token, route_value):
+    """Record a route declaration. False when the journal is read-only under Codex: the declaration is
+    valid, nothing is written here, and the observer records it from this command (close-r1 F3)."""
+    root = Path(root).resolve()
     folder = journal_dir(root)
     if not (folder / JOURNAL_NAME).exists():
         raise Refusal("unknown token")
-    with _journal_lock(folder) as locked_path:
-        if not locked_path.exists():
-            raise Refusal("unknown token")
-        matches = [t for t in load_turns(_parse_journal(locked_path), worktree_hash(root)) if t["turn"] == token]
-        if len(matches) != 1:
-            raise Refusal("unknown token")
-        turn = matches[0]
-        env_var = {"codex": "CODEX_THREAD_ID", "claude": "CLAUDE_CODE_SESSION_ID"}.get(turn["harness"])
-        sess = session_hash(os.environ.get(env_var)) if env_var else None
-        if sess is None:
-            raise Refusal("missing session")
-        if turn["session"] != sess:
-            raise Refusal("token belongs to another session")
-        normalized = _normalize_route(root, turn["harness"], route_value)
-        if normalized is None:
-            raise Refusal(f"route outside installed vocabulary: {route_value}")
-        for flag, reason in ((turn["stopped"], "turn is already settled"), (turn["superseded"], "turn is superseded"),
-                             (turn["declared"] is not None, "turn already has a declaration"),
-                             (bool(turn.get("explicit")) and normalized != turn["explicit"], "route conflicts with explicit skill request")):
-            if flag:
-                raise Refusal(reason)
-        _write_rows(locked_path, [{"v": 1, "kind": "declare", "turn": token, "route": normalized, "at": int(time.time())}], append=True)
+    try:
+        with _journal_lock(folder) as locked_path:
+            if not locked_path.exists():
+                raise Refusal("unknown token")
+            normalized = _declaration(root, locked_path, token, route_value)[1]
+            _write_rows(locked_path, [{"v": 1, "kind": "declare", "turn": token, "route": normalized, "at": int(time.time())}], append=True)
+    except PermissionError:
+        if _declaration(root, folder / JOURNAL_NAME, token, route_value)[0]["harness"] != "codex":
+            raise
+        return False
+    return True
 
 
 def report(root, *, last=None, fmt="text"):
@@ -1520,7 +1575,8 @@ def route_cli(argv):
     try:
         root = worktree_root()
         if args.command == "declare":
-            declare(root, args.token, args.route)
+            if not declare(root, args.token, args.route):
+                print("route: left to the Codex observer; the journal is read-only here")
         else:
             print(report(root, last=args.last, fmt=args.format))
         return 0

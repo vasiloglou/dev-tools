@@ -33,8 +33,8 @@ from pathlib import Path
 import sys
 
 for name, expected in {
-    "devtools/plugin_parity.py": "64e244546740594cce0f02208f1155142079ee1293896b31edd3808b742d04cb",
-    "tests/fixtures/plugin-parity/cells.json": "8ce175d7611a1f8be512b051fdca9fe21aa52730cc34fb12c1d22688e2120ae4",
+    "devtools/plugin_parity.py": "ea48e08821e09733105d3d8ae1c984d4a965aaeb0e8373c431da565c62ef66b8",
+    "tests/fixtures/plugin-parity/cells.json": "8d7a6936beaba2aaa479c991c26575a4500471935bd5744d7a5e3003cebcc8ed",
     "tests/fixtures/codex-protocol/0.179.0.json": "46316fd838fd66bafdc5c43b54834f7614743549c4c0a8a4d07551aa70828547",
 }.items():
     path = Path(name)
