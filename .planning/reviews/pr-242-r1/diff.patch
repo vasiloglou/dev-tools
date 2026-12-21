@@ -1,0 +1,487 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 9e01f7f6..b45d5737 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -495,6 +495,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - refresh worktree binding: commits.install
+ - refuse a baseline: components.index
+ - refuse replay: milestone.grants
++- refuse undelivered index reader: commits.install
+ - refuse unsigned grants: plugins.parity
+ - regenerate plugins: plugins.build
+ - regex review: commits.check
+@@ -809,7 +810,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +15 more (graph.md)
+ - run_by: plugins.release
+ - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
+-- reread: 2026-12-20. Still accurate. The reviewed PR workflow pin now names gates.yml with the Plugin checks admission step taking the scope approval variable (PR 241).
++- reread: 2026-12-20. Pin the 0.2.100 case catalog with the commit-checks upgrade advice for a project copy of the index reader (issue 236), on top of the gates.yml workflow pin from PR 241.
+ 
+ ### plugins.release
+ - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax and the reviewed workflow entry and first-search probes. Pin the catalog and runner that exercise delegated usage in both packages, including the isolated accounting preview. Verify the runner and catalog pins covering external launch accounting. Verify the paired roadmap instructions.
+@@ -823,7 +824,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-20. Still accurate. Verify the runner digest of the re-pinned plugin_parity.py before tagging (PR 241); the checks are unchanged.
++- reread: 2026-12-20. Still accurate. Verify the 0.2.100 runner and catalog digests before tagging (PR 241, issue 236); the checks are unchanged.
+ 
+ ## Taking the skills into a project
+ 
+@@ -920,8 +921,8 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-19. A range check adds the CI scope approval variable unless the clone holds the same value; the staged check judges the scope against the index.
+ 
+ ### commits.install
+-- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies. Deliver governed completion checks and the feature inventory. Report passive consumer readiness without activating clients and direct workflow entrants to verify the component catalog. Deliver the regex reader and bind the selected integration ref and commit to the repository prefix and worktree on explicit request.
+-- verbs: install commit hook, explain component page presence, hooks path, existing hooks, fresh clone, doctor, hook readiness, select upgrade provider, previous release bundle, provider reach upgrade, legacy bundle provenance, feature doctor, passive feature report, capture handlers, stale observer reference, quoted home paths, local trials, Python launcher, select interpreter, disable bytecode writes, bind regex target, refresh worktree binding, inspect regex dispatch, verify manual hook
++- does: Install the delivered pre-commit hook in a Git checkout and report hook configuration and GND readiness while preserving existing hooks (install.py). Deliver plugin companions, including the reachability gate, classifier, verifier, probe and GND models, plus the standalone Python safety contract runner; report manual integration during sync. Retain configured roots outside the growth scope, require explicit root choices before first adoption and prepare verified delivery, index refresh and an immutable GND trial in an isolated checkout. Require verified token backfill for opted-in projects before publishing an upgrade. Refresh built-in workflow copies by exact release bytes while preserving custom workflows (reach_adopt.py). Refuse a project copy of the index reader that no delivery lists when this release's reader holds it as missing_reader (held_reader). Recognize equivalent relative path spellings when locating the delivered checker. Refresh unmodified tagged 0.1.66 installations and known renamed workflow copies. Deliver governed completion checks and the feature inventory. Report passive consumer readiness without activating clients and direct workflow entrants to verify the component catalog. Deliver the regex reader and bind the selected integration ref and commit to the repository prefix and worktree on explicit request.
++- verbs: install commit hook, explain component page presence, hooks path, existing hooks, fresh clone, doctor, hook readiness, select upgrade provider, previous release bundle, provider reach upgrade, legacy bundle provenance, feature doctor, passive feature report, capture handlers, stale observer reference, quoted home paths, local trials, Python launcher, select interpreter, disable bytecode writes, bind regex target, refresh worktree binding, inspect regex dispatch, verify manual hook, refuse undelivered index reader
+ - status: canonical
+ - modules: skills/commit-checks/scripts/install.py, skills/commit-checks/scripts/reach_adopt.py
+ - uses: (none)
+@@ -1182,7 +1183,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-19. Align release and CI pins with both 0.2.98 builds.
++- reread: 2026-12-20. Align release and CI pins with both 0.2.100 builds.
+ 
+ ### subsystem.rule_check
+ - does: For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 9cc513a8..c5e14308 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -597,17 +597,18 @@ Prepare reachability adoption in a disposable checkout before publishing verifie
+ | `release_plugin(project)` | function | 81 | (no docstring) |
+ | `matches_release(data, source, previous, digests)` | function | 98 | (no docstring) |
+ | `companions(project, mapped, declined, previous, plugin, historic)` | function | 103 | (no docstring) |
+-| `prepare(project, shadow, base, head, choices, previous)` | function | 148 | Only the disposable checkout receives the policy, managed files and refreshed index. |
+-| `publish(project, shadow, names, prepared_from)` | function | 197 | Validate every preimage before the first replace. Completed writes are safe to retry. |
+-| `snapshot(shadow, parent, names)` | function | 218 | Create an immutable comparison without touching a ref or the project's index. |
+-| `overlay(project, shadow, names)` | function | 234 | (no docstring) |
+-| `staged_overlap(project, names)` | function | 245 | (no docstring) |
+-| `verify_base_tools(repo, base, previous)` | function | 257 | Check exactly the regular blobs the base resolver would execute. |
+-| `index_controls(root)` | function | 281 | (no docstring) |
+-| `previous_bundle(project, mapped, previous)` | function | 288 | An old bundle is upgrade input only when the operator supplies its exact external release. |
+-| `proposed_index_controls(project, shadow, plugin, manifest)` | function | 309 | Resolve index paths with the selected identity in the disposable checkout only. |
+-| `enable(project, target, choices, extra, previous)` | function | 330 | (no docstring) |
+-| `inspect_proposal(shadow, target, tip)` | function | 394 | (no docstring) |
++| `held_reader(shadow, writer, mapped, delivered, release)` | function | 148 | Ask this release's reader whether it runs from a project copy that no delivery lists. |
++| `prepare(project, shadow, base, head, choices, previous)` | function | 169 | Only the disposable checkout receives the policy, managed files and refreshed index. |
++| `publish(project, shadow, names, prepared_from)` | function | 224 | Validate every preimage before the first replace. Completed writes are safe to retry. |
++| `snapshot(shadow, parent, names)` | function | 245 | Create an immutable comparison without touching a ref or the project's index. |
++| `overlay(project, shadow, names)` | function | 261 | (no docstring) |
++| `staged_overlap(project, names)` | function | 272 | (no docstring) |
++| `verify_base_tools(repo, base, previous)` | function | 284 | Check exactly the regular blobs the base resolver would execute. |
++| `index_controls(root)` | function | 308 | (no docstring) |
++| `previous_bundle(project, mapped, previous)` | function | 315 | An old bundle is upgrade input only when the operator supplies its exact external release. |
++| `proposed_index_controls(project, shadow, plugin, manifest)` | function | 336 | Resolve index paths with the selected identity in the disposable checkout only. |
++| `enable(project, target, choices, extra, previous)` | function | 357 | (no docstring) |
++| `inspect_proposal(shadow, target, tip)` | function | 421 | (no docstring) |
+ 
+ ## skills.commit-checks.scripts.reach_changes — `skills/commit-checks/scripts/reach_changes.py`
+ Components: commits.check
+diff --git a/.devtools/components/scope-rulings/ci-local.json b/.devtools/components/scope-rulings/ci-local.json
+index 7a509e26..b6aaefc6 100644
+--- a/.devtools/components/scope-rulings/ci-local.json
++++ b/.devtools/components/scope-rulings/ci-local.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "devtools/ci_local.sh",
+   "reason": "The local CI shell runner is outside the Python reader’s language coverage.",
+-  "inventory_sha256": "2670cf19da4056d9f67026d75fa9ea993ba7fd148d6fc5319c0e0196870676e3"
++  "inventory_sha256": "da8ac56bfe26477680f42d0f58f11d021821b122ec9425d41bdacf869b1359b3"
+ }
+diff --git a/.devtools/components/scope-rulings/generated-dvtm.json b/.devtools/components/scope-rulings/generated-dvtm.json
+index e686b7e4..76d73ade 100644
+--- a/.devtools/components/scope-rulings/generated-dvtm.json
++++ b/.devtools/components/scope-rulings/generated-dvtm.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "plugins/dvtm",
+   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-  "inventory_sha256": "a24036349b24556fdee9d6e43973177f7a6b4677e9ca71fdb8c4e3a82f943499"
++  "inventory_sha256": "5c657a68a39265380eb3e1934c722a8833c3a0e44f2702b423f4b7c6d8ba540c"
+ }
+diff --git a/.devtools/components/scope-rulings/generated-dvtp.json b/.devtools/components/scope-rulings/generated-dvtp.json
+index fb0ba23a..86beeee4 100644
+--- a/.devtools/components/scope-rulings/generated-dvtp.json
++++ b/.devtools/components/scope-rulings/generated-dvtp.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "plugins/dvtp",
+   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-  "inventory_sha256": "0bd5eed6799dc1041ff611c73bb19c713bb9fdbf19cfe764d3c8d9793a0d32d1"
++  "inventory_sha256": "ad7cfe5847c334dd6bef6c4412c2ace58e83df3f350ab7f0aca5b7ce360ded46"
+ }
+diff --git a/.devtools/components/scope.json b/.devtools/components/scope.json
+index ee58b5a5..e9a52a15 100644
+--- a/.devtools/components/scope.json
++++ b/.devtools/components/scope.json
+@@ -95,9 +95,9 @@
+     {
+       "root": "devtools/ci_local.sh",
+       "reason": "The local CI shell runner is outside the Python reader’s language coverage.",
+-      "inventory_sha256": "2670cf19da4056d9f67026d75fa9ea993ba7fd148d6fc5319c0e0196870676e3",
++      "inventory_sha256": "da8ac56bfe26477680f42d0f58f11d021821b122ec9425d41bdacf869b1359b3",
+       "ruling": ".devtools/components/scope-rulings/ci-local.json",
+-      "ruling_sha256": "e208fef3d33d0040e2e4095eb213fc4be263948c18d9f12a045119d24abec2ca"
++      "ruling_sha256": "917f151b60a497070f04d66437a28e50b119a641cab835f4fa4f58c47b607cf5"
+     },
+     {
+       "root": "examples/dependency-exposure",
+@@ -137,16 +137,16 @@
+     {
+       "root": "plugins/dvtm",
+       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-      "inventory_sha256": "a24036349b24556fdee9d6e43973177f7a6b4677e9ca71fdb8c4e3a82f943499",
++      "inventory_sha256": "5c657a68a39265380eb3e1934c722a8833c3a0e44f2702b423f4b7c6d8ba540c",
+       "ruling": ".devtools/components/scope-rulings/generated-dvtm.json",
+-      "ruling_sha256": "b92f0c5a879a6cf12fb9d7cf2e53176719895495c4e1051015998eda32da412c"
++      "ruling_sha256": "683065608f140761311c05ab2ba8b0b36e34191355d4c9b639357375a8e1d88b"
+     },
+     {
+       "root": "plugins/dvtp",
+       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-      "inventory_sha256": "0bd5eed6799dc1041ff611c73bb19c713bb9fdbf19cfe764d3c8d9793a0d32d1",
++      "inventory_sha256": "ad7cfe5847c334dd6bef6c4412c2ace58e83df3f350ab7f0aca5b7ce360ded46",
+       "ruling": ".devtools/components/scope-rulings/generated-dvtp.json",
+-      "ruling_sha256": "07506927a552fcd13ebe2953e38e5d5020d075149a1c723f287d9af0be1b1916"
++      "ruling_sha256": "45038776093dca31cd78f920b1657860eb77aa531e8b830ca337efa35208097a"
+     }
+   ]
+ }
+diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
+index d98e5217..eb1f917d 100644
+--- a/.devtools/components/verification.json
++++ b/.devtools/components/verification.json
+@@ -1 +1 @@
+-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"ba406987e98bdeed0d34ce38edf04c338ab2d493fae7311412e9d944a309f2f6"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"a2a75caf0c4976b61096640ec6ed871b576f350b04b02d107c44f5d87fa5523c"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"0a2895741d4517afcd7827f9166401c0108d2bce49aed10c0a9ab995e91c64fa"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.dashboard","commits.check","milestone.preview","phase.state","phase.test_selection","plugins.parity","coders.attribution","coders.controller","commits.install","components.index","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"a4cbe14ac190bafeb3590d1c3e2e6508d25aee2988873caff7859e76817396a4"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","cleanup.scan","coders.attribution","commits.install","components.index","components.ontology","components.reach","handoff.notes","milestone.preview","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","plugins.parity","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"8003f57882aaafe1717c2369ad084343ad7018b6ce7514a5cedbe1456705435e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"8dcc20e4f43d3cbdcd5cb9a211b2ad7ce99e8df625e78edf55b6736e6322e840"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"a49f3235ef7abbf3b86a8742f4f91685905e7bca9ab19c60a2e9bd48e950826d"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","commits.check","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.capture","coders.usage","commits.install","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"ed3553a7d8869f5468d3f8fa2eafef454e8bb206fef2afbed1a523427d2d22ea"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","commits.check","phase.state","coders.capture","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","phase.state","cleanup.scan","components.index","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.ontology","milestone.intake","milestone.preview","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.usage","commits.audit","commits.install","components.reach","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","milestone.grants","plugins.parity","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"18b24fe17930af46181e6b03b69fbc2ea830bc08bdbaf0928c27c3af0f6ebd20"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","routing.setup","cleanup.scan","coders.attribution","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","phase.coder_pool","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.capture","coders.usage","components.reach","handoff.notes","migrate.from_gsd","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"749c6ca8ce8c768404c999422099fb6da762b8ba857de77dc8cba623dd2070eb"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"fcad8a7aa9850f9da934c6bfa7e3fdddf69b6cb73c2721474b40eb1ffaed4ecd"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","phase.test_selection","review.rounds","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"9c8f544b2cc0c24d6ac2a0153f89b191c3dbbdd36dc9e0768b1043d91c7798e6"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"36b3bc9e4ff4140e1dc83f97bbcf38bdfd67e8405ccd8ab171eec97ede392503"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"e6e9ec857d00f2366405579c64c9c28f9475e233f19636e469a3b3c91b8e11b1"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"effe5400500210398a069a6818404110274c5fd82ed1bc07f28ee9b7d5cb292e"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"e02a7a87b08cb6fba872b05ceba1179b0c9b7bf8fbf9ebaab06743021fe987cf","version":1}
++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"ba406987e98bdeed0d34ce38edf04c338ab2d493fae7311412e9d944a309f2f6"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"a2a75caf0c4976b61096640ec6ed871b576f350b04b02d107c44f5d87fa5523c"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"0a2895741d4517afcd7827f9166401c0108d2bce49aed10c0a9ab995e91c64fa"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.dashboard","commits.check","milestone.preview","phase.state","phase.test_selection","plugins.parity","coders.attribution","coders.controller","commits.install","components.index","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"a4cbe14ac190bafeb3590d1c3e2e6508d25aee2988873caff7859e76817396a4"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","cleanup.scan","coders.attribution","commits.install","components.index","components.ontology","components.reach","handoff.notes","milestone.preview","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","plugins.parity","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"8003f57882aaafe1717c2369ad084343ad7018b6ce7514a5cedbe1456705435e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"8dcc20e4f43d3cbdcd5cb9a211b2ad7ce99e8df625e78edf55b6736e6322e840"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"d41e459010ae211ad2d0eec03b5df532312427fb81634bbab8c4607c6056fe02"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.capture","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"ed3553a7d8869f5468d3f8fa2eafef454e8bb206fef2afbed1a523427d2d22ea"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","commits.check","phase.state","coders.capture","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","phase.state","cleanup.scan","components.index","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.ontology","milestone.intake","milestone.preview","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.usage","commits.audit","commits.install","components.reach","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","milestone.grants","plugins.parity","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"18b24fe17930af46181e6b03b69fbc2ea830bc08bdbaf0928c27c3af0f6ebd20"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","routing.setup","cleanup.scan","coders.attribution","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","phase.coder_pool","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.capture","coders.usage","components.reach","handoff.notes","migrate.from_gsd","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"749c6ca8ce8c768404c999422099fb6da762b8ba857de77dc8cba623dd2070eb"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"fcad8a7aa9850f9da934c6bfa7e3fdddf69b6cb73c2721474b40eb1ffaed4ecd"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","phase.test_selection","review.rounds","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"beb625aecffc60cb18c70f08d1888ab99d041a01dcad60d2f10c29a1a135070a"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"fc97bd950b5a9cdc11fb1a5ef0de6a19e57590141e67a3ccc3be2e7ccb6eb2da"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"e6e9ec857d00f2366405579c64c9c28f9475e233f19636e469a3b3c91b8e11b1"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"effe5400500210398a069a6818404110274c5fd82ed1bc07f28ee9b7d5cb292e"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"6f228c422404a2f5cfa3850bb0843cdf2d847d7ea4911ff0fce780abfb21a072","version":1}
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 556f9e2c..0b466845 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.99
++0.2.100
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index 38500529..c3ac17c1 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -33,8 +33,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "d6dd178061cbb1a33e62c6f106e19bf127d74f668631ea93280108e0327b1485",
+-    "tests/fixtures/plugin-parity/cells.json": "4a26c5f8728f4eb9d5901ec28323c515e4958d879fec694e6892d39440947a19",
++    "devtools/plugin_parity.py": "0ea5044f98056cdf57c200c59e6cb45a22e450d85dbafcf0d8b83628408ec2ec",
++    "tests/fixtures/plugin-parity/cells.json": "4ba5c415f6b68e6fd2ca4ef7a8851c117c7c7a33870739534f94b7c403bcf807",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 8923aec6..fe756b09 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -92,7 +92,7 @@ def preview(provider, workflow, harness, *, both=False) -> int:
+ WORKFLOW_SHA256 = "ae9bcdde2200106bad932feb4fe715b3c9157077a6249566c6513dff00b689b0"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "4a26c5f8728f4eb9d5901ec28323c515e4958d879fec694e6892d39440947a19"
++CASE_SHA256 = "4ba5c415f6b68e6fd2ca4ef7a8851c117c7c7a33870739534f94b7c403bcf807"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index b0eabaeb..88ca8d1a 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "d6dd178061cbb1a33e62c6f106e19bf127d74f668631ea93280108e0327b1485",
+-        "tests/fixtures/plugin-parity/cells.json": "4a26c5f8728f4eb9d5901ec28323c515e4958d879fec694e6892d39440947a19",
++        runner: "0ea5044f98056cdf57c200c59e6cb45a22e450d85dbafcf0d8b83628408ec2ec",
++        "tests/fixtures/plugin-parity/cells.json": "4ba5c415f6b68e6fd2ca4ef7a8851c117c7c7a33870739534f94b7c403bcf807",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index a86672b1..73005a32 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.99",
++  "version": "0.2.100",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/commit-checks/SKILL.md b/plugins/dvtm/skills/commit-checks/SKILL.md
+index 0ffa5276..cb6d63bf 100644
+--- a/plugins/dvtm/skills/commit-checks/SKILL.md
++++ b/plugins/dvtm/skills/commit-checks/SKILL.md
+@@ -574,6 +574,15 @@ reconcile local edits separately. Never use the project's own bundle as the
+ reference. Inspect the committed result again. Keep the workflow's existing
+ reach gates and the project's capture choices.
+ 
++A project can hold its own copy of the component index reader, such as
++`${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py` named by `script_path` in
++`.devtools/components_index.settings.json`. If no delivery lists that copy
++and the project has a workflow, the reader stops there with `missing_reader`,
++and so does the commit hook. `enable` refuses that project and names the
++copy. Delete the copy and the `script_path` setting, commit and retry. Then
++run the delivered reader wherever the project's notes call the copy:
++`.devtools/commit-checks/plugin/skills/components/scripts/components_index.py`.
++
+ 1. Run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <release>/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main`. Substitute the actual PR target or a full offline commit. Show the maintainer each selectable command, source directory, scope and both endpoint bindings.
+ 2. Ask which roots to enable and whether to run the trial in this project's test environment. Run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <release>/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND` after that choice. Repeat `--root` for additional commands. For manual selection use `--root logical=path.py:callable` or a trailing colon for a script. Omit roots for an existing policy. Use `--include-path PATH` for each additional uncommitted source or evidence file to include.
+ 3. Report the proposed SHA, changed paths, obligation count and evidence status. Review and commit the reported project files through the usual workflow. A first adoption with missing receipts is advisory. On an enabled base, missing evidence exits 1. For an explicit deferral run `decline --project .`; use `reconsider --project .` to resume prompts. Preserve custom workflow and hook decisions.
+diff --git a/plugins/dvtm/skills/commit-checks/scripts/reach_adopt.py b/plugins/dvtm/skills/commit-checks/scripts/reach_adopt.py
+index dca67346..75a6cc6b 100644
+--- a/plugins/dvtm/skills/commit-checks/scripts/reach_adopt.py
++++ b/plugins/dvtm/skills/commit-checks/scripts/reach_adopt.py
+@@ -145,6 +145,27 @@ def add(dest, ref, owner):
+     return wanted
+ 
+ 
++def held_reader(shadow, writer, mapped, delivered, release):
++    """Ask this release's reader whether it runs from a project copy that no delivery lists."""
++    receipt = local(shadow, ".devtools-receipt.json")
++    listed = json.loads(receipt.read_bytes()).get("files", {}) if receipt.is_file() else {}
++    name = writer.relative_to(shadow).as_posix()
++    if INDEX in mapped or name in listed or writer == shadow/delivered or not writer.is_file():
++        return False
++    kept = writer.read_bytes()
++    try:
++        writer.write_bytes(release)
++        done = subprocess.run([sys.executable,"-I","-B",writer,"--root",shadow,"search","component","index"],
++                              cwd=shadow, capture_output=True, text=True)
++    finally:
++        writer.write_bytes(kept)
++    try:
++        verdict = json.loads(done.stderr)  # the reader reports a hold on stderr
++    except ValueError:
++        return False
++    return isinstance(verdict, dict) and verdict.get("cause") == "missing_reader"
++
++
+ def prepare(project, shadow, base, head, choices, previous=None):
+     """Only the disposable checkout receives the policy, managed files and refreshed index."""
+     project, shadow = project.resolve(), shadow.resolve()
+@@ -176,6 +197,12 @@ def prepare(project, shadow, base, head, choices, previous=None):
+                                           "extra_source_dirs":policy["source_dirs"][1:]}, indent=2)+"\n").encode())
+     paths, _, settings = locations(shadow)
+     writer = paths[INDEX]
++    delivered = Path(mapped.get("skills/commit-checks", ".devtools/commit-checks"))/"plugin"/INDEX
++    if held_reader(shadow, writer, mapped, delivered, (plugin/INDEX).read_bytes()):
++        raise ValueError(f"{writer.relative_to(shadow)} cannot read this project's component index: no delivery "
++                         "lists that copy, so this release's reader stops there with missing_reader. Delete it and "
++                         "any script_path setting that names it, commit, then retry. The checks then use the "
++                         f"delivered reader at {delivered}")
+     if not writer.is_file() or writer.read_bytes() != (plugin/INDEX).read_bytes():
+         raise ValueError(f"reconcile component index writer at {writer.relative_to(shadow)}")
+     for directory in [settings[INDEX].get("package_dir", "src"), *settings[INDEX].get("extra_source_dirs", [])]:
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 995e2f7a..b3372e0c 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.99",
++  "version": "0.2.100",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/commit-checks/SKILL.md b/plugins/dvtp/skills/commit-checks/SKILL.md
+index 643bb504..808f4f56 100644
+--- a/plugins/dvtp/skills/commit-checks/SKILL.md
++++ b/plugins/dvtp/skills/commit-checks/SKILL.md
+@@ -574,6 +574,15 @@ reconcile local edits separately. Never use the project's own bundle as the
+ reference. Inspect the committed result again. Keep the workflow's existing
+ reach gates and the project's capture choices.
+ 
++A project can hold its own copy of the component index reader, such as
++`${CLAUDE_PLUGIN_ROOT}/skills/components/scripts/components_index.py` named by `script_path` in
++`.devtools/components_index.settings.json`. If no delivery lists that copy
++and the project has a workflow, the reader stops there with `missing_reader`,
++and so does the commit hook. `enable` refuses that project and names the
++copy. Delete the copy and the `script_path` setting, commit and retry. Then
++run the delivered reader wherever the project's notes call the copy:
++`.devtools/commit-checks/plugin/skills/components/scripts/components_index.py`.
++
+ 1. Run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <release>/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main`. Substitute the actual PR target or a full offline commit. Show the maintainer each selectable command, source directory, scope and both endpoint bindings.
+ 2. Ask which roots to enable and whether to run the trial in this project's test environment. Run `${CLAUDE_PLUGIN_ROOT}/bin/dvt-python <release>/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND` after that choice. Repeat `--root` for additional commands. For manual selection use `--root logical=path.py:callable` or a trailing colon for a script. Omit roots for an existing policy. Use `--include-path PATH` for each additional uncommitted source or evidence file to include.
+ 3. Report the proposed SHA, changed paths, obligation count and evidence status. Review and commit the reported project files through the usual workflow. A first adoption with missing receipts is advisory. On an enabled base, missing evidence exits 1. For an explicit deferral run `decline --project .`; use `reconsider --project .` to resume prompts. Preserve custom workflow and hook decisions.
+diff --git a/plugins/dvtp/skills/commit-checks/scripts/reach_adopt.py b/plugins/dvtp/skills/commit-checks/scripts/reach_adopt.py
+index dca67346..75a6cc6b 100644
+--- a/plugins/dvtp/skills/commit-checks/scripts/reach_adopt.py
++++ b/plugins/dvtp/skills/commit-checks/scripts/reach_adopt.py
+@@ -145,6 +145,27 @@ def add(dest, ref, owner):
+     return wanted
+ 
+ 
++def held_reader(shadow, writer, mapped, delivered, release):
++    """Ask this release's reader whether it runs from a project copy that no delivery lists."""
++    receipt = local(shadow, ".devtools-receipt.json")
++    listed = json.loads(receipt.read_bytes()).get("files", {}) if receipt.is_file() else {}
++    name = writer.relative_to(shadow).as_posix()
++    if INDEX in mapped or name in listed or writer == shadow/delivered or not writer.is_file():
++        return False
++    kept = writer.read_bytes()
++    try:
++        writer.write_bytes(release)
++        done = subprocess.run([sys.executable,"-I","-B",writer,"--root",shadow,"search","component","index"],
++                              cwd=shadow, capture_output=True, text=True)
++    finally:
++        writer.write_bytes(kept)
++    try:
++        verdict = json.loads(done.stderr)  # the reader reports a hold on stderr
++    except ValueError:
++        return False
++    return isinstance(verdict, dict) and verdict.get("cause") == "missing_reader"
++
++
+ def prepare(project, shadow, base, head, choices, previous=None):
+     """Only the disposable checkout receives the policy, managed files and refreshed index."""
+     project, shadow = project.resolve(), shadow.resolve()
+@@ -176,6 +197,12 @@ def prepare(project, shadow, base, head, choices, previous=None):
+                                           "extra_source_dirs":policy["source_dirs"][1:]}, indent=2)+"\n").encode())
+     paths, _, settings = locations(shadow)
+     writer = paths[INDEX]
++    delivered = Path(mapped.get("skills/commit-checks", ".devtools/commit-checks"))/"plugin"/INDEX
++    if held_reader(shadow, writer, mapped, delivered, (plugin/INDEX).read_bytes()):
++        raise ValueError(f"{writer.relative_to(shadow)} cannot read this project's component index: no delivery "
++                         "lists that copy, so this release's reader stops there with missing_reader. Delete it and "
++                         "any script_path setting that names it, commit, then retry. The checks then use the "
++                         f"delivered reader at {delivered}")
+     if not writer.is_file() or writer.read_bytes() != (plugin/INDEX).read_bytes():
+         raise ValueError(f"reconcile component index writer at {writer.relative_to(shadow)}")
+     for directory in [settings[INDEX].get("package_dir", "src"), *settings[INDEX].get("extra_source_dirs", [])]:
+diff --git a/skills/commit-checks/SKILL.md b/skills/commit-checks/SKILL.md
+index 1d3ab73f..06a1d480 100644
+--- a/skills/commit-checks/SKILL.md
++++ b/skills/commit-checks/SKILL.md
+@@ -572,6 +572,15 @@ reconcile local edits separately. Never use the project's own bundle as the
+ reference. Inspect the committed result again. Keep the workflow's existing
+ reach gates and the project's capture choices.
+ 
++A project can hold its own copy of the component index reader, such as
++`scripts/components_index.py` named by `script_path` in
++`.devtools/components_index.settings.json`. If no delivery lists that copy
++and the project has a workflow, the reader stops there with `missing_reader`,
++and so does the commit hook. `enable` refuses that project and names the
++copy. Delete the copy and the `script_path` setting, commit and retry. Then
++run the delivered reader wherever the project's notes call the copy:
++`.devtools/commit-checks/plugin/skills/components/scripts/components_index.py`.
++
+ 1. Run `.devtools/bin/dvt-python <release>/skills/commit-checks/scripts/reach_upgrade.py inspect --project . --target origin/main`. Substitute the actual PR target or a full offline commit. Show the maintainer each selectable command, source directory, scope and both endpoint bindings.
+ 2. Ask which roots to enable and whether to run the trial in this project's test environment. Run `.devtools/bin/dvt-python <release>/skills/commit-checks/scripts/reach_upgrade.py enable --project . --target origin/main --root COMMAND` after that choice. Repeat `--root` for additional commands. For manual selection use `--root logical=path.py:callable` or a trailing colon for a script. Omit roots for an existing policy. Use `--include-path PATH` for each additional uncommitted source or evidence file to include.
+ 3. Report the proposed SHA, changed paths, obligation count and evidence status. Review and commit the reported project files through the usual workflow. A first adoption with missing receipts is advisory. On an enabled base, missing evidence exits 1. For an explicit deferral run `decline --project .`; use `reconsider --project .` to resume prompts. Preserve custom workflow and hook decisions.
+diff --git a/skills/commit-checks/scripts/reach_adopt.py b/skills/commit-checks/scripts/reach_adopt.py
+index dca67346..75a6cc6b 100644
+--- a/skills/commit-checks/scripts/reach_adopt.py
++++ b/skills/commit-checks/scripts/reach_adopt.py
+@@ -145,6 +145,27 @@ def add(dest, ref, owner):
+     return wanted
+ 
+ 
++def held_reader(shadow, writer, mapped, delivered, release):
++    """Ask this release's reader whether it runs from a project copy that no delivery lists."""
++    receipt = local(shadow, ".devtools-receipt.json")
++    listed = json.loads(receipt.read_bytes()).get("files", {}) if receipt.is_file() else {}
++    name = writer.relative_to(shadow).as_posix()
++    if INDEX in mapped or name in listed or writer == shadow/delivered or not writer.is_file():
++        return False
++    kept = writer.read_bytes()
++    try:
++        writer.write_bytes(release)
++        done = subprocess.run([sys.executable,"-I","-B",writer,"--root",shadow,"search","component","index"],
++                              cwd=shadow, capture_output=True, text=True)
++    finally:
++        writer.write_bytes(kept)
++    try:
++        verdict = json.loads(done.stderr)  # the reader reports a hold on stderr
++    except ValueError:
++        return False
++    return isinstance(verdict, dict) and verdict.get("cause") == "missing_reader"
++
++
+ def prepare(project, shadow, base, head, choices, previous=None):
+     """Only the disposable checkout receives the policy, managed files and refreshed index."""
+     project, shadow = project.resolve(), shadow.resolve()
+@@ -176,6 +197,12 @@ def prepare(project, shadow, base, head, choices, previous=None):
+                                           "extra_source_dirs":policy["source_dirs"][1:]}, indent=2)+"\n").encode())
+     paths, _, settings = locations(shadow)
+     writer = paths[INDEX]
++    delivered = Path(mapped.get("skills/commit-checks", ".devtools/commit-checks"))/"plugin"/INDEX
++    if held_reader(shadow, writer, mapped, delivered, (plugin/INDEX).read_bytes()):
++        raise ValueError(f"{writer.relative_to(shadow)} cannot read this project's component index: no delivery "
++                         "lists that copy, so this release's reader stops there with missing_reader. Delete it and "
++                         "any script_path setting that names it, commit, then retry. The checks then use the "
++                         f"delivered reader at {delivered}")
+     if not writer.is_file() or writer.read_bytes() != (plugin/INDEX).read_bytes():
+         raise ValueError(f"reconcile component index writer at {writer.relative_to(shadow)}")
+     for directory in [settings[INDEX].get("package_dir", "src"), *settings[INDEX].get("extra_source_dirs", [])]:
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index 0a430511..17ca2d5f 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -426,8 +426,8 @@
+       "dvtm": "09d5d5fd3278c27b0736171a16c2165c8ed1034f56fb4c9d4619929ca3c9e155"
+     },
+     "skills/commit-checks/SKILL.md": {
+-      "dvtp": "739b8ee5cf1c220395a1e41fab9b290d084d0639e18dfc246d373a9d52123cbb",
+-      "dvtm": "1ac08d6f08daef5f03d5859ac7c4207b3715bd70adc74b3bab772fef8e2eaee1"
++      "dvtp": "24b5a4dfc0efe138c65920e8d2416af9441d49f6f87aef856c3af5bfcb05c70d",
++      "dvtm": "ce2fd36dc1fa6ac1441177769156104526ab0a36adcedd3dc599829965bd2352"
+     },
+     "skills/commit-checks/references/components-check.yml": "0f574e31bfc9d371a372720e4dc16de9874459cf97baff7952c19d6cc3792ee0",
+     "skills/commit-checks/references/toolchain.json": "9fde04d9c8578e13bb4de337d73f478ead5168481b56ae2f347b1130ca1baa1b",
+diff --git a/tests/test_reach_upgrade.py b/tests/test_reach_upgrade.py
+index 53df45bd..daa21140 100644
+--- a/tests/test_reach_upgrade.py
++++ b/tests/test_reach_upgrade.py
+@@ -653,6 +653,37 @@ def test_synced_mapped_index_trial(project):
+     assert action(repo, "advice") == ""
+ 
+ 
++def test_enable_refuses_project_reader_the_release_holds(project):
++    """Issue 236: a copy no delivery lists cannot read a workflow project."""
++    repo, _ = project
++    copy, delivered = "scripts/components_index.py", f"{UNIT}/plugin/{COMPONENT_INDEX}"
++    put(repo, ".planning/phases/01-first/01-PLAN.md", "# Phase 1\n")
++    put(repo, ".devtools/components_index.settings.json", json.dumps({"script_path": copy}))
++    for reader in ((PLUGIN/COMPONENT_INDEX).read_bytes(), b"# the reader of an earlier release\n"):
++        put(repo, copy, reader)
++        base = save(repo)
++        error = action(repo, "enable", "--target", base, "--root", "demo", code=2)
++        assert copy in error and "missing_reader" in error and delivered in error
++        assert "reconcile component index writer" not in error
++        assert (repo/copy).read_bytes() == reader and git(repo, "status", "--porcelain") == ""
++    git(repo, "rm", "-q", copy, ".devtools/components_index.settings.json")
++    base = save(repo)
++    result = json.loads(action(repo, "enable", "--target", base, "--root", "demo"))
++    assert result["status"] == "adoption-trial" and result["evidence_ok"]
++    assert delivered in result["written"]
++
++
++def test_enable_keeps_project_reader_without_a_workflow(project):
++    repo, _ = project
++    copy = "scripts/components_index.py"
++    put(repo, ".devtools/components_index.settings.json", json.dumps({"script_path": copy}))
++    put(repo, copy, (PLUGIN/COMPONENT_INDEX).read_bytes())
++    base = save(repo)
++    result = json.loads(action(repo, "enable", "--target", base, "--root", "demo"))
++    assert result["status"] == "adoption-trial" and result["evidence_ok"]
++    assert [row["path"] for row in result["checks"] if row["name"] == "index"] == [copy]
++
++
+ def test_dirty_catalog_and_nested_sync_advice(project, tmp_path):
+     repo, _ = project
+     catalog = "docs/components/COMPONENTS.md"
