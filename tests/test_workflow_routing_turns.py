@@ -1478,3 +1478,82 @@ def test_pr243_r2_f6_no_receipt_without_a_directive(project, install, length):  
         assert "turn" not in context and receipts == []
     else:
         assert "turn" in context and len(receipts) == 1
+
+
+def test_issue_246_codex_line_breaks_separate_commands(project, install):  # noqa: F811
+    """#246 (pr-243-r2 F3): a line break ends a command, as a shell reads it."""
+    args, _ = install("milestone", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    s = CodexSession(project)
+    skill = "process-phase"
+    rel = f".agents/skills/{skill}/SKILL.md"
+
+    codex_declare(s, s.submit("Run the phase."), skill)
+    s.bash(f"set -e\ncat {rel}")
+    s.stop()
+
+    codex_declare(s, s.submit("Run the phase."), skill)
+    s.bash(f"cat README.md\necho {rel}")
+    s.bash(f"echo x # a comment\necho {rel}")
+    s.stop()
+
+    turns = report(project)["turns"]
+    assert [(t["used"], t["verdict"]) for t in turns] == [([skill], "routed"), ([], "mismatch")]
+
+
+def test_issue_246_codex_bash_flag_sets_unwrapped(project, install):  # noqa: F811
+    """#246 (pr-243-r2 F3): bash with combined or extra flags before -c is unwrapped."""
+    args, _ = install("milestone", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    s = CodexSession(project)
+    skill = "process-phase"
+    rel = f".agents/skills/{skill}/SKILL.md"
+    commands = [
+        f"bash -ec 'cat {rel}'",
+        f"bash -euo pipefail -c 'cat {rel}'",
+        f"bash -e -o pipefail -c 'cat {rel}'",
+        f"bash --noprofile --norc -c 'cat {rel}'",
+    ]
+    for command in commands:
+        codex_declare(s, s.submit("Run the phase."), skill)
+        s.bash(command)
+        s.stop()
+
+    codex_declare(s, s.submit("Run the phase."), skill)
+    s.bash(f"bash -o -c 'cat {rel}'")  # -c is the -o argument here: no script follows
+    s.stop()
+
+    turns = report(project)["turns"]
+    assert [(t["used"], t["verdict"]) for t in turns] == (
+        [([skill], "routed")] * len(commands) + [([], "mismatch")])
+
+
+def test_issue_246_codex_compound_command_keeps_the_other_commands(project, install):  # noqa: F811
+    """#246 (pr-243-r2 F4): a skill read joined to another command does not hide that command, and every skill read in it counts."""
+    args, _ = install("milestone", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    s = CodexSession(project)
+    skill, other = "process-phase", "process-milestone"
+    rel = f".agents/skills/{skill}/SKILL.md"
+
+    t1 = s.submit("Run the phase.")
+    s.bash(f"git commit -m x && cat {rel}")
+    codex_declare(s, t1, skill)
+    s.stop()
+
+    t2 = s.submit("Run the phase.")
+    s.bash(f"cd .agents/skills/{skill} && cat SKILL.md")
+    codex_declare(s, t2, skill)
+    s.stop()
+
+    t3 = s.submit("Run the phase.")
+    codex_declare(s, t3, skill)
+    s.bash(f"cat {rel} .agents/skills/{other}/SKILL.md")
+    s.stop()
+
+    turns = report(project)["turns"]
+    assert [(t["tools"][0], t["used"], t["verdict"]) for t in turns] == [
+        ("Bash", [skill], "unobservable"),
+        ("Skill", [skill], "routed"),
+        ("Bash", [skill, other], "mismatch"),
+    ]

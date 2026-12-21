@@ -832,12 +832,40 @@ READERS = frozenset({"cat", "head", "tail", "sed", "nl", "less", "more", "bat"})
 SHELLS = frozenset({"bash", "sh", "zsh"})
 
 
+SEPARATORS = ";|&()\n"
+PUNCTUATION = SEPARATORS + "<>"
+SHELL_ARG_OPTIONS = frozenset({"--rcfile", "--init-file"})
+
+
+class _Script:
+    """A command's text for shlex, which hands back the line break a comment ends at."""
+
+    def __init__(self, text):
+        self.text, self.at, self.newline = text, 0, False
+
+    def read(self, size=1):
+        if self.newline:
+            self.newline = False
+            return "\n"
+        chunk = self.text[self.at:self.at + size]
+        self.at += len(chunk)
+        return chunk
+
+    def readline(self):
+        stop = self.text.find("\n", self.at)
+        stop = len(self.text) if stop < 0 else stop + 1
+        line, self.at = self.text[self.at:stop], stop
+        self.newline = line.endswith("\n")
+        return line
+
+
 def _split_simple(command):
-    lex = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lex = shlex.shlex(_Script(command), posix=True, punctuation_chars=PUNCTUATION)
+    lex.whitespace = " \t\r"
     lex.whitespace_split = True
     commands, current = [], []
     for tok in list(lex):
-        if tok and all(ch in ";|&()" for ch in tok):
+        if tok and all(ch in SEPARATORS for ch in tok):
             if current:
                 commands.append(("cmd", current))
                 current = []
@@ -851,14 +879,38 @@ def _split_simple(command):
     return commands
 
 
+def _shell_script(rest):
+    """The script of a `bash ... -c SCRIPT` call, or None when it runs no -c script."""
+    i, has_c = 0, False
+    while i < len(rest):
+        arg = rest[i]
+        if arg in ("-", "--"):
+            i += 1
+            break
+        if arg.startswith("--"):
+            i += 2 if arg in SHELL_ARG_OPTIONS else 1
+        elif arg[:1] in "-+" and len(arg) > 1:
+            has_c = has_c or (arg[0] == "-" and "c" in arg[1:])
+            i += 1 + sum(ch in "oO" for ch in arg[1:])
+        else:
+            break
+    return rest[i] if has_c and i < len(rest) else None
+
+
 def _codex_skill_command(root, command, cwd=None, _depth=0):
+    """The skills a Codex shell command reads, and whether it also ran anything else.
+
+    Returns (skills, other): the installed skills whose SKILL.md a reader opened, in
+    order and once each, and True when any command other than `cd` or such a read ran.
+    A command the shell lexer cannot split is all other.
+    """
     root = Path(root).resolve()
     cur = Path(cwd) if isinstance(cwd, (str, Path)) and str(cwd) else root
     try:
         items = _split_simple(command)
     except ValueError:
-        return None
-    skills, stack = None, []
+        return [], True
+    skills, found, other, stack = None, [], False, []
     for kind, tokens in items:
         if kind == "(":
             stack.append(cur)
@@ -889,39 +941,39 @@ def _codex_skill_command(root, command, cwd=None, _depth=0):
             except (OSError, ValueError, RuntimeError):
                 pass
             continue
-        if _depth == 0 and prog in SHELLS:
-            script = (rest[1] if len(rest) >= 2 and rest[0] in ("-c", "-lc", "-cl")
-                      else rest[2] if len(rest) >= 3 and rest[0] == "-l" and rest[1] == "-c" else None)
-            if script is not None and (found := _codex_skill_command(root, script, cur, _depth=1)) is not None:
-                return found
+        if _depth == 0 and prog in SHELLS and (script := _shell_script(rest)) is not None:
+            inner, inner_other = _codex_skill_command(root, script, cur, _depth=1)
+            found.extend(s for s in inner if s not in found)
+            other = other or inner_other
             continue
-        if prog not in READERS:
-            continue
-        if prog == "sed" and any(
+        read = None
+        if prog in READERS and not (prog == "sed" and any(
             a == "--in-place" or a.startswith("--in-place=")
             or (a.startswith("-") and not a.startswith(("--", "-e", "-f")) and "i" in a[1:])
             for a in (rest[:rest.index("--")] if "--" in rest else rest)
-        ):
-            continue
-        for arg in rest:
-            if not arg or "\x00" in arg or arg.endswith("/"):
-                continue
-            try:
-                raw = Path(arg).expanduser() if arg.startswith("~/") else Path(arg)
-                path = (cur / raw).resolve()
-                if path.name != "SKILL.md" or path.parent.parent.name != "skills":
+        )):
+            for arg in rest:
+                if not arg or "\x00" in arg or arg.endswith("/"):
                     continue
-                if path.is_relative_to(root) and path.parent.parent != root / ".agents/skills":
+                try:
+                    raw = Path(arg).expanduser() if arg.startswith("~/") else Path(arg)
+                    path = (cur / raw).resolve()
+                    if path.name != "SKILL.md" or path.parent.parent.name != "skills":
+                        continue
+                    if path.is_relative_to(root) and path.parent.parent != root / ".agents/skills":
+                        continue
+                    if not stat.S_ISREG(path.stat().st_mode):
+                        continue
+                except (OSError, ValueError, RuntimeError):
                     continue
-                if not stat.S_ISREG(path.stat().st_mode):
-                    continue
-            except (OSError, ValueError, RuntimeError):
-                continue
-            if skills is None:
-                skills = installed_skills(root)
-            if path.parent.name in skills:
-                return path.parent.name
-    return None
+                if skills is None:
+                    skills = installed_skills(root)
+                if path.parent.name in skills:
+                    read = True
+                    if path.parent.name not in found:
+                        found.append(path.parent.name)
+        other = other or not read
+    return found, other
 
 
 def _open_private(path, flags):
@@ -966,7 +1018,7 @@ def _write_rows(journal_path, rows, *, append):
     encode = lambda r: (json.dumps(r, separators=(",", ":"), ensure_ascii=True) + "\n").encode("utf-8")
     if append:
         with os.fdopen(_open_private(journal_path, os.O_CREAT | os.O_WRONLY | os.O_APPEND), "ab") as out:
-            out.write(encode(rows[0]))
+            out.write(b"".join(encode(row) for row in rows))
             out.flush()
         return
     fd, tmp_name = tempfile.mkstemp(prefix=".turns.", dir=journal_path.parent)
@@ -1146,8 +1198,12 @@ def receipt(root, harness, event, *, workflow="unknown", phase="unknown", gate="
 
 
 def _append_event(root, row):
+    return _append_events(root, [row])
+
+
+def _append_events(root, rows):
     with _journal_lock(journal_dir(Path(root).resolve())) as journal_path:
-        _write_rows(journal_path, [row], append=True)
+        _write_rows(journal_path, rows, append=True)
     return True
 
 
@@ -1166,8 +1222,11 @@ def record_observe(root, harness, event):
             row["skill"] = resolve_skill(root, harness, inputs.get("skill") if isinstance(inputs, dict) else None)
         elif (harness == "codex" and row["tool"] == "Bash"
               and isinstance(inputs, dict) and isinstance(inputs.get("command"), str)):
-            if (skill := _codex_skill_command(root, inputs["command"], event.get("cwd"))) is not None:
-                row["tool"], row["skill"] = "Skill", skill
+            skills, other = _codex_skill_command(root, inputs["command"], event.get("cwd"))
+            if skills:
+                rows = [row] if other else []
+                rows += [{**row, "tool": "Skill", "skill": skill} for skill in skills]
+                return _append_events(root, rows)
     return _append_event(root, row)
 
 
