@@ -1,0 +1,46 @@
+def test_turn_route_ledger(project, install):  # noqa: F811
+@pytest.mark.parametrize("row", VERDICT_ROWS)
+def test_verdict_table(project, install, row):  # noqa: F811
+@pytest.mark.parametrize("case", REFUSALS)
+def test_declare_refusals(project, install, case):  # noqa: F811
+def test_journal_holds_no_prompt(project, install):  # noqa: F811
+def test_observer_latency(project, install):  # noqa: F811
+def test_no_journal_and_doctor(project, install):  # noqa: F811
+def test_not_opted_in(project, install, tmp_path):  # noqa: F811
+def test_r1_f2_codex_missing_observer_leaves_turns_unsettled(project, install):  # noqa: F811
+def test_r1_f3_second_stop_stays_in_its_turn(project, install):  # noqa: F811
+def test_r1_f5_declare_accepts_plugin_qualified_name(project, install):  # noqa: F811
+def test_r1_f7_other_session_token_refused(project, install):  # noqa: F811
+def test_r1_f7_missing_session_refused(project, install):  # noqa: F811
+def test_r1_f8_unbound_skills_file_is_no_vocabulary(project, install):  # noqa: F811
+def test_r1_f10_compaction_keeps_the_last_thousand(project, install):  # noqa: F811
+def test_r1_f10_report_last_and_text(project, install):  # noqa: F811
+def test_r2_f1_missing_observer_leaves_turns_unsettled(project, install):  # noqa: F811
+@pytest.mark.parametrize("event", ["guard", "prompt"])
+def test_r2_f2_slow_journal_binding_keeps_the_hook_answer(project, install, event):  # noqa: F811
+def test_codex_skill_read_routed_and_private(project, install):  # noqa: F811
+def test_codex_declare_only_control_mismatch(project, install):  # noqa: F811
+def test_codex_late_route(project, install):  # noqa: F811
+def test_codex_read_only_unobservable_and_mismatch(project, install):  # noqa: F811
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_route_policy_explicit_request_and_refusal(project, install, harness):  # noqa: F811
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_route_policy_directive_continuation_and_budget(project, install, harness):  # noqa: F811
+def test_codex_declare_session_env(project, install):  # noqa: F811
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_route_policy_short_approval_keeps_gate_and_planning(project, install, harness):  # noqa: F811
+def test_codex_continue_clarify_and_none(project, install):  # noqa: F811
+def test_p2_r1_f1_codex_skill_read_punctuation_cd_and_nested_shell(project, install):  # noqa: F811
+def test_p2_r1_f2_codex_non_read_or_uninstalled_path_not_used(project, install, tmp_path):  # noqa: F811
+def test_p2_r1_f3_codex_declare_selects_session_env_by_harness(project, install):  # noqa: F811
+def test_p2_r1_f4_codex_bash_before_declare_unobservable(project, install):  # noqa: F811
+def test_p2_r1_f5_codex_receipt_without_observers_issues_no_token_or_journal(project, install):  # noqa: F811
+def test_p2_r1_f6_codex_skills_read_journaled_as_other(project, install):  # noqa: F811
+def test_claude_slash_invocation_counts_as_use_and_continues(project, install):  # noqa: F811
+def test_codex_dollar_invocation_without_skill_read_stays_mismatch(project, install):  # noqa: F811
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_directive_requires_every_turn_and_uses_dvt_python(project, install, harness):  # noqa: F811
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_close_f2_directive_prefers_synced_launcher(project, install, harness):  # noqa: F811
+def test_close_r1_f10_follow_up_keeps_active_skill_across_no_skill_turns(project, install):  # noqa: F811
+def test_close_r1_f5_codex_other_tool_unobservable(project, install):  # noqa: F811

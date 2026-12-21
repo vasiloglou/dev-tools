@@ -1,0 +1,11 @@
+{"v":1,"kind":"receipt","turn":"33c29f1c8c2868ad","session":"7c599f913bda2d58","harness":"claude","worktree":"ba26799e123ffec1","ordinal":1,"workflow":"milestone","phase":"unknown","gate":"unknown","previous":null,"at":1797818553,"explicit":"components","invoked":"components"}
+{"v":1,"kind":"tool","session":"7c599f913bda2d58","harness":"claude","worktree":"ba26799e123ffec1","at":1797818557,"tool":"Grep"}
+{"v":1,"kind":"tool","session":"7c599f913bda2d58","harness":"claude","worktree":"ba26799e123ffec1","at":1797818561,"tool":"Read"}
+{"v":1,"kind":"tool","session":"7c599f913bda2d58","harness":"claude","worktree":"ba26799e123ffec1","at":1797818564,"tool":"Grep"}
+{"v":1,"kind":"stop","session":"7c599f913bda2d58","harness":"claude","worktree":"ba26799e123ffec1","at":1797818569}
+{"v":1,"kind":"receipt","turn":"17b6481585b970b2","session":"7c599f913bda2d58","harness":"claude","worktree":"ba26799e123ffec1","ordinal":2,"workflow":"milestone","phase":"unknown","gate":"unknown","previous":"components","at":1797818569}
+{"v":1,"kind":"stop","session":"7c599f913bda2d58","harness":"claude","worktree":"ba26799e123ffec1","at":1797818573}
+{"v":1,"kind":"receipt","turn":"46a5e2483b32ba27","session":"7c599f913bda2d58","harness":"claude","worktree":"ba26799e123ffec1","ordinal":3,"workflow":"milestone","phase":"unknown","gate":"unknown","previous":null,"at":1797818573}
+{"v":1,"kind":"tool","session":"7c599f913bda2d58","harness":"claude","worktree":"ba26799e123ffec1","at":1797818577,"tool":"Grep"}
+{"v":1,"kind":"tool","session":"7c599f913bda2d58","harness":"claude","worktree":"ba26799e123ffec1","at":1797818577,"tool":"Glob"}
+{"v":1,"kind":"stop","session":"7c599f913bda2d58","harness":"claude","worktree":"ba26799e123ffec1","at":1797818581}

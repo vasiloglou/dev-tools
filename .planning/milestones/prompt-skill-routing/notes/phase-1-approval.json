@@ -1,0 +1,79 @@
+{
+  "format": "milestone-phase/2",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "planning_dir": ".planning",
+  "milestone": "prompt-skill-routing",
+  "phase": "phase-1",
+  "branch": "milestone/prompt-skill-routing",
+  "base_branch": "main",
+  "paths": [
+    ".claude-plugin/marketplace.json",
+    ".devtools/components",
+    "devtools/PLUGIN_VERSION",
+    "devtools/ci_local.sh",
+    "devtools/plugin_inventory.json",
+    "devtools/plugin_parity.py",
+    "devtools/release_plugins.py",
+    "docs/adopt.html",
+    "plugins/dvtm/.claude-plugin/plugin.json",
+    "plugins/dvtm/skills/workflow-routing",
+    "plugins/dvtp/.claude-plugin/plugin.json",
+    "plugins/dvtp/skills/workflow-routing",
+    "skills/workflow-routing/SKILL.md",
+    "skills/workflow-routing/scripts/hook_setup.py",
+    "skills/workflow-routing/scripts/prompt.py",
+    "skills/workflow-routing/scripts/route.py",
+    "skills/workflow-routing/scripts/setup.py",
+    "tests/fixtures/plugin-parity/cells.json",
+    "tests/test_consumer_startup.py",
+    "tests/test_plugin_parity.py",
+    "tests/test_plugins.py",
+    "tests/test_workflow_routing_guard.py",
+    "tests/test_workflow_routing_hooks.py",
+    "tests/test_workflow_routing_setup.py",
+    "tests/test_workflow_routing_turns.py"
+  ],
+  "plan_record": "001-plan.md",
+  "plan_record_sha256": "c80080f1181b6edab49e65b3ee87419d4dd2c67f13c931be192d1d3aab6614c8",
+  "plan_sha256": "8287e4e3487e7a25cdd7861eca188441b30e377cda5ebda3e5741dcfc5d8aa6e",
+  "spec_sha256": "5409b217de75a9ed6fffc9d093bd14f8b80076244a3eebd39b417efbe02668a8",
+  "ruling_sha256": "8ed35e24ce468ac498479aed3d5c5697f242768b6c94b7265058df1603bce99b",
+  "decision": "owner approved",
+  "delegation_sha256": null,
+  "hook_exception": "owner approved",
+  "previous": "d2dc05610816ec201a0526497149ba7381d388bfc32b6d11d09ee39a5b00d413",
+  "dependencies": {},
+  "obligations": {
+    "O1": [
+      "O1",
+      "VERDICTS"
+    ],
+    "O2": [
+      "PRIVACY"
+    ],
+    "O3": [
+      "DELIVERY"
+    ],
+    "O4": [
+      "SETUP",
+      "PACKAGE"
+    ]
+  },
+  "requirements": {
+    "O1": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py::test_turn_route_ledger",
+    "VERDICTS": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py -k \"turn_route_ledger or verdict_table or declare_refusals\"",
+    "PRIVACY": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py -k \"holds_no_prompt or observer_latency\"",
+    "DELIVERY": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py -k \"no_journal or not_opted_in\"",
+    "SETUP": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_setup.py -k skill_observer",
+    "PACKAGE": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base 596696d352dc69d54ab8174e481869fa4bf6bf97"
+  },
+  "verification": {
+    "driver": "claude",
+    "slow": {
+      "command": "bash devtools/ci_local.sh parity",
+      "trigger": "After the paired plugin rebuild and before the phase record on beast-3",
+      "reason": "Check installed behavior across deliveries outside the first fixture"
+    }
+  }
+}

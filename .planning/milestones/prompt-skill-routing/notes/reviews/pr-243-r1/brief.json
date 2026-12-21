@@ -1,0 +1,37 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "Every prompt gets a turn token and a route directive, and prompt.py report judges each turn against the skill use it observed, keeping hashes, tokens and tool names, never prompt text.",
+    "A follow-up keeps the active skill across a short reply or a read-only turn.",
+    "A Codex skills.read reports unobservable rather than a wrong selection.",
+    "The directive names .devtools/bin/dvt-python when sync delivery provides it, so a Claude Code allow rule can match the declare command, and keeps the quoted DVT_PYTHON form otherwise.",
+    "Plugins move to 0.2.100 with exports, pins and the component index consistent."
+  ],
+  "created": "2026-12-21T04:20:57.546723+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/reviews/pr-243-r1/diff.patch",
+      "sha256": "4327f23af489ae705779a4b8e1ebd789bd66fc67a1c29a0742150684827e834e"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/005-close.md",
+      "sha256": "4d948a9b0e9a58fe261414253dee6a309930985051ee08808938b1f9f9df2f5d"
+    }
+  ],
+  "head": "7b716b9c7d6380486b0aaa86036d686a917201d1",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "3215b1d28d1f0c27a2ec017c5e8fa95af6d464c9",
+    "head": "7b716b9c7d6380486b0aaa86036d686a917201d1",
+    "number": 243,
+    "title": "Route every prompt through the right dvt skill (prompt-skill-routing)",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/243"
+  },
+  "question": "Does this change do what it sets out to do for issue 233, routing every prompt through the right dvt skill including follow-ups and read-only questions, and what does it break for projects that already use workflow routing, the commit checks or the plugins?",
+  "subject": "pr",
+  "version": 1
+}

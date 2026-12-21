@@ -1,23 +1,43 @@
 # dev-tools write-guard-v1
 # dev-tools routing-providers-v1
-"""Read worktree-bound context and guard supported native write requests."""
+"""Read worktree-bound context, guard native writes, and maintain the turn-route ledger."""
 
+import argparse
+import contextlib
+import fcntl
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import secrets
+import shlex
 import signal
 import stat
 import subprocess
 import sys
+import tempfile
+import time
 import tomllib
 
 
 EVENT = "UserPromptSubmit"
 GUARD = "PreToolUse"
+OBSERVE_EVENTS = ("PostToolUse", "Stop")
 TOOLS = {"codex": ("apply_patch",), "claude": ("Write", "Edit")}
 LOCAL = Path(".devtools/workflow-routing")
+SKILLS_FILE = LOCAL / "skills.json"
+ROUTING_CONFIG = Path(".devtools/workflow-routing.json")
+JOURNAL_SUBDIR = Path("dev-tools/routing")
+JOURNAL_NAME = "turns.jsonl"
+LOCK_NAME = "turns.lock"
+MAX_TURNS = 1000
+FIXED_ROUTES = frozenset({"read-only", "clarify", "none"})
+READ_TOOLS = frozenset({
+    "Read", "Grep", "Glob", "LS", "NotebookRead", "WebFetch", "WebSearch",
+    "Skill", "TodoWrite", "ToolSearch", "AskUserQuestion",
+})
+PROVIDERS = {"phase": "dvtp", "milestone": "dvtm"}
 MAX_FILE = 256 * 1024
 MAX_ROADMAP_FILE = 2 * 1024 * 1024
 PHASE_NUMBER = r"\d{1,4}(?:\.\d{1,4}){0,3}"
@@ -646,7 +666,7 @@ def provider_active(root, harness, config):
     return selected.get(bound) is not False
 
 
-def opt_in(root, harness, script, guard=False):
+def opt_in(root, harness, script, guard=False, *, observe=False):
     if script != root / LOCAL / "prompt.py":
         return None
     try:
@@ -676,13 +696,570 @@ def opt_in(root, harness, script, guard=False):
         return None
     digest = hashlib.sha256(bounded_file(root, script)).hexdigest()
     for binding in (receipt.get("current"), receipt.get("previous")):
-        key = "guards" if guard else "handlers"
+        key = "guards" if guard else "observers" if observe else "handlers"
         if (binding and binding["config"] == config and binding["sha256"] == digest
-                and harness in binding["handlers"] and harness in binding.get(key, {})):
+                and harness in binding["handlers"] and isinstance(binding.get(key), dict) and harness in binding[key]):
             planning = Path(binding["planning_dir"])
             if not planning.is_absolute() and ".." not in planning.parts:
                 return config["workflow"], planning
     return None
+
+
+class Refusal(ValueError):
+    """A route declaration was refused."""
+
+
+def worktree_root(cwd=None):
+    return Path(os.fsdecode(git(cwd or Path.cwd(), "rev-parse", "--show-toplevel").rstrip(b"\n"))).resolve()
+
+
+def journal_dir(root):
+    raw = git(root, "rev-parse", "--path-format=absolute", "--git-common-dir").rstrip(b"\n")
+    return Path(os.fsdecode(raw)).resolve() / JOURNAL_SUBDIR
+
+
+def worktree_hash(root):
+    return hashlib.sha256(os.fsencode(Path(root).resolve())).hexdigest()[:16]
+
+
+def session_hash(session_id):
+    return hashlib.sha256(session_id.encode("utf-8")).hexdigest()[:16] if isinstance(session_id, str) and session_id else None
+
+
+def directive(token, active=None, explicit=None, gate=None, root=None):
+    if explicit:
+        route = explicit
+    elif active:
+        route = f"continue:{active} (default for follow-up; or <skill|read-only|clarify|none>)"
+    else:
+        route = "<skill|continue:skill|read-only|clarify|none>"
+    python = '"${DVT_PYTHON:-python3}"'
+    if root is not None:
+        try:
+            launcher = Path(root).resolve() / ".devtools/bin/dvt-python"
+            info = launcher.lstat()
+            if (launcher.resolve() == launcher and stat.S_ISREG(info.st_mode)
+                    and bool(info.st_mode & 0o111) and os.access(launcher, os.X_OK)):
+                python = ".devtools/bin/dvt-python"
+        except TimeoutError:
+            raise
+        except (OSError, RuntimeError):
+            pass
+    return (f"Declare the route in every turn, including a read-only question or a short reply, "
+            f"before any tool other than a read. Run: {python} .devtools/workflow-routing/prompt.py "
+            f"declare --token {token} --route {route}. Gate: {gate or 'unknown'}. Routing grants no approval.")
+
+
+def sanitize_tool(name):
+    return (name if isinstance(name, str) and 1 <= len(name) <= 64
+            and all(c.isascii() and (c.isalnum() or c in "_.:-") for c in name) else "other")
+
+
+def _read_json(root, relative):
+    try:
+        raw = bounded_file(root, relative)
+        return raw, json.loads(raw, object_pairs_hook=unique_object)
+    except TimeoutError:
+        raise
+    except (OSError, ValueError, RecursionError):
+        return None, None
+
+
+def installed_skills(root):
+    root = Path(root).resolve()
+    _, config = _read_json(root, ROUTING_CONFIG)
+    _, receipt = _read_json(root, LOCAL / "hooks.json")
+    try:
+        digest = hashlib.sha256(bounded_file(root, LOCAL / "prompt.py")).hexdigest()
+    except TimeoutError:
+        raise
+    except (OSError, ValueError):
+        return set()
+    if (not isinstance(config, dict) or not isinstance(receipt, dict)
+            or type(receipt.get("version")) is not int or receipt["version"] != 1
+            or not isinstance(receipt.get("current"), dict)):
+        return set()
+    expected = {
+        sha for binding in (receipt.get("current"), receipt.get("previous"))
+        if isinstance(binding, dict) and binding.get("config") == config and binding.get("sha256") == digest
+        and isinstance(sha := binding.get("skills_sha256"), str)
+        and len(sha) == 64 and all(c in "0123456789abcdef" for c in sha)
+    }
+    if not expected:
+        return set()
+    raw, data = _read_json(root, SKILLS_FILE)
+    if (raw is None or hashlib.sha256(raw).hexdigest() not in expected
+            or not isinstance(data, dict) or set(data) != {"version", "skills"}
+            or type(data["version"]) is not int or data["version"] != 1
+            or not isinstance(data["skills"], list)
+            or not all(sanitize_tool(name) == name for name in data["skills"])):
+        return set()
+    return set(data["skills"])
+
+
+def _match_skill(root, harness, raw_skill):
+    if not isinstance(raw_skill, str) or not raw_skill:
+        return None
+    root = Path(root).resolve()
+    skills = installed_skills(root)
+    if raw_skill in skills:
+        return raw_skill
+    prefix, sep, suffix = raw_skill.partition(":")
+    if sep and suffix in skills:
+        _, cfg = _read_json(root, ROUTING_CONFIG)
+        providers = cfg.get("providers") if isinstance(cfg, dict) and isinstance(cfg.get("providers"), dict) else {}
+        if (isinstance(cfg, dict) and isinstance(cfg.get("delivery"), dict)
+                and cfg["delivery"].get(harness) == "plugin"
+                and prefix == (providers.get(harness) or PROVIDERS.get(cfg.get("workflow")))):
+            return suffix
+    return None
+
+
+def resolve_skill(root, harness, raw_skill):
+    return _match_skill(root, harness, raw_skill) or "other"
+
+
+def _explicit_skill(root, harness, prompt):
+    if not isinstance(prompt, str):
+        return None
+    words = prompt.split(None, 1)
+    if not words or words[0][:1] not in ("/", "$"):
+        return None
+    return _match_skill(root, harness, words[0][1:])
+
+
+READERS = frozenset({"cat", "head", "tail", "sed", "nl", "less", "more", "bat"})
+SHELLS = frozenset({"bash", "sh", "zsh"})
+
+
+def _split_simple(command):
+    lex = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lex.whitespace_split = True
+    commands, current = [], []
+    for tok in list(lex):
+        if tok and all(ch in ";|&()" for ch in tok):
+            if current:
+                commands.append(("cmd", current))
+                current = []
+            for ch in tok:
+                if ch in "()":
+                    commands.append((ch, None))
+        else:
+            current.append(tok)
+    if current:
+        commands.append(("cmd", current))
+    return commands
+
+
+def _codex_skill_command(root, command, cwd=None, _depth=0):
+    root = Path(root).resolve()
+    cur = Path(cwd) if isinstance(cwd, (str, Path)) and str(cwd) else root
+    try:
+        items = _split_simple(command)
+    except ValueError:
+        return None
+    skills, stack = None, []
+    for kind, tokens in items:
+        if kind == "(":
+            stack.append(cur)
+            continue
+        if kind == ")":
+            cur = stack.pop() if stack else cur
+            continue
+        args, skip = [], False
+        for tok in tokens:
+            if skip:
+                skip = False
+            elif tok and all(ch in "<>|&" for ch in tok):
+                skip = tok != "<"
+            else:
+                args.append(tok)
+        while args and "=" in args[0] and args[0].split("=", 1)[0].isidentifier():
+            args.pop(0)
+        if not args:
+            continue
+        prog, rest = Path(args[0]).name, args[1:]
+        if prog == "cd":
+            target = next((a for a in rest if a not in ("-L", "-P", "--")), None)
+            try:
+                if target is None:
+                    cur = Path.home()
+                elif target != "-" and "\x00" not in target:
+                    cur = cur / (Path(target).expanduser() if target.startswith("~") else Path(target))
+            except (OSError, ValueError, RuntimeError):
+                pass
+            continue
+        if _depth == 0 and prog in SHELLS:
+            script = (rest[1] if len(rest) >= 2 and rest[0] in ("-c", "-lc", "-cl")
+                      else rest[2] if len(rest) >= 3 and rest[0] == "-l" and rest[1] == "-c" else None)
+            if script is not None and (found := _codex_skill_command(root, script, cur, _depth=1)) is not None:
+                return found
+            continue
+        if prog not in READERS:
+            continue
+        if prog == "sed" and any(
+            a == "--in-place" or a.startswith("--in-place=")
+            or (a.startswith("-") and not a.startswith(("--", "-e", "-f")) and "i" in a[1:])
+            for a in (rest[:rest.index("--")] if "--" in rest else rest)
+        ):
+            continue
+        for arg in rest:
+            if not arg or "\x00" in arg or arg.endswith("/"):
+                continue
+            try:
+                raw = Path(arg).expanduser() if arg.startswith("~/") else Path(arg)
+                path = (cur / raw).resolve()
+                if path.name != "SKILL.md" or path.parent.parent.name != "skills":
+                    continue
+                if path.is_relative_to(root) and path.parent.parent != root / ".agents/skills":
+                    continue
+                if not stat.S_ISREG(path.stat().st_mode):
+                    continue
+            except (OSError, ValueError, RuntimeError):
+                continue
+            if skills is None:
+                skills = installed_skills(root)
+            if path.parent.name in skills:
+                return path.parent.name
+    return None
+
+
+def _open_private(path, flags):
+    if path.is_symlink():
+        raise ValueError("journal path is a symlink")
+    fd = os.open(path, flags | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    os.fchmod(fd, 0o600)
+    return fd
+
+
+@contextlib.contextmanager
+def _journal_lock(folder):
+    folder.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    folder.mkdir(mode=0o700, exist_ok=True)
+    if folder.is_symlink() or not folder.is_dir():
+        raise ValueError("journal directory is not a regular directory")
+    os.chmod(folder, 0o700)
+    fd = _open_private(folder / LOCK_NAME, os.O_CREAT | os.O_RDWR)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        yield folder / JOURNAL_NAME
+    finally:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
+
+
+def _parse_journal(path):
+    if path.parent.is_symlink() or path.is_symlink() or not path.is_file():
+        raise ValueError("journal is not a regular file")
+    rows = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line, object_pairs_hook=unique_object)
+            if (not isinstance(row, dict) or type(row.get("v")) is not int
+                    or row["v"] != 1 or not isinstance(row.get("kind"), str)):
+                raise ValueError("corrupt journal row")
+            rows.append(row)
+    return rows
+
+
+def _write_rows(journal_path, rows, *, append):
+    encode = lambda r: (json.dumps(r, separators=(",", ":"), ensure_ascii=True) + "\n").encode("utf-8")
+    if append:
+        with os.fdopen(_open_private(journal_path, os.O_CREAT | os.O_WRONLY | os.O_APPEND), "ab") as out:
+            out.write(encode(rows[0]))
+            out.flush()
+        return
+    fd, tmp_name = tempfile.mkstemp(prefix=".turns.", dir=journal_path.parent)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "wb") as out:
+            out.writelines(encode(row) for row in rows)
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(tmp_name, journal_path)
+    finally:
+        Path(tmp_name).unlink(missing_ok=True)
+
+
+def _compact_rows(rows, wt, limit=MAX_TURNS):
+    indices = [i for i, r in enumerate(rows) if r.get("kind") == "receipt" and r.get("worktree") == wt]
+    if len(indices) <= limit:
+        return None
+    cutoff, dropped, kept, state = indices[-limit], {rows[i].get("turn") for i in indices[:-limit]}, [], {}
+    for i, row in enumerate(rows):
+        if "worktree" in row and row["worktree"] != wt:
+            kept.append(row)
+            continue
+        kind, sess = row["kind"], row.get("session")
+        if kind == "receipt":
+            state[sess] = "dropped" if i < cutoff else "kept"
+            if i >= cutoff:
+                kept.append(row)
+        elif kind == "declare" and row.get("turn") not in dropped:
+            kept.append(row)
+        elif kind != "declare":
+            if state.get(sess) != "dropped":
+                kept.append(row)
+    return kept
+
+
+def verdict(turn):
+    if not turn.get("has_receipt"):
+        return "no-delivery"
+    if not turn.get("stopped"):
+        return "unsettled" if turn.get("superseded") else "open"
+    if turn.get("guard_denied"):
+        return "gate-skipped"
+    declared, codex = turn.get("declared"), turn.get("harness") == "codex"
+    tools, used, at = turn.get("tools") or [], turn.get("used") or [], turn.get("declared_at_index")
+    opaque = ("Bash", "other") if codex else ()
+    if declared is not None and at is not None and any(
+            t not in READ_TOOLS and t not in opaque for t in tools[:at]):
+        return "late-route"
+    if declared is None:
+        return "unrouted"
+    if turn.get("explicit") and declared != turn["explicit"]:
+        return "mismatch"
+    pre_opaque = bool(opaque and at is not None and any(t in opaque for t in tools[:at]))
+    if declared in ("read-only", "clarify"):
+        non_read = [t for i, t in enumerate(tools) if t not in READ_TOOLS and not (i == at and t == "Bash")]
+        if used or any(t not in opaque for t in non_read):
+            return "mismatch"
+        return "unobservable" if non_read else declared
+    has_other = codex and "other" in tools
+    if declared == "none":
+        return "mismatch" if used else ("unobservable" if pre_opaque or has_other else "lane")
+    if declared.startswith("continue:"):
+        target = declared.removeprefix("continue:")
+        if any(s != target for s in used):
+            return "mismatch"
+        ok = bool(target and (target in used or turn.get("previous") == target))
+        if ok:
+            return "unobservable" if pre_opaque or has_other else "routed"
+        return "unobservable" if target and not used and has_other else "mismatch"
+    ok = declared in used and all(s == declared for s in used)
+    if ok:
+        return "unobservable" if pre_opaque or has_other else "routed"
+    return "unobservable" if not used and has_other else "mismatch"
+
+
+def _active_skill(turn):
+    if turn["used"]:
+        return turn["used"][-1]
+    if not turn.get("stopped"):
+        return None
+    v = verdict(turn)
+    d = turn.get("declared")
+    if isinstance(d, str) and d.startswith("continue:"):
+        target = d.removeprefix("continue:")
+        if v == "routed" or (v == "unobservable" and target and turn.get("previous") == target):
+            return target
+        return None
+    if d in ("read-only", "clarify", "none") and v in ("lane", "read-only", "clarify", "unobservable"):
+        return turn.get("previous")
+    return None
+
+
+def load_turns(rows, wt):
+    turns, by_token, open_sess = [], {}, {}
+
+    def make(row, has_r, prev=None):
+        harness = row.get("harness", "claude")
+        invoked = row.get("invoked") if has_r and harness == "claude" else None
+        used = [invoked] if isinstance(invoked, str) and invoked and invoked != "other" else []
+        return {
+            "turn": row.get("turn") if has_r else None, "session": row.get("session"),
+            "harness": harness, "worktree": row.get("worktree", wt),
+            "ordinal": row.get("ordinal") if has_r else None, "workflow": row.get("workflow") if has_r else None,
+            "phase": row.get("phase") if has_r else None, "gate": row.get("gate") if has_r else None,
+            "previous": row["previous"] if has_r and "previous" in row else prev,
+            "explicit": row.get("explicit") if has_r else None, "has_receipt": has_r, "declared": None,
+            "declared_at_index": None, "tools": [], "used": used, "guard_denied": False, "stopped": False,
+            "superseded": False,
+        }
+
+    for row in rows:
+        if "worktree" in row and row["worktree"] != wt:
+            continue
+        kind, sess = row["kind"], row.get("session")
+        if kind == "receipt":
+            prev_active = None
+            if (prev := open_sess.get(sess)) is not None:
+                prev["superseded"] = prev["superseded"] or (prev["has_receipt"] and not prev["stopped"])
+                prev_active = _active_skill(prev)
+            turn = make(row, True, prev_active)
+            turns.append(turn)
+            if turn["turn"]:
+                by_token[turn["turn"]] = turn
+            open_sess[sess] = turn
+        elif kind == "declare":
+            if (turn := by_token.get(row.get("turn"))) is not None and turn["declared"] is None:
+                turn["declared"], turn["declared_at_index"] = row.get("route"), len(turn["tools"])
+        elif kind in ("tool", "guard", "stop"):
+            if (turn := open_sess.get(sess)) is None:
+                turn = make(row, False)
+                turns.append(turn)
+                open_sess[sess] = turn
+            if kind == "tool":
+                tool, skill = row.get("tool", "other"), row.get("skill")
+                turn["tools"].append(tool)
+                if tool == "Skill" and isinstance(skill, str) and skill != "other" and skill not in turn["used"]:
+                    turn["used"].append(skill)
+            elif kind == "guard":
+                turn["guard_denied"] = turn["guard_denied"] or row.get("denied") is True
+            else:
+                turn["stopped"] = True
+    return turns
+
+
+def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown", gate="unknown"):
+    sess = session_hash(event.get("session_id") if isinstance(event, dict) else None)
+    if sess is None:
+        return None, None, None
+    root, wt = Path(root).resolve(), worktree_hash(root)
+    prompt_text = event.get("prompt") if isinstance(event, dict) else None
+    explicit = _explicit_skill(root, harness, prompt_text)
+    invoked = explicit if harness == "claude" and explicit is not None and prompt_text.lstrip().startswith("/") else None
+    with _journal_lock(journal_dir(root)) as journal_path:
+        rows = _parse_journal(journal_path) if journal_path.exists() else []
+        sess_turns = [t for t in load_turns(rows, wt) if t["session"] == sess]
+        used_tokens = {r.get("turn") for r in rows if r.get("kind") == "receipt"}
+        token = secrets.token_hex(8)
+        while token in used_tokens:
+            token = secrets.token_hex(8)
+        previous = _active_skill(sess_turns[-1]) if sess_turns else None
+        row = {"v": 1, "kind": "receipt", "turn": token, "session": sess, "harness": harness, "worktree": wt,
+               "ordinal": sum(1 for t in sess_turns if t["has_receipt"]) + 1, "workflow": workflow, "phase": phase,
+               "gate": gate, "previous": previous, "at": int(time.time())}
+        if explicit is not None:
+            row["explicit"] = explicit
+        if invoked is not None:
+            row["invoked"] = invoked
+        rows.append(row)
+        compacted = _compact_rows(rows, wt)
+        _write_rows(journal_path, compacted if compacted is not None else [row], append=compacted is None)
+    return token, previous, explicit
+
+
+def receipt(root, harness, event, *, workflow="unknown", phase="unknown", gate="unknown"):
+    return _record_receipt(root, harness, event, workflow=workflow, phase=phase, gate=gate)[0]
+
+
+def _append_event(root, row):
+    with _journal_lock(journal_dir(Path(root).resolve())) as journal_path:
+        _write_rows(journal_path, [row], append=True)
+    return True
+
+
+def record_observe(root, harness, event):
+    sess = session_hash(event.get("session_id") if isinstance(event, dict) else None)
+    name = event.get("hook_event_name") if isinstance(event, dict) else None
+    if sess is None or name not in OBSERVE_EVENTS:
+        return False
+    row = {"v": 1, "kind": "tool" if name == "PostToolUse" else "stop", "session": sess,
+           "harness": harness, "worktree": worktree_hash(root), "at": int(time.time())}
+    if name == "PostToolUse":
+        tool_name = event.get("tool_name")
+        row["tool"] = "other" if harness == "codex" and tool_name == "skills.read" else sanitize_tool(tool_name)
+        inputs = event.get("tool_input")
+        if row["tool"] == "Skill":
+            row["skill"] = resolve_skill(root, harness, inputs.get("skill") if isinstance(inputs, dict) else None)
+        elif (harness == "codex" and row["tool"] == "Bash"
+              and isinstance(inputs, dict) and isinstance(inputs.get("command"), str)):
+            if (skill := _codex_skill_command(root, inputs["command"], event.get("cwd"))) is not None:
+                row["tool"], row["skill"] = "Skill", skill
+    return _append_event(root, row)
+
+
+def record_guard(root, harness, event, *, denied=True):
+    sess = session_hash(event.get("session_id") if isinstance(event, dict) else None)
+    return False if sess is None else _append_event(root, {
+        "v": 1, "kind": "guard", "session": sess, "harness": harness,
+        "worktree": worktree_hash(root), "denied": bool(denied), "at": int(time.time()),
+    })
+
+
+def _normalize_route(root, harness, route_value):
+    if not isinstance(route_value, str):
+        return None
+    if route_value in FIXED_ROUTES:
+        return route_value
+    if route_value.startswith("continue:"):
+        skill = _match_skill(root, harness, route_value.removeprefix("continue:"))
+        return f"continue:{skill}" if skill is not None else None
+    return _match_skill(root, harness, route_value)
+
+
+def declare(root, token, route_value):
+    root = Path(root).resolve()
+    if not (isinstance(token, str) and len(token) == 16 and all(c in "0123456789abcdef" for c in token)):
+        raise Refusal("unknown token")
+    if not isinstance(route_value, str):
+        raise Refusal(f"route outside installed vocabulary: {route_value}")
+    folder = journal_dir(root)
+    if not (folder / JOURNAL_NAME).exists():
+        raise Refusal("unknown token")
+    with _journal_lock(folder) as locked_path:
+        if not locked_path.exists():
+            raise Refusal("unknown token")
+        matches = [t for t in load_turns(_parse_journal(locked_path), worktree_hash(root)) if t["turn"] == token]
+        if len(matches) != 1:
+            raise Refusal("unknown token")
+        turn = matches[0]
+        env_var = {"codex": "CODEX_THREAD_ID", "claude": "CLAUDE_CODE_SESSION_ID"}.get(turn["harness"])
+        sess = session_hash(os.environ.get(env_var)) if env_var else None
+        if sess is None:
+            raise Refusal("missing session")
+        if turn["session"] != sess:
+            raise Refusal("token belongs to another session")
+        normalized = _normalize_route(root, turn["harness"], route_value)
+        if normalized is None:
+            raise Refusal(f"route outside installed vocabulary: {route_value}")
+        for flag, reason in ((turn["stopped"], "turn is already settled"), (turn["superseded"], "turn is superseded"),
+                             (turn["declared"] is not None, "turn already has a declaration"),
+                             (bool(turn.get("explicit")) and normalized != turn["explicit"], "route conflicts with explicit skill request")):
+            if flag:
+                raise Refusal(reason)
+        _write_rows(locked_path, [{"v": 1, "kind": "declare", "turn": token, "route": normalized, "at": int(time.time())}], append=True)
+
+
+def report(root, *, last=None, fmt="text"):
+    if last is not None and last <= 0:
+        raise ValueError("--last must be a positive integer")
+    journal_path = journal_dir(Path(root).resolve()) / JOURNAL_NAME
+    turns = ([] if not journal_path.exists() and not journal_path.is_symlink()
+             else load_turns(_parse_journal(journal_path), worktree_hash(root)))
+    if not turns:
+        return json.dumps({"turns": []}) if fmt == "json" else "no journal for this worktree"
+    summary = [{"turn": t["turn"], "harness": t["harness"], "ordinal": t["ordinal"], "workflow": t["workflow"],
+                "phase": t["phase"], "gate": t["gate"], "declared": t["declared"], "used": list(t["used"]),
+                "tools": list(t["tools"]), "verdict": verdict(t)} for t in (turns[-last:] if last else turns)]
+    if fmt == "json":
+        return json.dumps({"turns": summary})
+    return "\n".join(f"{r['harness']} declared={r['declared'] or '-'} used={','.join(r['used']) or '-'} "
+                     f"tools={','.join(r['tools']) or '-'} verdict={r['verdict']}" for r in summary)
+
+
+def route_cli(argv):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    dec = sub.add_parser("declare", allow_abbrev=False)
+    dec.add_argument("--token", required=True)
+    dec.add_argument("--route", required=True)
+    rep = sub.add_parser("report", allow_abbrev=False)
+    rep.add_argument("--last", type=int, default=None)
+    rep.add_argument("--format", choices=("text", "json"), default="text")
+    args = parser.parse_args(argv)
+    try:
+        root = worktree_root()
+        if args.command == "declare":
+            declare(root, args.token, args.route)
+        else:
+            print(report(root, last=args.last, fmt=args.format))
+        return 0
+    except (Refusal, ValueError, OSError, UnicodeError, RecursionError, subprocess.SubprocessError) as error:
+        print(f"route: {error}", file=sys.stderr)
+        return 2
 
 
 def event_root(event, script, name=EVENT):
@@ -697,12 +1274,20 @@ def event_root(event, script, name=EVENT):
     return root if root / LOCAL / "prompt.py" == script else None
 
 
+def _directive_fits(data, gate, root):
+    """Check the 2,048-byte budget with the longest directive before any receipt is written."""
+    longest = "x" * 64
+    candidate = dict(data, turn="0" * 16, route=directive("0" * 16, longest, None, gate, root))
+    probe = {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": json.dumps(candidate)}}
+    return len(json.dumps(probe).encode()) + 1 <= 2048
+
+
 def context(event, harness, script):
     root = event_root(event, script)
-    binding = opt_in(root, harness, script) if root else None
-    if binding is None:
+    found = opt_in(root, harness, script) if root else None
+    if found is None:
         return None
-    workflow, planning = binding
+    workflow, planning = found
     head = None
     try:
         if workflow == "milestone":
@@ -722,6 +1307,15 @@ def context(event, harness, script):
             "phase": phase, "gate": gate}
     if record:
         data["milestone"], data["revision"] = record
+    if isinstance(event.get("session_id"), str) and event["session_id"]:
+        token = active = explicit = None
+        try:
+            if _directive_fits(data, gate, root) and opt_in(root, harness, script, observe=True):
+                token, active, explicit = _record_receipt(root, harness, event, workflow=workflow, phase=phase, gate=gate)
+        except LOOKUP_ERRORS:
+            token = None
+        if token:
+            data = dict(data, turn=token, route=directive(token, active, explicit, gate, root))
     output = {"hookEventName": EVENT, "additionalContext": json.dumps(data)}
     envelope = {"hookSpecificOutput": output}
     if completion:
@@ -729,6 +1323,14 @@ def context(event, harness, script):
         if len(json.dumps(envelope).encode()) + 1 > 2048:
             output["additionalContext"] = json.dumps(data)
     return envelope
+
+
+def observe(event, harness, script):
+    name = event.get("hook_event_name") if harness in TOOLS and isinstance(event, dict) else None
+    root = event_root(event, script, name) if name in OBSERVE_EVENTS else None
+    if root and opt_in(root, harness, script, observe=True):
+        record_observe(root, harness, event)
+    return None
 
 
 def commit_file(root, revision, path):
@@ -981,10 +1583,10 @@ def write_guard(event, harness, script):
     if not isinstance(event, dict) or event.get("tool_name") not in TOOLS[harness]:
         return None
     root = event_root(event, script, GUARD)
-    binding = opt_in(root, harness, script, guard=True) if root else None
-    if binding is None:
+    found = opt_in(root, harness, script, guard=True) if root else None
+    if found is None:
         return None
-    workflow, planning = binding
+    workflow, planning = found
     try:
         head = git(root, "rev-parse", "--verify", "HEAD").decode().strip()
     except subprocess.CalledProcessError:
@@ -1015,6 +1617,12 @@ def write_guard(event, harness, script):
             return None
     except LOOKUP_ERRORS:
         reason = "cannot verify every write destination while " + reason
+    if isinstance(event.get("session_id"), str) and event["session_id"]:
+        try:
+            if opt_in(root, harness, script, observe=True):
+                record_guard(root, harness, event, denied=True)
+        except LOOKUP_ERRORS:
+            pass
     return {"hookSpecificOutput": {"hookEventName": GUARD, "permissionDecision": "deny",
                                    "permissionDecisionReason": "dev-tools: " + reason}}
 
@@ -1026,16 +1634,25 @@ def timeout(_signal, _frame):
     raise TimeoutError
 
 
-def main():
-    if len(sys.argv) not in (2, 4) or sys.argv[1] not in TOOLS:
+def main(argv=None):
+    args = sys.argv[1:] if argv is None else list(argv)
+    if args and args[0] in ("declare", "report"):
+        return route_cli(args)
+    if len(args) not in (1, 3) or args[0] not in TOOLS:
         return 1
-    guarding = len(sys.argv) == 4
+    mode = args[1] if len(args) == 3 else None
+    if mode not in (None, "--guard", "--observe"):
+        return 1
+    guarding = mode == "--guard"
+    observing = mode == "--observe"
     script = Path(__file__).resolve()
     signal.signal(signal.SIGALRM, timeout)
     signal.setitimer(signal.ITIMER_REAL, 1.75)
     try:
-        if guarding and (sys.argv[2] != "--guard" or hashlib.sha256(script.read_bytes()).hexdigest() != sys.argv[3]):
-            raise ValueError("guard definition does not match companion")
+        if mode is not None and hashlib.sha256(script.read_bytes()).hexdigest() != args[2]:
+            if guarding:
+                raise ValueError("guard definition does not match companion")
+            return 0
         raw = sys.stdin.buffer.read(1024 * 1024 + 1)
         if len(raw) > 1024 * 1024:
             if guarding:
@@ -1043,8 +1660,8 @@ def main():
             return int(guarding)
         event = json.loads(raw, object_pairs_hook=unique_object)
         # The dedicated command cannot be mistaken for the prompt handler.
-        callback = write_guard if guarding else context
-        result = callback(event, sys.argv[1], script)
+        callback = write_guard if guarding else observe if observing else context
+        result = callback(event, args[0], script)
         if result is not None:
             print(json.dumps(result))
         return 0

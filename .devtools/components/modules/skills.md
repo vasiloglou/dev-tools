@@ -2622,63 +2622,83 @@ Plan ownership-checked native hook changes for the routing setup writer.
 | --- | --- | --- | --- |
 | `startup_group(client)` | function | 38 | (no docstring) |
 | `known_startup(client, release, saved)` | function | 52 | (no docstring) |
-| `group(harness, guard_digest)` | function | 69 | (no docstring) |
-| `checked_path(root, name)` | function | 82 | (no docstring) |
-| `unique_object(pairs)` | function | 91 | (no docstring) |
-| `invalid_constant(_value)` | function | 100 | (no docstring) |
-| `document(content, name)` | function | 104 | (no docstring) |
-| `encoded(value)` | function | 114 | (no docstring) |
-| `known_group(harness, saved)` | function | 118 | (no docstring) |
-| `receipt_state(value)` | function | 138 | (no docstring) |
-| `read_receipt(content, exists)` | function | 176 | (no docstring) |
-| `hook_arrays(settings, name)` | function | 188 | (no docstring) |
-| `reserved_command(harness, event, command)` | function | 208 | Use the same ownership boundaries for project, local and inherited handlers. |
-| `reconcile(content, exists, harness, before, desired, event)` | function | 219 | (no docstring) |
-| `plan(root, config, routes, original, *, doctor, startup)` | function | 248 | Return ordinary writes plus a transition receipt for interrupted apply. |
-| `checked_file(root, name)` | function | 324 | Never follow project links, including through missing or private parents. |
-| `tools(release)` | function | 340 | (no docstring) |
-| `identity(release, config, client, choices)` | function | 349 | (no docstring) |
-| `fingerprint(value)` | function | 358 | (no docstring) |
-| `permission_path(root, client)` | function | 362 | (no docstring) |
-| `binding(root, release, client)` | function | 374 | (no docstring) |
-| `permission(root, release, client, decision, days, write)` | function | 396 | (no docstring) |
-| `allowed(path, scope)` | function | 410 | (no docstring) |
-| `effective_handlers(root, client, definitions, session, *, guard)` | function | 427 | Only the trusted launcher can supply the actual merged, flattened handler set. |
-| `inspect_handlers(root, client, state, session)` | function | 455 | (no docstring) |
-| `readiness(root, release, client, session, *, explicit)` | function | 482 | Return a single fixed diagnostic or silence. No setup, logging or live claims. |
-| `startup(root, release, client)` | function | 542 | (no docstring) |
+| `group(harness, guard_digest, *, observe_digest, matcher)` | function | 72 | (no docstring) |
+| `observer_groups(harness, digest)` | function | 88 | (no docstring) |
+| `delivery_skills(root, routes)` | function | 93 | (no docstring) |
+| `checked_path(root, name)` | function | 134 | (no docstring) |
+| `unique_object(pairs)` | function | 143 | (no docstring) |
+| `invalid_constant(_value)` | function | 152 | (no docstring) |
+| `document(content, name)` | function | 156 | (no docstring) |
+| `encoded(value)` | function | 166 | (no docstring) |
+| `known_group(harness, saved)` | function | 170 | (no docstring) |
+| `receipt_state(value)` | function | 190 | (no docstring) |
+| `read_receipt(content, exists)` | function | 237 | (no docstring) |
+| `hook_arrays(settings, name)` | function | 249 | (no docstring) |
+| `reserved_command(harness, event, command)` | function | 269 | Use the same ownership boundaries for project, local and inherited handlers. |
+| `reconcile(content, exists, harness, before, desired, event)` | function | 282 | (no docstring) |
+| `plan(root, config, routes, original, *, doctor, startup)` | function | 312 | Return ordinary writes plus a transition receipt for interrupted apply. |
+| `checked_file(root, name)` | function | 401 | Never follow project links, including through missing or private parents. |
+| `tools(release)` | function | 417 | (no docstring) |
+| `identity(release, config, client, choices)` | function | 426 | (no docstring) |
+| `fingerprint(value)` | function | 435 | (no docstring) |
+| `permission_path(root, client)` | function | 439 | (no docstring) |
+| `binding(root, release, client)` | function | 451 | (no docstring) |
+| `permission(root, release, client, decision, days, write)` | function | 473 | (no docstring) |
+| `allowed(path, scope)` | function | 487 | (no docstring) |
+| `effective_handlers(root, client, definitions, session, *, guard, observer)` | function | 504 | Only the trusted launcher can supply the actual merged, flattened handler set. |
+| `inspect_handlers(root, client, state, session)` | function | 536 | (no docstring) |
+| `readiness(root, release, client, session, *, explicit)` | function | 566 | Return a single fixed diagnostic or silence. No setup, logging or live claims. |
+| `startup(root, release, client)` | function | 626 | (no docstring) |
 
 ## skills.workflow-routing.scripts.prompt — `skills/workflow-routing/scripts/prompt.py`
 Components: routing.prompt
-Read worktree-bound context and guard supported native write requests.
+Read worktree-bound context, guard native writes, and maintain the turn-route ledger.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `file_limit(path)` | function | 36 | (no docstring) |
-| `bounded_file(root, relative)` | function | 40 | (no docstring) |
-| `unique_object(pairs)` | function | 52 | (no docstring) |
-| `git_environment()` | function | 59 | (no docstring) |
-| `git(cwd, *args)` | function | 65 | (no docstring) |
-| `frontmatter(content, fields)` | function | 72 | Extract unambiguous flat fields from an existing workflow artifact. |
-| `phase_number(value)` | function | 117 | (no docstring) |
-| `branch_prefix(root, read)` | function | 124 | (no docstring) |
-| `phase_branch_owner(branch, prefix)` | function | 144 | (no docstring) |
-| `phase_registrations(state, phase, prefix)` | function | 160 | (no docstring) |
-| `roadmap_facts(root, planning, read, *, check_branch)` | function | 189 | (no docstring) |
-| `milestone_facts(root, planning)` | function | 235 | (no docstring) |
-| `provider_active(root, harness, config)` | function | 605 | Recheck project enablement locally, without loading a plugin or executing project code. |
-| `opt_in(root, harness, script, guard)` | function | 649 | (no docstring) |
-| `event_root(event, script, name)` | function | 688 | (no docstring) |
-| `context(event, harness, script)` | function | 700 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 734 | Read bounded regular blob bytes from a Git revision. |
-| `plan_approval_revision(root, planning, head, phase)` | function | 747 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
-| `roadmap_gate(root, planning, head)` | function | 783 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 859 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 912 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 944 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 980 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 1025 | (no docstring) |
-| `main()` | function | 1029 | (no docstring) |
+| `file_limit(path)` | function | 56 | (no docstring) |
+| `bounded_file(root, relative)` | function | 60 | (no docstring) |
+| `unique_object(pairs)` | function | 72 | (no docstring) |
+| `git_environment()` | function | 79 | (no docstring) |
+| `git(cwd, *args)` | function | 85 | (no docstring) |
+| `frontmatter(content, fields)` | function | 92 | Extract unambiguous flat fields from an existing workflow artifact. |
+| `phase_number(value)` | function | 137 | (no docstring) |
+| `branch_prefix(root, read)` | function | 144 | (no docstring) |
+| `phase_branch_owner(branch, prefix)` | function | 164 | (no docstring) |
+| `phase_registrations(state, phase, prefix)` | function | 180 | (no docstring) |
+| `roadmap_facts(root, planning, read, *, check_branch)` | function | 209 | (no docstring) |
+| `milestone_facts(root, planning)` | function | 255 | (no docstring) |
+| `provider_active(root, harness, config)` | function | 625 | Recheck project enablement locally, without loading a plugin or executing project code. |
+| `opt_in(root, harness, script, guard, *, observe)` | function | 669 | (no docstring) |
+| `Refusal` | class(ValueError) | 708 | A route declaration was refused. |
+| `worktree_root(cwd)` | function | 712 | (no docstring) |
+| `journal_dir(root)` | function | 716 | (no docstring) |
+| `worktree_hash(root)` | function | 721 | (no docstring) |
+| `session_hash(session_id)` | function | 725 | (no docstring) |
+| `directive(token, active, explicit, gate, root)` | function | 729 | (no docstring) |
+| `sanitize_tool(name)` | function | 753 | (no docstring) |
+| `installed_skills(root)` | function | 768 | (no docstring) |
+| `resolve_skill(root, harness, raw_skill)` | function | 818 | (no docstring) |
+| `verdict(turn)` | function | 1006 | (no docstring) |
+| `load_turns(rows, wt)` | function | 1063 | (no docstring) |
+| `receipt(root, harness, event, *, workflow, phase, gate)` | function | 1144 | (no docstring) |
+| `record_observe(root, harness, event)` | function | 1154 | (no docstring) |
+| `record_guard(root, harness, event, *, denied)` | function | 1174 | (no docstring) |
+| `declare(root, token, route_value)` | function | 1193 | (no docstring) |
+| `report(root, *, last, fmt)` | function | 1226 | (no docstring) |
+| `route_cli(argv)` | function | 1243 | (no docstring) |
+| `event_root(event, script, name)` | function | 1265 | (no docstring) |
+| `context(event, harness, script)` | function | 1285 | (no docstring) |
+| `observe(event, harness, script)` | function | 1328 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 1336 | Read bounded regular blob bytes from a Git revision. |
+| `plan_approval_revision(root, planning, head, phase)` | function | 1349 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
+| `roadmap_gate(root, planning, head)` | function | 1385 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 1461 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 1514 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 1546 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 1582 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 1633 | (no docstring) |
+| `main(argv)` | function | 1637 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup
@@ -2737,6 +2757,6 @@ Preview, install and inspect dev-tools workflow routing for one Git worktree.
 | `index_warning(root, release, workflow, client, config)` | function | 1269 | Inspect the selected components delivery without changing the selector's exit. |
 | `explicit_entry(root, release, client, requested)` | function | 1321 | Preserve the exact workflow selector on stdout. Never arm implementation. |
 | `configure(root, args)` | function | 1383 | (no docstring) |
-| `inspect_route(root, args)` | function | 1481 | (no docstring) |
-| `phase_read(root, launcher, *arguments)` | function | 1501 | (no docstring) |
-| `main(argv)` | function | 1516 | (no docstring) |
+| `inspect_route(root, args)` | function | 1485 | (no docstring) |
+| `phase_read(root, launcher, *arguments)` | function | 1505 | (no docstring) |
+| `main(argv)` | function | 1520 | (no docstring) |

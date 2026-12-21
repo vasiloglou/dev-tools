@@ -1,0 +1,10 @@
+{
+  "action": "amend",
+  "approval_sha256": "ae56d93a01afd8bb26507b46e85169ad48ecd394b0c7440e7918934b1f79b726",
+  "head": "d98ef395c8a67f695c049f4636182561e9a01f49",
+  "milestone": "prompt-skill-routing",
+  "phase": "phase-1",
+  "planning_dir": ".planning",
+  "previous": "1216b2f6adca2de74b00f3aba50e4357194c8086a73d7c8f8edce2ba52921f32",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
+}

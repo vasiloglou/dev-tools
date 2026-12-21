@@ -41,6 +41,27 @@ Apply registers one project `UserPromptSubmit` handler per enabled harness and
 installs its portable companion and ownership receipt under
 `.devtools/workflow-routing/`. Keep them with the project hook settings. The
 hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
+For Claude Code and Codex it also registers one `PostToolUse` and one `Stop`
+observer, bound to the companion's digest, and writes the installed skill
+names to `skills.json`. In Codex a skill counts as used when a shell command
+reads its installed `SKILL.md`; other shell commands cannot be classed as
+reads, so a Codex `read-only` or `clarify` turn that runs them reports
+`unobservable`. A prompt that starts with `/<skill>` or `$<skill>` for an
+installed skill binds the turn to that skill; in Claude Code a `/<skill>`
+prompt also counts as use, since Claude Code loads the skill without a tool
+call. The directive asks for a declaration in every turn and names the active
+skill as `continue:<skill>` for a follow-up; a turn declared `read-only`,
+`clarify` or `none` that used no skill keeps it active, also in Codex, where
+its shell reads report `unobservable`. Codex's `workspace-write` sandbox keeps
+`.git` read-only, so Codex asks to approve `declare`. Each prompt's context then carries a turn token and the
+`prompt.py declare` command for its route; `declare` reads the session from
+`CLAUDE_CODE_SESSION_ID`, or `CODEX_THREAD_ID` in Codex, and refuses without
+either. The observer keeps tool names and installed skill names,
+never prompt text, in a private journal under the Git common directory.
+`prompt.py report` prints each turn's verdict, or
+`no journal for this worktree` when no prompt hook has written one. If the
+observer is missing, turns stay `open` or `unsettled`. Doctor names a
+missing, edited or tampered observer.
 After updating the delivered skills, preview and apply again. Resolve reported
 ownership conflicts before changing the installed copies.
 

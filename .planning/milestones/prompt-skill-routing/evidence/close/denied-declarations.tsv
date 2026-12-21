@@ -1,0 +1,8 @@
+allow_rule_form	turn	denied command
+quoted	t1	"${DVT_PYTHON:-python3}" .devtools/workflow-routing/prompt.py declare --token e1fdb12d1429fb06 --route components
+quoted	t1	python3 .devtools/workflow-routing/prompt.py declare --token e1fdb12d1429fb06 --route components
+quoted	t2	python3 .devtools/workflow-routing/prompt.py declare --token f8ce1253f968c35e --route continue:components
+unquoted	t1	${DVT_PYTHON:-python3} .devtools/workflow-routing/prompt.py declare --token 33c29f1c8c2868ad --route components
+unquoted	t1	python3 .devtools/workflow-routing/prompt.py declare --token 33c29f1c8c2868ad --route components
+unquoted	t2	python3 .devtools/workflow-routing/prompt.py declare --token 17b6481585b970b2 --route continue:components
+unquoted	t3	python3 .devtools/workflow-routing/prompt.py declare --token 46a5e2483b32ba27 --route continue:components

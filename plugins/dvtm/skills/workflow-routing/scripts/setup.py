@@ -1389,7 +1389,7 @@ def configure(root, args):
     hooks = routing_hooks()
     inputs = {} if args.action == "apply" or args.readiness else None
     if inputs is not None:
-        remember_inputs(inputs, root, [hooks["RECEIPT"], hooks["COMPANION"], POLICY,
+        remember_inputs(inputs, root, [hooks["RECEIPT"], hooks["COMPANION"], hooks["SKILLS_FILE"], POLICY,
                                        ".devtools.toml", ".devtools-receipt.json",
                                        ".devtools/phase_tool.settings.json", ".devtools/review_tool.settings.json"])
     previous, state = saved_route(root, editing=args.action != "doctor", replacing=bool(args.replace_provider))
@@ -1436,7 +1436,11 @@ def configure(root, args):
             name, _ = changed[0]
             raise Conflict(f"routing setup needs reconciliation in {name}; rerun preview and apply")
         for harness, route in routes.items():
-            events = "UserPromptSubmit and PreToolUse" if config.get(WRITE_GUARD) else "UserPromptSubmit"
+            parts = ["UserPromptSubmit"]
+            if config.get(WRITE_GUARD):
+                parts.append("PreToolUse")
+            parts.append("PostToolUse and Stop observer")
+            events = " and ".join(parts) if len(parts) <= 2 else ", ".join(parts[:-1]) + " and " + parts[-1]
             print(f"{harness}: policy {route.policy.relative_to(root)}; {events} configured, "
                   f"execution and trust unverified. To activate, {hooks['ACTIVATION'][harness]}.")
         state = "configured" if routes else "disabled for both harnesses"

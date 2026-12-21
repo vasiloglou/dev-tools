@@ -1,0 +1,1642 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 5aee5bce..411359c7 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -880,7 +880,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - used_by: (none)
+ - run_by: plugins.parity
+ - tests: tests/test_workflow_routing_hooks.py, tests/test_workflow_routing_guard.py, tests/test_workflow_routing_turns.py
+-- reread: 2026-12-20. Codex skill use counts only for a reader command on an existing installed SKILL.md, found through punctuation, cd and one nested shell; declare picks the session variable by the turn's harness; Codex Bash before the declaration reports unobservable (issue 233, phase 2 review round 1).
++- reread: 2026-12-20. The directive asks for a declaration in every turn and names ${DVT_PYTHON:-python3}; a Claude prompt that starts with /<installed skill> records that skill as invoked and counts it as used (issue 233, phase 3 live run).
+ 
+ ## The component index
+ 
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 3ebbc937..fe51044b 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -2675,29 +2675,29 @@ Read worktree-bound context, guard native writes, and maintain the turn-route le
+ | `worktree_hash(root)` | function | 721 | (no docstring) |
+ | `session_hash(session_id)` | function | 725 | (no docstring) |
+ | `directive(token, active, explicit, gate)` | function | 729 | (no docstring) |
+-| `sanitize_tool(name)` | function | 740 | (no docstring) |
+-| `installed_skills(root)` | function | 755 | (no docstring) |
+-| `resolve_skill(root, harness, raw_skill)` | function | 805 | (no docstring) |
+-| `verdict(turn)` | function | 993 | (no docstring) |
+-| `load_turns(rows, wt)` | function | 1036 | (no docstring) |
+-| `receipt(root, harness, event, *, workflow, phase, gate)` | function | 1110 | (no docstring) |
+-| `record_observe(root, harness, event)` | function | 1120 | (no docstring) |
+-| `record_guard(root, harness, event, *, denied)` | function | 1140 | (no docstring) |
+-| `declare(root, token, route_value)` | function | 1159 | (no docstring) |
+-| `report(root, *, last, fmt)` | function | 1192 | (no docstring) |
+-| `route_cli(argv)` | function | 1209 | (no docstring) |
+-| `event_root(event, script, name)` | function | 1231 | (no docstring) |
+-| `context(event, harness, script)` | function | 1243 | (no docstring) |
+-| `observe(event, harness, script)` | function | 1289 | (no docstring) |
+-| `commit_file(root, revision, path)` | function | 1297 | Read bounded regular blob bytes from a Git revision. |
+-| `plan_approval_revision(root, planning, head, phase)` | function | 1310 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
+-| `roadmap_gate(root, planning, head)` | function | 1346 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+-| `milestone_gate(root, planning, head)` | function | 1410 | Recognize the existing revision-scoped delegated spec gate convention. |
+-| `patch_targets(command)` | function | 1463 | Validate the full native patch structure before accepting any target. |
+-| `native_targets(root, event, harness)` | function | 1495 | (no docstring) |
+-| `write_guard(event, harness, script)` | function | 1531 | (no docstring) |
+-| `timeout(_signal, _frame)` | function | 1582 | (no docstring) |
+-| `main(argv)` | function | 1586 | (no docstring) |
++| `sanitize_tool(name)` | function | 741 | (no docstring) |
++| `installed_skills(root)` | function | 756 | (no docstring) |
++| `resolve_skill(root, harness, raw_skill)` | function | 806 | (no docstring) |
++| `verdict(turn)` | function | 994 | (no docstring) |
++| `load_turns(rows, wt)` | function | 1037 | (no docstring) |
++| `receipt(root, harness, event, *, workflow, phase, gate)` | function | 1118 | (no docstring) |
++| `record_observe(root, harness, event)` | function | 1128 | (no docstring) |
++| `record_guard(root, harness, event, *, denied)` | function | 1148 | (no docstring) |
++| `declare(root, token, route_value)` | function | 1167 | (no docstring) |
++| `report(root, *, last, fmt)` | function | 1200 | (no docstring) |
++| `route_cli(argv)` | function | 1217 | (no docstring) |
++| `event_root(event, script, name)` | function | 1239 | (no docstring) |
++| `context(event, harness, script)` | function | 1251 | (no docstring) |
++| `observe(event, harness, script)` | function | 1297 | (no docstring) |
++| `commit_file(root, revision, path)` | function | 1305 | Read bounded regular blob bytes from a Git revision. |
++| `plan_approval_revision(root, planning, head, phase)` | function | 1318 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
++| `roadmap_gate(root, planning, head)` | function | 1354 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
++| `milestone_gate(root, planning, head)` | function | 1418 | Recognize the existing revision-scoped delegated spec gate convention. |
++| `patch_targets(command)` | function | 1471 | Validate the full native patch structure before accepting any target. |
++| `native_targets(root, event, harness)` | function | 1503 | (no docstring) |
++| `write_guard(event, harness, script)` | function | 1539 | (no docstring) |
++| `timeout(_signal, _frame)` | function | 1590 | (no docstring) |
++| `main(argv)` | function | 1594 | (no docstring) |
+ 
+ ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
+ Components: routing.setup
+diff --git a/.devtools/components/scope-rulings/generated-dvtm.json b/.devtools/components/scope-rulings/generated-dvtm.json
+index 09e20281..b0df0974 100644
+--- a/.devtools/components/scope-rulings/generated-dvtm.json
++++ b/.devtools/components/scope-rulings/generated-dvtm.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "plugins/dvtm",
+   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-  "inventory_sha256": "1fbb49e963011ac455ae5f8ebf59aeec2571d0bad0c3fd4a89afec3424c06243"
++  "inventory_sha256": "9fed6c7bd5b8c0135bfeec33e3c49d34173912dc17e168267cfb06561071ac20"
+ }
+diff --git a/.devtools/components/scope-rulings/generated-dvtp.json b/.devtools/components/scope-rulings/generated-dvtp.json
+index 970d1031..06b4982a 100644
+--- a/.devtools/components/scope-rulings/generated-dvtp.json
++++ b/.devtools/components/scope-rulings/generated-dvtp.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "plugins/dvtp",
+   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-  "inventory_sha256": "0dced629085e9b8c0aeb25915a7c61ba2d406a1d989cb5fa034a3766c9f1b8a0"
++  "inventory_sha256": "70ed3a06115ed2aa0a67fc732f0e3123e34c64b1fd83caea8fc4ea434c86f9e1"
+ }
+diff --git a/.devtools/components/scope.json b/.devtools/components/scope.json
+index 2d239c99..38fd8718 100644
+--- a/.devtools/components/scope.json
++++ b/.devtools/components/scope.json
+@@ -137,16 +137,16 @@
+     {
+       "root": "plugins/dvtm",
+       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-      "inventory_sha256": "1fbb49e963011ac455ae5f8ebf59aeec2571d0bad0c3fd4a89afec3424c06243",
++      "inventory_sha256": "9fed6c7bd5b8c0135bfeec33e3c49d34173912dc17e168267cfb06561071ac20",
+       "ruling": ".devtools/components/scope-rulings/generated-dvtm.json",
+-      "ruling_sha256": "6365488ed40df8d6d8e126f4df37bdf538fd5fd38b26ac13516cb44b6ff172f5"
++      "ruling_sha256": "8a04699641b56976efc185bcf43be17e2643d67577499819608201756ee684c8"
+     },
+     {
+       "root": "plugins/dvtp",
+       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-      "inventory_sha256": "0dced629085e9b8c0aeb25915a7c61ba2d406a1d989cb5fa034a3766c9f1b8a0",
++      "inventory_sha256": "70ed3a06115ed2aa0a67fc732f0e3123e34c64b1fd83caea8fc4ea434c86f9e1",
+       "ruling": ".devtools/components/scope-rulings/generated-dvtp.json",
+-      "ruling_sha256": "433a2302322e1c3e27ea729b64fc0cf45033fd421231bcccb278ae32bded02b5"
++      "ruling_sha256": "9fffb716428321cbc79e00a71401d27d25f800e878c1463026f0f9d0a98e1efb"
+     }
+   ]
+ }
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index 7129ab14..88045fb1 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -4551,6 +4551,23 @@
+         "stdout": ""
+       }
+     },
++    "085056e54672912bc8be550bf77c0a9690e9dec304cdf27dae62424d39fb420b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/hook_setup.py:effective_handlers. Issue 233, phase 1. With a Claude turn observer in the receipt the effective view must hold exactly one routing PostToolUse and one routing Stop observer; without one the original event set and counts stand. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_t6_effective_producers and test_r1_inherited_handlers. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "08524dd2f2ee0b8613c3b171f2c194e8cb2bd8395b5778d747d2812462eaed2f": {
+       "disposition": "Phase 6. locations line 284, column 13, locate. Resolve the public sync configuration through the selected path reader. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -7154,23 +7171,6 @@
+         "stdout": ""
+       }
+     },
+-    "0d61d88571171e3cf9c687189bf25d000f5b4368f087d9e640030223becba0d9": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/hook_setup.py:receipt_state. Issue 233, phase 1. The ownership receipt also admits observers and skills_sha256; observers must equal observer_groups for the companion digest and require skills_sha256. Replay plugin consistency and exercise it in tests/test_workflow_routing_setup.py::test_skill_observer and test_required_index_delivery. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "0d65c774d03fae12571e4b6feb68e0ca6ada0ce8df37279136e59ce98c46b229": {
+       "base": {
+         "argv": [
+@@ -9098,6 +9098,23 @@
+         "stdout": ""
+       }
+     },
++    "10fc087a494aa91c497643c4aa14a5f7741f330237841c15c593c815ae10fa94": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/prompt.py:write_guard. Issue 233, phase 1. The guard keeps its decisions and also appends a guard row to the turn journal when it denies a session's write. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_verdict_table[gate-skipped] and tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "10fe476417794dbc3587a2d93b7a76e1c7780e9c4bc5d45e38b9d7b7383988b7": {
+       "disposition": "Probes.install at 911, dict. Replace only the selected row's intent, setup, evidence and action while retaining its feature and verification state. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+       "head": {
+@@ -13875,23 +13892,6 @@
+         "stdout": ""
+       }
+     },
+-    "1af4a900598c57c5f6edb34425254825fdc19ebfe6247cd311c2ee6437df9ec8": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/prompt.py:opt_in. Issue 233, phase 1. The observe mode binds through the receipt's observers instead of its handlers, and a binding whose selected key is not an object binds nothing. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_not_opted_in, test_r1_f2_no_receipt_without_observer and tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "1af55ea55f339fe01ad063ef5a3b276024bce67ed1a5c6558103d7483fa2e077": {
+       "disposition": "Phase 8. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 236). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -20628,6 +20628,23 @@
+         "stdout": ""
+       }
+     },
++    "2887e6c6b7c3326857870da82c3150a10dd865b56f44f6782adf1c17d4f62585": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/hook_setup.py:inspect_handlers. Issue 233, phase 1. Local settings may not carry the routing observer either, and the receipt's observer groups are reconciled beside the prompt, startup and guard groups before the effective view is checked. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_r1_inherited_handlers and tests/test_workflow_routing_setup.py::test_skill_observer. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "288c31d41d369031dc0db7d996ec30c7d0ebdb0b5b31d06e192c875e327efdcb": {
+       "base": {
+         "argv": [
+@@ -22377,6 +22394,23 @@
+         "stdout": ""
+       }
+     },
++    "2bec7a21e9afd4a1870f1a41450baf225fd18df7888f875e4b6062e1d499c699": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/prompt.py:opt_in. Issue 233, phase 1. The observe mode binds through the receipt's observers instead of its handlers, and a binding whose selected key is not an object binds nothing. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_not_opted_in, test_r1_f2_no_receipt_without_observer and tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "2bf1a48857d61496e4be748f55ca2ef3af90f25c32fdd59700725c223d647026": {
+       "base": {
+         "argv": [
+@@ -33236,23 +33270,6 @@
+         "stdout": ""
+       }
+     },
+-    "410dcd535c24f89d0dc3c6e08c5e7985df80cadf2b789f4dc764350989d73324": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/hook_setup.py:inspect_handlers. Issue 233, phase 1. Local settings may not carry the routing observer either, and the receipt's observer groups are reconciled beside the prompt, startup and guard groups before the effective view is checked. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_r1_inherited_handlers and tests/test_workflow_routing_setup.py::test_skill_observer. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "4119d07e64e6832c7dbee68711ec221206567946c277bb64d7c1d836e169bba8": {
+       "base": {
+         "argv": [
+@@ -40101,23 +40118,6 @@
+         "stdout": ""
+       }
+     },
+-    "4dba944818b67c05da31238f6ef5fbd7f3e556a03b138b6bb1842dfe3d2040d2": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/hook_setup.py:inspect_handlers. Issue 233, phase 1. Local settings may not carry the routing observer either, and the receipt's observer groups are reconciled beside the prompt, startup and guard groups before the effective view is checked. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_r1_inherited_handlers and tests/test_workflow_routing_setup.py::test_skill_observer. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "4dbb96b42ef2cad215f513eba61ecd2c9606f66c85cf204d50c551b4419917a0": {
+       "disposition": "Phase 6. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 240). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -42093,23 +42093,6 @@
+         "stdout": ""
+       }
+     },
+-    "51ac9f6c977fd344bb79baeccdc592dd9270494baac8e49d457082d25ad1a228": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/prompt.py:opt_in. Issue 233, phase 1. The observe mode binds through the receipt's observers instead of its handlers, and a binding whose selected key is not an object binds nothing. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_not_opted_in, test_r1_f2_no_receipt_without_observer and tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "51b4790c63e7da1a029220894f9c2c7c633428a892c9ec3ff58fccbdba1a02e3": {
+       "base": {
+         "argv": [
+@@ -42412,23 +42395,6 @@
+         "stdout": ""
+       }
+     },
+-    "522fbbc0c0ab8246303616b174d1ae393b2daca59792a721ed629e7f31f76e96": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/hook_setup.py:effective_handlers. Issue 233, phase 1. With a Claude turn observer in the receipt the effective view must hold exactly one routing PostToolUse and one routing Stop observer; without one the original event set and counts stand. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_t6_effective_producers and test_r1_inherited_handlers. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "523925fa420fb0cbb6669aa44a4aa7e6d0834491fe0156ed432836c344ed80dd": {
+       "disposition": "locations at 285, other_client. Skip sync entries for the other client before assigning unit paths, tool destinations or adjacent settings. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+       "head": {
+@@ -43097,6 +43063,23 @@
+         "stdout": ""
+       }
+     },
++    "53832da3a8e8908a6ff40b6f3b92a703a48ccf02536b0a4f09c7662dd9f44112": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/hook_setup.py:inspect_handlers. Issue 233, phase 1. Local settings may not carry the routing observer either, and the receipt's observer groups are reconciled beside the prompt, startup and guard groups before the effective view is checked. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_r1_inherited_handlers and tests/test_workflow_routing_setup.py::test_skill_observer. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "5384d13d6e76e37a20c445c7c486d8cc707cb8ca0257113ca244886b9e840a8e": {
+       "base": {
+         "argv": [
+@@ -43148,6 +43131,23 @@
+         "stdout": ""
+       }
+     },
++    "5399586b569295a7f801f50b2c52998b9bf4620540dc7c79190107ff7072ca0e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/prompt.py:opt_in. Issue 233, phase 1. The observe mode binds through the receipt's observers instead of its handlers, and a binding whose selected key is not an object binds nothing. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_not_opted_in, test_r1_f2_no_receipt_without_observer and tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "539993cb990a681d1a5125230f010975125522675f713732216b0594d020faa4": {
+       "base": {
+         "argv": [
+@@ -51115,23 +51115,6 @@
+         "stdout": ""
+       }
+     },
+-    "62141a3620c45a9679cd33817a4a95be6c235594acf9c2733ea67879a9489cae": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "devtools/plugin_parity.py:exercise_route. Issue 233, phase 1, finding F4. A Claude setup also writes skills.json and the settings also hold the routing PostToolUse and Stop observer groups from the receipt; a Codex setup keeps its original effects. Replay plugin consistency and exercise it in bash devtools/ci_local.sh parity and tests/test_plugin_parity.py. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "6224d9c4b756923d84b71a6c77519d405b654d3b4c4b2452c031bbc748bb6f4e": {
+       "disposition": "Probes.install at 797, environment. Use the private fixture home, controlled interpreter and isolated Git configuration for the installed doctor. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+       "head": {
+@@ -52704,23 +52687,6 @@
+         "stdout": ""
+       }
+     },
+-    "64c3975bc3a9d82be32efdfb253b609a67db783ac4a1e139e3fb94b89f884f55": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/hook_setup.py:inspect_handlers. Issue 233, phase 1. Local settings may not carry the routing observer either, and the receipt's observer groups are reconciled beside the prompt, startup and guard groups before the effective view is checked. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_r1_inherited_handlers and tests/test_workflow_routing_setup.py::test_skill_observer. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "64c8889bbf4a1c3c3c2168b085fd2f57324f0761f3af41a2bb220f8357211452": {
+       "disposition": "Probes.install at 1142, diagnose. Run the installed JSON doctor for each Codex setup and require the exit implied by the independent expectation. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+       "head": {
+@@ -53962,6 +53928,23 @@
+         "stdout": ""
+       }
+     },
++    "671a23b3718873bcf8b9158a4a2f67a966a0b7cb89fdcc8ca9be560e08363fd4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/hook_setup.py:effective_handlers. Issue 233, phase 1. With a Claude turn observer in the receipt the effective view must hold exactly one routing PostToolUse and one routing Stop observer; without one the original event set and counts stand. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_t6_effective_producers and test_r1_inherited_handlers. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "672bd86ab1cfc283c74ef6a206a75690c3cd91eaa664f6dc93f9252187eed801": {
+       "base": {
+         "argv": [
+@@ -54525,23 +54508,6 @@
+         "stdout": ""
+       }
+     },
+-    "681cda65821f894074628e93b97d2f0713d533a0f922bf18843eef205794de8a": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/prompt.py:write_guard. Issue 233, phase 1. The guard keeps its decisions and also appends a guard row to the turn journal when it denies a session's write. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_verdict_table[gate-skipped] and tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "68201877372b3f45f20900221dd2b0a5f396bf9046abe55f3324e305ecdd58d5": {
+       "base": {
+         "argv": [
+@@ -55924,23 +55890,6 @@
+         "stdout": ""
+       }
+     },
+-    "6ac3b9d2a2141e48248b122f1a7eaed77fa8d0bbec508f4a0749392a1d587e53": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/prompt.py:write_guard. Issue 233, phase 1. The guard keeps its decisions and also appends a guard row to the turn journal when it denies a session's write. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_verdict_table[gate-skipped] and tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "6acdf69e1b8bd1cf4ebb24c3064cd784ac0a1363ffa2d8670d0c208aed6d47fd": {
+       "base": {
+         "argv": [
+@@ -59169,23 +59118,6 @@
+         "stdout": ""
+       }
+     },
+-    "71d6c5a3954e2dee8880e7dc645e458db0cccfb7fb58d91eb8732277b753ac7b": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/hook_setup.py:effective_handlers. Issue 233, phase 1. With a Claude turn observer in the receipt the effective view must hold exactly one routing PostToolUse and one routing Stop observer; without one the original event set and counts stand. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_t6_effective_producers and test_r1_inherited_handlers. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "71e62236a0f7aa12561277fddf188999dba601f5ffb2743eb520cead8b767103": {
+       "disposition": "Phase 6. Probes.install line 1270, column 24, all. Compare workflow, provider, harness, delivery, revisions, release versions and the absence of a route action. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -63880,23 +63812,6 @@
+         "stdout": ""
+       }
+     },
+-    "7a3f4023cc44447d968e77eb1dc95c15f5566e1310d54a9f9eb43da833165508": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/prompt.py:opt_in. Issue 233, phase 1. The observe mode binds through the receipt's observers instead of its handlers, and a binding whose selected key is not an object binds nothing. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_not_opted_in, test_r1_f2_no_receipt_without_observer and tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "7a413a91c229a7940dd070d2e311558b2042d66cc6c370cdf3518d9bd420caa7": {
+       "disposition": "locations at 341, locate. Run a relative script label through the locator before accepting it. Absolute and plugin placeholder labels bypass this branch. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+       "head": {
+@@ -71273,6 +71188,23 @@
+         "stdout": ""
+       }
+     },
++    "8804d49c74ab3fed0ddfb6af40c08cfdfce81d8fa6f600d18a0de9a8810d2883": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "devtools/plugin_parity.py:exercise_route. Issue 233, phase 1, finding F4. A Claude setup also writes skills.json and the settings also hold the routing PostToolUse and Stop observer groups from the receipt; a Codex setup keeps its original effects. Replay plugin consistency and exercise it in bash devtools/ci_local.sh parity and tests/test_plugin_parity.py. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "8804e5579b12bdb8da251962432fec0fc33b55d2616558514282097b4f2b7459": {
+       "base": {
+         "argv": [
+@@ -72363,23 +72295,6 @@
+         "stdout": ""
+       }
+     },
+-    "8a0ae985f3fe90560ac60a13c05f3daed2eb0496a052d07f4055e468a7e9a2e6": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/hook_setup.py:effective_handlers. Issue 233, phase 1. With a Claude turn observer in the receipt the effective view must hold exactly one routing PostToolUse and one routing Stop observer; without one the original event set and counts stand. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_t6_effective_producers and test_r1_inherited_handlers. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "8a13bb3ce4db3be36bf1c2ecc595d7451eba4d4d458ab60f5f730fe94fb1850b": {
+       "base": {
+         "argv": [
+@@ -75814,6 +75729,23 @@
+         "stdout": ""
+       }
+     },
++    "90787024ce90eb19c20b82020b75d03bf890901ad4910cf0b930ec35df031fd4": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/prompt.py:opt_in. Issue 233, phase 1. The observe mode binds through the receipt's observers instead of its handlers, and a binding whose selected key is not an object binds nothing. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_not_opted_in, test_r1_f2_no_receipt_without_observer and tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "907956847d7fc4d879e219ecaabeb28f7b2d268e62d180d832fcaf23e47f198e": {
+       "base": {
+         "argv": [
+@@ -79313,6 +79245,23 @@
+         "stdout": ""
+       }
+     },
++    "97403fe2da28710752dc7037bc18373256d3a18b4991ae975bf020c3e9e08fb3": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/prompt.py:opt_in. Issue 233, phase 1. The observe mode binds through the receipt's observers instead of its handlers, and a binding whose selected key is not an object binds nothing. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_not_opted_in, test_r1_f2_no_receipt_without_observer and tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "97453a9c9c50630fec3d3bfd8f219cbd1748a4dd5c3ab92018ca0158b4832dc7": {
+       "base": {
+         "argv": [
+@@ -79832,23 +79781,6 @@
+         "stdout": ""
+       }
+     },
+-    "9810d96a3d5696f2e0808dbaa36764c2085191034d3ce2bead50916070a522f6": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/prompt.py:opt_in. Issue 233, phase 1. The observe mode binds through the receipt's observers instead of its handlers, and a binding whose selected key is not an object binds nothing. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_not_opted_in, test_r1_f2_no_receipt_without_observer and tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "98176459f0c913258d6b8ae291c5e701b712aefdaf3607f7ed2379dddf3bd578": {
+       "disposition": "Phase 6. Probes.install line 1287, column 61, dict. Select Claude plugin delivery and disable the Codex route for this comparison. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -80303,6 +80235,23 @@
+         "stdout": ""
+       }
+     },
++    "98d5ecf8d96b445af0b9aee52e90fa9487fd97ae889fb22631382729ba42adfd": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "devtools/plugin_parity.py:exercise_route. Issue 233, phase 1, finding F4. A Claude setup also writes skills.json and the settings also hold the routing PostToolUse and Stop observer groups from the receipt; a Codex setup keeps its original effects. Replay plugin consistency and exercise it in bash devtools/ci_local.sh parity and tests/test_plugin_parity.py. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "98db2c11bc7b1b33bd3b008578d86e086258ff4edcfbeccf03ad279943210284": {
+       "base": {
+         "argv": [
+@@ -81164,6 +81113,23 @@
+         "stdout": ""
+       }
+     },
++    "9a934154cc6db43c8e8915ac9f5960ce3e7e1900e231f82887ed90643af5192f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/prompt.py:opt_in. Issue 233, phase 1. The observe mode binds through the receipt's observers instead of its handlers, and a binding whose selected key is not an object binds nothing. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_not_opted_in, test_r1_f2_no_receipt_without_observer and tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "9a94de339fa6ebcf30965b6bde9de08fb2963c97d7e569070721b62ce3a0a14b": {
+       "disposition": "Phase 6. locations line 316, column 14, locate(root, unit / 'plugin/.claude-plugin/plugin.json').is_file. Check for a bundled plugin manifest before considering its equipment. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -84555,6 +84521,23 @@
+         "stdout": ""
+       }
+     },
++    "a0a837274206e9a731b40a091e585e87d085d65c16f938c3985e74afb59292d1": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/hook_setup.py:effective_handlers. Issue 233, phase 1. With a Claude turn observer in the receipt the effective view must hold exactly one routing PostToolUse and one routing Stop observer; without one the original event set and counts stand. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_t6_effective_producers and test_r1_inherited_handlers. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "a0b9af4e4d9b1e5275b42164adbf683cb7991fac740ca82eaabb112bb068d28e": {
+       "disposition": "Phase 4. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 218). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
+       "head": {
+@@ -85270,23 +85253,6 @@
+         "stdout": ""
+       }
+     },
+-    "a2257f6ea11e22c87e4d5c144455adf1a71d10b772b8028d84d042cf2762ce4f": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/prompt.py:write_guard. Issue 233, phase 1. The guard keeps its decisions and also appends a guard row to the turn journal when it denies a session's write. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_verdict_table[gate-skipped] and tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "a22ba271b0c3b97cd6b29bbbfa034f92eeda03df05aadc7fab45286163fcaa4b": {
+       "base": {
+         "argv": [
+@@ -86755,23 +86721,6 @@
+         "stdout": ""
+       }
+     },
+-    "a49a6c9871539058ae613fe07c19393d57cd9542ac41fd5e3137b588983a109a": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/prompt.py:main. Issue 233, phase 1. declare and report dispatch before the hook alarm, and the harness form also takes --observe DIGEST beside --guard DIGEST; a digest mismatch makes the observer a silent no-op. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_declare_refusals, test_not_opted_in and tests/test_workflow_routing_setup.py::test_skill_observer. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "a49bbd60c2b3a3df226e2b6818ac39e55553ca42d055d3a5db70bcba947115ff": {
+       "base": {
+         "argv": [
+@@ -87114,23 +87063,6 @@
+         "stdout": ""
+       }
+     },
+-    "a5359f9c5dbe8942d22c8771e242f01eea1f9954deac3408e9d48f95b4b96f1a": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/prompt.py:opt_in. Issue 233, phase 1. The observe mode binds through the receipt's observers instead of its handlers, and a binding whose selected key is not an object binds nothing. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_not_opted_in, test_r1_f2_no_receipt_without_observer and tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "a535fee2d22d8ba1bb47c630d39f32d2f1c7d54db06bd866602f28e092f8cfcf": {
+       "base": {
+         "argv": [
+@@ -92390,6 +92322,23 @@
+         "stdout": ""
+       }
+     },
++    "af5c6be3f5d9659a52521059d8eee45c4256ea98c7b8f677423146f41ac96896": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/prompt.py:context. Issue 233, phase 1. The prompt context is unchanged where no observer is bound; where one is, it adds the turn token and the declare directive inside the 2 KiB bound. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_turn_route_ledger and test_r1_f2_no_receipt_without_observer. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "af5e802ba36b60b8fcb4123aae129f7e8d2f9944fc3b3a9192ef6637bc259024": {
+       "base": {
+         "argv": [
+@@ -97259,6 +97208,23 @@
+         "stdout": ""
+       }
+     },
++    "b86ad1a82ff058846b99eeab4f5b466c8f251950fb80978ed391dc5a1d220b99": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/hook_setup.py:effective_handlers. Issue 233, phase 1. With a Claude turn observer in the receipt the effective view must hold exactly one routing PostToolUse and one routing Stop observer; without one the original event set and counts stand. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_t6_effective_producers and test_r1_inherited_handlers. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "b86e28d228a3cf51a3a89da0542aeb7edc85b4cb3189c83d81cd93dc3cfa3491": {
+       "base": {
+         "argv": [
+@@ -100887,23 +100853,6 @@
+         "stdout": ""
+       }
+     },
+-    "bfa94eda6df753f8d3f14963ff11848bd54efa851d891249de9e8f8993ec2f9d": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/prompt.py:context. Issue 233, phase 1. The prompt context is unchanged where no observer is bound; where one is, it adds the turn token and the declare directive inside the 2 KiB bound. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_turn_route_ledger and test_r1_f2_no_receipt_without_observer. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "bfb0fb02a5eab0530c1432629657cc1b577d8f7cab76b1c6f1158241318e91c7": {
+       "disposition": "locations at 349, locate. Locate the equipment manifest within the project before checking its name against the selected provider. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
+       "head": {
+@@ -102927,23 +102876,6 @@
+         "stdout": ""
+       }
+     },
+-    "c397cec17c71d604c797c7aecd62d195f7386aa34fb99fa9d3ef1b85e1ed71c6": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/hook_setup.py:effective_handlers. Issue 233, phase 1. With a Claude turn observer in the receipt the effective view must hold exactly one routing PostToolUse and one routing Stop observer; without one the original event set and counts stand. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_t6_effective_producers and test_r1_inherited_handlers. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "c39e35710773535c9f61eeeb9ae08e9bd8dac58bc8d2b99e6fd91c972955d23b": {
+       "base": {
+         "argv": [
+@@ -104201,23 +104133,6 @@
+         "stdout": ""
+       }
+     },
+-    "c64c683d8562de1ba0b648314289cc70889fedbd98429dc08a00fe8b31a7ba91": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/hook_setup.py:effective_handlers. Issue 233, phase 1. With a Claude turn observer in the receipt the effective view must hold exactly one routing PostToolUse and one routing Stop observer; without one the original event set and counts stand. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_t6_effective_producers and test_r1_inherited_handlers. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "c64da4f983ec7b75262d539a6974fdca0a848d71f9e531a99e7b88dad3e10628": {
+       "disposition": "Phase 6. locations line 337, column 50, locate. Check the default catalog through the project locator in passive mode. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -105236,6 +105151,23 @@
+         "stdout": ""
+       }
+     },
++    "c7c3be62717ee4e2f3d9fbecfee9d601ad555d0c3d48cdc09fd48eaedcbd29cc": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/prompt.py:opt_in. Issue 233, phase 1. The observe mode binds through the receipt's observers instead of its handlers, and a binding whose selected key is not an object binds nothing. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_not_opted_in, test_r1_f2_no_receipt_without_observer and tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "c7cabde103d9484cea7d641f9bc1fcff664ac2de003e9ebe155ef3f014ff1e14": {
+       "disposition": "Phase 6. locations line 281, column 19, Path(dest).is_relative_to. Detect sync destinations under the other client's skill directories. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -105460,23 +105392,6 @@
+         "stdout": ""
+       }
+     },
+-    "c851e58df9244daf601c6f7cbb36f82005e0e46ec304eae5058cf2fa3851c3ed": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/setup.py:configure. Issue 233, phase 1. Apply records skills.json among its remembered inputs, and the configured message names the Claude PostToolUse and Stop observer. Replay plugin consistency and exercise it in tests/test_workflow_routing_setup.py::test_skill_observer and test_a1_fresh_preview_apply_and_repeat. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "c8528294d63f17f5c77d0bc283fe9897b3ccb0e6110cc13df77b1da9abe8c239": {
+       "disposition": "Phase 5. Probes.install line 1253, column 69, dict. Repeat the local capture declarations in project settings to create a duplicate. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+       "head": {
+@@ -107180,6 +107095,23 @@
+         "stdout": ""
+       }
+     },
++    "cb4239bb0de038d1895ec06b2d8a31c0d492157055f0979aa189f744bb87d7b5": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/prompt.py:write_guard. Issue 233, phase 1. The guard keeps its decisions and also appends a guard row to the turn journal when it denies a session's write. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_verdict_table[gate-skipped] and tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "cb47816176247b4f310a5baecc36e8445bedfb2a160690e5abb4b2b9ea2f85d8": {
+       "base": {
+         "argv": [
+@@ -113018,6 +112950,23 @@
+         "stdout": ""
+       }
+     },
++    "d6868fc09b48f1514756e560d2028019ac335c2e6af0ea51617520840230488b": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/prompt.py:write_guard. Issue 233, phase 1. The guard keeps its decisions and also appends a guard row to the turn journal when it denies a session's write. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_verdict_table[gate-skipped] and tests/test_workflow_routing_guard.py::test_c2_pending_and_approved_same_write. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "d693b0485b9ac9017587cd330e275a0dda3b606f29aba6274cf431a792345b97": {
+       "base": {
+         "argv": [
+@@ -113584,6 +113533,23 @@
+         "stdout": ""
+       }
+     },
++    "d785a1c22002c27e519855c6302a59071c2c87c661727aeef0c0179a3c218271": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/prompt.py:main. Issue 233, phase 1. declare and report dispatch before the hook alarm, and the harness form also takes --observe DIGEST beside --guard DIGEST; a digest mismatch makes the observer a silent no-op. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_declare_refusals, test_not_opted_in and tests/test_workflow_routing_setup.py::test_skill_observer. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "d78a8d0d89ac22caf0a468871011eb67d3c0a975ce8833163f76f94c0aee1fa3": {
+       "base": {
+         "argv": [
+@@ -113713,6 +113679,23 @@
+         "stdout": ""
+       }
+     },
++    "d7e494b114491e70e189606a7031662f386b145eac76bcbc720ef089bf5c3558": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/prompt.py:main. Issue 233, phase 1. declare and report dispatch before the hook alarm, and the harness form also takes --observe DIGEST beside --guard DIGEST; a digest mismatch makes the observer a silent no-op. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_declare_refusals, test_not_opted_in and tests/test_workflow_routing_setup.py::test_skill_observer. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "d7e5aacd4f4be959001746d143d0cc0c1897cb2e6d2a43e835790cdcab346fe3": {
+       "base": {
+         "argv": [
+@@ -114333,23 +114316,6 @@
+         "stdout": ""
+       }
+     },
+-    "d919ed6033ce6bd56a7e2abe47ad33be601fde36d7f1688f230a2e20fbc7dee1": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/setup.py:configure. Issue 233, phase 1. Apply records skills.json among its remembered inputs, and the configured message names the Claude PostToolUse and Stop observer. Replay plugin consistency and exercise it in tests/test_workflow_routing_setup.py::test_skill_observer and test_a1_fresh_preview_apply_and_repeat. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "d922df954916b641088c557d58f21cc495d75efc74013d44c236b3993c5bec58": {
+       "base": {
+         "argv": [
+@@ -114699,6 +114665,23 @@
+         "stdout": ""
+       }
+     },
++    "d9b48867582b2c492cad28991eacd6ad59eee4260c1a80f08954a6f9ea223e08": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/setup.py:configure. Issue 233, phase 1. Apply records skills.json among its remembered inputs, and the configured message names the Claude PostToolUse and Stop observer. Replay plugin consistency and exercise it in tests/test_workflow_routing_setup.py::test_skill_observer and test_a1_fresh_preview_apply_and_repeat. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "d9b6461dfbd488da6331dc284d530b826d4ba312b12f9fc14278eb8d9166d47f": {
+       "base": {
+         "argv": [
+@@ -118843,23 +118826,6 @@
+         "stdout": ""
+       }
+     },
+-    "e206bd3ddd3333d32921315f79b31e7632f43fd4a8bd804a7b061d28f1cce52b": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/prompt.py:main. Issue 233, phase 1. declare and report dispatch before the hook alarm, and the harness form also takes --observe DIGEST beside --guard DIGEST; a digest mismatch makes the observer a silent no-op. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_declare_refusals, test_not_opted_in and tests/test_workflow_routing_setup.py::test_skill_observer. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "e208e1c3a5cc93f1a6f4671d70ef33f73e845298511d78ec359c6eb09a6e7c0f": {
+       "base": {
+         "argv": [
+@@ -119920,23 +119886,6 @@
+         "stdout": ""
+       }
+     },
+-    "e3d5c7b54794a5f2c62a4f9bba956c3bded59b31d92f7f7f87e6f44d61711aad": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "devtools/plugin_parity.py:exercise_route. Issue 233, phase 1, finding F4. A Claude setup also writes skills.json and the settings also hold the routing PostToolUse and Stop observer groups from the receipt; a Codex setup keeps its original effects. Replay plugin consistency and exercise it in bash devtools/ci_local.sh parity and tests/test_plugin_parity.py. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "e3d68422991b8867d0f4728fd1f4c6db5dd4a205ee95adfe908e086a2a3fdc7f": {
+       "base": {
+         "argv": [
+@@ -119971,23 +119920,6 @@
+         "stdout": ""
+       }
+     },
+-    "e40cd31541b425368927fcf1b99e077a39816eeed254d00c8a1dbb12c1d06b58": {
+-      "base": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      },
+-      "disposition": "skills/workflow-routing/scripts/prompt.py:opt_in. Issue 233, phase 1. The observe mode binds through the receipt's observers instead of its handlers, and a binding whose selected key is not an object binds nothing. Replay plugin consistency and exercise it in tests/test_workflow_routing_turns.py::test_not_opted_in, test_r1_f2_no_receipt_without_observer and tests/test_workflow_routing_guard.py::test_c5_disabled_and_changed_companion. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+-      "head": {
+-        "argv": [
+-          "--check"
+-        ],
+-        "expect": 0,
+-        "stdout": ""
+-      }
+-    },
+     "e41056dd354da993445c127a1d6fc735949ca0e864dd7621b2def41835bac529": {
+       "base": {
+         "argv": [
+@@ -126531,6 +126463,23 @@
+         "stdout": ""
+       }
+     },
++    "f06807df54f38cb3204673b152bd933dbb86688e93d6a348b8a038b06f848777": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/hook_setup.py:inspect_handlers. Issue 233, phase 1. Local settings may not carry the routing observer either, and the receipt's observer groups are reconciled beside the prompt, startup and guard groups before the effective view is checked. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_r1_inherited_handlers and tests/test_workflow_routing_setup.py::test_skill_observer. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f06b4073b372919d09ee8dff42af6f6a1d3453aea3556f397d34082fdae92ae4": {
+       "base": {
+         "argv": [
+@@ -130448,6 +130397,23 @@
+         "stdout": ""
+       }
+     },
++    "f7cdd44507c55406275a1059ff4743eee7b78896573af31f53521ea0c496faf2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/setup.py:configure. Issue 233, phase 1. Apply records skills.json among its remembered inputs, and the configured message names the Claude PostToolUse and Stop observer. Replay plugin consistency and exercise it in tests/test_workflow_routing_setup.py::test_skill_observer and test_a1_fresh_preview_apply_and_repeat. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f7cf377f6de70bbdf3557901ecb459b5b4380fc39a6f74826f125723ecde978f": {
+       "base": {
+         "argv": [
+@@ -130719,6 +130685,23 @@
+         "stdout": ""
+       }
+     },
++    "f82b3b6971d57639ef535f868ba39a03a4ea4c67e8fff7fe2c8ce6014913a7cf": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/hook_setup.py:effective_handlers. Issue 233, phase 1. With a Claude turn observer in the receipt the effective view must hold exactly one routing PostToolUse and one routing Stop observer; without one the original event set and counts stand. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_t6_effective_producers and test_r1_inherited_handlers. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "f82d70c676cf9c354f0e84b72aad99f67c654694ed530cf4fa9f7d5b72f544dd": {
+       "base": {
+         "argv": [
+@@ -134824,6 +134807,23 @@
+         "stdout": ""
+       }
+     },
++    "ff8beaf2d1ac6b192cea06ef9667ff92d5252b4a6e676227c84cc829574a05ea": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "skills/workflow-routing/scripts/hook_setup.py:receipt_state. Issue 233, phase 1. The ownership receipt also admits observers and skills_sha256; observers must equal observer_groups for the companion digest and require skills_sha256. Replay plugin consistency and exercise it in tests/test_workflow_routing_setup.py::test_skill_observer and test_required_index_delivery. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "ff8f153ff020d934dee4697eca0febfa843d65ba2c4c6c0919159212c2fefa8d": {
+       "base": {
+         "argv": [
+diff --git a/.planning/milestones/prompt-skill-routing/notes/auto-intake.md b/.planning/milestones/prompt-skill-routing/notes/auto-intake.md
+index b215ed2a..b93014c0 100644
+--- a/.planning/milestones/prompt-skill-routing/notes/auto-intake.md
++++ b/.planning/milestones/prompt-skill-routing/notes/auto-intake.md
+@@ -58,3 +58,16 @@ attestation is written. Each phase keeps its spec, a ruling recorded in the
+ spec, focused tests, one independent review round and a plain numbered
+ record. Phase 1 gets a plain record now; its committed native files stay as
+ history.
++
++## 2026-12-20, phase 3 live-run fixes
++
++The first live Claude Code run reported every turn `unrouted`. The owner
++answered "Approve all" to:
++- fixing the directive so every turn declares, and naming `${DVT_PYTHON:-python3}`;
++- counting a Claude `/<skill>` prompt as use of that skill;
++- rerunning the four Claude turns;
++- trusting the rehearsal folder in Codex for its four turns, with the entry removed afterwards.
++
++The coordinating session relayed the owner's instruction not to set
++`devtools.componentScopeApproval`. A changed `scope.json` digest goes to the
++owner, and the hook is not skipped without the owner's approval for that round.
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 1e24a319..1b44c3b7 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -885,7 +885,15 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
+     or <code>CODEX_THREAD_ID</code> in Codex, and refuses without either. In
+     Codex a skill counts as used when a shell command reads its installed
+     <code>SKILL.md</code>; a Codex <code>read-only</code> turn that runs other
+-    shell commands reports <code>unobservable</code>. The
++    shell commands reports <code>unobservable</code>. Every turn declares: a
++    question as <code>read-only</code> and a short reply as <code>none</code>.
++    A Claude Code prompt that starts with <code>/&lt;skill&gt;</code> counts as use
++    of that skill, because Claude Code loads the skill into the prompt without
++    a tool call. Codex's <code>workspace-write</code> sandbox keeps
++    <code>.git</code> read-only, so Codex asks for approval to run
++    <code>declare</code>, which writes the journal. Approve it for the session,
++    or add <code>dev-tools/routing</code> under the Git common directory to the
++    sandbox's writable roots. The
+     observer keeps tool names and installed skill names, never prompt text, in
+     a private journal under the Git common directory. To see each turn's
+     declared route, the skills it used and its verdict, run the command below.
+diff --git a/plugins/dvtm/skills/workflow-routing/scripts/prompt.py b/plugins/dvtm/skills/workflow-routing/scripts/prompt.py
+index 09711419..b6743067 100644
+--- a/plugins/dvtm/skills/workflow-routing/scripts/prompt.py
++++ b/plugins/dvtm/skills/workflow-routing/scripts/prompt.py
+@@ -733,7 +733,8 @@ def directive(token, active=None, explicit=None, gate=None):
+         route = f"continue:{active} (default for follow-up; or <skill|read-only|clarify|none>)"
+     else:
+         route = "<skill|continue:skill|read-only|clarify|none>"
+-    return (f"Before any tool other than a read, run: python3 .devtools/workflow-routing/prompt.py "
++    return (f"Declare the route in every turn, including a read-only question or a short reply, "
++            f"before any tool other than a read. Run: ${{DVT_PYTHON:-python3}} .devtools/workflow-routing/prompt.py "
+             f"declare --token {token} --route {route}. Gate: {gate or 'unknown'}. Routing grants no approval.")
+ 
+ 
+@@ -1037,14 +1038,17 @@ def load_turns(rows, wt):
+     turns, by_token, open_sess = [], {}, {}
+ 
+     def make(row, has_r, prev=None):
++        harness = row.get("harness", "claude")
++        invoked = row.get("invoked") if has_r and harness == "claude" else None
++        used = [invoked] if isinstance(invoked, str) and invoked and invoked != "other" else []
+         return {
+             "turn": row.get("turn") if has_r else None, "session": row.get("session"),
+-            "harness": row.get("harness", "claude"), "worktree": row.get("worktree", wt),
++            "harness": harness, "worktree": row.get("worktree", wt),
+             "ordinal": row.get("ordinal") if has_r else None, "workflow": row.get("workflow") if has_r else None,
+             "phase": row.get("phase") if has_r else None, "gate": row.get("gate") if has_r else None,
+             "previous": row["previous"] if has_r and "previous" in row else prev,
+             "explicit": row.get("explicit") if has_r else None, "has_receipt": has_r, "declared": None,
+-            "declared_at_index": None, "tools": [], "used": [], "guard_denied": False, "stopped": False,
++            "declared_at_index": None, "tools": [], "used": used, "guard_denied": False, "stopped": False,
+             "superseded": False,
+         }
+ 
+@@ -1087,7 +1091,9 @@ def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown"
+     if sess is None:
+         return None, None, None
+     root, wt = Path(root).resolve(), worktree_hash(root)
+-    explicit = _explicit_skill(root, harness, event.get("prompt") if isinstance(event, dict) else None)
++    prompt_text = event.get("prompt") if isinstance(event, dict) else None
++    explicit = _explicit_skill(root, harness, prompt_text)
++    invoked = explicit if harness == "claude" and explicit is not None and prompt_text.lstrip().startswith("/") else None
+     with _journal_lock(journal_dir(root)) as journal_path:
+         rows = _parse_journal(journal_path) if journal_path.exists() else []
+         sess_turns = [t for t in load_turns(rows, wt) if t["session"] == sess]
+@@ -1101,6 +1107,8 @@ def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown"
+                "gate": gate, "previous": previous, "at": int(time.time())}
+         if explicit is not None:
+             row["explicit"] = explicit
++        if invoked is not None:
++            row["invoked"] = invoked
+         rows.append(row)
+         compacted = _compact_rows(rows, wt)
+         _write_rows(journal_path, compacted if compacted is not None else [row], append=compacted is None)
+diff --git a/plugins/dvtp/skills/workflow-routing/scripts/prompt.py b/plugins/dvtp/skills/workflow-routing/scripts/prompt.py
+index 09711419..b6743067 100644
+--- a/plugins/dvtp/skills/workflow-routing/scripts/prompt.py
++++ b/plugins/dvtp/skills/workflow-routing/scripts/prompt.py
+@@ -733,7 +733,8 @@ def directive(token, active=None, explicit=None, gate=None):
+         route = f"continue:{active} (default for follow-up; or <skill|read-only|clarify|none>)"
+     else:
+         route = "<skill|continue:skill|read-only|clarify|none>"
+-    return (f"Before any tool other than a read, run: python3 .devtools/workflow-routing/prompt.py "
++    return (f"Declare the route in every turn, including a read-only question or a short reply, "
++            f"before any tool other than a read. Run: ${{DVT_PYTHON:-python3}} .devtools/workflow-routing/prompt.py "
+             f"declare --token {token} --route {route}. Gate: {gate or 'unknown'}. Routing grants no approval.")
+ 
+ 
+@@ -1037,14 +1038,17 @@ def load_turns(rows, wt):
+     turns, by_token, open_sess = [], {}, {}
+ 
+     def make(row, has_r, prev=None):
++        harness = row.get("harness", "claude")
++        invoked = row.get("invoked") if has_r and harness == "claude" else None
++        used = [invoked] if isinstance(invoked, str) and invoked and invoked != "other" else []
+         return {
+             "turn": row.get("turn") if has_r else None, "session": row.get("session"),
+-            "harness": row.get("harness", "claude"), "worktree": row.get("worktree", wt),
++            "harness": harness, "worktree": row.get("worktree", wt),
+             "ordinal": row.get("ordinal") if has_r else None, "workflow": row.get("workflow") if has_r else None,
+             "phase": row.get("phase") if has_r else None, "gate": row.get("gate") if has_r else None,
+             "previous": row["previous"] if has_r and "previous" in row else prev,
+             "explicit": row.get("explicit") if has_r else None, "has_receipt": has_r, "declared": None,
+-            "declared_at_index": None, "tools": [], "used": [], "guard_denied": False, "stopped": False,
++            "declared_at_index": None, "tools": [], "used": used, "guard_denied": False, "stopped": False,
+             "superseded": False,
+         }
+ 
+@@ -1087,7 +1091,9 @@ def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown"
+     if sess is None:
+         return None, None, None
+     root, wt = Path(root).resolve(), worktree_hash(root)
+-    explicit = _explicit_skill(root, harness, event.get("prompt") if isinstance(event, dict) else None)
++    prompt_text = event.get("prompt") if isinstance(event, dict) else None
++    explicit = _explicit_skill(root, harness, prompt_text)
++    invoked = explicit if harness == "claude" and explicit is not None and prompt_text.lstrip().startswith("/") else None
+     with _journal_lock(journal_dir(root)) as journal_path:
+         rows = _parse_journal(journal_path) if journal_path.exists() else []
+         sess_turns = [t for t in load_turns(rows, wt) if t["session"] == sess]
+@@ -1101,6 +1107,8 @@ def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown"
+                "gate": gate, "previous": previous, "at": int(time.time())}
+         if explicit is not None:
+             row["explicit"] = explicit
++        if invoked is not None:
++            row["invoked"] = invoked
+         rows.append(row)
+         compacted = _compact_rows(rows, wt)
+         _write_rows(journal_path, compacted if compacted is not None else [row], append=compacted is None)
+diff --git a/skills/workflow-routing/scripts/prompt.py b/skills/workflow-routing/scripts/prompt.py
+index 09711419..b6743067 100644
+--- a/skills/workflow-routing/scripts/prompt.py
++++ b/skills/workflow-routing/scripts/prompt.py
+@@ -733,7 +733,8 @@ def directive(token, active=None, explicit=None, gate=None):
+         route = f"continue:{active} (default for follow-up; or <skill|read-only|clarify|none>)"
+     else:
+         route = "<skill|continue:skill|read-only|clarify|none>"
+-    return (f"Before any tool other than a read, run: python3 .devtools/workflow-routing/prompt.py "
++    return (f"Declare the route in every turn, including a read-only question or a short reply, "
++            f"before any tool other than a read. Run: ${{DVT_PYTHON:-python3}} .devtools/workflow-routing/prompt.py "
+             f"declare --token {token} --route {route}. Gate: {gate or 'unknown'}. Routing grants no approval.")
+ 
+ 
+@@ -1037,14 +1038,17 @@ def load_turns(rows, wt):
+     turns, by_token, open_sess = [], {}, {}
+ 
+     def make(row, has_r, prev=None):
++        harness = row.get("harness", "claude")
++        invoked = row.get("invoked") if has_r and harness == "claude" else None
++        used = [invoked] if isinstance(invoked, str) and invoked and invoked != "other" else []
+         return {
+             "turn": row.get("turn") if has_r else None, "session": row.get("session"),
+-            "harness": row.get("harness", "claude"), "worktree": row.get("worktree", wt),
++            "harness": harness, "worktree": row.get("worktree", wt),
+             "ordinal": row.get("ordinal") if has_r else None, "workflow": row.get("workflow") if has_r else None,
+             "phase": row.get("phase") if has_r else None, "gate": row.get("gate") if has_r else None,
+             "previous": row["previous"] if has_r and "previous" in row else prev,
+             "explicit": row.get("explicit") if has_r else None, "has_receipt": has_r, "declared": None,
+-            "declared_at_index": None, "tools": [], "used": [], "guard_denied": False, "stopped": False,
++            "declared_at_index": None, "tools": [], "used": used, "guard_denied": False, "stopped": False,
+             "superseded": False,
+         }
+ 
+@@ -1087,7 +1091,9 @@ def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown"
+     if sess is None:
+         return None, None, None
+     root, wt = Path(root).resolve(), worktree_hash(root)
+-    explicit = _explicit_skill(root, harness, event.get("prompt") if isinstance(event, dict) else None)
++    prompt_text = event.get("prompt") if isinstance(event, dict) else None
++    explicit = _explicit_skill(root, harness, prompt_text)
++    invoked = explicit if harness == "claude" and explicit is not None and prompt_text.lstrip().startswith("/") else None
+     with _journal_lock(journal_dir(root)) as journal_path:
+         rows = _parse_journal(journal_path) if journal_path.exists() else []
+         sess_turns = [t for t in load_turns(rows, wt) if t["session"] == sess]
+@@ -1101,6 +1107,8 @@ def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown"
+                "gate": gate, "previous": previous, "at": int(time.time())}
+         if explicit is not None:
+             row["explicit"] = explicit
++        if invoked is not None:
++            row["invoked"] = invoked
+         rows.append(row)
+         compacted = _compact_rows(rows, wt)
+         _write_rows(journal_path, compacted if compacted is not None else [row], append=compacted is None)
+diff --git a/tests/test_workflow_routing_turns.py b/tests/test_workflow_routing_turns.py
+index 4adfcd5a..91ab7f94 100644
+--- a/tests/test_workflow_routing_turns.py
++++ b/tests/test_workflow_routing_turns.py
+@@ -1116,3 +1116,112 @@ def test_p2_r1_f6_codex_skills_read_journaled_as_other(project, install):  # noq
+         (["Bash", "other"], "mismatch"),
+         (["other", "Bash", "Skill"], "late-route"),
+     ]
++
++
++# --- Phase 3: live-rehearsal fixes -----------------------------------------------
++
++
++def test_claude_slash_invocation_counts_as_use_and_continues(project, install):  # noqa: F811
++    """Claude /<skill> counts as skill use with only read tools and feeds continue:<skill> on the next turn."""
++    s = opted_in(project, install)
++    canary = secrets.token_hex(6)
++
++    token1 = s.submit(f"/{ISSUE} what about {canary}?")
++    rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
++    receipt1 = [r for r in rows if r["kind"] == "receipt" and r["turn"] == token1][0]
++    assert receipt1["explicit"] == ISSUE
++    assert receipt1["invoked"] == ISSUE
++    for path in journal(project).rglob("*"):
++        if path.is_file():
++            assert canary.encode() not in path.read_bytes()
++
++    declare(s, token1, ISSUE)
++    s.tool("Read", {"file_path": "README.md"})
++    s.stop()
++
++    out2, = [o for o in fire(project, SUBMIT, {"session_id": s.id, "prompt": "Tell me more."}) if o]
++    assert len(out2.encode()) <= 2048
++    ctx2 = json.loads(json.loads(out2)["hookSpecificOutput"]["additionalContext"])
++    assert f"continue:{ISSUE}" in ctx2["route"]
++    rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
++    receipt2 = [r for r in rows if r["kind"] == "receipt" and r["turn"] == ctx2["turn"]][0]
++    assert receipt2["previous"] == ISSUE
++    assert "invoked" not in receipt2
++
++    check_exit(route(project, "declare", "--token", ctx2["turn"], "--route", f"continue:{ISSUE}", session=s.id), 0)
++    s.stop()
++
++    turns = report(project)["turns"]
++    assert [(t["harness"], t["declared"], t["used"], t["verdict"]) for t in turns] == [
++        ("claude", ISSUE, [ISSUE], "routed"),
++        ("claude", f"continue:{ISSUE}", [], "routed"),
++    ]
++
++
++def test_codex_dollar_invocation_without_skill_read_stays_mismatch(project, install):  # noqa: F811
++    """Codex $<skill> (and /<skill>) and Claude $<skill> still need observed skill use."""
++    args, locators = install("milestone", "plugin", "plugin")
++    check_exit(setup(project, "apply", *args), 0)
++    plugin_root = locators[locators.index("--codex-plugin-root") + 1]
++    codex_s, claude_s = CodexSession(project, plugin_root), Session(project)
++
++    for prompt in (f"${ISSUE} question", f"/{ISSUE} question"):
++        token = codex_s.submit(prompt)
++        codex_declare(codex_s, token, ISSUE)
++        codex_s.stop()
++
++    claude_tok = claude_s.submit(f"${ISSUE} question")
++    declare(claude_s, claude_tok, ISSUE)
++    claude_s.stop()
++
++    rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
++    receipts = [r for r in rows if r["kind"] == "receipt"]
++    assert all("invoked" not in r for r in receipts)
++    turns = report(project)["turns"]
++    assert [(t["harness"], t["declared"], t["used"], t["verdict"]) for t in turns] == [
++        ("codex", ISSUE, [], "mismatch"),
++        ("codex", ISSUE, [], "mismatch"),
++        ("claude", ISSUE, [], "mismatch"),
++    ]
++
++
++@pytest.mark.parametrize("harness", ["claude", "codex"])
++def test_directive_requires_every_turn_and_uses_dvt_python(project, install, harness):  # noqa: F811
++    """Directive uses ${DVT_PYTHON:-python3} and requires declaring in every turn within budget."""
++    s = opted_in(project, install) if harness == "claude" else codex_opted_in(project, install)
++    fn = fire if harness == "claude" else codex_fire
++
++    def submit_ctx(prompt):
++        out, = [o for o in fn(project, SUBMIT, {"session_id": s.id, "prompt": prompt}) if o]
++        assert len(out.encode()) <= 2048
++        return json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])
++
++    def check_common(text):
++        assert "${DVT_PYTHON:-python3} .devtools/workflow-routing/prompt.py declare" in text
++        assert " python3 " not in text
++        lower = text.lower()
++        assert "every turn" in lower
++        assert "read-only" in lower and "short reply" in lower
++        assert "before any tool other than a read" in lower
++        assert "Gate: unknown." in text
++        assert "Routing grants no approval." in text
++
++    ctx1 = submit_ctx("What does this module do?")
++    check_common(ctx1["route"])
++    assert "--route <skill|continue:skill|read-only|clarify|none>." in ctx1["route"]
++    s.stop()
++
++    ctx2 = submit_ctx(f"/{ISSUE} question")
++    check_common(ctx2["route"])
++    assert f"--route {ISSUE}." in ctx2["route"]
++    if harness == "claude":
++        declare(s, ctx2["turn"], ISSUE)
++    else:
++        codex_declare(s, ctx2["turn"], ISSUE)
++        s.bash(f"cat {shlex.quote(str(s.skill_path(ISSUE)))}")
++    s.stop()
++
++    ctx3 = submit_ctx("ok, thanks")
++    check_common(ctx3["route"])
++    assert f"--route continue:{ISSUE} (default for follow-up; or <skill|read-only|clarify|none>)." in ctx3["route"]
++    s.stop()

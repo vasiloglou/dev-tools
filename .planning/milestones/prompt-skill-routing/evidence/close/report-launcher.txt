@@ -1,0 +1,3 @@
+claude declared=components used=components tools=Bash,Grep,Grep,Glob,Glob,Read,Grep verdict=routed
+claude declared=continue:components used=- tools=Bash verdict=routed
+claude declared=continue:components used=- tools=Bash verdict=routed

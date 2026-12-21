@@ -876,6 +876,48 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>.claude/skills/</code> for Claude Code. Routing setup owns its delimited
     block, the import it adds and <code>.devtools/workflow-routing.json</code>.
     The adopting repository owns the remaining instructions and project policy.</p>
+  <p>For Claude Code and Codex, apply also registers a <code>PostToolUse</code> and a
+    <code>Stop</code> observer bound to the companion's digest, and writes the
+    installed skill names to <code>.devtools/workflow-routing/skills.json</code>.
+    Each prompt's context carries a turn token and the
+    <code>prompt.py declare</code> command that records the turn's route.
+    <code>declare</code> reads the session from <code>CLAUDE_CODE_SESSION_ID</code>,
+    or <code>CODEX_THREAD_ID</code> in Codex, and refuses without either. In
+    Codex a skill counts as used when a shell command reads its installed
+    <code>SKILL.md</code>; a Codex <code>read-only</code> turn that runs other
+    shell commands reports <code>unobservable</code>. The directive asks for a
+    declaration in every turn, including a read-only question or a short reply.
+    A Claude Code prompt that starts with <code>/&lt;skill&gt;</code> counts as use
+    of that skill, because Claude Code loads the skill into the prompt without
+    a tool call. Codex's <code>workspace-write</code> sandbox keeps
+    <code>.git</code> read-only, so Codex asks for approval to run
+    <code>declare</code>, which writes the journal. Approve it for the session,
+    or add <code>dev-tools/routing</code> under the Git common directory to the
+    sandbox's writable roots. The
+    observer keeps tool names and installed skill names, never prompt text, in
+    a private journal under the Git common directory. To see each turn's
+    declared route, the skills it used and its verdict, run the command below.
+    Before any prompt hook has run it prints
+    <code>no journal for this worktree</code>. If the observer is missing,
+    turns stay <code>open</code> or <code>unsettled</code>, and doctor names
+    the missing step.</p>
+<pre class="code">"${DVT_PYTHON:-python3}" .devtools/workflow-routing/prompt.py report --last 20</pre>
+  <p>The companion needs Python 3.11 or newer. Each turn's verdict is one of:</p>
+  <div class="table-scroll"><table>
+    <tr><th>Verdict</th><th>Meaning</th></tr>
+    <tr><td><code>routed</code></td><td>The declared skill, or the continued one, is the skill the turn used.</td></tr>
+    <tr><td><code>read-only</code>, <code>clarify</code></td><td>Declared so, and only reads ran.</td></tr>
+    <tr><td><code>lane</code></td><td>Declared <code>none</code>, and no skill was used.</td></tr>
+    <tr><td><code>mismatch</code></td><td>The declared route and the observed use disagree.</td></tr>
+    <tr><td><code>late-route</code></td><td>A tool other than a read ran before the declaration.</td></tr>
+    <tr><td><code>unrouted</code></td><td>The turn never declared a route.</td></tr>
+    <tr><td><code>unobservable</code></td><td>The harness ran something the observer cannot class, such as a Codex shell command.</td></tr>
+    <tr><td><code>gate-skipped</code></td><td>The write guard denied a write in the turn.</td></tr>
+    <tr><td><code>no-delivery</code></td><td>Tools ran in a session that never got a prompt receipt.</td></tr>
+    <tr><td><code>open</code>, <code>unsettled</code></td><td>No Stop yet, or a new prompt arrived before the Stop.</td></tr>
+  </table></div>
+  <p>A follow-up keeps the active skill across a turn that used none, such as a
+    short reply declared <code>none</code> or a read-only question.</p>
   <p>For guard changes and upgrades, select every active delivery explicitly.
     To disable a route or move between plugin and sync, use that client's current setup script
     while it is still installed. Supply the other client's plugin root if it

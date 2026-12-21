@@ -1,0 +1,12 @@
+{
+  "action": "adapt",
+  "reason": "No component keeps a per-turn route journal or computes route verdicts. The journal, declare, verdict and report code joins routing.prompt (D3 amended): the adopter index exempts only the verified prompt.py, and the companion runs with -I, so it cannot import coders.capture.",
+  "files": [
+    "skills/workflow-routing/scripts/prompt.py"
+  ],
+  "receipts": [
+    "c297a42070f64db5aa7389fb71982e1d"
+  ],
+  "version": 1,
+  "id": "6813b13f5d0c486c8f433b05d1fe6e96"
+}

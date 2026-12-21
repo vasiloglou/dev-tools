@@ -1,0 +1,46 @@
+{
+  "head": "6389d14f43dc5d8a3b3320ad786403b712372295",
+  "approval_sha256": "d2dc05610816ec201a0526497149ba7381d388bfc32b6d11d09ee39a5b00d413",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py::test_turn_route_ledger",
+      "exit": 0,
+      "output": "1 passed in 1.81s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py -k \"turn_route_ledger or verdict_table or declare_refusals\"",
+      "exit": 0,
+      "output": "21 passed, 12 deselected in 13.85s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py -k \"holds_no_prompt or observer_latency\"",
+      "exit": 0,
+      "output": "2 passed, 31 deselected in 5.57s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_turns.py -k \"no_journal or not_opted_in\"",
+      "exit": 0,
+      "output": "2 passed, 31 deselected in 1.00s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_workflow_routing_setup.py -k skill_observer",
+      "exit": 0,
+      "output": "6 passed, 386 deselected in 5.47s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base 596696d352dc69d54ab8174e481869fa4bf6bf97",
+      "exit": 0,
+      "output": "No output."
+    }
+  ],
+  "slow": {
+    "command": "bash devtools/ci_local.sh parity",
+    "trigger": "After the paired plugin rebuild and before the phase record on beast-3",
+    "reason": "Check installed behavior across deliveries outside the first fixture"
+  },
+  "refactoring": {
+    "decision": "none needed",
+    "reason": "The phase added the turn ledger to prompt.py and the observer and vocabulary to hook_setup.py and changed no other component's structure; round 6 removed the two Boolean helpers round 5 added. Deferred with targets: one home for the tool-name rule (phase 2), the second sync name check (phase 2), and prompt.py's size (a later milestone owning verified_routing_companion)."
+  },
+  "round": 1
+}
