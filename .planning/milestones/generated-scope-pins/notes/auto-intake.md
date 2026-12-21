@@ -34,3 +34,12 @@ No submit or stop capture source is configured in any Claude Code settings file 
 The implementation changes components_index.py, so the content-pinned plugin bytes, the rulings and scope.json change. The commit hook and the commits job accept the commit only after the owner adds the new digest to devtools.componentScopeApproval and DEVTOOLS_COMPONENT_SCOPE_APPROVAL. The delegation cannot supply this.
 
 dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"generated-scope-pins","phase":"phase-1","scope":"spec","plan_sha256":"5a271acf80b8c21e2f94f372d02c0f2fb0948848c178b3933075e81261261b6a","spec_sha256":"2a90a8d94d796487c41b770d931a2421b49a88d52a8ff6af2cb5640f2087fa99","decision":"owner delegated (auto=true)"}
+
+## 2026-12-21: phase 3
+
+- **Scope:** generated-scope-pins phase 3, under the same owner instruction and selections as the entry above.
+- **Owner instructions, in this conversation:** "Start phase 3" (2026-12-21), after the owner tagged and installed plugins-v0.2.104. The owner also waived both holds for phase 3 (notes/phase-3-owner-waivers.md).
+- **Selected:** as above.
+- **Not selected:** as above, except the push and pull request for this phase, which the owner directs separately.
+
+dvt-decision {"project":"e8a08fc66fcb11b91cdd3c46d2256863f9997e4a","planning_dir":".planning","milestone":"generated-scope-pins","phase":"phase-3","scope":"spec","plan_sha256":"5a271acf80b8c21e2f94f372d02c0f2fb0948848c178b3933075e81261261b6a","spec_sha256":"a62f210f57f5114e65c815c4321b70e3ea12f62c68958ede4255048d52a2275d","decision":"owner delegated (auto=true)"}

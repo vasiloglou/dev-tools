@@ -323,16 +323,30 @@ disposable copy of the policy with the existing mappings, rulings and exclusions
 Bring the live mode change to the owner after release. Restore the previous
 policy before rolling back a reader. [Ownership policy](docs/ontology.html#policy)
 
-### A release changes the component scope
+### A release changes the component scope only when its file list changes
 
-Every version bump changes the generated folders under `plugins/`, which
-`.devtools/components/scope.json` excludes by inventory, so a release changes
-`scope.json` and needs the owner's approval of its new digest
+`.devtools/components/scope.json` excludes the generated folders `plugins/dvtm`
+and `plugins/dvtp` by their file list (`"pin": "paths"`), because
+`build_plugins.py --check` already proves their bytes. A version bump or a skill
+or agent edit with its rebuild therefore leaves `scope.json` unchanged and needs
+no approval. A skill or agent edit still changes an indexed source, so
+regenerate the index proof (`.devtools/components/verification.json`) with
+`workflow-check --verify-stdin --scope-from-index`, as for any indexed edit.
+
+Adding, removing or renaming a code file the index counts under those folders
+(today, their Python files) changes their rows.
+Every other exclusion, including `devtools/ci_local.sh`, the examples and the
+milestone evidence folders, is pinned by the bytes of every counted file, so any
+edit to one changes its row. Either way: run `components_index.py scope-refresh`. The owner
+approves the `scope.json` digest it prints, as below. Then regenerate the index
+proof and commit. The commit hook refuses the rewritten rows until the approval
+names them
 ([the format](skills/components/references/build.md#scope-exclusions-and-their-approval)).
-The owner adds the new digest beside the old one, in the clone's
+
+The owner adds a new digest beside the old one, in the clone's
 `devtools.componentScopeApproval` and in the repository variable
 `DEVTOOLS_COMPONENT_SCOPE_APPROVAL`, before dispatching the manual PR checks, so
-`main` and other open pull requests keep passing. After the release merges, the
+`main` and other open pull requests keep passing. After the change merges, the
 owner removes the old digest from both. A clone shared by several worktrees has
 one approval for all of them: list every digest its open branches need.
 
