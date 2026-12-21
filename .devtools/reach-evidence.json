@@ -87498,6 +87498,23 @@
         "stdout": ""
       }
     },
+    "a235407a1914e0dcdae15538ea4da171c3ec459f6008c8d6f44ae7ecad6aadd5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue #238 after integrating #252. The refusal at base line 3355 in authorized_exclusions still applies to overlapping links. Only a tracked root .planning link may target an ancestor of a content-pinned milestone archive disjoint from source roots. Replay the build on both revisions and exercise the exception and refusals with the paired approved_planning_archive cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a23728d8286f53e70230d90fe502e80e89f94a28c77743d485f695eeb4253725": {
       "base": {
         "argv": [
@@ -88750,6 +88767,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "a43e06ee5a22a1b75ecb4173b60453b52ec78d1908a51f58917dc09c89ae3f0c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue #238, authorized_exclusions at base line 3355. The renewed guide and parity pins leave the reader unchanged. Only the target of the tracked root .planning link may be an ancestor of an approved content-pinned milestone archive disjoint from source roots. Replay the build on both revisions. The paired approved_planning_archive cases exercise the exception and reject nested links and other overlaps.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -93672,6 +93706,23 @@
         "stdout": ""
       },
       "disposition": "PR 147 integration with main after PR 151. Cumulative base removed_arm at devtools/plugin_parity.py:check line 1648. The workflow digest now covers the routing rehearsal prerequisites, extended CI time limit and verbose test command from main. The installed checks still require all 189 paths and 52 pairs. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ad1c707b672dae5f69b8ffc866da5ea193664d74e3e0d0210230121694a16b4b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue #238 on main after #254. The decision at base line 3355 in authorized_exclusions still rejects overlapping links. Only a tracked root .planning link may target an ancestor of a content-pinned milestone archive disjoint from source roots. Replay the build on both revisions and check the paired approved_planning_archive cases for acceptance and refusals.",
       "head": {
         "argv": [
           "--check"
@@ -137559,6 +137610,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:GrantStore.restrict line 1075. The public operation still selects its original lock and calls _restrict inside it. Authenticated record now persists selected scope exclusions under the same decision lock. Fresh empty selection cannot open a standing scope. A4 covers private scope and opt-out persistence. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fe0db6800202c65232ed3084d14b9376f40c6c954732bfefaed505c88efcb60d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue #238, authorized_exclusions at base line 3355. Keep refusing overlaps with a link. An overlap with its target now admits a content-pinned milestone archive under the verified planning root if disjoint from source roots. Replay the build on both revisions. test_approved_planning_archive and its guards verify the changed decision and refusal cases through the installed readers.",
       "head": {
         "argv": [
           "--check"

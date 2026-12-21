@@ -1,0 +1,86 @@
+{
+  "mode": "procedural",
+  "milestone": "approved-archive-exclusions",
+  "plan_sha256": "97956ce81c43baf44f3efab89dac3bf3b30f2a695ce4eeee9817133e15cf7fe0",
+  "phase_record_sha256": "08c1d8bab76496dcd50f0a6bdda8c9cabf9c9ec436b5882c575f719d704a5f35",
+  "driver": "codex",
+  "driver_usage": "Unavailable under owner's #238 procedural exception",
+  "host": "beast-3",
+  "base": "34e4d29ae1ee08f69c7cc473b0a11c486c1be51a",
+  "implementation": "5e809ce569963c55400df211f08ef05154cc122e",
+  "scope_sha256": "bc51ae8d089a2a79e13224cd9eee739fdab533d1f87a82cade5a25945d36b10a",
+  "checks": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k approved_planning_archive",
+      "exit": 0,
+      "output": "24 passed, 1219 deselected in 80.86s (0:01:20)",
+      "selection": "O1"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k \"workflow_directory_alias or workflow_index_verification\"",
+      "exit": 0,
+      "output": "51 passed, 1192 deselected in 113.40s (0:01:53)",
+      "selection": "guards"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_commit_checks.py -k \"scope_pin or scope_refresh or scope_approval\"",
+      "exit": 0,
+      "output": "51 passed, 261 deselected in 154.42s (0:02:34)",
+      "selection": "pins",
+      "retry": "Initial grouped run ended with a Git fixture error. Isolated case exited 0. All 51 exited 0 with fresh TMPDIR at 2718df4a. Only milestone evidence had changed."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base $(git merge-base origin/main HEAD)",
+      "exit": 0,
+      "output": "",
+      "selection": "build"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "",
+      "selection": "index"
+    },
+    {
+      "command": "bash devtools/ci_local.sh parity",
+      "exit": 0,
+      "output": "plugin parity: 8 solo, 12 dual, 207 paths, 61 executable pairs, 0 skipped, sha256=7ba7907bd1fb2d6eed61ccfa353c52744d50177d790538803a3bec6752dbc681",
+      "selection": "slow"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged",
+      "exit": 0,
+      "output": "component search exited 0",
+      "selection": "staged",
+      "staged_tree": "59bb86b6ea06312423dd58422a496ac1ce8d64cc"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD",
+      "exit": 0,
+      "output": "component search exited 0",
+      "selection": "range",
+      "range": "34e4d29a..5e809ce5"
+    }
+  ],
+  "sweep": {
+    "Which paths became eligible and what still blocks a source exclusion?": {
+      "answer": "O1 and O2 in 002-phase-1.md demonstrate the content-pinned, real directory below milestones/NAME, reached by a literal .planning link at the root. Both readers refuse source roots in either direction and continue to verify the external approval and every other alias."
+    },
+    "What invalidated the proof after retargeting?": {
+      "answer": "O3 in 002-phase-1.md shows that the unstaged link differs from its staged blob. Once staged, its changed raw target digest invalidates the previous proof even with the original archive in place."
+    },
+    "Why did source add 78 lines against 35, and how can we narrow the next addition?": {
+      "answer": "The measured diff cece7182..5e809ce5 contains 51 lines of component index, scope and reachability evidence in the source category. The other 27 lines fit the original upper bound. Reuse the same reader and estimate the evidence separately in future work. No further phase is needed."
+    },
+    "How should a renamed planning folder affect the literal link exception?": {
+      "residual": "The rule compares the literal .planning link even if planning_dir names another folder. The paired direct probes are in evidence/phase-1/observations.md. Do not extend the exception to other link names without a new routing decision.",
+      "owner": "dev-tools owner"
+    },
+    "Where should the root and ancestor restrictions be clarified in the guide?": {
+      "deferred": "Add the root and ancestor wording from docs/components.html to skills/components/references/build.md and renew its parity pins.",
+      "owner": "dev-tools owner",
+      "target": "Next components build guide update, phase-1-r1 F4"
+    }
+  },
+  "integration": "PR #251 subsequently changed the plugin exclusions in main. Reconcile the scope, approval and search proof before integration. This close covers only the local topic."
+}

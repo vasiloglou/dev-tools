@@ -188,6 +188,142 @@ def test_workflow_directory_alias(tmp_path, monkeypatch, provider):
     assert proof.read_bytes() != saved
 
 
+def planning_archive(root, docs, reader, *, archive=".history/milestones/demo/evidence", pin=None, shell_only=False):
+    folder = root / archive
+    names = ["check.sh"] if shell_only else ["Demo.java", "check.sh", "inspect.py"]
+    members = []
+    for name in names:
+        path = folder if folder.suffix == ".sh" else folder / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"")
+        members.append(path.relative_to(root).as_posix())
+    inventory = members if pin else [[name, hashlib.sha256(b"").hexdigest()] for name in members]
+    row = dict(root=archive, reason="retained evidence", inventory_sha256=reader.index_digest(inventory))
+    if pin:
+        row["pin"] = pin
+    ruling = docs / "archive.json"
+    ruling.write_bytes(reader.wire(dict(version=1, owner="demo", decision="exclude", **row)))
+    row.update(ruling=ruling.relative_to(root).as_posix(), ruling_sha256=hashlib.sha256(ruling.read_bytes()).hexdigest())
+    scope = docs / "scope.json"
+    scope.write_bytes(reader.wire(dict(version=1, exclusions=[row])))
+    approval = json.dumps(dict(owner="demo", scope_sha256=hashlib.sha256(scope.read_bytes()).hexdigest()))
+    git_in(root, "config", "--local", "devtools.componentScopeApproval", approval)
+    return folder
+
+
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_approved_planning_archive(tmp_path, monkeypatch, provider):
+    root, docs, queries = index_fixture(tmp_path)
+    script = ROOT / f"plugins/{provider}/skills/components/scripts/components_index.py"
+    reader = alias_reader(root, monkeypatch, script)
+    archive = planning_archive(root, docs, reader)
+    proof = docs / "verification.json"
+    link = root / ".planning"
+    # Retargeting later changes just the link, leaving both candidate trees intact.
+    (root / "other/milestones").mkdir(parents=True)
+    (root / "other/milestones/readme.md").touch()
+    commit(root)
+    modules, authority = reader.workflow_scope(root)
+    assert modules == ["host/__init__.py", "host/greet.py"]
+    for linked in (False, True):
+        if linked:
+            link.symlink_to(".history")
+            commit(root)
+            inspect_fixture(root, 3, "stale_proof", reader=script)
+            authority[".planning"] = hashlib.sha256(b".history").hexdigest()
+        assert inspect_fixture(root, 0, "verified", queries, reader=script)["action"] == "Ready"
+        assert reader.workflow_scope(root) == (modules, authority)
+        for query, expected in [("welcome visitor", ["host.greeting"]), ("rotate bitmap", [])]:
+            result = run_index(root, "search", "--workflow", "milestone", "--target", "demo", query, script=script)
+            assert result.returncode == 0, result
+            assert re.findall(r"^component ([^:]+):", result.stdout, re.M) == expected
+    before = proof.read_bytes()
+    for path in [archive / "check.sh", docs / "archive.json"]:
+        original = path.read_bytes()
+        path.write_bytes(original + b"\n")
+        inspect_fixture(root, 2, "ambiguous_scope", queries, reader=script)
+        path.write_bytes(original)
+    sibling = archive.parent / "extra.py"
+    sibling.touch()
+    assert "extra.py" in inspect_fixture(root, 2, "ambiguous_scope", queries, reader=script)["recovery"]
+    sibling.unlink()
+    key = "devtools.componentScopeApproval"
+    approval = git_in(root, "config", "--get", key)
+    git_in(root, "config", "--unset", key)
+    inspect_fixture(root, 2, "ambiguous_scope", queries, reader=script)
+    git_in(root, "config", key, approval)
+    link.unlink()
+    link.symlink_to("other")
+    inspect_fixture(root, 2, "unsafe_path", queries, reader=script)
+    git_in(root, "add", ".planning")
+    inspect_fixture(root, 3, "stale_proof", reader=script)
+    assert proof.read_bytes() == before
+    inspect_fixture(root, 0, "verified", queries, reader=script)
+    assert proof.read_bytes() != before
+    assert reader.workflow_scope(root)[0] == modules
+
+
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+@pytest.mark.parametrize("case", [
+    "paths", "other-link", "second-link", "nested-link", "phases", "milestone", "file",
+    "source-above", "source-equal", "source-below",
+])
+def test_approved_planning_archive_guards(tmp_path, monkeypatch, case, provider):
+    root, docs, _ = index_fixture(tmp_path)
+    script = ROOT / f"plugins/{provider}/skills/components/scripts/components_index.py"
+    reader = alias_reader(root, monkeypatch, script)
+    base = ".history/milestones/demo"
+    name = {"phases": ".history/phases/01/result", "milestone": base, "file": base + "/check.sh"}.get(case, base + "/out")
+    folder = planning_archive(root, docs, reader, archive=name, pin="paths" if case == "paths" else None, shell_only=True)
+    if case.startswith("source-"):
+        source = {"source-above": folder.parent, "source-equal": folder, "source-below": folder / "app"}[case]
+        source.mkdir(exist_ok=True)
+        (source / "README.md").touch()
+        settings = root / ".devtools/components_index.settings.json"
+        data = json.loads(settings.read_bytes())
+        data["extra_source_dirs"] = [source.relative_to(root).as_posix()]
+        settings.write_text(json.dumps(data))
+    refused = ".planning"
+    if case == "nested-link":
+        refused = "docs/.planning"
+        (root / "docs").mkdir()
+        (root / refused).symlink_to("../.history")
+    elif case != "other-link":
+        (root / ".planning").symlink_to(".history")
+    if case in ("other-link", "second-link"):
+        refused = "mirror"
+        (root / "mirror").symlink_to(".history")
+    commit(root)
+    before = (docs / "scope.json").read_bytes()
+    workflow = "phase" if case == "phases" else "milestone"
+    check = run_index(root, "workflow-check", "--workflow", workflow, "--target", "demo", script=script)
+    assert check.returncode == 2 and json.loads(check.stdout)["cause"] == "unsafe_path", check
+    assert f"at {refused}," in json.loads(check.stdout)["recovery"]
+    result = run_index(root, "scope-refresh", script=script)
+    assert result.returncode == 2 and f"unsafe_path at {refused};" in result.stderr, result
+    assert (docs / "scope.json").read_bytes() == before
+    assert not (docs / "verification.json").exists()
+
+
+@pytest.mark.parametrize("provider", ["dvtm", "dvtp"])
+def test_approved_planning_archive_refresh(tmp_path, monkeypatch, provider):
+    root, docs, queries = index_fixture(tmp_path)
+    script = ROOT / f"plugins/{provider}/skills/components/scripts/components_index.py"
+    reader = alias_reader(root, monkeypatch, script)
+    archive = planning_archive(root, docs, reader, archive=".plans/milestones/old/notes/run-2")
+    (root / ".planning").symlink_to(".plans")
+    commit(root)
+    (archive / "check.sh").write_text("echo ok\n")
+    inspect_fixture(root, 2, "ambiguous_scope", queries, reader=script)
+    result = run_index(root, "scope-refresh", script=script)
+    assert result.returncode == 0 and "refreshed .plans/milestones/old/notes/run-2" in result.stdout
+    commit(root)
+    inspect_fixture(root, 2, "ambiguous_scope", queries, reader=script)
+    digest = hashlib.sha256((docs / "scope.json").read_bytes()).hexdigest()
+    git_in(root, "config", "devtools.componentScopeApproval", json.dumps(dict(owner="demo", scope_sha256=digest)))
+    inspect_fixture(root, 0, "verified", queries, reader=script)
+
+
 @pytest.mark.skipif("DVT_GND_ALIAS_TREE" not in os.environ, reason="requires the pinned GND checkout")
 def test_pinned_gnd_alias_replay(monkeypatch):
     root = Path(os.environ["DVT_GND_ALIAS_TREE"]).resolve(strict=True)
