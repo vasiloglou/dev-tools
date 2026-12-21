@@ -1,0 +1,32 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "A line break now separates commands, as a shell reads them; a # comment ends at its line and a quoted # is not a comment.",
+    "Bash option sets before -c are parsed (-ec, -euo pipefail -c, -e -o pipefail -c, --noprofile --norc -c); in bash -o -c '\u2026', -c is the argument of -o, so no script runs.",
+    "A call that also runs another command journals its Bash row first, then one Skill row per distinct skill read, so git commit -m x && cat \u2026/SKILL.md before the declaration reports unobservable, not routed, and every skill read counts.",
+    "The journal row format is unchanged; one PostToolUse may now append several rows under the one lock."
+  ],
+  "created": "2026-12-21T15:18:46.704979+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-249-r1/diff.patch",
+      "sha256": "cc03e317d40968778494835051124f7e39365df34c90f401135e7ea5251bc230"
+    }
+  ],
+  "head": "562d0b4ae4a02ab334b6649b89986d7b8063daba",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "016de5403ee3e253566dd875c29954d06d77e665",
+    "head": "562d0b4ae4a02ab334b6649b89986d7b8063daba",
+    "number": 249,
+    "title": "Read Codex shell commands as a shell does when crediting skill reads (#246)",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/249"
+  },
+  "question": "Does this change make the Codex shell-read matcher read commands as a shell does, and what does it break in turn verdicts or the journal?",
+  "subject": "pr",
+  "version": 1
+}

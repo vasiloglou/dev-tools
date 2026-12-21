@@ -5032,6 +5032,40 @@
         "stdout": ""
       }
     },
+    "09018fda3aec1fc5f514c0e372961fc791cb8725efbce65ad89930683795ffcc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at the PR head line 1073 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Its call to _shell_script is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns. A focused replay calls _codex_skill_command directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_codex_skill_command",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            ".",
+            "echo x 2>&1"
+          ],
+          "expect": [
+            [],
+            true
+          ],
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "090935d70e65259fbc62b797cc81193b0d25a0e1c1db7a9a1111d9d51d7616f9": {
       "base": {
         "argv": [
@@ -9320,6 +9354,89 @@
     },
     "115239bbef9825e188bee5237873856cac78e88f12e3fec7791053afafb9e131": {
       "disposition": "locations at 285, other_client. Skip sync entries for the other client before assigning unit paths, tool destinations or adjacent settings. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "11539806c74ef1d9b04cea1aa2c3cf4820faa3587d51c2cd3b86960976829b42": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 941 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Its call to _Script is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
       "head": {
         "argv": [
           "--check"
@@ -15361,6 +15478,89 @@
         "stdout": ""
       },
       "disposition": "Parallel milestones phase 2, cumulative union_controls at base line 619. Implicit invocation still fails the build. The new preview is included in the policy mutation cases. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1daafb8485f3ab7bbfc73c4d056011584d24df119571469dc372656b0c83cc52": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 967 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Its call to parens.append is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
       "head": {
         "argv": [
           "--check"
@@ -23991,6 +24191,23 @@
         "stdout": ""
       }
     },
+    "2ea48a6c4074e299b6fadf5fea73d9c7470b5b7cd32f6e5c34b27903ed9b5be6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 905 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2eb40584772e277dc00171ad0257b9d4bf642813b68e8d429a55b4271c17d3b2": {
       "base": {
         "argv": [
@@ -24275,6 +24492,23 @@
         "stdout": ""
       }
     },
+    "2f62027011d35b84388e7c67f693490de3b4dc199878d63532641725581b75b2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 915 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "2f6c597999d7f1d28e9bf900267f4cbeb2408195befadf009afe6a993b7559a3": {
       "disposition": "Phase 5. locations line 367, column 41, locate. Check for a native phase tool before choosing a workflow-specific fallback. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -24433,6 +24667,23 @@
     },
     "2fcb3604c449639c2950f35ab1aded01a47a0a81277e050105321a2e25da1db1": {
       "disposition": "Phase 6. locations line 373, column 80, locate(root, conventional).is_file. Use the conventional Claude index only if the unselected default is absent and the conventional file exists. The static target is unsupported. The dvtm preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2fd02cf743c85dbedd4194a5554fd609c758f20137e13b22df7a8e396d79d48f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at 016de540 line 845 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns.",
       "head": {
         "argv": [
           "--check"
@@ -29312,6 +29563,23 @@
         "stdout": ""
       }
     },
+    "38ad6593e516fda2dbdd88292a9c1668564f203c9c2acd64b180a2a0cb207461": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 907 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "38ae4c540369615a426971c96a909c736477f78b8671487794a5710e8fb758d1": {
       "base": {
         "argv": [
@@ -29775,6 +30043,89 @@
         "stdout": ""
       },
       "disposition": "PR 147 integration with main after PR 148. Cumulative base removed_arm at skills/phase/process-phase/scripts/milestone_state.py:observe line 951. The incoming state observer distinguishes historical phases while retaining the live execution, start and lock checks. The implementation matches main. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "39ace2a01516e7b9ae243788ac2348ecb4347b7e8942ef317c1b0b97ae9113a0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 983 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Its call to flush is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
       "head": {
         "argv": [
           "--check"
@@ -31027,6 +31378,89 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "3c077f22aa1371df17e1e432eb34bb887d38f8ffc6d49cc304d49b8f8b253137": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 974 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Its call to flush is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -32837,6 +33271,23 @@
         "stdout": ""
       }
     },
+    "3f49d4bff5b2ca5fe3823c9029f6438024002c270eb43c464b2e48bd8a194b68": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 896 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3f601c724163515b4ad43fe60d8584833b0b95750fb719a4877c6004a87409b8": {
       "base": {
         "argv": [
@@ -33653,6 +34104,23 @@
     },
     "40e2211912c28adfb4815d0a06643ceaadf623eea94c6b047610b27613530e33": {
       "disposition": "Phase 5. Probes.install line 1141, column 40, diagnostic.strip. Check the exact invalid-target diagnostic and require empty standard output. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "40e6a59974f1aea70f895b6c163cba7b7d7a66fc993a109f077ec27d8da9f870": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 876 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
       "head": {
         "argv": [
           "--check"
@@ -38791,6 +39259,23 @@
         "stdout": ""
       }
     },
+    "49c8f026a19a49105eb8fdcf70cc7077aadae354b0d331354ecca13ce40ff49f": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 917 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "49cdca5a8f8635c68098b6e44d9c82dd820bc91080dde8ec04982a118d0d9220": {
       "disposition": "Phase 2. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 246). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -39105,6 +39590,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in report. The close repair controls separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4a9ab515db81f3be2b82273596b00f6b7166c629513679957ddb29ed24fc35e9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 921 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
       "head": {
         "argv": [
           "--check"
@@ -41402,6 +41904,23 @@
         "stdout": ""
       }
     },
+    "4f1867aba7fc598fa41f0e781552c8498a514a2982e29a6a08645e96572e1c0a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at 016de540 line 841 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4f231f2f8ddb6b248d843bb8f629f52cdca82e6d7966e8af6e945e0077cdc636": {
       "base": {
         "argv": [
@@ -43265,6 +43784,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "52e767806003a77b3739bdb0f567ca9bc4033e6b234cc94b1ff962bd768e65d4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 872 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -50383,6 +50919,89 @@
         "stdout": ""
       }
     },
+    "5f96c691984d8c3ee34a4d2f7737598c06153eef14ff1e838b4889860a112c1c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 971 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Its call to parens.append is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "5f9f0361af59ade5ca66905ae40ee5ee81bbd2c6d57d2109d72035f10b319e0c": {
       "disposition": "Phase 6. Probes.install line 1525, column 67, dict(...).items. Compare workflow, provider, harness, delivery, revisions, release versions and the absence of a route action. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
       "head": {
@@ -51715,6 +52334,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 3 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6247efba34808f067c8147ddd719d6cbac98cbed44b33faaaa98dd9220dd92f4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at 016de540 line 848 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns.",
       "head": {
         "argv": [
           "--check"
@@ -59211,6 +59847,40 @@
         "stdout": ""
       }
     },
+    "708161dcd51e945cfa304930a20d0e66bc9166d132b095df66a73ea04ca33090": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at the PR head line 1049 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Its call to tok.isdigit is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns. A focused replay calls _codex_skill_command directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_codex_skill_command",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            ".",
+            "echo x 2>&1"
+          ],
+          "expect": [
+            [],
+            true
+          ],
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7082475d49f6a6eaec6b23f89bb9107420c3ea3205ac8713ab6e7aac1bd08a28": {
       "base": {
         "argv": [
@@ -62505,6 +63175,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "76d63637e736fd6941973b2ba59ffc151aad0e8acef3776633e544f02667216e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at 016de540 line 850 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -67984,6 +68671,23 @@
         "stdout": ""
       }
     },
+    "80ee6f685e6fa18dcfebac0a91938a3619358fe7b50a0c7340d9575047c1f054": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at 016de540 line 846 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "80f390bc7c129e330d742f34fb76e9a9d9363dca163b4af9c3e9b05f2d6f1bb3": {
       "base": {
         "argv": [
@@ -70000,6 +70704,89 @@
         "stdout": ""
       },
       "disposition": "The builder checks the packaged installer in both snapshots. The installer and hook discovery fixtures exercise installer behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8440dd79a4c499e93452f91371941fc59a71f6277d0b00eca3f665495b32596c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 956 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Its call to _ATOMS.findall is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
       "head": {
         "argv": [
           "--check"
@@ -73687,6 +74474,23 @@
         "stdout": ""
       }
     },
+    "8b794d812600adfc75c7d8c2787a83f196baf50a16d41cc1c04e4f73b7c66d14": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, record_observe at 016de540 line 1170 (journal a Codex Bash call). Append the Bash row when another command ran, then one Skill row per skill read, under one journal lock. Replay the build at both revisions for package consistency. test_issue_246_codex_compound_command_keeps_the_other_commands exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8b7d24748f39b351deeb1b4e4a208863e76edd89efca0ad5b76fbe150989ea60": {
       "base": {
         "argv": [
@@ -76426,6 +77230,23 @@
         "stdout": ""
       }
     },
+    "905defe3f91ea1c3ec90610d871add05cbdf6aef14c00e0584c735dcb8066c4e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 873 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "905e56cab4b445caa9523e132f22c9b1135c2c21d2e281512a4171716c704362": {
       "base": {
         "argv": [
@@ -77908,6 +78729,40 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "933a4c2940b9ecaa5bc786beb60f46d3c2db2352e9ca0410c47ac1f5600eb963": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at the PR head line 1103 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Its call to found.append is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns. A focused replay calls _codex_skill_command directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_codex_skill_command",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            ".",
+            "echo x 2>&1"
+          ],
+          "expect": [
+            [],
+            true
+          ],
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -80166,6 +81021,40 @@
         "stdout": ""
       }
     },
+    "97730ff6657d030dc605ce932e4784683f35e3da1b6a1cee6fed0eb0943c9531": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at the PR head line 1022 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns. A focused replay calls _codex_skill_command directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_codex_skill_command",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            ".",
+            "echo x 2>&1"
+          ],
+          "expect": [
+            [],
+            true
+          ],
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "978055aa4d18636ea81c88e5dce2e9539650e4cd05f3f5f9d5819fda4e91bc65": {
       "base": {
         "argv": [
@@ -80705,6 +81594,23 @@
         "stdout": ""
       }
     },
+    "9847acc47c68e2a3502c1289d3eaf286844019dd519fe958e4fee90f8d38bcbe": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 908 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9849b1e554233ebea479314999fb91d7ed282b7c9b96fc0e849a40bae55530d9": {
       "base": {
         "argv": [
@@ -80892,6 +81798,89 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "989ee1669122ac4c3bfc62167dcc3e82979d93220f60d7365cc219c63d2d0f6d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 964 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Its call to current.pop is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -81352,6 +82341,89 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in main. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "998884dc1c11fe2776b16dcbdff02a6050dfa744eb4806a34135fd10d1cee193": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 976 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Its call to parens.pop is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
       "head": {
         "argv": [
           "--check"
@@ -88266,6 +89338,89 @@
         "stdout": ""
       }
     },
+    "a5bbbc471a0365dc898d88e314e2e23ba27220a51c95e00a31cbddcd6b2330f4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 934 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a5c1d865e606e9659220c98256b5083a3327fa6fcaeb083f2665f0765fd2da88": {
       "base": {
         "argv": [
@@ -92404,6 +93559,89 @@
         "stdout": ""
       }
     },
+    "ad63548a6dcf88cb4bf8627c919f84269ecce84398d76c08511be027df339c37": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 960 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Its call to current[-1].endswith is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ad7572f4dcc146a844b08e2197e89c58aaba16ab4d67ea58270bc26deb36d1da": {
       "base": {
         "argv": [
@@ -94804,6 +96042,89 @@
         "stdout": ""
       }
     },
+    "b20914159d6709d184dc6547831b5b4a1b9a5414d31044d0109239be22663725": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 970 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Its call to flush is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b21a8936b8d44c91cc564521716b8032227c2077aba1e9d0cddf91e6a1546f8e": {
       "base": {
         "argv": [
@@ -96979,6 +98300,23 @@
         "stdout": ""
       }
     },
+    "b6463bf5924525cf58e5588d3ecf73cfed246b72deb90e2cb1b00f5018e4ca53": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 893 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b64b4f7095c8325747fb4ebd2ab6f0cb084122c99fbedea1e9f26bcf2c802b50": {
       "base": {
         "argv": [
@@ -98678,6 +100016,23 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in infer. The final close controls exercise typed query validation.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b97077004d80de1a96479da120b0df76c6eafb8cab029c0df8153dca7a5f6a03": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 874 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
       "head": {
         "argv": [
           "--check"
@@ -101723,6 +103078,23 @@
         "stdout": ""
       },
       "disposition": "check_sections at 545. Use a single physical-line traversal and retain the first failing section in canonical order. See all 244 historical outcomes, ambiguous headings and fenced captures. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "bf5435f588cc158df6d58da0726883b89b1b92069a71ba936bbb2f0a0837163a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at 016de540 line 842 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns.",
       "head": {
         "argv": [
           "--check"
@@ -108729,6 +110101,23 @@
         "stdout": ""
       }
     },
+    "cc80c933b1a34ca5797b040c2cb79703f8d7233a428682f1efe49c6701c53f55": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 854 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "cc811bef384ebbf282d82d9336aeb73324943fefa02a18ab62034df0122c5323": {
       "base": {
         "argv": [
@@ -109775,6 +111164,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "ce898aea39f942b72d7239bcf1f841ff73306bd3df66e10729d3f52956846086": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 923 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -112267,6 +113673,89 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "d2a12b39095fb65c32737aaf0229335d7c81d71f59a1bd968a78a9439be2a9ef": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 984 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Its call to flush is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -117226,6 +118715,89 @@
         "stdout": ""
       },
       "disposition": "Unattended phase progress, phase 3. Cumulative comparison for plugin_parity:check at [1170, 1170]. The paired count grew from 42 to 43 in phase 2. Phase 3 adds roadmap outcomes to that controller probe. The per-provider observation comparison and route aggregation remain in place. V3 and V4 exercise them directly. Replay the configured build root on both revisions. It packages the scripts without establishing branch reach.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "dca399a3ca2c800134527960edd42df49bd19fda5e192a4bf5df7754df17ca57": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _split_simple at the PR head line 957 (split a shell command into simple commands). Only an unquoted line break ends a command, substitutions become other marks and the outer command resumes after them, and redirections stay in their command (review pr-249-r1 F1-F3). Its call to enumerate is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_line_breaks_separate_commands, test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command and test_pr249_r1_f3_substitutions_and_writes_are_other_commands exercise the installed observer in Codex turns. A focused replay calls _split_simple directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_split_simple",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            "cat <(echo x) a $(b) > f\nc"
+          ],
+          "expect": [
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "echo",
+                "x"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "other",
+              null
+            ],
+            [
+              "(",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "b"
+              ]
+            ],
+            [
+              ")",
+              null
+            ],
+            [
+              "cmd",
+              [
+                "cat",
+                "a",
+                ">",
+                "f"
+              ]
+            ],
+            [
+              "cmd",
+              [
+                "c"
+              ]
+            ]
+          ],
+          "stdout": ""
+        }
+      },
       "head": {
         "argv": [
           "--check"
@@ -124582,6 +126154,23 @@
         "stdout": ""
       }
     },
+    "ea666d026ebc76dff08eb50063feb9ef99f1bdae18aed8a231dae8823bd8e3f7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 910 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ea79700007071c9045421bbf15d0893288fd1b6ec8b52aabeee4127fd0165da4": {
       "disposition": "locations at 349, locate. Locate the equipment manifest within the project before checking its name against the selected provider. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
       "head": {
@@ -131797,6 +133386,23 @@
         "stdout": ""
       }
     },
+    "f80f3dbdbe699bd18444e5ed0feb88cc99607a3ce19d7a0462a31a235ffff3df": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 899 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f8160db7df6637558d684916b5d876ab4fc32234b60c2f3d8879b81496423091": {
       "base": {
         "argv": [
@@ -134016,6 +135622,23 @@
         "stdout": ""
       }
     },
+    "fbd1d9204dd1ab82345f5cdf8cf1d98c3368a3e3c02e5e6410bd984942d1376b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 919 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "fbd350846a3580a35300b61db248d21a2e1baa34675939285fa04976a769fc94": {
       "base": {
         "argv": [
@@ -134727,6 +136350,40 @@
         "stdout": ""
       },
       "disposition": "Replay both versions of the configured builder root for the removed arm obligation in Extraction.statement. The Phase 4 acceptance tests separately exercise the changed public query.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fcf7bb3125cbc5e6a360283bab8950cda2aa583f58ce9484c20c6db94b1c5f1c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at the PR head line 1075 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Its call to found.extend is part of that change. Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns. A focused replay calls _codex_skill_command directly and reaches its changed lines.",
+      "focus": {
+        "entry": {
+          "name": "_codex_skill_command",
+          "path": "skills/workflow-routing/scripts/prompt.py"
+        },
+        "head": {
+          "args": [
+            ".",
+            "echo x 2>&1"
+          ],
+          "expect": [
+            [],
+            true
+          ],
+          "stdout": ""
+        }
+      },
       "head": {
         "argv": [
           "--check"
@@ -135589,6 +137246,23 @@
         "stdout": ""
       },
       "disposition": "PR 148 integration with 378d6ef2. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4809. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "fe5f011b4966ded195fb2dfe8ea48a2833eb6e4d52a140b97a54b15efb633e09": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 246, _codex_skill_command at 016de540 line 913 (credit Codex shell skill reads). Return the skills read and whether another command ran; unwrap bash option sets; count substitutions and file writes as other commands (review pr-249-r1 F3, F4). Replay the build at both revisions for package consistency. test_issue_246_codex_bash_flag_sets_unwrapped, test_issue_246_codex_compound_command_keeps_the_other_commands and test_pr249_r1_f4_shell_flags_name_options_and_dry_runs exercise the installed observer in Codex turns.",
       "head": {
         "argv": [
           "--check"
