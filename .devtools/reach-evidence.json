@@ -3491,6 +3491,23 @@
         "stdout": ""
       }
     },
+    "065aa9624420c52fdca7e856cb6e5fd6767338d7a83d501e1b5016080c459e57": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:516 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. effective_handlers also walks UserPromptExpansion: a launcher may list the routing expansion observer once or not at all when it is on, and never when it is off. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off and tests/test_consumer_startup.py. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "065c6f5c082ac3689941f26de6712bb7d18ec56b8161b56a9db2fd8ccc242bb5": {
       "base": {
         "argv": [
@@ -3544,6 +3561,23 @@
     },
     "067f18437da56dd70ea431b7f0cb85a5553f8b17f5412412e13f64205bdade7e": {
       "disposition": "Integration #174. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency coders.scripts.usage_accounting:project_identity (unproved). Replay the changed enclosing subject. Build checks packaging only. The focused installed tests check launch, reporting and refusal outcomes separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "06889a735d0814b38bd97d263d961f6db5547c7709c5f755561d718ef244f27b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:109 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -5752,6 +5786,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "0a66753fb1d649e815549aaea0f36b15e600bbd33bc2258ae9431974720d2a8d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:122 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -9878,6 +9929,23 @@
         "stdout": ""
       }
     },
+    "1250992e502ecd6b60826482f5c2db622c1673f3ae1eb75d6a6c42b1d2a4db32": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:530 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. effective_handlers also walks UserPromptExpansion: a launcher may list the routing expansion observer once or not at all when it is on, and never when it is off. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off and tests/test_consumer_startup.py. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1254b67711e4224e855e8ebf06645cfb40370059c84de63436302d366d50bda8": {
       "base": {
         "argv": [
@@ -10253,6 +10321,23 @@
       "head": {
         "argv": [],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "134325185d2907ddf11997b7a5cb8197b6a30d3d80786c2ee867258c095e587b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:558 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. inspect_handlers reconciles and reserves all three observer events and passes whether the expansion observer is recorded. Tests tests/test_consumer_startup.py and tests/test_workflow_routing_setup.py. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -11245,6 +11330,23 @@
         "stdout": ""
       },
       "disposition": "PR 148 integration with 75f7b338. skills/phase/process-phase/scripts/phase_tool.py gate_problems at base line 4072. An initialization check precedes the transition checks. Retain reuse and prove, missing artifact, wave, rehearsal, parity, gap, verification and lock checks. Require wave proof on current phases even when their reuse marker goes missing. Replay approval, adoption, gap and historical controls. Keep proof at tests_approved even when the lock is missing. The unmeasured, lock and gap controls exercise direct and delegated entries. Extract the plan approval branch into _plan_approval_problems. The scope of each refusal, ordering and existing gap checks are unchanged. Check the context path before the first initialization read on every target. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "1537bddc7518730d0f36a9a79714883451b89b35d79b23f6f006f2ffba0ffd0b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1338 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. load_turns credits an expand row to the session's open turn before the tool, guard and stop branch. Test test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -15252,6 +15354,23 @@
         "stdout": ""
       }
     },
+    "1d39de359938d08e435ee491e2f0862dcb7a96381318c286286c33de8bb029b5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:278 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. reserved_command treats UserPromptExpansion as an observer event. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1d3a531468429a350645521e626cfdf9207f28fa0867e467d57afbe1c5623f8a": {
       "base": {
         "argv": [
@@ -18824,6 +18943,23 @@
         "stdout": ""
       },
       "disposition": "Dependency exposure integration against 75f7b338. devtools/plugin_parity.py guidance at base line 260. Check that dependency exposure uses the roadmap guard while retaining both provider routes. The installed probes exercise both workflows and refusal of the other provider. Replay the configured build root on each tree for distribution coverage. The focused tests cover behavior.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2411824963fa0e0162aa7652d5e89d0d8c7db4f7849adeb2f5c436120e2e9bae": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:388 (removed_arm, base). Issue 246, Claude Code group. plan writes the per-harness lists into skills.json and reconciles every observer event, UserPromptExpansion included. Tests test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude and test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -30917,6 +31053,23 @@
         "stdout": ""
       }
     },
+    "3ac02493978a032f540d636fb69a9cd144beab73be8b6125f9fd85bf306fd9f6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:553 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. inspect_handlers reconciles and reserves all three observer events and passes whether the expansion observer is recorded. Tests tests/test_consumer_startup.py and tests/test_workflow_routing_setup.py. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "3ad6860841eb25ab20ff324201c9212885314134412419f6db08f395beb5b4c8": {
       "base": {
         "argv": [
@@ -30953,6 +31106,23 @@
         "stdout": ""
       },
       "disposition": "The builder packages the phase driver. The Git fixture replays the actual phase command, covered audit and previous-wave evidence under the phase's accepted cases.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3ae3b3af4ccd6842d93c2920e09b8368c9bcbd0d37baf9ca1b13e7fc3223330d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1320 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. load_turns credits an expand row to the session's open turn before the tool, guard and stop branch. Test test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -33623,6 +33793,23 @@
         "stdout": ""
       },
       "disposition": "Parallel milestones phase 2, cumulative union_controls at base line 623. Incomplete forecast instructions still raise the same error even after adding the preview to the enclosing loop. Replay the build at both revisions. Isolated parity and release tests exercise behavior outside this root.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3fabba51674f86b7ab9a9cf07f9ca2c4ab5186ce9377e965ce1d666f14dee7c4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:113 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -40805,6 +40992,23 @@
         "stdout": ""
       }
     },
+    "4c8783a9803e0100cc0a38d1f4676bb894a0b71cb7201449627cb93b0c1f95c7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:128 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "4c8d82248ee13152fa2794c01720fd00c51c7f21f7217f47fc051da74eb2aa07": {
       "base": {
         "argv": [
@@ -42616,6 +42820,23 @@
     },
     "50254f5c9667023afa991f8371e961589191dc7fa689dccd6e509f1f0ae9f9a8": {
       "disposition": "Phase 6. Probes.install line 1184, column 25, _snapshot. Snapshot the entire fixture before invoking the installed doctor. Static reach is unproved. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "502b21f4afd5836fc168b1cfaa619bcffa05010f399c2c1b4be65fd061f40392": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:98 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -47632,6 +47853,23 @@
         "stdout": ""
       }
     },
+    "595d5fe36d92d4e4596c215c35abae4a86d29e33e1c6b77c2cc07f866b1ce49a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:524 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. effective_handlers also walks UserPromptExpansion: a launcher may list the routing expansion observer once or not at all when it is on, and never when it is off. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off and tests/test_consumer_startup.py. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "59606ae57e6f50d61faf12130ff57c4af6ff3a0a4fe6b4d308473f58056a3c8d": {
       "base": {
         "argv": [
@@ -52248,6 +52486,23 @@
         "stdout": ""
       }
     },
+    "619b0abf3e99ccecfae40eff8ed8ac5cc334e0a7b76859b6f0fd5dcaeb390eb3": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:368 (removed_arm, base). Issue 246, Claude Code group. plan writes the per-harness lists into skills.json and reconciles every observer event, UserPromptExpansion included. Tests test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude and test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "61b25cf154b5ec9a706ad00f00b215dcb269134098543f29b4ae7c8968e99b7f": {
       "disposition": "Phase 8. Replay the build root for growth in devtools/build_plugins.py:build_plugin.add (dependency, line 232). The original build succeeds. The trusted runtime inputs omit the inventory. Require its explicit refusal, with full input and behavior checked separately in the selected phase gates.",
       "head": {
@@ -52599,6 +52854,23 @@
     },
     "6250edb80228ab3922a1585aac0ad6c882a546e57c18078ed82b0446994b9514": {
       "disposition": "locations at 364, locate. Resolve the unselected phase script through the project locator before the workflow-specific fallback. The build checks packaging. The dvtm preview compares location results for both workflows without proving each fallback.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6253d6e72ce48dee1cd87446a95718f8239a34eeac231de3c4e13fa50ac05684": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1314 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. load_turns credits an expand row to the session's open turn before the tool, guard and stop branch. Test test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -54429,6 +54701,23 @@
         "stdout": ""
       },
       "disposition": "Parallel milestones phase 1, guidance at base line 272. The new preview requests the milestone workflow. The roadmap phase and dependency exposure keep their phase selection. Replay the build at both revisions. The installed parity and release tests cover behavior beyond the build entry.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "656bf1ece5dc6bd35b028dc002353de86dda96261e4830e6b9609ce05701320b": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:559 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. inspect_handlers reconciles and reserves all three observer events and passes whether the expansion observer is recorded. Tests tests/test_consumer_startup.py and tests/test_workflow_routing_setup.py. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -57840,6 +58129,23 @@
         "stdout": ""
       }
     },
+    "6bd7228cf5631148042849d2321309306e5a8e67005fb28b5e56262161161071": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:521 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. effective_handlers also walks UserPromptExpansion: a launcher may list the routing expansion observer once or not at all when it is on, and never when it is off. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off and tests/test_consumer_startup.py. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6bd888a71db76bb2522403eb18e25fb3204bb1c6642199826f2b6ea8a914527e": {
       "base": {
         "argv": [
@@ -58549,6 +58855,23 @@
     },
     "6d2e898874bc94afd9341f59937d86dd7c7caa6a3d2bd411c920ed4bfa2b8adb": {
       "disposition": "Probes.install at 850, dict. Replace only the selected row's intent, setup, evidence and action while retaining its feature and verification state. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6d3110c72da018e2f3ed9e25a8eb1431ac89da085a9987ac0b689dc08e95e4f0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:120 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -59693,6 +60016,23 @@
     },
     "6f8dfdf570e85e119b9c8d0edf5dacca5c489e9fa30f914ea6f1f9e4926d800b": {
       "disposition": "Probes.install at 942, diagnose. Run the installed JSON doctor for each Codex setup and require the exit implied by the independent expectation. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "6f8f0ff79a33ad9da0295b053e7c5b8c326a218731ff56d111faa8cc31bf2e55": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:129 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -65718,6 +66058,23 @@
         "stdout": ""
       }
     },
+    "7aeb7cce178ac3baa51fe5623829154a904fb7353c3c4bdb3fd5c2f68cb94460": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:114 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7af5925cb5f8a9aae73f24673f6e5b60fcb14163fd4a42834ba991e47beaa077": {
       "base": {
         "argv": [
@@ -70984,6 +71341,23 @@
         "stdout": ""
       }
     },
+    "842fe33c9f72129c64ca2a6868507c369b3caa9b458e9fc9eba94291468d988c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1325 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. load_turns credits an expand row to the session's open turn before the tool, guard and stop branch. Test test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "8440dd79a4c499e93452f91371941fc59a71f6277d0b00eca3f665495b32596c": {
       "base": {
         "argv": [
@@ -71930,6 +72304,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "85963ce8fc17f371b7c1dee757e47b436573c95632c17f48da72dc28038358ed": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:103 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -73956,6 +74347,23 @@
         "stdout": ""
       }
     },
+    "89b97b79e029325ea874ace476793564d5ab70654374e11ac692578e24b173d7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1336 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. load_turns credits an expand row to the session's open turn before the tool, guard and stop branch. Test test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "89be72db964bdfdf887c04f101c9e15653b5b1ed96d0156969f9f05c62a0c38e": {
       "base": {
         "argv": [
@@ -74077,6 +74485,23 @@
         "stdout": ""
       },
       "disposition": "roadmap_estimate at 951. Keep old plan-set identities and verify an optional prerequisite digest in selected manifests. See T3, T4 and the estimate readers. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8a1185fb331e06d9576079a84a78f3cd46f86b136aa4be95bf23d181b26dba6e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:234 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. receipt_state accepts each harness's observer groups with or without the expansion observer, so an earlier receipt stays valid until the next apply. Test test_parity_upgrade in tests/test_workflow_routing_setup.py. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -74255,6 +74680,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8a6b9a50d7b8a242d3635ec01195ddcfbb9ce3131c25ae483aaf2286d5444365": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:96 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -75593,6 +76035,23 @@
         "stdout": ""
       },
       "disposition": "Delegated usage phase 2. skills/milestone/process-phase/scripts/review_tool.py reviewer_command line 910, subject milestone.process-phase.scripts.review_tool:reviewer_command (unproved). Keep legacy capture unless the parent explicitly supplied the scoped route. Never fall back after a scoped setup failure. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8ce8c62fd8c7abadeb1033ce7a0dc277acc54410255b648dbfc41b09e10fc490": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:126 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -77200,6 +77659,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "8fd3487791d6528600d7433f4df01e83c7261c7cdcbd543deddc8b9246d2593e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:104 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -84713,6 +85189,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9cefdedd35db0c1ac90c1d15c3939906f0dc4ba36aa8d356f26949849a9288a9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1316 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. load_turns credits an expand row to the session's open turn before the tool, guard and stop branch. Test test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -92886,6 +93379,23 @@
         "stdout": ""
       },
       "disposition": "Milestone permissions phase 5. Local base removed_arm at skills/milestone/process-phase/scripts/milestone_grants.py:invocation line 1565. Use _active_invocation to verify both closed envelopes. Actual dispatch retains the uncertainty and pending checks. The intake control permits narrowing a pending decision. Replay build_plugins.py --check at both endpoints for the configured build root. The focused tests cover the behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ab2be17e61a9dafb01bdae6e1d52785f46d6bd5e9219df24177bdac1678ed51a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1337 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. load_turns credits an expand row to the session's open turn before the tool, guard and stop branch. Test test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -102552,6 +103062,23 @@
         "stdout": ""
       }
     },
+    "bd3523585fc554a29c8f130b34dd3b82e3cab8dcd96de50d8f82db972c6e603a": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1340 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. load_turns credits an expand row to the session's open turn before the tool, guard and stop branch. Test test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "bd3edf98eb9c8afb898646f2b0629cd39191c323cf346b4c74d317ebc0140a7d": {
       "base": {
         "argv": [
@@ -106882,6 +107409,23 @@
         "stdout": ""
       }
     },
+    "c6153198ca2699528be73284a1651153f8701ea469365a7318e30a7f209153b6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:117 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "c615f5e94698aa47317d11a839a1b5f84465e569ec45a2221fcdfa8839115dad": {
       "base": {
         "argv": [
@@ -107135,6 +107679,23 @@
     },
     "c68eb0653aedbce1102d8040aeaeeccd2b6fb52cbcaac71981ef46fa9ea8c022": {
       "disposition": "Probes.install at 878, _snapshot. Snapshot checkout and delivery contents and modes immediately before each feature invocation. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c68ec3f31ae38f7a93639e09c5817fe543bc904dcc7926e9bf1ab96547274213": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1333 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. load_turns credits an expand row to the session's open turn before the tool, guard and stop branch. Test test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -113318,6 +113879,23 @@
         "stdout": ""
       }
     },
+    "d1254e16f4a32e4a5bfa6ba2591ada3c325b15b63910763291c76175c24e1267": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:342 (removed_arm, base). Issue 246, Claude Code group. plan writes the per-harness lists into skills.json and reconciles every observer event, UserPromptExpansion included. Tests test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude and test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d12744172d289f69be655a7337e838111f89b8b6ae33bb36cfe3d71c0967e4f0": {
       "base": {
         "argv": [
@@ -113754,6 +114332,23 @@
         "stdout": ""
       },
       "disposition": "devtools/plugin_parity.py check at origin/main 1157\u20131167. The first solo and dual loop still submits each routing case, checks effects and compares dvtp with dvtm. Both loops share the same iterator. The matrix body remains at 1537\u20131547. Both build checks compare package output. They do not trace this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "d1d399c8d1dfe311462554f8ed3ca122af1b92215a477d59374fa4a23cf218e1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:806 (removed_arm, base). Issue 246, phase-3-r1 F1d. installed_skills takes a harness and reads its own list from skills.json when setup recorded one. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -118449,6 +119044,23 @@
         "stdout": ""
       }
     },
+    "db52ce86a7331cf5cf24cad85abd786d3b08f1ea0671ee9d55bafaade8e403e4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:385 (removed_arm, base). Issue 246, Claude Code group. plan writes the per-harness lists into skills.json and reconciles every observer event, UserPromptExpansion included. Tests test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude and test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "db560ab612bb4644b14fb5d18e50c2748940f2366c16f889214e816e4bb7b08b": {
       "base": {
         "argv": [
@@ -121213,6 +121825,23 @@
         "stdout": ""
       },
       "disposition": "Phase 6, merge base skills/commit-checks/scripts/check.py locations line 121. Retained. The selected bundled index is still stored relative to the checkout before the final locator resolves it. The build scenario checks package consistency at both endpoints. It does not exercise this branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "e08f364e8cdd53b4d7fff4223d347d227caf39dba963def8bae6cdedd56cf12e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:518 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. effective_handlers also walks UserPromptExpansion: a launcher may list the routing expansion observer once or not at all when it is on, and never when it is off. Test test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off and tests/test_consumer_startup.py. Replay the build check on both revisions.",
       "head": {
         "argv": [
           "--check"
@@ -129884,6 +130513,23 @@
         "stdout": ""
       }
     },
+    "f0b7ffbec093fbd1d46bd0ecb11175da8c203fa6ddd2d4ac320ace2c446bce55": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/hook_setup.py:106 (removed_arm, base). Issue 246, phase-3-r1 F1d. delivery_skills also returns each harness's own sorted list beside the union; the loop is over harness and route. Test test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "f0bb53b60d8bd4733742d34dfdaed7b119ab745778aef8926cc8f135c3fca04e": {
       "disposition": "locations at 329, locate. Validate the candidate manifest under the project root before inspecting it in passive mode. The build checks package output. The dvtm preview_install scenario compares both workflow results without proving every fallback.",
       "head": {
@@ -130413,6 +131059,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "f1b6a34a04ec819061f2d5edc2b69f1f4fd13074d976c78d17c960175dad2c16": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "skills/workflow-routing/scripts/prompt.py:1368 (removed_arm, base). Issue 246, phase-3-r1 F1b and F1c. A receipt no longer guesses a slash load from the prompt text; the expansion row is the record. Tests test_claude_slash_invocation_counts_as_use_and_continues and test_issue_246_slash_load_is_credited_from_the_expansion_record. Replay the build check on both revisions.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },

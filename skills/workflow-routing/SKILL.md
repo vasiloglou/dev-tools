@@ -42,14 +42,17 @@ installs its portable companion and ownership receipt under
 `.devtools/workflow-routing/`. Keep them with the project hook settings. The
 hook uses `DVT_PYTHON` or `python3` and needs Python 3.11 or newer.
 For Claude Code and Codex it also registers one `PostToolUse` and one `Stop`
-observer, bound to the companion's digest, and writes the installed skill
-names to `skills.json`. In Codex a skill counts as used when a shell command
+observer, and for Claude Code one `UserPromptExpansion` observer, bound to the
+companion's digest, and writes the installed skill names to `skills.json`, with
+one list per harness: a harness is credited only with its own delivery's skills. In Codex a skill counts as used when a shell command
 reads its installed `SKILL.md`; other shell commands cannot be classed as
 reads, so a `read-only` or `clarify` turn that runs them, or a Claude Code
 subagent, reports `unobservable`. A prompt that starts with `/<skill>` or `$<skill>` for an
-installed skill binds the turn to that skill; in Claude Code a `/<skill>`
-prompt also counts as use, since Claude Code loads the skill without a tool
-call. The directive asks for a declaration in every turn and names the active
+installed skill binds the turn to that skill. In Claude Code a typed
+`/<skill>` counts as use when Claude Code reports its expansion
+(`UserPromptExpansion`), since it loads the skill without a tool call: only the
+command that expanded is credited, by its resolved name, and none is with
+`--disable-slash-commands`. The directive asks for a declaration in every turn and names the active
 skill as `continue:<skill>` for a follow-up; a turn declared `read-only`,
 `clarify` or `none` that used no skill keeps it active, also in Codex, where
 its shell reads report `unobservable`. A `continue:<skill>` turn that does not
