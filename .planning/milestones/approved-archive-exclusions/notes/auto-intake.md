@@ -26,3 +26,27 @@ The owner explicitly allowed procedural completion for #238 on 2026-12-21
 with driver usage unavailable. Leave capture settings unchanged and retain
 focused checks and the independent reviews. No native completion claim.
 Plan review used one of four calls. Three remain.
+
+## Phase 1 status · 2026-12-21
+
+The independent diff review used the second of four calls and returned
+APPROVE. Two calls remain including the required close review. The verified
+base scope remains approved. Neither proposed post-build scope was applied.
+The first proposal ending 76d8 was superseded because parity needs the
+generated guide hash. The current candidate is
+`bc51ae8d089a2a79e13224cd9eee739fdab533d1f87a82cade5a25945d36b10a`.
+Only devtools/ci_local.sh and the two generated plugin inventories changed.
+The staged milestone workflow-check on beast-3 reports ambiguous_scope.
+Wait for owner approval of that exact digest in the local and disposable
+clones before refreshing the verification proof, replaying staged and range
+checks, and completing the phase record and independent close review.
+
+## Scope approval and resumption · 2026-12-21
+
+The owner instructed Codex to approve the corrected digest in both clones
+and complete the milestone. The staged and working scope files matched
+`bc51ae8d089a2a79e13224cd9eee739fdab533d1f87a82cade5a25945d36b10a`.
+The local clone retained all nine prior entries and the disposable clone
+retained its one previous entry. Both added only that digest. The staged
+workflow check replayed the 33 retained query pairs and returned Ready.
+The approval applies to this topic and these bytes. No GitHub setting changed.

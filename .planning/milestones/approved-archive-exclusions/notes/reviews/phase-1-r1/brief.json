@@ -1,0 +1,113 @@
+{
+  "base": "cece7182",
+  "base_commit": "cece71820bd6e08397b3bac8d332b65e34882f2d",
+  "claims": [],
+  "created": "2026-12-21T19:02:55.674718+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/approved-archive-exclusions/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "d9caa6e7392bf45e2c2bc3ceb2a3349aeafab4c3adb9aae1f775261eaec37b83"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "824dd671f1b43f68e72ae90e511106935701dcfb651120d71ddb5b1af7cd7ad7"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "77d0d211c238cbd5fc313525212cef039e57e363708b31aec3b4012ec60f0b52"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/ci-local.json",
+      "sha256": "4ab52fcf50d6ff15fdd3e2687910c957f21f12c71a31280b40cdded56a7a79a0"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtm.json",
+      "sha256": "28c89f509e6b9a0d7ceb1563696472f398774340ca9f27f27f43e24b2d439f4b"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtp.json",
+      "sha256": "632c72504d87a0a9d10bf01726b283518653a7a974b88c01d24e7bbe2fbb7cbf"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "bc51ae8d089a2a79e13224cd9eee739fdab533d1f87a82cade5a25945d36b10a"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "b12f09fd539d9763b5c15d813ad07c1ef7d2ae5dcfa125aa277e6ff1c3ef9e83"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "e66339f385a3b63070c9026979eebdc697fa1ed851b28030cca4564cec2f827b"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "1fbdaf37c23517d46a22d38bbef65be9e2fb84e024f7c4f5f923b40cd49d7667"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "442d6ce291c71ab40218b9192cdd07d983de6e788bfb53d5fd60dbd5a015ce6c"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "fe632f1e2b041877d1895f81221f4176bc518e7e205fc4dc3ed4a0ad1c466a0c"
+    },
+    {
+      "path": "docs/components.html",
+      "sha256": "048182761570723ee0032191a6efabbdec6500398fef14389dbbb97ccc86ba9d"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "588325c2635c776666691bd5c38afb1c859d0b631dbfd8e7d8c952684a2f7121"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/references/build.md",
+      "sha256": "761d02f37e688b1ce628ae1b97f4ce75bc24268226f968f746856d3808cd5280"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/components_index.py",
+      "sha256": "00546ae1ed8857df3f0694146d338b7b312dc070459443365979516c53866a47"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "c8c78e5fe95bd18b2f01789a850d4271709d28bf98bee609752a8d4138bde65d"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/references/build.md",
+      "sha256": "761d02f37e688b1ce628ae1b97f4ce75bc24268226f968f746856d3808cd5280"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/components_index.py",
+      "sha256": "00546ae1ed8857df3f0694146d338b7b312dc070459443365979516c53866a47"
+    },
+    {
+      "path": "skills/components/references/build.md",
+      "sha256": "4af7e98b5e90111258bd08b430dbb420cd3e76211524fd049d02fd99e778732c"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "00546ae1ed8857df3f0694146d338b7b312dc070459443365979516c53866a47"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "76662f6c76d79208914d8e30f21efe7cf4d1bcbb0f7945ffbd43974396a773a1"
+    },
+    {
+      "path": "tests/test_tools.py",
+      "sha256": "7702c81b3aaf7026cb8757d3e8d41d07033c17b049b2c77c558cdde6831bcfc8"
+    },
+    {
+      "path": ".planning/milestones/approved-archive-exclusions/notes/phase-1-spec.md",
+      "sha256": "7e8e97e903e60265d47ca89d903a03b72a4273f7ddda28a8cb4616d25ab154e9"
+    }
+  ],
+  "head": "cece71820bd6e08397b3bac8d332b65e34882f2d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does the changed overlap rule meet #238 and the spec without extending authority to other links or source roots? Check both deliveries and guards, including scope-refresh. Evaluate by reading only. Do not run project code, tests or remote commands. Use concrete counterexamples and give a concise verdict. Treat generated search proof as pending owner scope approval.",
+  "subject": "phase",
+  "version": 1
+}
