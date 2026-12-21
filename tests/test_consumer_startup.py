@@ -62,7 +62,7 @@ def test_legacy_route_only_stays_usable(fresh, copies):
     saved = read(fresh / ROUTE)
     assert saved["workflow"] == "phase" and saved["providers"] == {"codex": "dvtp"}
     hooks = read(fresh / FILES["codex"])["hooks"]
-    assert set(hooks) == {"UserPromptSubmit"} and len(hooks["UserPromptSubmit"]) == 1
+    assert set(hooks) == {"UserPromptSubmit", "PostToolUse", "Stop"} and len(hooks["UserPromptSubmit"]) == 1
     before = feature_snapshot(fresh)
     repeat = routing(fresh, package, "apply", *args)
     assert "update " not in repeat.stdout and feature_snapshot(fresh) == before
@@ -251,7 +251,7 @@ def test_t1_setup_scope(w, provider, workflow, client):
     setup(w, "apply", *approved)
     settings = read(w.root / FILES[client])
     assert settings["other"] == "private-marker"
-    observer = {"PostToolUse", "Stop"} if client == "claude" else set()
+    observer = {"PostToolUse", "Stop"}
     assert set(settings["hooks"]) == {"UserPromptSubmit", "SessionStart", "PreToolUse"} | observer
     assert len(settings["hooks"]["SessionStart"]) == 2 and settings["hooks"]["SessionStart"][0] == CUSTOM
     assert read(w.root / RECEIPT)["current"]["startup"]["target"] == "main"

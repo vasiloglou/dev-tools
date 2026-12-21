@@ -1382,3 +1382,99 @@ def test_close_r1_f5_codex_other_tool_unobservable(project, install):  # noqa: F
         ("codex", "read-only", ["Bash", "other"], "unobservable"),
         ("claude", ISSUE, ["Bash", "other"], "mismatch"),
     ]
+
+
+# --- PR 243 review round 2: F2, F5, F6 -------------------------------------------
+
+def test_pr243_r2_f2_codex_read_only_keeps_active_skill(project, install):  # noqa: F811
+    """PR 243 r2 F2: a Codex read-only turn that reads with Bash keeps the active skill."""
+    s = codex_opted_in(project, install)
+    codex_declare(s, s.submit("File an issue."), ISSUE)
+    s.bash(f"cat {shlex.quote(str(s.skill_path(ISSUE)))}")
+    s.stop()
+
+    codex_declare(s, s.submit("What does this module do?"), "read-only")
+    s.bash("sed -n '1,20p' README.md")
+    s.stop()
+
+    token = s.submit("Now file it.")
+    assert f"continue:{ISSUE}" in s.last_context["route"]
+    codex_declare(s, token, f"continue:{ISSUE}")
+    s.stop()
+
+    # Guard: a mismatch turn still drops the active skill.
+    codex_declare(s, s.submit("Something else."), REVIEW)
+    s.stop()
+    s.submit("And then?")
+    s.stop()
+
+    turns = report(project)["turns"]
+    assert [(t["declared"], t["verdict"]) for t in turns[:4]] == [
+        (ISSUE, "routed"), ("read-only", "unobservable"), (f"continue:{ISSUE}", "routed"), (REVIEW, "mismatch"),
+    ]
+    receipts = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()
+                if json.loads(line).get("kind") == "receipt"]
+    assert [r["previous"] for r in receipts] == [None, ISSUE, ISSUE, ISSUE, None]
+
+
+def test_pr243_r2_f5_codex_other_after_declare_is_unobservable(project, install):  # noqa: F811
+    """PR 243 r2 F5: Codex none or continue: then skills.read is unobservable; Claude none is unchanged."""
+    s = codex_opted_in(project, install)
+    codex_declare(s, s.submit("File an issue."), ISSUE)
+    s.bash(f"cat {shlex.quote(str(s.skill_path(ISSUE)))}")
+    s.stop()
+
+    codex_declare(s, s.submit("Keep going."), f"continue:{ISSUE}")
+    s.tool("skills.read", {"skill": REVIEW})
+    s.stop()
+
+    codex_declare(s, s.submit("ok, thanks"), "none")
+    s.tool("skills.read", {"skill": REVIEW})
+    s.stop()
+
+    turns = report(project)["turns"]
+    assert [(t["declared"], t["verdict"]) for t in turns] == [
+        (ISSUE, "routed"), (f"continue:{ISSUE}", "unobservable"), ("none", "unobservable"),
+    ]
+
+
+def test_pr243_r2_f5_claude_none_with_other_unchanged(project, install):  # noqa: F811
+    """PR 243 r2 F5 guard: a Claude none turn with an unnamed tool still reports lane."""
+    s = opted_in(project, install)
+    declare(s, s.submit("ok, thanks"), "none")
+    s.tool("bad tool!", {})
+    s.stop()
+    assert [t["verdict"] for t in report(project)["turns"]] == ["lane"]
+
+
+HOOK_WITH_LONG_FACTS = """
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("companion", sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+module.UNKNOWN = ("p" * int(sys.argv[2]), "unknown")
+module.milestone_facts = lambda root, planning: module.UNKNOWN
+sys.exit(module.main(sys.argv[3:]))
+"""
+
+
+@pytest.mark.parametrize("length", [1700, 10])
+def test_pr243_r2_f6_no_receipt_without_a_directive(project, install, length):  # noqa: F811
+    """PR 243 r2 F6: a turn whose directive cannot fit the budget writes no receipt."""
+    s = opted_in(project, install)
+    companion = project / COMPANION / "prompt.py"
+    before = journal_bytes(project) or b""
+    result = subprocess.run([sys.executable, "-I", "-B", "-c", HOOK_WITH_LONG_FACTS, str(companion), str(length), "claude"],
+                            cwd=project, capture_output=True, text=True, timeout=10,
+                            input=json.dumps({"cwd": str(project), "hook_event_name": SUBMIT,
+                                              "session_id": s.id, "prompt": "fix it"}))
+    check_exit(result, 0)
+    assert len(result.stdout.encode()) <= 2048
+    context = json.loads(json.loads(result.stdout)["hookSpecificOutput"]["additionalContext"])
+    after = journal_bytes(project) or b""
+    receipts = [json.loads(line) for line in after[len(before):].decode().splitlines()
+                if json.loads(line).get("kind") == "receipt"]
+    if length > 1000:
+        assert "turn" not in context and receipts == []
+    else:
+        assert "turn" in context and len(receipts) == 1

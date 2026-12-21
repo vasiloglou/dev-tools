@@ -50,8 +50,9 @@ reads, so a Codex `read-only` or `clarify` turn that runs them reports
 installed skill binds the turn to that skill; in Claude Code a `/<skill>`
 prompt also counts as use, since Claude Code loads the skill without a tool
 call. The directive asks for a declaration in every turn and names the active
-skill as `continue:<skill>` for a follow-up; a turn that used no skill and
-reports `lane`, `read-only` or `clarify` keeps it active. Codex's `workspace-write` sandbox keeps
+skill as `continue:<skill>` for a follow-up; a turn declared `read-only`,
+`clarify` or `none` that used no skill keeps it active, also in Codex, where
+its shell reads report `unobservable`. Codex's `workspace-write` sandbox keeps
 `.git` read-only, so Codex asks to approve `declare`. Each prompt's context then carries a turn token and the
 `prompt.py declare` command for its route; `declare` reads the session from
 `CLAUDE_CODE_SESSION_ID`, or `CODEX_THREAD_ID` in Codex, and refuses without

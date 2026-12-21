@@ -1026,20 +1026,20 @@ def verdict(turn):
         if used or any(t not in opaque for t in non_read):
             return "mismatch"
         return "unobservable" if non_read else declared
-    if declared == "none":
-        return "mismatch" if used else ("unobservable" if pre_opaque else "lane")
     has_other = codex and "other" in tools
+    if declared == "none":
+        return "mismatch" if used else ("unobservable" if pre_opaque or has_other else "lane")
     if declared.startswith("continue:"):
         target = declared.removeprefix("continue:")
         if any(s != target for s in used):
             return "mismatch"
         ok = bool(target and (target in used or turn.get("previous") == target))
         if ok:
-            return "unobservable" if pre_opaque else "routed"
+            return "unobservable" if pre_opaque or has_other else "routed"
         return "unobservable" if target and not used and has_other else "mismatch"
     ok = declared in used and all(s == declared for s in used)
     if ok:
-        return "unobservable" if pre_opaque else "routed"
+        return "unobservable" if pre_opaque or has_other else "routed"
     return "unobservable" if not used and has_other else "mismatch"
 
 
@@ -1050,9 +1050,12 @@ def _active_skill(turn):
         return None
     v = verdict(turn)
     d = turn.get("declared")
-    if isinstance(d, str) and d.startswith("continue:") and v == "routed":
-        return d.removeprefix("continue:")
-    if v in ("lane", "read-only", "clarify"):
+    if isinstance(d, str) and d.startswith("continue:"):
+        target = d.removeprefix("continue:")
+        if v == "routed" or (v == "unobservable" and target and turn.get("previous") == target):
+            return target
+        return None
+    if d in ("read-only", "clarify", "none") and v in ("lane", "read-only", "clarify", "unobservable"):
         return turn.get("previous")
     return None
 
@@ -1271,6 +1274,14 @@ def event_root(event, script, name=EVENT):
     return root if root / LOCAL / "prompt.py" == script else None
 
 
+def _directive_fits(data, gate, root):
+    """Check the 2,048-byte budget with the longest directive before any receipt is written."""
+    longest = "x" * 64
+    candidate = dict(data, turn="0" * 16, route=directive("0" * 16, longest, None, gate, root))
+    probe = {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": json.dumps(candidate)}}
+    return len(json.dumps(probe).encode()) + 1 <= 2048
+
+
 def context(event, harness, script):
     root = event_root(event, script)
     found = opt_in(root, harness, script) if root else None
@@ -1299,15 +1310,12 @@ def context(event, harness, script):
     if isinstance(event.get("session_id"), str) and event["session_id"]:
         token = active = explicit = None
         try:
-            if opt_in(root, harness, script, observe=True):
+            if _directive_fits(data, gate, root) and opt_in(root, harness, script, observe=True):
                 token, active, explicit = _record_receipt(root, harness, event, workflow=workflow, phase=phase, gate=gate)
         except LOOKUP_ERRORS:
             token = None
         if token:
-            candidate = dict(data, turn=token, route=directive(token, active, explicit, gate, root))
-            probe = {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": json.dumps(candidate)}}
-            if len(json.dumps(probe).encode()) + 1 <= 2048:
-                data = candidate
+            data = dict(data, turn=token, route=directive(token, active, explicit, gate, root))
     output = {"hookEventName": EVENT, "additionalContext": json.dumps(data)}
     envelope = {"hookSpecificOutput": output}
     if completion:
