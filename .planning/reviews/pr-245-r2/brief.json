@@ -1,0 +1,53 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [
+    "The guard now validates the committed manifest and recomputes the identity using the optional prerequisite digest.",
+    "It retains branch and committed-file checks and requires integer version 1.",
+    "Both formats now allow the write.",
+    "Updated the adoption guide and rebuilt both plugins at 0.2.100.",
+    "Both installed plugins rejected valid prerequisite-bound approvals."
+  ],
+  "created": "2026-12-21T06:01:21.951235+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/reviews/pr-245-r2/diff.patch",
+      "sha256": "683fbefee416621d8d9fdd5cfdc3c46f234d019f1a10e4d9d5e5d77e83145966"
+    },
+    {
+      "path": ".planning/reviews/pr-245-r1/FINDINGS.md",
+      "sha256": "8b6161779d4e740a4128ae3d4b9cfabd07f831f9cb231b297c54c25cb86f32b8"
+    },
+    {
+      "path": "tests/test_workflow_routing_guard.py",
+      "sha256": "8dfebac9a372c12dff834acb2d55552cbdb2dcdabad030cbd420a96c937890c7"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "6d2944b6ff174ace1b0fe7daa2bf9915c9ec403b2a1982d8e31a78893dd35f01"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "4fba8fae821d2f4697b6b47bcc05e7da521c8299f2282d1554ac57d7a61ecee0"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/prompt.py",
+      "sha256": "40ffeb02bc956fd9ed0b9a5242144347ddca97186020db04d33d13d2786e7235"
+    }
+  ],
+  "head": "fc28c82847f0fe66a5f9c10b9d2fae27cfb78c75",
+  "left_out": [],
+  "notes": [],
+  "pr": {
+    "base": "9a98cf004941ef5f0c5e416603a7b09dfe0dbacb",
+    "head": "fc28c82847f0fe66a5f9c10b9d2fae27cfb78c75",
+    "number": 245,
+    "title": "Honor prerequisite-bound roadmap approvals in the write guard",
+    "url": "https://github.com/vasiloglou/dev-tools/pull/245"
+  },
+  "question": "Recheck PR #245 findings F1 through F5 at the repaired head after integrating main. Do the scope approvals, regression fixture, documentation and merged inventory resolve the prior findings? Report any new regression in the changed bytes. Read only. No tests or project code on this Mac. Give concrete inputs for the driver to run on beast-3. Limit this follow-up to the repairs and integration.",
+  "subject": "pr",
+  "version": 1
+}
