@@ -2650,9 +2650,9 @@ Plan ownership-checked native hook changes for the routing setup writer.
 | `permission(root, release, client, decision, days, write)` | function | 473 | (no docstring) |
 | `allowed(path, scope)` | function | 487 | (no docstring) |
 | `effective_handlers(root, client, definitions, session, *, guard, observer)` | function | 504 | Only the trusted launcher can supply the actual merged, flattened handler set. |
-| `inspect_handlers(root, client, state, session)` | function | 536 | (no docstring) |
-| `readiness(root, release, client, session, *, explicit)` | function | 566 | Return a single fixed diagnostic or silence. No setup, logging or live claims. |
-| `startup(root, release, client)` | function | 626 | (no docstring) |
+| `inspect_handlers(root, client, state, session)` | function | 534 | (no docstring) |
+| `readiness(root, release, client, session, *, explicit)` | function | 564 | Return a single fixed diagnostic or silence. No setup, logging or live claims. |
+| `startup(root, release, client)` | function | 624 | (no docstring) |
 
 ## skills.workflow-routing.scripts.prompt — `skills/workflow-routing/scripts/prompt.py`
 Components: routing.prompt
@@ -2679,30 +2679,31 @@ Read worktree-bound context, guard native writes, and maintain the turn-route le
 | `journal_dir(root)` | function | 716 | (no docstring) |
 | `worktree_hash(root)` | function | 721 | (no docstring) |
 | `session_hash(session_id)` | function | 725 | (no docstring) |
-| `directive(token, active, explicit, gate, root)` | function | 729 | (no docstring) |
-| `sanitize_tool(name)` | function | 753 | (no docstring) |
-| `installed_skills(root)` | function | 768 | (no docstring) |
-| `resolve_skill(root, harness, raw_skill)` | function | 818 | (no docstring) |
-| `verdict(turn)` | function | 1187 | (no docstring) |
-| `load_turns(rows, wt)` | function | 1244 | (no docstring) |
-| `receipt(root, harness, event, *, workflow, phase, gate)` | function | 1325 | (no docstring) |
-| `record_observe(root, harness, event)` | function | 1339 | (no docstring) |
-| `record_guard(root, harness, event, *, denied)` | function | 1362 | (no docstring) |
-| `declare(root, token, route_value)` | function | 1381 | (no docstring) |
-| `report(root, *, last, fmt)` | function | 1414 | (no docstring) |
-| `route_cli(argv)` | function | 1431 | (no docstring) |
-| `event_root(event, script, name)` | function | 1453 | (no docstring) |
-| `context(event, harness, script)` | function | 1473 | (no docstring) |
-| `observe(event, harness, script)` | function | 1516 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 1524 | Read bounded regular blob bytes from a Git revision. |
-| `plan_approval_revision(root, planning, head, phase)` | function | 1537 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
-| `roadmap_gate(root, planning, head)` | function | 1573 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 1649 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 1702 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 1734 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 1770 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 1821 | (no docstring) |
-| `main(argv)` | function | 1825 | (no docstring) |
+| `launcher(root, sync)` | function | 729 | The declaration's interpreter, as a literal a Claude Code prefix allow rule admits. |
+| `directive(token, active, explicit, gate, python)` | function | 749 | (no docstring) |
+| `sanitize_tool(name)` | function | 761 | (no docstring) |
+| `installed_skills(root)` | function | 776 | (no docstring) |
+| `resolve_skill(root, harness, raw_skill)` | function | 826 | (no docstring) |
+| `verdict(turn)` | function | 1195 | (no docstring) |
+| `load_turns(rows, wt)` | function | 1252 | (no docstring) |
+| `receipt(root, harness, event, *, workflow, phase, gate)` | function | 1333 | (no docstring) |
+| `record_observe(root, harness, event)` | function | 1347 | (no docstring) |
+| `record_guard(root, harness, event, *, denied)` | function | 1370 | (no docstring) |
+| `declare(root, token, route_value)` | function | 1389 | (no docstring) |
+| `report(root, *, last, fmt)` | function | 1422 | (no docstring) |
+| `route_cli(argv)` | function | 1439 | (no docstring) |
+| `event_root(event, script, name)` | function | 1461 | (no docstring) |
+| `context(event, harness, script)` | function | 1481 | (no docstring) |
+| `observe(event, harness, script)` | function | 1526 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 1534 | Read bounded regular blob bytes from a Git revision. |
+| `plan_approval_revision(root, planning, head, phase)` | function | 1547 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
+| `roadmap_gate(root, planning, head)` | function | 1583 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 1659 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 1712 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 1744 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 1780 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 1831 | (no docstring) |
+| `main(argv)` | function | 1835 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup

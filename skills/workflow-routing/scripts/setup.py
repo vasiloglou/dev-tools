@@ -1439,8 +1439,8 @@ def configure(root, args):
             parts = ["UserPromptSubmit"]
             if config.get(WRITE_GUARD):
                 parts.append("PreToolUse")
-            parts.append("PostToolUse and Stop observer")
-            events = " and ".join(parts) if len(parts) <= 2 else ", ".join(parts[:-1]) + " and " + parts[-1]
+            parts.append("PostToolUse/Stop observer")
+            events = ", ".join(parts[:-1]) + " and " + parts[-1]
             print(f"{harness}: policy {route.policy.relative_to(root)}; {events} configured, "
                   f"execution and trust unverified. To activate, {hooks['ACTIVATION'][harness]}.")
         state = "configured" if routes else "disabled for both harnesses"

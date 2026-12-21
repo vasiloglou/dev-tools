@@ -54,7 +54,10 @@ skill as `continue:<skill>` for a follow-up; a turn declared `read-only`,
 `clarify` or `none` that used no skill keeps it active, also in Codex, where
 its shell reads report `unobservable`. Codex's `workspace-write` sandbox keeps
 `.git` read-only, so Codex asks to approve `declare`. Each prompt's context then carries a turn token and the
-`prompt.py declare` command for its route; `declare` reads the session from
+`prompt.py declare` command for its route. The command starts with
+`.devtools/bin/dvt-python` under sync delivery, otherwise with the absolute path of
+the interpreter that ran the hook, so a Claude Code prefix allow rule can admit it;
+`declare` reads the session from
 `CLAUDE_CODE_SESSION_ID`, or `CODEX_THREAD_ID` in Codex, and refuses without
 either. The observer keeps tool names and installed skill names,
 never prompt text, in a private journal under the Git common directory.

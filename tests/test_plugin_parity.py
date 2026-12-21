@@ -1464,7 +1464,7 @@ def test_startup_paired_controls(repo, provider):
     ("setup", "if token != args.approve or len(original_images) != len(names):", "if False:"),
     ("setup", "return startup, [revisions, observations]", "return startup, [revisions, {}]"),
     ("hook_setup", "if not declared <= Counter(map(fingerprint, seen)):", "if False:"),
-    ("hook_setup", "if count != (1 if event != GUARD else int(guard)):", "if False:"),
+    ("hook_setup", "if count != expected:", "if False:"),
     ("hook_setup", 'if decision != "allow":', 'if False:'),
     ("hook_setup", 'if decision == "decline":', 'if False:'),
 ])
