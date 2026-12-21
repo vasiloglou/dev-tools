@@ -877,8 +877,11 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     block, the import it adds and <code>.devtools/workflow-routing.json</code>.
     The adopting repository owns the remaining instructions and project policy.</p>
   <p>For Claude Code and Codex, apply also registers a <code>PostToolUse</code> and a
-    <code>Stop</code> observer bound to the companion's digest, and writes the
-    installed skill names to <code>.devtools/workflow-routing/skills.json</code>.
+    <code>Stop</code> observer, and for Claude Code a
+    <code>UserPromptExpansion</code> observer, bound to the companion's digest.
+    It writes the installed skill names to
+    <code>.devtools/workflow-routing/skills.json</code>, with one list per
+    harness, so a harness is credited only with its own delivery's skills.
     Each prompt's context carries a turn token and the
     <code>prompt.py declare</code> command that records the turn's route. The
     command starts with <code>.devtools/bin/dvt-python</code> under sync delivery,
@@ -890,9 +893,10 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>SKILL.md</code>; a <code>read-only</code> turn that runs other
     shell commands, or a Claude Code subagent, reports <code>unobservable</code>. The directive asks for a
     declaration in every turn, including a read-only question or a short reply.
-    A Claude Code prompt that starts with <code>/&lt;skill&gt;</code> counts as use
-    of that skill, because Claude Code loads the skill into the prompt without
-    a tool call. Codex's <code>workspace-write</code> sandbox keeps
+    A typed <code>/&lt;skill&gt;</code> in Claude Code counts as use of that
+    skill when Claude Code reports its expansion, because it loads the skill
+    into the prompt without a tool call. Only the command that expanded is
+    credited, and none is with <code>--disable-slash-commands</code>. Codex's <code>workspace-write</code> sandbox keeps
     <code>.git</code> read-only, so Codex asks for approval to run
     <code>declare</code>, which writes the journal. Approve it for the session,
     or add <code>dev-tools/routing</code> under the Git common directory to the

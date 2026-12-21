@@ -62,6 +62,9 @@ EVENT = "UserPromptSubmit"
 GUARD = "PreToolUse"
 POST_TOOL = "PostToolUse"
 STOP = "Stop"
+# Claude Code reports a typed /command's expansion here; Codex has no such event.
+EXPAND = "UserPromptExpansion"
+OBSERVER_EVENTS = (POST_TOOL, STOP, EXPAND)
 DESTINATIONS = {"codex": ".codex/hooks.json", "claude": ".claude/settings.json"}
 ACTIVATION = {
     "codex": "restart Codex in this checkout, then review and trust the definition in /hooks",
@@ -85,14 +88,20 @@ def group(harness, guard_digest=None, *, observe_digest=None, matcher=None):
     return {"matcher": "apply_patch" if harness == "codex" else "Write|Edit", "hooks": [handler]}
 
 
-def observer_groups(harness, digest):
-    return ({POST_TOOL: group(harness, observe_digest=digest, matcher="*"),
-             STOP: group(harness, observe_digest=digest)} if harness in DESTINATIONS else {})
+def observer_groups(harness, digest, *, expansion=True):
+    if harness not in DESTINATIONS:
+        return {}
+    groups = {POST_TOOL: group(harness, observe_digest=digest, matcher="*"),
+              STOP: group(harness, observe_digest=digest)}
+    if expansion and harness == "claude":
+        groups[EXPAND] = group(harness, observe_digest=digest)
+    return groups
 
 
 def delivery_skills(root, routes):
-    root, skills, inventory = Path(root).resolve(), set(), None
-    for route in routes.values():
+    """The installed skill names: the sorted union, and each harness's own sorted list."""
+    root, skills, inventory, by_harness = Path(root).resolve(), set(), None, {}
+    for harness, route in routes.items():
         parent = route.directory.parent
         if route.provider:
             names = [
@@ -128,7 +137,8 @@ def delivery_skills(root, routes):
             if not re.fullmatch(r"[A-Za-z0-9_.:-]{1,64}", name):
                 raise ValueError(f"{SKILLS_FILE}: invalid skill name: {name!r}")
             skills.add(name)
-    return sorted(skills)
+        by_harness[harness] = sorted(set(names))
+    return sorted(skills), dict(sorted(by_harness.items()))
 
 
 def checked_path(root, name):
@@ -228,9 +238,14 @@ def receipt_state(value):
     if value.get("guards", {}) != (expected if value["config"].get("write_guard") is True else {}):
         raise ValueError(f"{RECEIPT}: invalid managed write guard definition")
     if "observers" in value:
-        expected_obs = {harness: observer_groups(harness, value["sha256"]) for harness in value["handlers"]}
-        allowed_obs = (expected_obs, {"claude": expected_obs["claude"]}) if "claude" in expected_obs else (expected_obs,)
-        if not expected_obs or value["observers"] not in allowed_obs or "skills_sha256" not in value:
+        saved_obs = value["observers"]
+        harnesses = (set(value["handlers"]), {"claude"}) if "claude" in value["handlers"] else (set(value["handlers"]),)
+        # A receipt from before the expansion observer keeps its two Claude groups until the next apply.
+        if (not value["handlers"] or not isinstance(saved_obs, dict) or set(saved_obs) not in harnesses
+                or any(saved not in (observer_groups(harness, value["sha256"]),
+                                     observer_groups(harness, value["sha256"], expansion=False))
+                       for harness, saved in saved_obs.items())
+                or "skills_sha256" not in value):
             raise ValueError(f"{RECEIPT}: invalid managed observer definition")
 
 
@@ -274,7 +289,7 @@ def reserved_command(harness, event, command):
         return "DVT_READINESS_ROOT" in command or "workflow-routing/scripts/hook_setup.py" in command
     if event == EVENT:
         return known_group(harness, {"hooks": [{"type": "command", "command": command, "timeout": 2}]})
-    if event in (POST_TOOL, STOP):
+    if event in OBSERVER_EVENTS:
         return command.startswith(group(harness, observe_digest="")["hooks"][0]["command"])
     return event == GUARD and command.startswith(group(harness, "")["hooks"][0]["command"])
 
@@ -291,7 +306,7 @@ def reconcile(content, exists, harness, before, desired, event):
     commands = (handler.get("command", "") for item in groups for handler in item["hooks"])
     definitions = sum(cmd in reserved or reserved_command(harness, event, cmd) for cmd in commands)
     if len(matches) > 1 or definitions != len(matches) or (not matches and None not in before):
-        label = f"{event} observer" if event in (POST_TOOL, STOP) else event
+        label = f"{event} observer" if event in OBSERVER_EVENTS else event
         raise ValueError(f"{name}: missing, duplicate, unowned or edited managed {label} handler; "
                          "restore the exact definition from the routing receipt before retrying")
     actual = groups[matches[0]] if matches else None
@@ -337,7 +352,9 @@ def plan(root, config, routes, original, *, doctor, startup=None):
         "sha256": hashlib.sha256(source).hexdigest(),
         "handlers": {harness: group(harness) for harness in routes},
     }
-    skills_bytes = encoded({"version": 1, "skills": delivery_skills(root, routes)}) if routes else None
+    # A harness is credited only with its own delivery's skills; "skills" stays their union.
+    skills_bytes = (encoded(dict(zip(("version", "skills", "harnesses"), (1, *delivery_skills(root, routes)))))
+                    if routes else None)
     if skills_bytes is not None:
         desired["skills_sha256"] = hashlib.sha256(skills_bytes).hexdigest()
         desired["observers"] = {harness: observer_groups(harness, desired["sha256"]) for harness in routes}
@@ -381,7 +398,7 @@ def plan(root, config, routes, original, *, doctor, startup=None):
             new = desired.get(key, {}).get(harness)
             if new is not None or any(item is not None for item in old):
                 content = reconcile(content, mode is not None or bool(content), harness, old, new, event)
-        for event in (POST_TOOL, STOP):
+        for event in OBSERVER_EVENTS:
             old = [state.get("observers", {}).get(harness, {}).get(event) if state else None for state in options]
             new = desired.get("observers", {}).get(harness, {}).get(event)
             if new is not None or any(item is not None for item in old):
@@ -501,7 +518,7 @@ def allowed(path, scope):
     return None
 
 
-def effective_handlers(root, client, definitions, session, *, guard, observer=False):
+def effective_handlers(root, client, definitions, session, *, guard, observer=False, expansion=False):
     """Only the trusted launcher can supply the actual merged, flattened handler set."""
     raw = os.environ.get("DVT_EFFECTIVE_HANDLERS")
     if raw is None and not (root / ".git").is_file():
@@ -512,12 +529,13 @@ def effective_handlers(root, client, definitions, session, *, guard, observer=Fa
             or view.get("session") != session or view.get("definitions") != definitions
             or view.get("fresh", True) is not True or not isinstance(view.get("hooks"), dict)):
         raise ValueError(INHERITED)
-    for event in (START, EVENT, POST_TOOL, STOP, GUARD):
+    for event in (START, EVENT, *OBSERVER_EVENTS, GUARD):
         seen = view["hooks"].get(event, [])
         if not isinstance(seen, list) or any(not isinstance(item, dict) for item in seen):
             raise ValueError(INHERITED)
         # Without the observer, a launcher need not list PostToolUse; an inherited observer still fails below.
-        if observer or event != POST_TOOL:
+        # A launcher from before the expansion observer need not list UserPromptExpansion at all.
+        if (observer or event != POST_TOOL) and event != EXPAND:
             declared = Counter(fingerprint(h) for hooks in definitions for item in hooks.get(event, [])
                                for h in item["hooks"])
             if not declared <= Counter(map(fingerprint, seen)):
@@ -526,7 +544,7 @@ def effective_handlers(root, client, definitions, session, *, guard, observer=Fa
         # only when it is on. Additional capture producers are classified separately by feature doctor.
         count = sum(reserved_command(client, event, h.get("command", "")) for h in seen)
         expected = int(observer) if event in (POST_TOOL, STOP) else 1 if event != GUARD else int(guard)
-        if count != expected:
+        if count > int(expansion) if event == EXPAND else count != expected:
             raise ValueError(INHERITED)
     return view
 
@@ -548,17 +566,17 @@ def inspect_handlers(root, client, state, session):
     if disabled:
         raise ValueError(REVIEW)
     if any(reserved_command(client, event, h.get("command", ""))
-           for local in definitions[1:] for event in (START, EVENT, GUARD, POST_TOOL, STOP)
+           for local in definitions[1:] for event in (START, EVENT, GUARD, *OBSERVER_EVENTS)
            for item in local.get(event, []) for h in item["hooks"]):
         raise ValueError(REVIEW)
     obs = state.get("observers", {}).get(client, {})
     for event, expected in ((START, startup_group(client)), (EVENT, group(client)),
                             (GUARD, state.get("guards", {}).get(client)),
-                            (POST_TOOL, obs.get(POST_TOOL)), (STOP, obs.get(STOP))):
+                            *((event, obs.get(event)) for event in OBSERVER_EVENTS)):
         if expected:
             reconcile(encoded({"hooks": definitions[0]}), True, client, [expected], expected, event)
     return effective_handlers(root, client, definitions, session, guard=client in state.get("guards", {}),
-                              observer=bool(obs))
+                              observer=bool(obs), expansion=EXPAND in obs)
 
 
 def readiness(root, release, client, session, *, explicit):

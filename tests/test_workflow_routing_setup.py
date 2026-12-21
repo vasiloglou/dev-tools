@@ -184,8 +184,10 @@ def test_a2_preserves_existing_instructions_hooks_and_planning(
     after = snapshot(project)
     for name, value in before.items():
         if name in hook_files and after[name] != value:
-            # Both harnesses also get the turn observer (prompt-skill-routing phases 1 and 2).
-            assert set(json.loads(after[name][1])["hooks"]) == {"UserPromptSubmit", "PostToolUse", "Stop"}
+            # Both harnesses also get the turn observer (prompt-skill-routing phases 1 and 2);
+            # Claude Code also gets the slash-load observer (issue 246).
+            expansion = {"UserPromptExpansion"} if name == Path(".claude/settings.json") else set()
+            assert set(json.loads(after[name][1])["hooks"]) == {"UserPromptSubmit", "PostToolUse", "Stop"} | expansion
         elif name != Path("AGENTS.md"):
             assert after[name] == value, name
     assert original.encode() in after[Path("AGENTS.md")][1]
@@ -1279,7 +1281,7 @@ def test_parity_upgrade(project, tmp_path, revision, workflow, client, provider)
     if revision == ORIGINAL_ROUTING:
         hooks["PreToolUse"] = [state["guards"][client]]
     hooks.update({event: [rule] for event, rule in state.get("observers", {}).get(client, {}).items()})
-    assert set(state.get("observers", {}).get(client, {})) == {"PostToolUse", "Stop"}
+    assert set(state.get("observers", {}).get(client, {})) == {"PostToolUse", "Stop"} | ({"UserPromptExpansion"} if client == "claude" else set())
     assert json.loads((project / native).read_bytes())["hooks"] == hooks
     assert (project / COMPANION).read_bytes() == (plugin / PLUGIN_ENTRY).with_name("prompt.py").read_bytes()
     check_exit(installed_setup(project, plugin, "doctor", *roots), 0)
@@ -1791,7 +1793,7 @@ def test_paired_setup(tmp_path, project, provider, workflow, harness):
     receipt = json.loads((project / HOOK_RECEIPT).read_bytes())["current"]
     assert receipt["config"] == config
     observers = receipt.get("observers", {}).get(harness, {})
-    assert set(observers) == {"PostToolUse", "Stop"}
+    assert set(observers) == {"PostToolUse", "Stop"} | ({"UserPromptExpansion"} if harness == "claude" else set())
     assert json.loads(settings.read_bytes())["hooks"] == {
         "UserPromptSubmit": [receipt["handlers"][harness]], **{event: [rule] for event, rule in observers.items()}}
     assert set(receipt["handlers"]) == {harness}
