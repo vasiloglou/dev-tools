@@ -299,6 +299,8 @@ def case(tmp_path, monkeypatch):
     def popen(args, *rest, **kwargs):
         assert isinstance(args, (tuple, list)) and not kwargs.get("shell")
         program = Path(args[0])
+        if program == Path(sys.executable) and list(args[1:4]) == ["-E", "-s", "-B"] and Path(args[4]).name == SCRIPT.name:
+            return real_popen(args, *rest, **kwargs)
         if program.name == "git":
             kwargs.setdefault("env", os.environ.copy())
             # Keep the selected Git under the isolated environment. On macOS
@@ -1112,3 +1114,66 @@ def test_review_leaf_changed_before_replace(case, monkeypatch):
     with pytest.raises(case.controller.Blocked):
         case.drive("implementation")
     assert case.target.is_symlink() and victim.read_text() == ORIGINAL
+
+
+PROTOCOL = SCRIPT.parents[3] / "tests/fixtures/codex-protocol"
+ANSWERS = SCRIPT.parents[3] / ".planning/milestones/codex-usage-compatibility/notes/phase-1-corpus/expected.json"
+
+
+def schemas(version="0.179.0"):
+    return json.loads((PROTOCOL / f"{version}.json").read_bytes())["documents"]
+
+
+def omit_thread(documents):
+    for shape in (documents["ServerNotification.json"]["definitions"]["TurnCompletedNotification"],
+                  documents["v2/TurnCompletedNotification.json"]):
+        shape["required"].remove("threadId")
+
+
+def install_probe(cli, version, documents, *, banner="", export=""):
+    data = cli.with_suffix(".json")
+    data.write_text(json.dumps(documents))
+    cli.write_text(f"""#!{sys.executable} -I
+import json, os, sys, time
+from pathlib import Path
+data = Path({str(data)!r})
+with data.with_suffix(".calls").open("a") as log:
+    print(json.dumps([sys.argv[1:], os.getcwd()]), file=log)
+assert not any(k in os.environ for k in ('CODEX_HOME', 'CONTROLLER_FIXTURE_SECRET', 'OPENAI_API_KEY'))
+assert Path.cwd() == Path.home().resolve()
+if sys.argv[1:] == ['--version']:
+    {banner or 'pass'}
+    print('codex-cli {version}')
+else:
+    assert sys.argv[1:] == ['app-server', 'generate-json-schema', '--experimental', '--out', 'schema']
+    root = Path('schema')
+    root.mkdir()
+    for name, document in json.loads(data.read_bytes()).items():
+        path = root / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps(document))
+    {export or 'pass'}
+""")
+    cli.chmod(0o700)
+
+
+@pytest.mark.parametrize("side", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("story", ["P1", "P10"])
+def test_inspect_codex_protocol(case, side, story):
+    script = SCRIPTS.parents[2] / "plugins" / side / "skills/coders/scripts" / SCRIPT.name
+    isolated = shutil.copytree(script.parent, case.base / side)
+    cli = Path(case.route["executable"]).resolve()
+    documents = schemas()
+    if story == "P10":
+        omit_thread(documents)
+    install_probe(cli, "0.179.0", documents)
+    expected = json.loads(ANSWERS.read_bytes())["inspection"][story]
+    result = subprocess.run([sys.executable, "-E", "-s", "-B", isolated / SCRIPT.name,
+                             "inspect", "--repo", case.b, "--client", "codex",
+                             "--executable", case.route["executable"]], env=os.environ, capture_output=True, text=True)
+    assert [result.returncode, result.stdout, result.stderr] == expected[:3]
+    calls = [json.loads(line) for line in cli.with_suffix(".calls").read_text().splitlines()]
+    assert [args[0] for args, _ in calls] == ["--version", "app-server"]
+    assert all(not Path(cwd).exists() for _, cwd in calls)
+    assert not list(case.state.iterdir()) and not case.events("launch")
+    assert {p.name for p in case.b.iterdir()} == {".git", "note.txt"}
