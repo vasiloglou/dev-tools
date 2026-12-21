@@ -1,0 +1,29 @@
+{
+  "approval_sha256": "4f67e73ee6d792bd7f88f50eb7b1666f18233bafa783437aaf003884bde425ce",
+  "base": "7f002ac76b1223e7c2f487327e2797c7acae54c8",
+  "checks": {
+    "reach": 0
+  },
+  "driver": "codex",
+  "evidence": {
+    ".planning/milestones/parallel-roadmap-phases/evidence/phase-2/verification.json": "66cf17e660ee2032dc5839e2de2acf0f7361e8d6b605457abeb3f517c280d842",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-2-r1/BRIEF.md": "cac8f8280dd7cac00d724f00ca9227ff0b56ad59847a9f5ffb7453081448e8a5",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-2-r1/FINDINGS.md": "7047939d0cab864a242997f9862679ae12362d3397eb676430aeaed37d65d88d",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-2-r1/brief.json": "fb5bb9b8b6bbb5782c46e8ef80e4dcd111b15006ca1352dd4b8ca87414876160",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-2-r1/diff.patch": "df23e3b3cbc2f92bb4ffa90fdb9454e55e4164cfac558d6423814828cb5aaf87",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-2-r1/review.md": "298529a23544477f72dc82d67a69052549c010cd0e82d48d262ad6736e010483",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-2-r1/run.json": "19364f5acc041975190217b47fc14774e74595120d48304ea6e4a8790377b388"
+  },
+  "format": "phase-verification/1",
+  "milestone": "parallel-roadmap-phases",
+  "panel": false,
+  "phase": "phase-2",
+  "planning_dir": ".planning",
+  "policy_base": "016de5403ee3e253566dd875c29954d06d77e665",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "reviewer": "claude",
+  "revision": "a1fdabb35cad9f7cc7abb29d5df5bb5b78252234",
+  "scope": "phase-2",
+  "tested": "787f2220020265074619205a31cf1705ec66d079",
+  "usage": "observed"
+}

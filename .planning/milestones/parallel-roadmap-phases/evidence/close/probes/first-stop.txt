@@ -1,0 +1,44 @@
+import os,sys,runpy,json
+from pathlib import Path
+from functools import partial
+sys.path.insert(0,str(Path.cwd()/"tests"))
+from test_process_roadmap import story, numbered, numbered_integration, dispatch_api, NUMBERED, git, ENTRY
+
+def test_stop(numbered,dispatch_api):
+ s=numbered()
+ a,b,c,d,e,z=NUMBERED
+ h=numbered_integration(s,dispatch_api,NUMBERED)
+ h.run_grant()["workers"]=4
+ mod=Path(os.environ["RELEASE"])/"skills/process-phase/scripts"
+ sys.path.insert(0,str(mod))
+ legacy=runpy.run_path(str(mod/"milestone_execution.py"))["roadmap_book"]
+ def row():
+    return legacy(s.root/".git")["owners"][s.project+"/roadmap-phase-17-2"]
+ def stopped(handle):
+    if handle==h.tickets[1]["attempt"]:
+        assert row()["state"]=="active"
+        return None
+    return True
+ h.stopped=stopped
+ out=h.execute()
+ assert out[0]==1 and row()["state"]=="held" and h.released==[a,d,e],(out,h.released)
+ t=h.tickets[1]
+ h.operations.append(dict(ticket=t,slot=b,state="stopped",settled=True))
+ h.stopped=lambda handle:True
+ resumed=h.execute("resume")
+ assert resumed[0]==0 and h.released==[a,d,e,b,c,z],(resumed,h.released)
+ assert [t["phase"] for t in h.tickets]==[a,b,d,e,c,z]
+ assert not legacy(s.root/".git")["owners"]
+ for k in NUMBERED:assert git(s.root,"show","integration:src/p"+k[-1]+"/out")==k
+ before=git(s.root,"rev-parse","integration")
+ observe=h.phase_observation
+ h.phase_observation=lambda head:dict(observe(head),head=s.project)
+ assert h.execute("status")== (1,"held stale phase observation\n")
+ h.phase_observation=observe
+ class Adapter:
+    saved_run=partial(h.saved_run)
+    def __getattr__(self,key):return getattr(h,key)
+ args=["--phases",",".join(NUMBERED),"status","--run-id","run-248","--harness","codex"]
+ assert runpy.run_path(str(ENTRY))["main"](args,supervisor=Adapter())==0,s.cap.readouterr()
+ assert git(s.root,"rev-parse","integration")==before and len(h.tickets)==6
+ Path(__file__).with_name("stop.json").write_text(json.dumps(dict(start=out[1],resume=resumed[1],released=h.released,final=before),indent=2)+"\n")

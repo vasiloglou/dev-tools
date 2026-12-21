@@ -1,0 +1,197 @@
+{
+  "base": "585e0b33109fbdab6b7a760a3d0ee7d2cffec896",
+  "base_commit": "585e0b33109fbdab6b7a760a3d0ee7d2cffec896",
+  "claims": [
+    "The selection uses explicit dependencies, rejects invalid requests without partial rows and keeps the named milestone and single-phase routes.",
+    "Recorded completion, verified outputs, eligibility, tentative slots and authority are distinct and fail closed on unavailable or moving observations.",
+    "Installed and synced phase previews agree across both harness selectors, with no launch or state change."
+  ],
+  "created": "2026-12-21T16:35:09.992787+00:00",
+  "deleted": [],
+  "dirty": true,
+  "files": [
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "94313c33dd15b5d2d94b251e821f38dcf5bafe39a1444d8743f495799fa618df"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "a78828484a7e7a6c9088fc9e5d13cd5e92db03b2872ec785a8145b45c966d34b"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "f9ca285cdcd5cc8b3409ac04f341572f7798d6543d897a6f7e4b91b78f5c2472"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "38f22d1d9edef9fe62cf24782a5e94869e9c37cfbf9f820ae44746752f6d14f4"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/ci-local.json",
+      "sha256": "6fdc9eadea2248e120da77f599885cb9f330ea88f5fa63f2e0c7098817ccaa00"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtm.json",
+      "sha256": "5107e444bbf2316309cc8ec2f8303c7d5c12662caa6d05c51f8f5f9ed2c57384"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtp.json",
+      "sha256": "a99a7d030b19b16578b9785af48a97634fff05236e8d34d60ad3975363442273"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "9438a9164fdd4d3badd28e3c5cdeb9f68fa98e2fbad7bac8b2effc4b5f7fddc5"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "01f3419aeaee88d9ca92a6470952e9eda3bb027d88f2ab6feedf48366a5e0da7"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "5f48744c4d7eb4198a1044eb8db7e44c94125e435d9dd7d75fd447c43cc6c607"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/phase-1-REACH-START.json",
+      "sha256": "5678e8cf3adeec757290b603d10b9bcf005b5d5ac25513c11e6fcfc539cfcf46"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/phase-1-progress.json",
+      "sha256": "5cd5c9b43ae0da9131d8c5f784606ae4d4dc7d4f6a9c157adbcad9ea48ff27bc"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "5c4a143e5b3305de27e0a1415e559b392899dedb99bc2f0d12286ac8e45b1a48"
+    },
+    {
+      "path": "devtools/build_plugins.py",
+      "sha256": "611cd4e2fc124bdcf90a901f8d6d46a09c2ba879a869a3b73b0c3953e3a93596"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "f7fba7c669e9a661485a2b0d4dd24a22a0678980052563814745c066cabff0f9"
+    },
+    {
+      "path": "devtools/plugin_inventory.json",
+      "sha256": "4f092deb2012d1194caf2d723fa9e9004c69cf758802b3309bb5c56268c9585d"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "f4a2a0dae7c38dc174925a1a0dd5bab4f64ff785198fd8e5f6ffc0d4b015ee75"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "5db8f68138cd221b343824836e110ca5fce8c43f4dc900fa5ee3833a8e06c471"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "c7822083308b4199c02afd1186d42a2c46b20aff2a56277c8b12eea6fd0a2738"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "5bac45c59388c976e07b81c229e43edfe611f60c37ad500a6db53b4b85906470"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "343fc0bf38da3cff260ebcfad710a0264f5583852d0717ef405751b8d72cec72"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap/SKILL.md",
+      "sha256": "7aac39f622d475e7803cff0a9a696efe0b6ff120c26ce1b10405e746f2a88681"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap/references/preview.md",
+      "sha256": "21ad4e19297a328b74a6098af09aebac89eac571bcfd68f3ef83f9aa4bc1bb83"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap/scripts/roadmap.py",
+      "sha256": "f917d1ef432915c347994be39aaa509882ba109728bfcceb6162e22943b5dfdb"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "f8027d74c874ac0766d475f680b3ff67af7a41b1a3245ee9a4f88e485bc978ae"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap/SKILL.md",
+      "sha256": "f06041e26a1a3f02e22b6ab94f780b7bc584a6201e997770306354e7d6499428"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap/references/preview.md",
+      "sha256": "21ad4e19297a328b74a6098af09aebac89eac571bcfd68f3ef83f9aa4bc1bb83"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap/scripts/roadmap.py",
+      "sha256": "f917d1ef432915c347994be39aaa509882ba109728bfcceb6162e22943b5dfdb"
+    },
+    {
+      "path": "skills/milestone/process-roadmap/SKILL.md",
+      "sha256": "1d7928bb860a4f9671a4bade5cb3a3bc01b6f5303ddbc595891d0267739d413e"
+    },
+    {
+      "path": "skills/milestone/process-roadmap/references/preview.md",
+      "sha256": "dd4688720a505abf493c5b9f875d8dfaad24a0e1b16e0dc103870582df18efd4"
+    },
+    {
+      "path": "skills/milestone/process-roadmap/scripts/roadmap.py",
+      "sha256": "f917d1ef432915c347994be39aaa509882ba109728bfcceb6162e22943b5dfdb"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "9d0726c87f20b73d996b62137a697631ffb202ac7d277f381bef57ccd16fc479"
+    },
+    {
+      "path": "tests/test_dispatch_delivery.py",
+      "sha256": "95457917a6c74596d0d88d8aea1c0bb31aceecf293bf69b06a7ac746a1143438"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "80f4ce195b3ed8351dad6613e4270875a2710cac7300f16521647e50a0926415"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "4eb03601c42dfcbd3c414749c64374027623e554dbb1c913a5b081f73be5338a"
+    },
+    {
+      "path": "tests/test_process_roadmap.py",
+      "sha256": "ad45419140b85a0e07ad35634c9e580553959109657f6b6fd979cf0e38675989"
+    },
+    {
+      "path": "tests/test_release_plugins.py",
+      "sha256": "26e8ac955633c66be677d0b54911d0b8e52587b72dba881dd76bce7528b78708"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap/phase-preview/model.orm.json",
+      "sha256": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap/phase-preview/model.orm.json",
+      "sha256": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66"
+    },
+    {
+      "path": "skills/milestone/process-roadmap/phase-preview/model.orm.json",
+      "sha256": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/phase-1-spec.md",
+      "sha256": "263a87847a49faaf92c760c122c8143d741eaaa6be5d84ed5aa77c56383dc593"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/phase-1-ruling.md",
+      "sha256": "fdf489ee5feeb91d2b7c6b0c23abc5a315384a2e54c483fbf841328f36c0d696"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/phase-1-cases/answers.md",
+      "sha256": "c9427ecc949ed6058f59837e9ffba4d2589b5e67134c3e8dbcd2aa4b180099fa"
+    }
+  ],
+  "head": "a26bfe62670d92c463fb0871f6562a97c58e7cc8",
+  "left_out": [],
+  "notes": [
+    "new: plugins/dvtm/skills/process-roadmap/phase-preview/model.orm.json (not tracked yet, so not in the diff: read it whole)",
+    "new: plugins/dvtp/skills/process-roadmap/phase-preview/model.orm.json (not tracked yet, so not in the diff: read it whole)",
+    "new: skills/milestone/process-roadmap/phase-preview/model.orm.json (not tracked yet, so not in the diff: read it whole)"
+  ],
+  "pr": null,
+  "question": "Which Phase 1 obligations of #248 fail on the actual diff? Trace a legal untested input, malformed inputs, dependency closure, evidence freshness, conflicts, capacity, read-only operation and delivery in both plugins. Respect project rules. Read-only inspection only on this Mac, no execution of tests or project code here, no SSH, no edits. Give exact repro inputs for execution on beast-3 by the driver. Distinguish uncovered risks from demonstrated failures.",
+  "subject": "phase",
+  "version": 1
+}

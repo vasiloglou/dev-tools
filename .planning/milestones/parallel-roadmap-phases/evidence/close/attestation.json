@@ -1,0 +1,31 @@
+{
+  "approval_sha256": "bde1c3bd43e3687da647b87128bdf0b5a1491a0879a1561a1746aaa67c617862",
+  "base": "7f002ac76b1223e7c2f487327e2797c7acae54c8",
+  "checks": {
+    "reach": 0
+  },
+  "driver": "codex",
+  "evidence": {
+    ".planning/milestones/parallel-roadmap-phases/evidence/close/verification.json": "c8055c815303006fd61ee01d27446f1b2e63a2aa1a227cd1d03df36deffc10e9",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/close-r1/BRIEF.md": "63d82d5e0c2a1e7749a3979c905da8b6cd4bde3130dbdc2e65005ad468fc11ed",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/close-r1/FINDINGS.md": "6ac76b31f49580ea5db271d8c461f3225d3d4dca5fe201fa75ffb0d43c49ad53",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/close-r1/brief.json": "1ec2f2b0f21d157482df53414e5b033f2761a1d0ace6395a8b5d24a6b1f42385",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/close-r1/review.md": "41a5421556d5594ece74d5169f51e6edd0063add018e09b4b0f15eccb1df1dcd",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/close-r1/run.json": "748e18e422bbfc15e6f9d7aed68ed3756b2dae8d947dbabf0b56f5c9c21ec3ee",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/close-r2/BRIEF.md": "e4bca6a4a753132553f6ab8e4badc4f089d82e592ba837d4663e737204a6f71e",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/close-r2/FINDINGS.md": "722554d4677f88faed7605ae98cda6796f96d18aa34e8529e623193cd9d04002",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/close-r2/brief.json": "5d97424b6018690d2c5984d34f0df2ee3906758e36df7bbd205d33155d2f12cc",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/close-r2/review.md": "8c3854a0e63b96b0db21bb354d0d79f1857d8d05063481dc82f44a6d258a285e",
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/close-r2/run.json": "b3f0dd46933a031d4ae86d655f43c05c5655f47f0e317dd670a319d14d60df65"
+  },
+  "format": "phase-verification/1",
+  "milestone": "parallel-roadmap-phases",
+  "panel": false,
+  "planning_dir": ".planning",
+  "policy_base": "016de5403ee3e253566dd875c29954d06d77e665",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "reviewer": "claude",
+  "revision": "0ec57901fb89c9998a1aab2cdbe365e9308d3b2b",
+  "scope": "close",
+  "tested": "8b56980dfe199bc2433ef655a57de40a4059f0ce"
+}

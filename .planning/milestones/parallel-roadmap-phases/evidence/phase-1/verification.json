@@ -1,0 +1,71 @@
+{
+  "head": "64e25a08eeb863e07bf90d2bae35cfc01a2de280",
+  "approval_sha256": "cbef9a1dc0ad8df393ed8a45fd887b1654529a04da5fbc88d49b86255dc5627a",
+  "gates": [
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_selected_phase_preview",
+      "exit": 0,
+      "output": "4 passed in 14.63s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_selected_phase_graph",
+      "exit": 0,
+      "output": "5 passed in 9.52s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_selected_phase_readiness",
+      "exit": 0,
+      "output": "12 passed in 43.45s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_selected_phase_effects",
+      "exit": 0,
+      "output": "11 passed in 9.52s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_selected_phase_model",
+      "exit": 0,
+      "output": "2 passed in 14.63s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/process-phase/scripts/phase_tool.py reader-audit --source skills/milestone/process-roadmap/scripts/roadmap.py --reader read_phase_inputs --consumer phase_eligibility --body-parameter body --format json",
+      "exit": 0,
+      "output": "\"sha256\": \"13d6ce8fc2def7233525b9fd2ab43f855de45c6977196ca59a543b4f874113a6\""
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugins.py tests/test_dispatch_delivery.py -k 'roadmap_preview_invocations or (paired_workflow_guard and process-roadmap) or (paired_explicit_permissions and process-roadmap) or synced_phase_preview'",
+      "exit": 0,
+      "output": "20 passed, 261 deselected in 9.19s"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugin_parity.py -k 'roadmap_probe_rejects_missing_refusal or selected_phase_probe'",
+      "exit": 0,
+      "output": "6 passed, 363 deselected in 105.03s (0:01:45)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py tests/test_tools.py -k 'early_duckdb_preview or resume_journey or another_phase_can_be_activated_once_the_roadmap_was_finished or progress_roadmap_restart_and_complete'",
+      "exit": 0,
+      "output": "7 passed, 1612 deselected in 226.77s (0:03:46)"
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base origin/main",
+      "exit": 0,
+      "output": "No output."
+    },
+    {
+      "command": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict",
+      "exit": 0,
+      "output": "No output."
+    }
+  ],
+  "slow": {
+    "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+    "trigger": "After each plugin rebuild and at close on beast-3",
+    "reason": "Verify generated delivery outside the first preview check"
+  },
+  "refactoring": {
+    "decision": "executed",
+    "reason": "Extracted preview_numbered_phases from the milestone probe so the two installed workflows can be replayed independently. The shared Snapshot already provides Git reads and the model owns readiness. Keep single-phase activation and milestone ordering separate because they have different dependency and write rules."
+  },
+  "round": 3
+}

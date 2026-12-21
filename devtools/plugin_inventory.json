@@ -193,6 +193,7 @@
     "skills/process-roadmap/SKILL.md",
     "skills/process-roadmap/agents/openai.yaml",
     "skills/process-roadmap/examples/derivation-backends.json",
+    "skills/process-roadmap/phase-preview/model.orm.json",
     "skills/process-roadmap/references/dispatch.md",
     "skills/process-roadmap/references/preview.md",
     "skills/process-roadmap/scripts/dispatch.py",

@@ -1,0 +1,45 @@
+import sys,runpy,pytest
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()/"tests"))
+from test_process_roadmap import numbered, story, dispatch_api, numbered_supervisor, numbered_integration, NUMBERED, phase_save, git, write, commit, ENTRY
+
+import json
+from test_process_roadmap import phase_marker
+
+def test_stopped_prefix(numbered,dispatch_api):
+ s=numbered()
+ h=numbered_integration(s,dispatch_api)
+ def launch(t):
+    h.tickets.append(t)
+    root=Path(t["checkout"])
+    write(root,".planning/17.1-DVT-VERIFICATION.json",json.dumps(phase_marker(s,h,"17.1")))
+    write(root,"src/p1/out","17.1")
+    commit(root,"tested revision")
+    return t["attempt"]
+ h.launch=launch
+ h.completion=lambda t:dict(attempt=t["attempt"],settled=True,result="wait",reason="review")
+ h.replay=lambda ticket,history,live:len(history)==1 and not live
+ out=h.execute()
+ ticket,=h.tickets
+ h.operations.append(dict(ticket=ticket,slot="17.1",state="stopped",settled=True))
+ again=h.execute("resume")
+ assert out[0]==again[0]==1 and "held uncertain worker effects" in again[1],(out,again)
+ assert not h.released and len(h.tickets)==1 and git(s.root,"rev-parse","integration")==s.head
+ Path(__file__).with_name("prefix.txt").write_text(repr((out,again))+"\n")
+
+def test_squash(numbered,dispatch_api):
+ s=numbered()
+ h=numbered_integration(s,dispatch_api)
+ assert h.execute()[0]==0
+ git(s.root,"merge","--squash","integration")
+ git(s.root,"branch","-m","integration","integration-1")
+ assert (s.root/"src/p1/out").read_text()=="17.1"
+ s.host["scopes"]["17.2"]=["src/p1/"]
+ phase_save(s,"other work")
+ h=numbered_integration(s,dispatch_api,("17.2",))
+ git(s.root,"branch","-m","integration","integration-2")
+ h.run_grant().update(run_id="run-249",integration_ref="refs/heads/integration-2")
+ h.binding("17.2").update(run_id="run-249")
+ out=h.execute()
+ assert out[0]==0 and "wait refresh src/p1/out" in out[1] and not h.tickets,out
+ Path(__file__).with_name("squash.txt").write_text(repr(out)+"\n")

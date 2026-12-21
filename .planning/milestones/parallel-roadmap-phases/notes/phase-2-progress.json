@@ -1,0 +1,10 @@
+{
+  "action": "start",
+  "approval_sha256": "4f67e73ee6d792bd7f88f50eb7b1666f18233bafa783437aaf003884bde425ce",
+  "head": "7f002ac76b1223e7c2f487327e2797c7acae54c8",
+  "milestone": "parallel-roadmap-phases",
+  "phase": "phase-2",
+  "planning_dir": ".planning",
+  "previous": null,
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a"
+}

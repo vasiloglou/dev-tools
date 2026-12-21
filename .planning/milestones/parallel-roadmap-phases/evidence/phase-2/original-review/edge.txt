@@ -1,0 +1,54 @@
+import sys,runpy,pytest
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()/"tests"))
+from test_process_roadmap import numbered, story, dispatch_api, numbered_supervisor, numbered_integration, NUMBERED, phase_save, git, write, commit, ENTRY
+
+from test_process_roadmap import phase_call,phase_rows
+def test_F6(numbered,dispatch_api):
+ s=numbered()
+ h=numbered_integration(s,dispatch_api,("17.1","17.2"))
+ h.run_grant()["workers"]=2
+ h.verify_integration=lambda t,*args:t["phase"]!="17.1"
+ out=h.execute()
+ assert "17.2" in h.released,(out,h.released,list(h.accepted))
+
+def test_F7(numbered,dispatch_api):
+ s=numbered()
+ h=numbered_supervisor(s,dispatch_api)
+ h.phase_observation=lambda head:dict(s.host,head=s.project)
+ out=h.execute()
+ assert out[0]==0,out
+
+def test_F8(numbered):
+ s=numbered()
+ s.api=runpy.run_path(str(ENTRY))
+ s.state.write_text(s.state.read_text().replace("base_branch:", "team\u202flead: x\nbase_branch:"))
+ phase_save(s,"other key")
+ assert phase_rows(phase_call(s,host=s.host))["17.1"]["slot"]=="1"
+
+def test_F9(numbered,dispatch_api):
+ s=numbered()
+ h=numbered_supervisor(s,dispatch_api)
+ class Proxy:
+    def __getattr__(self,k):return getattr(h,k)
+ main=runpy.run_path(str(ENTRY))["main"]
+ args=["--phases","17.1","status","--run-id","run-248","--harness","codex"]
+ assert main(list(args),supervisor=h)==0
+ assert main(list(args),supervisor=Proxy())==0,s.cap.readouterr()
+
+def test_F10(numbered,dispatch_api):
+ s=numbered()
+ h=numbered_integration(s,dispatch_api)
+ other=git(s.root,"-c","user.name=t","-c","user.email=t@example.com","commit-tree","HEAD^{tree}","-p","HEAD","-m","direct")
+ git(s.root,"update-ref","refs/heads/integration",other,s.head)
+ out=h.execute("resume")
+ assert out[0]==1,out
+
+def test_F11(numbered,dispatch_api):
+ s=numbered()
+ s.host["scopes"]["17.1"]=["src/a:b/"]
+ s.api=runpy.run_path(str(ENTRY))
+ row=phase_rows(phase_call(s,host=s.host))["17.1"]
+ h=numbered_supervisor(s,dispatch_api)
+ out=h.execute()
+ assert row["slot"]!="1" or out[0]!=1,(row,out)

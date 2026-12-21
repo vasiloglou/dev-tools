@@ -1,0 +1,13 @@
+{
+  "start": "run-id=run-248 phases=17.1,17.2,17.3,17.4,17.5,17.6\n17.1 completed verified=16.5@ef32d2afa16217806e1b5301e9b37dc0c6521a22 next=none\n17.2 held uncertain worker effects verified=16.5@ef32d2afa16217806e1b5301e9b37dc0c6521a22 next=reconcile-effects\n17.3 phase-1 wait dependency verified=- next=check-authority\n17.4 completed verified=16.5@ef32d2afa16217806e1b5301e9b37dc0c6521a22 next=none\n17.5 completed verified=16.5@ef32d2afa16217806e1b5301e9b37dc0c6521a22 next=none\n17.6 phase-1 wait dependency verified=17.1@c933cee2cea5f60fca55723b389b5e1f43490d90,17.4@0767d1dee7be16b9d269249c21f483301ee7ba01,17.5@12a8698c7ccb05764bb816d4722f68d6cb6dde5f next=check-authority\n",
+  "resume": "run-id=run-248 phases=17.1,17.2,17.3,17.4,17.5,17.6\n17.1 completed verified=16.5@ef32d2afa16217806e1b5301e9b37dc0c6521a22 next=none\n17.2 completed verified=16.5@ef32d2afa16217806e1b5301e9b37dc0c6521a22 next=none\n17.3 completed verified=17.2@440f630a13bc1874f190dbd6405b1eafcfda97c0 next=none\n17.4 completed verified=16.5@ef32d2afa16217806e1b5301e9b37dc0c6521a22 next=none\n17.5 completed verified=16.5@ef32d2afa16217806e1b5301e9b37dc0c6521a22 next=none\n17.6 completed verified=17.1@c933cee2cea5f60fca55723b389b5e1f43490d90,17.2@440f630a13bc1874f190dbd6405b1eafcfda97c0,17.3@25487f504e50cb6966d7d2b23500daf463fce1da,17.4@0767d1dee7be16b9d269249c21f483301ee7ba01,17.5@12a8698c7ccb05764bb816d4722f68d6cb6dde5f next=none\n",
+  "released": [
+    "17.1",
+    "17.4",
+    "17.5",
+    "17.2",
+    "17.3",
+    "17.6"
+  ],
+  "final": "8136af10565b018b985effc1bb489c706a280f2d"
+}
