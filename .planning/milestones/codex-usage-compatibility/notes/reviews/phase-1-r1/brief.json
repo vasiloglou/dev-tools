@@ -1,0 +1,307 @@
+{
+  "base": "80cd27ce3f47236a255bb1f544ffc6f0cf6bb5a1",
+  "base_commit": "80cd27ce3f47236a255bb1f544ffc6f0cf6bb5a1",
+  "claims": [
+    "Both real CLI versions admit static inspection only. Unverified usage or mismatched session identity cannot establish success. Only confirmed configuration drift can trigger the existing retry."
+  ],
+  "created": "2026-12-21T22:46:40.812163+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "61820c20a29cccf54c272c63beba08ee93dba76ea14d9c1794e3e331ec061504"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "e43b0fa3eb19daf8b5f82bf3e74c9ab00e0500e745846df2cb910cd563fe0c6b"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "01ef0174ff458833eefe4dfa739dcebd1d4d83f85c76e61158f40c89ee44700a"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "d8d782a757d14fee5326d532c235574ea2979461c6cc2bf1aa4fc34f4d130469"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/ci-local.json",
+      "sha256": "9fcc2598c5e03f1e0cb4bf468ad45832d1448c76e35f855b70a2c067b7e1bb73"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "e33f273fe58dbee591a783904e470134b142fa9ff84c3b9a1893035a5f23c601"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "abdfa7ec2c747458aa010f12192f4c6e7369176d71190e6dcea1f8b926e62f90"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "78126d50f44f0023c549fe40e07dc5638637ec6a2a6a216ac9628c900683a14d"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/001-plan.md",
+      "sha256": "8033c7c5fbd4f6f4d4c90ffa6cb422b336f34de0d9af444411774ce88ff320dc"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/codex-usage-compatibility-plan.md",
+      "sha256": "4636ecc0581e15ce9346e29a3140b4dea94631845a5de93b4295a21a0c6766e7"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-capture.md",
+      "sha256": "10bd2b93f8590e295ab9271869f2c58c84d53709d98f530988c1d996c67ab223"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-checkpoint.md",
+      "sha256": "094781b61283ebe1cc3e22695e02c559c943f609d72d993f4c0930771520e4f9"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-corpus/README.md",
+      "sha256": "5dbccd75cbec09ebeee6e23a95233a7af72cee31e9b6c0938a681a4c71055d9f"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-corpus/baseline-inspect.txt",
+      "sha256": "bcbf29516015ab0a35a726cb3157aa589aa0a8682d5c010b133a15c24eef3500"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-corpus/expected.json",
+      "sha256": "419079f6391346e965b2e02a48639e27c1f16056d69b21981bdbad5bb0de210b"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-corpus/export-metadata.json",
+      "sha256": "6a83999236c8d7aa9bf84256767260e04444b233d849be838bd4e24b0ad14d2f"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-corpus/export-summary.txt",
+      "sha256": "1e711af51db0772db4a694535cd058da228442910cf285f2cf5616d790fa4911"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-gate.md",
+      "sha256": "9e21e4938a8dd3344596a5f5931287719ebe2a671e906cf6940ff66a60331735"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-implementation.md",
+      "sha256": "2afb48d55f6d816c2509deb7aeb0ac313c7089f33724a50f0b456ead3b76b08e"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/README.md",
+      "sha256": "29a4fc936384934c433bc6b21582d43a6ff4020b321deab04e7cc57a8de1ceec"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/bindings.txt",
+      "sha256": "aae56e9bd993bb2c8fe2f04459243d285d984f7b79cda0c45256ee41b41530fa"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/challenges.json",
+      "sha256": "b479f01a504ec0575bad37d2b32b1cce4ac1d6eaf54b858d36d10e3b1408bf38"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/codex-protocol/bindings.txt",
+      "sha256": "f4cae31b7e9529389f123b5c059fc3616ce5105f1872289114429901d2203c90"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/codex-protocol/conformance.json",
+      "sha256": "16549acf1a10979766df8dffc83ef99315d1a115db4952f73e11b6410db60cf5"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/codex-protocol/generated.log",
+      "sha256": "1964e46f50cb0b8e13ef011578e32fc5b960e9e06cbfd0c913c6191eeb6acdf1"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/codex-protocol/model.orm.yaml",
+      "sha256": "46d1f09ca821cf3df7c017fc1f47e039748d93b027c392dc4eb4bfc0525beba5"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/codex-protocol/model.verbalization.txt",
+      "sha256": "57306a16db89b937311e32aef2d26d994bf79f8c16010589424a569ea53757ec"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/evolution.json",
+      "sha256": "ba7d5b90906d6a437fe1602e2871e23d3ed9090358594716b71a1c17569d5b18"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/inventory.json",
+      "sha256": "a8b69faafb37ffe3e9f7b917fe3ce4a88dc4aa4edb63dfcf41f7284148fbc297"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/model.orm.yaml",
+      "sha256": "2722fccb1a5ba9b8bba64a3489d098a06ce4b057362878271a841f00e7784490"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/model.recovery.json",
+      "sha256": "18e6baa4aa083aeaf0ab24ef83ca440db332187690391e871b622d07064eda22"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/model.verbalization.txt",
+      "sha256": "faa61350f84337cd2d2c83316b06febb2cee0a0d14359fe65d305b0fc2a6bd2b"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/old.json",
+      "sha256": "c0d9053ccf0768c3be8342db7b64324f4abd51b799ce62fe517bf1c6b62334a8"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/reader-audit.json",
+      "sha256": "1a4466b9b7e84f21c234813dd993793a6e3ce08f787788409210f628e2a1985d"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/reader-selection.json",
+      "sha256": "8cc99f19a38d20d42a2fb55bbe7b92d5338de7d24f630d76a8099cc4306d04b4"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/real-inspection.json",
+      "sha256": "2ff269f32105a96cb6bd3f6fb6f547eb33b88dd7029e0e256ce1668ded1549c6"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/reversals.diff",
+      "sha256": "c56da9d0125349ebd4f4881560ac5eb37cfb4f4266deda1ab0cd8782cba7b669"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/spans.json",
+      "sha256": "00efd4e2ae6765f859890b454be36cf2c6aca4822ff441a105293cb3d2e7e563"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-model/verified.json",
+      "sha256": "e32f680c82821d08702bfdd1f738346571db6cd76fdca41c4703c3f1a106ae61"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-readiness.json",
+      "sha256": "3cc15ee5142df215cf466df0a89e1e7887d0030fa8527f4ec13acac496300738"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/phase-1-spec.md",
+      "sha256": "d25b9747179169edd75112ef390325d97832d94291b678645b21e7f184a57308"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/reach-start.json",
+      "sha256": "d740ec654c18a1b7898367bc63c506be3080881e1dde480f3989b4ab335ec1bb"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/reviews/plan-r1/BRIEF.md",
+      "sha256": "7d52e09d60bbd34fc3d39c58f9891607c9207fdaf2b08e2a56d5c7c4cbfbfbc9"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/reviews/plan-r1/FINDINGS.md",
+      "sha256": "dedd202f84dbcfd93be1a41daa8b0977e24bee56f9df359d56c62ba267e9b068"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/reviews/plan-r1/brief.json",
+      "sha256": "df18a03d888fb49d0bd5cf6846b7834c1bc4694a8368f596e5e9dab082fc8253"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/reviews/plan-r1/review.md",
+      "sha256": "1ac559c8942457e01246576ad207ea46d32d27d30b8cb2e88c79757a8c2f5bf3"
+    },
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/reviews/plan-r1/run.json",
+      "sha256": "7533cf45d44bc59aaba41599730948324a0c2e6c2ae19936e3a8058eb1d655ae"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "6edc125f4bf7b8eb2750da8100c895cab0aba25e028a58d13469065acf3b4e80"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "728fd098b9e501a60d9f1398dc27662d487d7126c5dfc2a303de8c201fb6aa0c"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "64e244546740594cce0f02208f1155142079ee1293896b31edd3808b742d04cb"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "372268987b62eca6ea030d96c863211a1da2f6428994cb6fe42d8dcf766accf8"
+    },
+    {
+      "path": "docs/coders.html",
+      "sha256": "b82c822e6a9fd8852c970c25384f7a12ffdad2c088de21b78e9792bf2121c03d"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "a47e310aa4da2886257777b2dd216c8f1b248f5729276148fcad3953d9d66638"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "249dcf70b7c868aa50e9148b8a5bceb3d550660275c7e59e598fd9ebd8faf053"
+    },
+    {
+      "path": "docs/token-accounting.html",
+      "sha256": "f3ce7084f0c11fe736c3ee51d19c940e11a1d93b426af01ceab8d60e6551c994"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "cf8c9d5bc38e8633b111a58e4483c988ffdaaf742b87e40a20e2bf3c0836e517"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/SKILL.md",
+      "sha256": "290d82b5e2082092d86d1152ec9bdb43fe281dfd033b3f5d6b660286e2f7f90c"
+    },
+    {
+      "path": "plugins/dvtm/skills/coders/scripts/usage_controller.py",
+      "sha256": "df1766e22527eead5b0df96f3b565dc779f5508c83a742226efc0cfca36b2cd7"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "bc93d4c55ad8cec4aebd073e6cdc7561df87236c99a61f6bed49ccd0036ed1ed"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/SKILL.md",
+      "sha256": "db0f9ba06b4923575fcf59624d2df28f43a0a7dfd94c8030e1ebd1bd296ee81d"
+    },
+    {
+      "path": "plugins/dvtp/skills/coders/scripts/usage_controller.py",
+      "sha256": "df1766e22527eead5b0df96f3b565dc779f5508c83a742226efc0cfca36b2cd7"
+    },
+    {
+      "path": "skills/coders/SKILL.md",
+      "sha256": "4e7116275d01258b843904a24d8e4a5b021c66e2ff6e07342fa817305ec8ce16"
+    },
+    {
+      "path": "skills/coders/scripts/usage_controller.py",
+      "sha256": "df1766e22527eead5b0df96f3b565dc779f5508c83a742226efc0cfca36b2cd7"
+    },
+    {
+      "path": "tests/fixtures/codex-protocol/0.177.4.json",
+      "sha256": "7d47ca597a4d145b35dc42114c7ebf0d69efe8a699949796301ba346c5dfeefc"
+    },
+    {
+      "path": "tests/fixtures/codex-protocol/0.179.0.json",
+      "sha256": "46316fd838fd66bafdc5c43b54834f7614743549c4c0a8a4d07551aa70828547"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "8ce175d7611a1f8be512b051fdca9fe21aa52730cc34fb12c1d22688e2120ae4"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "4dbe3990118b1a0d84c954def6fe574a46028b8ea9ee0a06984f41d226473398"
+    },
+    {
+      "path": "tests/test_process_roadmap_dispatch.py",
+      "sha256": "ec33cbb9a55fb59ac9bde055a8cef8933d13ed830a146615b8145207b69ddeb7"
+    },
+    {
+      "path": "tests/test_release_plugins.py",
+      "sha256": "308c5733649d3f077962bdfa0ca0b656b26c1bbc3d9c3f171cce93c248443c6f"
+    },
+    {
+      "path": "tests/test_usage_controller.py",
+      "sha256": "8917e4f0f5eefb6529560e47eb515651fbab6dcdff6832ec5facc0f0b9443893"
+    },
+    {
+      "path": "tests/test_usage_journey.py",
+      "sha256": "4c3dbe383e88656d51abe0d315bf647876762888fc4555d6474286932c6ad2e8"
+    },
+    {
+      "path": "tests/test_usage_progress.py",
+      "sha256": "9671e555c8a8afcc325a6cd704a78504d7425923dd4f1ce91be5cbf0b080ae36"
+    }
+  ],
+  "head": "630216e7bfc6a0293c11f7bd5babe52575b753e1",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Try to refute O1\u2013O5 in the approved phase 1 spec for #256. The original phase anchor b3e43b2e is preserved. Use the owner-approved integrated base 80cd27ce to exclude three unrelated upstream changes. Review the probe, schema projections, launch and effect boundaries, claim of observed usage, fixed progress reasons, operation bindings, fixture assumptions, both plugin exports, guidance and release inputs. Give concrete legal counterexamples, expected effect and source lines. Driver capture for this development phase was explicitly excepted by the owner. Read-only inspection only. Do not run tests, checks, product code, client probes, other helpers or network commands. Never read private state.",
+  "subject": "phase",
+  "version": 1
+}

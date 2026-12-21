@@ -1,0 +1,568 @@
+{
+  "cumulative": {
+    "diagnostic": null,
+    "errors": [],
+    "missing": [],
+    "obligations": [
+      {
+        "base": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/coders/scripts/usage_controller.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "base_span_observed": false,
+        "comparison": [
+          "80cd27ce3f47236a255bb1f544ffc6f0cf6bb5a1",
+          "f74aa1af28741db8c25836f1c0140c4c2fc32119"
+        ],
+        "head": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/coders/scripts/usage_controller.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "id": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956",
+        "logical_root": "build",
+        "relationship": "subject",
+        "scope": "54fb172c8fa63f78012acd450609ef174811d4714c8dbf38a9882b73860c3031",
+        "source_span": [
+          815,
+          817
+        ],
+        "static": {
+          "code": "unproved",
+          "gaps": [
+            {
+              "gap_count": 1718,
+              "reason": "only general gaps",
+              "root": "script:devtools/build_plugins.py",
+              "target": "coders.scripts.usage_controller:drive",
+              "target_gaps": []
+            }
+          ],
+          "proofs": [
+            {
+              "certificates": [],
+              "population": "308bbcc91af085dac3c3b47a95ff1b1af4ad61cab0f9f5e23355b32878ba7854",
+              "targets": []
+            }
+          ],
+          "rows": []
+        },
+        "subject": {
+          "added": 0,
+          "anchors": [],
+          "kind": "removed_arm",
+          "name": "drive",
+          "new_blob": "e4566beb413f14fcc11287d2b5a0e8dc97731561",
+          "old_blob": "dac80c617736e62042b90be6010bae9b9c5f03b8",
+          "path": "skills/coders/scripts/usage_controller.py",
+          "removed": 0,
+          "side": "base",
+          "span": [
+            815,
+            817
+          ]
+        },
+        "target": "coders.scripts.usage_controller:drive"
+      }
+    ],
+    "ok": true,
+    "policy_proofs": [
+      {
+        "binding": {
+          "candidate_digest": "sha256:d76a1c7bb80f3f586838afae24f9349f1ddb262c8683d62edb74995236f63794",
+          "model_digest": "sha256:3c8e1abecbde07a1efa42e82a8e11d6e5c25f21ee2209b49fdba4f7c187ad26f",
+          "references": []
+        },
+        "kind": "derivation-witness",
+        "nodes": [
+          {
+            "fact_type": "obligation",
+            "id": 0,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 0,
+            "fact_type": "required",
+            "id": 1,
+            "kind": "rule",
+            "premises": [
+              0
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "disposition",
+            "id": 2,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "fallback",
+            "id": 3,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "observed",
+            "id": 4,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "covered",
+            "id": 5,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 1,
+            "fact_type": "satisfied",
+            "id": 6,
+            "kind": "rule",
+            "premises": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          }
+        ],
+        "results": [
+          {
+            "reason": null,
+            "request_index": 0,
+            "root": 6,
+            "status": "proved",
+            "target": {
+              "fact_type": "satisfied",
+              "tuple": [
+                {
+                  "primitive": "String",
+                  "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+                },
+                {
+                  "primitive": "String",
+                  "value": "build"
+                }
+              ]
+            }
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "version": 1
+  },
+  "evidence_ok": true,
+  "head": "f74aa1af28741db8c25836f1c0140c4c2fc32119",
+  "head_tree": "aa59b8dcdbba03a48bf454b77a6aa628d41d34ee",
+  "local": {
+    "diagnostic": null,
+    "errors": [],
+    "missing": [],
+    "obligations": [
+      {
+        "base": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/coders/scripts/usage_controller.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "base_span_observed": false,
+        "comparison": [
+          "0975ade95cd7d479e84f7cbebe75cf51225d42df",
+          "f74aa1af28741db8c25836f1c0140c4c2fc32119"
+        ],
+        "head": {
+          "entered": true,
+          "hits": {
+            "devtools/build_plugins.py": [],
+            "skills/coders/scripts/usage_controller.py": []
+          },
+          "observation": {
+            "stdout": "",
+            "value": 0
+          }
+        },
+        "id": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956",
+        "logical_root": "build",
+        "relationship": "subject",
+        "scope": "54fb172c8fa63f78012acd450609ef174811d4714c8dbf38a9882b73860c3031",
+        "source_span": [
+          815,
+          817
+        ],
+        "static": {
+          "code": "unproved",
+          "gaps": [
+            {
+              "gap_count": 1718,
+              "reason": "only general gaps",
+              "root": "script:devtools/build_plugins.py",
+              "target": "coders.scripts.usage_controller:drive",
+              "target_gaps": []
+            }
+          ],
+          "proofs": [
+            {
+              "certificates": [],
+              "population": "308bbcc91af085dac3c3b47a95ff1b1af4ad61cab0f9f5e23355b32878ba7854",
+              "targets": []
+            }
+          ],
+          "rows": []
+        },
+        "subject": {
+          "added": 0,
+          "anchors": [],
+          "kind": "removed_arm",
+          "name": "drive",
+          "new_blob": "e4566beb413f14fcc11287d2b5a0e8dc97731561",
+          "old_blob": "dac80c617736e62042b90be6010bae9b9c5f03b8",
+          "path": "skills/coders/scripts/usage_controller.py",
+          "removed": 0,
+          "side": "base",
+          "span": [
+            815,
+            817
+          ]
+        },
+        "target": "coders.scripts.usage_controller:drive"
+      }
+    ],
+    "ok": true,
+    "policy_proofs": [
+      {
+        "binding": {
+          "candidate_digest": "sha256:d76a1c7bb80f3f586838afae24f9349f1ddb262c8683d62edb74995236f63794",
+          "model_digest": "sha256:3c8e1abecbde07a1efa42e82a8e11d6e5c25f21ee2209b49fdba4f7c187ad26f",
+          "references": []
+        },
+        "kind": "derivation-witness",
+        "nodes": [
+          {
+            "fact_type": "obligation",
+            "id": 0,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 0,
+            "fact_type": "required",
+            "id": 1,
+            "kind": "rule",
+            "premises": [
+              0
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "disposition",
+            "id": 2,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "fallback",
+            "id": 3,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "observed",
+            "id": 4,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "fact_type": "covered",
+            "id": 5,
+            "kind": "base",
+            "origin": {
+              "fact_index": 0,
+              "kind": "candidate",
+              "reference_id": null
+            },
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          },
+          {
+            "bindings": {
+              "id": {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              "root": {
+                "primitive": "String",
+                "value": "build"
+              }
+            },
+            "clause_index": 1,
+            "fact_type": "satisfied",
+            "id": 6,
+            "kind": "rule",
+            "premises": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "tuple": [
+              {
+                "primitive": "String",
+                "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+              },
+              {
+                "primitive": "String",
+                "value": "build"
+              }
+            ]
+          }
+        ],
+        "results": [
+          {
+            "reason": null,
+            "request_index": 0,
+            "root": 6,
+            "status": "proved",
+            "target": {
+              "fact_type": "satisfied",
+              "tuple": [
+                {
+                  "primitive": "String",
+                  "value": "fe9030413b32cc0e778aa2210e921880545112aadd068b846147c43445462956"
+                },
+                {
+                  "primitive": "String",
+                  "value": "build"
+                }
+              ]
+            }
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "version": 1
+  },
+  "local_base": "0975ade95cd7d479e84f7cbebe75cf51225d42df",
+  "merge_base": "80cd27ce3f47236a255bb1f544ffc6f0cf6bb5a1",
+  "ok": true,
+  "phase_start": "b3e43b2e1a4eb0809e55453721cf1e093e4a214b",
+  "policy_change": false,
+  "status": "enforced",
+  "target": "80cd27ce3f47236a255bb1f544ffc6f0cf6bb5a1"
+}
