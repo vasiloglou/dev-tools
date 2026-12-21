@@ -251,7 +251,7 @@ def test_t1_setup_scope(w, provider, workflow, client):
     setup(w, "apply", *approved)
     settings = read(w.root / FILES[client])
     assert settings["other"] == "private-marker"
-    observer = {"PostToolUse", "Stop"}
+    observer = {"PostToolUse", "Stop"} | ({"UserPromptExpansion"} if client == "claude" else set())
     assert set(settings["hooks"]) == {"UserPromptSubmit", "SessionStart", "PreToolUse"} | observer
     assert len(settings["hooks"]["SessionStart"]) == 2 and settings["hooks"]["SessionStart"][0] == CUSTOM
     assert read(w.root / RECEIPT)["current"]["startup"]["target"] == "main"

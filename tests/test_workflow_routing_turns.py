@@ -82,6 +82,12 @@ class Session:
         fire(self.repo, "PostToolUse", {"session_id": self.id, "tool_name": name,
                                         "tool_input": tool_input, "tool_response": {}})
 
+    def expand(self, name, source="plugin"):
+        """Claude Code expanded a typed /command: the typed record of a slash load."""
+        fire(self.repo, "UserPromptExpansion", {
+            "session_id": self.id, "expansion_type": "slash_command", "command_name": name,
+            "command_args": "", "command_source": source, "prompt": f"/{name}"})
+
     def stop(self, continued=False):
         fire(self.repo, "Stop", {"session_id": self.id, "stop_hook_active": continued})
 
@@ -1130,15 +1136,17 @@ def test_p2_r1_f6_codex_skills_read_journaled_as_other(project, install):  # noq
 
 
 def test_claude_slash_invocation_counts_as_use_and_continues(project, install):  # noqa: F811
-    """Claude /<skill> counts as skill use with only read tools and feeds continue:<skill> on the next turn."""
+    """Claude /<skill> counts as skill use once Claude Code reports its expansion, and feeds continue:<skill>."""
     s = opted_in(project, install)
     canary = secrets.token_hex(6)
 
     token1 = s.submit(f"/{ISSUE} what about {canary}?")
+    s.expand(f"dvtm:{ISSUE}")  # Claude Code reports a bare /name by its resolved plugin name
     rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
     receipt1 = [r for r in rows if r["kind"] == "receipt" and r["turn"] == token1][0]
     assert receipt1["explicit"] == ISSUE
-    assert receipt1["invoked"] == ISSUE
+    assert "invoked" not in receipt1
+    assert [r["skill"] for r in rows if r["kind"] == "expand"] == [ISSUE]
     for path in journal(project).rglob("*"):
         if path.is_file():
             assert canary.encode() not in path.read_bytes()
@@ -1193,6 +1201,72 @@ def test_codex_dollar_invocation_without_skill_read_stays_mismatch(project, inst
     ]
 
 
+def test_issue_246_slash_load_is_credited_from_the_expansion_record(project, install):  # noqa: F811
+    """phase-3-r1 F1b, F1c: a slash load is what Claude Code expanded, not what the prompt text looks like."""
+    s = opted_in(project, install)
+    # --disable-slash-commands: the prompt starts with /name, but nothing expands.
+    declare(s, s.submit(f"/{ISSUE} question"), ISSUE)
+    s.stop()
+    # Stacked prompt: Claude Code expands only the first command; the second is its argument.
+    declare(s, s.submit(f"/{ISSUE} /{REVIEW} question"), ISSUE)
+    s.expand(ISSUE)
+    s.stop()
+    # The bare name resolved to another plugin's skill, a built-in, or an MCP prompt: no credit.
+    declare(s, s.submit(f"/{ISSUE} question"), ISSUE)
+    s.expand(f"other-plugin:{ISSUE}")
+    s.expand("help", source="builtin")
+    fire(project, "UserPromptExpansion", {"session_id": s.id, "expansion_type": "mcp_prompt",
+                                          "command_name": ISSUE, "prompt": f"/{ISSUE}"})
+    s.stop()
+    # An expansion after the turn settled binds to no turn.
+    s.expand(ISSUE)
+    turns = report(project)["turns"]
+    assert [(t["declared"], t["used"], t["verdict"]) for t in turns] == [
+        (ISSUE, [], "mismatch"),
+        (ISSUE, [ISSUE], "routed"),
+        (ISSUE, [], "mismatch"),
+    ]
+    hooks = json.loads((project / SETTINGS).read_bytes())["hooks"]
+    assert len(installed_commands(project, "UserPromptExpansion")) == 1 and "matcher" not in hooks["UserPromptExpansion"][0]
+
+
+def test_issue_246_f1d_a_codex_only_skill_is_not_credited_to_claude(project, install):  # noqa: F811
+    """phase-3-r1 F1d: with mixed delivery each harness is credited only with its own delivery's skills."""
+    args, locators = install("milestone", "plugin", "sync")
+    check_exit(setup(project, "apply", *args), 0)
+    plugin_root = locators[locators.index("--codex-plugin-root") + 1]
+    lists = json.loads((project / COMPANION / "skills.json").read_text())
+    assert ISSUE in lists["harnesses"]["codex"] and ISSUE not in lists["harnesses"]["claude"]
+    assert "components" in lists["harnesses"]["claude"]
+    assert lists["skills"] == sorted(set(lists["harnesses"]["codex"]) | set(lists["harnesses"]["claude"]))
+
+    claude_s = Session(project)
+    token = claude_s.submit(f"/{ISSUE} question")  # Codex-only: no binding, no use
+    check_exit(route(project, "declare", "--token", token, "--route", ISSUE, session=claude_s.id), 2)
+    declare(claude_s, token, "none")
+    claude_s.tool("Skill", {"skill": ISSUE})
+    claude_s.stop()
+    declare(claude_s, claude_s.submit("/components question"), "components")
+    claude_s.expand("components", source="projectSettings")
+    claude_s.stop()
+
+    codex_s = CodexSession(project, plugin_root)
+    codex_declare(codex_s, codex_s.submit("File an issue."), ISSUE)
+    codex_s.bash(f"cat {shlex.quote(str(codex_s.skill_path(ISSUE)))}")
+    codex_s.stop()
+
+    rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
+    receipts = [r for r in rows if r["kind"] == "receipt"]
+    assert "explicit" not in receipts[0] and "invoked" not in receipts[0]
+    assert receipts[1]["explicit"] == "components"
+    turns = report(project)["turns"]
+    assert [(t["harness"], t["declared"], t["used"], t["verdict"]) for t in turns] == [
+        ("claude", "none", [], "lane"),
+        ("claude", "components", ["components"], "routed"),
+        ("codex", ISSUE, [ISSUE], "routed"),
+    ]
+
+
 @pytest.mark.parametrize("harness", ["claude", "codex"])
 def test_directive_requires_every_turn_and_uses_dvt_python(project, install, harness):  # noqa: F811
     """Without a synced launcher the directive names the hook's interpreter and requires declaring in every turn.
@@ -1231,6 +1305,7 @@ def test_directive_requires_every_turn_and_uses_dvt_python(project, install, har
     check_common(ctx2["route"])
     assert f"--route {ISSUE}." in ctx2["route"]
     if harness == "claude":
+        s.expand(ISSUE)
         declare(s, ctx2["turn"], ISSUE)
     else:
         codex_declare(s, ctx2["turn"], ISSUE)
@@ -1329,11 +1404,24 @@ def test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off
     monkeypatch.setenv("DVT_EFFECTIVE_HANDLERS", json.dumps(view))
     assert hs["effective_handlers"](root, "claude", definitions, "s", guard=False) == view
     observer = hs["observer_groups"]("claude", "d" * 64)
-    for event in ("PostToolUse", "Stop"):
+    for event in ("PostToolUse", "Stop", "UserPromptExpansion"):
         inherited = dict(view, hooks=dict(hooks, **{event: observer[event]["hooks"]}))
         monkeypatch.setenv("DVT_EFFECTIVE_HANDLERS", json.dumps(inherited))
         with pytest.raises(ValueError, match="Inspect effective session handlers"):
             hs["effective_handlers"](root, "claude", definitions, "s", guard=False)
+    # With the observers on, a launcher may list the expansion observer once or not at all (issue 246).
+    on = dict(hooks, **{event: observer[event]["hooks"] for event in ("PostToolUse", "Stop")})
+    full = [dict(definitions[0], **{event: [observer[event]] for event in ("PostToolUse", "Stop")})]
+    for extra, ok in (([], True), (observer["UserPromptExpansion"]["hooks"], True),
+                      (observer["UserPromptExpansion"]["hooks"] * 2, False)):
+        seen = dict(view, definitions=full, hooks=dict(on, UserPromptExpansion=extra))
+        monkeypatch.setenv("DVT_EFFECTIVE_HANDLERS", json.dumps(seen))
+        call = lambda: hs["effective_handlers"](root, "claude", full, "s", guard=False, observer=True, expansion=True)
+        if ok:
+            assert call() == seen
+        else:
+            with pytest.raises(ValueError, match="Inspect effective session handlers"):
+                call()
 
 
 # --- Close review round close-r1: F10 and F5 -------------------------------------
