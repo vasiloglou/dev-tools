@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "tool": "phase_tool.reader-audit",
+  "version": "1.0.0",
+  "data": {
+    "source": "skills/coders/scripts/usage_controller.py",
+    "reader": "read_protocol",
+    "consumer": "probe_codex",
+    "inspected": {
+      "read_protocol": 232,
+      "schema_files": 240,
+      "protocol_facts": 483,
+      "project": 373,
+      "expect": 357,
+      "options": 366,
+      "resolve_shape": 282,
+      "contract": 465,
+      "methods": 307,
+      "time_left": 108,
+      "probe_codex": 205
+    },
+    "sha256": "df1766e22527eead5b0df96f3b565dc779f5508c83a742226efc0cfca36b2cd7"
+  }
+}

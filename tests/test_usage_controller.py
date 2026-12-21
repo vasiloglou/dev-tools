@@ -10,6 +10,8 @@ from pathlib import Path
 import subprocess
 import sys
 import uuid
+import time
+from copy import deepcopy
 
 import pytest
 
@@ -62,8 +64,13 @@ def stdio_server(options):
 
     def terminal():
         status = fault if fault in ("failed", "interrupted") else "completed"
-        send(method="turn/completed", params=dict(threadId=session, turn=dict(
-            id="foreign-turn" if fault == "foreign-stop" else turn, status=status)))
+        final = dict(id="foreign-turn" if fault == "foreign-stop" else turn,
+                     status="paused" if fault == "paused" else status)
+        if fault == "missing-id":
+            del final["id"]
+        if fault == "terminal-error":
+            final["error"] = options["private"]
+        send(method="turn/completed", params=dict(threadId=session, turn=final))
 
     def edit():
         send(id="write-1", method="item/tool/call", params=dict(
@@ -79,12 +86,25 @@ def stdio_server(options):
 
     def finish():
         if fault != "no-observation":
-            usage_row("token_usage_record", dict(thread_id="other" if fault == "trace-session" else session,
-                      turn_id=turn, root_turn_id=turn,
-                      response_id="response-" + turn, model="gpt-4" if fault == "trace-model" else model,
-                      content=options["private"],
-                      usage=dict(input_tokens=12, cached_input_tokens=2, output_tokens=3,
-                                 cache_write_input_tokens=0, reasoning_output_tokens=1)))
+            row = dict(thread_id="other" if fault == "trace-session" else session,
+                       turn_id=turn, root_turn_id=turn, response_id="response-" + turn,
+                       model="gpt-4" if fault == "trace-model" else model, content=options["private"],
+                       usage=dict(input_tokens=12, cached_input_tokens=2, output_tokens=3,
+                                  cache_write_input_tokens=0, reasoning_output_tokens=1))
+            if fault == "wrong-turn":
+                row.update(turn_id="other", root_turn_id="other")
+            if fault == "missing-response":
+                del row["response_id"]
+            if fault.startswith("counter:"):
+                _, field, value = fault.split(":")
+                if value == "missing":
+                    del row["usage"][field]
+                else:
+                    row["usage"][field] = json.loads(value)
+            if fault == "snapshot":
+                usage_row("event_msg", dict(type="token_count", info=row["usage"]))
+            else:
+                usage_row("token_usage_record", row)
         terminal()
         if fault == "late-edit":
             edit()
@@ -102,13 +122,15 @@ def stdio_server(options):
         if "id" not in message:
             continue
         if method == "initialize":
-            result = dict(userAgent="codex-cli/0.177.4", platformFamily="unix", platformOs="macos")
+            result = dict(userAgent="codex-cli/" + options["version"], platformFamily="unix", platformOs="macos")
         elif method == "account/read":
             result = dict(account=dict(type="apiKey" if fault == "api" else "chatgpt",
                                        email=options["account"], planType="pro"), requiresOpenaiAuth=True)
         elif method == "thread/start":
             cwd = str(repo.parent if fault == "cwd" else repo)
-            meta = dict(id=session, cwd=cwd, cli_version="0.177.4", model_provider="openai")
+            meta = dict(id=session, cwd=cwd, cli_version=options["version"], model_provider="openai")
+            if fault == "header-version":
+                meta["cli_version"] = "0.177.4"
             path = str(trace)
             if fault == "missing-trace":
                 path = None
@@ -123,11 +145,15 @@ def stdio_server(options):
                 trace.symlink_to(repo / "absent")
             elif not fault.startswith("lazy-"):
                 usage_row("session_meta", meta)
-            result = dict(cwd=cwd, thread=dict(id=session, cwd=cwd, path=path),
+            result = dict(cwd=cwd, thread=dict(id=session, cwd=cwd, path=path, cliVersion=options["version"]),
                           sandbox=dict(type="workspaceWrite" if fault == "sandbox" else "readOnly",
                                        networkAccess=fault == "network"),
                           approvalPolicy="never", model="other-model" if fault == "model" else model,
                           modelProvider="other-provider" if fault == "provider" else "openai")
+            if fault == "thread-version":
+                result["thread"]["cliVersion"] = "0.177.4"
+            if fault == "thread-missing":
+                del result["thread"]["cliVersion"]
         elif method == "mcpServerStatus/list":
             if fault.startswith("mcp-"):
                 second = bool(params.get("cursor"))
@@ -193,8 +219,16 @@ def stdio_server(options):
                 send(id=message["id"], error=dict(code=-32000, message=options["private"]))
                 continue
             started = dict(id=turn, status="inProgress", items=[])
+            notice = dict(threadId=session, turn=started.copy())
+            if fault == "early-foreign":
+                notice["turn"]["id"] = "foreign"
+            if fault in ("early-start", "early-foreign"):
+                send(method="turn/started", params=notice)
             send(id=message["id"], result=dict(turn=started))
-            send(method="turn/started", params=dict(threadId=session, turn=started))
+            if fault == "start-status":
+                notice["turn"]["status"] = "completed"
+            if fault not in ("early-start", "early-foreign", "reply-only"):
+                send(method="turn/started", params=notice)
             # A real model produces its usage *after* submission. Synchronize the
             # synthetic row with the actual capture journal, without patching capture.
             deadline = time.monotonic() + 1.5
@@ -278,8 +312,7 @@ def case(tmp_path, monkeypatch):
         path.mkdir(mode=0o700)
     cli = c.base / "npm" / "codex"
     cli.parent.mkdir()
-    cli.write_text('#!/bin/sh\n[ "$1" = "--version" ] || exit 97\necho "codex-cli 0.177.4"\n')
-    cli.chmod(0o700)
+    install_probe(cli, "0.177.4", schemas("0.177.4"))
     link = c.base / "codex"
     link.symlink_to(cli)
     c.route = dict(repo=str(c.b), branch="fixture", executable=str(link), version="0.177.4",
@@ -307,7 +340,7 @@ def case(tmp_path, monkeypatch):
             # /usr/bin/git can be a slow developer-tools launcher.
             return real_popen([git_binary, *args[1:]], *rest, **kwargs)
         assert program.resolve() == Path(c.route["executable"]).resolve()
-        if list(args[1:]) == ["--version"]:
+        if list(args[1:]) in (["--version"], ["app-server", "generate-json-schema", "--experimental", "--out", "schema"]):
             return real_popen(args, *rest, **kwargs)
         assert list(args[1:]) == ["--disable", "hooks", "--disable", "apps", "app-server", "--stdio"]
         assert "CONTROLLER_FIXTURE_SECRET" not in kwargs["env"]
@@ -1158,22 +1191,266 @@ else:
 
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
-@pytest.mark.parametrize("story", ["P1", "P10"])
+@pytest.mark.parametrize("story", [f"P{i}" for i in range(16) if i != 8])
 def test_inspect_codex_protocol(case, side, story):
     script = SCRIPTS.parents[2] / "plugins" / side / "skills/coders/scripts" / SCRIPT.name
     isolated = shutil.copytree(script.parent, case.base / side)
     cli = Path(case.route["executable"]).resolve()
-    documents = schemas()
+    version = {"P4": "0.177.4", "P5": "0.180.1"}.get(story, "0.179.0")
+    documents = schemas("0.177.4" if story == "P4" else "0.179.0")
+    if story == "P5":
+        entries = documents["ClientRequest.json"]["oneOf"]
+        entries.reverse()
+        entries.append(dict(properties=dict(method=dict(const="future")), description=PRIVATE))
     if story == "P10":
         omit_thread(documents)
-    install_probe(cli, "0.179.0", documents)
+    if story == "P11":
+        for name in ("ServerNotification", "v2/TurnCompletedNotification", "v2/TurnStartedNotification"):
+            documents[name + ".json"]["definitions"]["TurnStatus"]["enum"].append("paused")
+    if story == "P12":
+        documents["ServerRequest.json"]["oneOf"].append(dict(properties=dict(method=dict(const="item/tool/other"))))
+    if story == "P13":
+        documents["ClientRequest.json"]["oneOf"].pop(3)
+    banner = {"P6": f"sys.exit(127) if print({PRIVATE!r},file=sys.stderr) is None else None",
+              "P7": f"print({PRIVATE!r})"}.get(story)
+    export = {"P9": "(root/'bad').symlink_to(data)", "P14": f"sys.exit({PRIVATE!r})",
+              "P15": """(root/'bad').write_text('{"method":1,"method":2}')"""}.get(story)
+    install_probe(cli, version, documents, banner=banner, export=export)
     expected = json.loads(ANSWERS.read_bytes())["inspection"][story]
+    extra = [] if story == "P0" else ["--executable", "codex" if story == "P3" else case.route["executable"]]
     result = subprocess.run([sys.executable, "-E", "-s", "-B", isolated / SCRIPT.name,
-                             "inspect", "--repo", case.b, "--client", "codex",
-                             "--executable", case.route["executable"]], env=os.environ, capture_output=True, text=True)
+                             "inspect", "--repo", case.b, "--client", "codex", *extra],
+                            cwd=case.a if story == "P2" else case.b, capture_output=True, text=True,
+                            env=dict(os.environ, PATH=str(cli.parent) + os.pathsep + os.defpath))
     assert [result.returncode, result.stdout, result.stderr] == expected[:3]
-    calls = [json.loads(line) for line in cli.with_suffix(".calls").read_text().splitlines()]
-    assert [args[0] for args, _ in calls] == ["--version", "app-server"]
+    log = cli.with_suffix(".calls")
+    calls = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
+    assert [args[0] for args, _ in calls] == ["--version"] * expected[3] + ["app-server"] * expected[4]
     assert all(not Path(cwd).exists() for _, cwd in calls)
     assert not list(case.state.iterdir()) and not case.events("launch")
     assert {p.name for p in case.b.iterdir()} == {".git", "note.txt"}
+
+
+@pytest.mark.parametrize("fault", [
+    "banner", "schema", "thread-version", "thread-missing", "header-version",
+    "lazy-cli_version", "retarget", "changed", "revoked",
+])
+def test_codex_route_identity(case, fault):
+    link = Path(case.route["executable"])
+    cli = link.resolve()
+    documents = schemas()
+    if fault == "schema":
+        omit_thread(documents)
+    install_probe(cli, "0.179.0", documents)
+    if fault != "banner":
+        case.route["version"] = "0.179.0"
+    implementation = fault in {"changed", "lazy-cli_version"}
+    if implementation:
+        case.drive()
+        case.edit = True
+    if fault == "changed":
+        cli.write_text(cli.read_text() + "\n")
+    case.fault = fault
+    calls = []
+
+    def authorize(*args):
+        calls.append(1)
+        if fault == "retarget" and len(calls) == 2:
+            other = cli.with_name("other")
+            shutil.copy2(cli, other)
+            link.unlink()
+            link.symlink_to(other)
+        return fault != "revoked"
+
+    with pytest.raises(case.controller.Blocked) as problem:
+        case.drive("implementation" if implementation else "qualification", authorize=authorize)
+    case.verify_private(str(problem.value))
+    if fault in {"schema", "banner", "revoked"}:
+        assert not list(case.state.iterdir()) and not case.events("launch")
+        if fault == "banner":
+            assert str(problem.value) == "Select the approved executable version."
+            assert len(cli.with_suffix(".calls").read_text().splitlines()) == 1
+        if fault == "schema":
+            assert str(problem.value) == "Unsupported Codex turn event format."
+        if fault == "revoked":
+            assert not cli.with_suffix(".calls").exists()
+    elif fault == "changed":
+        assert len(review_attempts(case)) == len(case.events("launch")) == 1
+    elif fault == "lazy-cli_version":
+        assert review_attempts(case)[-1]["status"] == "uncertain"
+    else:
+        assert not case.events("turn/start")
+        assert review_attempts(case)[-1]["status"] == "refused"
+        assert len(case.events("launch")) == int(fault != "retarget")
+    assert case.target.read_text() == ORIGINAL
+
+
+@pytest.mark.parametrize("fault", [
+    "0.177.4", "0.179.0", "early-start", "reply-only", "lazy-valid",
+    "foreign-stop", "missing-id", "paused", "early-foreign", "start-status", "terminal-error",
+    "snapshot", "wrong-turn", "missing-response", "trace-model", "trace-session", "no-observation",
+    "counter:reasoning_output_tokens:4", "counter:cached_input_tokens:13", "counter:cache_write_input_tokens:1",
+    *[f"counter:{key}:{value}" for key in ("input_tokens", "cached_input_tokens", "output_tokens")
+      for value in ("missing", "-1", "true")],
+])
+def test_codex_usage_evidence(case, fault):
+    version = "0.177.4" if fault == "0.177.4" else "0.179.0"
+    case.route["version"] = version
+    install_probe(Path(case.route["executable"]).resolve(), version, schemas(version))
+    case.fault = fault
+    if fault in ("0.177.4", "0.179.0", "early-start", "reply-only", "lazy-valid"):
+        assert case.drive()["observed"] == 1
+        case.edit = True
+        assert case.drive("implementation") == dict(status="completed", observed=1,
+            events=["reserved", "entry", "edit", "stop", "completed"])
+        assert case.target.read_text() == EDIT
+        assert [row["status"] for row in review_attempts(case)] == ["qualified", "completed"]
+        return
+    with pytest.raises(case.controller.Blocked):
+        case.drive()
+    uncertain = {"foreign-stop", "missing-id", "paused", "early-foreign", "start-status", "terminal-error"}
+    row, = review_attempts(case)
+    assert row["charge"] == "turn" and row["status"] == ("uncertain" if fault in uncertain else "gap")
+    with pytest.raises(case.controller.Blocked):
+        case.drive("implementation")
+    assert review_attempts(case) == [row] and case.target.read_text() == ORIGINAL
+
+
+@pytest.mark.parametrize("fault", [
+    "budget", "excess", "timeout", "descendant", "root-link", "loop", "nested-link",
+    "fifo", "hard-link", "encoding", "nonfinite", "overflow", "external",
+    "files", "files-plus", "bytes", "bytes-plus", "runtime", "control", "unsafe-path",
+])
+def test_inspect_codex_protocol_limits(case, fault, monkeypatch):
+    cli = Path(case.route["executable"]).resolve()
+    size = 65536 - len(b"codex-cli 0.179.0\n") - 32768
+    snippets = {
+        "root-link": "root.rename('real'); root.symlink_to('real')",
+        "loop": "(root/'v2/loop').symlink_to('..')",
+        "nested-link": "(root/'v2/outside').symlink_to(data)",
+        "fifo": "os.mkfifo(root/'fifo')",
+        "hard-link": "os.link(data, root/'linked')",
+        "encoding": "(root/'bad').write_bytes(bytes([255]))",
+        "nonfinite": """(root/'bad').write_text('{"x":NaN}')""",
+        "overflow": """(root/'bad').write_text('{"x":1e999}')""",
+        "external": """(root/'bad').write_text('{"$ref":"../outside"}')""",
+        "timeout": "time.sleep(8)",
+        "descendant": "time.sleep(8) if os.fork() == 0 else sys.exit(0)",
+        "unsafe-path": "assert all(os.path.isabs(p) and p != " + repr(str(case.b)) +
+                       " for p in os.get_exec_path()); print('temporary warning',file=sys.stderr)",
+    }
+    banner = {"runtime": "sys.exit(127)", "control": "sys.stdout.write(chr(1))"}.get(fault)
+    export = snippets.get(fault)
+    if fault in ("budget", "excess"):
+        banner = "sys.stderr.write('a'*32768)"
+        export = f"sys.stdout.write('b'*{size + int(fault == 'excess')})"
+    if fault.startswith("files"):
+        count = 1024 + int(fault.endswith("plus")) - len(schemas())
+        export = f"[(root/str(i)).write_text('{{}}') for i in range({count})]"
+    if fault.startswith("bytes"):
+        total = (16 << 20) + int(fault.endswith("plus"))
+        export = f"size = {total} - sum(p.stat().st_size for p in root.rglob('*') if p.is_file()); " \
+                 "(root/'limit').write_text('{}'.ljust(size))"
+    if fault == "unsafe-path":
+        monkeypatch.setenv("PATH", f".::{case.b}:" + os.defpath)
+    install_probe(cli, "0.179.0", schemas(), banner=banner, export=export)
+    timeout = fault in ("timeout", "descendant")
+    deadline = time.monotonic() + (1.5 if timeout else 10)
+    if fault in ("files", "bytes", "budget", "unsafe-path"):
+        assert case.controller.probe_codex(cli, deadline=deadline)[2] == "0.179.0"
+    else:
+        expected = "P8" if timeout else {"control": "P7", "runtime": "P6"}.get(fault, "P9")
+        with pytest.raises(case.controller.Blocked) as refused:
+            case.controller.probe_codex(cli, deadline=deadline)
+        assert str(refused.value) + "\n" == json.loads(ANSWERS.read_bytes())["inspection"][expected][2]
+    calls = [json.loads(line) for line in cli.with_suffix(".calls").read_text().splitlines()]
+    assert len(calls) == (1 if fault in ("runtime", "control") else 2)
+    assert all(not Path(cwd).exists() for _, cwd in calls)
+    assert not case.events("launch") and not list(case.state.iterdir())
+
+
+@pytest.mark.parametrize("version,digest", [
+    ("0.177.4", "b719d5ba3536073f47a7bfe7bb2d791375910702e346e65ed09c83ad608d4308"),
+    ("0.179.0", "48d9f30bfd214352f0b8b0e21a178dd9f59da0d524a7e4c737f4932581c84b0d"),
+])
+def test_codex_protocol_exports(case, version, digest):
+    controller = case.controller
+    assert json.loads((PROTOCOL / f"{version}.json").read_bytes())["tree_sha256"] == digest
+    original = schemas(version)
+
+    def decision(docs):
+        for group, observations in controller.protocol_facts(docs).items():
+            if not controller.admits("codex_protocol", group, **observations):
+                return group
+        return "accepted"
+
+    assert decision(original) == "accepted"
+    for name in ("ClientRequest", "ClientNotification", "ServerRequest", "ServerNotification"):
+        for index, entry in enumerate(original[name + ".json"]["oneOf"]):
+            docs = deepcopy(original)
+            docs[name + ".json"]["oneOf"].pop(index)
+            method = entry["properties"]["method"]["enum"][0]
+            expected = "events" if name == "ServerNotification" else "capabilities"
+            if name == "ServerRequest" and method != "item/tool/call":
+                expected = "accepted"
+            assert decision(docs) == expected, method
+    for name, doc in original.items():
+        if name.endswith("Params.json") and name != "DynamicToolCallParams.json":
+            docs = deepcopy(original)
+            docs[name].setdefault("required", []).append("newInput")
+            assert decision(docs) == "capabilities", name
+    for name, definition, keys in [
+        ("v1/InitializeParams", "ClientInfo", "version name"),
+        ("v1/InitializeParams", "InitializeCapabilities", "experimentalApi"),
+        ("v1/InitializeResponse", "", "userAgent"),
+        ("v2/GetAccountParams", "", "refreshToken"),
+        ("v2/GetAccountResponse", "", "account"),
+        ("v2/ExperimentalFeatureListResponse", "ExperimentalFeature", "name enabled stage"),
+        ("v2/ListMcpServerStatusResponse", "McpServerStatus",
+         "name pluginId runtimeStatus tools resources resourceTemplates serverCapabilities toolsError"),
+        ("v2/ThreadStartParams", "", "cwd model modelProvider approvalPolicy sandbox allowProviderModelFallback ephemeral config dynamicTools"),
+        ("v2/ThreadStartResponse", "", "cwd model modelProvider approvalPolicy sandbox thread"),
+        ("v2/ThreadStartResponse", "Thread", "id cwd cliVersion path"),
+        ("v2/TurnStartParams", "", "threadId input"),
+        ("v2/TurnStartResponse", "", "turn"),
+        ("DynamicToolCallParams", "", "threadId turnId callId tool arguments"),
+        ("DynamicToolCallResponse", "DynamicToolCallContentItems", "success contentItems"),
+        *[("v2/" + kind + "List" + suffix, "", fields)
+          for kind in ["ExperimentalFeature"] for suffix, fields in
+          [("Params", "cursor threadId"), ("Response", "data nextCursor")]],
+        ("v2/ListMcpServerStatusParams", "", "cursor threadId detail"),
+        ("v2/ListMcpServerStatusResponse", "", "data nextCursor"),
+        *[(name, "Turn", "id status error") for name in
+          ("v2/TurnStartedNotification", "v2/TurnCompletedNotification", "v2/TurnStartResponse")],
+    ]:
+        for key in keys.split():
+            for change in ("missing", "type", "required"):
+                docs = deepcopy(original)
+                shape = docs[name + ".json"]
+                if definition:
+                    shape = shape["definitions"][definition]
+                if change == "required":
+                    if key not in shape.get("required", []) or name == "DynamicToolCallResponse":
+                        continue
+                    shape["required"].remove(key)
+                elif change == "type":
+                    shape["properties"][key] = {"type": "integer"}
+                else:
+                    del shape["properties"][key]
+                assert decision(docs) == ("events" if name.endswith("Notification") else "capabilities"), (name, key, change)
+    docs = deepcopy(original)
+    feature = docs["v2/ExperimentalFeatureListParams.json"]["properties"]
+    feature["cursor"] = dict(anyOf=[dict(type="null"), dict(type="string")])
+    feature["unused"] = dict(type="number")
+    docs["v2/ListMcpServerStatusResponse.json"]["definitions"]["McpServerStatus"]["properties"]["serverCapabilities"] = dict(description="optional")
+    assert decision(docs) == "accepted"
+    for ref in ("#/definitions/Turn", "#/definitions/Missing", "../bad"):
+        doc = deepcopy(original)
+        doc["ServerNotification.json"]["definitions"]["Turn"] = {"$ref": ref}
+        with pytest.raises((ValueError, KeyError)):
+            controller.protocol_facts(doc)
+    docs = deepcopy(original)
+    variants = docs["ServerNotification.json"]["oneOf"]
+    variants.append(variants[0])
+    with pytest.raises(ValueError):
+        controller.protocol_facts(docs)

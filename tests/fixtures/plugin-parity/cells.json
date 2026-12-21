@@ -241,8 +241,8 @@
     },
     "usage": {
       "mode": "both",
-      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Record a delegated child and replay its partial phase totals by digest. Measure a scoped Codex helper and replay its launch totals from a private snapshot. Inspect the Codex target with qualification pending. Advance and resume one ordinary roadmap through local close for each harness. Install one stable Codex pair from the verified provider.",
-      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Reject a child event claiming implementation authority and a different independent journal without changing private state. Refuse a duplicate helper dispatch and a relocated launch journal. Refuse controller inspection for an unsupported client. Stop before a revoked local close for each harness. Refuse the opposite provider before authorization or workflow effects on each harness. Refuse setup without a single-source confirmation.",
+      "positive": "Split inclusive tokens, replay synthetic implementation coverage and import an empty window. Record a delegated child and replay its partial phase totals by digest. Measure a scoped Codex helper and replay its launch totals from a private snapshot. Inspect the checkout passively and check the selected Codex protocol with qualification pending. Advance and resume one ordinary roadmap through local close for each harness. Install one stable Codex pair from the verified provider.",
+      "negative": "Exclude review rows and reject a mismatched phase, digest or impossible cache count. Reject a child event claiming implementation authority and a different independent journal without changing private state. Refuse a duplicate helper dispatch and a relocated launch journal. Refuse controller inspection for an unsupported client and a completion without a required thread identity. Stop before a revoked local close for each harness. Refuse the opposite provider before authorization or workflow effects on each harness. Refuse setup without a single-source confirmation.",
       "owners": {
         "skills/coders/scripts/usage_accounting.py": "@usage_accounting",
         "skills/coders/scripts/codex_hooks.py": "@codex_hooks",
@@ -424,8 +424,8 @@
     "agents/phase-test-writer.md": "3ff4e556f45943f3a9161ee7603c42368f02dbfe84f840906d3bd8c9c4018412",
     "agents/phase-verifier.md": "baf511a294e2758fff870504ee55c94666d3db5ced6c97818c88a109063aa698",
     "skills/coders/SKILL.md": {
-      "dvtp": "b2287c4b06917b92ef1a73453c64767dd46430806dc238c2c36dc213d361f3e6",
-      "dvtm": "09d5d5fd3278c27b0736171a16c2165c8ed1034f56fb4c9d4619929ca3c9e155"
+      "dvtp": "db0f9ba06b4923575fcf59624d2df28f43a0a7dfd94c8030e1ebd1bd296ee81d",
+      "dvtm": "290d82b5e2082092d86d1152ec9bdb43fe281dfd033b3f5d6b660286e2f7f90c"
     },
     "skills/commit-checks/SKILL.md": {
       "dvtp": "58190e58931ed837f1aff1f094efba1b987c070ced2333a108ca74d8a6fd9e4e",
@@ -1412,7 +1412,8 @@
     ],
     "usage_controller": [
       [
-        "Codex checkout available. Qualification pending.",
+        "Codex checkout available. CLI unchecked. Use --executable PATH to check the protocol. Qualification pending.",
+        "Codex CLI 0.179.0 protocol checked. Account, effective features, native header and usage unverified. Qualification pending.",
         {
           "codex": [
             [
@@ -1458,7 +1459,10 @@
           ]
         }
       ],
-      "Select the supported Codex client."
+      [
+        "Select the supported Codex client.",
+        "Unsupported Codex turn event format."
+      ]
     ],
     "regex_review": [
       [

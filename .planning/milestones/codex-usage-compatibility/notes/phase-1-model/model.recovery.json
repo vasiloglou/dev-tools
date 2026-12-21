@@ -1,0 +1,460 @@
+{
+  "schema_version": 1,
+  "inventory": {
+    "ambiguities": [],
+    "census": [
+      {
+        "disposition": "frontier",
+        "path": "skills/coders/scripts/usage_accounting.py",
+        "reference_ids": [
+          "frontier:usage-accounting"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "skills/coders/scripts/usage_capture.py",
+        "reference_ids": [
+          "frontier:usage-capture"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "skills/coders/scripts/usage_controller.py",
+        "reference_ids": [
+          "frontier:usage-controller"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "slices/_route_fields.py",
+        "reference_ids": [
+          "frontier:route-fields"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/check_phase.py",
+        "reference_ids": [
+          "ev-check-phase-function"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/codex_observation.py",
+        "reference_ids": [
+          "ev-codex-observation-function"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/drive.py",
+        "reference_ids": [
+          "ev-drive-function"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "slices/feature_list.py",
+        "reference_ids": [
+          "frontier:feature-list"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/main.py",
+        "reference_ids": [
+          "ev-main-function"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/measure_trace.py",
+        "reference_ids": [
+          "ev-measure-trace-function"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/measured_turn.py",
+        "reference_ids": [
+          "ev-measured-turn-function"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/server_list.py",
+        "reference_ids": [
+          "ev-server-list-function"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/trace_ready.py",
+        "reference_ids": [
+          "ev-trace-ready-function"
+        ]
+      },
+      {
+        "disposition": "parsed",
+        "path": "slices/verified_thread.py",
+        "reference_ids": [
+          "ev-verified-thread-function"
+        ]
+      },
+      {
+        "disposition": "frontier",
+        "path": "tests/test_usage_controller.py",
+        "reference_ids": [
+          "frontier:test-usage-controller"
+        ]
+      }
+    ],
+    "evidence": [
+      {
+        "byte_length": 4209,
+        "encoding": "utf-8",
+        "evidence_id": "ev-check-phase-function",
+        "excerpt_sha256": "151e55ddf66925495f1ddf1cf8fa7ec5fa7202586cee88a4201168ec14e60ccf",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 61,
+          "line_start": 1,
+          "symbol": "check_phase"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/check_phase.py",
+        "sha256": "151e55ddf66925495f1ddf1cf8fa7ec5fa7202586cee88a4201168ec14e60ccf"
+      },
+      {
+        "byte_length": 1654,
+        "encoding": "utf-8",
+        "evidence_id": "ev-codex-observation-function",
+        "excerpt_sha256": "c1ac79cbe179d80880da504f979675ca2190b2095cad2cb528e28763923c7c58",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 27,
+          "line_start": 1,
+          "symbol": "codex_observation"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/codex_observation.py",
+        "sha256": "c1ac79cbe179d80880da504f979675ca2190b2095cad2cb528e28763923c7c58"
+      },
+      {
+        "byte_length": 5967,
+        "encoding": "utf-8",
+        "evidence_id": "ev-drive-function",
+        "excerpt_sha256": "e9bdf59d341826b087e1ef9d7b4ad9006c3d3bbe9a86706e92fbe9eabec79666",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 94,
+          "line_start": 1,
+          "symbol": "drive"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/drive.py",
+        "sha256": "e9bdf59d341826b087e1ef9d7b4ad9006c3d3bbe9a86706e92fbe9eabec79666"
+      },
+      {
+        "byte_length": 803,
+        "encoding": "utf-8",
+        "evidence_id": "ev-main-function",
+        "excerpt_sha256": "f04cc2635346bcca53e9c996b65496c08af8b70b352927a0cca83713cb8d2990",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 16,
+          "line_start": 1,
+          "symbol": "main"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/main.py",
+        "sha256": "f04cc2635346bcca53e9c996b65496c08af8b70b352927a0cca83713cb8d2990"
+      },
+      {
+        "byte_length": 2168,
+        "encoding": "utf-8",
+        "evidence_id": "ev-measure-trace-function",
+        "excerpt_sha256": "92b3c595ab8e168fc8d7460788eb93ff57ea900487c2fa499f66ba7171ed8cb0",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 36,
+          "line_start": 1,
+          "symbol": "measure_trace"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/measure_trace.py",
+        "sha256": "92b3c595ab8e168fc8d7460788eb93ff57ea900487c2fa499f66ba7171ed8cb0"
+      },
+      {
+        "byte_length": 4366,
+        "encoding": "utf-8",
+        "evidence_id": "ev-measured-turn-function",
+        "excerpt_sha256": "c1377b19ba42394d1ec94d687d8fdcec9f7728930623f4b31c8d21100c7a63da",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 73,
+          "line_start": 1,
+          "symbol": "measured_turn"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/measured_turn.py",
+        "sha256": "c1377b19ba42394d1ec94d687d8fdcec9f7728930623f4b31c8d21100c7a63da"
+      },
+      {
+        "byte_length": 889,
+        "encoding": "utf-8",
+        "evidence_id": "ev-server-list-function",
+        "excerpt_sha256": "06243aaeee1dfd512ddeb238b42bdb77367058f7824587e64eed59b7703a38e3",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 13,
+          "line_start": 1,
+          "symbol": "server_list"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/server_list.py",
+        "sha256": "06243aaeee1dfd512ddeb238b42bdb77367058f7824587e64eed59b7703a38e3"
+      },
+      {
+        "byte_length": 1140,
+        "encoding": "utf-8",
+        "evidence_id": "ev-trace-ready-function",
+        "excerpt_sha256": "97d8754c0a610e751d22d6b7d779c0d6db5e0494690e0781424f2dc0b58d181c",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 21,
+          "line_start": 1,
+          "symbol": "trace_ready"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/trace_ready.py",
+        "sha256": "97d8754c0a610e751d22d6b7d779c0d6db5e0494690e0781424f2dc0b58d181c"
+      },
+      {
+        "byte_length": 4371,
+        "encoding": "utf-8",
+        "evidence_id": "ev-verified-thread-function",
+        "excerpt_sha256": "1d2f8d9778837a63da8be8a39370eaa88f569a49cfd3d9e9d0c680d8a245b280",
+        "locator": {
+          "kind": "python-symbol",
+          "line_end": 61,
+          "line_start": 1,
+          "symbol": "verified_thread"
+        },
+        "media_type": "text/x-python",
+        "path": "slices/verified_thread.py",
+        "sha256": "1d2f8d9778837a63da8be8a39370eaa88f569a49cfd3d9e9d0c680d8a245b280"
+      }
+    ],
+    "frontier": [
+      {
+        "detail": "Python syntax exceeds the static observation cap",
+        "frontier_id": "frontier:usage-accounting",
+        "path": "skills/coders/scripts/usage_accounting.py",
+        "reason": "parse-error",
+        "sha256": "2540f8be8a129ac3af6aebc009918d82f77dd39e6e7bf2ae071d06187f2e0465"
+      },
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:usage-capture",
+        "path": "skills/coders/scripts/usage_capture.py",
+        "reason": "dynamic-construct",
+        "sha256": "fd29f2cd9a222d48bf3f4b7ca854ffdce5cd88c226ca2b40098cdf41fa61a707"
+      },
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:usage-controller",
+        "path": "skills/coders/scripts/usage_controller.py",
+        "reason": "dynamic-construct",
+        "sha256": "63d66db8ec7f307d4798fe5b753eaa5a0384120945505e45293f75f5367061db"
+      },
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:route-fields",
+        "path": "slices/_route_fields.py",
+        "reason": "dynamic-construct",
+        "sha256": "c85662c21bd542d9d2c79b9f198776cc197b1b46da69fe66cfa5a58ef6b1e7e8"
+      },
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:feature-list",
+        "path": "slices/feature_list.py",
+        "reason": "dynamic-construct",
+        "sha256": "2d7d562bcc589ffba419a0c07ec9337bd7fed49cbfc0e38e19e85ae5d9f8cc54"
+      },
+      {
+        "detail": "dynamic namespace construction cannot be recovered statically",
+        "frontier_id": "frontier:test-usage-controller",
+        "path": "tests/test_usage_controller.py",
+        "reason": "dynamic-construct",
+        "sha256": "33dd817c5b4717c0d8adfe443adc1ab9145f104cef629aec049c8b3a0da7c25b"
+      }
+    ],
+    "scope": {
+      "excluded_roots": [],
+      "max_file_bytes": 2097152,
+      "max_files": 10000,
+      "max_total_bytes": 33554432,
+      "repository_root": "/private/tmp/dev-tools-256.XaW5TI/recovery",
+      "selected_roots": [
+        {
+          "category": "source",
+          "path": "skills/coders/scripts"
+        },
+        {
+          "category": "source",
+          "path": "slices"
+        },
+        {
+          "category": "test",
+          "path": "tests"
+        }
+      ]
+    }
+  },
+  "modeled_elements": [
+    {
+      "element_id": "object:signal",
+      "element_kind": "object-type",
+      "model_pointer": "/object_types/0",
+      "evidence_ids": [
+        "ev-check-phase-function",
+        "ev-codex-observation-function",
+        "ev-drive-function",
+        "ev-main-function",
+        "ev-measure-trace-function",
+        "ev-measured-turn-function",
+        "ev-server-list-function",
+        "ev-trace-ready-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "object:reading",
+      "element_kind": "object-type",
+      "model_pointer": "/object_types/1",
+      "evidence_ids": [
+        "ev-check-phase-function",
+        "ev-codex-observation-function",
+        "ev-drive-function",
+        "ev-main-function",
+        "ev-measure-trace-function",
+        "ev-measured-turn-function",
+        "ev-server-list-function",
+        "ev-trace-ready-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "object:decision",
+      "element_kind": "object-type",
+      "model_pointer": "/object_types/2",
+      "evidence_ids": [
+        "ev-check-phase-function",
+        "ev-codex-observation-function",
+        "ev-drive-function",
+        "ev-main-function",
+        "ev-measure-trace-function",
+        "ev-measured-turn-function",
+        "ev-server-list-function",
+        "ev-trace-ready-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "fact:observed",
+      "element_kind": "fact-type",
+      "model_pointer": "/fact_types/0",
+      "evidence_ids": [
+        "ev-check-phase-function",
+        "ev-codex-observation-function",
+        "ev-drive-function",
+        "ev-main-function",
+        "ev-measure-trace-function",
+        "ev-measured-turn-function",
+        "ev-server-list-function",
+        "ev-trace-ready-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "role:observed:signal",
+      "element_kind": "role",
+      "model_pointer": "/fact_types/0/roles/0",
+      "evidence_ids": [
+        "ev-check-phase-function",
+        "ev-codex-observation-function",
+        "ev-drive-function",
+        "ev-main-function",
+        "ev-measure-trace-function",
+        "ev-measured-turn-function",
+        "ev-server-list-function",
+        "ev-trace-ready-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "role:observed:reading",
+      "element_kind": "role",
+      "model_pointer": "/fact_types/0/roles/1",
+      "evidence_ids": [
+        "ev-check-phase-function",
+        "ev-codex-observation-function",
+        "ev-drive-function",
+        "ev-main-function",
+        "ev-measure-trace-function",
+        "ev-measured-turn-function",
+        "ev-server-list-function",
+        "ev-trace-ready-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "fact:allowed",
+      "element_kind": "fact-type",
+      "model_pointer": "/fact_types/1",
+      "evidence_ids": [
+        "ev-check-phase-function",
+        "ev-codex-observation-function",
+        "ev-drive-function",
+        "ev-main-function",
+        "ev-measure-trace-function",
+        "ev-measured-turn-function",
+        "ev-server-list-function",
+        "ev-trace-ready-function",
+        "ev-verified-thread-function"
+      ]
+    },
+    {
+      "element_id": "role:allowed:decision",
+      "element_kind": "role",
+      "model_pointer": "/fact_types/1/roles/0",
+      "evidence_ids": [
+        "ev-check-phase-function",
+        "ev-codex-observation-function",
+        "ev-drive-function",
+        "ev-main-function",
+        "ev-measure-trace-function",
+        "ev-measured-turn-function",
+        "ev-server-list-function",
+        "ev-trace-ready-function",
+        "ev-verified-thread-function"
+      ]
+    }
+  ],
+  "proposals": [],
+  "outputs": [
+    {
+      "path": "model.orm.yaml",
+      "sha256": "2722fccb1a5ba9b8bba64a3489d098a06ce4b057362878271a841f00e7784490"
+    },
+    {
+      "path": "model.verbalization.txt",
+      "sha256": "faa61350f84337cd2d2c83316b06febb2cee0a0d14359fe65d305b0fc2a6bd2b"
+    },
+    {
+      "path": "model.recovery.json",
+      "sha256": null
+    }
+  ]
+}

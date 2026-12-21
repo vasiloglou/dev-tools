@@ -961,3 +961,40 @@ def test_review3_installed_manifest_even_at_renamed_root(case, monkeypatch, dama
     with pytest.raises(case.controller.Blocked):
         walk()
     assert host.decisions == before and not case.events("launch")
+
+
+@pytest.mark.parametrize("fault", ["changed", "protocol", "host", "mcp-reordered", "mcp-changed",
+                                   "unknown-effective", "changed-stage"])
+def test_codex_compatibility_diagnostics(case, monkeypatch, fault):
+    from test_usage_controller import omit_thread, schemas
+
+    case.fault = "mcp-disabled"
+    host, run = setup_walk(case, monkeypatch, selection("direct", "phase-1"))
+    cli = Path(case.route["executable"]).resolve()
+    message = "Progress pending at implementation. Reconcile the checkpoint and current authority."
+    if fault == "changed":
+        cli.write_text(cli.read_text() + "\n")
+        message = "Qualify the changed Codex route."
+    elif fault == "protocol":
+        documents = schemas("0.177.4")
+        omit_thread(documents)
+        cli.with_suffix(".json").write_text(json.dumps(documents))
+        message = "Unsupported Codex turn event format."
+    elif fault == "host":
+        def unavailable(*args):
+            raise ValueError(PRIVATE)
+        host.work = unavailable
+    else:
+        case.fault = fault
+    if fault == "mcp-reordered":
+        assert run()["status"] == "completed"
+        return
+    with pytest.raises(case.controller.Blocked) as error:
+        run()
+    if fault == "mcp-changed":
+        assert "Configuration drift" in str(error.value)
+    else:
+        assert str(error.value) == message
+    case.verify_private(str(error.value))
+    assert len(case.events("turn/start")) == 1
+    assert not any(stage == "requalification" for _, stage in host.decisions)

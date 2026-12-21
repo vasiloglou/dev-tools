@@ -1,0 +1,16 @@
+DECISIONS = {
+    "codex_protocol": {
+        "requests": {"unknown_requests": "0"},
+        "events": {"started": "valid", "completed": "valid", "completion_thread": "required", "statuses": "exact"},
+        "capabilities": {"contracts": "compatible"},
+    },
+    "codex_route_identity": {
+        "version": {"banner": "equal"},
+        "header": {"session": "equal", "cwd": "equal", "provider": "openai", "cli": "equal"},
+        "binary": {"identity": "stable"},
+        "thread": {"thread_version": "equal"},
+    },
+    "codex_usage_evidence": {
+        "proof": {"turn": "equal", "terminal": "completed", "error": "absent", "minimum_observations": "1", "issues": "0", "model": "equal"},
+    },
+}

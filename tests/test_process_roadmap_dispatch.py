@@ -49,7 +49,7 @@ import uuid
 import pytest
 
 from test_release_plugins import ROOT, commit, git
-from test_usage_controller import MODEL, capture_journals, stdio_server
+from test_usage_controller import MODEL, capture_journals, schemas, stdio_server
 
 BOUND = 120
 CLOSE = "close"
@@ -140,11 +140,17 @@ def make_peer(directory):
     # Run the existing transport fixture as a real executable, under the real
     # controller's filtered environment, in each worker's own checkout.
     exe = directory / "codex"
+    (directory / "schema.json").write_text(json.dumps(schemas("0.177.4")))
     body = ("from pathlib import Path\nfrom datetime import datetime, timezone\n"
             "import json, sys, uuid\n" + inspect.getsource(capture_journals)
             + inspect.getsource(stdio_server) + """
 if sys.argv[1:] == ["--version"]:
     print("codex-cli 0.177.4")
+elif sys.argv[1:] == ["app-server", "generate-json-schema", "--experimental", "--out", "schema"]:
+    for name, doc in json.loads(Path(__file__).with_name("schema.json").read_bytes()).items():
+        target = Path("schema") / name
+        target.parent.mkdir(exist_ok=True, parents=True)
+        target.write_text(json.dumps(doc))
 else:
     assert sys.argv[1:] == ["--disable", "hooks", "--disable", "apps", "app-server", "--stdio"]
     config = json.loads(Path(__file__).with_name("peer.json").read_bytes())

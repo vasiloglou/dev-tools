@@ -1,0 +1,35 @@
+{
+  "errors": [],
+  "model_sha256": "2722fccb1a5ba9b8bba64a3489d098a06ce4b057362878271a841f00e7784490",
+  "ok": true,
+  "report_sha256": "18e6baa4aa083aeaf0ab24ef83ca440db332187690391e871b622d07064eda22",
+  "verbalization_sha256": "faa61350f84337cd2d2c83316b06febb2cee0a0d14359fe65d305b0fc2a6bd2b",
+  "verified_census_paths": [
+    "skills/coders/scripts/usage_accounting.py",
+    "skills/coders/scripts/usage_capture.py",
+    "skills/coders/scripts/usage_controller.py",
+    "slices/_route_fields.py",
+    "slices/check_phase.py",
+    "slices/codex_observation.py",
+    "slices/drive.py",
+    "slices/feature_list.py",
+    "slices/main.py",
+    "slices/measure_trace.py",
+    "slices/measured_turn.py",
+    "slices/server_list.py",
+    "slices/trace_ready.py",
+    "slices/verified_thread.py",
+    "tests/test_usage_controller.py"
+  ],
+  "verified_evidence_ids": [
+    "ev-check-phase-function",
+    "ev-codex-observation-function",
+    "ev-drive-function",
+    "ev-main-function",
+    "ev-measure-trace-function",
+    "ev-measured-turn-function",
+    "ev-server-list-function",
+    "ev-trace-ready-function",
+    "ev-verified-thread-function"
+  ]
+}

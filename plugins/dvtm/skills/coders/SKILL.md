@@ -143,9 +143,17 @@ Set `installed_plugin_root` and `approved_checkout` to the trusted installation 
 python3 -E -s -B "$installed_plugin_root/skills/coders/scripts/usage_controller.py" inspect --repo "$approved_checkout" --client codex
 ```
 
+Plain inspection leaves the CLI unchecked. To check the protocol, select a trusted absolute executable and a trusted runtime PATH outside the checkout.
+
+```sh
+python3 -E -s -B "$installed_plugin_root/skills/coders/scripts/usage_controller.py" inspect --repo "$approved_checkout" --client codex --executable "$absolute_codex"
+```
+
+This runs only the version and experimental schema export commands in a temporary home. Use the exact reported version as `approved_cli_version` after owner approval. If the runtime is missing, check the launcher and Node on PATH. If a method or turn event is incompatible, select a compatible CLI. Exit 0 leaves account, effective features, native header and usage unverified. Each launch checks the protocol again. Qualify a changed executable or version before resuming. Only confirmed configuration drift permits the bounded retry.
+
 Exit 0 means the checkout is available for qualification. A trusted external supervisor owns current owner approval, revocation, account selection, deadlines, remaining joint capacity and any tighter limits. Repository configuration, an open journal and auto mode confer no launch authority. Use the existing ChatGPT CLI account. A selected monetary ceiling needs enforceable external accounting before dispatch.
 
-Import the module from the trusted installation's absolute `skills/coders/scripts` directory in the supervisor's Python process. In Codex use the absolute installed plugin root. In Claude Code resolve `${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts` at setup. Run the supervisor from the approved checkout with its trusted Python interpreter and `-I -B`. The adapter drives Codex CLI 0.177.4 on POSIX. Choose an existing empty mode-0700 state directory outside every checkout, a separate canonical authorized sessions directory, and keep the state directory across calls. The supervisor supplies its live two-argument callback `authorize_turn(route, work)` for these single-turn examples. The example uses path strings, scope and prompts from approved intake.
+Import the module from the trusted installation's absolute `skills/coders/scripts` directory in the supervisor's Python process. In Codex use the absolute installed plugin root. In Claude Code resolve `${CLAUDE_PLUGIN_ROOT}/skills/coders/scripts` at setup. Run the supervisor from the approved checkout with its trusted Python interpreter and `-I -B`. The adapter drives the selected Codex CLI on POSIX. Choose an existing empty mode-0700 state directory outside every checkout, a separate canonical authorized sessions directory, and keep the state directory across calls. The supervisor supplies its live two-argument callback `authorize_turn(route, work)` for these single-turn examples. The example uses path strings, scope and prompts from approved intake.
 
 ```python
 from pathlib import Path
@@ -155,7 +163,7 @@ sys.path.insert(0, str(Path(installed_plugin_root) / "skills/coders/scripts"))
 from usage_controller import Blocked, drive
 
 route = dict(repo=checkout, branch=branch, executable=absolute_codex,
-             version="0.177.4", model=model, producer="controller",
+             version=approved_cli_version, model=model, producer="controller",
              state=private_directory, trace_root=sessions_directory,
              max_turns=authorized_launch_cap, timeout=3600, reviews=0)
 work = dict(milestone=milestone, phase="phase-2", purpose="qualification",
@@ -171,7 +179,7 @@ except Blocked as pending:
 
 Use absolute canonical directory strings, the exact branch, an absolute CLI path (an official installation symlink is supported), and the approved unprefixed OpenAI model ID. The supervisor decides which model is currently authorized and the server must confirm that exact ID. Supply a positive integer launch cap, seconds in (0, 3600], remaining authorized review count and each unit's required count as nonnegative integers. Zero reviews is valid. Bind the milestone, numbered phase, exact prompt and project-relative POSIX file names. The callback receives the route and work dictionaries and must return the boolean `True` only while that exact scope is authorized. Account for other concurrent work in the supervisor. Keep the model's shell read-only. Supply edits through `dvt_write` only after the measured entry. At dispatch and replacement the controller checks the live Git checkout, branch and project identity. The file’s parent must belong to that same checkout.
 
-Qualification uses its own no-edit turn and journal. On CLI 0.177.4 the controller pages through the full MCP inventory before thread creation. It disables each non-plugin registration in thread configuration with `command="/usr/bin/false"` and `enabled=false`. Plugin registrations stay under the thread's plugin exclusion. Before dispatch it verifies effective hooks, apps and plugins are off. The pinned feature allowlist includes seven removed CLI flags and the stable daemon update flag. Each remaining MCP registration must be known, explicitly disabled and expose zero capabilities across all pages.
+Qualification uses its own no-edit turn and journal. The controller pages through the full MCP inventory before thread creation. It disables each non-plugin registration in thread configuration with `command="/usr/bin/false"` and `enabled=false`. Plugin registrations stay under the thread's plugin exclusion. Before dispatch it verifies effective hooks, apps and plugins are off. The pinned feature allowlist includes seven removed CLI flags and the stable daemon update flag. Each remaining MCP registration must be known, explicitly disabled and expose zero capabilities across all pages.
 
 By default, every reservation counts against `max_turns`. With owner approval, set `max_startups` on a fresh ledger to cap all attempts separately. For example, `max_turns=2, max_startups=4` allows qualification, a refusal before dispatch, one measured no-edit requalification and the original work. Only confirmed refusals before dispatch and that requalification use startup capacity alone. Existing grants and uncertain charges stay in force.
 
@@ -226,7 +234,7 @@ Use this integration when the owner selects unattended progress. Run the coordin
 
 | Scope | Support for unattended progress |
 | --- | --- |
-| Driver | Use a qualified Codex CLI 0.177.4 App Server route with a trusted supervisor in the target checkout. |
+| Driver | Use a protocol-checked Codex CLI with a trusted supervisor in the target checkout. Require measured qualification before implementation. |
 | Client | The owner chat can stay in its original checkout. Native Desktop hook delivery and unattended Claude Code remain unverified. |
 | Manual capture | If qualification fails, leave the gate pending. The owner can explicitly select manual capture. |
 | Milestone | Recheck approval and remaining capacity before dispatch. A milestone can advance to its next eligible phase. |
