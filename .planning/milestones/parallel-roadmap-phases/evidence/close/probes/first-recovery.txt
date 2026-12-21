@@ -1,0 +1,16 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________________________________ test_stop ___________________________________
+/private/tmp/dvt-248.H3q1T0kA/close248.uTPaFJsF/test_stop.py:24: in test_stop
+    assert out[0]==1 and row()["state"]=="held" and h.released==[a,d,e],(out,h.released)
+                         ^^^^^
+/private/tmp/dvt-248.H3q1T0kA/close248.uTPaFJsF/test_stop.py:16: in row
+    return legacy(s.root/".git")["owners"][s.project+"/roadmap-phase-17-2"]
+           ^^^^^^^^^^^^^^^^^^^^^
+/private/tmp/dvt-248.H3q1T0kA/dvtm-0.2.103/skills/process-phase/scripts/milestone_execution.py:61: in roadmap_book
+    require(stat.S_ISREG(original.st_mode) and original.st_nlink == 1 and not original.st_mode & 0o022,
+    ^^^^^^^
+E   NameError: name 'require' is not defined
+=========================== short test summary info ============================
+FAILED ../close248.uTPaFJsF/test_stop.py::test_stop - NameError: name 'requir...
+1 failed in 17.00s
