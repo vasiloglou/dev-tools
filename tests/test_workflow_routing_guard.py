@@ -1,6 +1,7 @@
 """Frozen phase 3 corpus for the delivered setup and callback boundary."""
 import hashlib
 import json
+import runpy
 from pathlib import Path
 import subprocess
 import sys
@@ -452,6 +453,43 @@ def test_approval_survives_metadata_but_never_rebinds_a_changed_plan(project, in
         plan.write_text("New plan\n")
         commit(project, f"record {status}")
     decision(guard(project, harness))
+
+
+@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("selection", [None, "a" * 64, "invalid"], ids=["files", "prerequisites", "malformed"])
+def test_guard_plan_set_identity(project, tmp_path, provider, selection):
+    from test_workflow_routing_setup import installed_setup, paired_plugin
+
+    plugin = paired_plugin(tmp_path, provider)
+    check_exit(installed_setup(project, plugin, "apply", "--workflow", "phase", "--codex", "plugin",
+                               "--codex-plugin-root", plugin, "--write-guard"), 0)
+    phase_tool = runpy.run_path(str(plugin / "skills/process-phase/scripts/phase_tool.py"))
+    roadmap_gate(project, True)
+    folder = project / PLANNING / "phases/01-fixture"
+    second = write(folder, "01-02-PLAN.md", "# Second plan\n")
+    files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.glob("*-PLAN.md")}
+    digest = phase_tool["plan_set_id"](files, selection)
+    state = project / PLANNING / "STATE.md"
+    phase_tool["update_frontmatter"](state, {"dedup_plan_sets": json.dumps({"01": digest}, sort_keys=True)})
+    catalog = dict(version=1, phase="01", files=files)
+    if selection is not None:
+        catalog["prerequisites_sha256"] = selection
+    manifest = folder / f"01-EVIDENCE/dedup/plan-sets/{digest}.json"
+    phase_tool["dedup_publish"](project, manifest, catalog)
+    commit(project, "record the two-plan approval")
+    if selection == "invalid":
+        # Even an internally consistent pointer cannot make this a SHA-256 digest.
+        decision(guard(project, "codex"), "approval")
+        return
+    decision(guard(project, "codex"))
+    for change in ({"prerequisites_sha256": "b" * 64}, {"unexpected": True}, {"version": True}):
+        manifest.write_bytes(phase_tool["dedup_bytes"]({**catalog, **change}))
+        commit(project, "alter the manifest without updating the approved pointer")
+        decision(guard(project, "codex"), "approval")
+    manifest.write_bytes(phase_tool["dedup_bytes"](catalog))
+    second.write_text("Changed second plan\n")
+    commit(project, "change the second plan after approval")
+    decision(guard(project, "codex"), "approval")
 
 
 def test_guard_reapproval_uses_committed_plan_set(project, install):
