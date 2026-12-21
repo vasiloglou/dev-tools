@@ -1,0 +1,77 @@
+{
+  "format": "milestone-phase/2",
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "plan_record": "001-plan.md",
+  "plan_record_sha256": "7b664b68825e9d1134bad5784b5154ba0c438c39d4103d3aef0c884f5356ba32",
+  "branch": "codex/parallel-roadmap-phases",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "parallel-roadmap-phases",
+  "phase": "phase-1",
+  "plan_sha256": "bde1c3bd43e3687da647b87128bdf0b5a1491a0879a1561a1746aaa67c617862",
+  "spec_sha256": "263a87847a49faaf92c760c122c8143d741eaaa6be5d84ed5aa77c56383dc593",
+  "decision": "owner approved",
+  "delegation_sha256": null,
+  "hook_exception": null,
+  "base_branch": "main",
+  "paths": [
+    "skills/milestone/process-roadmap",
+    "devtools/build_plugins.py",
+    "devtools/plugin_parity.py",
+    "devtools/plugin_inventory.json",
+    "devtools/PLUGIN_VERSION",
+    "docs/phase.html",
+    "docs/milestone.html",
+    "plugins/dvtm",
+    "plugins/dvtp",
+    ".claude-plugin/marketplace.json",
+    ".devtools/components",
+    ".devtools/reach-evidence.json",
+    "tests/test_process_roadmap.py",
+    "tests/test_plugins.py",
+    "tests/test_dispatch_delivery.py",
+    "tests/test_plugin_parity.py",
+    "tests/fixtures/plugin-parity/cells.json"
+  ],
+  "ruling_sha256": "fdf489ee5feeb91d2b7c6b0c23abc5a315384a2e54c483fbf841328f36c0d696",
+  "previous": null,
+  "dependencies": {},
+  "obligations": {
+    "O1": [
+      "O1",
+      "G1-graph",
+      "G1-readiness",
+      "G1-effects",
+      "G1-model",
+      "G1-reader"
+    ],
+    "O6": [
+      "G1-route",
+      "G1-parity",
+      "G1-legacy",
+      "G1-build",
+      "G1-index"
+    ]
+  },
+  "requirements": {
+    "O1": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_selected_phase_preview",
+    "G1-graph": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_selected_phase_graph",
+    "G1-readiness": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_selected_phase_readiness",
+    "G1-effects": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_selected_phase_effects",
+    "G1-model": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py::test_selected_phase_model",
+    "G1-reader": "uv run --no-project --python 3.11 python plugins/dvtm/skills/process-phase/scripts/phase_tool.py reader-audit --source skills/milestone/process-roadmap/scripts/roadmap.py --reader read_phase_inputs --consumer phase_eligibility --body-parameter body --format json",
+    "G1-route": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugins.py tests/test_dispatch_delivery.py -k 'roadmap_preview_invocations or (paired_workflow_guard and process-roadmap) or (paired_explicit_permissions and process-roadmap) or synced_phase_preview'",
+    "G1-parity": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugin_parity.py -k 'roadmap_probe_rejects_missing_refusal or selected_phase_probe'",
+    "G1-legacy": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py tests/test_tools.py -k 'early_duckdb_preview or resume_journey or another_phase_can_be_activated_once_the_roadmap_was_finished or progress_roadmap_restart_and_complete'",
+    "G1-build": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base origin/main",
+    "G1-index": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "trigger": "After each plugin rebuild and at close on beast-3",
+      "reason": "Verify generated delivery outside the first preview check"
+    }
+  }
+}

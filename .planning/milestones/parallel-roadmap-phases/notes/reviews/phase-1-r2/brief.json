@@ -1,0 +1,244 @@
+{
+  "base": "585e0b33109fbdab6b7a760a3d0ee7d2cffec896",
+  "base_commit": "585e0b33109fbdab6b7a760a3d0ee7d2cffec896",
+  "claims": [
+    "The two plugins select the correct workflow and preserve legacy operations.",
+    "Malformed inputs are rejected and no unavailable, stale or conflicting observation grants a slot.",
+    "Preview reads committed data without effects and never launches work."
+  ],
+  "created": "2026-12-21T17:22:04.093153+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-1-r2/diff.patch",
+      "sha256": "ce164492dba0095069be7b6ff3e18754a4335a6c0d3ec2ae7183e37915be3a02"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "1bda3cf1f43aa5813a3294ec472e2db9252b1b198a62d8e304a0f6de90c9229d"
+    },
+    {
+      "path": ".devtools/components/modules/_root.md",
+      "sha256": "f9ca285cdcd5cc8b3409ac04f341572f7798d6543d897a6f7e4b91b78f5c2472"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "a26b14fcfaf5c5398fd859d378c95af725482b3a8dadb730519d0eb056a9a2f3"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/ci-local.json",
+      "sha256": "66970f4a8c2a7a1345557552a45723f05a34abe669f4d01e03d511f06d60579e"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtm.json",
+      "sha256": "8167d62fab874db5fe7e83d3cc2a1ed54697e2e17d40b9c3d8c0274d7b22d32a"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtp.json",
+      "sha256": "d77460c89b8c5575bb93d58868459a3f0ce3366a088a5a5b5a4a9c45c8b710e4"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "9903bf25469d1831d6483863ffc607e1fddfb655019c27e59a0ad0463b7cf239"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "2b6f0b3c3164dbc5ddf978dfa94ffa4f44f8b9264e01ed792c85f2214b960673"
+    },
+    {
+      "path": ".devtools/reach-evidence.json",
+      "sha256": "6159f2f98ad96303d09d1fa9ad9acdfc50a58b04a2f77680abc3aaa794dc7fa9"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/evidence/phase-1/initial-reading/BRIEF.md",
+      "sha256": "d3977c2064496d4b5c7a8491c345575e4def2545f2c7dfd5d1af03a2c8db0c56"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/evidence/phase-1/initial-reading/FINDINGS.md",
+      "sha256": "95f1483280894a62dd97a7c8bec92734bb8962748e1334273caccd862819ba4e"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/evidence/phase-1/initial-reading/brief.json",
+      "sha256": "2c926f5664063f27853957a77178fa03c87d908ffd48ae1005286c7a4a0633be"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/evidence/phase-1/initial-reading/review.md",
+      "sha256": "7a7f47eacf6dee9a6835489e2c4b036786fdc0f85ad155f4fb808fc7abf11b89"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/evidence/phase-1/initial-reading/run.json",
+      "sha256": "db38b8f59819350971e816a72d00d1eff2de104acbb604ec3ca0d5c13367b999"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/evidence/phase-1/model-comparison.md",
+      "sha256": "12df82429d402861a4202bd212712daa36ed93fb7056428c45d45768618b31c6"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/evidence/phase-1/model-results.json",
+      "sha256": "d6fcaf5f10ae872c91101dcfcb6183bd9f3467a8936172a3e7d6bb3a5272ab8e"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/evidence/phase-1/verification.json",
+      "sha256": "5699930e72e1d9d4505d4ef18c2d86f5413c504254a618745c8b12af83b4ff6d"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/phase-1-REACH-START.json",
+      "sha256": "5678e8cf3adeec757290b603d10b9bcf005b5d5ac25513c11e6fcfc539cfcf46"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/phase-1-progress.json",
+      "sha256": "5cd5c9b43ae0da9131d8c5f784606ae4d4dc7d4f6a9c157adbcad9ea48ff27bc"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-1-r1/BRIEF.md",
+      "sha256": "95e7301713d50b7f6fd4f07dab486ab369ab95281363b7a3728bb1aaa294bf29"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-1-r1/FINDINGS.md",
+      "sha256": "5ba64cbe02d82644ff3353c8bd090cd87b53a773fa95a57bbd64f7902914e092"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-1-r1/brief.json",
+      "sha256": "2e822860be361cb4481a6d76a699f3978fa22e71b143c4480ada3a254c79f7e1"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "e2366ae6faaa13b21d675c97ef797b76d767affac494952f0f6f4540ac2d2a01"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-1-r1/review.md",
+      "sha256": "8d2b133487556e9a9c164a7a9b4cf713225ed89c8234f6d86d0dd5a7847f0609"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-1-r1/run.json",
+      "sha256": "752fc5bda667c56c3ff60d0500b54607c123f16460ccc0174b4db811687232d2"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "5c4a143e5b3305de27e0a1415e559b392899dedb99bc2f0d12286ac8e45b1a48"
+    },
+    {
+      "path": "devtools/build_plugins.py",
+      "sha256": "611cd4e2fc124bdcf90a901f8d6d46a09c2ba879a869a3b73b0c3953e3a93596"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "4ae80cc82f3d6d4bfc5cacbbc6a5ad1e69f1ed407cd3777f0caf8444fc82ae9f"
+    },
+    {
+      "path": "devtools/plugin_inventory.json",
+      "sha256": "4f092deb2012d1194caf2d723fa9e9004c69cf758802b3309bb5c56268c9585d"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "b5684f4a352859018aa3e8304883e038f2efba83ffc6844f06e35bb619ba6364"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "e34257575e35fd1c6b4ed455ffa3784cb30840126c75bb412233c9b5c473890d"
+    },
+    {
+      "path": "docs/milestone.html",
+      "sha256": "c7822083308b4199c02afd1186d42a2c46b20aff2a56277c8b12eea6fd0a2738"
+    },
+    {
+      "path": "docs/phase.html",
+      "sha256": "5bac45c59388c976e07b81c229e43edfe611f60c37ad500a6db53b4b85906470"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "343fc0bf38da3cff260ebcfad710a0264f5583852d0717ef405751b8d72cec72"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap/SKILL.md",
+      "sha256": "7aac39f622d475e7803cff0a9a696efe0b6ff120c26ce1b10405e746f2a88681"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap/phase-preview/model.orm.json",
+      "sha256": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap/references/preview.md",
+      "sha256": "9e56a52a6f6bfac918697642fa6f9934150a4c29287fd2c98b582bb97be175e0"
+    },
+    {
+      "path": "plugins/dvtm/skills/process-roadmap/scripts/roadmap.py",
+      "sha256": "30d967f6930f8d3c3669676216c8c73dfdd3cedbcf408c7d14e3526b16794b07"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "f8027d74c874ac0766d475f680b3ff67af7a41b1a3245ee9a4f88e485bc978ae"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap/SKILL.md",
+      "sha256": "f06041e26a1a3f02e22b6ab94f780b7bc584a6201e997770306354e7d6499428"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap/phase-preview/model.orm.json",
+      "sha256": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap/references/preview.md",
+      "sha256": "9e56a52a6f6bfac918697642fa6f9934150a4c29287fd2c98b582bb97be175e0"
+    },
+    {
+      "path": "plugins/dvtp/skills/process-roadmap/scripts/roadmap.py",
+      "sha256": "30d967f6930f8d3c3669676216c8c73dfdd3cedbcf408c7d14e3526b16794b07"
+    },
+    {
+      "path": "skills/milestone/process-roadmap/SKILL.md",
+      "sha256": "1d7928bb860a4f9671a4bade5cb3a3bc01b6f5303ddbc595891d0267739d413e"
+    },
+    {
+      "path": "skills/milestone/process-roadmap/phase-preview/model.orm.json",
+      "sha256": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66"
+    },
+    {
+      "path": "skills/milestone/process-roadmap/references/preview.md",
+      "sha256": "9e56a52a6f6bfac918697642fa6f9934150a4c29287fd2c98b582bb97be175e0"
+    },
+    {
+      "path": "skills/milestone/process-roadmap/scripts/roadmap.py",
+      "sha256": "30d967f6930f8d3c3669676216c8c73dfdd3cedbcf408c7d14e3526b16794b07"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "73f0074f417dc95ca940aa22e8a3517c282b2bfca40a2e3130ec84d9e3808d69"
+    },
+    {
+      "path": "tests/test_dispatch_delivery.py",
+      "sha256": "95457917a6c74596d0d88d8aea1c0bb31aceecf293bf69b06a7ac746a1143438"
+    },
+    {
+      "path": "tests/test_plugin_parity.py",
+      "sha256": "80f4ce195b3ed8351dad6613e4270875a2710cac7300f16521647e50a0926415"
+    },
+    {
+      "path": "tests/test_plugins.py",
+      "sha256": "a1da071418b8a0925740dcde5d9b4f25073c74c550e86d405a671264de96cf58"
+    },
+    {
+      "path": "tests/test_process_roadmap.py",
+      "sha256": "ef73af4841509e6b412238347963282fc378a3f8efb68437bf5a023fea7c16c1"
+    },
+    {
+      "path": "tests/test_release_plugins.py",
+      "sha256": "26e8ac955633c66be677d0b54911d0b8e52587b72dba881dd76bce7528b78708"
+    },
+    {
+      "path": ".planning/milestones/parallel-roadmap-phases/notes/phase-1-spec.md",
+      "sha256": "263a87847a49faaf92c760c122c8143d741eaaa6be5d84ed5aa77c56383dc593"
+    }
+  ],
+  "head": "db601162293b9e56b3315107c552e9db188ad510",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "prior_patches": [
+    ".planning/milestones/parallel-roadmap-phases/notes/reviews/phase-1-r1/diff.patch"
+  ],
+  "question": "Can the committed #248 Phase 1 diff violate the approved spec? This is the one authorized repair follow-up. Focus on the four reproductions from phase-1-r1 and the changed lines since c90673af. Verify their fixes and any regression they introduced. Keep the answer concise, targeting two minutes. Read the shared source once and verify matching generated copies by digest. Concentrate on concrete wrong results for explicit selection, observed readiness and offline routing. Read-only inspection only. No project execution or tests on this Mac, no SSH. Supply exact inputs for driver reproduction on beast-3. Label each finding F1., F2. etc on its own line. End with VERDICT: APPROVE or VERDICT: CHANGES_REQUESTED.",
+  "subject": "phase",
+  "version": 1
+}

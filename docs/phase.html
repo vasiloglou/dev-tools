@@ -156,6 +156,10 @@
     </li>
     <li>
       <h3>Verify</h3>
+      <p>For example, with owner approval, run focused requirement checks and a
+        distinct focused regression for each of 17.1 through 17.5. Run the full regression once
+        on 17.6 with all five accepted inputs and its own changes. Bind results to the exact
+        tested revision. Keep the usual regression unless the owner approves this schedule.</p>
       <p>For a changed structured Python reader, the owner selects its file and
         the function that consumes it. From the project root use the installed
         <code>phase_tool.py reader-audit --source REL.py --reader NAME --consumer NAME</code>
@@ -568,6 +572,26 @@ outside allowlist: tests/acceptance/p03_size_report/test_report_cli.py
 <section><div class="wrap">
   <div class="section-head">
     <h2>Phases do not have to run in order</h2>
+    <h3 id="phase-preview">Preview a selection</h3>
+    <p>Use the provider selected for your client on the phase workflow. Either plugin accepts both commands.</p>
+    <pre class="code">/dvtp:process-roadmap phases=17.2,17.3 preview
+/dvtm:process-roadmap phases=17.2,17.3 status</pre>
+    <p>Both read committed <code>ROADMAP.md</code> and <code>STATE.md</code> at HEAD. If 17.3 needs unfinished
+      17.2, include both. Exit 0 shows <code>waiting=17.2</code> on 17.3. Selecting 17.3 alone exits 2
+      with <code>error missing-prerequisite</code> and no rows. Invalid IDs, cycles and route conflicts also exit 2.</p>
+    <p>Compare <code>recorded</code> with <code>verified</code> even when <code>graph=eligible</code>.
+      Read <code>scope</code>, <code>conflict</code>, <code>holds</code> and <code>next</code> before acting.
+      Standalone calls show <code>free=?</code> and <code>worker=?</code> and cannot see private holds.
+      A provisional <code>slot</code> grants no authority. Neither command writes, locks or starts work.</p>
+    <p>Use the selected plugin’s <code>bin/dvt-python</code> or the synced <code>.devtools/bin/dvt-python</code>
+      with the matching reader. See the <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/references/preview.md#selected-roadmap-phases">launcher paths and report fields</a>.</p>
+    <h3>Run a selection</h3>
+    <p>This example assumes four free slots, verified 16.5, disjoint writes and approved delegation.</p>
+    <pre class="code">/dvtp:process-roadmap phases=17.1,17.2,17.3,17.4,17.5,17.6 run workers=4 auto=true</pre>
+    <p>Start 17.1, 17.2, 17.4 and 17.5. Once 17.2 integrates, 17.3 can start while the others run.
+      Hold 17.6 until all five inputs verify. Either plugin needs a
+      <a href="coders.html#trusted-supervisor">qualified Codex supervisor</a>.
+      Claude Code can preview. Its execution request exits 2 before launch.</p>
     <p>The roadmap numbers phases, but only the <em>depends on</em> line of each phase decides what can start. Two phases that depend on the same finished phase are independent, and either can go first. Starting out of numeric order takes a one-line decision on record, so the choice is visible later.</p>
   </div>
   <div class="two">

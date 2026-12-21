@@ -1,0 +1,58 @@
+import json,sys
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()/"tests"))
+from test_process_roadmap import story, numbered, numbered_integration, dispatch_api, NUMBERED, git, phase_rows
+
+def test_close(numbered,dispatch_api):
+ s=numbered()
+ a,b,c,d,e,z=NUMBERED
+ h=numbered_integration(s,dispatch_api,NUMBERED)
+ h.run_grant()["workers"]=4
+ trace=dict(base=s.head,events=[],checked={},regressions=[])
+ launch,check,release=h.launch,h.verify_integration,h.release
+ def begin(t):
+    key=t["phase"]
+    trace["events"].append("+"+key)
+    return launch(t)
+ def wait(handles):
+    order=[b,c,a,d,e,z]
+    handle=min((t for t in h.tickets if t["attempt"] in handles),key=lambda t:order.index(t["phase"]))
+    return {"attempt":handle["attempt"]}
+ def validate(t,parent,topic,merge):
+    key=t["phase"]
+    tested=h.accepted[key]["proof"]["revision"]
+    diff=lambda rev:git(s.root,"diff","--name-only",rev,tested,"--","src").splitlines()
+    assert diff(t["tip"])==["src/p"+key[-1]+"/out"]
+    assert git(s.root,"rev-list","--parents","-1",merge).split()==[merge,parent,topic]
+    marker=json.loads(git(s.root,"show",tested+":.planning/"+key+"-DVT-VERIFICATION.json"))
+    regression=marker["regression"]
+    assert regression==h.schedules[key]["regression"]
+    subjects=NUMBERED if regression=="full" else (key,)
+    for k in subjects:
+        path=":src/p"+k[-1]+"/out"
+        assert git(s.root,"show",merge+path)==git(s.root,"show",tested+path)==k
+    trace["regressions"].append(regression)
+    trace["checked"][key]=dict(start=t["tip"],tested=tested,merge=merge,inputs=sorted(t["pins"]),protected=diff(s.head),own=diff(t["tip"]))
+    return check(t,parent,topic,merge)
+ def end(slot):
+    trace["events"].append("-"+slot)
+    return release(slot)
+ h.launch,h.wait,h.verify_integration,h.release=begin,wait,validate,end
+ out=h.execute()
+ assert out[0]==0 and len(h.released)==6,(out,trace)
+ assert len(set(h.binding(t["phase"])["agent"] for t in h.tickets))==6
+ assert trace["events"][:6]==["+"+k for k in (a,b,d,e)]+["-"+b,"+"+c]
+ assert trace["events"][-2:]==["+"+z,"-"+z]
+ assert trace["checked"][c]["start"]==h.accepted[b]["merge"]
+ assert trace["checked"][z]["inputs"]==list(NUMBERED[:5])
+ assert trace["regressions"].count("full")==1 and trace["regressions"][-1]=="full"
+ assert not dispatch_api.companions()[1].roadmap_book(s.root/".git")["owners"]
+ assert h.execute("resume")[0]==0 and len(h.tickets)==len(h.released)==6
+ tip=git(s.root,"rev-parse","integration")
+ old=h.accepted[b]["proof"]
+ s.host["proofs"][b]=dict(old,report_sha256="0"*64)
+ stale=h.execute("resume")
+ assert stale[0]==1 and all(k+" held stale completion" in stale[1] for k in (b,c,z)),stale
+ assert len(h.tickets)==len(h.released)==6 and git(s.root,"rev-parse","integration")==tip
+ trace["restart"]=stale[1].splitlines()
+ Path(__file__).with_name("events.json").write_text(json.dumps(trace,indent=2)+"\n")

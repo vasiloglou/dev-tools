@@ -1,0 +1,49 @@
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path.cwd()/"tests"))
+from test_governed_completion import candidate, save, ok, cli, git, put, CHECK, refused
+def test_inherited(tmp_path):
+    scenario = "inherited"
+    """F2. Distinguish historical target evidence from a new claim or a merge resolution."""
+    # These paths count for attribution. Keep them outside the indexed src package
+    # so introducing a module does not independently require a catalog change.
+    if scenario in ("concurrent", "inherited", "drop"):
+        root, gate, record, companion = candidate(tmp_path.resolve())
+        save(root)
+        ok(cli(root, gate, "verify", "--range", "target..main"))
+    else:
+        root, package, *_ = procedural(tmp_path.resolve())
+        gate = review_gate(package)
+        put(root, "product/main.py", "value = 1\n")
+        save(root)
+    git(root, "switch", "-qc", "feature", "main^" if scenario in ("inherited", "drop") else "target")
+    put(root, "product/tests/feature.py", "other = 2\n")
+    save(root)
+    git(root, "merge", "--no-ff", "--no-commit", "main")
+    if scenario == "drop":
+        git(root, "rm", "-qf", companion)
+    elif scenario == "novel":
+        put(root, "product/resolution.py", "combined = 3\n")
+    if scenario in ("inherited", "drop"):
+        staged = cli(root, CHECK, "--staged")
+        if scenario == "drop":
+            refused(staged, "retain prior")
+        else:
+            ok(staged)
+    save(root, "Merge target", credit=False)
+    assert git(root, "rev-parse", "HEAD^2") == git(root, "rev-parse", "main")
+    # First-parent range isolates the merge from target-only history on the earlier feature commit.
+    revisions = "HEAD^1..HEAD" if scenario in ("inherited", "drop") else "main..HEAD"
+    result = cli(root, gate, "verify", "--range", revisions)
+    checked = cli(root, CHECK, "--range", revisions)
+    if scenario == "novel":
+        refused(result, "Coded-By")
+        refused(checked, "Coded-By")
+    elif scenario == "drop":
+        refused(result, "retain prior")
+        refused(checked, "retain prior")
+    else:
+        assert [result.returncode, checked.returncode] == [0, 0], (result.stderr, checked.stderr)
+        assert "governed range checked" in result.stdout
+
+
