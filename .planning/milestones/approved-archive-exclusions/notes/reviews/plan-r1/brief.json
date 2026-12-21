@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-21T18:47:19.730798+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/approved-archive-exclusions/notes/approved-archive-exclusions-plan.md",
+      "sha256": "f90ccd105000289262cd1fab826755418a1c394d360f391bed8aaa427e380a3c"
+    }
+  ],
+  "head": "125ea91a7c77f49a16ae630a0092327db9fe20bb",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can this plan meet #238 through the installed readers while retaining the excluded vendor, source root, approval and retarget protections? Review by reading only. Do not run commands that execute project code or tests, modify files or access remote services.",
+  "subject": "plan",
+  "version": 1
+}

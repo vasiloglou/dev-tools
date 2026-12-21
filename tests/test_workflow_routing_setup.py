@@ -2567,7 +2567,8 @@ def test_codex_observer(project, install, workflow, codex):
     applied = snapshot(project)
     doctor_ok = setup(project, "doctor", *locators, entry=entry)
     check_exit(doctor_ok, 0)
-    assert "PostToolUse and Stop observer" in doctor_ok.stdout
+    assert "UserPromptSubmit and PostToolUse/Stop observer configured" in doctor_ok.stdout
+    assert "and PostToolUse and" not in doctor_ok.stdout  # pr-243-r2 F9: "and" once per status line
     check_exit(setup(project, "apply", *args), 0)
     assert snapshot(project) == applied
 

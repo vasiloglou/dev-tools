@@ -1,0 +1,69 @@
+{
+  "base": "34e4d29ae1ee08f69c7cc473b0a11c486c1be51a",
+  "base_commit": "34e4d29ae1ee08f69c7cc473b0a11c486c1be51a",
+  "claims": [],
+  "created": "2026-12-21T18:36:51.236092+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/generated-scope-pins/notes/reviews/phase-3-r1/diff.patch",
+      "sha256": "9ca2db4399f60be132ee6b183045dc78a086b3abcbff05b747cc42b0ea773ea7"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtm.json",
+      "sha256": "48f204610134ca59c6fd5c953731f1fa8660c22307227884662c16c775b46a01"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtp.json",
+      "sha256": "25c72f0d07f2853549f2fe1b3cc4e24f4809f2fe9c8c8b279e9068036b2d146c"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "773ab97eb2ee483dd695ecd947ac03fdfaa716d3754a1132c62c490afe578b7e"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "0a59372bbb2454f0ea11eca8967984cd67ef41bbe730697be1cdac3dbb7342ce"
+    },
+    {
+      "path": ".planning/milestones/generated-scope-pins/evidence/phase-3/scope-digest.md",
+      "sha256": "8896f2fafb0cd9128d7b8eeb4ffe9652327a6784b4286ae11255d8ae1ae617d6"
+    },
+    {
+      "path": ".planning/milestones/generated-scope-pins/notes/auto-intake.md",
+      "sha256": "ece09023957ecffce909f996c36bd63a568565d39a1dc02bcebadb7c50a54127"
+    },
+    {
+      "path": ".planning/milestones/generated-scope-pins/notes/phase-3-owner-waivers.md",
+      "sha256": "6d7d48222e95ccd8da38ee731bdc45a238e941f0caf4eb50e5bf32531b001ef8"
+    },
+    {
+      "path": ".planning/milestones/generated-scope-pins/notes/phase-3-reach-start.json",
+      "sha256": "75f18db35afc862462289a3c178ec4a883a36c51dc459d82fd04cbe0e2244e49"
+    },
+    {
+      "path": ".planning/milestones/generated-scope-pins/notes/phase-3-ruling.md",
+      "sha256": "e9e310319078bb2f849bcbc4580750be77f6cbf61b072a10f4bbf822fb4b9c72"
+    },
+    {
+      "path": ".planning/milestones/generated-scope-pins/notes/phase-3-spec.md",
+      "sha256": "a62f210f57f5114e65c815c4321b70e3ea12f62c68958ede4255048d52a2275d"
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "sha256": "e0f3b70dd6918b66b86652b556767ad440f67f38e42512f5d2aabcc36bccbd48"
+    },
+    {
+      "path": "docs/components.html",
+      "sha256": "02c08bb729cd8e0bcfbea7d43d71f79a6b953369462928e4ca715587c1a1e7de"
+    }
+  ],
+  "head": "cb6b55e3f711cae2e1aba3a0d3b151774279571d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Does this diff move only plugins/dvtm and plugins/dvtp to the paths pin with correct digests and matching rulings, leave every other row content-pinned, and do CONTRIBUTING.md and docs/components.html now describe accurately when an approval is and is not needed (including ci_local.sh, scope-refresh and the routine proof regeneration the evidence records)? Is the evidence's reading of its own runs honest?",
+  "subject": "phase",
+  "version": 1
+}

@@ -47,6 +47,14 @@ def fire(repo, event, payload):
     return outputs
 
 
+def hook_python(repo):
+    """The interpreter the installed hooks run, which the directive names outside a synced launcher."""
+    result = subprocess.run('"${DVT_PYTHON:-python3}" -I -c "import sys; print(sys.executable)"', shell=True,
+                            cwd=repo, capture_output=True, text=True, timeout=5)
+    check_exit(result, 0)
+    return result.stdout.strip()
+
+
 def route(repo, *args, session=None):
     """Run prompt.py as the model's Bash call does: Claude Code sets the session for its tools."""
     env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CODE_SESSION_ID"}
@@ -74,8 +82,8 @@ class Session:
         fire(self.repo, "PostToolUse", {"session_id": self.id, "tool_name": name,
                                         "tool_input": tool_input, "tool_response": {}})
 
-    def stop(self):
-        fire(self.repo, "Stop", {"session_id": self.id, "stop_hook_active": False})
+    def stop(self, continued=False):
+        fire(self.repo, "Stop", {"session_id": self.id, "stop_hook_active": continued})
 
 
 def report(repo):
@@ -422,13 +430,13 @@ def test_r1_f2_codex_missing_observer_leaves_turns_unsettled(project, install): 
 
 
 def test_r1_f3_second_stop_stays_in_its_turn(project, install):  # noqa: F811
-    """F3: a blocked Stop hook lets Claude continue; the turn keeps its rows until the next receipt."""
+    """F3: a blocked Stop hook lets Claude continue; its Stop says so, and the turn keeps those rows."""
     s = opted_in(project, install)
     declare(s, s.submit("fix it"), ISSUE)
     s.tool("Skill", {"skill": ISSUE})
     s.stop()
     s.tool("Edit", {"file_path": "README.md"})
-    s.stop()
+    s.stop(continued=True)
     declare(s, s.submit("and the next one"), f"continue:{ISSUE}")
     s.stop()
     assert verdicts(project) == ["routed", "routed"]
@@ -1187,7 +1195,12 @@ def test_codex_dollar_invocation_without_skill_read_stays_mismatch(project, inst
 
 @pytest.mark.parametrize("harness", ["claude", "codex"])
 def test_directive_requires_every_turn_and_uses_dvt_python(project, install, harness):  # noqa: F811
-    """Directive uses "${DVT_PYTHON:-python3}" when no synced launcher exists and requires declaring in every turn."""
+    """Without a synced launcher the directive names the hook's interpreter and requires declaring in every turn.
+
+    Issue 246 (close F2 remainder): a command that starts with "${DVT_PYTHON:-python3}" is not admitted by a
+    Claude Code prefix allow rule, so plugin delivery names the absolute interpreter path instead.
+    """
+    python = hook_python(project)
     s = opted_in(project, install) if harness == "claude" else codex_opted_in(project, install)
     fn = fire if harness == "claude" else codex_fire
     assert not (project / ".devtools/bin/dvt-python").exists()
@@ -1198,7 +1211,8 @@ def test_directive_requires_every_turn_and_uses_dvt_python(project, install, har
         return json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])
 
     def check_common(text):
-        assert 'Run: "${DVT_PYTHON:-python3}" .devtools/workflow-routing/prompt.py declare' in text
+        assert f"Run: {python} .devtools/workflow-routing/prompt.py declare" in text
+        assert os.path.isabs(python) and "${" not in text
         assert ".devtools/bin/dvt-python" not in text
         assert " python3 " not in text
         lower = text.lower()
@@ -1231,7 +1245,7 @@ def test_directive_requires_every_turn_and_uses_dvt_python(project, install, har
 
 @pytest.mark.parametrize("harness", ["claude", "codex"])
 def test_close_f2_directive_prefers_synced_launcher(project, install, harness):  # noqa: F811
-    """Close F2: directive uses .devtools/bin/dvt-python when regular and executable, else "${DVT_PYTHON:-python3}"."""
+    """Close F2: directive uses .devtools/bin/dvt-python when regular and executable, else the hook's interpreter."""
     delivery = ("disabled", "sync") if harness == "claude" else ("sync", "disabled")
     args, _ = install("milestone", *delivery)
     check_exit(setup(project, "apply", *args), 0)
@@ -1257,7 +1271,7 @@ def test_close_f2_directive_prefers_synced_launcher(project, install, harness): 
     launcher.chmod(0o644)
     tok2, text2 = submit_route("What does this module do?")
     assert (
-        f'Run: "${{DVT_PYTHON:-python3}}" .devtools/workflow-routing/prompt.py '
+        f"Run: {hook_python(project)} .devtools/workflow-routing/prompt.py "
         f"declare --token {tok2} --route <skill|continue:skill|read-only|clarify|none>."
     ) in text2
     assert ".devtools/bin/dvt-python" not in text2
@@ -1269,7 +1283,7 @@ def test_close_f2_directive_prefers_synced_launcher(project, install, harness): 
     launcher.symlink_to(target)
     tok3, text3 = submit_route("What does this module do?")
     assert (
-        f'Run: "${{DVT_PYTHON:-python3}}" .devtools/workflow-routing/prompt.py '
+        f"Run: {hook_python(project)} .devtools/workflow-routing/prompt.py "
         f"declare --token {tok3} --route <skill|continue:skill|read-only|clarify|none>."
     ) in text3
     assert ".devtools/bin/dvt-python" not in text3
@@ -1278,11 +1292,48 @@ def test_close_f2_directive_prefers_synced_launcher(project, install, harness): 
     launcher.unlink()
     tok4, text4 = submit_route("What does this module do?")
     assert (
-        f'Run: "${{DVT_PYTHON:-python3}}" .devtools/workflow-routing/prompt.py '
+        f"Run: {hook_python(project)} .devtools/workflow-routing/prompt.py "
         f"declare --token {tok4} --route <skill|continue:skill|read-only|clarify|none>."
     ) in text4
     assert ".devtools/bin/dvt-python" not in text4
     s.stop()
+
+
+@pytest.mark.parametrize("harness", ["claude", "codex"])
+def test_issue_246_f7_plugin_delivery_ignores_a_leftover_launcher(project, install, harness):  # noqa: F811
+    """pr-243-r2 F7: a leftover executable .devtools/bin/dvt-python is named only under sync delivery."""
+    s = opted_in(project, install) if harness == "claude" else codex_opted_in(project, install)
+    fn = fire if harness == "claude" else codex_fire
+    launcher = project / ".devtools/bin/dvt-python"
+    launcher.parent.mkdir(parents=True, exist_ok=True)
+    launcher.write_text("#!/bin/sh\nexit 1\n")
+    launcher.chmod(0o755)
+    out, = [o for o in fn(project, SUBMIT, {"session_id": s.id, "prompt": "What does this module do?"}) if o]
+    text = json.loads(json.loads(out)["hookSpecificOutput"]["additionalContext"])["route"]
+    assert f"Run: {hook_python(project)} .devtools/workflow-routing/prompt.py declare" in text
+    assert ".devtools/bin/dvt-python" not in text
+
+
+def _hook_setup():
+    import runpy
+    return runpy.run_path(str(Path(__file__).resolve().parents[1] / "skills/workflow-routing/scripts/hook_setup.py"))
+
+
+def test_issue_246_f8_an_inherited_observer_is_rejected_when_the_observer_is_off(tmp_path, monkeypatch):
+    """pr-243-r2 F8: with the observer off, an inherited routing observer fails, and PostToolUse may be unlisted."""
+    hs = _hook_setup()
+    root = tmp_path.resolve()
+    definitions = [{"SessionStart": [hs["startup_group"]("claude")], "UserPromptSubmit": [hs["group"]("claude")]}]
+    hooks = {event: [h for group in groups for h in group["hooks"]] for event, groups in definitions[0].items()}
+    view = dict(version=1, checkout=str(root), harness="claude", session="s", definitions=definitions, hooks=hooks)
+    monkeypatch.setenv("DVT_EFFECTIVE_HANDLERS", json.dumps(view))
+    assert hs["effective_handlers"](root, "claude", definitions, "s", guard=False) == view
+    observer = hs["observer_groups"]("claude", "d" * 64)
+    for event in ("PostToolUse", "Stop"):
+        inherited = dict(view, hooks=dict(hooks, **{event: observer[event]["hooks"]}))
+        monkeypatch.setenv("DVT_EFFECTIVE_HANDLERS", json.dumps(inherited))
+        with pytest.raises(ValueError, match="Inspect effective session handlers"):
+            hs["effective_handlers"](root, "claude", definitions, "s", guard=False)
 
 
 # --- Close review round close-r1: F10 and F5 -------------------------------------
@@ -1342,12 +1393,90 @@ def test_close_r1_f10_follow_up_keeps_active_skill_across_no_skill_turns(project
     assert receipts[tok_after_ro] == ISSUE
     assert receipts[tok_after_clarify] == ISSUE
     assert receipts[tok_after_mismatch] is None
+    # Owner ruling on the second half (issue 246): a claim after a claim is unobservable, not routed.
     assert verdicts(project) == [
-        "routed", "routed", "lane", "routed",
-        "routed", "routed", "read-only", "routed",
+        "routed", "routed", "lane", "unobservable",
+        "routed", "routed", "read-only", "unobservable",
         "routed", "clarify", "routed",
         "routed", "mismatch", "mismatch",
     ]
+
+
+def test_close_r1_f6_rows_after_a_settled_turn_are_a_missed_receipt(project, install):  # noqa: F811
+    """Close-r1 F6: a turn whose prompt hook wrote no receipt shows as no-delivery and keeps the active skill."""
+    s = opted_in(project, install)
+    declare(s, s.submit("What does this do?"), "read-only")
+    s.tool("Read", {"file_path": "README.md"})
+    s.stop()
+    s.tool("Write", {"file_path": "README.md"})  # the next prompt's receipt was never written
+    s.tool("Bash", {"command": "make"})
+    s.stop()
+    assert verdicts(project) == ["read-only", "no-delivery"]
+
+    t = Session(project)
+    declare(t, t.submit("File an issue."), ISSUE)
+    t.tool("Skill", {"skill": ISSUE})
+    t.stop()
+    t.tool("Edit", {"file_path": "README.md"})
+    t.stop()
+    t.stop()  # a repeated Stop adds no turn
+    declare(t, t.submit("Keep going."), f"continue:{ISSUE}")
+    t.stop()
+    assert verdicts(project)[2:] == ["routed", "no-delivery", "routed"]
+
+
+def test_close_r1_f7_claude_read_only_turn_with_bash_is_unobservable(project, install):  # noqa: F811
+    """Close-r1 F7: Claude cannot class a shell command or subagent as a read, so it is unobservable, as in Codex."""
+    s = opted_in(project, install)
+    declare(s, s.submit("What changed?"), "read-only")
+    s.tool("Bash", {"command": "git log --oneline -5"})
+    s.stop()
+    token = s.submit("Which file?")
+    check_exit(route(project, "declare", "--token", token, "--route", "clarify", session=s.id), 0)
+    s.tool("Read", {"file_path": "README.md"})  # a read lands before the declaration's own Bash report
+    s.tool("Bash", {"command": "python3 .devtools/workflow-routing/prompt.py declare"})
+    s.stop()
+    declare(s, s.submit("Look around."), "read-only")
+    s.tool("Agent", {"prompt": "survey"})
+    s.stop()
+    declare(s, s.submit("And now?"), "read-only")
+    s.tool("Edit", {"file_path": "README.md"})
+    s.stop()
+    assert verdicts(project) == ["unobservable", "clarify", "unobservable", "mismatch"]
+
+
+def test_close_r1_f10_claims_alone_do_not_keep_a_turn_routed(project, install):  # noqa: F811
+    """Close-r1 F10, second half: routed once after an observed use; later claims alone are unobservable."""
+    s = opted_in(project, install)
+    declare(s, s.submit("File an issue."), ISSUE)
+    s.tool("Skill", {"skill": ISSUE})
+    s.stop()
+    for prompt in ("Keep going.", "And the tests.", "Push it."):
+        declare(s, s.submit(prompt), f"continue:{ISSUE}")
+        s.tool("Edit", {"file_path": "README.md"})
+        s.stop()
+    declare(s, s.submit("Once more."), f"continue:{ISSUE}")
+    s.tool("Skill", {"skill": ISSUE})
+    s.stop()
+    declare(s, s.submit("Finish."), f"continue:{ISSUE}")
+    s.stop()
+    assert verdicts(project) == ["routed", "routed", "unobservable", "unobservable", "routed", "routed"]
+
+
+def test_close_r1_f12_an_unreadable_journal_line_is_skipped(project, install):  # noqa: F811
+    """Close-r1 F12: one unparsable line no longer stops turn tokens; report counts it."""
+    s = opted_in(project, install)
+    declare(s, s.submit("What does this do?"), "read-only")
+    s.stop()
+    with open(journal(project) / "turns.jsonl", "ab") as out:
+        out.write(b'{"v":1,"kind":"tool"\n\xff\xfe not json\n[1,2]\n')
+    declare(s, s.submit("And this?"), "read-only")  # submit asserts a turn token is issued
+    s.stop()
+    assert verdicts(project) == ["read-only", "read-only"]
+    assert report(project)["skipped_lines"] == 3
+    text = route(project, "report")
+    check_exit(text, 0)
+    assert text.stdout.rstrip().endswith("3 unreadable journal lines skipped")
 
 
 def test_close_r1_f5_codex_other_tool_unobservable(project, install):  # noqa: F811
@@ -1478,3 +1607,156 @@ def test_pr243_r2_f6_no_receipt_without_a_directive(project, install, length):  
         assert "turn" not in context and receipts == []
     else:
         assert "turn" in context and len(receipts) == 1
+
+
+def test_issue_246_codex_line_breaks_separate_commands(project, install):  # noqa: F811
+    """#246 (pr-243-r2 F3): a line break ends a command, as a shell reads it."""
+    args, _ = install("milestone", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    s = CodexSession(project)
+    skill = "process-phase"
+    rel = f".agents/skills/{skill}/SKILL.md"
+
+    codex_declare(s, s.submit("Run the phase."), skill)
+    s.bash(f"set -e\ncat {rel}")
+    s.stop()
+
+    codex_declare(s, s.submit("Run the phase."), skill)
+    s.bash(f"cat README.md\necho {rel}")
+    s.bash(f"echo x # a comment\necho {rel}")
+    s.stop()
+
+    turns = report(project)["turns"]
+    assert [(t["used"], t["verdict"]) for t in turns] == [([skill], "routed"), ([], "mismatch")]
+
+
+def test_issue_246_codex_bash_flag_sets_unwrapped(project, install):  # noqa: F811
+    """#246 (pr-243-r2 F3): bash with combined or extra flags before -c is unwrapped."""
+    args, _ = install("milestone", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    s = CodexSession(project)
+    skill = "process-phase"
+    rel = f".agents/skills/{skill}/SKILL.md"
+    commands = [
+        f"bash -ec 'cat {rel}'",
+        f"bash -euo pipefail -c 'cat {rel}'",
+        f"bash -e -o pipefail -c 'cat {rel}'",
+        f"bash --noprofile --norc -c 'cat {rel}'",
+    ]
+    for command in commands:
+        codex_declare(s, s.submit("Run the phase."), skill)
+        s.bash(command)
+        s.stop()
+
+    codex_declare(s, s.submit("Run the phase."), skill)
+    s.bash(f"bash -o -c 'cat {rel}'")  # -c is the -o argument here: no script follows
+    s.stop()
+
+    turns = report(project)["turns"]
+    assert [(t["used"], t["verdict"]) for t in turns] == (
+        [([skill], "routed")] * len(commands) + [([], "mismatch")])
+
+
+def test_issue_246_codex_compound_command_keeps_the_other_commands(project, install):  # noqa: F811
+    """#246 (pr-243-r2 F4): a skill read joined to another command does not hide that command, and every skill read in it counts."""
+    args, _ = install("milestone", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    s = CodexSession(project)
+    skill, other = "process-phase", "process-milestone"
+    rel = f".agents/skills/{skill}/SKILL.md"
+
+    t1 = s.submit("Run the phase.")
+    s.bash(f"git commit -m x && cat {rel}")
+    codex_declare(s, t1, skill)
+    s.stop()
+
+    t2 = s.submit("Run the phase.")
+    s.bash(f"cd .agents/skills/{skill} && cat SKILL.md")
+    codex_declare(s, t2, skill)
+    s.stop()
+
+    t3 = s.submit("Run the phase.")
+    codex_declare(s, t3, skill)
+    s.bash(f"cat {rel} .agents/skills/{other}/SKILL.md")
+    s.stop()
+
+    turns = report(project)["turns"]
+    assert [(t["tools"][0], t["used"], t["verdict"]) for t in turns] == [
+        ("Bash", [skill], "unobservable"),
+        ("Skill", [skill], "routed"),
+        ("Bash", [skill, other], "mismatch"),
+    ]
+
+
+def _issue_246_turns(project, install, cases):  # noqa: F811
+    """Run one Codex turn per (command, before_declare) and return (used, verdict) per turn."""
+    args, _ = install("milestone", "sync", "disabled")
+    check_exit(setup(project, "apply", *args), 0)
+    s = CodexSession(project)
+    for command, before in cases:
+        token = s.submit("Run the phase.")
+        if before:
+            s.bash(command)
+        codex_declare(s, token, "process-phase")
+        if not before:
+            s.bash(command)
+        s.stop()
+    return [(t["used"], t["verdict"]) for t in report(project)["turns"]]
+
+
+REL = ".agents/skills/process-phase/SKILL.md"
+READ = (["process-phase"], "routed")
+MISSED = ([], "mismatch")
+HIDDEN = (["process-phase"], "unobservable")
+
+
+def test_pr249_r1_f1_escaped_and_quoted_line_breaks_do_not_end_a_command(project, install):  # noqa: F811
+    """pr-249-r1 F1: a line continuation or a quoted line break stays inside its command."""
+    cases = [
+        (f"cat \\\n  {REL}", False),
+        (f"cat \\\n{REL}", False),
+        (f"sed -n -e '\n' -e '1,50p' {REL}", False),
+        (f'echo "a\nb"\ncat {REL}', False),
+        (f"cat \"{REL}\" # it's\n", False),
+    ]
+    assert _issue_246_turns(project, install, cases) == [READ] * len(cases)
+
+
+def test_pr249_r1_f2_heredoc_bodies_are_not_commands(project, install):  # noqa: F811
+    """pr-249-r1 F2: the body of a heredoc is data, up to its delimiter line."""
+    cases = [
+        (f"tee notes.md <<'EOF'\ncat {REL}\nEOF", False),
+        (f"git commit -F - <<EOF\ncat {REL}\nEOF\necho done", False),
+        (f"cat <<-EOF | head\n\tcat {REL}\n\tEOF\ncat {REL}", False),
+        (f"cat <<< x\ncat {REL}", False),
+    ]
+    assert _issue_246_turns(project, install, cases) == [MISSED, MISSED, READ, READ]
+
+
+def test_pr249_r1_f3_substitutions_and_writes_are_other_commands(project, install):  # noqa: F811
+    """pr-249-r1 F3: substitutions and file writes keep the Bash row; the outer read and the subshell pop survive."""
+    cases = [
+        (f"cat {REL} <(git commit -m x)", True),
+        (f"cat {REL} `git commit -m x`", True),
+        (f"cat {REL} $(git commit -m x)", True),
+        (f'cat {REL} "$(git commit -m x)"', True),
+        (f"cat {REL} > src/app.py", True),
+        (f"cat {REL} &> out.txt", True),
+        (f"cat {REL} >/dev/null 2>&1", True),
+        (f"cat <(echo x) {REL}", False),
+        (f"(cd /tmp)>/dev/null\ncat {REL}", False),
+    ]
+    assert _issue_246_turns(project, install, cases) == [HIDDEN] * 6 + [READ] * 3
+
+
+def test_pr249_r1_f4_shell_flags_name_options_and_dry_runs(project, install):  # noqa: F811
+    """pr-249-r1 F4: an attached -o names an option; -n and noexec run no script."""
+    cases = [
+        (f"sh -oerrexit -c 'cat {REL}'", False),
+        (f"zsh -opipefail -c 'cat {REL}'", False),
+        (f"bash -n -c 'cat {REL}'", False),
+        (f"bash -nc 'cat {REL}'", False),
+        (f"bash -o noexec -c 'cat {REL}'", False),
+        (f"sh -onoclobber a b c 'cat {REL}'", False),
+    ]
+    assert _issue_246_turns(project, install, cases) == [READ, READ] + [MISSED] * 4

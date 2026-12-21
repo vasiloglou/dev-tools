@@ -184,7 +184,7 @@
         "skills/process-roadmap/agents/openai.yaml": "allow_implicit_invocation: false",
         "skills/process-roadmap/references/preview.md": "Roadmap preview format v1",
         "skills/process-roadmap/examples/derivation-backends.json": "prepared-derivations",
-        "skills/process-roadmap/references/dispatch.md": "Dispatch authorized milestones",
+        "skills/process-roadmap/references/dispatch.md": "Dispatch authorized roadmap work",
         "skills/process-roadmap/phase-preview/model.orm.json": "urn:dev-tools:roadmap:phase_preview",
         "skills/process-roadmap/scripts/dispatch.py": "@dispatch",
         "skills/process-roadmap/scripts/worker.py": "@worker",
@@ -403,13 +403,13 @@
   },
   "documents": {
     "skills/process-roadmap/SKILL.md": {
-      "dvtp": "f06041e26a1a3f02e22b6ab94f780b7bc584a6201e997770306354e7d6499428",
-      "dvtm": "7aac39f622d475e7803cff0a9a696efe0b6ff120c26ce1b10405e746f2a88681"
+      "dvtp": "5be12697c37a0f5218cd45664e309ea87cbf0b905a6ef7756721c2e06128afc6",
+      "dvtm": "f7416a75b375aa170c89f5fe2b74b0cc3bd7c5d74b3b6dd5b379652b016dccc0"
     },
     "skills/process-roadmap/agents/openai.yaml": "a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94",
-    "skills/process-roadmap/references/preview.md": "9e56a52a6f6bfac918697642fa6f9934150a4c29287fd2c98b582bb97be175e0",
+    "skills/process-roadmap/references/preview.md": "71d40828f1df8974cc8696ba323a4dfdb5a94dc22c9057476f6e9facd48b52c7",
     "skills/process-roadmap/phase-preview/model.orm.json": "c043803a1e2dad5adbd070e9f94e2159c610366a8cf6c0f7c484b138f6f8ca66",
-    "skills/process-roadmap/references/dispatch.md": "d770a4cee257003d95953def57cce569c54b4faeaaadd8e2b7f2ce96c674ff74",
+    "skills/process-roadmap/references/dispatch.md": "cf78f070a8b8526711f6444122548616e5944c76f582c72432cfa5be09f928d2",
     "skills/process-roadmap/examples/derivation-backends.json": "2d617d164b1da0000db9fdb97cd23e45ad7545c92ac9fd54b6910757bceccbe5",
     ".claude-plugin/plugin.json": {
       "dvtp": "2ae6e6a143a3ccc53882ef1c551e77e647d6e2d6433432ef117b9f61bfd0aa35",
@@ -439,7 +439,7 @@
       "dvtm": "741ce0b5e8e194c3de9907151099761baff6a0eb0590d11ac0e96e5daff2923d",
       "dvtp": "9752cc86f088998e0304b11472509fd758b19c31b62d6cb3a27cb76e58bea800"
     },
-    "skills/components/references/build.md": "65cd92fa4e89baefde3840f33b7a94a857d2c6fa35c60d1bf579a53a14340f47",
+    "skills/components/references/build.md": "19500f5ae5fc1244f16439651ffe8d1db66b67743569d34efb680edbb5be02f9",
     "skills/components/references/handoff-rules.json": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36",
     "skills/components/references/phase-branch-rules.json": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9",
     "skills/components/references/phase-prerequisite-rules.json": "f4d99ee2a0ace2b7e835b3e50ecb26942b878a2f27c02d722a872f109c1c2051",
@@ -643,8 +643,8 @@
       "dvtm": "ce7462ab7da40cfbe4ed4cdfe882b7c523ccd36f9a8ec432445dd4b78cc4225d"
     },
     "skills/workflow-routing/SKILL.md": {
-      "dvtp": "8285650d108ea1c417e9167f76962f1b82d3d48e857adf4837c4ef8a7eb795b7",
-      "dvtm": "c5460ae0034eb6984a1ee61f0ee647c9b4ad27fdc35cd137e5092f6fa949084c"
+      "dvtp": "4beb20e15272b48f7a3c9f17453e9bd9a21eace879662e7eebddd2e0afbb0c78",
+      "dvtm": "c9ed46775aa07bb531bd68510e51230f5c2c8b8aa7a96ad571d91584c9df016f"
     },
     "skills/commit-checks/references/feature-inventory.json": "8b27875f16a1c619d85790611e8821631f0819e6f25c3a2f13c7eed2c0679ca7"
   },

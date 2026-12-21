@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
 WORKFLOW_SHA256 = "ae9bcdde2200106bad932feb4fe715b3c9157077a6249566c6513dff00b689b0"
 # The independent case review includes owner assignments, both controls,
 # applicability, static content and the observed answers for every probe.
-CASE_SHA256 = "73f0074f417dc95ca940aa22e8a3517c282b2bfca40a2e3130ec84d9e3808d69"
+CASE_SHA256 = "c539579f384d4366415f3575849ffc27a184303501919baf9f2ba9d91c7bc331"
 CLIENTS = ("codex", "claude")
 MODES = {
     "phase": {"planning", "roadmap", "exposure"},
@@ -1427,7 +1427,9 @@ print(sys.argv[1])
             state["startup"]["groups"]["codex"]["hooks"][0]["timeout"] = 99
             forged = refused("invalid managed startup", api["receipt_state"], state)
             producer = {"type": "command", "command": "python3 usage_capture.py hook"}
-            definitions = [dict(hooks, Stop=[{"hooks": [producer, producer]}])]
+            # The observer is off here, so the view carries no routing observer (issue 246, F8).
+            definitions = [dict({k: v for k, v in hooks.items() if k != "PostToolUse"},
+                                Stop=[{"hooks": [producer, producer]}])]
             flat = {name: [h for group in groups for h in group["hooks"]]
                     for name, groups in definitions[0].items()}
             view = dict(version=1, session="synthetic", checkout=str(root), harness="codex",

@@ -33,6 +33,8 @@ JOURNAL_NAME = "turns.jsonl"
 LOCK_NAME = "turns.lock"
 MAX_TURNS = 1000
 FIXED_ROUTES = frozenset({"read-only", "clarify", "none"})
+# Tools a read-only turn may use that the observer cannot class as reads or writes.
+OPAQUE_READS = frozenset({"Bash", "other", "Task", "Agent"})
 READ_TOOLS = frozenset({
     "Read", "Grep", "Glob", "LS", "NotebookRead", "WebFetch", "WebSearch",
     "Skill", "TodoWrite", "ToolSearch", "AskUserQuestion",
@@ -726,25 +728,33 @@ def session_hash(session_id):
     return hashlib.sha256(session_id.encode("utf-8")).hexdigest()[:16] if isinstance(session_id, str) and session_id else None
 
 
-def directive(token, active=None, explicit=None, gate=None, root=None):
+def launcher(root, sync):
+    """The declaration's interpreter, as a literal a Claude Code prefix allow rule admits."""
+    if sync:
+        try:
+            synced = Path(root).resolve() / ".devtools/bin/dvt-python"
+            info = synced.lstat()
+            if (synced.resolve() == synced and stat.S_ISREG(info.st_mode)
+                    and bool(info.st_mode & 0o111) and os.access(synced, os.X_OK)):
+                return ".devtools/bin/dvt-python"
+        except TimeoutError:
+            raise
+        except (OSError, RuntimeError):
+            pass
+    # The interpreter running this hook is 3.11 or newer; plain python3 may not be.
+    exe = sys.executable
+    if exe and os.path.isabs(exe) and len(exe) <= 256 and shlex.quote(exe) == exe:
+        return exe
+    return '"${DVT_PYTHON:-python3}"'
+
+
+def directive(token, active=None, explicit=None, gate=None, python='"${DVT_PYTHON:-python3}"'):
     if explicit:
         route = explicit
     elif active:
         route = f"continue:{active} (default for follow-up; or <skill|read-only|clarify|none>)"
     else:
         route = "<skill|continue:skill|read-only|clarify|none>"
-    python = '"${DVT_PYTHON:-python3}"'
-    if root is not None:
-        try:
-            launcher = Path(root).resolve() / ".devtools/bin/dvt-python"
-            info = launcher.lstat()
-            if (launcher.resolve() == launcher and stat.S_ISREG(info.st_mode)
-                    and bool(info.st_mode & 0o111) and os.access(launcher, os.X_OK)):
-                python = ".devtools/bin/dvt-python"
-        except TimeoutError:
-            raise
-        except (OSError, RuntimeError):
-            pass
     return (f"Declare the route in every turn, including a read-only question or a short reply, "
             f"before any tool other than a read. Run: {python} .devtools/workflow-routing/prompt.py "
             f"declare --token {token} --route {route}. Gate: {gate or 'unknown'}. Routing grants no approval.")
@@ -832,47 +842,228 @@ READERS = frozenset({"cat", "head", "tail", "sed", "nl", "less", "more", "bat"})
 SHELLS = frozenset({"bash", "sh", "zsh"})
 
 
+PUNCTUATION = ";|&()<>"
+SHELL_ARG_OPTIONS = frozenset({"--rcfile", "--init-file"})
+_ATOMS = re.compile(r"<<<|&>>?|[<>]&|>\||<<-?|<>|>>|[<>]|&&|\|\||\|&|;;?|[&|()]")
+_WORD_END = frozenset(" \t\r\n;|&()<>")
+
+
+class _Script:
+    """A command's text for shlex, read as a shell reads its lines.
+
+    An unquoted, unescaped line break ends a command and reaches shlex as `;`, also
+    where a comment ends at it. A backslash line continuation is dropped, a quoted line
+    break stays in its word, and the body of a heredoc is skipped up to its
+    delimiter line.
+    """
+
+    def __init__(self, text):
+        self.text, self.at = text, 0
+        self.quote, self.escaped, self.prev = None, False, ""
+        self.heredocs, self.newline = [], False
+
+    def _line_end(self):
+        for delimiter, tabs in self.heredocs:
+            while self.at < len(self.text):
+                stop = self.text.find("\n", self.at)
+                stop = len(self.text) if stop < 0 else stop + 1
+                line, self.at = self.text[self.at:stop].rstrip("\n"), stop
+                if (line.lstrip("\t") if tabs else line) == delimiter:
+                    break
+        self.heredocs, self.prev = [], ";"
+        return ";"
+
+    def _heredoc(self):
+        at = self.at + 1
+        tabs = self.text[at:at + 1] == "-"
+        at += tabs
+        while self.text[at:at + 1] in (" ", "\t"):
+            at += 1
+        word, quote = [], None
+        while at < len(self.text):
+            ch = self.text[at]
+            if quote:
+                quote = None if ch == quote else quote
+                if quote:
+                    word.append(ch)
+            elif ch in "'\"":
+                quote = ch
+            elif ch == "\\":
+                at += 1
+                word.append(self.text[at:at + 1])
+            elif ch in _WORD_END:
+                break
+            else:
+                word.append(ch)
+            at += 1
+        if word:
+            self.heredocs.append(("".join(word), tabs))
+
+    def read(self, size=1):
+        if self.newline:
+            self.newline = False
+            return self._line_end()
+        while True:
+            ch = self.text[self.at:self.at + 1]
+            self.at += len(ch)
+            if not ch or self.quote == "'":
+                if ch == "'":
+                    self.quote = None
+                return ch
+            if self.escaped:
+                self.escaped = False
+                return ch
+            if ch == "\\":
+                if self.text[self.at:self.at + 1] == "\n":
+                    self.at += 1
+                    continue
+                self.escaped = True
+                return ch
+            if self.quote == '"':
+                if ch == '"':
+                    self.quote = None
+                return ch
+            if ch in "'\"":
+                self.quote = ch
+            elif ch == "\n":
+                return self._line_end()
+            elif (ch == "<" and self.prev != "<" and self.text[self.at:self.at + 1] == "<"
+                  and self.text[self.at + 1:self.at + 2] != "<"):
+                self._heredoc()
+            self.prev = ch
+            return ch
+
+    def readline(self):
+        stop = self.text.find("\n", self.at)
+        stop = len(self.text) if stop < 0 else stop + 1
+        line, self.at = self.text[self.at:stop], stop
+        self.newline = line.endswith("\n")
+        return line
+
+
 def _split_simple(command):
-    lex = shlex.shlex(command, posix=True, punctuation_chars=True)
+    """Split a shell command into simple commands, `(` and `)` marks, and `other` marks.
+
+    A process substitution `<(...)` or `>(...)` and a command substitution `$(...)`
+    are other commands: they add an `other` mark, and the command around them goes
+    on after their `)`. A redirection stays in its command as a token of its own.
+    """
+    lex = shlex.shlex(_Script(command), posix=True, punctuation_chars=PUNCTUATION)
+    lex.whitespace = " \t\r"
     lex.whitespace_split = True
-    commands, current = [], []
+    commands, current, parens = [], [], []
+
+    def flush():
+        nonlocal current
+        if current:
+            commands.append(("cmd", current))
+            current = []
+
     for tok in list(lex):
-        if tok and all(ch in ";|&()" for ch in tok):
-            if current:
-                commands.append(("cmd", current))
-                current = []
-            for ch in tok:
-                if ch in "()":
-                    commands.append((ch, None))
-        else:
+        if not tok or not all(ch in PUNCTUATION for ch in tok):
             current.append(tok)
-    if current:
-        commands.append(("cmd", current))
+            continue
+        atoms = _ATOMS.findall(tok)
+        for i, atom in enumerate(atoms):
+            if atom == "(":
+                substituted = i > 0 and atoms[i - 1] in ("<", ">")
+                if not substituted and current and current[-1].endswith("$"):
+                    substituted = True
+                    current[-1] = current[-1][:-1]
+                    if not current[-1]:
+                        current.pop()
+                if substituted:
+                    commands.append(("other", None))
+                    parens.append(current)
+                    current = []
+                else:
+                    flush()
+                    parens.append(None)
+                commands.append(("(", None))
+            elif atom == ")":
+                flush()
+                commands.append((")", None))
+                outer = parens.pop() if parens else None
+                if outer is not None:
+                    current = outer
+            elif "<" in atom or ">" in atom:
+                if not (atom in ("<", ">") and atoms[i + 1:i + 2] == ["("]):
+                    current.append(atom)
+            else:
+                flush()
+    flush()
     return commands
 
 
+def _shell_script(rest):
+    """The script a `bash ... -c SCRIPT` call runs, or None when it runs no -c script.
+
+    In a cluster of short options, `o` takes the rest of the cluster as the option's
+    name, or the next argument when nothing follows it. `-n` and `-o noexec` read a
+    script without running it, so they run none.
+    """
+    i, has_c, runs = 0, False, True
+    while i < len(rest):
+        arg = rest[i]
+        if arg in ("-", "--"):
+            i += 1
+            break
+        if arg.startswith("--"):
+            i += 2 if arg in SHELL_ARG_OPTIONS else 1
+            continue
+        if arg[:1] not in "-+" or len(arg) < 2:
+            break
+        i += 1
+        for j, ch in enumerate(arg[1:], 1):
+            if ch in "oO":
+                name = arg[j + 1:]
+                if not name:
+                    name = rest[i] if i < len(rest) else ""
+                    i += 1
+                if arg[0] == "-" and name == "noexec":
+                    runs = False
+                break
+            if arg[0] == "-":
+                has_c = has_c or ch == "c"
+                runs = runs and ch != "n"
+    return rest[i] if has_c and runs and i < len(rest) else None
+
+
 def _codex_skill_command(root, command, cwd=None, _depth=0):
+    """The skills a Codex shell command reads, and whether it also ran anything else.
+
+    Returns (skills, other): the installed skills whose SKILL.md a reader opened, in
+    order and once each, and True when any command other than `cd` or such a read ran.
+    A command the shell lexer cannot split is all other.
+    """
     root = Path(root).resolve()
     cur = Path(cwd) if isinstance(cwd, (str, Path)) and str(cwd) else root
     try:
         items = _split_simple(command)
     except ValueError:
-        return None
-    skills, stack = None, []
+        return [], True
+    skills, found, other, stack = None, [], False, []
     for kind, tokens in items:
+        if kind == "other":
+            other = True
+            continue
         if kind == "(":
             stack.append(cur)
             continue
         if kind == ")":
             cur = stack.pop() if stack else cur
             continue
-        args, skip = [], False
+        args, redirect = [], None
         for tok in tokens:
-            if skip:
-                skip = False
-            elif tok and all(ch in "<>|&" for ch in tok):
-                skip = tok != "<"
+            if redirect is not None:
+                duplicate = redirect in (">&", "<&") and (tok.isdigit() or tok == "-")
+                if ">" in redirect and not duplicate and tok != "/dev/null":
+                    other = True
+                redirect = None
+            elif tok and all(ch in "<>|&-" for ch in tok) and ("<" in tok or ">" in tok):
+                redirect = tok if tok != "<" else None
             else:
+                other = other or "`" in tok or "$(" in tok
                 args.append(tok)
         while args and "=" in args[0] and args[0].split("=", 1)[0].isidentifier():
             args.pop(0)
@@ -889,39 +1080,39 @@ def _codex_skill_command(root, command, cwd=None, _depth=0):
             except (OSError, ValueError, RuntimeError):
                 pass
             continue
-        if _depth == 0 and prog in SHELLS:
-            script = (rest[1] if len(rest) >= 2 and rest[0] in ("-c", "-lc", "-cl")
-                      else rest[2] if len(rest) >= 3 and rest[0] == "-l" and rest[1] == "-c" else None)
-            if script is not None and (found := _codex_skill_command(root, script, cur, _depth=1)) is not None:
-                return found
+        if _depth == 0 and prog in SHELLS and (script := _shell_script(rest)) is not None:
+            inner, inner_other = _codex_skill_command(root, script, cur, _depth=1)
+            found.extend(s for s in inner if s not in found)
+            other = other or inner_other
             continue
-        if prog not in READERS:
-            continue
-        if prog == "sed" and any(
+        read = None
+        if prog in READERS and not (prog == "sed" and any(
             a == "--in-place" or a.startswith("--in-place=")
             or (a.startswith("-") and not a.startswith(("--", "-e", "-f")) and "i" in a[1:])
             for a in (rest[:rest.index("--")] if "--" in rest else rest)
-        ):
-            continue
-        for arg in rest:
-            if not arg or "\x00" in arg or arg.endswith("/"):
-                continue
-            try:
-                raw = Path(arg).expanduser() if arg.startswith("~/") else Path(arg)
-                path = (cur / raw).resolve()
-                if path.name != "SKILL.md" or path.parent.parent.name != "skills":
+        )):
+            for arg in rest:
+                if not arg or "\x00" in arg or arg.endswith("/"):
                     continue
-                if path.is_relative_to(root) and path.parent.parent != root / ".agents/skills":
+                try:
+                    raw = Path(arg).expanduser() if arg.startswith("~/") else Path(arg)
+                    path = (cur / raw).resolve()
+                    if path.name != "SKILL.md" or path.parent.parent.name != "skills":
+                        continue
+                    if path.is_relative_to(root) and path.parent.parent != root / ".agents/skills":
+                        continue
+                    if not stat.S_ISREG(path.stat().st_mode):
+                        continue
+                except (OSError, ValueError, RuntimeError):
                     continue
-                if not stat.S_ISREG(path.stat().st_mode):
-                    continue
-            except (OSError, ValueError, RuntimeError):
-                continue
-            if skills is None:
-                skills = installed_skills(root)
-            if path.parent.name in skills:
-                return path.parent.name
-    return None
+                if skills is None:
+                    skills = installed_skills(root)
+                if path.parent.name in skills:
+                    read = True
+                    if path.parent.name not in found:
+                        found.append(path.parent.name)
+        other = other or not read
+    return found, other
 
 
 def _open_private(path, flags):
@@ -948,17 +1139,25 @@ def _journal_lock(folder):
         os.close(fd)
 
 
-def _parse_journal(path):
+def _parse_journal(path, skipped=None):
+    """Read the journal's rows. An unreadable line is skipped and counted, never fatal (close-r1 F12)."""
     if path.parent.is_symlink() or path.is_symlink() or not path.is_file():
         raise ValueError("journal is not a regular file")
-    rows = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            row = json.loads(line, object_pairs_hook=unique_object)
-            if (not isinstance(row, dict) or type(row.get("v")) is not int
-                    or row["v"] != 1 or not isinstance(row.get("kind"), str)):
-                raise ValueError("corrupt journal row")
-            rows.append(row)
+    rows, bad = [], 0
+    for line in path.read_bytes().splitlines():
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line.decode("utf-8"), object_pairs_hook=unique_object)
+        except (ValueError, RecursionError):
+            row = None
+        if (not isinstance(row, dict) or type(row.get("v")) is not int
+                or row["v"] != 1 or not isinstance(row.get("kind"), str)):
+            bad += 1
+            continue
+        rows.append(row)
+    if skipped is not None:
+        skipped.append(bad)
     return rows
 
 
@@ -966,7 +1165,7 @@ def _write_rows(journal_path, rows, *, append):
     encode = lambda r: (json.dumps(r, separators=(",", ":"), ensure_ascii=True) + "\n").encode("utf-8")
     if append:
         with os.fdopen(_open_private(journal_path, os.O_CREAT | os.O_WRONLY | os.O_APPEND), "ab") as out:
-            out.write(encode(rows[0]))
+            out.write(b"".join(encode(row) for row in rows))
             out.flush()
         return
     fd, tmp_name = tempfile.mkstemp(prefix=".turns.", dir=journal_path.parent)
@@ -1022,8 +1221,10 @@ def verdict(turn):
         return "mismatch"
     pre_opaque = bool(opaque and at is not None and any(t in opaque for t in tools[:at]))
     if declared in ("read-only", "clarify"):
-        non_read = [t for i, t in enumerate(tools) if t not in READ_TOOLS and not (i == at and t == "Bash")]
-        if used or any(t not in opaque for t in non_read):
+        # Claude cannot class a shell command or a subagent as a read either (close-r1 F7).
+        own = next((i for i in range(at, len(tools)) if tools[i] == "Bash"), None) if at is not None else None
+        non_read = [t for i, t in enumerate(tools) if t not in READ_TOOLS and i != own]
+        if used or any(t not in OPAQUE_READS for t in non_read):
             return "mismatch"
         return "unobservable" if non_read else declared
     has_other = codex and "other" in tools
@@ -1033,6 +1234,9 @@ def verdict(turn):
         target = declared.removeprefix("continue:")
         if any(s != target for s in used):
             return "mismatch"
+        if target and not used and turn.get("previous") == target and not turn.get("previous_observed", True):
+            # A claim after a claim: nothing observed the skill since its last use (close-r1 F10).
+            return "unobservable"
         ok = bool(target and (target in used or turn.get("previous") == target))
         if ok:
             return "unobservable" if pre_opaque or has_other else "routed"
@@ -1043,27 +1247,36 @@ def verdict(turn):
     return "unobservable" if not used and has_other else "mismatch"
 
 
-def _active_skill(turn):
+def _active(turn):
+    """The skill active after a turn, and whether a use of it was observed since its last claim."""
     if turn["used"]:
-        return turn["used"][-1]
+        return turn["used"][-1], True
+    carried = turn.get("previous"), turn.get("previous_observed", True)
+    if not turn.get("has_receipt"):
+        # A turn whose prompt hook wrote no receipt keeps the active skill (close-r1 F6).
+        return carried
     if not turn.get("stopped"):
-        return None
+        return None, False
     v = verdict(turn)
     d = turn.get("declared")
     if isinstance(d, str) and d.startswith("continue:"):
         target = d.removeprefix("continue:")
         if v == "routed" or (v == "unobservable" and target and turn.get("previous") == target):
-            return target
-        return None
+            return target, False
+        return None, False
     if d in ("read-only", "clarify", "none") and v in ("lane", "read-only", "clarify", "unobservable"):
-        return turn.get("previous")
-    return None
+        return carried
+    return None, False
+
+
+def _active_skill(turn):
+    return _active(turn)[0]
 
 
 def load_turns(rows, wt):
     turns, by_token, open_sess = [], {}, {}
 
-    def make(row, has_r, prev=None):
+    def make(row, has_r, prev=None, prev_observed=False):
         harness = row.get("harness", "claude")
         invoked = row.get("invoked") if has_r and harness == "claude" else None
         used = [invoked] if isinstance(invoked, str) and invoked and invoked != "other" else []
@@ -1073,6 +1286,8 @@ def load_turns(rows, wt):
             "ordinal": row.get("ordinal") if has_r else None, "workflow": row.get("workflow") if has_r else None,
             "phase": row.get("phase") if has_r else None, "gate": row.get("gate") if has_r else None,
             "previous": row["previous"] if has_r and "previous" in row else prev,
+            "previous_observed": (row.get("observed", True) is not False) if has_r and "previous" in row
+            else prev_observed,
             "explicit": row.get("explicit") if has_r else None, "has_receipt": has_r, "declared": None,
             "declared_at_index": None, "tools": [], "used": used, "guard_denied": False, "stopped": False,
             "superseded": False,
@@ -1083,11 +1298,11 @@ def load_turns(rows, wt):
             continue
         kind, sess = row["kind"], row.get("session")
         if kind == "receipt":
-            prev_active = None
+            prev_active = (None, False)
             if (prev := open_sess.get(sess)) is not None:
                 prev["superseded"] = prev["superseded"] or (prev["has_receipt"] and not prev["stopped"])
-                prev_active = _active_skill(prev)
-            turn = make(row, True, prev_active)
+                prev_active = _active(prev)
+            turn = make(row, True, *prev_active)
             turns.append(turn)
             if turn["turn"]:
                 by_token[turn["turn"]] = turn
@@ -1096,10 +1311,24 @@ def load_turns(rows, wt):
             if (turn := by_token.get(row.get("turn"))) is not None and turn["declared"] is None:
                 turn["declared"], turn["declared_at_index"] = row.get("route"), len(turn["tools"])
         elif kind in ("tool", "guard", "stop"):
-            if (turn := open_sess.get(sess)) is None:
-                turn = make(row, False)
+            turn = open_sess.get(sess)
+            if kind == "stop" and turn is not None and turn["stopped"]:
+                continue  # a repeated Stop with nothing after it keeps the turn settled
+            if turn is None or turn["stopped"]:
+                # Rows after a settled turn belong to a turn whose receipt is missing (close-r1 F6),
+                # unless the Stop that ends them reports a blocked Stop hook's continuation.
+                turn = make(row, False, *(_active(turn) if turn is not None else (None, False)))
+                turn["after"] = open_sess.get(sess)
                 turns.append(turn)
                 open_sess[sess] = turn
+            if kind == "stop" and turn.get("after") is not None and row.get("continued") is True:
+                settled = turn["after"]
+                settled["tools"] += turn["tools"]
+                settled["used"] += [s for s in turn["used"] if s not in settled["used"]]
+                settled["guard_denied"] = settled["guard_denied"] or turn["guard_denied"]
+                turns.remove(turn)
+                open_sess[sess] = settled
+                continue
             if kind == "tool":
                 tool, skill = row.get("tool", "other"), row.get("skill")
                 turn["tools"].append(tool)
@@ -1109,6 +1338,8 @@ def load_turns(rows, wt):
                 turn["guard_denied"] = turn["guard_denied"] or row.get("denied") is True
             else:
                 turn["stopped"] = True
+    for turn in turns:
+        turn.pop("after", None)
     return turns
 
 
@@ -1127,10 +1358,10 @@ def _record_receipt(root, harness, event, *, workflow="unknown", phase="unknown"
         token = secrets.token_hex(8)
         while token in used_tokens:
             token = secrets.token_hex(8)
-        previous = _active_skill(sess_turns[-1]) if sess_turns else None
+        previous, observed = _active(sess_turns[-1]) if sess_turns else (None, False)
         row = {"v": 1, "kind": "receipt", "turn": token, "session": sess, "harness": harness, "worktree": wt,
                "ordinal": sum(1 for t in sess_turns if t["has_receipt"]) + 1, "workflow": workflow, "phase": phase,
-               "gate": gate, "previous": previous, "at": int(time.time())}
+               "gate": gate, "previous": previous, "observed": bool(previous and observed), "at": int(time.time())}
         if explicit is not None:
             row["explicit"] = explicit
         if invoked is not None:
@@ -1146,8 +1377,12 @@ def receipt(root, harness, event, *, workflow="unknown", phase="unknown", gate="
 
 
 def _append_event(root, row):
+    return _append_events(root, [row])
+
+
+def _append_events(root, rows):
     with _journal_lock(journal_dir(Path(root).resolve())) as journal_path:
-        _write_rows(journal_path, [row], append=True)
+        _write_rows(journal_path, rows, append=True)
     return True
 
 
@@ -1158,6 +1393,8 @@ def record_observe(root, harness, event):
         return False
     row = {"v": 1, "kind": "tool" if name == "PostToolUse" else "stop", "session": sess,
            "harness": harness, "worktree": worktree_hash(root), "at": int(time.time())}
+    if name != "PostToolUse" and event.get("stop_hook_active") is True:
+        row["continued"] = True
     if name == "PostToolUse":
         tool_name = event.get("tool_name")
         row["tool"] = "other" if harness == "codex" and tool_name == "skills.read" else sanitize_tool(tool_name)
@@ -1166,8 +1403,11 @@ def record_observe(root, harness, event):
             row["skill"] = resolve_skill(root, harness, inputs.get("skill") if isinstance(inputs, dict) else None)
         elif (harness == "codex" and row["tool"] == "Bash"
               and isinstance(inputs, dict) and isinstance(inputs.get("command"), str)):
-            if (skill := _codex_skill_command(root, inputs["command"], event.get("cwd"))) is not None:
-                row["tool"], row["skill"] = "Skill", skill
+            skills, other = _codex_skill_command(root, inputs["command"], event.get("cwd"))
+            if skills:
+                rows = [row] if other else []
+                rows += [{**row, "tool": "Skill", "skill": skill} for skill in skills]
+                return _append_events(root, rows)
     return _append_event(root, row)
 
 
@@ -1227,17 +1467,24 @@ def report(root, *, last=None, fmt="text"):
     if last is not None and last <= 0:
         raise ValueError("--last must be a positive integer")
     journal_path = journal_dir(Path(root).resolve()) / JOURNAL_NAME
+    skipped = []
     turns = ([] if not journal_path.exists() and not journal_path.is_symlink()
-             else load_turns(_parse_journal(journal_path), worktree_hash(root)))
+             else load_turns(_parse_journal(journal_path, skipped), worktree_hash(root)))
+    note = {"skipped_lines": skipped[0]} if skipped and skipped[0] else {}
     if not turns:
-        return json.dumps({"turns": []}) if fmt == "json" else "no journal for this worktree"
+        if fmt == "json":
+            return json.dumps({"turns": [], **note})
+        return "no journal for this worktree" + (f" ({skipped[0]} unreadable journal lines skipped)" if note else "")
     summary = [{"turn": t["turn"], "harness": t["harness"], "ordinal": t["ordinal"], "workflow": t["workflow"],
                 "phase": t["phase"], "gate": t["gate"], "declared": t["declared"], "used": list(t["used"]),
                 "tools": list(t["tools"]), "verdict": verdict(t)} for t in (turns[-last:] if last else turns)]
     if fmt == "json":
-        return json.dumps({"turns": summary})
-    return "\n".join(f"{r['harness']} declared={r['declared'] or '-'} used={','.join(r['used']) or '-'} "
-                     f"tools={','.join(r['tools']) or '-'} verdict={r['verdict']}" for r in summary)
+        return json.dumps({"turns": summary, **note})
+    lines = [f"{r['harness']} declared={r['declared'] or '-'} used={','.join(r['used']) or '-'} "
+             f"tools={','.join(r['tools']) or '-'} verdict={r['verdict']}" for r in summary]
+    if note:
+        lines.append(f"{skipped[0]} unreadable journal lines skipped")
+    return "\n".join(lines)
 
 
 def route_cli(argv):
@@ -1274,10 +1521,10 @@ def event_root(event, script, name=EVENT):
     return root if root / LOCAL / "prompt.py" == script else None
 
 
-def _directive_fits(data, gate, root):
+def _directive_fits(data, gate, python):
     """Check the 2,048-byte budget with the longest directive before any receipt is written."""
     longest = "x" * 64
-    candidate = dict(data, turn="0" * 16, route=directive("0" * 16, longest, None, gate, root))
+    candidate = dict(data, turn="0" * 16, route=directive("0" * 16, longest, None, gate, python))
     probe = {"hookSpecificOutput": {"hookEventName": EVENT, "additionalContext": json.dumps(candidate)}}
     return len(json.dumps(probe).encode()) + 1 <= 2048
 
@@ -1288,6 +1535,8 @@ def context(event, harness, script):
     if found is None:
         return None
     workflow, planning = found
+    _, config = _read_json(root, ROUTING_CONFIG)
+    python = launcher(root, isinstance(config, dict) and config.get("delivery", {}).get(harness) == "sync")
     head = None
     try:
         if workflow == "milestone":
@@ -1310,12 +1559,12 @@ def context(event, harness, script):
     if isinstance(event.get("session_id"), str) and event["session_id"]:
         token = active = explicit = None
         try:
-            if _directive_fits(data, gate, root) and opt_in(root, harness, script, observe=True):
+            if _directive_fits(data, gate, python) and opt_in(root, harness, script, observe=True):
                 token, active, explicit = _record_receipt(root, harness, event, workflow=workflow, phase=phase, gate=gate)
         except LOOKUP_ERRORS:
             token = None
         if token:
-            data = dict(data, turn=token, route=directive(token, active, explicit, gate, root))
+            data = dict(data, turn=token, route=directive(token, active, explicit, gate, python))
     output = {"hookEventName": EVENT, "additionalContext": json.dumps(data)}
     envelope = {"hookSpecificOutput": output}
     if completion:

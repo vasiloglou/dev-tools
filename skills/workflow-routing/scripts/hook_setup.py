@@ -512,24 +512,22 @@ def effective_handlers(root, client, definitions, session, *, guard, observer=Fa
             or view.get("session") != session or view.get("definitions") != definitions
             or view.get("fresh", True) is not True or not isinstance(view.get("hooks"), dict)):
         raise ValueError(INHERITED)
-    events = (START, EVENT, POST_TOOL, STOP, GUARD) if observer else (START, EVENT, STOP, GUARD)
-    for event in events:
+    for event in (START, EVENT, POST_TOOL, STOP, GUARD):
         seen = view["hooks"].get(event, [])
         if not isinstance(seen, list) or any(not isinstance(item, dict) for item in seen):
             raise ValueError(INHERITED)
-        declared = Counter(fingerprint(h) for hooks in definitions for item in hooks.get(event, [])
-                           for h in item["hooks"])
-        if not declared <= Counter(map(fingerprint, seen)):
+        # Without the observer, a launcher need not list PostToolUse; an inherited observer still fails below.
+        if observer or event != POST_TOOL:
+            declared = Counter(fingerprint(h) for hooks in definitions for item in hooks.get(event, [])
+                               for h in item["hooks"])
+            if not declared <= Counter(map(fingerprint, seen)):
+                raise ValueError(INHERITED)
+        # The project owns one route and startup, at most one opted-in guard, and one observer
+        # only when it is on. Additional capture producers are classified separately by feature doctor.
+        count = sum(reserved_command(client, event, h.get("command", "")) for h in seen)
+        expected = int(observer) if event in (POST_TOOL, STOP) else 1 if event != GUARD else int(guard)
+        if count != expected:
             raise ValueError(INHERITED)
-        # The project owns one route and startup, and at most one opted-in guard.
-        # Additional capture producers are classified separately by feature doctor.
-        if event in (POST_TOOL, STOP):
-            if observer and sum(reserved_command(client, event, h.get("command", "")) for h in seen) != 1:
-                raise ValueError(INHERITED)
-        else:
-            count = sum(reserved_command(client, event, h.get("command", "")) for h in seen)
-            if count != (1 if event != GUARD else int(guard)):
-                raise ValueError(INHERITED)
     return view
 
 

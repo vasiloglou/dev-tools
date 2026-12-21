@@ -61,6 +61,7 @@ from importlib import metadata, util
 import posixpath
 import re
 import runpy
+import stat
 import subprocess
 import time
 import tempfile
@@ -3310,7 +3311,10 @@ def committed_scope_file(root, name):
     return data
 
 
-def authorized_exclusions(root, docs, candidates, modules, aliases):
+def authorized_exclusions(root, docs, candidates, modules, aliases, stale=None, *, source_roots):
+    """The members of each owner-approved exclusion, each row pinned by its members' paths and bytes.
+    With "pin": "paths" (repeated in its ruling) a row pins the paths only. With stale, a dict, an inventory
+    that no longer matches is collected there for scope-refresh instead of held; every other check holds."""
     name = BASE + 'scope.json'
     if not safe_index_path(root, name).exists():
         return set(), {}
@@ -3339,12 +3343,23 @@ def authorized_exclusions(root, docs, candidates, modules, aliases):
         raise IndexHold('ambiguous_scope', name)
     excluded, roots = set(), []
     for row in scope['exclusions']:
-        if (not isinstance(row, dict) or set(row) != {'root', 'reason', 'ruling', 'ruling_sha256', 'inventory_sha256'}
-                or not all(isinstance(v, str) and v.strip() for v in row.values())):
+        fields = {'root', 'reason', 'ruling', 'ruling_sha256', 'inventory_sha256'}
+        if (not isinstance(row, dict) or set(row) not in (fields, fields | {'pin'})
+                or not all(isinstance(v, str) and v.strip() for v in row.values())
+                or row.get('pin', 'paths') != 'paths'):
             raise IndexHold('ambiguous_scope', name)
+        pin = {'pin': row['pin']} if 'pin' in row else {}
         directory = safe_index_path(root, row['root'])
         for alias, target in aliases.items():
-            if overlaps(alias, directory) or overlaps(target, directory):
+            if overlaps(alias, directory):
+                raise IndexHold('unsafe_path', alias.relative_to(root).as_posix())
+            if not overlaps(target, directory):
+                continue
+            # The ruling names the real archive, never a path through the link.
+            milestones = target / 'milestones'
+            if (alias != root / '.planning' or pin or not directory.is_relative_to(milestones)
+                    or len(directory.relative_to(milestones).parts) < 2 or not directory.is_dir()
+                    or any(overlaps(directory, source) for source in source_roots)):
                 raise IndexHold('unsafe_path', alias.relative_to(root).as_posix())
         members = sorted(p for p in candidates if (root / p).is_relative_to(directory))
         if (not members or modules.intersection(members) or docs.is_relative_to(directory)
@@ -3360,16 +3375,117 @@ def authorized_exclusions(root, docs, candidates, modules, aliases):
             raise IndexHold('ambiguous_scope', ruling) from exc
         digest = hashlib.sha256(data).hexdigest()
         expected = dict(version=1, decision='exclude', owner=approval['owner'], root=row['root'],
-                        reason=row['reason'], inventory_sha256=row['inventory_sha256'])
+                        reason=row['reason'], **pin, inventory_sha256=row['inventory_sha256'])
         if (digest != row['ruling_sha256'] or not version_one(decision, 'decision', 'owner', 'root', 'reason',
-                                                              'inventory_sha256') or decision != expected):
+                                                              *pin, 'inventory_sha256') or decision != expected):
             raise IndexHold('ambiguous_scope', ruling)
-        rows = [[p, hashlib.sha256(safe_index_path(root, p).read_bytes()).hexdigest()] for p in members]
-        if index_digest(rows) != row['inventory_sha256']:
-            raise IndexHold('ambiguous_scope', row['root'])
+        inventory = exclusion_inventory(root, members, row.get('pin'))
+        if inventory != row['inventory_sha256']:
+            if stale is None:
+                raise IndexHold('ambiguous_scope', row['root'])
+            stale[row['root']] = inventory
         excluded.update(members)
         digests[ruling] = digest
     return excluded, digests
+
+
+def scope_json(value):
+    """The layout of a scope file or ruling: two-space JSON in insertion order, with a final newline."""
+    return (json.dumps(value, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
+
+
+def scope_refresh(root, names=()):
+    """Recompute the pins of stale exclusions, in place, after the reader's every other check holds.
+    It needs a committed scope.json that the clone's approval names, and it never writes an approval."""
+    stale = {}
+    try:
+        _, routing = workflow_route(root, None)
+        workflow_scope(root, routing, stale=stale)
+        name = BASE + 'scope.json'
+        scope = index_json(committed_scope_file(root, name))
+        rows = {row['root']: row for row in scope['exclusions']}
+        unknown = sorted(set(names) - set(rows))
+        if unknown:
+            raise IndexHold('ambiguous_scope', unknown[0])
+    except IndexHold as error:
+        print(f'scope-refresh: {error.cause} at {error}; nothing written', file=sys.stderr)
+        return 2
+    chosen = [r for r in dict.fromkeys(names or sorted(stale)) if r in stale]
+    if not chosen:
+        print('nothing to refresh')
+        return 0
+    writes, lines = {}, []
+    for exclusion in chosen:
+        row = rows[exclusion]
+        ruling = index_json(safe_index_path(root, row['ruling']).read_bytes())
+        ruling['inventory_sha256'] = stale[exclusion]
+        data = scope_json(ruling)
+        writes[row['ruling']] = data
+        lines.append(f"refreshed {exclusion}: {row['inventory_sha256']} -> {stale[exclusion]}")
+        row['inventory_sha256'], row['ruling_sha256'] = stale[exclusion], hashlib.sha256(data).hexdigest()
+    writes[name] = scope_json(scope)  # last, so an interrupted run leaves the old scope refusing new rulings
+    try:
+        replace_all(root, writes)
+    except OSError as error:
+        restored = '' if 'not restored' in str(error) else '; every file restored'
+        print(f'scope-refresh: {error}{restored}', file=sys.stderr)
+        return 2
+    print('\n'.join(lines))
+    print('scope.json sha256', hashlib.sha256(writes[name]).hexdigest())
+    print('approve it beside the digests already approved, in devtools.componentScopeApproval '
+          'and, for CI, DEVTOOLS_COMPONENT_SCOPE_APPROVAL; this command approves nothing')
+    return 0
+
+
+def replace_all(root, writes):
+    """Write every file or none: stage each beside its target, replace in order, restore on failure.
+    Raises OSError naming any file it could not restore."""
+    staged, done = {}, []
+
+    def stage(path, data):
+        fd, temporary = tempfile.mkstemp(dir=path.parent, prefix='.scope-refresh-')
+        try:
+            with os.fdopen(fd, 'wb') as stream:
+                stream.write(data)
+            os.chmod(temporary, stat.S_IMODE(path.stat().st_mode))
+        except BaseException:
+            Path(temporary).unlink(missing_ok=True)
+            raise
+        return Path(temporary)
+
+    try:
+        for name, data in writes.items():
+            path = safe_index_path(root, name, kind='file')
+            before = path.read_bytes()
+            staged[name] = (path, stage(path, data), before)
+        for name, (path, temporary, _) in staged.items():
+            os.replace(temporary, path)
+            done.append(name)
+    except BaseException as error:
+        lost = []
+        for name in done:
+            path, _, before = staged[name]
+            restore = None
+            try:
+                restore = stage(path, before)
+                os.replace(restore, path)
+            except OSError:
+                lost.append(name)
+                if restore is not None:
+                    restore.unlink(missing_ok=True)
+        if lost:
+            raise OSError(f'{error}; not restored: {", ".join(lost)}') from error
+        raise
+    finally:
+        for path, temporary, _ in staged.values():
+            temporary.unlink(missing_ok=True)
+
+
+def exclusion_inventory(root, members, pin=None):
+    """An exclusion's pin: its sorted member paths, with each member's SHA-256 unless pinned by paths."""
+    if pin == 'paths':
+        return index_digest(list(members))
+    return index_digest([[p, hashlib.sha256(safe_index_path(root, p).read_bytes()).hexdigest()] for p in members])
 
 
 def overlaps(left, right):
@@ -3433,7 +3549,7 @@ def directory_aliases(root, names, tracked, roots, docs, boundaries):
     return aliases, bindings
 
 
-def workflow_scope(root, routing=None):
+def workflow_scope(root, routing=None, *, stale=None):
     top = git_bytes(root, 'rev-parse', '--show-toplevel', repository_view=True).removesuffix(b'\n')
     if Path(os.fsdecode(top)).resolve() != root:
         raise IndexHold('ambiguous_scope', str(root))
@@ -3515,7 +3631,7 @@ def workflow_scope(root, routing=None):
             elif name in equipment or delivered_source(root, name, records, units):
                 continue
         candidates.add(name)
-    excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases)
+    excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases, stale, source_roots=roots)
     for name in sorted(candidates - excluded - modules):
         raise IndexHold('unsupported_source' if Path(name).suffix.lower() in unsupported else 'ambiguous_scope', name)
     return sorted(modules), {**authority, **equipment, **bindings}
@@ -3825,6 +3941,10 @@ def main(argv: list[str] | None = None) -> int:
     find.add_argument('--explain', action='store_true', help='show the query words each hit matched')
     find.add_argument('--ontology', metavar='PATH', help='look up an exact ID in a current ontology snapshot')
     find.add_argument('--no-cache', action='store_true', help='the same as --no-cache before the command')
+    refresh = commands.add_parser('scope-refresh', allow_abbrev=False,
+                                  help='recompute the pins of stale scope exclusions; approves nothing')
+    refresh.add_argument('--exclusion', action='append', default=[], metavar='ROOT',
+                         help='refresh this exclusion only (repeatable); default: every stale one')
     decide = commands.add_parser('decision', help='record a reuse decision for named files')
     decide.add_argument('--file', action='append', required=True)
     decide.add_argument('--receipt', action='append', required=True)
@@ -3944,6 +4064,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f'wrote {BASE}COMPONENTS.md: add one entry per component, then run `{shlex.quote(sys.executable)} {LABEL} write`')
             if args.command == 'init':
                 return 0
+        if args.command == 'scope-refresh':
+            return scope_refresh(args.root, tuple(args.exclusion))
         if args.command == 'decision':
             if not args.reason.strip():
                 raise ValueError('a decision needs a reason')

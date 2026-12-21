@@ -1,0 +1,33 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-21T19:29:19.329541+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/approved-archive-exclusions/notes/approved-archive-exclusions-plan.md",
+      "sha256": "97956ce81c43baf44f3efab89dac3bf3b30f2a695ce4eeee9817133e15cf7fe0"
+    },
+    {
+      "path": ".planning/milestones/approved-archive-exclusions/001-plan.md",
+      "sha256": "07829a88e088b9ba4ba2adba87203566e2f513a6c5720e9402e3f98b43f4a963"
+    },
+    {
+      "path": ".planning/milestones/approved-archive-exclusions/002-phase-1.md",
+      "sha256": "08c1d8bab76496dcd50f0a6bdda8c9cabf9c9ec436b5882c575f719d704a5f35"
+    },
+    {
+      "path": ".planning/milestones/approved-archive-exclusions/evidence/close/verification.json",
+      "sha256": "ac8682dc530bda34339b171dd637f8e7213b0191410ffd203827532faf5ee0b3"
+    }
+  ],
+  "head": "322023095a36a9001dbf8b8220c48c0acff136b9",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can the procedural #238 milestone close on the recorded topic base? Judge O1\u2013O4, the sweep and evidence limits. Account for the post-review tests, docs and regenerated search proof, the owner-approved procedural exception and pending integration with #251. Use read-only inspection of these artifacts and relevant Git files. Do not run project code, tests or remote commands. Return a concise verdict and findings with IDs.",
+  "subject": "close",
+  "version": 1
+}
