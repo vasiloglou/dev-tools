@@ -88464,6 +88464,23 @@
         "stdout": ""
       }
     },
+    "a43e06ee5a22a1b75ecb4173b60453b52ec78d1908a51f58917dc09c89ae3f0c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue #238, authorized_exclusions at base line 3355. The renewed guide and parity pins leave the reader unchanged. Only the target of the tracked root .planning link may be an ancestor of an approved content-pinned milestone archive disjoint from source roots. Replay the build on both revisions. The paired approved_planning_archive cases exercise the exception and reject nested links and other overlaps.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "a443621684cef963adc1e512eea138f7351e5406e9151fd13b6dfad35ea2786e": {
       "base": {
         "argv": [
