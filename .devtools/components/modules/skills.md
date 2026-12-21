@@ -1645,76 +1645,115 @@ Coordinate milestone workers through the invoking application's trusted supervis
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `Wait` | class(ValueError) | 38 | A known boundary blocked progress before the proposed effect. |
-| `Held` | class(ValueError) | 42 | Ownership must survive this invocation. |
-| `Integration` | class(ValueError) | 46 | The requested integration is unavailable. |
-| `need(condition, reason, error)` | function | 50 | (no docstring) |
-| `checksum(data)` | function | 55 | (no docstring) |
-| `fingerprint(value)` | function | 59 | (no docstring) |
-| `native_hash(value)` | function | 64 | (no docstring) |
-| `companions()` | function | 69 | (no docstring) |
-| `Database` | class(road.Snapshot) | 89 | Refresh all ref names in one observation. Only immutable Git reads are shared. |
-| `Database.object(self, oid)` | method | 96 | (no docstring) |
-| `Database.close(self)` | method | 111 | (no docstring) |
-| `Database.git(self, *args, fresh)` | method | 118 | (no docstring) |
-| `Database.refs(self, refs)` | method | 151 | (no docstring) |
-| `fenced_order(plan)` | function | 170 | (no docstring) |
-| `RunEvidence` | class(road.Evidence) | 193 | An ambiguous order blocks this producer and its dependents only. |
-| `RunEvidence.set_plan(self, slug, tip)` | method | 196 | (no docstring) |
-| `gitpath(db, option)` | function | 207 | (no docstring) |
-| `Context` | class | 213 | (no docstring) |
-| `Context.load(self, name, workers, selected, provider, saved_grant)` | method | 230 | (no docstring) |
-| `Context.provider(self, root)` | method | 256 | (no docstring) |
-| `Context.run_authority(self)` | method | 267 | (no docstring) |
-| `Context.observe(self)` | method | 270 | (no docstring) |
-| `Context.locked(self)` | method | 281 | (no docstring) |
-| `Context.publish(self, book)` | method | 292 | (no docstring) |
-| `route_files(root, harness)` | function | 314 | (no docstring) |
-| `first(ev, slug)` | function | 326 | (no docstring) |
-| `current_binding(ctx, slug)` | function | 330 | (no docstring) |
-| `checkout(ticket, *, absent)` | function | 337 | (no docstring) |
-| `record_marker(record)` | function | 354 | (no docstring) |
-| `relevant_refs(ev, slug, unit)` | function | 360 | (no docstring) |
-| `candidate(ctx, ev, slug, unit)` | function | 399 | (no docstring) |
-| `owner_key(t)` | function | 461 | (no docstring) |
-| `match(book, t)` | function | 465 | (no docstring) |
-| `fresh_pins(ctx, refs)` | function | 472 | (no docstring) |
-| `verified_refs(ctx, t, ev)` | function | 479 | Replay moved producers outside the reservation lock, using one set of tips. |
-| `check_refs(ctx, t, *, committed, observed)` | function | 508 | (no docstring) |
-| `native_tracks(ctx, t)` | function | 522 | (no docstring) |
-| `source_owners(ctx, book, t)` | function | 545 | (no docstring) |
-| `writer_entry(db, revision, path)` | function | 552 | (no docstring) |
-| `refresh(ctx, t, path, pin, *, evidence)` | function | 561 | (no docstring) |
-| `available(ctx, book, t, *, evidence, exchange)` | function | 598 | (no docstring) |
-| `reservation(t)` | function | 628 | (no docstring) |
-| `authorize(ctx, t)` | function | 640 | (no docstring) |
-| `hold(ctx, t, *, expected)` | function | 648 | A lost acknowledgement may race the child's exchange. Retain that attempt. |
-| `discard(ctx, t)` | function | 658 | (no docstring) |
-| `work_paths(t, *, revision)` | function | 665 | Inspect staged, unstaged, untracked and committed names, including both rename ends. |
-| `clean_checkout(t)` | function | 688 | (no docstring) |
-| `admit(snapshot, slug, unit, *, host)` | function | 696 | Reserve, debit and dispatch one candidate. Return the parent's private launch handle. |
-| `public_reason(t, reason)` | function | 775 | (no docstring) |
-| `Worker` | class | 785 | Child-side checks and atomic publication. Each instance belongs to one attempt. |
-| `Worker.enter(self, ticket)` | method | 799 | (no docstring) |
-| `Worker.current(self, *, allow_commit)` | method | 812 | Check the fresh binding, checkout, owner generation and relevant immutable pins. |
-| `Worker.scope(self, paths)` | method | 831 | Check proposed literal file destinations before delegating work or writing inputs. |
-| `Worker.audit(self, *, allow_commit)` | method | 849 | (no docstring) |
-| `Worker.receipt_writers(ctx, t, ev, revision, *, allow_dirty)` | method | 854 | Verify the authorized commit and recover its exact written paths. |
-| `Worker.accept(self)` | method | 876 | Replay the just-attested record in the coordinator checkout before crediting it. |
-| `Worker.exchange(self, unit)` | method | 896 | Use the existing slot for the immediate successor, or raise Wait before its effects. |
-| `Worker.finish(self, status, reason)` | method | 937 | Persist the local disposition before reporting an event. Never release the slot here. |
-| `settle(ticket, event, *, host)` | function | 957 | Settle a parent's launch after confirmed stop. Event contents confer no release authority. |
-| `owner_state(row)` | function | 989 | (no docstring) |
-| `wait_action(reason)` | function | 1000 | (no docstring) |
-| `steer_changed(ctx, active, sent)` | function | 1013 | (no docstring) |
-| `saved_owners(ctx, operations)` | function | 1046 | Pair the entire private inventory with the selected local reservations. |
-| `release_stopped(ctx, t, slot, disposition)` | function | 1072 | (no docstring) |
-| `retire_unused(ctx, t, saved, binding, slot)` | function | 1080 | Release a settled attempt with no commit. Admission rechecks all gates. |
-| `recover_owner(ctx, op, saved)` | function | 1115 | (no docstring) |
-| `coordinate(ctx, *, operations)` | function | 1181 | (no docstring) |
-| `run(root, name, *, harness, selected, workers, supervisor)` | function | 1306 | (no docstring) |
-| `resume(root, name, *, harness, supervisor)` | function | 1310 | (no docstring) |
-| `execute(root, name, harness, selected, workers, supervisor, *, recovering)` | function | 1314 | Return (exit code, public report). Never print host exceptions or private credentials. |
+| `Wait` | class(ValueError) | 40 | A known boundary blocked progress before the proposed effect. |
+| `Held` | class(ValueError) | 44 | Ownership must survive this invocation. |
+| `Integration` | class(ValueError) | 48 | The requested integration is unavailable. |
+| `need(condition, reason, error)` | function | 52 | (no docstring) |
+| `checksum(data)` | function | 57 | (no docstring) |
+| `fingerprint(value)` | function | 61 | (no docstring) |
+| `native_hash(value)` | function | 66 | (no docstring) |
+| `companions()` | function | 71 | (no docstring) |
+| `Database` | class(road.Snapshot) | 91 | Refresh all ref names in one observation. Only immutable Git reads are shared. |
+| `Database.object(self, oid)` | method | 98 | (no docstring) |
+| `Database.close(self)` | method | 113 | (no docstring) |
+| `Database.git(self, *args, fresh)` | method | 120 | (no docstring) |
+| `Database.refs(self, refs)` | method | 153 | (no docstring) |
+| `fenced_order(plan)` | function | 172 | (no docstring) |
+| `RunEvidence` | class(road.Evidence) | 195 | An ambiguous order blocks this producer and its dependents only. |
+| `RunEvidence.set_plan(self, slug, tip)` | method | 198 | (no docstring) |
+| `gitpath(db, option)` | function | 209 | (no docstring) |
+| `Context` | class | 215 | (no docstring) |
+| `Context.load(self, name, workers, selected, provider, saved_grant)` | method | 232 | (no docstring) |
+| `Context.provider(self, root)` | method | 258 | (no docstring) |
+| `Context.run_authority(self)` | method | 269 | (no docstring) |
+| `Context.observe(self)` | method | 272 | (no docstring) |
+| `Context.locked(self)` | method | 283 | (no docstring) |
+| `Context.publish(self, book)` | method | 294 | (no docstring) |
+| `controller()` | function | 316 | Load the controller and its two siblings from this delivery. |
+| `PhaseContext` | class(Context) | 336 | Adapt committed roadmap phases to the shared coordinator and v1 owner book. |
+| `PhaseContext.bind(self, grant, *, starting)` | method | 366 | (no docstring) |
+| `PhaseContext.check_tip(self, expected)` | method | 388 | (no docstring) |
+| `PhaseContext.phase_observation(self)` | method | 398 | (no docstring) |
+| `PhaseContext.observe(self)` | method | 404 | (no docstring) |
+| `PhaseContext.evaluate(self, head, host)` | method | 415 | (no docstring) |
+| `PhaseContext.history(self, head, accepted)` | method | 442 | (no docstring) |
+| `PhaseContext.admit(self, ev, slug, unit)` | method | 465 | (no docstring) |
+| `PhaseContext.validate_workers(self)` | method | 489 | (no docstring) |
+| `PhaseContext.record_stop(self, slug, ticket, saved, stopped, proofs, waits)` | method | 507 | (no docstring) |
+| `PhaseContext.pending_unit(self, ev, slug, reserved)` | method | 514 | (no docstring) |
+| `PhaseContext.steer(self, active, notices)` | method | 521 | Phase workers recheck their inputs at settlement. |
+| `PhaseContext.reconcile_stale(self, held, waits)` | method | 524 | (no docstring) |
+| `PhaseContext.phase_binding(self, phase, binding)` | method | 532 | (no docstring) |
+| `PhaseContext.prepare(self, t, binding, ev)` | method | 558 | (no docstring) |
+| `PhaseContext.current(self, t, *, completed)` | method | 586 | (no docstring) |
+| `PhaseContext.launch(self, ticket)` | method | 601 | (no docstring) |
+| `PhaseContext.settle(self, launch, event)` | method | 647 | (no docstring) |
+| `PhaseContext.finish(self, t, slot, *, released, recovering)` | method | 658 | (no docstring) |
+| `PhaseContext.recover(self, op, saved)` | method | 699 | (no docstring) |
+| `phase_identity(t, binding)` | function | 718 | (no docstring) |
+| `valid_phase(ev, key)` | function | 722 | (no docstring) |
+| `phase_inputs(ev, key)` | function | 743 | (no docstring) |
+| `phase_checkout(ctx, t)` | function | 749 | (no docstring) |
+| `phase_owner(book, t)` | function | 757 | (no docstring) |
+| `phase_delta(db, before, after)` | function | 765 | (no docstring) |
+| `audit_phase(ctx, t, *, clean)` | function | 776 | (no docstring) |
+| `phase_schedule(ctx, t, tested)` | function | 798 | (no docstring) |
+| `phase_result(ctx, t, completion)` | function | 814 | (no docstring) |
+| `integrate_phase(ctx, ticket, *, expected_tip, completion)` | function | 835 | (no docstring) |
+| `route_files(root, harness)` | function | 939 | (no docstring) |
+| `first(ev, slug)` | function | 951 | (no docstring) |
+| `current_binding(ctx, slug)` | function | 955 | (no docstring) |
+| `checkout(ticket, *, absent)` | function | 962 | (no docstring) |
+| `record_marker(record)` | function | 979 | (no docstring) |
+| `relevant_refs(ev, slug, unit)` | function | 985 | (no docstring) |
+| `candidate(ctx, ev, slug, unit)` | function | 1024 | (no docstring) |
+| `owner_key(t)` | function | 1086 | (no docstring) |
+| `match(book, t)` | function | 1090 | (no docstring) |
+| `fresh_pins(ctx, refs)` | function | 1097 | (no docstring) |
+| `verified_refs(ctx, t, ev)` | function | 1104 | Replay moved producers outside the reservation lock, using one set of tips. |
+| `check_refs(ctx, t, *, committed, observed)` | function | 1133 | (no docstring) |
+| `native_tracks(ctx, t)` | function | 1147 | (no docstring) |
+| `source_owners(ctx, book, t)` | function | 1170 | (no docstring) |
+| `writer_entry(db, revision, path)` | function | 1177 | (no docstring) |
+| `refresh(ctx, t, path, pin, *, evidence, committed_only)` | function | 1186 | (no docstring) |
+| `available(ctx, book, t, *, evidence, exchange)` | function | 1223 | (no docstring) |
+| `reservation(t)` | function | 1254 | (no docstring) |
+| `authorize(ctx, t)` | function | 1266 | (no docstring) |
+| `hold(ctx, t, *, expected)` | function | 1274 | A lost acknowledgement may race the child's exchange. Retain that attempt. |
+| `discard(ctx, t)` | function | 1284 | (no docstring) |
+| `work_paths(t, *, revision)` | function | 1291 | Inspect staged, unstaged, untracked and committed names, including both rename ends. |
+| `clean_checkout(t)` | function | 1314 | (no docstring) |
+| `admit(snapshot, slug, unit, *, host)` | function | 1322 | Reserve, debit and dispatch one candidate. Return the parent's private launch handle. |
+| `public_reason(t, reason)` | function | 1401 | (no docstring) |
+| `Worker` | class | 1411 | Child-side checks and atomic publication. Each instance belongs to one attempt. |
+| `Worker.enter(self, ticket)` | method | 1425 | (no docstring) |
+| `Worker.current(self, *, allow_commit)` | method | 1438 | Check the fresh binding, checkout, owner generation and relevant immutable pins. |
+| `Worker.scope(self, paths)` | method | 1457 | Check proposed literal file destinations before delegating work or writing inputs. |
+| `Worker.audit(self, *, allow_commit)` | method | 1475 | (no docstring) |
+| `Worker.receipt_writers(ctx, t, ev, revision, *, allow_dirty)` | method | 1480 | Verify the authorized commit and recover its exact written paths. |
+| `Worker.accept(self)` | method | 1502 | Replay the just-attested record in the coordinator checkout before crediting it. |
+| `Worker.exchange(self, unit)` | method | 1522 | Use the existing slot for the immediate successor, or raise Wait before its effects. |
+| `Worker.finish(self, status, reason)` | method | 1563 | Persist the local disposition before reporting an event. Never release the slot here. |
+| `settle(ticket, event, *, host)` | function | 1583 | Settle a parent's launch after confirmed stop. Event contents confer no release authority. |
+| `owner_state(row)` | function | 1615 | (no docstring) |
+| `wait_action(reason)` | function | 1626 | (no docstring) |
+| `steer_changed(ctx, active, sent)` | function | 1639 | (no docstring) |
+| `saved_owners(ctx, operations)` | function | 1672 | Pair the entire private inventory with the selected local reservations. |
+| `release_stopped(ctx, t, slot, disposition)` | function | 1704 | (no docstring) |
+| `retire_unused(ctx, t, saved, binding, slot)` | function | 1714 | Release a settled attempt with no commit. Admission rechecks all gates. |
+| `recover_owner(ctx, op, saved)` | function | 1749 | (no docstring) |
+| `scoped_binding(host, name)` | function | 1815 | (no docstring) |
+| `MilestoneDispatch` | class | 1823 | Keep the milestone entry points and their original call order. |
+| `MilestoneDispatch.recover(self, op, row)` | method | 1830 | (no docstring) |
+| `MilestoneDispatch.pending_unit(self, ev, slug, reserved)` | method | 1833 | (no docstring) |
+| `MilestoneDispatch.admit(self, ev, slug, unit)` | method | 1839 | (no docstring) |
+| `MilestoneDispatch.steer(self, active, notices)` | method | 1842 | (no docstring) |
+| `MilestoneDispatch.settle(self, launch, event)` | method | 1845 | (no docstring) |
+| `coordinate(ctx, *, operations)` | function | 1849 | (no docstring) |
+| `execute_phases(root, phases, *, harness, operation, workers, auto, run_id, supervisor)` | function | 1982 | The host owns private grants and receipts. Status never opens the owner book. |
+| `run(root, name, *, harness, selected, workers, supervisor)` | function | 2040 | (no docstring) |
+| `resume(root, name, *, harness, supervisor)` | function | 2044 | (no docstring) |
+| `execute(root, name, harness, selected, workers, supervisor, *, recovering)` | function | 2048 | Return (exit code, public report). Never print host exceptions or private credentials. |
 
 ## skills.milestone.process-roadmap.scripts.roadmap — `skills/milestone/process-roadmap/scripts/roadmap.py`
 Components: milestone.preview
@@ -1772,26 +1811,27 @@ Read a milestone roadmap and its committed evidence from local Git snapshots.
 | `phase_decide(rule, facts)` | function | 980 | Each invocation operates on the facts bound to just one phase. |
 | `phase_ids(value, reader, error)` | function | 991 | (no docstring) |
 | `phase_records(roadmap, state, reader, *, history_key)` | function | 1006 | Validate the full graph at HEAD, or just one phase's completion in history. |
-| `read_phase_inputs(body, *, reader) -> dict` | function | 1111 | (no docstring) |
-| `phase_documents(db, rev, planning)` | function | 1130 | (no docstring) |
-| `phase_history(ctx, rev, key)` | function | 1142 | (no docstring) |
-| `phase_children(db, rev, folder)` | function | 1152 | (no docstring) |
-| `phase_folder(ctx, rev, key)` | function | 1158 | (no docstring) |
-| `phase_proof(ctx, key)` | function | 1167 | The host rules on approval or native replay. Git independently binds that ruling. |
-| `phase_path(value)` | function | 1248 | (no docstring) |
-| `phase_unique(pairs)` | function | 1256 | (no docstring) |
-| `phase_plan_path(reader, path)` | function | 1262 | (no docstring) |
-| `phase_scope(ctx, key, state)` | function | 1273 | (no docstring) |
-| `phase_live(ctx, rows, scopes)` | function | 1306 | (no docstring) |
-| `phase_escape(path)` | function | 1342 | (no docstring) |
-| `phase_eligibility(body, *, reader, observation) -> dict` | function | 1352 | (no docstring) |
-| `render_phases(report, *, operation) -> str` | function | 1416 | (no docstring) |
-| `phase_reader(plugin)` | function | 1430 | (no docstring) |
-| `preview_phases(root, phases, *, harness, observer, operation) -> str` | function | 1445 | (no docstring) |
-| `preview(root, name, *, harness, selected, observer, operation)` | function | 1474 | (no docstring) |
-| `run(root, name, *, harness, selected, workers, supervisor)` | function | 1505 | Dispatch through the trusted host supplied by the invoking application. |
-| `resume(root, name, *, harness, supervisor)` | function | 1513 | Resume the selection authenticated by the invoking supervisor. |
-| `main(argv, *, observer, supervisor)` | function | 1531 | (no docstring) |
+| `read_phase_inputs(body, *, reader) -> dict` | function | 1112 | (no docstring) |
+| `phase_documents(db, rev, planning)` | function | 1131 | (no docstring) |
+| `phase_history(ctx, rev, key)` | function | 1143 | (no docstring) |
+| `phase_children(db, rev, folder)` | function | 1153 | (no docstring) |
+| `phase_folder(ctx, rev, key)` | function | 1159 | (no docstring) |
+| `phase_proof(ctx, key)` | function | 1168 | The host rules on approval or native replay. Git independently binds that ruling. |
+| `phase_path(value)` | function | 1257 | (no docstring) |
+| `phase_unique(pairs)` | function | 1265 | (no docstring) |
+| `phase_plan_path(reader, path)` | function | 1271 | (no docstring) |
+| `phase_scope(ctx, key, state)` | function | 1282 | (no docstring) |
+| `phase_live(ctx, rows, scopes)` | function | 1315 | (no docstring) |
+| `phase_escape(path)` | function | 1351 | (no docstring) |
+| `phase_eligibility(body, *, reader, observation, proof) -> dict` | function | 1361 | (no docstring) |
+| `render_phases(report, *, operation) -> str` | function | 1426 | (no docstring) |
+| `phase_reader(plugin)` | function | 1440 | (no docstring) |
+| `preview_phases(root, phases, *, harness, observer, operation) -> str` | function | 1455 | (no docstring) |
+| `preview(root, name, *, harness, selected, observer, operation)` | function | 1484 | (no docstring) |
+| `run(root, name, *, harness, selected, workers, supervisor)` | function | 1515 | Dispatch through the trusted host supplied by the invoking application. |
+| `resume(root, name, *, harness, supervisor)` | function | 1523 | Resume the selection authenticated by the invoking supervisor. |
+| `phase_request(args, observer, supervisor)` | function | 1543 | (no docstring) |
+| `main(argv, *, observer, supervisor)` | function | 1584 | (no docstring) |
 
 ## skills.milestone.process-roadmap.scripts.worker — `skills/milestone/process-roadmap/scripts/worker.py`
 Components: milestone.preview
@@ -1799,41 +1839,47 @@ Run the installed measured milestone controller in one reserved checkout child.
 
 | Symbol | Kind | Line | Summary |
 | --- | --- | --- | --- |
-| `controller()` | function | 23 | Load the controller and its two siblings from this delivery. |
-| `encoded(value)` | function | 43 | (no docstring) |
-| `exact_name(directory, part)` | function | 47 | (no docstring) |
-| `parent_fd(root, path, *, create)` | function | 54 | (no docstring) |
-| `regular(fd)` | function | 79 | (no docstring) |
-| `read_file(root, path)` | function | 85 | (no docstring) |
-| `unused(root, path)` | function | 96 | (no docstring) |
-| `create_file(root, path, data)` | function | 105 | (no docstring) |
-| `distinct(paths)` | function | 117 | (no docstring) |
-| `write_inputs(ticket, *, checkout, evidence, before_write, created)` | function | 125 | Preflight the entire transfer, then publish only new, reserved files. |
-| `Supervisor` | class | 186 | Adapt the ordinary workflow callbacks to the currently owned unit. |
-| `Supervisor.reset(self)` | method | 202 | (no docstring) |
-| `Supervisor.usage_files(self)` | method | 211 | (no docstring) |
-| `Supervisor.measured(self)` | method | 224 | (no docstring) |
-| `Supervisor.confirm_wait(self)` | method | 235 | (no docstring) |
-| `Supervisor.undo_preparation(self)` | method | 246 | Withdraw only this unit's unchanged, untracked preparation files. |
-| `Supervisor.check_created(parent, name, original)` | method | 272 | (no docstring) |
-| `Supervisor.wait(self, reason)` | method | 279 | (no docstring) |
-| `Supervisor.permit(self, unit, stage, work, *, after)` | method | 284 | (no docstring) |
-| `Supervisor.debit(self, stage, actions)` | method | 290 | (no docstring) |
-| `Supervisor.check_pins(self)` | method | 306 | (no docstring) |
-| `Supervisor.current(self, *, audit, settling)` | method | 313 | (no docstring) |
-| `Supervisor.verify_commit(self)` | method | 322 | (no docstring) |
-| `Supervisor.exchange(self, unit)` | method | 336 | (no docstring) |
-| `Supervisor.state(self)` | method | 347 | (no docstring) |
-| `Supervisor.receipt(self, unit)` | method | 356 | (no docstring) |
-| `Supervisor.authorize(self, route, selection, unit, stage, work)` | method | 359 | (no docstring) |
-| `Supervisor.controller_capacity(self)` | method | 389 | (no docstring) |
-| `Supervisor.prepare_inputs(self, unit)` | method | 398 | (no docstring) |
-| `Supervisor.reconcile(self, unit)` | method | 446 | (no docstring) |
-| `Supervisor.work(self, unit, stage)` | method | 458 | (no docstring) |
-| `Supervisor.bind_record(self)` | method | 468 | (no docstring) |
-| `Supervisor.review(self, stage, unit)` | method | 493 | (no docstring) |
-| `Supervisor.stage(self, stage, unit, proof)` | method | 501 | (no docstring) |
-| `advance_worker(ticket, *, route, selection, supervisor)` | function | 529 | Return the child's disposition. Only confirmed stop can release its slot. |
+| `encoded(value)` | function | 24 | (no docstring) |
+| `exact_name(directory, part)` | function | 28 | (no docstring) |
+| `parent_fd(root, path, *, create)` | function | 35 | (no docstring) |
+| `regular(fd)` | function | 60 | (no docstring) |
+| `read_file(root, path)` | function | 66 | (no docstring) |
+| `unused(root, path)` | function | 77 | (no docstring) |
+| `create_file(root, path, data)` | function | 86 | (no docstring) |
+| `distinct(paths)` | function | 98 | (no docstring) |
+| `write_inputs(ticket, *, checkout, evidence, before_write, created)` | function | 106 | Preflight the entire transfer, then publish only new, reserved files. |
+| `Supervisor` | class | 167 | Adapt the ordinary workflow callbacks to the currently owned unit. |
+| `Supervisor.reset(self)` | method | 183 | (no docstring) |
+| `Supervisor.usage_files(self)` | method | 192 | (no docstring) |
+| `Supervisor.measured(self)` | method | 205 | (no docstring) |
+| `Supervisor.confirm_wait(self)` | method | 216 | (no docstring) |
+| `Supervisor.undo_preparation(self)` | method | 227 | Withdraw only this unit's unchanged, untracked preparation files. |
+| `Supervisor.check_created(parent, name, original)` | method | 253 | (no docstring) |
+| `Supervisor.wait(self, reason)` | method | 260 | (no docstring) |
+| `Supervisor.permit(self, unit, stage, work, *, after)` | method | 265 | (no docstring) |
+| `Supervisor.debit(self, stage, actions)` | method | 271 | (no docstring) |
+| `Supervisor.check_pins(self)` | method | 287 | (no docstring) |
+| `Supervisor.current(self, *, audit, settling)` | method | 294 | (no docstring) |
+| `Supervisor.verify_commit(self)` | method | 303 | (no docstring) |
+| `Supervisor.exchange(self, unit)` | method | 317 | (no docstring) |
+| `Supervisor.state(self)` | method | 328 | (no docstring) |
+| `Supervisor.receipt(self, unit)` | method | 337 | (no docstring) |
+| `Supervisor.authorize(self, route, selection, unit, stage, work)` | method | 340 | (no docstring) |
+| `Supervisor.controller_capacity(self)` | method | 370 | (no docstring) |
+| `Supervisor.prepare_inputs(self, unit)` | method | 379 | (no docstring) |
+| `Supervisor.reconcile(self, unit)` | method | 427 | (no docstring) |
+| `Supervisor.work(self, unit, stage)` | method | 439 | (no docstring) |
+| `Supervisor.bind_record(self)` | method | 449 | (no docstring) |
+| `Supervisor.review(self, stage, unit)` | method | 474 | (no docstring) |
+| `Supervisor.stage(self, stage, unit, proof)` | method | 482 | (no docstring) |
+| `PhaseSupervisor` | class(Supervisor) | 510 | Keep one native roadmap selection and its capture for this attempt. |
+| `PhaseSupervisor.current(self, *, audit, settling)` | method | 534 | (no docstring) |
+| `PhaseSupervisor.state(self)` | method | 553 | (no docstring) |
+| `PhaseSupervisor.authorize(self, route, selection, unit, stage, work)` | method | 556 | (no docstring) |
+| `PhaseSupervisor.reconcile(self, unit)` | method | 575 | (no docstring) |
+| `PhaseSupervisor.review(self, stage, unit)` | method | 582 | (no docstring) |
+| `PhaseSupervisor.stage(self, stage, unit, proof)` | method | 587 | (no docstring) |
+| `advance_worker(ticket, *, route, selection, supervisor)` | function | 618 | Return the child's disposition. Only confirmed stop can release its slot. |
 
 ## skills.phase.process-phase.scripts.coder_pool — `skills/phase/process-phase/scripts/coder_pool.py`
 Components: phase.coder_pool

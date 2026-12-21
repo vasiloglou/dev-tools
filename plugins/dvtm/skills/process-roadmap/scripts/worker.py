@@ -2,14 +2,12 @@
 
 from contextlib import contextmanager, ExitStack
 from hashlib import sha256
-import importlib
 import json
 import os
 from pathlib import Path
 import re
 import runpy
 import stat
-import sys
 from types import SimpleNamespace
 
 
@@ -20,24 +18,7 @@ MARKER = b"dvt-roadmap-record "
 DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 
 
-def controller():
-    """Load the controller and its two siblings from this delivery."""
-    skills = HERE.parents[1]
-    if skills.name == "milestone" and skills.parent.name == "skills":
-        skills = skills.parent
-    scripts = skills / "coders/scripts"
-    names = ("usage_accounting", "usage_capture", "usage_controller")
-    for name in names:
-        source = scripts / (name + ".py")
-        dispatch.need(source.is_file() and source.resolve() == source, "controller", dispatch.Integration)
-        if name in sys.modules:
-            dispatch.need(Path(sys.modules[name].__file__).resolve() == source,
-                          "controller", dispatch.Integration)
-    sys.path.insert(0, str(scripts))
-    try:
-        return importlib.import_module("usage_controller")
-    finally:
-        sys.path.pop(0)
+controller = dispatch.controller
 
 
 def encoded(value):
@@ -526,6 +507,114 @@ class Supervisor:
         return True
 
 
+class PhaseSupervisor(Supervisor):
+    """Keep one native roadmap selection and its capture for this attempt."""
+
+    def __init__(self, ticket, route, selection, host, api):
+        self.ticket, self.host, self.api = ticket, host, api
+        self.route, self.selection = route, selection
+        grant, phase = ticket["grant"], ticket["phase"]
+        self.ctx = dispatch.PhaseContext(ticket["root"], ticket["harness"], ",".join(grant["selected"]),
+                                         grant["workers"], host)
+        self.ctx.bind(grant)
+        binding = dispatch.current_binding(self.ctx, phase)
+        self.ctx.phase_binding(phase, binding)
+        dispatch.need(route == binding["route"] and selection == binding["selection"]
+                      and route["repo"] == ticket["checkout"] and binding["ref"] == ticket["ref"]
+                      and ticket["unit"] == "phase-1", "phase selection", dispatch.Held)
+        # The public book uses phase-1. Controller and debit calls use the full ID.
+        self.t = dict(ticket, unit=phase)
+        self.root = Path(ticket["checkout"])
+        self.limits, self.charged = binding["limits"], set()
+        self.tested = None
+        self.reset()
+        self.inputs_ready = True
+        self.current()
+
+    def current(self, *, audit=True, settling=False):
+        t = self.ticket
+        self.ctx.current(t)
+        if audit or settling:
+            revision = dispatch.audit_phase(self.ctx, t, clean=settling)
+        else:
+            # The controller reauthorizes during atomic replacement. Pin the
+            # last full audit until gates can inspect the live tree again.
+            dispatch.phase_checkout(self.ctx, t)
+            revision = self.revision
+        with self.ctx.locked() as book:
+            row = dispatch.match(book, t)
+            dispatch.need(row["state"] == "active" and row["slot_id"] and revision
+                          and self.ctx.db.resolve(t["ref"], fresh=True) == revision,
+                          "phase ownership", dispatch.Held)
+        self.check_pins()
+        self.revision = revision
+        return revision
+
+    def state(self):
+        return self.host.state()
+
+    def authorize(self, route, selection, unit, stage, work=None):
+        dispatch.need(route == self.route and selection == self.selection
+                      and (unit == self.t["phase"] or unit is None and stage == "admission"),
+                      "phase authority", dispatch.Held)
+        if stage in ("gates", "affected-gates"):
+            self.measured()
+        self.current(audit=work is None)
+        self.permit(unit, stage, work)
+        if work is not None:
+            dispatch.need(stage in ("implementation", "repair", "recovery", "requalification")
+                          and work["milestone"] == "roadmap." + unit
+                          and work["phase"] == "phase-" + unit.split(".")[0]
+                          and all(road.inside(self.t["product"], road.path_name(p, scope=True))
+                                  for p in work["files"]), "phase work scope", dispatch.Held)
+            for action in ("capture", "controller"):
+                self.permit(unit, action, work)
+            self.debit(stage, (["repair"] if stage == "repair" else []) + ["capture", "controller"])
+        return True
+
+    def reconcile(self, unit):
+        self.current()
+        dispatch.need(unit == self.t["phase"] and self.host.reconcile(unit) is True,
+                      "phase reconciliation", dispatch.Held)
+        self.current()
+        return True
+
+    def review(self, stage, unit):
+        result = super().review(stage, unit)
+        self.current()
+        return result
+
+    def stage(self, stage, unit, proof):
+        dispatch.need(unit == self.t["phase"], "phase stage", dispatch.Held)
+        self.permit(unit, stage)
+        before = self.current(settling=stage == "regression")
+        if stage in ("gates", "affected-gates", "regression", "attest", "local-close"):
+            dispatch.phase_schedule(self.ctx, self.ticket, before)
+            path = f"{self.ctx.planning}/{unit}-DVT-VERIFICATION.json"
+            dispatch.need(read_file(self.root, path) == self.ctx.db.blob(before, path),
+                          "changed verification schedule", dispatch.Held)
+        if stage in ("attest", "local-close"):
+            dispatch.need(self.tested == before, "untested phase revision", dispatch.Held)
+        if stage == "attest":
+            dispatch.need(self.measured_turn and proof and proof["completed"], "phase capture", dispatch.Held)
+        if stage == "local-close":
+            self.permit(unit, "commit")
+            self.debit(stage, ["commit"])
+        dispatch.need(self.host.stage(stage, unit, proof) is True, "phase checkpoint", dispatch.Held)
+        self.permit(unit, stage, after=True)
+        revision = self.current(settling=stage in ("regression", "local-close"))
+        if stage == "regression":
+            dispatch.need(revision == before, "changed regression revision", dispatch.Held)
+            self.tested = revision
+        if stage == "ready":
+            dispatch.phase_schedule(self.ctx, self.ticket, revision)
+            ev = SimpleNamespace(head=revision, db=self.ctx.db, reader=self.ctx.reader,
+                                 planning=self.ctx.planning, host={})
+            declared = road.phase_scope(ev, unit, "plan_approved")
+            dispatch.need(declared and set(declared) == set(self.t["product"]), "phase plan", dispatch.Held)
+        return True
+
+
 def advance_worker(ticket, *, route, selection, supervisor):
     """Return the child's disposition. Only confirmed stop can release its slot."""
     owner = adapter = None
@@ -535,6 +624,12 @@ def advance_worker(ticket, *, route, selection, supervisor):
         dispatch.need(os.getpid() != ticket["coordinator_pid"], "checkout", dispatch.Held)
         api.at_checkout(Path(ticket["checkout"]), ticket["ref"].removeprefix("refs/heads/"),
                         ticket["grant"]["common_sha256"])
+        if ticket["grant"].get("workflow") == "phase":
+            phase = PhaseSupervisor(ticket, route, selection, supervisor, api)
+            result = api.advance(route, selection, phase)
+            dispatch.need(result == {"status": "completed"}, "phase receipt", dispatch.Held)
+            phase.current(settling=True)
+            return "completed"
         owner = dispatch.Worker(ticket, supervisor)
         adapter = Supervisor(owner, route, selection, supervisor, api)
         result = api.advance(route, selection, adapter)

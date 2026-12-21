@@ -1,7 +1,7 @@
 ---
 name: process-roadmap
-description: Preview selected roadmap phases or dependencies across milestones. Dispatch authorized milestone workers only through a qualified supervisor.
-argument-hint: "phases=LIST [preview | status] OR NAME [preview | status | run workers=N | resume] [select=SLUG,...]"
+description: Preview, run or resume selected roadmap phases or named milestones. Dispatch workers only through a qualified supervisor.
+argument-hint: "phases=LIST [preview | run workers=N [auto=true] | status [run-id=ID] | resume run-id=ID] OR NAME [preview | status | run workers=N | resume] [select=SLUG,...]"
 disable-model-invocation: true
 ---
 
@@ -12,7 +12,8 @@ Reject mixed forms before running either check. Never run both or retry with the
 Keep the original arguments verbatim. From the project root replace HARNESS with
 `claude` or `codex` for this client and use its selected provider.
 
-For `phases=LIST` (`--phases LIST`) with optional `preview` or `status` only, require `phase`.
+For `phases=LIST` (`--phases LIST`), require `phase` for preview (default),
+`run --workers N [--auto]`, `status [--run-id ID]` or `resume --run-id ID`.
 
 ```sh
 "${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/workflow-routing/scripts/setup.py" resolve --project . --harness HARNESS --requested phase
@@ -37,8 +38,7 @@ Reject mixed forms before starting either protocol. Invoke this skill explicitly
 On the phase workflow use `/dvtp:process-roadmap phases=17.1,17.2,17.3,17.4,17.5,17.6 preview`
 or `/dvtm:process-roadmap phases=17.1,17.2,17.3,17.4,17.5,17.6 status`. Either plugin accepts
 both operations. Map `phases=LIST` to `--phases LIST` with one literal comma list.
-Default to `preview`. `status` reads the same snapshot without a run ID. Reject NAME,
-`select`, worker limits, delegation, run and resume with this form.
+Default to `preview`. Bare `status` reads the same snapshot. Reject NAME and `select` with a phase list.
 
 From the project root use Claude Code's plugin root or substitute Codex's resolved plugin directory for RELEASE.
 
@@ -50,6 +50,19 @@ From the project root use Claude Code's plugin root or substitute Codex's resolv
 For sync use the [phase delivery and output contract](references/preview.md#selected-roadmap-phases).
 Return the rows including holds on exit 0 or the diagnostic on exit 2. Standalone calls cannot
 see private holds. A slot is provisional. Never start work from a preview or status report.
+
+For either plugin, send `phases=LIST run workers=N auto=true` to the
+[qualified host](references/dispatch.md#selected-roadmap-phases) as
+`--phases LIST run --workers N --auto --harness codex`. Require a positive limit.
+Omit `auto=true` and `--auto` unless the owner approves delegation. Keep the returned run ID and the same selection.
+Map `phases=LIST status run-id=ID` or `phases=LIST resume run-id=ID` to
+`--phases LIST status --run-id ID` or `--phases LIST resume --run-id ID` with the
+current harness. Bound status is read-only. Resume restores the approved limits.
+
+Run and resume require a measured Codex controller. Claude Code refuses execution
+on its own route. Never switch clients or providers to retry. Without the supervisor
+these requests and bound status exit 2 before launch. Report waits on exit 0 and
+hold uncertain effects for reconciliation on exit 1.
 
 ## Which milestone phase can proceed?
 

@@ -1856,6 +1856,23 @@
         "stdout": ""
       }
     },
+    "032925a86f41f34df49ab6d341cfb51bd0273200428dd4730f090c9dc9fb675e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in skills/milestone/process-roadmap/scripts/dispatch.py coordinate at base line 1207. The same loop now consumes both milestone records and numbered phase evidence. Each uses its own bindings and stop receipts. The dispatch fixture covers refill, join and blocked inputs. The restart cases retain uncertain charges. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "032a0ba724b7d227406e8a2a153e175aeeafe7e469f02d65d32c43d519bcaf0f": {
       "base": {
         "argv": [
@@ -14504,6 +14521,23 @@
         "stdout": ""
       }
     },
+    "1c04496c2219323a4c25627f1623a641d43b443635070d03d3485c6b3a9ebdcb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. local removed_arm in skills/milestone/process-roadmap/scripts/dispatch.py refresh at base line 587. Publication checks existing pins on the exact parent while a sibling checkout reflects its start. Only exclusive outputs acquire persistent writer pins. The bound example verifies both products across sibling integration and replay checks an interrupted publication. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "1c04a858971c04ed41e0df4e79c71a5e32d62ed50090d0ea9340f8506b1eb489": {
       "base": {
         "argv": [
@@ -20798,6 +20832,23 @@
         "stdout": ""
       }
     },
+    "2880daf3e2cf973acc1b99959ce088eed1f230cb8a0d3e87ffef6666f534eff1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in devtools/plugin_parity.py guidance at base line 280. Guidance checks both ordered selector commands for process-roadmap and retains one command for the other skills. The catalog and paired workflow tests exercise the forms. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "288717f9f4a29b7ffb60c85b444078bd1ae4b293bcfd1920598e22eb8ac96c2d": {
       "base": {
         "argv": [
@@ -22899,6 +22950,23 @@
         "stdout": ""
       },
       "disposition": "skills/workflow-routing/scripts/hook_setup.py:effective_handlers. Issue 233, phase 1. With a Claude turn observer in the receipt the effective view must hold exactly one routing PostToolUse and one routing Stop observer; without one the original event set and counts stand. Replay plugin consistency and exercise it in tests/test_consumer_startup.py::test_t6_effective_producers and test_r1_inherited_handlers. Phase 2 applies the same observer, skills.json and receipt rules to Codex.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "2c8997816af7e53ca23c170e6626699f54da5ddf75b28b2822ad0e3290d5d6f7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. local removed_arm in skills/milestone/process-roadmap/scripts/dispatch.py coordinate at base line 1191. The same loop now consumes both milestone records and numbered phase evidence. Each uses its own bindings and stop receipts. The dispatch fixture covers refill, join and blocked inputs. The restart cases retain uncertain charges. Replay the configured package build at each revision. Runtime behavior is checked separately.",
       "head": {
         "argv": [
           "--check"
@@ -25818,6 +25886,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "323ff2f967b019ec0f22696bd8f64cf716fe2d250e605f76c47f3397b698b0ca": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in devtools/release_plugins.py check_behavior at base line 222. The release summary still refuses incomplete results. The single additional model raises the export count to 208 with 61 executable pairs. Disposable release tests exercise the refusal. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -38354,6 +38439,23 @@
         "stdout": ""
       }
     },
+    "48d1c24e1686714ab4fbbdb2b733e6467855b4868a5fc6993b0e7535e4b4f713": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. local removed_arm in skills/milestone/process-roadmap/scripts/dispatch.py coordinate at base line 1189. The same loop now consumes both milestone records and numbered phase evidence. Each uses its own bindings and stop receipts. The dispatch fixture covers refill, join and blocked inputs. The restart cases retain uncertain charges. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "48e12fcc05c363dd16da0744d5d402ab1c3554053bad855cb853dc53b8f61d3f": {
       "base": {
         "argv": [
@@ -39607,6 +39709,23 @@
     },
     "4b53d877256d7b217b237891f3b3babba8b414989c8b792e8e6b291d206b2bfc": {
       "disposition": "Probes.install at 833, p.read_bytes. Save the original bytes of both local files and the module page before changing the private fixture. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "4b55d980e10b45b6768e2b1134f009efaa435cd2dea59227ac3b2178dfbf91f0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. local removed_arm in skills/milestone/process-roadmap/scripts/worker.py advance_worker at base line 553. The existing milestone worker still uses its own supervisor. A roadmap selection enters the same measured controller under its phase adapter. The controlled worker case checks capture, regression and the completed revision. Replay the configured package build at each revision. Runtime behavior is checked separately.",
       "head": {
         "argv": [
           "--check"
@@ -42049,6 +42168,23 @@
     },
     "5073f293fad13315fe7edfb5a0a55b848d5fd9946ba917192d3ed038f4f59ea2": {
       "disposition": "Phase 5. Probes.install line 1262, column 22, diagnose. Request an absent target and expect the specific exit 2 refusal. The static target is unsupported. The dvtp preview_install scenario checks the enclosing function. Execution of this call remains unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "507535b3f3b757a7fae2caf170c4164f28cbe0b273cbe878235095a39978133d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in devtools/build_plugins.py build_plugin.add at base line 254. The builder keeps canonical phase links for named milestones and adds a separate phase selection guard. Installed guard tests execute both routes. Replay the configured package build at each revision. Runtime behavior is checked separately.",
       "head": {
         "argv": [
           "--check"
@@ -50246,6 +50382,23 @@
         "stdout": ""
       },
       "disposition": "check_behavior at 222. Keep the release refusal on incomplete parity and include the new shared export. See release preflight and parity caller cases. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "5f4ed69754dbefa919f4bd8cefb2fbea7f8e18123aaa96409a0d5fe74cf14d64": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in skills/milestone/process-roadmap/scripts/dispatch.py coordinate at base line 1191. The same loop now consumes both milestone records and numbered phase evidence. Each uses its own bindings and stop receipts. The dispatch fixture covers refill, join and blocked inputs. The restart cases retain uncertain charges. Replay the configured package build at each revision. Runtime behavior is checked separately.",
       "head": {
         "argv": [
           "--check"
@@ -58763,6 +58916,23 @@
         "stdout": ""
       }
     },
+    "6f63244746055fe8972d2140e2dd0b3a4042e09266be6b9cff8c1f8c5e13bbb7": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in skills/milestone/process-roadmap/scripts/worker.py advance_worker at base line 534. The existing milestone worker still uses its own supervisor. A roadmap selection enters the same measured controller under its phase adapter. The controlled worker case checks capture, regression and the completed revision. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6f66571fe6cbbaae99d9c591051637b8f0473dbfa9975feebc6d754115397f26": {
       "disposition": "Probes.install at 1139, write_text. Replace the fixture's Codex declarations for each scenario, keeping submission and stop in the same document. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
       "head": {
@@ -59916,6 +60086,23 @@
         "stdout": ""
       }
     },
+    "7241fc8da4439130b7af19e6f0be224c91bd5b6c94e98a03982bf256de89d6ca": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in skills/milestone/process-roadmap/scripts/roadmap.py delivery at base line 903. The synced settings lookup is unchanged. Delivery now forwards the selected workflow to the resolver. The relocated phase sync fixture checks the matching settings in both clients. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "724936157948033ac44eda3b45c1e778a72655cd452bf7dbe6ed800c90707c8c": {
       "base": {
         "argv": [
@@ -60765,6 +60952,23 @@
         "stdout": ""
       }
     },
+    "7395b74a5ad629fe33c608efd8a0df2b82eefd818e4f41b1a10e9ad1fc74cee6": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. local removed_arm in skills/milestone/process-roadmap/scripts/dispatch.py coordinate at base line 1295. The same loop now consumes both milestone records and numbered phase evidence. Each uses its own bindings and stop receipts. The dispatch fixture covers refill, join and blocked inputs. The restart cases retain uncertain charges. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "7398a96e9ea0f3a05ca13ecc07e63eff3a5e719a0dadc24c09dfa7e6246086eb": {
       "base": {
         "argv": [
@@ -61245,6 +61449,23 @@
         "stdout": ""
       },
       "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_capture.py transaction line 79, subject coders.scripts.usage_capture:transaction (unproved). Share atomic persistence with the launch reader. Lock one private journal and validate it before replacing it. Build checks packaging at both endpoints. It does not establish old branch execution. Focused usage and review suites check the affected outcome.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "746e4ae7643f70eac80886ed83f5f7a438095e27bdea629369c657e6bc7878f2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in skills/milestone/process-roadmap/scripts/worker.py advance_worker at base line 544. The existing milestone worker still uses its own supervisor. A roadmap selection enters the same measured controller under its phase adapter. The controlled worker case checks capture, regression and the completed revision. Replay the configured package build at each revision. Runtime behavior is checked separately.",
       "head": {
         "argv": [
           "--check"
@@ -66078,6 +66299,23 @@
         "stdout": ""
       },
       "disposition": "_plan_approval_problems at 7090. Bind selected evidence when approving a plan. Keep pre-existing scope and reuse checks. See T1 and the wave and gap controls. Build replay checks rendering at both revisions. It cannot establish execution of this arm.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7d069d38cfbbb77f46185c51c9a98301f4f69372af59c8c252cca507502156a5": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in skills/milestone/process-roadmap/scripts/roadmap.py delivery at base line 913. The routing marker and planning-root agreement checks stay in the synced path. The relocated phase sync fixture checks the marker for both clients. Replay the configured package build at each revision. Runtime behavior is checked separately.",
       "head": {
         "argv": [
           "--check"
@@ -72067,6 +72305,23 @@
         "stdout": ""
       },
       "disposition": "Phase 5. skills/phase/process-phase/scripts/milestone_state.py observe at base line 978. The shared probe preserves existing assertions and adds review evidence and refusal examples. The installation check separately executes every required pair. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "8852119eb77be8f2d9eb8747c62178a2adb00e72ac7ca4e817d608d4aed0621d": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. local removed_arm in skills/milestone/process-roadmap/scripts/worker.py advance_worker at base line 555. The existing milestone worker still uses its own supervisor. A roadmap selection enters the same measured controller under its phase adapter. The controlled worker case checks capture, regression and the completed revision. Replay the configured package build at each revision. Runtime behavior is checked separately.",
       "head": {
         "argv": [
           "--check"
@@ -80424,6 +80679,23 @@
         "stdout": ""
       }
     },
+    "97d4c9ece25f5e92b1476bd225ca1ab48f4557c2dbfbd5687523af626a176352": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative deleted_definition in skills/milestone/process-roadmap/scripts/worker.py controller at base line 23. The worker now shares the loader in dispatch.py so route admission and worker execution resolve the same three installed coders modules. The delivery cases exercise both plugins and sync. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "97e2d121ceda79641651ab6ed9fa5cd0d3c7f843f161d8d8044ba784f29ce310": {
       "base": {
         "argv": [
@@ -81145,6 +81417,23 @@
         "stdout": ""
       },
       "disposition": "PR 148 integration with 378d6ef2. skills/phase/process-phase/scripts/milestone_state.py Milestone.state at base line 784. The original receipt validation now lives in approval_history. State still checks the checkpoint after that validation. Historical estimates reuse the receipt chain without requiring later implementation evidence. Exercise stale specs and current approvals with estimate_actual and the native journey. Replay both build roots. The focused controls check behavior separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "991eace54b7f71eb273e348b28f5e723ed70a5db57807fd86076bee46bf703ee": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. local removed_arm in skills/milestone/process-roadmap/scripts/worker.py advance_worker at base line 534. The existing milestone worker still uses its own supervisor. A roadmap selection enters the same measured controller under its phase adapter. The controlled worker case checks capture, regression and the completed revision. Replay the configured package build at each revision. Runtime behavior is checked separately.",
       "head": {
         "argv": [
           "--check"
@@ -96996,6 +97285,23 @@
         "stdout": ""
       }
     },
+    "b6562e2806ef3a9accc741916995ec19cb59082d2dd29481c436e0b731cff8e1": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in skills/milestone/process-roadmap/scripts/dispatch.py refresh at base line 587. Publication checks existing pins on the exact parent while a sibling checkout reflects its start. Only exclusive outputs acquire persistent writer pins. The bound example verifies both products across sibling integration and replay checks an interrupted publication. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "b65f26e3b63f45880440d97e2455942bf9ec025bb160efe4e5993dfe03bb288d": {
       "base": {
         "argv": [
@@ -103331,6 +103637,40 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "c291caa90b9bd3b59f24770c69ca54225481022a7ea51637ce87750a2c2d9b81": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. local removed_arm in skills/milestone/process-roadmap/scripts/dispatch.py coordinate at base line 1207. The same loop now consumes both milestone records and numbered phase evidence. Each uses its own bindings and stop receipts. The dispatch fixture covers refill, join and blocked inputs. The restart cases retain uncertain charges. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "c2963b1650357f535277690e85c24ce4bf960ac50994dbdd8ad3dfe6db3b9a67": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in skills/milestone/process-roadmap/scripts/dispatch.py coordinate at base line 1189. The same loop now consumes both milestone records and numbered phase evidence. Each uses its own bindings and stop receipts. The dispatch fixture covers refill, join and blocked inputs. The restart cases retain uncertain charges. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
@@ -113345,6 +113685,23 @@
         "stdout": ""
       }
     },
+    "d4bfca4e4f4428600ac5290f6f01f56a97d7a9cc49d72814f29a673adf0b4faa": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in skills/milestone/process-roadmap/scripts/dispatch.py coordinate at base line 1295. The same loop now consumes both milestone records and numbered phase evidence. Each uses its own bindings and stop receipts. The dispatch fixture covers refill, join and blocked inputs. The restart cases retain uncertain charges. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "d4c343ed137746d048618c2e3f0dafe529c2e7bf0d3291577805816dd57af3bd": {
       "base": {
         "argv": [
@@ -121567,6 +121924,23 @@
         "stdout": ""
       }
     },
+    "e50855162e879c55b7cbe24038ca8c967a399cc57b058f0d8ed708f31d15664c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. local deleted_definition in skills/milestone/process-roadmap/scripts/worker.py controller at base line 23. The worker now shares the loader in dispatch.py so route admission and worker execution resolve the same three installed coders modules. The delivery cases exercise both plugins and sync. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "e5092e7eb3a2dc54ce711c41aaa37b91127ccf0105a0342c4b9a49f32b5553db": {
       "base": {
         "argv": [
@@ -125340,6 +125714,23 @@
         "stdout": ""
       }
     },
+    "ebf2e588dd7ca1158a3e0c25656a9288bb57705920fb433f72664b5dd9f59116": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in skills/milestone/process-roadmap/scripts/worker.py advance_worker at base line 553. The existing milestone worker still uses its own supervisor. A roadmap selection enters the same measured controller under its phase adapter. The controlled worker case checks capture, regression and the completed revision. Replay the configured package build at each revision. Runtime behavior is checked separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "ec05477d4092abd3a866b10c284764e31acf3ecefa3fc01155e0d3496ec3cf57": {
       "base": {
         "argv": [
@@ -125873,6 +126264,23 @@
     },
     "ece8fe8a07e3b701eeea8659d53dd55078635b929aca2e77f3769a24f0d73e94": {
       "disposition": "Delegated usage phase 2. skills/coders/scripts/usage_accounting.py build_snapshot line 1345, dependency unresolved:p.expanduser (unsupported_target). The focus replay checks changed statements in the enclosing subject. Build checks packaging only. Separate installed tests cover launch and refusal effects. No independent dependency execution claim.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ecf34d2a401dbe6d0de3e0bf750fbba0ad465d1a45f29a26bb40aa77d49e8b7c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. cumulative removed_arm in skills/milestone/process-roadmap/scripts/worker.py advance_worker at base line 555. The existing milestone worker still uses its own supervisor. A roadmap selection enters the same measured controller under its phase adapter. The controlled worker case checks capture, regression and the completed revision. Replay the configured package build at each revision. Runtime behavior is checked separately.",
       "head": {
         "argv": [
           "--check"
@@ -128106,6 +128514,23 @@
     },
     "f142e9f5dc4537242f6634dd9b0b7c4a1113c7bfe21739ed16679fc34a6bed63": {
       "disposition": "Phase 5. locations line 334, column 50, locate. Use the checked catalog path for passive default discovery. Static result unsupported target. dvtm preview_install compares shared and installed workflow results for the enclosing growth subject. Call execution is unverified.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "f146fe6910bec910526c1b4ea96143c5aec6b02757895d47c426034d3863e1f4": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 2. local removed_arm in skills/milestone/process-roadmap/scripts/worker.py advance_worker at base line 544. The existing milestone worker still uses its own supervisor. A roadmap selection enters the same measured controller under its phase adapter. The controlled worker case checks capture, regression and the completed revision. Replay the configured package build at each revision. Runtime behavior is checked separately.",
       "head": {
         "argv": [
           "--check"

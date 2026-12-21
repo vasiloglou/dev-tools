@@ -156,7 +156,9 @@ operation exits 2 with a single diagnostic on stderr and empty stdout.
 
 Use `phases=17.2,17.3 preview` or `phases=17.2,17.3 status` explicitly with the phase workflow.
 The CLI takes `--phases LIST [preview|status] --harness codex|claude`. Preview is the default.
-Status recomputes the report without a run ID. Omit NAME, `--select` and all dispatch options.
+Without a run ID, status recomputes the same offline report. Omit NAME and `--select`.
+For run, resume or status with `--run-id ID`, use the [host contract](dispatch.md#selected-roadmap-phases).
+The snapshot rules below apply to preview and unbound status.
 Use the enabled provider bound to this client. Bind one first if both plugins are enabled.
 Use its `bin/dvt-python` and `skills/process-roadmap/scripts/roadmap.py` with its own
 `skills/process-roadmap-phase/scripts/phase_tool.py`. Never switch providers on refusal.

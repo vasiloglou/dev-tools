@@ -1018,7 +1018,8 @@ def phase_records(roadmap, state, reader, *, history_key=None):
             require(len(key) >= 2 and key.endswith(key[0]), "invalid-roadmap")
             key = key[1:-1]
             require(key not in reader.STATE_KEYS and "\\" not in key, "invalid-roadmap")
-        require(sep and key == key.strip() and key.isprintable() and key and key not in raw
+        require(sep and key and key == key.strip() and key not in raw
+                and all(ch.isprintable() or unicodedata.category(ch) == "Zs" for ch in key)
                 and '"' not in key and "'" not in key, "invalid-roadmap")
         raw[key] = value.strip(" \t")
     require("completed_phases" in raw, "invalid-roadmap")
@@ -1203,7 +1204,14 @@ def phase_proof(ctx, key):
         if selected or governed:
             require(len(parents) == 1 and proof["kind"] == "native" and decision["decision"] == "replayed"
                     and decision["report_sha256"] == proof["report_sha256"] and rev == parent)
-            require(transition in db.git("rev-list", "--first-parent", f"{parent}..{head}").decode().splitlines())
+            spine = db.git("rev-list", "--first-parent", f"{parent}..{head}").decode().splitlines()
+            if transition not in spine:
+                # Only a coordinator with an authenticated publication receipt may
+                # follow the second parent. Preview has no such authority.
+                merge = ctx.landings[key]["merge"]
+                require(merge in spine and merge in revisions)
+                landing, prior, topic = db.git("rev-list", "--parents", "-1", merge).decode().split()
+                require(landing == merge and topic == transition and key not in phase_history(ctx, prior, key)[1])
             approval = db.blob(parent, selection_path)
             require(approval and approval == db.blob(transition, selection_path) == db.blob(head, selection_path))
             receipt = f"{phase_folder(ctx, transition, key)}/{key}-EVIDENCE/attestation.json"
@@ -1232,7 +1240,8 @@ def phase_proof(ctx, key):
         for path, pin in outputs.items():
             path_name(path)
             if pin is None:
-                require(parent and rev == transition and db.blob(parent, path) is not None)
+                deleted_from = parent if rev == transition else ctx.landings[key]["start"]
+                require(deleted_from and db.ancestor(deleted_from, rev) and db.blob(deleted_from, path) is not None)
                 expected = None
             else:
                 require(isinstance(pin, list) and len(pin) == 2 and pin[0] in ("100644", "100755")
@@ -1349,7 +1358,7 @@ PHASE_ACTIONS = dict(dependency="wait", proof="verify", gate="request-gate", sco
                      model="inspect-model")
 
 
-def phase_eligibility(body, *, reader, observation) -> dict:
+def phase_eligibility(body, *, reader, observation, proof=phase_proof) -> dict:
     data = read_phase_inputs(body, reader=reader)
     rules = phase_model()
     selection_facts = data["facts"]
@@ -1374,7 +1383,7 @@ def phase_eligibility(body, *, reader, observation) -> dict:
         waiting = [k for k in entry["edges"] if k not in data["done"]]
         for predecessor in recorded:
             if predecessor not in proofs:
-                proofs[predecessor] = phase_proof(ctx, predecessor)
+                proofs[predecessor] = proof(ctx, predecessor)
         verified = [proofs[k] for k in recorded if proofs[k]]
         facts = dict(selection_facts, dependencies_recorded=not waiting, outputs_verified=len(verified) == len(recorded))
         inputs = phase_decide(rules["phase_inputs_ready"], facts)
@@ -1384,7 +1393,8 @@ def phase_eligibility(body, *, reader, observation) -> dict:
         conflicts = [owner + ":" + phase_escape(path) for owner, path in occupied
                      if owner != key and any(overlap(p, path) for p in scope or ())]
         facts.update(unfinished=not complete, gate_clear=isinstance(gates, dict) and gates.get(key) == "clear",
-                     scope_known=bool(scope), paths_clear=not conflicts, worker_idle=worker == "idle",
+                     scope_known=bool(scope) and all(":" not in p for p in scope),
+                     paths_clear=not conflicts, worker_idle=worker == "idle",
                      capacity_free=current and used < live["free"])
         blocked = phase_decide(rules["phase_slot_available"], facts)
         holds, slot = [], "-" if current else "?"
@@ -1519,6 +1529,8 @@ def resume(root, name, *, harness, supervisor=None):
 
 USAGE = """usage: roadmap.py NAME [preview|status|run|resume] [options]
        roadmap.py --phases LIST [preview|status] --harness HARNESS
+       roadmap.py --phases LIST run --workers N [--auto] --harness HARNESS
+       roadmap.py --phases LIST status|resume --run-id ID --harness HARNESS
 
 Read the milestone roadmap NAME and its committed evidence from local Git snapshots.
 
@@ -1526,6 +1538,47 @@ Read the milestone roadmap NAME and its committed evidence from local Git snapsh
   run              --harness HARNESS [--select UNIT] --workers N
   resume           --harness HARNESS
 """
+
+
+def phase_request(args, observer, supervisor):
+    require(args[0] == "--phases" and args.count("--phases") == 1 and len(args) >= 4, "invalid-option")
+    phases = args[1]
+    args = args[2:]
+    op = "preview" if args[0].startswith("-") else args.pop(0)
+    if op == "preview" or op == "status" and "--run-id" not in args:
+        require(len(args) == 2 and args[0] == "--harness" and args[1] != "--harness", "invalid-option")
+        sys.stdout.write(preview_phases(Path.cwd(), phases, harness=args[1], observer=observer, operation=op))
+        return 0
+
+    require(op in ("run", "resume", "status"), "invalid-option")
+    flags = {"--harness", "--workers", "--auto"} if op == "run" else {"--harness", "--run-id"}
+    options = {}
+    while args:
+        flag = args.pop(0)
+        require(flag in flags and flag not in options and (flag == "--auto" or args), "invalid-option")
+        options[flag] = True if flag == "--auto" else args.pop(0)
+    harness = options.get("--harness")
+    require(harness in ("codex", "claude"), "invalid-harness")
+    count, run_id = options.get("--workers"), options.get("--run-id")
+    if op == "run":
+        require(count and re.fullmatch("[1-9][0-9]*", count), "invalid-option")
+    else:
+        require(run_id and re.fullmatch(RUN_ID, run_id), "invalid-option")
+        if op == "status" and supervisor is not None:
+            # A proxy may delegate the lookup to a method on the actual host.
+            from inspect import getattr_static, isroutine
+            require(getattr_static(supervisor, "saved_run", None) is not None
+                    or isroutine(getattr(supervisor, "saved_run", None)), "invalid-option")
+    script = Path(__file__).with_name("dispatch.py")
+    require(script.is_file() and not script.is_symlink(), "missing-supervisor-adapter")
+    code, report = runpy.run_path(str(script))["execute_phases"](
+        Path.cwd(), phases, harness=harness, operation=op, workers=int(count) if count else None,
+        auto="--auto" in options, run_id=run_id, supervisor=supervisor)
+    print(report.rstrip(), file=sys.stderr if code == 2 else sys.stdout)
+    return code
+
+
+RUN_ID = r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}"
 
 
 def main(argv=None, *, observer=None, supervisor=None):
@@ -1538,12 +1591,7 @@ def main(argv=None, *, observer=None, supervisor=None):
     try:
         require(args, "missing-name")
         if "--phases" in args:
-            require(args[0] == "--phases" and args.count("--phases") == 1 and len(args) in (4, 5)
-                    and args[-2] == "--harness" and args.count("--harness") == 1, "invalid-option")
-            operation = args[2] if len(args) == 5 else "preview"
-            sys.stdout.write(preview_phases(Path.cwd(), args[1], harness=args[-1], observer=observer,
-                                            operation=operation))
-            return 0
+            return phase_request(args, observer, supervisor)
         name = args.pop(0)
         operation = "preview"
         if args and not args[0].startswith("-"):

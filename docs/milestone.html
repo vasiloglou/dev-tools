@@ -70,6 +70,13 @@
     wrong provider or mixed NAME and phase list exits 2 without rows.
     Use the selected installation’s <code>bin/dvt-python</code> or the synced <code>.devtools/bin/dvt-python</code>
     with the matching <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/references/preview.md#selected-roadmap-phases">phase reader</a>.</p>
+  <p>This phase workflow example uses a measured Codex host and the sample run ID <code>run-248</code>.</p>
+  <pre class="code">/dvtm:process-roadmap phases=17.2,17.3 run workers=2 auto=true
+/dvtm:process-roadmap phases=17.2,17.3 status run-id=run-248
+/dvtm:process-roadmap phases=17.2,17.3 resume run-id=run-248</pre>
+  <p>Use the returned ID and original list. Bound status reads the integration tip.
+    Resume only after the host confirms exclusive control and reconciles outstanding work.
+    Keep NAME and <code>select</code> for the milestone workflow.</p>
   <h3>Preview a named milestone manifest</h3>
   <p>Commit a named manifest under <code>roadmaps/</code> in the configured planning folder.
     It names topic branches, phase write scopes and outputs consumed by later phases.

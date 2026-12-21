@@ -2687,6 +2687,7 @@ def numbered(tmp_path, monkeypatch, story, capsysbinary):
         monkeypatch.chdir(root)
         git(root, "init", "--template=", "-qb", "main")
         git(root, "config", "gc.auto", "0")
+        git(root, "config", "maintenance.auto", "false")
         route = dict(version=1, workflow="phase", providers={harness: provider},
                      delivery={k: "plugin" if k == harness else "disabled" for k in ("codex", "claude")})
         config = write(root, ".devtools/workflow-routing.json", json.dumps(route))
@@ -2820,6 +2821,743 @@ def phase_rows(output):
 def phase_save(s, message):
     commit(s.root, message)
     s.host["head"] = s.head = git(s.root, "rev-parse", "HEAD")
+
+
+def numbered_supervisor(s, api, keys=NUMBERED[:1]):
+    from test_usage_controller import MODEL
+
+    git(s.root, "branch", "integration")
+    graph = [(BASE_PHASE, []), *zip(NUMBERED, [[BASE_PHASE], [BASE_PHASE], ["17.2"],
+                                             [BASE_PHASE], [BASE_PHASE], list(NUMBERED[:5])])]
+    common = digest(os.fsencode((s.root / ".git").resolve()))
+    grant = dict(workflow="phase", project=s.project, common_sha256=common, base=s.head,
+                 provider="dvtp", harness=s.harness, selected=list(keys), workers=1, auto=True,
+                 run_id="run-248", integration_ref="refs/heads/integration", graph_sha256=api.fingerprint(graph),
+                 schedule={})
+    bindings, schedules, operations = {}, {}, []
+    for key in keys:
+        tree = str(s.root.parent / f"worker-{key}")
+        branch = f"topic-{key}"
+        route = dict(repo=tree, branch=branch, producer="controller", state=tree + "-state",
+                     trace_root=tree + "-traces", executable=sys.executable, version="0.177.4",
+                     model=MODEL, reviews=2, max_turns=4, timeout=30)
+        selection = dict(scope="roadmap", phase=key, phases=[key], milestone=None, provider="dvtp",
+                         harness=s.harness, verification=dict(native=True, capture=True, review=True, refactoring=True))
+        bindings[key] = dict(project=s.project, common_sha256=common, phase=key, run_id=grant["run_id"],
+                             agent="worker-" + key, account="fixture", enforce_paths=True, create=True, checkout=tree,
+                             ref="refs/heads/" + branch, paths=s.host["scopes"][key], route=route, selection=selection,
+                             folder=f".planning/phases/{key}-example-{key[-1]}",
+                             limits=dict(capture=1, controller=1, repair=0, review=1, commit=1))
+        schedules[key] = dict(requirements={"fixture": "focus " + key},
+                              regression="full" if key == NUMBERED[-1] else "regression " + key)
+        grant["schedule"][key] = api.fingerprint(schedules[key])
+
+    def setup(ticket):
+        git(s.root, "worktree", "add", "-qb", ticket["ref"][11:], ticket["checkout"], ticket["tip"])
+        return True
+
+    def execute(operation="run"):
+        options = dict(workers=grant["workers"], auto=True) if operation == "run" else dict(run_id=grant["run_id"])
+        return api.execute_phases(s.root, ",".join(keys), harness=s.harness, operation=operation,
+                                  supervisor=host, **options)
+
+    def unexpected(*args):
+        pytest.fail("unexpected phase effect")
+
+    host = SimpleNamespace(run_grant=lambda: grant, binding=bindings.get, execute=execute,
+                           schedules=schedules, operations=operations,
+                           verify=s.host["verify"], phase_observation=lambda head: s.host,
+                           saved_run=lambda name: dict(grant=grant, exclusive=True, operations=operations),
+                           reserve=unexpected, setup=setup, launch=unexpected, attach=unexpected,
+                           wait=lambda handles: dict(attempt=handles[0]), stopped=lambda handle: True,
+                           replay=lambda ticket, commits, live: not commits and not live,
+                           completion=lambda t: dict(attempt=t["attempt"], settled=True, result="wait", reason="review"),
+                           release=unexpected, prepare_integration=unexpected, verify_integration=unexpected)
+    return host
+
+
+@pytest.mark.parametrize("known", [True, False])
+def test_selected_phase_ownership(numbered, dispatch_api, known):
+    s = numbered()
+    host = numbered_supervisor(s, dispatch_api)
+    def book():
+        return dispatch_api.companions()[1].roadmap_book(s.root / ".git")
+
+    events = []
+    owner = s.project + "/roadmap-phase-17-1"
+
+    def reserve(ticket):
+        row = book()["owners"][owner]
+        assert row["state"] == "reserved" and row["unit"] == "phase-1"
+        assert ticket["pins"][BASE_PHASE] == s.host["proofs"][BASE_PHASE]
+        assert ticket["phase"] == "17.1" and ticket["grant"]["run_id"] == "run-248"
+        assert ".planning/STATE.md" in ticket["shared"] and ".planning/STATE.md" not in row["paths"]
+        events.append("reserve")
+        return "slot"
+
+    def launch(ticket):
+        assert book()["owners"][owner]["state"] == "active"
+        events.append("launch")
+        return ticket["attempt"]
+
+    host.reserve, host.launch, host.release = reserve, launch, events.append
+    host.stopped = lambda handle: True if known else None
+    main = runpy.run_path(str(ENTRY))["main"]
+    code = main(["--phases", "17.1", "run", "--auto", "--workers", "1", "--harness", "codex"], supervisor=host)
+    assert code == (0 if known else 1), s.cap.readouterr()
+    assert events == ["reserve", "launch"] + (["slot"] if known else [])
+    if known:
+        assert not book()["owners"]
+    else:
+        assert book()["owners"][owner]["state"] == "held"
+    assert git(s.root, "rev-parse", "integration") == s.head
+
+
+def phase_marker(s, host, key):
+    binding = host.binding(key)
+    verify = binding["selection"]["verification"]
+    return dict(project=s.project, phase=key, planning_dir=".planning", **host.schedules[key],
+                format="roadmap-verification/1", driver="codex", branch=binding["route"]["branch"],
+                base=s.head, base_branch="main", capture=verify["capture"], review=verify["review"],
+                refactoring=verify["refactoring"], dec="DEC-1", context_sha256=digest(b"fixture"))
+
+
+def numbered_integration(s, api, keys=NUMBERED[:1], *, reverse=False):
+    host = numbered_supervisor(s, api, keys)
+    host.accepted, host.released, host.tickets = {}, [], []
+    host.reserve, host.release = lambda t: t["phase"], host.released.append
+    host.replay = lambda ticket, commits, live: len(commits) == 2 and not live
+    host.phase_observation = lambda head: dict(s.host, head=head, accepted=host.accepted)
+
+    def complete(root, key):
+        roadmap, state = root / ".planning/ROADMAP.md", root / ".planning/STATE.md"
+        body = roadmap.read_text()
+        start = body.index(f"## Phase {key}:")
+        roadmap.write_text(body[:start] + body[start:].replace("not_started", "complete", 1))
+        state.write_text(state.read_text().replace(BASE_PHASE, f"{BASE_PHASE},{key}"))
+
+    def launch(ticket):
+        host.tickets.append(ticket)
+        key, root = ticket["phase"], Path(ticket["checkout"])
+        product = f"src/p{key[-1]}/out"
+        unit = dict(project=s.project, phase=key, planning_dir=".planning")
+        approval = write(root, f".planning/{key}-DVT-VERIFICATION.json", json.dumps(phase_marker(s, host, key)))
+        write(root, product, key)
+        commit(root, "tested revision")
+        tested = git(root, "rev-parse", "HEAD")
+        report = dict(unit, format="phase-verification/1", scope="phase-" + key, revision=tested,
+                      approval_sha256=digest(approval.read_bytes()))
+        folder = host.binding(key)["folder"]
+        receipt = write(root, f"{folder}/{key}-EVIDENCE/attestation.json", json.dumps(report))
+        complete(root, key)
+        commit(root, "native completion")
+        s.host["proofs"][key] = dict(kind="native", transition=git(root, "rev-parse", "HEAD"), revision=tested,
+                                    report_sha256=digest(receipt.read_bytes()),
+                                    outputs={product: ["100644", git(root, "rev-parse", "HEAD:" + product)]})
+        return ticket["attempt"]
+
+    def prepare(ticket, parent, proof):
+        topic = proof["transition"]
+        tree = topic + "^{tree}"
+        if parent != ticket["tip"]:
+            # Bring just this sibling's product and evidence onto the live parent.
+            key = ticket["phase"]
+            root = s.root.parent / ("merge-" + key)
+            git(s.root, "worktree", "add", "-q", "--detach", root, parent)
+            git(root, "checkout", topic, "--", *proof["outputs"], host.binding(key)["folder"],
+                f".planning/{key}-DVT-VERIFICATION.json")
+            complete(root, key)
+            git(root, "add", ".planning")
+            tree = git(root, "write-tree")
+        left, right = (topic, parent) if reverse else (parent, topic)
+        merge = git(s.root, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit-tree",
+                    tree, "-p", left, "-p", right, "-m", "integrate")
+        host.accepted[ticket["phase"]] = dict(merge=merge, proof=proof, pins=ticket["pins"],
+                                              start=ticket["tip"], attempt=ticket["attempt"])
+        return merge
+
+    def verify(phase, transition, tip):
+        proof = s.host["proofs"][phase]
+        return dict(phase=phase, project=s.project, transition=transition, tip=tip,
+                    decision="replayed" if phase in keys else "approved", report_sha256=proof["report_sha256"])
+
+    host.launch, host.prepare_integration, host.verify = launch, prepare, verify
+    host.verify_integration = lambda t, parent, topic, merge: host.accepted[t["phase"]]["merge"] == merge
+    host.completion = lambda ticket: s.host["proofs"][ticket["phase"]]
+    return host
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_selected_phase_integration(numbered, dispatch_api, reverse):
+    s = numbered()
+    host = numbered_integration(s, dispatch_api, reverse=reverse)
+    code, report = host.execute()
+    assert "17.1" in host.accepted and code == int(reverse), report
+    assert host.released == ([] if reverse else ["17.1"])
+    assert git(s.root, "rev-parse", "integration") == (s.head if reverse else host.accepted["17.1"]["merge"])
+    assert git(s.root, "rev-parse", "main") == s.head
+
+
+def test_selected_phase_dispatch_bound(numbered, dispatch_api):
+    s = numbered()
+    a, b, c = NUMBERED[:3]
+    host = numbered_integration(s, dispatch_api, (a, b, c))
+    host.run_grant()["workers"] = 2
+    outstanding = []
+
+    def wait(handles):
+        outstanding.append([t["phase"] for t in host.tickets if t["attempt"] in handles])
+        return dict(attempt=handles[-1])
+
+    host.wait = wait
+    code, report = host.execute()
+    assert code == 0 and outstanding == [[a, b], [a, c], [a]], report
+    assert [t["tip"] for t in host.tickets] == [s.head, s.head, host.accepted[b]["merge"]]
+    assert host.released == [b, c, a]
+    assert git(s.root, "rev-parse", "integration") == host.accepted[a]["merge"]
+    book = dispatch_api.companions()[1].roadmap_book(s.root / ".git")
+    assert not book["owners"] and not set(host.tickets[0]["shared"]).intersection(book["accepted"])
+    for key in (a, b, c):
+        path = f"src/p{key[-1]}/out"
+        assert git(s.root, "show", "integration:" + path) == key
+        assert book["accepted"][path]["revision"] == host.accepted[key]["merge"]
+
+
+def test_selected_phase_integration_next_run(numbered, dispatch_api):
+    s = numbered()
+    assert numbered_integration(s, dispatch_api).execute()[0] == 0
+    git(s.root, "merge", "--ff-only", "integration")
+    git(s.root, "branch", "-m", "integration", "integration-1")
+    s.state.write_text(s.state.read_text().replace("base_branch:", "team: x\nbase_branch:"))
+    phase_save(s, "other work")
+    host = numbered_integration(s, dispatch_api, ("17.2",))
+    git(s.root, "branch", "-m", "integration", "integration-2")
+    host.run_grant().update(run_id="run-249", integration_ref="refs/heads/integration-2")
+    host.binding("17.2").update(run_id="run-249")
+    code, report = host.execute()
+    assert code == 0 and host.released == ["17.2"], report
+    assert git(s.root, "rev-parse", "integration-2") == host.accepted["17.2"]["merge"]
+
+
+def test_selected_phase_integration_rejected(numbered, dispatch_api):
+    s = numbered()
+    host = numbered_integration(s, dispatch_api, NUMBERED[:2])
+    host.run_grant()["workers"] = 2
+    host.verify_integration = lambda t, *args: t["phase"] != "17.1"
+    code, report = host.execute()
+    assert code == 1 and host.released == ["17.2"], report
+    row, = dispatch_api.companions()[1].roadmap_book(s.root / ".git")["owners"].values()
+    assert row["state"] == "held" and row["paths"] == host.tickets[0]["paths"]
+
+
+@pytest.mark.parametrize("state", ["stopped", "live"])
+def test_selected_phase_recovery(numbered, dispatch_api, state):
+    s = numbered()
+    host = numbered_supervisor(s, dispatch_api)
+    events = []
+
+    def reserve(t):
+        events.append(("reserve", t["attempt"]))
+        return "slot"
+
+    def launch(t):
+        host.operations.append(dict(ticket=t, slot="slot", state="unknown", settled=False))
+        events.append(("launch", t["attempt"]))
+        return t["attempt"]
+
+    def attach(t):
+        events.append(("attach", t["attempt"]))
+        return t["attempt"]
+
+    host.reserve, host.launch, host.attach = reserve, launch, attach
+    host.release = lambda slot: events.append(("release", slot))
+    host.stopped = lambda handle: None
+    assert host.execute()[0] == 1
+    op, = host.operations
+    attempt = op["ticket"]["attempt"]
+    assert host.execute("resume")[0] == 1
+    book = dispatch_api.companions()[1].roadmap_book
+    row, = book(s.root / ".git")["owners"].values()
+    assert row["state"] == "held" and row["attempt"] == attempt
+    op.update(state="stopped", settled=True, slot="wrong")
+    assert host.execute("resume")[0] == 1
+    assert events == [("reserve", attempt), ("launch", attempt)]
+
+    op.update(state=state, settled=state == "stopped", slot="slot")
+    host.stopped = lambda handle: handle == attempt
+    code, report = host.execute("resume")
+    assert code == 0 and "wait review" in report, report
+    expected = [("reserve", attempt), ("launch", attempt)]
+    if state == "live":
+        expected.append(("attach", attempt))
+    assert events == expected + [("release", "slot")]
+    assert not book(s.root / ".git")["owners"]
+
+
+def test_selected_phase_recovery_unused(numbered, dispatch_api):
+    s = numbered()
+    host = numbered_supervisor(s, dispatch_api)
+    tickets, released = [], []
+    host.reserve = lambda t: tickets.append(t) or "slot"
+    host.setup = lambda t: False
+    host.release = released.append
+    assert host.execute()[0] == 1
+    ticket, = tickets
+    assert host.execute("resume")[0] == 1  # Missing operation authority.
+    host.operations.append(dict(ticket=ticket, slot="slot", state="stopped", settled=True))
+    tree = Path(ticket["checkout"])
+    tree.mkdir()
+    assert host.execute("resume")[0] == 1
+    tree.rmdir()
+    branch = ticket["ref"][11:]
+    git(s.root, "branch", branch)
+    assert host.execute("resume")[0] == 1 and not released
+    git(s.root, "branch", "-d", branch)
+    code, report = host.execute("resume")
+    assert code == 0 and "wait review" in report, report
+    assert tickets == [ticket] and released == ["slot"]
+    assert not dispatch_api.companions()[1].roadmap_book(s.root / ".git")["owners"]
+
+
+@pytest.mark.parametrize("released", [True, False])
+def test_selected_phase_recovery_published(numbered, dispatch_api, monkeypatch, released):
+    s = numbered()
+    keys = NUMBERED[:1] if released else NUMBERED[1:3]
+    host = numbered_integration(s, dispatch_api, keys)
+    key = keys[-1]
+
+    def disconnect(slot):
+        host.released.append(slot)
+        raise OSError("lost release acknowledgement")
+
+    if not released:
+        # A prior writer pinned a deletion. The new merge recreates this path.
+        ctx = dispatch_api.PhaseContext(s.root, s.harness, ",".join(keys), 1, host)
+        with ctx.locked() as book:
+            book["accepted"]["src/p3/out"] = dict(revision=s.head, entry=None)
+            ctx.publish(book)
+    check = dispatch_api.PhaseContext.check_tip
+
+    def interrupt(ctx, expected):
+        if expected == host.accepted.get(key, {}).get("merge"):
+            raise dispatch_api.Held("after CAS")
+        check(ctx, expected)
+
+    with monkeypatch.context() as patch:
+        if released:
+            host.release = disconnect
+        else:
+            patch.setattr(dispatch_api.PhaseContext, "check_tip", interrupt)
+        assert host.execute()[0] == 1
+    ticket = host.tickets[-1]
+    merge = host.accepted[key]["merge"]
+    assert git(s.root, "rev-parse", "integration") == merge
+    host.operations.append(dict(ticket=ticket, slot=key, state="stopped", settled=True, released=released))
+    host.prepare_integration = host.attach  # Any second preparation fails the test.
+    code, report = host.execute("resume")
+    assert code == 0 and f"{key} completed" in report, report
+    assert host.released == list(keys) == [t["phase"] for t in host.tickets]
+    assert git(s.root, "rev-parse", "integration") == merge
+    assert not dispatch_api.companions()[1].roadmap_book(s.root / ".git")["owners"]
+
+
+def numbered_ticket(s, dispatch_api, host):
+    host.reserve, host.launch = lambda t: "slot", lambda t: t["attempt"]
+    ctx = dispatch_api.PhaseContext(s.root, s.harness, "17.1", 1, host)
+    ctx.bind(host.run_grant(), starting=True)
+    ticket = ctx.admit(ctx.observe(), next(iter(ctx.selected)), P1).ticket
+    return ctx, ticket
+
+
+def test_selected_phase_ownership_contention(numbered, dispatch_api):
+    s = numbered()
+    host = numbered_supervisor(s, dispatch_api)
+    ctx, ticket = numbered_ticket(s, dispatch_api, host)
+    # Check the shared book independently of the host's free-slot observation.
+    other = dict(ticket, slug="roadmap-phase-17-2", ref="refs/heads/second", checkout=ticket["checkout"] + "-2")
+    with ctx.locked() as book:
+        for contender, reason in ((ticket, "reserved milestone"), (other, "path src/p1/"),
+                                  (dict(other, paths=["src/p2/"]), "capacity")):
+            with pytest.raises(dispatch_api.Wait, match=reason):
+                dispatch_api.available(ctx, book, contender, evidence=None)
+        book["accepted"][".planning/STATE.md"] = dict(revision=s.project, entry=None)
+        combined = dict(ticket, paths=ticket["paths"] + ticket["shared"])
+        with pytest.raises(dispatch_api.Wait, match="refresh .planning/STATE.md"):
+            dispatch_api.available(ctx, book, combined, evidence=None, exchange=ticket)
+
+
+def test_selected_phase_history(numbered, dispatch_api):
+    s = numbered()
+    host = numbered_supervisor(s, dispatch_api)
+    host.replay = lambda t, commits, live: True
+    ctx, ticket = numbered_ticket(s, dispatch_api, host)
+    root = Path(ticket["checkout"])
+    write(root, "src/p1/out", "allowed")
+    commit(root, "approved checkpoint")
+    tip = dispatch_api.audit_phase(ctx, ticket, clean=True)
+    git(root, "switch", "-qc", "other")
+    with pytest.raises(dispatch_api.Wait, match="checkout branch"):
+        dispatch_api.audit_phase(ctx, ticket)
+    git(root, "switch", "-q", ticket["ref"][11:])
+    old = root / "src/p1/out"
+    other = old.rename(root / "src/other")
+    commit(root, "rename outside grant")
+    other.rename(old)
+    commit(root, "restore original name")
+    assert not git(root, "diff", "--name-only", tip, "HEAD")
+    with pytest.raises(dispatch_api.Held, match="phase commit scope"):
+        dispatch_api.audit_phase(ctx, ticket, clean=True)
+
+
+def test_selected_phase_regression(numbered, dispatch_api):
+    s = numbered()
+    host = numbered_supervisor(s, dispatch_api)
+    key = "17.1"
+    host.replay = lambda t, commits, live: True
+    ctx, ticket = numbered_ticket(s, dispatch_api, host)
+    root = Path(ticket["checkout"])
+    marker = phase_marker(s, host, key)
+    approval = write(root, ".planning/17.1-DVT-VERIFICATION.json", json.dumps(marker))
+    commit(root, "approved regression")
+    tested = git(root, "rev-parse", "HEAD")
+    worker = runpy.run_path(str(ENTRY.with_name("worker.py")))
+    binding, effects = host.binding(key), []
+    host.authorize = lambda *args: True
+    host.stage = lambda stage, unit, proof: effects.append(stage) is None
+    adapter = worker["PhaseSupervisor"](ticket, binding["route"], binding["selection"], host, worker["controller"]())
+    with pytest.raises(worker["dispatch"].Held, match="phase work scope"):
+        adapter.authorize(binding["route"], binding["selection"], key, "implementation",
+                          dict(milestone="roadmap.17.1", phase="phase-17", files=["src/p2/out"]))
+    adapter.stage("regression", key, None)
+    write(root, "src/p1/change", "after regression")
+    commit(root, "untested change")
+    with pytest.raises(worker["dispatch"].Held, match="untested phase revision"):
+        adapter.stage("local-close", key, None)
+    approval.write_text(json.dumps(dict(marker, regression="unapproved")))
+    with pytest.raises(worker["dispatch"].Held, match="changed verification schedule"):
+        adapter.stage("gates", key, None)
+    assert effects == ["regression"]
+    commit(root, "replace command")
+    dispatch_api.phase_schedule(ctx, ticket, tested)
+    with pytest.raises(dispatch_api.Held, match="verification schedule"):
+        dispatch_api.phase_schedule(ctx, ticket, git(root, "rev-parse", "HEAD"))
+
+    # Even an exact grant cannot turn a requirement into the final regression.
+    schedule = host.schedules[key]
+    schedule["regression"] = schedule["requirements"]["fixture"]
+    host.run_grant()["schedule"][key] = dispatch_api.fingerprint(schedule)
+    ctx.bind(host.run_grant())
+    approval.write_text(json.dumps(phase_marker(s, host, key)))
+    commit(root, "reuse requirement")
+    with pytest.raises(dispatch_api.Held, match="verification schedule"):
+        dispatch_api.phase_schedule(ctx, ticket, git(root, "rev-parse", "HEAD"))
+
+
+def test_selected_phase_regression_worker(numbered, dispatch_api, monkeypatch):
+    from test_process_roadmap_dispatch import make_peer
+    from test_usage_progress import Supervisor
+
+    s = numbered()
+    key = "17.1"
+    s.host["scopes"][key] = ["note.txt"]
+    host = numbered_supervisor(s, dispatch_api)
+    binding = host.binding(key)
+    route, selection = binding["route"], binding["selection"]
+    private = s.root.parent
+    # Bound both the controller and this peer's own alarm around the Git checks.
+    peer_path = Path(make_peer(private))
+    peer_path.write_text(peer_path.read_text().replace("signal.alarm(12)", 'signal.alarm(options["timeout"])'))
+    route.update(executable=str(peer_path), timeout=120)
+    for name in ("state", "trace_root"):
+        Path(route[name]).mkdir(mode=0o700)
+    ctx, ticket = numbered_ticket(s, dispatch_api, host)
+    root = Path(ticket["checkout"])
+    monkeypatch.chdir(root)
+    worker = runpy.run_path(str(ENTRY.with_name("worker.py")))
+    advance, controller = worker["advance_worker"], worker["controller"]()
+    # Run the checkout child in this process, keeping the real controller and peer.
+    child_os = SimpleNamespace(**vars(os))
+    child_os.getpid = os.getppid
+    monkeypatch.setitem(advance.__globals__, "os", child_os)
+    peer = dict(route, account=PRIVATE, private=PRIVATE, log=str(private / "rpc"), fault="",
+                edit=False, edit_path="note.txt", text="measured")
+    config = write(private, "peer.json", json.dumps(peer))
+    write(root, "note.txt", "before")
+    work = dict(milestone="roadmap.17.1", phase="phase-17", purpose="implementation",
+                files=["note.txt"], reviews=0, prompt=PRIVATE)
+    controller.drive(route, dict(work, purpose="qualification", files=[]), lambda *_: True)
+    config.write_text(json.dumps(dict(peer, edit=True)))
+    walk = Supervisor(SimpleNamespace(route=route), selection)
+    walk.work = lambda unit, stage: work
+    host.state, host.receipt, host.reconcile = walk.state, walk.receipt, walk.reconcile
+    host.work, host.authorize, host.review = walk.work, walk.authorize, walk.review
+    host.replay = lambda t, commits, live: True
+    charges, checks = [], []
+
+    def stage(stage, unit, proof):
+        if stage == "ready":
+            write(root, binding["folder"] + "/17.1-01-PLAN.md", "<tasks>\n### build\n- **files:** note.txt\n</tasks>\n")
+            write(root, ".planning/17.1-DVT-VERIFICATION.json", json.dumps(phase_marker(s, host, key)))
+            commit(root, "approved plan")
+        if stage == "gates":
+            commit(root, "tested revision")
+        if stage in ("regression", "attest"):
+            checks.append((stage, git(root, "rev-parse", "HEAD"), (root / "note.txt").read_text()))
+        if stage == "attest":
+            return bool(proof["completed"])
+        if stage == "local-close":
+            return walk.stage(stage, unit)
+        return True
+
+    host.stage = stage
+    host.debit = lambda *args: charges.append(args) is None
+    assert advance(ticket, route=route, selection=selection, supervisor=host) == "completed", walk.decisions
+    tested = ctx.db.resolve(ticket["ref"], fresh=True)
+    assert checks == [(stage, tested, "measured") for stage in ("regression", "attest")]
+    assert [(a, u, op) for a, u, op, _ in charges] == [
+        (ticket["attempt"], key, op) for op in ("capture", "controller", "review", "commit")]
+    assert len({charge[-1] for charge in charges}) == 4
+
+
+@pytest.mark.parametrize("active", [False, True])
+def test_selected_phase_stale(numbered, dispatch_api, active):
+    s = numbered()
+    b, c = NUMBERED[1:3]
+    host = numbered_integration(s, dispatch_api, (b, c))
+    proofs = s.host["proofs"]
+
+    def invalidate():
+        # A different authenticated set of outputs at the same revision.
+        proofs[BASE_PHASE] = phase_proof(s, ".devtools/workflow-routing.json")
+
+    if active:
+        def stopped(handle):
+            if len(host.tickets) == 1:
+                return True
+            if not host.operations:
+                invalidate()
+                host.operations.append(dict(ticket=host.tickets[-1], slot=c, state="live", settled=False))
+                return False
+            pytest.fail("continued waiting on stale work")
+
+        host.stopped = stopped
+        assert host.execute()[0] == 1
+    else:
+        code, report = host.execute()
+        assert code == 0 and "17.3 completed" in report, report
+        assert phase_rows(host.execute("status")[1])[c]["next"] == "done"
+        invalidate()
+
+    assert [t["phase"] for t in host.tickets] == [b, c]
+    assert host.tickets[1]["tip"] == host.accepted[b]["merge"]
+    head = git(s.root, "rev-parse", "integration")
+    for operation in ("status", "resume", "status"):
+        code, report = host.execute(operation)
+        if operation == "status":
+            assert code == 0, report
+            row = phase_rows(report)[c]
+            assert "proof" in row["holds"] and row["next"] == "verify" and row["slot"] == "-"
+        else:
+            assert code == 1 and "17.2 held stale completion" in report, report
+            assert ("17.3 phase-1 held" if active else "17.3 held stale completion") in report
+    assert len(host.tickets) == 2 and host.released == ([b] if active else [b, c])
+    assert git(s.root, "rev-parse", "integration") == head
+
+
+def test_selected_phase_delivery_routes(numbered, dispatch_api):
+    s = numbered()
+    a, b = NUMBERED[:2]
+    host = numbered_supervisor(s, dispatch_api, (a, b))
+    host.run_grant()["workers"] = 2
+    second = host.binding(b)
+    before = feature_snapshot(s.root.parent)
+    for fields, key, value in ((second, "agent", host.binding(a)["agent"]),
+                               (second["route"], "timeout", 0),
+                               (second["route"], "state", host.binding(a)["route"]["trace_root"])):
+        saved = fields[key]
+        fields[key] = value
+        assert host.execute()[0] == 2
+        fields[key] = saved
+    assert feature_snapshot(s.root.parent) == before
+
+
+def test_selected_phase_delivery_metadata(numbered):
+    s = numbered()
+    s.api = runpy.run_path(str(ENTRY))
+    state = s.state.read_text().replace("base_branch:", "team\u00a0lead: x\nproject\u202flead: y\nbase_branch:")
+    s.state.write_text(state)
+    phase_save(s, "unrelated metadata")
+    assert phase_rows(phase_call(s, host=s.host))["17.1"]["slot"] == "1"
+    body = s.roadmap.read_text()
+    s.roadmap.write_text(body + "\n## Phase16.5: scratch\n")
+    phase_save(s, "ambiguous completion heading")
+    phase_call(s, error="invalid-roadmap")
+    s.roadmap.write_text(body)
+    phase_save(s, "remove alias")
+    assert "proof" in phase_rows(phase_call(s, host=s.host))["17.1"]["holds"]
+    s.state.write_text(state.replace("base_branch:", "completed_phases\u00a0: 16.5\nbase_branch:"))
+    phase_save(s, "ambiguous reserved key")
+    phase_call(s, error="invalid-roadmap")
+
+
+@pytest.mark.parametrize("delivery", ["dvtp", "dvtm", "sync"])
+def test_selected_phase_delivery_packages(numbered, dispatch_api, delivery):
+    from unittest.mock import patch
+    from test_sync import apply, sync
+
+    provider = "dvtm" if delivery == "dvtm" else "dvtp"
+    s = numbered(provider)
+    main = s.api["main"]
+    if delivery == "sync":
+        s.config.write_text(json.dumps(dict(version=1, workflow="phase",
+                                            delivery=dict(codex="sync", claude="disabled"))))
+        skills = ("milestone/process-roadmap", "workflow-routing", "coders", "phase/process-phase")
+        spec = "".join(f'[[sync]]\nsource = "skills/{src}"\ndest = ".agents/skills/{Path(src).name}"\n'
+                       for src in skills)
+        (s.root / ".devtools.toml").write_text(spec + '[sync.settings."scripts/phase_tool.settings.json"]\n'
+                                               'planning_dir = ".planning"\nprocess_skill = ".agents/skills/process-phase"\n')
+        assert apply(sync.SOURCE_ROOT, s.root) == 0
+        phase_save(s, "sync phase dispatch")
+        main = runpy.run_path(str(s.root / ".agents/skills/process-roadmap/scripts/roadmap.py"))["main"]
+
+    host = numbered_integration(s, dispatch_api)
+    host.run_grant()["provider"] = host.binding("17.1")["selection"]["provider"] = provider
+    args = ["--phases", "17.1", "run", "--workers", "1", "--auto", "--harness", "codex"]
+    s.cap.readouterr()
+    before = feature_snapshot(s.root.parent)
+    assert main(args) == 2
+    assert b"supervisor" in s.cap.readouterr().err
+    assert feature_snapshot(s.root.parent) == before
+    # Each delivery must load its own controller and both companions.
+    with patch.dict(sys.modules):
+        for name in ("usage_controller", "usage_capture", "usage_accounting"):
+            sys.modules.pop(name, None)
+        assert main(args, supervisor=host) == 0, s.cap.readouterr()
+    assert host.released == ["17.1"]
+    assert git(s.root, "rev-parse", "integration") == host.accepted["17.1"]["merge"]
+
+
+def test_selected_phase_delivery(numbered, dispatch_api):
+    s = numbered()
+    host = numbered_supervisor(s, dispatch_api)
+    main = runpy.run_path(str(ENTRY))["main"]
+    before = feature_snapshot(s.root.parent)
+    args = ["--phases", "17.1"]
+    harness = ["--harness", "codex"]
+    assert main(args + ["run", "--workers", "1", "--auto"] + harness) == 2
+    assert b"supervisor" in s.cap.readouterr().err
+    bound = ["--run-id", "run-248", *harness]
+
+    class Proxy:
+        def __getattr__(self, name):
+            return getattr(host, name)
+
+    assert main(args + ["status", *bound], supervisor=host) == 0
+    assert b"run-id=run-248" in s.cap.readouterr().out
+    assert main(args + ["status", *bound], supervisor=Proxy()) == 0
+    assert main(["--phases", "17.2", "resume", *bound], supervisor=host) == 2
+    assert main(args + ["resume", "--run-id", "another", *harness], supervisor=host) == 2
+    assert feature_snapshot(s.root.parent) == before
+
+
+def test_selected_phase_delivery_waits(numbered, dispatch_api):
+    s = numbered()
+    s.api = runpy.run_path(str(ENTRY))
+    s.host["scopes"]["17.1"] = ["src/a:b/"]
+    row = phase_rows(phase_call(s, host=s.host))["17.1"]
+    assert (row["scope"], row["slot"], row["holds"]) == ("src/a%3Ab/", "-", "scope")
+    host = numbered_supervisor(s, dispatch_api)
+    code, report = host.execute()
+    assert code == 0 and "wait scope" in report, report
+    host.phase_observation = lambda head: dict(s.host, head=s.project)
+    assert host.execute() == (0, "wait stale phase observation\n")
+
+
+def test_selected_phase_recovery_direct_commit(numbered, dispatch_api):
+    s = numbered()
+    host = numbered_integration(s, dispatch_api)
+    other = git(s.root, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit-tree",
+                "HEAD^{tree}", "-p", "HEAD", "-m", "direct")
+    git(s.root, "update-ref", "refs/heads/integration", other, s.head)
+    assert host.execute("resume") == (1, "held unrecognized integration\n")
+
+
+@pytest.mark.parametrize("workers,delayed", [
+    (1, None), (2, None), (4, None), *((4, key) for key in NUMBERED[:5]),
+])
+def test_selected_phase_dispatch(numbered, dispatch_api, monkeypatch, workers, delayed):
+    """Use HEAD for the cheap capacity and join matrix. The bound case exercises publication."""
+    s = numbered()
+    a, b, c, d, e, join = NUMBERED
+    live, proofs = s.host["live"], s.host["proofs"]
+    active = live["active"]
+    starts, integrated = [], []
+
+    def integrate(*keys):
+        body = s.roadmap.read_text()
+        for key in keys:
+            start = body.index(f"## Phase {key}:")
+            body = body[:start] + body[start:].replace("not_started", "complete", 1)
+            write(s.root, f"src/p{key[-1]}/out", key)
+        s.roadmap.write_text(body)
+        integrated.extend(keys)
+        done = ",".join([BASE_PHASE, *integrated])
+        s.state.write_text(re.sub("completed_phases: .*", f'completed_phases: "{done}"', s.state.read_text()))
+        phase_save(s, "integrate " + ", ".join(keys))
+        for key in keys:
+            proofs[key] = phase_proof(s, f"src/p{key[-1]}/out")
+
+    def wait(handles):
+        first = next((t for t in handles if t["phase"] == b), handles[0])
+        return dict(attempt=first["attempt"])
+
+    class Controlled(dispatch_api.PhaseContext):
+        def phase_observation(self):
+            return s.host
+
+        def launch(self, ticket):
+            key = ticket["phase"]
+            active.append(key)
+            live["free"] -= 1
+            starts.append((key, tuple(integrated), tuple(active)))
+            return SimpleNamespace(ticket=ticket, handle=ticket)
+
+        def settle(self, launch, event):
+            key = launch.ticket["phase"]
+            integrate(key)
+            active.remove(key)
+            live["free"] += 1
+            return dict(result="completed")
+
+    def run():
+        host = SimpleNamespace(binding=lambda _: dict(enforce_paths=True), wait=wait)
+        ctx = Controlled(s.root, s.harness, PHASE_LIST, workers, host)
+        code, report = dispatch_api.coordinate(ctx)
+        assert code == 0, report
+        assert not active
+
+    if delayed:
+        # All five are recorded and pinned, but one current approval is still pending.
+        integrate(*NUMBERED[:5])
+        verify = s.host["verify"]
+        with monkeypatch.context() as patch:
+            patch.setitem(s.host, "verify", lambda key, rev, tip: None if key == delayed else verify(key, rev, tip))
+            run()
+            assert not starts
+        run()
+        assert [key for key, _, _ in starts] == [join]
+        return
+
+    run()
+    assert sorted(integrated) == list(NUMBERED)
+    assert max(len(busy) for _, _, busy in starts) == workers
+    assert [key for key, done, _ in starts if not done] == [a, b, d, e][:workers]
+    assert [key for key, _, _ in starts].count(c) == 1
+    assert all(b in done for key, done, _ in starts if key == c)
+    if workers == 4:
+        assert starts[4] == (c, (b,), (a, d, e, c))
+    key, done, busy = starts[-1]
+    assert key == join and set(done) == set(NUMBERED[:5]) and busy == (join,)
 
 
 @pytest.mark.parametrize("case", "merge side root stale reset opt-in".split())
