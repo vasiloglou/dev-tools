@@ -887,8 +887,8 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <code>declare</code> reads the session from <code>CLAUDE_CODE_SESSION_ID</code>,
     or <code>CODEX_THREAD_ID</code> in Codex, and refuses without either. In
     Codex a skill counts as used when a shell command reads its installed
-    <code>SKILL.md</code>; a Codex <code>read-only</code> turn that runs other
-    shell commands reports <code>unobservable</code>. The directive asks for a
+    <code>SKILL.md</code>; a <code>read-only</code> turn that runs other
+    shell commands, or a Claude Code subagent, reports <code>unobservable</code>. The directive asks for a
     declaration in every turn, including a read-only question or a short reply.
     A Claude Code prompt that starts with <code>/&lt;skill&gt;</code> counts as use
     of that skill, because Claude Code loads the skill into the prompt without
@@ -914,13 +914,16 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     <tr><td><code>mismatch</code></td><td>The declared route and the observed use disagree.</td></tr>
     <tr><td><code>late-route</code></td><td>A tool other than a read ran before the declaration.</td></tr>
     <tr><td><code>unrouted</code></td><td>The turn never declared a route.</td></tr>
-    <tr><td><code>unobservable</code></td><td>The harness ran something the observer cannot class, such as a Codex shell command.</td></tr>
+    <tr><td><code>unobservable</code></td><td>The harness ran something the observer cannot class, such as a shell command in a read-only turn, or a <code>continue:</code> claim with no use of the skill since the last claim.</td></tr>
     <tr><td><code>gate-skipped</code></td><td>The write guard denied a write in the turn.</td></tr>
-    <tr><td><code>no-delivery</code></td><td>Tools ran in a session that never got a prompt receipt.</td></tr>
+    <tr><td><code>no-delivery</code></td><td>Tools ran with no prompt receipt: in a session that never got one, or after a turn's Stop with no new prompt receipt.</td></tr>
     <tr><td><code>open</code>, <code>unsettled</code></td><td>No Stop yet, or a new prompt arrived before the Stop.</td></tr>
   </table></div>
   <p>A follow-up keeps the active skill across a turn that used none, such as a
-    short reply declared <code>none</code> or a read-only question.</p>
+    short reply declared <code>none</code> or a read-only question. A
+    <code>continue:</code> turn that does not use the skill is <code>routed</code>
+    only right after an observed use of it. The report skips and counts journal
+    lines it cannot read.</p>
   <p>For guard changes and upgrades, select every active delivery explicitly.
     To disable a route or move between plugin and sync, use that client's current setup script
     while it is still installed. Supply the other client's plugin root if it
