@@ -1,7 +1,9 @@
 # Keep approved archives under a tracked planning alias
 
 Draft for [#238](https://github.com/vasiloglou/dev-tools/issues/238), 2026-12-21.
-Pending independent review of the committed draft and a delegated plan ruling.
+Claude Code requested changes on f90ccd105000289262cd1fab826755418a1c394d360f391bed8aaa427e380a3c.
+This amendment addresses F1–F5 and has no independent verdict of its own.
+See the [classification](reviews/plan-r1/FINDINGS.md) and numbered ruling.
 The goal is to verify the same application modules with or without a tracked
 `.planning` link. Completion requires O1 through O4, independent review of
 the change and close evidence, a question sweep and a separate close ruling.
@@ -9,7 +11,7 @@ the change and close evidence, a question sweep and a separate close ruling.
 dvt-mvp {"version":1,"outcome":"Verify the same greeting catalog with and without a tracked planning alias and a reviewed evidence archive","core":["phase-1"],"requirement":"O1","command":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k approved_planning_archive","expected":"Both plugin readers return Ready with the same two greeting modules and the approved archive. Changing the alias invalidates verification. Missing approval and stale inventory still block entry.","checkpoint":"First focused comparison within 60 minutes of implementation"}
 dvt-plan-review {"driver":"codex"}
 dvt-prerequisites {"version":1,"outcome":"O1","input":{"revision":"34e4d29ae1ee08f69c7cc473b0a11c486c1be51a","path":".planning/milestones/required-component-index/notes/phase-1-corpus/inputs/host","sha256":"4b155701363ae101297e387760bb5d943af9dd07d8f3e1fd4518c13ab1b05f33"},"command":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k approved_planning_archive","edges":[],"adoption":{"mode":"incremental","decisions":["planning-archive-overlap"],"consumer":"components_index.authorized_exclusions","application":"first"}}
-dvt-close {"phases":["phase-1"],"questions":["Which paths became eligible and what still blocks a source exclusion?","What invalidated the proof after retargeting?"],"requirements":{"O1":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k approved_planning_archive","guards":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k workflow_directory_alias","pins":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_commit_checks.py -k 'scope_pin or scope_refresh or scope_approval'","build":"uv run --no-project --python 3.11 python devtools/build_plugins.py --check","index":"uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict"},"slow":{"command":"bash devtools/ci_local.sh parity","trigger":"Focused installed plugin check at phase verification and close on beast-3","reason":"Both plugins ship the reader and its build guidance"}}
+dvt-close {"phases":["phase-1"],"questions":["Which paths became eligible and what still blocks a source exclusion?","What invalidated the proof after retargeting?"],"requirements":{"O1":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k approved_planning_archive","guards":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k 'workflow_directory_alias or workflow_index_verification'","pins":"uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_commit_checks.py -k 'scope_pin or scope_refresh or scope_approval'","build":"uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base $(git merge-base origin/main HEAD)","staged":"uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --staged","range":"uv run --no-project --python 3.11 python skills/commit-checks/scripts/check.py --range origin/main..HEAD","index":"uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict"},"slow":{"command":"bash devtools/ci_local.sh parity","trigger":"Focused installed plugin check at phase verification and close on beast-3","reason":"Both plugins ship the reader and its build guidance"}}
 
 ## 0. Binding design rules
 
@@ -40,8 +42,8 @@ reader. No downstream repository is required.
 Keep checking every link independently. A verified, tracked, one-hop
 `.planning` link at the repository root may point at a real tree containing
 a content-pinned excluded directory beneath `milestones/<name>/`. Require
-a strict descendant of that milestone, outside every configured source root
-and disjoint from the catalog. The ruling must name the real directory.
+a strict descendant of that milestone, disjoint in both directions from every
+configured source root and the catalog. The ruling must name the real directory.
 Use no literal target name, milestone name, reason text or archive contents
 to infer approval. Require the same external approval, committed scope,
 matching ruling and inventory as without the alias.
@@ -58,7 +60,10 @@ The verified component search found `components.index`. Reuse
 `directory_aliases`, `authorized_exclusions` and `workflow_scope` in
 `skills/components/scripts/components_index.py`. The catalog covers 55/55
 modules. Only the unrelated cleanup.scan description was older than its code.
-The greeting input already exists. No prerequisite phase or new command.
+Create all new scope rows, approval, rulings and archive files in pytest
+tmp_path. Preserve the existing greeting input. The reproduction is the Python
+block from #238 saved outside the checkout on beast-3 as repro.py with SHA-256
+`103ea91d18b98785fe37a5cc38de637b4ba1affc9e51d877d58020e698d25fbb`. No prerequisite phase or new command.
 Keep the spec in notes/phase-1-spec.md, observations in evidence/phase-1/,
 reviews in notes/reviews/ and numbered records in this milestone.
 
@@ -69,7 +74,7 @@ reviews in notes/reviews/ and numbered records in this milestone.
 | ID | Source and requirement | First proof |
 |---|---|---|
 | O1 | #238 reproduction and expected result. Compare verified scope and search with and without the link using Python, shell and Java archive members. | Both installed readers list only host/__init__.py and host/greet.py, rank host.greeting for welcome visitor and return no rotate bitmap hit. Replay the original fixture separately. |
-| O2 | #238 protections and verified-directory-aliases O2. Preserve unrelated and unsafe refusals, stale and absent approvals, altered rulings, stale bytes, unrelated source and configured roots. | Negative cases in tests/test_tools.py including the existing above-exclusion vendor case, plus scope tests in tests/test_commit_checks.py. No refused verification replaces proof. |
+| O2 | #238 protections and verified-directory-aliases O2. Preserve unrelated and unsafe refusals, stale and absent approvals, altered rulings, stale bytes, unrelated source and source roots above, equal to or below the archive. | Negative cases in tests/test_tools.py including the existing above-exclusion vendor case, plus scope tests in tests/test_commit_checks.py. No refused verification replaces proof. |
 | O3 | #238 invalidation and prior alias proof contract. | An unstaged retarget is unsafe. Stage a valid retarget to a second tracked directory, leave the original archive in place, require stale_proof and reverify before lookup. |
 | O4 | CONTRIBUTING.md and .devtools/project.md. Deliver and document the shared change. | Regenerate the index and both plugin copies, verify exports, parity, search proof and staged gates with approved scope. |
 
@@ -97,7 +102,10 @@ Hold that gate until the owner approves the exact digest.
 
 ## 7. Out of scope
 
-No alias chains, new grant format, path-only archive approval, alternate
+Both plugins can serve a milestone project. Neither gains an exception for
+a renamed link or a phases/ tree. Those layouts lack the requested milestone
+boundary and keep the prior refusal. A components-only sync with no workflow
+resolver retains its separate planning probe. No alias chains, new grant format, path-only archive approval, alternate
 planning traversal, changes to GND projects or resolution of #247. No full
 suite, posting, release publication or merge.
 
@@ -112,7 +120,7 @@ these relationships. Select first for this application of the path check. Keep t
 
 Commit the draft, obtain Claude Code plan review, classify findings, repair
 and rule before the spec. Use delegated rulings for plan, spec and close.
-Require phase admission, capture readiness, the project sampling decision,
+Require phase admission, the owner-approved procedural capture exception, the project sampling decision,
 test-first evidence, an independent diff review and a refactoring review.
 Reserve one call each for plan, diff and close, with one spare within the
 four-call ceiling. No extra spending. Hold the affected gate on missing proof.

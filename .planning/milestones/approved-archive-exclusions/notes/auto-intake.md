@@ -21,3 +21,8 @@ checkout. Phase capture reports that the implementation worktree needs
 arming before its next prompt. No capture setup change was authorized.
 
 The owner also approved the same main digest for the disposable beast-3 checkout.
+
+The owner explicitly allowed procedural completion for #238 on 2026-12-21
+with driver usage unavailable. Leave capture settings unchanged and retain
+focused checks and the independent reviews. No native completion claim.
+Plan review used one of four calls. Three remain.
