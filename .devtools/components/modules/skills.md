@@ -296,59 +296,61 @@ Drive one authorized, measured Codex App Server turn from a trusted supervisor.
 | `time_left(deadline)` | function | 108 | (no docstring) |
 | `identity(executable)` | function | 115 | (no docstring) |
 | `unchanged(executable, original)` | function | 128 | (no docstring) |
-| `run_probe(argv, env, deadline, budget)` | function | 137 | (no docstring) |
-| `export_codex(executable, deadline, expected_version)` | function | 168 | Transfer ownership of a completed private export to the reader. |
-| `export_schema(executable, original, home, deadline, expected_version)` | function | 183 | (no docstring) |
-| `probe_codex(executable, *, deadline, expected_version)` | function | 205 | (no docstring) |
-| `unique_object(pairs)` | function | 216 | (no docstring) |
-| `finite(value)` | function | 225 | (no docstring) |
-| `read_protocol(directory, *, deadline)` | function | 232 | Consume a private export, or inspect a completed directory without taking ownership. |
-| `schema_files(directory, deadline)` | function | 240 | Read every file once. Schema links are document-local and never open paths. |
-| `resolve_shape(doc, shape)` | function | 282 | (no docstring) |
-| `methods(doc)` | function | 307 | (no docstring) |
-| `Incompatible` | class(Exception) | 353 | A consumed schema cannot establish its required contract. |
-| `expect(ok)` | function | 357 | (no docstring) |
-| `StatusMismatch` | class(Incompatible) | 362 | The server has a different lifecycle vocabulary. |
-| `options(shape)` | function | 366 | (no docstring) |
-| `project(doc, node, pattern, outbound, *, depth)` | function | 375 | Return a comparable semantic projection or reject a missing guarantee. |
-| `check_envelope(envelope)` | function | 469 | (no docstring) |
-| `contract(doc, envelope, standalone, pattern, outbound, request)` | function | 474 | (no docstring) |
-| `protocol_facts(docs)` | function | 494 | (no docstring) |
-| `require(ok, correction)` | function | 533 | (no docstring) |
-| `at_checkout(repo, branch, project, *, directory)` | function | 543 | (no docstring) |
-| `outside_git(directory)` | function | 561 | (no docstring) |
-| `safe_name(name)` | function | 569 | (no docstring) |
-| `validate(route, work)` | function | 597 | (no docstring) |
-| `check_directories(route, roots)` | function | 615 | (no docstring) |
-| `replace_file(root, relative, data, authorize_edit)` | function | 626 | Replace at an anchored parent descriptor, including across authority rechecks. |
-| `save(state, book)` | function | 693 | (no docstring) |
-| `budget_balance(book, action)` | function | 697 | Count every reservation, including interrupted work. Never refund an uncertain launch. |
-| `milestone_usage(route)` | function | 715 | Return only aggregate charges and remaining authority to the trusted supervisor. |
-| `capacity(book)` | function | 725 | Every attempt consumes a startup. Older grants charge every attempt as a turn too. |
-| `ledger(state, limit, *, settling, max_startups, budget)` | function | 733 | (no docstring) |
-| `Peer` | class | 826 | Nonblocking newline framing with one deadline across all reads and writes. |
-| `Peer.ready(self, write)` | method | 838 | (no docstring) |
-| `Peer.send(self, message)` | method | 845 | (no docstring) |
-| `Peer.read(self)` | method | 855 | (no docstring) |
-| `Peer.call(self, method, **params)` | method | 869 | (no docstring) |
-| `connect(cli, repo, env, deadline)` | function | 889 | (no docstring) |
-| `catalog(peer, method, **params)` | function | 911 | (no docstring) |
-| `feature_list(peer, session)` | function | 925 | (no docstring) |
-| `server_list(peer, session, discovered)` | function | 937 | (no docstring) |
-| `agreement(observed, expected)` | function | 952 | (no docstring) |
-| `trace_ready(trace, route, session)` | function | 956 | Return false only for an absent rollout or an unfinished first line. |
-| `verified_thread(peer, route, qualification, previous, row, persist)` | function | 981 | (no docstring) |
-| `write_request(peer, message, event, work, authorize_now)` | function | 1047 | (no docstring) |
-| `measured_turn(peer, route, work, row, trace, journal, persist, authorize_now)` | function | 1060 | (no docstring) |
-| `route_digest(route, project, cli, inode, mtime_ns)` | function | 1150 | (no docstring) |
-| `route_id(route, cli, project)` | function | 1155 | (no docstring) |
-| `check_location(route, project)` | function | 1160 | (no docstring) |
-| `check_audit(receipt, number, row)` | function | 1165 | (no docstring) |
-| `bound_unit(row, route, work, project, fingerprint, prior_route)` | function | 1174 | (no docstring) |
-| `settle(route, work, confirm, *, prior_route)` | function | 1190 | Record a trusted private audit of the exact last reservation, without dispatch. |
-| `drive(route, work, authorize, *, prior_route, requalify_for, deadline)` | function | 1241 | Reserve one launch, mediate its writes and return only measured public evidence. |
-| `advance(route, selection, supervisor)` | function | 1704 | Advance one selected workflow under fresh authority in the supervisor's process. |
-| `main(argv)` | function | 1722 | (no docstring) |
+| `require_stable(same)` | function | 136 | (no docstring) |
+| `run_probe(argv, env, deadline, budget)` | function | 141 | (no docstring) |
+| `export_codex(executable, deadline, expected_version)` | function | 176 | Transfer ownership of a completed private export to the reader. |
+| `export_schema(executable, original, home, deadline, expected_version)` | function | 191 | (no docstring) |
+| `probe_codex(executable, *, deadline, expected_version)` | function | 230 | (no docstring) |
+| `unique_object(pairs)` | function | 241 | (no docstring) |
+| `finite(value)` | function | 253 | (no docstring) |
+| `read_protocol(directory, *, deadline)` | function | 260 | Consume a private export, or inspect a completed directory without taking ownership. |
+| `schema_files(directory, deadline)` | function | 268 | Read every file once. Schema links are document-local and never open paths. |
+| `resolve_shape(doc, shape)` | function | 310 | (no docstring) |
+| `methods(doc)` | function | 335 | (no docstring) |
+| `Incompatible` | class(Exception) | 384 | A consumed schema cannot establish its required contract. |
+| `expect(ok)` | function | 388 | (no docstring) |
+| `StatusMismatch` | class(Incompatible) | 393 | The server has a different lifecycle vocabulary. |
+| `options(shape)` | function | 397 | (no docstring) |
+| `project(doc, node, pattern, outbound, *, depth)` | function | 406 | Return a comparable semantic projection or reject a missing guarantee. |
+| `check_envelope(envelope)` | function | 514 | (no docstring) |
+| `contract(doc, envelope, standalone, pattern, outbound, request)` | function | 519 | (no docstring) |
+| `protocol_facts(docs)` | function | 539 | (no docstring) |
+| `require(ok, correction)` | function | 578 | (no docstring) |
+| `at_checkout(repo, branch, project, *, directory)` | function | 588 | (no docstring) |
+| `outside_git(directory)` | function | 606 | (no docstring) |
+| `safe_name(name)` | function | 614 | (no docstring) |
+| `validate(route, work)` | function | 642 | (no docstring) |
+| `check_directories(route, roots)` | function | 660 | (no docstring) |
+| `replace_file(root, relative, data, authorize_edit)` | function | 671 | Replace at an anchored parent descriptor, including across authority rechecks. |
+| `save(state, book)` | function | 738 | (no docstring) |
+| `budget_balance(book, action)` | function | 742 | Count every reservation, including interrupted work. Never refund an uncertain launch. |
+| `milestone_usage(route)` | function | 760 | Return only aggregate charges and remaining authority to the trusted supervisor. |
+| `capacity(book)` | function | 770 | Every attempt consumes a startup. Older grants charge every attempt as a turn too. |
+| `ledger(state, limit, *, settling, max_startups, budget)` | function | 778 | (no docstring) |
+| `Peer` | class | 871 | Nonblocking newline framing with one deadline across all reads and writes. |
+| `Peer.ready(self, write)` | method | 883 | (no docstring) |
+| `Peer.send(self, message)` | method | 890 | (no docstring) |
+| `Peer.read(self)` | method | 900 | (no docstring) |
+| `Peer.call(self, method, **params)` | method | 914 | (no docstring) |
+| `connect(cli, repo, env, deadline)` | function | 934 | (no docstring) |
+| `catalog(peer, method, **params)` | function | 956 | (no docstring) |
+| `feature_list(peer, session)` | function | 970 | (no docstring) |
+| `server_list(peer, session, discovered)` | function | 982 | (no docstring) |
+| `agreement(observed, expected)` | function | 997 | (no docstring) |
+| `trace_ready(trace, route, session)` | function | 1001 | Return false only for an absent rollout or an unfinished first line. |
+| `verified_thread(peer, route, qualification, previous, row, persist)` | function | 1026 | (no docstring) |
+| `write_request(peer, message, event, work, authorize_now)` | function | 1092 | (no docstring) |
+| `measured_turn(peer, route, work, row, trace, journal, persist, authorize_now)` | function | 1105 | (no docstring) |
+| `route_digest(route, project, cli, inode, mtime_ns)` | function | 1195 | (no docstring) |
+| `route_id(route, cli, project)` | function | 1200 | (no docstring) |
+| `check_location(route, project)` | function | 1205 | (no docstring) |
+| `check_audit(receipt, number, row)` | function | 1210 | (no docstring) |
+| `bound_unit(row, route, work, project, fingerprint, prior_route)` | function | 1219 | (no docstring) |
+| `settle(route, work, confirm, *, prior_route)` | function | 1235 | Record a trusted private audit of the exact last reservation, without dispatch. |
+| `last_attempt(rows)` | function | 1286 | A proven pre-connect refusal costs a startup but leaves drift pending. |
+| `drive(route, work, authorize, *, prior_route, requalify_for, deadline)` | function | 1292 | Reserve one launch, mediate its writes and return only measured public evidence. |
+| `advance(route, selection, supervisor)` | function | 1759 | Advance one selected workflow under fresh authority in the supervisor's process. |
+| `main(argv)` | function | 1777 | (no docstring) |
 
 ## skills.commit-checks.scripts.audit — `skills/commit-checks/scripts/audit.py`
 Components: commits.audit

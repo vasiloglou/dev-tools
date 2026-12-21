@@ -998,3 +998,36 @@ def test_codex_compatibility_diagnostics(case, monkeypatch, fault):
     case.verify_private(str(error.value))
     assert len(case.events("turn/start")) == 1
     assert not any(stage == "requalification" for _, stage in host.decisions)
+
+
+def test_route_refusal_preserves_retry(case, desktop_route):
+    _, host = desktop_route
+    case.route["max_startups"] = 5
+    case.drive(milestone="roadmap.01.1", phase="phase-01")
+    case.fault = "mcp-disabled"
+    link = Path(case.route["executable"])
+    cli = link.resolve()
+    other = shutil.copy2(cli, cli.with_name("other"))
+    decisions = []
+
+    def authorize(route, selected, unit, stage, work=None):
+        case.edit, case.edit_path = stage == "implementation", "01.1.txt"
+        if stage == "requalification":
+            decisions.append(stage)
+            if len(decisions) == 3:
+                link.unlink()
+                link.symlink_to(other)
+        return True
+
+    host.authorize = authorize
+    with pytest.raises(case.controller.Blocked, match="Qualify the changed Codex route"):
+        case.controller.advance(case.route, host.selected, host)
+    assert [r["status"] for r in review_attempts(case)] == ["qualified", "refused", "refused"]
+    assert len(case.events("turn/start")) == 1
+    link.unlink()
+    link.symlink_to(cli)
+    assert case.controller.advance(case.route, host.selected, host) == {"status": "completed"}
+    rows = review_attempts(case)
+    assert [r["charge"] for r in rows] == ["turn", "startup", "startup", "startup", "turn"]
+    assert rows[1]["work_sha256"] == rows[3]["requalifies"] == rows[4]["work_sha256"]
+    assert len(case.events("turn/start")) == 3

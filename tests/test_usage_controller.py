@@ -1,5 +1,6 @@
 """Phase 2 controller contract. All account data, turns and trace bytes are synthetic."""
 from datetime import datetime, timezone
+import hashlib
 import importlib
 import inspect
 import json
@@ -1191,7 +1192,7 @@ else:
 
 
 @pytest.mark.parametrize("side", ["dvtp", "dvtm"])
-@pytest.mark.parametrize("story", [f"P{i}" for i in range(16) if i != 8])
+@pytest.mark.parametrize("story", [f"P{i}" for i in range(16)])
 def test_inspect_codex_protocol(case, side, story):
     script = SCRIPTS.parents[2] / "plugins" / side / "skills/coders/scripts" / SCRIPT.name
     isolated = shutil.copytree(script.parent, case.base / side)
@@ -1213,7 +1214,7 @@ def test_inspect_codex_protocol(case, side, story):
         documents["ClientRequest.json"]["oneOf"].pop(3)
     banner = {"P6": f"sys.exit(127) if print({PRIVATE!r},file=sys.stderr) is None else None",
               "P7": f"print({PRIVATE!r})"}.get(story)
-    export = {"P9": "(root/'bad').symlink_to(data)", "P14": f"sys.exit({PRIVATE!r})",
+    export = {"P8": "time.sleep(15)", "P9": "(root/'bad').symlink_to(data)", "P14": f"sys.exit({PRIVATE!r})",
               "P15": """(root/'bad').write_text('{"method":1,"method":2}')"""}.get(story)
     install_probe(cli, version, documents, banner=banner, export=export)
     expected = json.loads(ANSWERS.read_bytes())["inspection"][story]
@@ -1377,6 +1378,11 @@ def test_codex_protocol_exports(case, version, digest):
     controller = case.controller
     assert json.loads((PROTOCOL / f"{version}.json").read_bytes())["tree_sha256"] == digest
     original = schemas(version)
+    canonical = json.dumps(original, sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(canonical).hexdigest() == {
+        "0.177.4": "cdf05e7e6e72ee495f62e63bba29b1f0fd4f999c2ee85f72e04fe4a33d4b28b2",
+        "0.179.0": "6057b8fadfb6edd94a700bad137467152725e96ec74520a1dccd902f6ccb4e4c",
+    }[version]
 
     def decision(docs):
         for group, observations in controller.protocol_facts(docs).items():
@@ -1398,6 +1404,7 @@ def test_codex_protocol_exports(case, version, digest):
         if name.endswith("Params.json") and name != "DynamicToolCallParams.json":
             docs = deepcopy(original)
             docs[name].setdefault("required", []).append("newInput")
+            docs["ClientRequest.json"]["definitions"][Path(name).stem].setdefault("required", []).append("newInput")
             assert decision(docs) == "capabilities", name
     for name, definition, keys in [
         ("v1/InitializeParams", "ClientInfo", "version name"),
@@ -1437,7 +1444,20 @@ def test_codex_protocol_exports(case, version, digest):
                     shape["properties"][key] = {"type": "integer"}
                 else:
                     del shape["properties"][key]
-                assert decision(docs) == ("events" if name.endswith("Notification") else "capabilities"), (name, key, change)
+                expected = "events" if name.endswith("Notification") else "capabilities"
+                assert decision(docs) == expected, (name, key, change)
+                # Challenge the field check independently of standalone disagreement.
+                # Relaxing required on a sent field still permits our payload.
+                if change == "required" and name.endswith("Params") and name != "DynamicToolCallParams":
+                    continue
+                if name.endswith(("Params", "Notification")) or definition == "Turn":
+                    target = definition or Path(name).name
+                    for document in docs.values():
+                        if target in document.get("definitions", {}):
+                            document["definitions"][target] = deepcopy(shape)
+                    # A shared Turn mutation also invalidates both higher-priority events.
+                    linked = "events" if target == "Turn" else expected
+                    assert decision(docs) == linked, ("linked", name, key, change)
     docs = deepcopy(original)
     feature = docs["v2/ExperimentalFeatureListParams.json"]["properties"]
     feature["cursor"] = dict(anyOf=[dict(type="null"), dict(type="string")])
@@ -1472,3 +1492,64 @@ def test_codex_outbound_constraints(case, constraint):
     with pytest.raises(case.controller.Blocked, match="Missing or incompatible Codex capability"):
         case.drive()
     assert not case.events("launch") and not list(case.state.iterdir())
+
+
+def test_probe_runtime_prefix(case, monkeypatch):
+    # A package manager can itself be Git-managed. Only the external runtime is trusted.
+    prefix = case.base / "prefix"
+    runtime = prefix / "bin"
+    runtime.mkdir(parents=True)
+    (prefix / ".git").mkdir()
+    (runtime / "node").symlink_to(sys.executable)
+    (case.b / "node").symlink_to("/usr/bin/false")
+    monkeypatch.setenv("PATH", f".::{case.b}:{runtime}")
+    cli = Path(case.route["executable"]).resolve()
+    cli.write_text("#!/usr/bin/env node\n" + cli.read_text().split("\n", 1)[1])
+    assert case.controller.probe_codex(cli, deadline=time.monotonic() + 10)[2] == "0.177.4"
+
+
+def test_probe_cleanup_preserves_refusal(case, monkeypatch):
+    cli = Path(case.route["executable"]).resolve()
+    install_probe(cli, "0.179.0", schemas(), export="sys.stderr.write('x'*65537)")
+
+    def inaccessible_group(*_):
+        raise PermissionError
+
+    monkeypatch.setattr(os, "killpg", inaccessible_group)
+    with pytest.raises(case.controller.Blocked, match="Invalid Codex schema export"):
+        case.controller.probe_codex(cli, deadline=time.monotonic() + 10)
+
+
+@pytest.mark.parametrize("variation", [
+    "TurnStatus", "AskForApproval", "SandboxMode", "McpServerStatusDetail",
+    "ExperimentalFeatureStage", "email", "unused", "local-ref",
+])
+def test_protocol_equivalents(case, variation):
+    docs = schemas()
+    if variation == "email":
+        account = docs["v2/GetAccountResponse.json"]["definitions"]["Account"]
+        account["oneOf"][1]["properties"]["email"] = {"type": "string"}
+    elif variation == "unused":
+        tag = dict(type="string", enum=["future", "other"], deprecated=True)
+        docs["ClientRequest.json"]["oneOf"].append(dict(properties=dict(method=tag)))
+    elif variation == "local-ref":
+        docs["unused.json"] = {"properties": {"$ref": {"type": "string"}, "child": {"$ref": "#"}}}
+    else:
+        for doc in docs.values():
+            shape = doc.get("definitions", {}).get(variation)
+            if shape is None:
+                continue
+            if variation == "ExperimentalFeatureStage":
+                values = [v["enum"][0] for v in shape["oneOf"]]
+                shape.clear()
+                shape.update(type="string", enum=values)
+            else:
+                branches = shape.get("oneOf", [shape])
+                split = [dict(type="string", enum=[value]) for v in branches for value in v.get("enum", [])]
+                others = [v for v in branches if "enum" not in v]
+                assert split
+                shape.clear()
+                shape.update(oneOf=split + others)
+    cli = Path(case.route["executable"]).resolve()
+    install_probe(cli, "0.179.0", docs)
+    assert case.controller.probe_codex(cli, deadline=time.monotonic() + 10)[2] == "0.179.0"

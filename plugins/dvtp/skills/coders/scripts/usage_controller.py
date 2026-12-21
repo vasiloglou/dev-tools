@@ -130,6 +130,10 @@ def unchanged(executable, original):
         same = identity(executable) == original
     except Compatibility:
         same = False
+    require_stable(same)
+
+
+def require_stable(same):
     if not admits("codex_route_identity", "binary", identity="stable" if same else "changed"):
         raise Compatibility("changed")
 
@@ -160,6 +164,10 @@ def run_probe(argv, env, deadline, budget):
                 os.killpg(proc.pid, signal.SIGKILL)
             except ProcessLookupError:
                 pass
+            except PermissionError:
+                # Darwin can deny a group signal after the child exits.
+                if proc.poll() is None:
+                    proc.kill()
         if code:
             raise Compatibility("runtime" if code == 127 or argv[1] == "--version" else "export")
     return bytes(output), budget
@@ -182,11 +190,28 @@ def export_codex(executable, deadline, expected_version):
 
 def export_schema(executable, original, home, deadline, expected_version):
     cli = original[0]
-    # Resolve runtime entries before changing directory. Never search a checkout.
-    paths = [Path(p).resolve() for p in os.get_exec_path() if os.path.isabs(p)]
-    runtime = os.pathsep.join(str(p) for p in paths if not p.is_relative_to(Path.cwd())
-                              and not any((q / ".git").exists() for q in (p, *p.parents)))
-    env = dict(HOME=str(home), PATH=runtime or os.defpath)
+    # The caller supplies the trusted runtime PATH. A package manager can
+    # itself be Git-managed. Expose only its Node, never the whole checkout.
+    paths = []
+    checkout = Path.cwd().resolve()
+    for entry in os.get_exec_path():
+        if not os.path.isabs(entry):
+            continue
+        path = Path(entry).resolve()
+        if path.is_relative_to(checkout):
+            continue
+        node = path / "node"
+        if node.is_symlink() and node.resolve().is_relative_to(checkout):
+            continue
+        if any((q / ".git").exists() for q in (path, *path.parents)):
+            runtime = home / "runtime"
+            if node.is_file() and os.access(node, os.X_OK) and not runtime.exists():
+                runtime.mkdir()
+                (runtime / "node").symlink_to(node.resolve())
+                paths.append(str(runtime))
+        else:
+            paths.append(str(path))
+    env = dict(HOME=str(home), PATH=os.pathsep.join(paths) or os.defpath)
     unchanged(executable, original)
     banner, budget = run_probe([cli, "--version"], env, deadline, 65536)
     unchanged(executable, original)
@@ -215,7 +240,10 @@ def probe_codex(executable, *, deadline, expected_version=None):
 
 def unique_object(pairs):
     result = dict(pairs)
-    if "$ref" in result and (not isinstance(result["$ref"], str) or not result["$ref"].startswith("#/")):
+    # A property map can itself name a field "$ref". Only string references
+    # designate a location. An unconsumed root reference needs no expansion.
+    ref = result.get("$ref")
+    if isinstance(ref, str) and ref != "#" and not ref.startswith("#/"):
         raise ValueError
     if len(result) != len(pairs):
         raise ValueError
@@ -309,12 +337,15 @@ def methods(doc):
     for item in doc.get("oneOf", []):
         item = resolve_shape(doc, item)
         tag = resolve_shape(doc, item["properties"]["method"])
-        name, = tag.get("enum", [tag.get("const")])
-        if (not isinstance(name, str) or not name or name in result or tag.get("type", "string") != "string"
-                or tag.keys() - {"type", "enum", "const", "description", "title"}
+        names = tag.get("enum", [tag.get("const")])
+        if (not isinstance(names, list) or not names or tag.get("type", "string") != "string"
+                or tag.keys() - {"type", "enum", "const", "description", "title", "deprecated"}
                 or "enum" in tag and "const" in tag):
             raise ValueError
-        result[name] = item
+        for name in names:
+            if not isinstance(name, str) or not name or name in result:
+                raise ValueError
+            result[name] = item
     return result
 
 
@@ -402,7 +433,7 @@ def project(doc, node, pattern, outbound=False, *, depth=0):
             expect(len(shape["anyOf"]) == 2)
         # Inspect the selected branch through the same constraint checks as a direct field.
         if isinstance(pattern, str) and pattern.endswith("?"):
-            expect(nullable)
+            expect(nullable or not outbound)
             pattern = pattern[:-1]
         elif not outbound:
             expect(not nullable or pattern in ("=disabled", CONTRACTS["account/read"][2]["?account"]))
@@ -415,12 +446,24 @@ def project(doc, node, pattern, outbound=False, *, depth=0):
             expect("type" in pattern)
             tag = pattern["type"][1:]
             variants = [v for v in variants if tag in (options(resolve_shape(doc, v["properties"]["type"])) or [])]
-        elif pattern == "stage":
-            values = [value for v in variants if v.get("type") == "string" for value in options(v)]
-            expect(len(values) == len(set(values)) and set(PINNED_STAGES.values()) <= set(values))
-            return sorted(values)
         else:
-            variants = [v for v in variants if v.get("type") == "string"]
+            # Flatten only disjoint string alternatives. Object alternatives
+            # cannot match a string literal such as the approval policy.
+            strings = [v for v in variants if v.get("type") == "string"]
+            expect(strings and (len(strings) == len(variants) or
+                   isinstance(pattern, str) and pattern.startswith("=") and
+                   all(v.get("type") in ("string", "object") for v in variants)))
+            if len(strings) == 1:
+                variants = strings
+            else:
+                values = []
+                for variant in strings:
+                    expect(variant.keys() <= {"type", "enum", "const", "title", "description", "deprecated"})
+                    choices = options(variant)
+                    expect(choices and all(isinstance(value, str) for value in choices))
+                    values.extend(choices)
+                expect(len(values) == len(set(values)))
+                variants = [dict(type="string", enum=values)]
         expect(len(variants) == 1)
         return project(doc, variants[0], pattern, outbound, depth=depth + 1)
     kind = shape.get("type")
@@ -429,7 +472,7 @@ def project(doc, node, pattern, outbound=False, *, depth=0):
         nullable = True
         kind, = [k for k in kind if k != "null"]
     if isinstance(pattern, str) and pattern.endswith("?"):
-        expect(nullable)
+        expect(nullable or not outbound)
         pattern = pattern[:-1]
     elif not outbound and pattern != "=disabled":
         expect(not nullable)
@@ -455,6 +498,8 @@ def project(doc, node, pattern, outbound=False, *, depth=0):
         expect(kind == "boolean" and (values is None or any(v is pattern for v in values)))
     elif pattern.startswith("="):
         expect(kind == "string" and (values is None or pattern[1:] in values))
+    elif pattern == "stage":
+        expect(kind == "string" and values and set(PINNED_STAGES.values()) <= set(values))
     elif pattern == "statuses":
         if kind != "string" or not values or len(values) != len(STATUSES) or set(values) != STATUSES:
             raise StatusMismatch
@@ -1238,6 +1283,12 @@ def settle(route, work, confirm, *, prior_route=None):
         raise Blocked("Inspect the pending reservation and private settlement evidence.") from None
 
 
+def last_attempt(rows):
+    """A proven pre-connect refusal costs a startup but leaves drift pending."""
+    return next(row for row in reversed(rows)
+                if not (row["status"] == "refused" and row.get("pending_retry")))
+
+
 def drive(route, work, authorize, *, prior_route=None, requalify_for=None, deadline=None):
     """Reserve one launch, mediate its writes and return only measured public evidence."""
     try:
@@ -1291,7 +1342,7 @@ def drive(route, work, authorize, *, prior_route=None, requalify_for=None, deadl
                        trace_root=route["trace_root"], model=route["model"], journal=name, status="reserved",
                        charge="turn")
             if requalify_for is not None:
-                previous = rows[-1]
+                previous = last_attempt(rows)
                 require(work == dict(requalify_for, purpose="qualification", files=[], prompt="Reply ready without editing.")
                         and previous.get("drift") and previous["status"] == "refused"
                         and previous["journal"] == "implementation.json" and previous["route"] == fingerprint
@@ -1313,9 +1364,13 @@ def drive(route, work, authorize, *, prior_route=None, requalify_for=None, deadl
             at_checkout(repo, route["branch"], project)
             try:
                 unchanged(route["executable"], original)
-                time_left(deadline)
-            except Compatibility:
+                if limits and time.time() >= book["budget"]["start"] + limits["seconds"]:
+                    raise BudgetStop("Milestone budget expired.")
+                require(time.monotonic() < deadline, "Controller deadline reached.")
+            except Blocked:
                 row["status"] = "refused"
+                if "requalifies" in row:
+                    row["pending_retry"] = row.pop("requalifies")
                 if "max_startups" in book:
                     row["charge"] = "startup"
                 persist()
@@ -1563,8 +1618,7 @@ class _Progress:
                     "Reconcile qualification and remaining controller capacity.")
             cli, _, inode, _, mtime = identity(route["executable"])
             fingerprint = route_digest(route, self.project, cli, inode, mtime)
-            if qual["route"] != fingerprint:
-                raise Compatibility("changed")
+            require_stable(qual["route"] == fingerprint)
             last = latest.get("implementation.json", {})
             require((last.get("status") == "gap") == recovery, "Reconcile the pending measured unit.")
             if recovery:
@@ -1608,8 +1662,9 @@ class _Progress:
         before = self.runway(unit, stage == "recovery")
         key = history.digest(history.serialize(work))
         # A previous process may already have recorded this exact refusal.
-        retry = ("max_startups" in self.route and before[-1]["status"] == "refused"
-                 and before[-1].get("drift") and before[-1]["work_sha256"] == key)
+        previous = last_attempt(before)
+        retry = ("max_startups" in self.route and previous["status"] == "refused"
+                 and previous.get("drift") and previous["work_sha256"] == key)
         if not retry:
             try:
                 result = launch(stage, work)
