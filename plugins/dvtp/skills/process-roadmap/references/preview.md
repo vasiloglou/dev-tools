@@ -163,24 +163,27 @@ Use its `bin/dvt-python` and `skills/process-roadmap/scripts/roadmap.py` with it
 
 For sync, map `skills/milestone/process-roadmap`, `skills/workflow-routing` and
 `skills/phase/process-phase` into one client skills directory under their final names.
-Keep the model with the skill. Set `planning_dir` and `process_skill` in the synced
-`process-phase/.devtools/phase_tool.settings.json`. For a routing marker, map only
+Keep the model with the skill. Set `planning_dir` and `process_skill` in
+`phase_tool.settings.json` in the synced `process-phase/scripts/` directory.
+For a routing marker, map only
 `skills/milestone/process-phase/references/routing-planning-root.md` to
 `process-phase/references/routing-planning-root.md` with the same `planning_dir` value.
-For Codex with the usual sync paths, run from the project root. For Claude Code use
-`.claude/skills` and `--harness claude`.
+Use Python 3.11+ for sync. For Codex with the usual sync paths, run from the
+project root. For Claude Code use `.claude/skills` and `--harness claude`.
 
 ```sh
-${CLAUDE_PLUGIN_ROOT}/bin/dvt-python -I -B .agents/skills/process-roadmap/scripts/roadmap.py --phases 17.2,17.3 status --harness codex
+python3 -I -B .agents/skills/process-roadmap/scripts/roadmap.py --phases 17.2,17.3 status --harness codex
 ```
 
 Read committed `ROADMAP.md` and `STATE.md` at HEAD in the configured planning folder.
 Use one to four ASCII decimal segments per ID. Supply each canonical ID once, including
 all unfinished prerequisites. Use `none` or comma-separated IDs for `Depends on`.
 Only explicit dependencies count. A completed prerequisite can supply evidence outside
-the selection. If unfinished 17.2 feeds 17.3, selecting 17.3 alone exits 2 with
-`error missing-prerequisite`. Unknown IDs, cycles, contradictory records, repeated ref
-movement and workflow or provider conflicts also exit 2 with one stderr diagnostic
+the selection. Every selected phase and transitive prerequisite needs a heading.
+Unrelated historical IDs in `completed_phases` need none. If unfinished 17.2 feeds
+17.3, selecting 17.3 alone exits 2 with `error missing-prerequisite`. Unknown IDs
+in that closure, cycles, contradictory records, repeated ref movement and workflow
+or provider conflicts also exit 2 with a single stderr diagnostic
 and empty stdout. The separate workflow selector exits 1 on a saved workflow conflict.
 
 Exit 0 includes waits. The header gives the operation, ordered `phases`, full `head`,
@@ -197,9 +200,34 @@ unallocated and `?` means unknown.
 - `holds` lists dependency, proof, gate, scope, conflict, worker and capacity in that order
   when applicable. `next` addresses the first hold, requests authority or reports done.
 
+Approved plans include writes from both `files` and `unit_tests`. A human verification
+or decision checkpoint may omit files. Validate each entire pattern and reserve the
+literal directory before its first wildcard component. Both `src/p1/*.py` and
+`src/p1/mod*/test.py` reserve all of `src/p1/`. Unsafe patterns, patterns without a
+literal parent and empty overall scopes hold the phase. If the host supplies a
+scope, its literal paths must match the widened set exactly.
+
+Supply `live.paths` as a flat list of all occupied paths, in any order and number.
+Include all active and held owners. A single owner accounts for all paths. With
+multiple owners, only a unique match in their explicit `scopes` identifies the
+owner. Otherwise `?:PATH` still blocks overlapping writes. All owner scopes also
+block conflicts. Without paths, every owner needs a known scope or slots stay unknown.
+
 Only a trusted in-process host can supply current observations and verified decisions
 bound to this project and revision. Native completions require replay. Standalone calls
 show `live=unavailable free=?` and `worker=?`. Missing gate or worker holds give no
 clearance. Neither operation reads private holds or exposes private diagnostics.
 Success and refusal leave Git, the checkout and host unchanged. Neither takes a lock,
 reserves capacity, grants authority, writes a journal or launches a worker.
+
+An ordinary completion needs host approval bound to the project root, phase,
+transition and current tip. The transition must record the phase as complete.
+Compare a merge with its first parent. A merge cannot renew an existing completion.
+A root commit can establish completion but cannot prove a deletion. A topic commit
+can also supply the transition if the phase stays complete along every ancestry
+path to the tip, including merges. Reopening and restoring invalidates the earlier
+proof. Check the roadmap digest at the transition and output pins there and at the tip.
+
+The installed model supplies each operation's conjunction. A schema guard rejects
+a missing safety input with `invalid-model`. If an additional slot requirement
+alone blocks a phase with free capacity, preview reports `holds=model next=inspect-model`.

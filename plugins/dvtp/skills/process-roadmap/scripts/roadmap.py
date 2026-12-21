@@ -920,8 +920,8 @@ def delivery(root, harness, *, requested="milestone"):
     return path_name(planning), plugin
 
 
-# The binding requires each operation to consume all its safety inputs.
-# The installed model may require additional facts from this vocabulary.
+# Integrity guard for the installed model. Reject missing safety inputs at load
+# time. Only the model's own preconditions form the rules passed to phase_decide.
 PHASE_INPUTS = {
     "selection_valid": {"definitions_known", "selection_closed", "acyclic"},
     "inputs_ready": {"selection_valid", "dependencies_recorded", "outputs_verified"},
@@ -970,7 +970,7 @@ def phase_model():
                             and atom["fact_type"] in names and atom["fact_type"] not in required)
                     required.add(atom["fact_type"])
             require(PHASE_INPUTS[effect] <= required)
-            rules[op["id"]] = required, effect
+            rules[op["id"]] = required, effect, names
         require(rules.keys() == {"phase_" + name for name in PHASE_INPUTS})
         return rules
     except (OSError, TypeError, ValueError, KeyError, AttributeError, RecursionError):
@@ -979,8 +979,8 @@ def phase_model():
 
 def phase_decide(rule, facts):
     """Each invocation operates on the facts bound to just one phase."""
-    required, effect = rule
-    require(isinstance(facts, dict) and facts.keys() <= PHASE_FACTS
+    required, effect, vocabulary = rule
+    require(isinstance(facts, dict) and facts.keys() <= vocabulary
             and all(type(value) is bool for value in facts.values()), "invalid-model")
     missing = {name for name in required if facts.get(name) is not True}
     if not missing:
@@ -1008,8 +1008,8 @@ def phase_records(roadmap, state, reader):
     front, _ = reader.split_frontmatter(state)
     require(front, "invalid-roadmap")
     raw = {}
-    for line in front or ():
-        if not line.strip() or line.lstrip().startswith("#"):
+    for line in front:
+        if line.startswith((" ", "\t", "#")) or ":" not in line:
             continue
         key, sep, value = line.partition(":")
         require(sep and key == key.strip() and key and key not in raw and '"' not in key and "'" not in key,
@@ -1035,28 +1035,29 @@ def phase_records(roadmap, state, reader):
         if len(tokens) != 2:
             continue
         marker, content = tokens
-        if (marker == "##" and content[:5].casefold() == "phase"
-                and not content[5:6].isalnum() and content[5:6] != "_"):
+        if marker == "##" and content[:5].casefold() == "phase" and not content[5:6].isalnum():
+            title = content[5:].lstrip()
+            if ":" not in content and title[:1].isascii() and title[:1].isalpha():
+                continue  # Unnumbered prose such as "Phase notes".
             heading = reader.PHASE_HEADING.match(line)
             require(heading and heading[2].strip(), "invalid-roadmap")
             key, = phase_ids(heading[1], reader)
             require(key not in declarations, "invalid-roadmap")
             current = declarations[key] = {}
-        if current is None or marker not in ("-", "*", "+") or not content.startswith("**"):
+        if current is None or line[0].isspace() or marker not in ("-", "*", "+"):
             continue
-        label = " ".join(content[2:].casefold().split())
-        for name in ("slug", "status", "depends on"):
-            if not label.startswith(name):
-                continue
-            following = label[len(name):len(name) + 1]
-            if following.isalnum() or following == "_":
-                continue
-            field = reader.FIELD_LINE.match(line)
-            require(field and field[1] in ("Slug", "Status", "Depends on") and field[1] not in current,
-                    "invalid-roadmap")
-            current[field[1]] = field[2].strip(" \t")
+        if not content.startswith("**"):
+            continue
+        label = content[2:].partition(":")[0].partition("**")[0].partition("(")[0]
+        if " ".join(label.casefold().split()) not in ("slug", "status", "depends on"):
+            continue
+        field = reader.FIELD_LINE.match(line)
+        require(field, "invalid-roadmap")
+        name = (field[1].partition("(")[0] if field[1].endswith(")") else field[1]).strip()
+        require(name in ("Slug", "Status", "Depends on") and name not in current, "invalid-roadmap")
+        current[name] = field[2].strip()
     for values in declarations.values():
-        require(values.get("Status") in reader.STATUSES and "Depends on" in values, "invalid-roadmap")
+        require("Status" in values and "Depends on" in values, "invalid-roadmap")
         deps = values["Depends on"]
         values["edges"] = [] if deps == "none" else phase_ids(deps, reader)
     rows = {}
@@ -1084,7 +1085,7 @@ def read_phase_inputs(body, *, reader) -> dict:
         acyclic = True
     except CycleError:
         acyclic = False
-    facts = dict(definitions_known=(edges.keys() | done) <= rows.keys(),
+    facts = dict(definitions_known=edges.keys() <= rows.keys(),
                  selection_closed=edges.keys() <= selected | done, acyclic=acyclic)
     return dict(rows=rows, selected=selected, done=done, facts=facts)
 
@@ -1103,8 +1104,11 @@ def phase_documents(db, rev, planning):
 
 def phase_history(ctx, rev):
     if rev not in ctx.history:
-        docs = phase_documents(ctx.db, rev, ctx.planning)
-        ctx.history[rev] = phase_records(**docs, reader=ctx.reader)
+        pair = tuple(ctx.db.entry(rev, f"{ctx.planning}/{name}.md") for name in ("ROADMAP", "STATE"))
+        if pair not in ctx.history:
+            docs = phase_documents(ctx.db, rev, ctx.planning)
+            ctx.history[pair] = phase_records(**docs, reader=ctx.reader)
+        ctx.history[rev] = ctx.history[pair]
     return ctx.history[rev]
 
 
@@ -1129,34 +1133,43 @@ def phase_proof(ctx, key):
         require(db.ancestor(transition, head) and db.ancestor(rev, transition))
         require(db.git("rev-parse", "--is-shallow-repository").strip() == b"false")
         project, = db.git("rev-list", "--max-parents=0", head).decode().splitlines()
-        landing, parent = db.git("rev-list", "--parents", "-1", transition).decode().split()
+        landing, *parents = db.git("rev-list", "--parents", "-1", transition).decode().split()
         require(landing == transition)
-        before, prior = phase_history(ctx, parent)
-        require(key in before and key not in prior)
-        # Include the landing itself so a side-branch transition cannot stand in
-        # for a first-parent completion. A reopen followed by a revert still counts.
-        changes = db.git("rev-list", "--first-parent", f"{parent}..{head}", "--",
-                         f"{planning}/ROADMAP.md", f"{planning}/STATE.md").decode().splitlines()
-        require(changes and changes[-1] == transition)
-        require(all(phase_history(ctx, r)[0][key]["state"] == "complete" for r in changes))
+        parent = parents[0] if parents else None
+        if parent:
+            before, prior = phase_history(ctx, parent)
+            require(key in before and key not in prior)
+        else:
+            require(transition == project)
+        # Path simplification can hide a reopen behind a merge with an unchanged tree.
+        history = db.git("rev-list", "--ancestry-path", "--parents", f"{transition}..{head}")
+        revisions = {transition}
+        witnesses = {transition, *parents}
+        for line in history.decode().splitlines():
+            revision, *sources = line.split()
+            revisions.add(revision)
+            if len(sources) > 1:
+                witnesses.update(sources)
+        require(head in revisions and all(phase_history(ctx, r)[0][key]["state"] == "complete" for r in revisions))
         decision = ctx.host["verify"](key, transition, head)
         require(isinstance(decision, dict) and decision["project"] == project and decision["phase"] == key
                 and decision["transition"] == transition and decision["tip"] == head)
         selection_path = f"{planning}/{key}-DVT-VERIFICATION.json"
         companion = f"{planning}/{key}-DVT-COMPLETION.json"
         governed = any(db.entry(r, ".devtools/governed-completion.json") or db.entry(r, companion)
-                       for r in (parent, transition))
+                       for r in witnesses)
         selected = db.git("rev-list", "--full-history", "-1", head, "--", selection_path)
         if selected or governed:
-            require(proof["kind"] == "native" and decision["decision"] == "replayed"
+            require(len(parents) == 1 and proof["kind"] == "native" and decision["decision"] == "replayed"
                     and decision["report_sha256"] == proof["report_sha256"] and rev == parent)
+            require(transition in db.git("rev-list", "--first-parent", f"{parent}..{head}").decode().splitlines())
             approval = db.blob(parent, selection_path)
             require(approval and approval == db.blob(transition, selection_path) == db.blob(head, selection_path))
             receipt = f"{phase_folder(ctx, transition, key)}/{key}-EVIDENCE/attestation.json"
             report = db.blob(transition, receipt)
             require(not db.entry(parent, receipt) and report and report == db.blob(head, receipt))
-            require(db.git("rev-list", "--first-parent", "-1", f"{transition}..{head}", "--",
-                           selection_path, receipt, companion) == b"")
+            require(all(db.entry(r, path) == db.entry(transition, path)
+                        for r in revisions for path in (selection_path, receipt, companion)))
             marker, attestation = document(approval), document(report)
             for record, form in ((marker, "roadmap-verification/1"), (attestation, "phase-verification/1")):
                 require(record["format"] == form and record["project"] == project
@@ -1178,7 +1191,7 @@ def phase_proof(ctx, key):
         for path, pin in outputs.items():
             path_name(path)
             if pin is None:
-                require(rev == transition and db.blob(parent, path) is not None)
+                require(parent and rev == transition and db.blob(parent, path) is not None)
                 expected = None
             else:
                 require(isinstance(pin, list) and len(pin) == 2 and pin[0] in ("100644", "100755")
@@ -1205,6 +1218,17 @@ def phase_unique(pairs):
     return result
 
 
+def phase_plan_path(reader, path):
+    wildcard = re.search(r"[*?\[\]]", path)
+    if wildcard:
+        reader._exposure_path(path, scope=True)
+        # Reserve the entire parent, even for a partially literal component.
+        parent = path[:wildcard.start()].rpartition("/")[0]
+        require(parent)
+        path = parent + "/"
+    return phase_path(path)
+
+
 def phase_scope(ctx, key, state):
     try:
         supplied = ctx.host.get("scopes", {})
@@ -1225,9 +1249,12 @@ def phase_scope(ctx, key, state):
                     if text.startswith("---"):
                         ctx.reader._exposure_identity(front, key, name.removesuffix("-PLAN.md"))
                     tasks = ctx.reader.parse_plan(text, unique=phase_unique)["tasks"]
-                    require(tasks and len({t["id"] for t in tasks}) == len(tasks)
-                            and all(t["id"] and t["files"] for t in tasks))
-                    declared.update(dict.fromkeys(phase_path(p) for t in tasks for p in t["files"]))
+                    require(tasks and len({t["id"] for t in tasks}) == len(tasks))
+                    for task in tasks:
+                        checkpoint = task["type"] in ("checkpoint:human-verify", "checkpoint:decision")
+                        require(task["id"] and (task["files"] or checkpoint))
+                        for path in task["files"]:
+                            declared[phase_plan_path(ctx.reader, path)] = None
             require(declared and (paths is None or set(paths) == declared.keys()))
             return list(declared)
         return paths
@@ -1248,13 +1275,21 @@ def phase_live(ctx, rows, scopes):
             if owner.replace(".", "").isdigit():
                 require(phase_ids(owner, reader) == [owner])
         require(len(set(owners)) == len(owners))
-        if paths and len(owners) != 1:
-            require(len(paths) == len(owners))
-        occupied = [(owners[0] if len(owners) == 1 else owners[i], phase_path(p)) for i, p in enumerate(paths)]
+        require(owners or not paths)
+        supplied = host.get("scopes", {})
+        require(isinstance(supplied, dict))
         for owner in owners:
             if owner not in scopes:
                 scopes[owner] = phase_scope(ctx, owner, rows.get(owner, {}).get("state"))
-            require(paths or scopes[owner])
+            require(scopes[owner] or (paths and owner not in supplied))
+        occupied = []
+        for path in paths:
+            phase_path(path)
+            matches = owners if len(owners) == 1 else [
+                owner for owner in owners if owner in supplied
+                and inside(map(normalized, scopes[owner]), normalized(path))]
+            occupied.append((matches[0] if len(matches) == 1 else "?", path))
+        for owner in owners:
             occupied.extend((owner, path) for path in scopes[owner] or ())
         return live, list(dict.fromkeys(occupied))
     except (ValueError, KeyError, TypeError):
@@ -1269,7 +1304,8 @@ def phase_escape(path):
 
 
 PHASE_ACTIONS = dict(dependency="wait", proof="verify", gate="request-gate", scope="declare-scope",
-                     conflict="resolve-conflict", worker="observe-worker", capacity="observe-capacity")
+                     conflict="resolve-conflict", worker="observe-worker", capacity="observe-capacity",
+                     model="inspect-model")
 
 
 def phase_eligibility(body, *, reader, observation) -> dict:
@@ -1325,7 +1361,7 @@ def phase_eligibility(body, *, reader, observation) -> dict:
                 if fact in blocked and (hold not in ("gate", "worker") or current or hold == "gate" and gates):
                     holds.append(hold)
             if not current or not holds:
-                holds.append("capacity")
+                holds.append("capacity" if "capacity_free" in blocked else "model")
         rows[key] = dict(state=state, graph="complete" if complete else "waiting" if waiting else "eligible",
                          recorded=recorded, verified=verified, waiting=waiting,
                          scope=[phase_escape(p) for p in scope] if scope else "?", conflict=conflicts,

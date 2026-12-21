@@ -2425,6 +2425,23 @@
         "stdout": ""
       }
     },
+    "041d50f440b141cebf9f3edd8abe04b6d2802ee42ee79217504d01cc3bfff770": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 1. devtools/plugin_parity.py guidance at base line 280. Guidance checks both ordered selector commands for process-roadmap and retains one command for the other skills. The catalog and paired workflow tests exercise the forms. Replay the configured package build on both revisions. Build success alone does not prove the runtime branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "0425d19e2a61d0bfc532c19b0cf2f561b4f3d631f9c31768b9cb8095e11e818f": {
       "base": {
         "argv": [
@@ -17052,6 +17069,23 @@
         "stdout": ""
       }
     },
+    "2126dd625705c6d49f2b689ef9e6249cc84d516a90cf40d1f2a1c6a3b91304fd": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 1. devtools/build_plugins.py build_plugin.add at base line 254. The builder keeps canonical phase links for named milestones and adds a separate phase selection guard. Installed guard tests execute both routes. Replay the configured package build on both revisions. Build success alone does not prove the runtime branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "212bf51a068538c1e6ba359848e60711bdf083084d8132541e206ed9bbaa2da0": {
       "base": {
         "argv": [
@@ -20113,23 +20147,6 @@
         "stdout": ""
       }
     },
-    "276ac3b3851679e05fc463c1883809b66b0c788112fdea79febf586081efb33e": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Parallel roadmap phases, Phase 1. skills/milestone/process-roadmap/scripts/roadmap.py delivery at base line 903. The synced settings lookup is unchanged. Delivery now forwards the selected workflow to the resolver. The relocated phase sync fixture checks the matching settings in both clients. Replay the configured package build on both revisions. Build success alone does not prove the runtime branch.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "277100d20bbffacf9b16fd56dcfbfb5661c1169ba366ed83c18cb83d407b3a71": {
       "base": {
         "argv": [
@@ -21329,23 +21346,6 @@
     },
     "29727506b1b6f545bdd4ea2a2ca3b90dc89c7e1ebbedf56722b08b92650c0fe1": {
       "disposition": "Probes.install at 952, _snapshot. Compare the full post-invocation snapshot with the original to detect changes to the project or selected delivery. The build checks package bytes. The dvtp preview exercises the installed doctor separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "297d93bd3f39a94d81b9e11cccc746d2721263ba3b36276a5c7c8992fa199d42": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Parallel roadmap phases, Phase 1. devtools/plugin_parity.py guidance at base line 280. Guidance checks both ordered selector commands for process-roadmap and retains one command for the other skills. The catalog and paired workflow tests exercise the forms. Replay the configured package build on both revisions. Build success alone does not prove the runtime branch.",
       "head": {
         "argv": [
           "--check"
@@ -30388,23 +30388,6 @@
     },
     "3aaf57422ea6ded3874ea7f8c352bb8ab4a95265abd79741f213f18b56746853": {
       "disposition": "Probes.install at 1159, claude.mkdir. Create the Claude project directory only within the temporary feature checkout. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
-    "3acc0fd55c10136f3bc7647e3f3595924d6869420d12747bc6c61b6212ba344b": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Parallel roadmap phases, Phase 1. devtools/build_plugins.py build_plugin.add at base line 254. The builder keeps canonical phase links for named milestones and adds a separate phase selection guard. Installed guard tests execute both routes. Replay the configured package build on both revisions. Build success alone does not prove the runtime branch.",
       "head": {
         "argv": [
           "--check"
@@ -44492,6 +44475,23 @@
         "stdout": ""
       }
     },
+    "54ef845f286bea286bde94d8071a2f2699645d66e411e56a655384579c38fda0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 1. devtools/release_plugins.py check_behavior at base line 222. The release summary still refuses incomplete results. The single additional model raises the export count to 208 with 61 executable pairs. Disposable release tests exercise the refusal. Replay the configured package build on both revisions. Build success alone does not prove the runtime branch.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "54f2f88e4baa20056fd35774c4fa733d364be3822a7cc9ee82bd530de75dbb5c": {
       "base": {
         "argv": [
@@ -50950,23 +50950,6 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
-        "stdout": ""
-      }
-    },
-    "60f5ff26de966f6daac0f5b34e6c34a602d0e0285693245065972d9cdd0ca6f4": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Parallel roadmap phases, Phase 1. skills/milestone/process-roadmap/scripts/roadmap.py delivery at base line 913. The routing marker and planning-root agreement checks stay in the synced path. The relocated phase sync fixture checks the marker for both clients. Replay the configured package build on both revisions. Build success alone does not prove the runtime branch.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
         "stdout": ""
       }
     },
@@ -85852,23 +85835,6 @@
         "stdout": ""
       }
     },
-    "a1ba94bb1970157f4015f61331533f7a6991a71967c2583829fb9e644c756cbf": {
-      "base": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      },
-      "disposition": "Parallel roadmap phases, Phase 1. devtools/release_plugins.py check_behavior at base line 222. The release summary still refuses incomplete results. The single additional model raises the export count to 208 with 61 executable pairs. Disposable release tests exercise the refusal. Replay the configured package build on both revisions. Build success alone does not prove the runtime branch.",
-      "head": {
-        "argv": [
-          "--check"
-        ],
-        "expect": 0,
-        "stdout": ""
-      }
-    },
     "a1c4a863e45cc302d3fd5473b1f45e525d494da4ab8be6f5d3dfa028fb963931": {
       "base": {
         "argv": [
@@ -96398,6 +96364,23 @@
         "stdout": ""
       },
       "disposition": "Replay the configured builder on the comparison base and candidate. Its entry does not call the callback or setup handlers. The setup planner preserves the prompt receipt and reconciles the independently owned guard in its existing write transaction. The C1 lifecycle and phase 2 interrupted-apply controls exercise that transaction.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "b52e1b1598f000e47414bed4c4f0018183d12b5c6bc4647b99c27caf2a5fe34c": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 1. skills/milestone/process-roadmap/scripts/roadmap.py delivery at base line 903. The synced settings lookup is unchanged. Delivery now forwards the selected workflow to the resolver. The relocated phase sync fixture checks the matching settings in both clients. Replay the configured package build on both revisions. Build success alone does not prove the runtime branch.",
       "head": {
         "argv": [
           "--check"
@@ -136189,6 +136172,23 @@
         "stdout": ""
       },
       "disposition": "The configured build root still packages the historical importer. The private journal filter now omits other projects' counts. test_shared_journal_report_hides_foreign_run_counts checks the user-visible change against two repositories.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "ffe3d09de55450c214d6307b637dfa2d8adfff8c345cd095c73bccc3367ab2fb": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Parallel roadmap phases, Phase 1. skills/milestone/process-roadmap/scripts/roadmap.py delivery at base line 913. The routing marker and planning-root agreement checks stay in the synced path. The relocated phase sync fixture checks the marker for both clients. Replay the configured package build on both revisions. Build success alone does not prove the runtime branch.",
       "head": {
         "argv": [
           "--check"

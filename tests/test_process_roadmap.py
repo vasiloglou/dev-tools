@@ -2698,10 +2698,11 @@ def numbered(tmp_path, monkeypatch, story, capsysbinary):
                       'phase_status: not_started\nbase_branch: main\n---\n')
         native = variant in ("native", "governed")
         removed = write(root, "src/removed.py", "old") if variant == "deleted" else None
-        commit(root, "before baseline")
+        if variant != "root":
+            commit(root, "before baseline")
+            project = git(root, "rev-parse", "HEAD")
         if removed:
             removed.unlink()
-        project = git(root, "rev-parse", "HEAD")
         roadmap_text, state_text = roadmap.read_text(), state.read_text()
         write(root, "src/base.py", "base\n")
         if native:
@@ -2725,6 +2726,8 @@ def numbered(tmp_path, monkeypatch, story, capsysbinary):
         roadmap.write_text(roadmap_text.replace("not_started", "complete", 1))
         state.write_text(state_text.replace('""', BASE_PHASE))
         commit(root, "complete baseline")
+        if variant == "root":
+            project = git(root, "rev-parse", "HEAD")
         s = SimpleNamespace(root=root, project=project, head=git(root, "rev-parse", "HEAD"),
                             roadmap=roadmap, state=state, config=config, harness=harness, cap=capsysbinary)
         s.entry = refresh_install(SimpleNamespace(root=root.parent), provider)
@@ -2817,6 +2820,50 @@ def phase_rows(output):
 def phase_save(s, message):
     commit(s.root, message)
     s.host["head"] = s.head = git(s.root, "rev-parse", "HEAD")
+
+
+@pytest.mark.parametrize("case", "merge side root stale reset opt-in".split())
+def test_selected_phase_review_history(numbered, case):
+    s = numbered(variant=case)
+    proofs = s.host["proofs"]
+    topic = s.head
+    if case != "root":
+        if case == "opt-in":
+            marker = write(s.root, ".devtools/governed-completion.json", "{}")
+            phase_save(s, "opt in on the topic")
+        git(s.root, "switch", "-qc", "landing", s.project)
+        if case == "reset":
+            git(s.root, "restore", "--source", topic, "--", ".")
+            phase_save(s, "already complete on first parent")
+        git(s.root, "-c", "user.name=t", "-c", "user.email=t@example.com",
+            "merge", "--no-ff", "--no-commit", "main")
+        if case == "opt-in":
+            marker.unlink()
+        phase_save(s, "land baseline")
+        if case in ("merge", "reset", "opt-in"):
+            proofs[BASE_PHASE] = phase_proof(s, "src/base.py")
+        if case == "stale":
+            # The first parent stays complete. The merged branch reopens and restores.
+            git(s.root, "switch", "-qc", "retry")
+            for revision in (s.project, topic):
+                git(s.root, "restore", "--source", revision, "--", ".planning")
+                phase_save(s, "change baseline status")
+            git(s.root, "switch", "-q", "landing")
+            git(s.root, "-c", "user.name=t", "-c", "user.email=t@example.com",
+                "merge", "--no-ff", "-qm", "merge restored baseline", "retry")
+            s.host["head"] = s.head = git(s.root, "rev-parse", "HEAD")
+
+    rows = phase_rows(phase_call(s, host=s.host))
+    ready = [rows[k] for k in ("17.1", "17.2", "17.4", "17.5")]
+    if case in ("stale", "reset", "opt-in"):
+        assert all((r["verified"], r["holds"], r["slot"]) == ("-", "proof", "-") for r in ready)
+        return
+    revision = s.head if case == "merge" else topic
+    assert [r["slot"] for r in ready] == ["1", "2", "3", "4"]
+    assert all(r["verified"] == f"{BASE_PHASE}@{revision}" for r in ready)
+    if case == "root":
+        proofs[BASE_PHASE]["outputs"]["src/absent"] = None
+        assert phase_rows(phase_call(s, host=s.host))["17.1"]["holds"] == "proof"
 
 
 @pytest.mark.parametrize("case", ["selection", "dependencies", "nested", "relocated", "unrelated"])
@@ -3131,8 +3178,9 @@ def test_selected_phase_model(numbered, provider):
             preview(control, "invalid-selection")
         else:
             row = preview(control)[first]
-            hold = "proof" if operation["id"] == "phase_inputs_ready" else "capacity"
-            assert (row["graph"], row["slot"], row["holds"]) == ("eligible", "-", hold)
+            expected = ("proof", "verify") if operation["id"] == "phase_inputs_ready" else ("model", "inspect-model")
+            assert (row["graph"], row["slot"]) == ("eligible", "-")
+            assert (row["holds"], row["next"]) == expected
         for term in range(len(terms) - 1):
             weakened = deepcopy(model)
             del weakened["operations"][index]["preconditions"][0]["require"][term]
@@ -3165,3 +3213,89 @@ def test_selected_phase_graph_headers(numbered, old, new):
     path.write_text(path.read_text().replace(old, new, 1))
     phase_save(s, "malformed phase declaration")
     phase_call(s, error="invalid-roadmap")
+
+
+@pytest.mark.parametrize("case", "sync historical state fields history checkpoint pattern flat bound".split())
+def test_selected_phase_review_compat(numbered, case):
+    s = numbered()
+    a, b, _, d, e, _ = NUMBERED
+    host = s.host
+    body = s.roadmap.read_text()
+
+    def rows():
+        return phase_rows(phase_call(s, host=host))
+
+    if case == "sync":
+        def sync_example(skill):
+            guide = (skill / "references/preview.md").read_text()
+            return guide.split("For sync, map", 1)[1].split("Read committed", 1)[0]
+
+        assert sync_example(s.entry.parents[1]) == sync_example(ROOT / "skills/milestone/process-roadmap")
+    elif case == "historical":
+        s.state.write_text(s.state.read_text().replace(BASE_PHASE, '"15, 16.5"'))
+        phase_save(s, "retain an unrelated completion")
+        assert rows()[a]["slot"] == "1"
+        s.roadmap.write_text(body.replace("Depends on:** 16.5", "Depends on:** 15", 1))
+        phase_save(s, "depend on the missing definition")
+        phase_call(s, host=host, error="unknown-phase")
+    elif case in ("state", "fields", "history"):
+        if case == "state":
+            extension = "blocked_on:\n  - vendor reply\n  - reason: pending\nbase_branch:"
+            s.state.write_text(s.state.read_text().replace("base_branch:", extension))
+        elif case == "fields":
+            annotated = body.replace("Status:** complete", "Status (recorded):** `complete`", 1)
+            annotated = annotated.replace("Depends on:**", "Depends on (IDs):**", 1)
+            nested = "example-1\n- **Delivers:**\n  - **Status page:** uptime"
+            s.roadmap.write_text(annotated.replace("example-1", nested, 1))
+        else:
+            s.roadmap.write_text(body + "\n## Phase notes\n")
+            phase_save(s, "retain prose in history")
+            s.roadmap.write_text(body)
+        phase_save(s, case)
+        assert rows()[a]["slot"] == "1"
+        if case == "fields":
+            s.roadmap.write_text(body.replace("complete", "complete\n- **Status (old):** complete", 1))
+            phase_save(s, "duplicate annotated status")
+            phase_call(s, error="invalid-roadmap")
+    elif case in ("checkpoint", "pattern"):
+        for path in (s.roadmap, s.state):
+            path.write_text(path.read_text().replace("not_started", "plan_approved", 1))
+        plan = "phases/17.1-example-1/17.1-01-PLAN.md"
+
+        def approve(files, extra=""):
+            write(s.roadmap.parent, plan, f"<tasks>\n### build\n- **files:** {files}\n{extra}</tasks>\n")
+            phase_save(s, "approve " + files)
+            return rows()[a]
+
+        if case == "checkpoint":
+            for kind in ("human-verify", "decision"):
+                assert approve("src/p1/", f"### confirm\n- **type:** checkpoint:{kind}\n")["slot"] == "1"
+            assert approve("src/p1/", "### missing\n")["holds"] == "scope"
+        else:
+            assert approve("src/p1/*.py")["slot"] == "1"
+            host["scopes"][b] = ["src/p1/data.txt"]
+            assert approve("src/p1/mod*/test.py")["scope"] == "src/p1/"
+            assert rows()[b]["conflict"] == f"{a}:src/p1/"
+            host["scopes"][a] = ["src/p1/mod1/"]
+            assert rows()[a]["holds"] == "scope"
+            del host["scopes"][a]
+            for unsafe in ("*.py", "src/p1/*/../bad", "src/p1/*/.git/config"):
+                assert approve(unsafe)["holds"] == "scope"
+    else:
+        live = host["live"]
+        live.update(active=["x"], held=["y"], paths=["src/p4/a.py", "src/p1/b.py"])
+        if case == "flat":
+            assert rows()[a]["conflict"] == "?:src/p1/b.py"
+            live["paths"].append("src/p1/c.py")
+            result = rows()
+            assert result[a]["conflict"] == "?:src/p1/b.py,?:src/p1/c.py"
+            assert result[d]["holds"] == "conflict" and result[b]["slot"] == "1"
+            live["paths"].clear()
+            assert all(row["slot"] == "?" for row in rows().values())
+        else:
+            host["scopes"].update(x=["src/p1/", "src/p4/"], y=["src/p5/"])
+            result = rows()
+            assert result[a]["conflict"] == "x:src/p1/b.py,x:src/p1/"
+            assert result[e]["conflict"] == "y:src/p5/"
+            host["scopes"]["y"].append("src/p1/")
+            assert rows()[a]["conflict"] == "?:src/p1/b.py,x:src/p1/,y:src/p1/"

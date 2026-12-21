@@ -1772,25 +1772,26 @@ Read a milestone roadmap and its committed evidence from local Git snapshots.
 | `phase_decide(rule, facts)` | function | 980 | Each invocation operates on the facts bound to just one phase. |
 | `phase_ids(value, reader, error)` | function | 991 | (no docstring) |
 | `phase_records(roadmap, state, reader)` | function | 1006 | Check raw declarations before accepting the companion's tolerant normalization. |
-| `read_phase_inputs(body, *, reader) -> dict` | function | 1073 | (no docstring) |
-| `phase_documents(db, rev, planning)` | function | 1092 | (no docstring) |
-| `phase_history(ctx, rev)` | function | 1104 | (no docstring) |
-| `phase_children(db, rev, folder)` | function | 1111 | (no docstring) |
-| `phase_folder(ctx, rev, key)` | function | 1117 | (no docstring) |
-| `phase_proof(ctx, key)` | function | 1123 | The host rules on approval or native replay. Git independently binds that ruling. |
-| `phase_path(value)` | function | 1194 | (no docstring) |
-| `phase_unique(pairs)` | function | 1202 | (no docstring) |
-| `phase_scope(ctx, key, state)` | function | 1208 | (no docstring) |
-| `phase_live(ctx, rows, scopes)` | function | 1238 | (no docstring) |
-| `phase_escape(path)` | function | 1266 | (no docstring) |
-| `phase_eligibility(body, *, reader, observation) -> dict` | function | 1275 | (no docstring) |
-| `render_phases(report, *, operation) -> str` | function | 1337 | (no docstring) |
-| `phase_reader(plugin)` | function | 1351 | (no docstring) |
-| `preview_phases(root, phases, *, harness, observer, operation) -> str` | function | 1366 | (no docstring) |
-| `preview(root, name, *, harness, selected, observer, operation)` | function | 1395 | (no docstring) |
-| `run(root, name, *, harness, selected, workers, supervisor)` | function | 1426 | Dispatch through the trusted host supplied by the invoking application. |
-| `resume(root, name, *, harness, supervisor)` | function | 1434 | Resume the selection authenticated by the invoking supervisor. |
-| `main(argv, *, observer, supervisor)` | function | 1452 | (no docstring) |
+| `read_phase_inputs(body, *, reader) -> dict` | function | 1074 | (no docstring) |
+| `phase_documents(db, rev, planning)` | function | 1093 | (no docstring) |
+| `phase_history(ctx, rev)` | function | 1105 | (no docstring) |
+| `phase_children(db, rev, folder)` | function | 1115 | (no docstring) |
+| `phase_folder(ctx, rev, key)` | function | 1121 | (no docstring) |
+| `phase_proof(ctx, key)` | function | 1127 | The host rules on approval or native replay. Git independently binds that ruling. |
+| `phase_path(value)` | function | 1207 | (no docstring) |
+| `phase_unique(pairs)` | function | 1215 | (no docstring) |
+| `phase_plan_path(reader, path)` | function | 1221 | (no docstring) |
+| `phase_scope(ctx, key, state)` | function | 1232 | (no docstring) |
+| `phase_live(ctx, rows, scopes)` | function | 1265 | (no docstring) |
+| `phase_escape(path)` | function | 1301 | (no docstring) |
+| `phase_eligibility(body, *, reader, observation) -> dict` | function | 1311 | (no docstring) |
+| `render_phases(report, *, operation) -> str` | function | 1373 | (no docstring) |
+| `phase_reader(plugin)` | function | 1387 | (no docstring) |
+| `preview_phases(root, phases, *, harness, observer, operation) -> str` | function | 1402 | (no docstring) |
+| `preview(root, name, *, harness, selected, observer, operation)` | function | 1431 | (no docstring) |
+| `run(root, name, *, harness, selected, workers, supervisor)` | function | 1462 | Dispatch through the trusted host supplied by the invoking application. |
+| `resume(root, name, *, harness, supervisor)` | function | 1470 | Resume the selection authenticated by the invoking supervisor. |
+| `main(argv, *, observer, supervisor)` | function | 1488 | (no docstring) |
 
 ## skills.milestone.process-roadmap.scripts.worker — `skills/milestone/process-roadmap/scripts/worker.py`
 Components: milestone.preview

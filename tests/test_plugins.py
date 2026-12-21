@@ -141,7 +141,14 @@ def test_roadmap_preview_invocations(installed, plugin):
     assert f"/{plugin}:process-roadmap NAME run workers=N" in instructions
     assert "](references/dispatch.md)" in instructions
     assert "advance_worker" in (skill / "references/dispatch.md").read_text()
-    assert "](../examples/derivation-backends.json)" in (skill / "references/preview.md").read_text()
+    preview = (skill / "references/preview.md").read_text()
+    assert "](../examples/derivation-backends.json)" in preview
+    sync = preview.split("For sync, map", 1)[1].split("Read committed", 1)[0]
+    assert "`phase_tool.settings.json` in the synced `process-phase/scripts/`" in sync
+    assert "Python 3.11+" in sync and "CLAUDE_PLUGIN_ROOT" not in sync
+    assert shlex.split(sync.split("```sh\n", 1)[1].split("```", 1)[0]) == [
+        "python3", "-I", "-B", ".agents/skills/process-roadmap/scripts/roadmap.py",
+        "--phases", "17.2,17.3", "status", "--harness", "codex"]
     examples = [shlex.split(line) for line in instructions.splitlines()
                 if "roadmap.py" in line and "--select" in line]
     for argv, client, prefix in zip(examples, ("claude", "codex"), ("${CLAUDE_PLUGIN_ROOT}", "RELEASE"), strict=True):
