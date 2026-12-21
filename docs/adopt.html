@@ -897,10 +897,12 @@ python3 scripts/ontology_admission.py --root . resume --kind phase --target 01</
     skill when Claude Code reports its expansion, because it loads the skill
     into the prompt without a tool call. Only the command that expanded is
     credited, and none is with <code>--disable-slash-commands</code>. Codex's <code>workspace-write</code> sandbox keeps
-    <code>.git</code> read-only, so Codex asks for approval to run
-    <code>declare</code>, which writes the journal. Approve it for the session,
-    or add <code>dev-tools/routing</code> under the Git common directory to the
-    sandbox's writable roots. The
+    <code>.git</code> read-only, so <code>declare</code> cannot write the
+    journal there. It checks the declaration, exits 0 and leaves the row to the
+    Codex observer, which runs outside the sandbox and records it from the
+    command. No approval and no writable root is needed. Codex loads a plugin
+    skill by reading its <code>SKILL.md</code> in the plugin cache, and that
+    read counts as use. The
     observer keeps tool names and installed skill names, never prompt text, in
     a private journal under the Git common directory. To see each turn's
     declared route, the skills it used and its verdict, run the command below.

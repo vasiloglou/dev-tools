@@ -2684,26 +2684,26 @@ Read worktree-bound context, guard native writes, and maintain the turn-route le
 | `sanitize_tool(name)` | function | 764 | (no docstring) |
 | `installed_skills(root, harness)` | function | 779 | The installed skill names: one harness's own list when setup recorded it, else the union. |
 | `resolve_skill(root, harness, raw_skill)` | function | 836 | (no docstring) |
-| `verdict(turn)` | function | 1213 | (no docstring) |
-| `load_turns(rows, wt)` | function | 1284 | (no docstring) |
-| `receipt(root, harness, event, *, workflow, phase, gate)` | function | 1388 | (no docstring) |
-| `record_observe(root, harness, event)` | function | 1402 | (no docstring) |
-| `record_guard(root, harness, event, *, denied)` | function | 1434 | (no docstring) |
-| `declare(root, token, route_value)` | function | 1453 | (no docstring) |
-| `report(root, *, last, fmt)` | function | 1486 | (no docstring) |
-| `route_cli(argv)` | function | 1510 | (no docstring) |
-| `event_root(event, script, name)` | function | 1532 | (no docstring) |
-| `context(event, harness, script)` | function | 1552 | (no docstring) |
-| `observe(event, harness, script)` | function | 1597 | (no docstring) |
-| `commit_file(root, revision, path)` | function | 1605 | Read bounded regular blob bytes from a Git revision. |
-| `plan_approval_revision(root, planning, head, phase)` | function | 1618 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
-| `roadmap_gate(root, planning, head)` | function | 1654 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 1730 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 1783 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 1815 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 1851 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 1902 | (no docstring) |
-| `main(argv)` | function | 1906 | (no docstring) |
+| `verdict(turn)` | function | 1240 | (no docstring) |
+| `load_turns(rows, wt)` | function | 1311 | (no docstring) |
+| `receipt(root, harness, event, *, workflow, phase, gate)` | function | 1415 | (no docstring) |
+| `record_observe(root, harness, event)` | function | 1439 | (no docstring) |
+| `record_guard(root, harness, event, *, denied)` | function | 1473 | (no docstring) |
+| `declare(root, token, route_value)` | function | 1521 | Record a route declaration. False when the journal is read-only under Codex: the declaration is |
+| `report(root, *, last, fmt)` | function | 1541 | (no docstring) |
+| `route_cli(argv)` | function | 1565 | (no docstring) |
+| `event_root(event, script, name)` | function | 1588 | (no docstring) |
+| `context(event, harness, script)` | function | 1608 | (no docstring) |
+| `observe(event, harness, script)` | function | 1653 | (no docstring) |
+| `commit_file(root, revision, path)` | function | 1661 | Read bounded regular blob bytes from a Git revision. |
+| `plan_approval_revision(root, planning, head, phase)` | function | 1674 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
+| `roadmap_gate(root, planning, head)` | function | 1710 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+| `milestone_gate(root, planning, head)` | function | 1786 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 1839 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 1871 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 1907 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 1958 | (no docstring) |
+| `main(argv)` | function | 1962 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup
