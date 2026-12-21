@@ -1,0 +1,21 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-21T21:47:47.531769+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/codex-usage-compatibility/notes/codex-usage-compatibility-plan.md",
+      "sha256": "e04655a5d140fb58eca4920eaa8aadf433db34d46459d7ece4d4c85735f527f8"
+    }
+  ],
+  "head": "16da7f998303f8a3ea76666f84b3732c19a5892d",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can this plan satisfy #256 by checking capabilities and event formats, preserving executable and session agreement and reporting incompatibilities during inspection? Assess feasibility, acceptance gaps and compatibility with the existing controller. Use read-only source inspection only. Do not run tests, gates, client probes, network commands or helpers on this machine.",
+  "subject": "plan",
+  "version": 1
+}
