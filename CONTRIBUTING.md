@@ -329,12 +329,19 @@ policy before rolling back a reader. [Ownership policy](docs/ontology.html#polic
 and `plugins/dvtp` by their file list (`"pin": "paths"`), because
 `build_plugins.py --check` already proves their bytes. A version bump or a skill
 or agent edit with its rebuild therefore leaves `scope.json` unchanged and needs
-no approval. Adding, removing or renaming a delivered Python file changes those
-rows: run `components_index.py scope-refresh`, commit what it rewrites, and the
-owner approves the digest it prints
+no approval. A skill or agent edit still changes an indexed source, so
+regenerate the index proof (`.devtools/components/verification.json`) with
+`workflow-check --verify-stdin --scope-from-index`, as for any indexed edit.
+
+Adding, removing or renaming a code file the index counts under those folders
+(today, their Python files) changes their rows.
+Every other exclusion, including `devtools/ci_local.sh`, the examples and the
+milestone evidence folders, is pinned by the bytes of every counted file, so any
+edit to one changes its row. Either way: run `components_index.py scope-refresh`. The owner
+approves the `scope.json` digest it prints, as below. Then regenerate the index
+proof and commit. The commit hook refuses the rewritten rows until the approval
+names them
 ([the format](skills/components/references/build.md#scope-exclusions-and-their-approval)).
-`devtools/ci_local.sh` keeps its content pin, so editing it also needs a refresh
-and an approval.
 
 The owner adds a new digest beside the old one, in the clone's
 `devtools.componentScopeApproval` and in the repository variable

@@ -42,7 +42,7 @@ workflow-check exit 0
 
 ## Reading
 
-- The `scope.json` SHA-256 is 773ab97e…2142 at all five observations, so no new owner approval was needed at any point.
+- The `scope.json` SHA-256 is 773ab97e…8b7e at all five observations, so no new owner approval was needed at any point.
 - A version bump alone: `workflow-check` exited 0, with no other step.
 - A skill-script edit changes an indexed source, so the committed index proof is stale (exit 3, `stale_proof`) until it is regenerated. Regenerating it with `workflow-check --verify-stdin --scope-from-index` under the unchanged approval exited 0, and `workflow-check` then exited 0. This step is the routine proof update for any indexed-source edit. It is independent of the scope pins and was needed before this milestone too.
 - The plan's criterion said "every exit is 0" at point 2 without the proof step. That is a refuted premise. Its intent, "no new approval", holds.
