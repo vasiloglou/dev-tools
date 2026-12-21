@@ -19778,6 +19778,23 @@
         "stdout": ""
       }
     },
+    "26f7522c1941d2e49a48fe59361e6d1b6f02eaa3c6c2aab7753eb4e2bdafda59": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "generated-scope-pins phase 1 and 2, authorized_exclusions at base line 3369. The inventory comes from exclusion_inventory (paths only under a paths pin); a mismatch is held, or with stale collected for scope-refresh (test_scope_pin_byte_edit_keeps_the_scope_and_its_proof, test_scope_refresh_rewrites_a_stale_pin). Replay the build at both revisions for package consistency; test_commit_checks.py -k \"scope_pin or scope_refresh or scope_approval\" exercises the changed behavior in the installed reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "26ff8c049ec2c3a704e35f6cc47507d727cf86fbf6f6a42f640eb01a7cf3a215": {
       "base": {
         "argv": [
@@ -28657,6 +28674,23 @@
         "stdout": ""
       },
       "disposition": "The builder checks synced and generated package inputs at both snapshots. The old-config launcher regression separately exercises apply, the refusal for a conflicting unmanaged file, and receipt-based drift checks.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "3798632eb4bca9d5b306a20686ca464aab17babd4fb7f5f4ba15159d87bfdc9e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "generated-scope-pins phase 2, main, the command dispatch at base line 3937-4078. scope-refresh dispatches to scope_refresh before the other commands; their arms are unchanged (test_scope_refresh_refusals_write_nothing, test_scope_refresh_with_nothing_stale_writes_nothing). Replay the build at both revisions for package consistency; test_commit_checks.py -k \"scope_pin or scope_refresh or scope_approval\" exercises the changed behavior in the installed reader.",
       "head": {
         "argv": [
           "--check"
@@ -56830,6 +56864,23 @@
         "stdout": ""
       }
     },
+    "6baa2b110168374018ed4c2a8288d1a2700ddb7ee1574f8dcd2ca1ea1380a280": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "generated-scope-pins phase 2, main, the parser at base line 3883. The parser gains the scope-refresh subcommand with a repeatable --exclusion; other commands parse as before (test_scope_refresh_repeated_exclusion_is_one). Replay the build at both revisions for package consistency; test_commit_checks.py -k \"scope_pin or scope_refresh or scope_approval\" exercises the changed behavior in the installed reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "6baad22638057e86f7242375a0a125ffd77d92bebaf06bfe0ce56346f817cb6a": {
       "base": {
         "argv": [
@@ -66213,6 +66264,23 @@
         "stdout": ""
       },
       "disposition": "Split the agy structured stdin and strict result path from the Kimi wire reader. test_agy_packet and the existing Kimi packet test check both routes. Replay the configured builder on both trees for distribution consistency.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "7d4e3bbd44fce8c3818d1815bba06adfec49f96b57ff951636d23cd8d5fc1abc": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "generated-scope-pins phase 1, authorized_exclusions at base line 3366. The expected ruling repeats the row's pin, so a pin on one side only or differing is refused (test_scope_pin_forged_pins_are_refused). Replay the build at both revisions for package consistency; test_commit_checks.py -k \"scope_pin or scope_refresh or scope_approval\" exercises the changed behavior in the installed reader.",
       "head": {
         "argv": [
           "--check"
@@ -82643,6 +82711,23 @@
           "--check"
         ],
         "expect": "devtools/plugin_inventory.json: missing inventory",
+        "stdout": ""
+      }
+    },
+    "9bed7aa980ec4e9f9ddad3ddddf5d5e7004305678f35f5d996f9340009e27f43": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "generated-scope-pins phase 1, authorized_exclusions at base line 3344. The row-shape arm now admits a sixth key, pin, whose only value is paths; any other value or key set stays ambiguous_scope (test_scope_pin_forged_pins_are_refused). Replay the build at both revisions for package consistency; test_commit_checks.py -k \"scope_pin or scope_refresh or scope_approval\" exercises the changed behavior in the installed reader.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
         "stdout": ""
       }
     },
