@@ -1,0 +1,1127 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index 62ae5d33..070ee2df 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -405,6 +405,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - phase diff review: review.rounds
+ - phase state: phase.state
+ - phase status: phase.state
++- pin exclusion by paths: components.index
+ - pin git executable: milestone.grants
+ - pinned behavior checks: subsystem.release
+ - pip cache purge: cleanup.scan
+@@ -494,6 +495,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - recover interrupted publication: milestone.grants
+ - recover routing upgrade: routing.setup
+ - recovery receipts: commits.audit
++- refresh stale scope pins: components.index
+ - refresh worktree binding: commits.install
+ - refuse a baseline: components.index
+ - refuse replay: milestone.grants
+@@ -814,7 +816,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - runs: cleanup.scan, coders.attribution, coders.capture, coders.controller, coders.usage, commits.audit, commits.check, commits.choices, commits.install, components.index, components.ontology, components.reach, … +15 more (graph.md)
+ - run_by: plugins.release
+ - tests: tests/test_plugin_parity.py, tests/test_workflow_routing_setup.py, tests/test_ci_local.py, tests/test_milestone_actions.py, tests/test_milestone_permissions_journey.py, tests/test_usage_journey.py
+-- reread: 2026-12-21. Pin the 0.2.103 case catalog after merging PR 245 into PR 243: the commit-checks upgrade advice (PR 242, issue 236) and the workflow-routing SKILL.md digests (PR 243 review round 2); the checks are unchanged.
++- reread: 2026-12-21. Pin the case catalog with the reviewed build.md digest for the scope paths pin (generated-scope-pins); the checks are unchanged.
+ 
+ ### plugins.release
+ - does: Check release status, preflight the proposed plugin inventory and rendered version before bump or tag, rebuild packages and create release tags with optional push and GitHub publication. Before a tag or dry run, verify the committed parity runner and case catalog against their reviewed SHA-256 pins, then run the offline checks against the committed packages. Both reviewed inputs cover the premise checks at spec approval and roadmap test lock. The integrated parity catalog includes readiness and matched trial checks. Pin the installed Prove checks and the catalog of recognized upgrade templates. Pin the reviewed parity runner and catalog for Prove configuration checks. Verify the reviewed method guidance catalog and runner. Pin the reviewed detection and inheritance probes. Verify the catalog for Prove phase syntax and the reviewed workflow entry and first-search probes. Pin the catalog and runner that exercise delegated usage in both packages, including the isolated accounting preview. Verify the runner and catalog pins covering external launch accounting. Verify the paired roadmap instructions.
+@@ -828,7 +830,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: plugins.parity
+ - tests: tests/test_release_plugins.py
+ - notes: Calculate the bump from the higher of PLUGIN_VERSION and the most recent tag. Compare the proposed build against the prior release or the committed bootstrap inventory before changing the version. Run the pinned comparator blob when the previous release predates the inventory. Tag requires a clean tree and checks freshness. A failed publication can leave a local tag.
+-- reread: 2026-12-21. Verify the 0.2.103 runner and catalog digests before tagging (PR 242 and PR 245 merged into PR 243); the checks are unchanged.
++- reread: 2026-12-21. Verify the renewed parity runner and catalog digests for the scope paths pin (generated-scope-pins); the checks are unchanged.
+ 
+ ## Taking the skills into a project
+ 
+@@ -939,7 +941,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ 
+ ### components.index
+ - does: Verify tracked directory aliases against the selected Git view. Count canonical source once and check generated pages and uncached purpose queries before workflow search. Check the hand-written component catalog against the source ASTs, write its generated lines and module pages, and search it by capability: init, write, --check [--strict], search, stats, draft, list, changed, facts, review, show; changed and facts --base compare with the upstream of a local base that is behind it, a reread: line dates an entry read and found true and answers changed, which asks for a reread of a component when a file it holds now or held at the base differs or its modules line took a file in or gave one up (a file any modules line names, tracked or ignored, or under a folder it names a tracked file or a counted module, a link or a pipe included; two spellings of a path being one file; git's names read as bytes, so a name with a line break or one that is not UTF-8 is still its file, in the project's folder name too, and every line changed and --check print, an error, and each module heading of a generated page, the external ones included, writes a backslash doubled and each character that is not printable as its backslash escape, so a name is one line and two names never print alike), unless does, verbs, flow or reread holds new words (one deleted or left empty is no answer, and review dates nothing from an empty one), names the public names the files gained that does and verbs do not speak of and the ones they lost that are still spoken of, says other lines when an edited line of the entry is no field, reads an entry up to the next heading of any level, and with --strict fails while a component's is left (a subsystem's never fails), and allow_baseline false makes the strict check refuse a baseline (components_index.py); it also reads from the source, without running it, where one script loads or starts another by a path built from __file__ and literals (importlib spec_from_file_location, runpy.run_path, a subprocess call, also through the file's own wrapper), writes those as runs and run_by lines, in the graph page, show and the component_runs and module_runs facts, counts them in review, lists the loads it cannot read, and checks a load an entry states with also_runs against them Records the printed hits and observed modules of a search, gathers staged, working-tree and range facts for reuse decisions, and delivers a checked brief.; --index-only permits a supervisor to judge the search separately on its immutable Git view. Dispatches reachability queries to the isolated Python worker. Dispatches selected-root advisory safety queries through the same isolated Python worker. Explicit ontology lookup resolves exact identifiers against active source-backed reviewed assertions on the current Git view and omits withdrawn mappings. Its reuse receipt binds the consulted snapshot bytes and mapping IDs. Recheck the cited source locators and catalogue in each receipt view, including non-Python evidence.
+-- verbs: component index, component catalog, search components, find existing code, does the project already have, generate index, check index stale, strict check, validate catalog, starter catalog, list components by area, unassigned modules, coverage, unassigned baseline, refuse a baseline, allow baseline, count extra dirs, draft entries, changed since base, base behind its upstream, stale local main, new caller of deprecated component, entries to reread, mark an entry reread, unanswered reread line, fail on a reread line, strict changed, module removed from a component, module moved to another component, deleted reread line, new public names not in verbs, removed names still described, edited line that is no field, where an entry ends, field under a later heading, path spelling, folder moved to another component, ignored file moved to another component, file name git quotes, file name with a line break, file name not UTF-8, link without its target, project folder with a line break, project folder not UTF-8, escape a name in output, source encoding, sha256 repository, review the index, duplicate names, import loops, show component, import graph, facts for rules, external libraries, parse cache, run-time loads, one script runs another, runs and run_by lines, also_runs, stated load, loads the script cannot read, subprocess call to a sibling script, runpy run_path, spec_from_file_location, component_runs fact, module_runs fact, several scope digests, scope from index
++- verbs: component index, component catalog, search components, find existing code, does the project already have, generate index, check index stale, strict check, validate catalog, starter catalog, list components by area, unassigned modules, coverage, unassigned baseline, refuse a baseline, allow baseline, count extra dirs, draft entries, changed since base, base behind its upstream, stale local main, new caller of deprecated component, entries to reread, mark an entry reread, unanswered reread line, fail on a reread line, strict changed, module removed from a component, module moved to another component, deleted reread line, new public names not in verbs, removed names still described, edited line that is no field, where an entry ends, field under a later heading, path spelling, folder moved to another component, ignored file moved to another component, file name git quotes, file name with a line break, file name not UTF-8, link without its target, project folder with a line break, project folder not UTF-8, escape a name in output, source encoding, sha256 repository, review the index, duplicate names, import loops, show component, import graph, facts for rules, external libraries, parse cache, run-time loads, one script runs another, runs and run_by lines, also_runs, stated load, loads the script cannot read, subprocess call to a sibling script, runpy run_path, spec_from_file_location, component_runs fact, module_runs fact, several scope digests, scope from index, pin exclusion by paths, refresh stale scope pins
+ - status: canonical
+ - modules: skills/components/scripts/components_index.py
+ - uses: (none)
+@@ -950,7 +952,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - also_runs: components.rules
+ - tests: tests/test_tools.py, tests/test_index_cache.py, tests/test_search_views.py
+ - notes: Read in full at 3963a46 (notes/phase-3-reading of component-index). search and --check read a parse cache in $XDG_CACHE_HOME/components-index/, outside the checkout, and drop cache files older than 30 days. review's leads read from the modules (same names, docstrings, size, entry points) cover the counted modules, so count_extra_dirs reaches them; the import graph stays within package_dir. In a plugin install the settings come from the current folder's checkout, whatever --root says.
+-- reread: 2026-12-19. Accept several approved scope digests, and compare the scope file with the index for --staged or --scope-from-index. --scope-from-index with --range exits 2.
++- reread: 2026-12-21. A scope row and its ruling may pin a folder by its member paths (exclusion_inventory). scope-refresh (scope_refresh) recomputes stale pins after every other scope check, writing the rulings and scope.json in scope_json layout through replace_all, all or none, and approves nothing.
+ 
+ ### components.ontology
+ - does: Require a verified component catalog and clean tracked files before evaluating ownership at milestone start. Reconcile module facts with a tracked Git source census, verify reviewed responsibility and relationship evidence against pinned source bytes, and publish deterministic architecture snapshots with active, stale, withdrawn and historical mappings. Verify staged and committed review against an isolated Git view, bind changed mappings to review artifacts, and preserve rulings for exact Git renames and retain withdrawn mappings when later input omits them. Gate configured workflow starts on independently classified census coverage, committed ownership rulings and a current local receipt. Require an authorized independent reviewer and verify committed ownership rulings against the source and the exact zero-source census. Record a committed, time-limited owner grace policy in admission requests while ontology adoption is underway and check its expiry and committed policy at standalone confirmation. Apply required, advisory or disabled ownership modes to admission, bind deferred requests to the policy and revision, and publish only verified snapshots. Check managed exporter settings against the committed sync receipt and resolve parent segments after checking repository symlinks.
+@@ -1187,7 +1189,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: plugins.release -> plugins.build
+ - notes: A load at import: release_plugins.py loads build_plugins.py with importlib; bump runs its main, status and tag its build and stale, and all read its version pattern.
+-- reread: 2026-12-21. Align release and CI pins with the 0.2.103 catalog and runner after merging PR 242 and PR 245 into PR 243.
++- reread: 2026-12-21. Renew the release and CI pins of the parity runner and catalog for the scope paths pin; the flow is unchanged.
+ 
+ ### subsystem.rule_check
+ - does: For selected first results the phase tool supplies omission and owner observations to the prerequisite rules. Judge the project's component rules: rules_check.py reads the catalog and import graph from components_index.py facts, and the plans and fact types of the phase workflow from phase_tool.py. For hand-offs the receiver supplies the observed population to the three shipped rules. The index sends the receiving rules checker a comparison for each search view. The phase tool sends trial, launch and local branch observations to the installed checker. Phase facts use the same nested phase ID as the workflow. The duplication audit keeps its established validation when a project requires coordinator-backed review evidence. The roadmap proof reader checks declared observations alongside the existing method table and trial judgments. Use trial facts for claim checks while retaining the existing GND rules.
+@@ -1197,7 +1199,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - members_uses: (none)
+ - flow: components.rules -> phase.state -> components.index
+ - notes: Run-time calls, through paths from settings, which components.rules states with also_runs; components_index.py and phase_tool.py never call each other, rules_check.py calls each. The flow is check --phase: phase_tool.py facts first, then components_index.py facts --modules. check, test and suggest run components_index.py facts as a subprocess, and test loads phase_tool.py with importlib for its fact types.
+-- reread: 2026-12-19. The index's scope approval changes leave the rule checks unchanged.
++- reread: 2026-12-21. The scope paths pin and scope-refresh leave the rule checks unchanged.
+ 
+ ### subsystem.phase_status
+ - does: Check selected prerequisites before approval and on entry to an addition alongside the existing prototype proof. Report a phase's plans, trials and branches with local commits to its paths. The phase tool asks coder_pool.py about concurrent tracks, resolves required search receipts, checks probe evidence on the transition into Verify, and replays protected Python safety contracts at phase boundaries when enabled. Resolves nested phase IDs in roadmap and state before reporting the active step. An approved phase can return to planning for added plans. Retrospective DEC-backed adoption allows an approved phase to finish without replaying wave audits. Completion selects a successor without admitting it. Phase entry under grace is admitted before planning files are written. In projects requiring the panel, audit status depends on the current coordinator-backed independent answer. Check the selected measurements at test lock and approval. Preserve the original prototype at gap approval while first-wave evidence survives. Read planning growth and approved costs on request without running readiness or changing dispatch. Report remaining assumptions and measurement gaps separately from local trial status. Keep passive roadmap usage guidance separate from managed Git readiness and live usage evidence.
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 0364914e..0d232f62 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -892,22 +892,26 @@ Generate and search the component catalog using source ASTs, never package impor
+ | `delivered_source(root, name, records, units)` | function | 3240 | (no docstring) |
+ | `verified_routing_companion(root, routing, records, units)` | function | 3268 | Bind the project prompt hook to the current route and the selected setup's own sibling. |
+ | `committed_scope_file(root, name)` | function | 3299 | (no docstring) |
+-| `authorized_exclusions(root, docs, candidates, modules, aliases)` | function | 3313 | (no docstring) |
+-| `overlaps(left, right)` | function | 3375 | (no docstring) |
+-| `directory_aliases(root, names, tracked, roots, docs, boundaries)` | function | 3379 | Bind one-hop links to real indexed directories without walking through links. |
+-| `workflow_scope(root, routing)` | function | 3436 | (no docstring) |
+-| `index_inventory(root, scope)` | function | 3524 | (no docstring) |
+-| `index_digest(value)` | function | 3541 | (no docstring) |
+-| `version_one(value, *fields)` | function | 3545 | (no docstring) |
+-| `read_proof(raw)` | function | 3550 | (no docstring) |
+-| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3577 | (no docstring) |
+-| `workflow_index(root, *, workflow, target, probes, routing)` | function | 3623 | Return the same decision for entry, lookup and explicit proof publication. |
+-| `WorkflowArgumentError` | class(ValueError) | 3730 | (no docstring) |
+-| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3734 | (no docstring) |
+-| `IndexArgumentParser.error(self, message)` | method | 3735 | (no docstring) |
+-| `workflow_selectors(workflow, target)` | function | 3742 | (no docstring) |
+-| `workflow_entry(args, root, unknown)` | function | 3750 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
+-| `main(argv) -> int` | function | 3791 | (no docstring) |
++| `authorized_exclusions(root, docs, candidates, modules, aliases, stale)` | function | 3313 | The members of each owner-approved exclusion, each row pinned by its members' paths and bytes. |
++| `scope_json(value)` | function | 3383 | The layout of a scope file or ruling: two-space JSON in insertion order, with a final newline. |
++| `scope_refresh(root, names)` | function | 3388 | Recompute the pins of stale exclusions, in place, after the reader's every other check holds. |
++| `replace_all(root, writes)` | function | 3430 | Write every file or none: stage each beside its target, replace in order, restore on failure. |
++| `exclusion_inventory(root, members, pin)` | function | 3453 | An exclusion's pin: its sorted member paths, with each member's SHA-256 unless pinned by paths. |
++| `overlaps(left, right)` | function | 3460 | (no docstring) |
++| `directory_aliases(root, names, tracked, roots, docs, boundaries)` | function | 3464 | Bind one-hop links to real indexed directories without walking through links. |
++| `workflow_scope(root, routing, *, stale)` | function | 3521 | (no docstring) |
++| `index_inventory(root, scope)` | function | 3609 | (no docstring) |
++| `index_digest(value)` | function | 3626 | (no docstring) |
++| `version_one(value, *fields)` | function | 3630 | (no docstring) |
++| `read_proof(raw)` | function | 3635 | (no docstring) |
++| `verify_probes(root, entries, queries, modules, inventory, previous)` | function | 3662 | (no docstring) |
++| `workflow_index(root, *, workflow, target, probes, routing)` | function | 3708 | Return the same decision for entry, lookup and explicit proof publication. |
++| `WorkflowArgumentError` | class(ValueError) | 3815 | (no docstring) |
++| `IndexArgumentParser` | class(argparse.ArgumentParser) | 3819 | (no docstring) |
++| `IndexArgumentParser.error(self, message)` | method | 3820 | (no docstring) |
++| `workflow_selectors(workflow, target)` | function | 3827 | (no docstring) |
++| `workflow_entry(args, root, unknown)` | function | 3835 | Standalone tools keep their original behavior. Workflow checks bypass the parse cache. |
++| `main(argv) -> int` | function | 3876 | (no docstring) |
+ 
+ ## skills.components.scripts.ontology_admission — `skills/components/scripts/ontology_admission.py`
+ Components: components.ontology
+diff --git a/.devtools/components/scope-rulings/ci-local.json b/.devtools/components/scope-rulings/ci-local.json
+index e31d6634..c9451821 100644
+--- a/.devtools/components/scope-rulings/ci-local.json
++++ b/.devtools/components/scope-rulings/ci-local.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "devtools/ci_local.sh",
+   "reason": "The local CI shell runner is outside the Python reader’s language coverage.",
+-  "inventory_sha256": "8f43b25a473ed42342da4d5fde565c998efb5bc5d218a9de648c375711ef3e5f"
++  "inventory_sha256": "a61821b6a9afd54e24d902091ec0357d78341137c6f84a35fba8ee75da8252c7"
+ }
+diff --git a/.devtools/components/scope-rulings/generated-dvtm.json b/.devtools/components/scope-rulings/generated-dvtm.json
+index 2b70d291..673cab73 100644
+--- a/.devtools/components/scope-rulings/generated-dvtm.json
++++ b/.devtools/components/scope-rulings/generated-dvtm.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "plugins/dvtm",
+   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-  "inventory_sha256": "8c2ae9932d4ebbdcd597257aa49a7f9d4cb3547be5bcb9bda8b836858622eeef"
++  "inventory_sha256": "93a938995ee24669f06d7d298d72b73df8c53a2f0efd4924a3917b4737334395"
+ }
+diff --git a/.devtools/components/scope-rulings/generated-dvtp.json b/.devtools/components/scope-rulings/generated-dvtp.json
+index f22687ff..20a23faf 100644
+--- a/.devtools/components/scope-rulings/generated-dvtp.json
++++ b/.devtools/components/scope-rulings/generated-dvtp.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "plugins/dvtp",
+   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-  "inventory_sha256": "ba38bc66acbc3277a722029758df62c35c4b5a6bb184744c8351a95ee979ff71"
++  "inventory_sha256": "500fb70a9b2b3397cbbfd3a2442880466c5ada5ad65e8a7915d2a795eccaf35f"
+ }
+diff --git a/.devtools/components/scope.json b/.devtools/components/scope.json
+index 6c9829ee..92f05500 100644
+--- a/.devtools/components/scope.json
++++ b/.devtools/components/scope.json
+@@ -95,9 +95,9 @@
+     {
+       "root": "devtools/ci_local.sh",
+       "reason": "The local CI shell runner is outside the Python reader’s language coverage.",
+-      "inventory_sha256": "8f43b25a473ed42342da4d5fde565c998efb5bc5d218a9de648c375711ef3e5f",
++      "inventory_sha256": "a61821b6a9afd54e24d902091ec0357d78341137c6f84a35fba8ee75da8252c7",
+       "ruling": ".devtools/components/scope-rulings/ci-local.json",
+-      "ruling_sha256": "639a3876e4c403e29bba6d9dab72b0fb3ef4cb0c33261e083d4496241a611e98"
++      "ruling_sha256": "52d4da4103d897c921d13e09ea657154ba6c9eab3eeceed308118d6a71dcd341"
+     },
+     {
+       "root": "examples/dependency-exposure",
+@@ -137,16 +137,16 @@
+     {
+       "root": "plugins/dvtm",
+       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-      "inventory_sha256": "8c2ae9932d4ebbdcd597257aa49a7f9d4cb3547be5bcb9bda8b836858622eeef",
++      "inventory_sha256": "93a938995ee24669f06d7d298d72b73df8c53a2f0efd4924a3917b4737334395",
+       "ruling": ".devtools/components/scope-rulings/generated-dvtm.json",
+-      "ruling_sha256": "5842880dd5c8ec0aaf7d10288960d9a1140281ac6f8692dcc5eae0b269cab2de"
++      "ruling_sha256": "fee94a3ba63e17433f8ad4844e1cf511f7d154746d1dd529a91b639f9d053fe6"
+     },
+     {
+       "root": "plugins/dvtp",
+       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-      "inventory_sha256": "ba38bc66acbc3277a722029758df62c35c4b5a6bb184744c8351a95ee979ff71",
++      "inventory_sha256": "500fb70a9b2b3397cbbfd3a2442880466c5ada5ad65e8a7915d2a795eccaf35f",
+       "ruling": ".devtools/components/scope-rulings/generated-dvtp.json",
+-      "ruling_sha256": "e2d6d5f7317cd8f1138a79e2c90730a81e640d50cecec1311ade700155378d65"
++      "ruling_sha256": "3530a4dfd54bed6cfde6a19ed208afcc179946a48027387fef2caf931e07274e"
+     }
+   ]
+ }
+diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
+index a72bbea2..1a099236 100644
+--- a/.devtools/components/verification.json
++++ b/.devtools/components/verification.json
+@@ -1 +1 @@
+-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"ba406987e98bdeed0d34ce38edf04c338ab2d493fae7311412e9d944a309f2f6"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"a2a75caf0c4976b61096640ec6ed871b576f350b04b02d107c44f5d87fa5523c"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"0a2895741d4517afcd7827f9166401c0108d2bce49aed10c0a9ab995e91c64fa"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.dashboard","commits.check","milestone.preview","phase.state","phase.test_selection","plugins.parity","routing.prompt","coders.attribution","coders.controller","commits.install","components.index","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"a4cbe14ac190bafeb3590d1c3e2e6508d25aee2988873caff7859e76817396a4"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","cleanup.scan","coders.attribution","commits.install","components.index","components.ontology","components.reach","handoff.notes","milestone.preview","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","plugins.parity","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"8003f57882aaafe1717c2369ad084343ad7018b6ce7514a5cedbe1456705435e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"8dcc20e4f43d3cbdcd5cb9a211b2ad7ce99e8df625e78edf55b6736e6322e840"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.capture","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"ed3553a7d8869f5468d3f8fa2eafef454e8bb206fef2afbed1a523427d2d22ea"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","commits.check","phase.state","coders.capture","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","phase.state","cleanup.scan","components.index","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.ontology","milestone.intake","milestone.preview","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.usage","commits.audit","commits.install","components.reach","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","milestone.grants","plugins.parity","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"18b24fe17930af46181e6b03b69fbc2ea830bc08bdbaf0928c27c3af0f6ebd20"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","routing.setup","cleanup.scan","coders.attribution","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","phase.coder_pool","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.capture","coders.usage","components.reach","handoff.notes","migrate.from_gsd","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"749c6ca8ce8c768404c999422099fb6da762b8ba857de77dc8cba623dd2070eb"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"fcad8a7aa9850f9da934c6bfa7e3fdddf69b6cb73c2721474b40eb1ffaed4ecd"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"305953fa221e9150224285f486039ca58b3063077dfcbbd743422524dbe8da06"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"5ad9cc37b0538fbf20603c4f33af6c43f26bbecaadd90d5aa3474504e21d36e5"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"bdaf7aaa32e7ca4ecb9c07f10df4332d1447e1794949237a3c5d1fd5b3fc9fdc"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"8e34f508d050edbf6970a8c184d0dbceacbd3260fd237707f8e77f8d8ba77631"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"ee6f39776040dcc15ccbe8efc7e6bc38414721e8cd9f49ce4871320ba6ed3d2b","version":1}
++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"ba406987e98bdeed0d34ce38edf04c338ab2d493fae7311412e9d944a309f2f6"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.prompt","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"a2a75caf0c4976b61096640ec6ed871b576f350b04b02d107c44f5d87fa5523c"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"0a2895741d4517afcd7827f9166401c0108d2bce49aed10c0a9ab995e91c64fa"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.dashboard","commits.check","milestone.preview","phase.state","phase.test_selection","plugins.parity","routing.prompt","coders.attribution","coders.controller","commits.install","components.index","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"a4cbe14ac190bafeb3590d1c3e2e6508d25aee2988873caff7859e76817396a4"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","cleanup.scan","coders.attribution","commits.install","components.index","components.ontology","components.reach","handoff.notes","milestone.preview","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","plugins.parity","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"8003f57882aaafe1717c2369ad084343ad7018b6ce7514a5cedbe1456705435e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"8dcc20e4f43d3cbdcd5cb9a211b2ad7ce99e8df625e78edf55b6736e6322e840"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.capture","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"87d55124c2d952cb5272d35ccc3379880e3bbca2556bcfa5877be2df75bccbef"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","commits.check","phase.state","coders.capture","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","phase.state","cleanup.scan","components.index","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.ontology","milestone.intake","milestone.preview","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.usage","commits.audit","commits.install","components.reach","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","milestone.grants","plugins.parity","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"18b24fe17930af46181e6b03b69fbc2ea830bc08bdbaf0928c27c3af0f6ebd20"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","routing.setup","cleanup.scan","coders.attribution","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","phase.coder_pool","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.capture","coders.usage","components.reach","handoff.notes","migrate.from_gsd","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"749c6ca8ce8c768404c999422099fb6da762b8ba857de77dc8cba623dd2070eb"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"fcad8a7aa9850f9da934c6bfa7e3fdddf69b6cb73c2721474b40eb1ffaed4ecd"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","phase.test_selection","review.rounds","routing.prompt","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"181b3c501471a4a00b0a012b16aaa7fb331f428598c985799624c1f5ed787dcc"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"2417d8a638c03f996bcf5582ef2f9ea3d32607794a1ebd1ed680208fc1518f66"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"bdaf7aaa32e7ca4ecb9c07f10df4332d1447e1794949237a3c5d1fd5b3fc9fdc"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"8e34f508d050edbf6970a8c184d0dbceacbd3260fd237707f8e77f8d8ba77631"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","routing.prompt","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"043c77ef1bf8695f9b3504974c193256128baabbf21e6ce6385d9ed5f3859c38","version":1}
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 39f6e712..d3b7e5ff 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.103
++0.2.104
+diff --git a/devtools/ci_local.sh b/devtools/ci_local.sh
+index b8031e6d..f59de1ee 100755
+--- a/devtools/ci_local.sh
++++ b/devtools/ci_local.sh
+@@ -33,8 +33,8 @@ from pathlib import Path
+ import sys
+ 
+ for name, expected in {
+-    "devtools/plugin_parity.py": "5f5de7d0f97f7def20e47dfe725c5ab57c218986595445cb14f0f6b8ce8a142e",
+-    "tests/fixtures/plugin-parity/cells.json": "ac2c948dff79fb243532e80b7d67239e09b306f85dea656b47f62990149c63da",
++    "devtools/plugin_parity.py": "435e44f2c82e7f7d934f283c96a126ce7d82780e4caf0c728352c24a6c153036",
++    "tests/fixtures/plugin-parity/cells.json": "d049a7c94188c9ac40a79ac663aedd476ba0875be68905008cf09659e384bae5",
+ }.items():
+     path = Path(name)
+     if path.is_symlink() or not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
+diff --git a/devtools/plugin_parity.py b/devtools/plugin_parity.py
+index 804b18a6..c22082fd 100644
+--- a/devtools/plugin_parity.py
++++ b/devtools/plugin_parity.py
+@@ -92,7 +92,7 @@ WORKFLOW = ".github/workflows/gates.yml"
+ WORKFLOW_SHA256 = "ae9bcdde2200106bad932feb4fe715b3c9157077a6249566c6513dff00b689b0"
+ # The independent case review includes owner assignments, both controls,
+ # applicability, static content and the observed answers for every probe.
+-CASE_SHA256 = "ac2c948dff79fb243532e80b7d67239e09b306f85dea656b47f62990149c63da"
++CASE_SHA256 = "d049a7c94188c9ac40a79ac663aedd476ba0875be68905008cf09659e384bae5"
+ CLIENTS = ("codex", "claude")
+ MODES = {
+     "phase": {"planning", "roadmap", "exposure"},
+diff --git a/devtools/release_plugins.py b/devtools/release_plugins.py
+index 26a626ef..d37c3c05 100644
+--- a/devtools/release_plugins.py
++++ b/devtools/release_plugins.py
+@@ -193,8 +193,8 @@ def check_behavior(head: str) -> None:
+     """Exercise only committed files, without checkout filters, ignored replacements or release credentials."""
+     runner = "devtools/plugin_parity.py"
+     reviewed = {
+-        runner: "5f5de7d0f97f7def20e47dfe725c5ab57c218986595445cb14f0f6b8ce8a142e",
+-        "tests/fixtures/plugin-parity/cells.json": "ac2c948dff79fb243532e80b7d67239e09b306f85dea656b47f62990149c63da",
++        runner: "435e44f2c82e7f7d934f283c96a126ce7d82780e4caf0c728352c24a6c153036",
++        "tests/fixtures/plugin-parity/cells.json": "d049a7c94188c9ac40a79ac663aedd476ba0875be68905008cf09659e384bae5",
+     }
+     inputs = [*reviewed, "devtools/build_plugins.py", ".github/workflows/gates.yml",
+               ".claude-plugin/marketplace.json", "devtools/PLUGIN_VERSION"]
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 15710581..64ed4451 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.103",
++  "version": "0.2.104",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/components/references/build.md b/plugins/dvtm/skills/components/references/build.md
+index b6cc859a..334f8eda 100644
+--- a/plugins/dvtm/skills/components/references/build.md
++++ b/plugins/dvtm/skills/components/references/build.md
+@@ -57,13 +57,35 @@ vendored copy, is kept out only by an owner's exclusion. Three things must agree
+ - **`scope.json`** in the docs folder: `{"version": 1, "exclusions": [ROW, ...]}`,
+   rows sorted by `root`. Each row has `root` (a folder, clear of the source roots
+   and the docs folder), `reason`, `ruling` (the path of the ruling file),
+-  `ruling_sha256` (the SHA-256 of that file's bytes) and `inventory_sha256`.
++  `ruling_sha256` (the SHA-256 of that file's bytes) and `inventory_sha256`. A
++  row may also have `"pin": "paths"`; no other value is accepted.
+ - **The ruling file**: `{"version": 1, "decision": "exclude", "owner": OWNER,
+-  "root": ..., "reason": ..., "inventory_sha256": ...}`, repeating the row.
++  "root": ..., "reason": ..., "inventory_sha256": ...}`, repeating the row,
++  including `"pin": "paths"` when the row has it. A row and ruling that disagree
++  on the pin, or where only one of them has it, are refused.
+ - **`inventory_sha256`**: the SHA-256 of the compact, key-sorted JSON list of
+   `[path, sha256]` for every source file under the root, plus a newline. Adding
+   or editing any of those files changes it, so the row, the ruling and the
+   approval are renewed together.
++- **With `"pin": "paths"`** the list holds the sorted paths only. Editing a file
++  under the root leaves the pin as it was. Adding, removing or renaming one changes
++  it, and the approval is renewed as above. Use it only for a folder whose bytes
++  another committed check already proves, such as a generated folder checked
++  against its generator in CI. The index does not read those bytes, so a hand
++  edit inside the folder passes it. Readers older than the release that added
++  the pin refuse a row that has one.
++
++A pin that no longer matches is recomputed by command. The command needs a
++committed `scope.json` that the clone's approval names, checks everything the
++index checks, and refuses anything other than a stale pin without writing:
++
++```bash
++python3 components_index.py scope-refresh [--exclusion ROOT ...]
++```
++
++With no `--exclusion` it refreshes every stale row. It rewrites the rulings and
++`scope.json` together, or none of them, and prints the new `scope.json` digest.
++It approves nothing: add the digest to the approval as described below.
+ 
+ The approval is `{"owner": OWNER, "scope_sha256": DIGEST}`, where `DIGEST` is the
+ SHA-256 of the committed `scope.json`, or a list of such digests. It is never
+diff --git a/plugins/dvtm/skills/components/scripts/components_index.py b/plugins/dvtm/skills/components/scripts/components_index.py
+index 96ff295c..190ec3fc 100644
+--- a/plugins/dvtm/skills/components/scripts/components_index.py
++++ b/plugins/dvtm/skills/components/scripts/components_index.py
+@@ -3310,7 +3310,10 @@ def committed_scope_file(root, name):
+     return data
+ 
+ 
+-def authorized_exclusions(root, docs, candidates, modules, aliases):
++def authorized_exclusions(root, docs, candidates, modules, aliases, stale=None):
++    """The members of each owner-approved exclusion, each row pinned by its members' paths and bytes.
++    With "pin": "paths" (repeated in its ruling) a row pins the paths only. With stale, a dict, an inventory
++    that no longer matches is collected there for scope-refresh instead of held; every other check holds."""
+     name = BASE + 'scope.json'
+     if not safe_index_path(root, name).exists():
+         return set(), {}
+@@ -3339,9 +3342,12 @@ def authorized_exclusions(root, docs, candidates, modules, aliases):
+         raise IndexHold('ambiguous_scope', name)
+     excluded, roots = set(), []
+     for row in scope['exclusions']:
+-        if (not isinstance(row, dict) or set(row) != {'root', 'reason', 'ruling', 'ruling_sha256', 'inventory_sha256'}
+-                or not all(isinstance(v, str) and v.strip() for v in row.values())):
++        fields = {'root', 'reason', 'ruling', 'ruling_sha256', 'inventory_sha256'}
++        if (not isinstance(row, dict) or set(row) not in (fields, fields | {'pin'})
++                or not all(isinstance(v, str) and v.strip() for v in row.values())
++                or row.get('pin', 'paths') != 'paths'):
+             raise IndexHold('ambiguous_scope', name)
++        pin = {'pin': row['pin']} if 'pin' in row else {}
+         directory = safe_index_path(root, row['root'])
+         for alias, target in aliases.items():
+             if overlaps(alias, directory) or overlaps(target, directory):
+@@ -3360,18 +3366,97 @@ def authorized_exclusions(root, docs, candidates, modules, aliases):
+             raise IndexHold('ambiguous_scope', ruling) from exc
+         digest = hashlib.sha256(data).hexdigest()
+         expected = dict(version=1, decision='exclude', owner=approval['owner'], root=row['root'],
+-                        reason=row['reason'], inventory_sha256=row['inventory_sha256'])
++                        reason=row['reason'], **pin, inventory_sha256=row['inventory_sha256'])
+         if (digest != row['ruling_sha256'] or not version_one(decision, 'decision', 'owner', 'root', 'reason',
+-                                                              'inventory_sha256') or decision != expected):
++                                                              *pin, 'inventory_sha256') or decision != expected):
+             raise IndexHold('ambiguous_scope', ruling)
+-        rows = [[p, hashlib.sha256(safe_index_path(root, p).read_bytes()).hexdigest()] for p in members]
+-        if index_digest(rows) != row['inventory_sha256']:
+-            raise IndexHold('ambiguous_scope', row['root'])
++        inventory = exclusion_inventory(root, members, row.get('pin'))
++        if inventory != row['inventory_sha256']:
++            if stale is None:
++                raise IndexHold('ambiguous_scope', row['root'])
++            stale[row['root']] = inventory
+         excluded.update(members)
+         digests[ruling] = digest
+     return excluded, digests
+ 
+ 
++def scope_json(value):
++    """The layout of a scope file or ruling: two-space JSON in insertion order, with a final newline."""
++    return (json.dumps(value, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
++
++
++def scope_refresh(root, names=()):
++    """Recompute the pins of stale exclusions, in place, after the reader's every other check holds.
++    It needs a committed scope.json that the clone's approval names, and it never writes an approval."""
++    stale = {}
++    try:
++        _, routing = workflow_route(root, None)
++        workflow_scope(root, routing, stale=stale)
++        name = BASE + 'scope.json'
++        scope = index_json(committed_scope_file(root, name))
++        rows = {row['root']: row for row in scope['exclusions']}
++        unknown = sorted(set(names) - set(rows))
++        if unknown:
++            raise IndexHold('ambiguous_scope', unknown[0])
++    except IndexHold as error:
++        print(f'scope-refresh: {error.cause} at {error}; nothing written', file=sys.stderr)
++        return 2
++    chosen = [r for r in (names or sorted(stale)) if r in stale]
++    if not chosen:
++        print('nothing to refresh')
++        return 0
++    writes, lines = {}, []
++    for exclusion in chosen:
++        row = rows[exclusion]
++        ruling = index_json(safe_index_path(root, row['ruling']).read_bytes())
++        ruling['inventory_sha256'] = stale[exclusion]
++        data = scope_json(ruling)
++        writes[row['ruling']] = data
++        lines.append(f"refreshed {exclusion}: {row['inventory_sha256']} -> {stale[exclusion]}")
++        row['inventory_sha256'], row['ruling_sha256'] = stale[exclusion], hashlib.sha256(data).hexdigest()
++    writes[name] = scope_json(scope)  # last, so an interrupted run leaves the old scope refusing new rulings
++    try:
++        replace_all(root, writes)
++    except OSError as error:
++        print(f'scope-refresh: {error}; every file restored', file=sys.stderr)
++        return 2
++    print('\n'.join(lines))
++    print('scope.json sha256', hashlib.sha256(writes[name]).hexdigest())
++    print('approve it beside the digests already approved, in devtools.componentScopeApproval '
++          'and, for CI, DEVTOOLS_COMPONENT_SCOPE_APPROVAL; this command approves nothing')
++    return 0
++
++
++def replace_all(root, writes):
++    """Write every file or none: stage each beside its target, replace in order, restore on failure."""
++    staged, done = {}, []
++    try:
++        for name, data in writes.items():
++            path = safe_index_path(root, name, kind='file')
++            fd, temporary = tempfile.mkstemp(dir=path.parent, prefix='.scope-refresh-')
++            staged[name] = (path, Path(temporary), path.read_bytes())
++            with os.fdopen(fd, 'wb') as stream:
++                stream.write(data)
++        for name, (path, temporary, _) in staged.items():
++            os.replace(temporary, path)
++            done.append(name)
++    except BaseException:
++        for name in done:
++            path, _, before = staged[name]
++            path.write_bytes(before)
++        raise
++    finally:
++        for path, temporary, _ in staged.values():
++            temporary.unlink(missing_ok=True)
++
++
++def exclusion_inventory(root, members, pin=None):
++    """An exclusion's pin: its sorted member paths, with each member's SHA-256 unless pinned by paths."""
++    if pin == 'paths':
++        return index_digest(list(members))
++    return index_digest([[p, hashlib.sha256(safe_index_path(root, p).read_bytes()).hexdigest()] for p in members])
++
++
+ def overlaps(left, right):
+     return left.is_relative_to(right) or right.is_relative_to(left)
+ 
+@@ -3433,7 +3518,7 @@ def directory_aliases(root, names, tracked, roots, docs, boundaries):
+     return aliases, bindings
+ 
+ 
+-def workflow_scope(root, routing=None):
++def workflow_scope(root, routing=None, *, stale=None):
+     top = git_bytes(root, 'rev-parse', '--show-toplevel', repository_view=True).removesuffix(b'\n')
+     if Path(os.fsdecode(top)).resolve() != root:
+         raise IndexHold('ambiguous_scope', str(root))
+@@ -3515,7 +3600,7 @@ def workflow_scope(root, routing=None):
+             elif name in equipment or delivered_source(root, name, records, units):
+                 continue
+         candidates.add(name)
+-    excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases)
++    excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases, stale)
+     for name in sorted(candidates - excluded - modules):
+         raise IndexHold('unsupported_source' if Path(name).suffix.lower() in unsupported else 'ambiguous_scope', name)
+     return sorted(modules), {**authority, **equipment, **bindings}
+@@ -3825,6 +3910,10 @@ def main(argv: list[str] | None = None) -> int:
+     find.add_argument('--explain', action='store_true', help='show the query words each hit matched')
+     find.add_argument('--ontology', metavar='PATH', help='look up an exact ID in a current ontology snapshot')
+     find.add_argument('--no-cache', action='store_true', help='the same as --no-cache before the command')
++    refresh = commands.add_parser('scope-refresh', allow_abbrev=False,
++                                  help='recompute the pins of stale scope exclusions; approves nothing')
++    refresh.add_argument('--exclusion', action='append', default=[], metavar='ROOT',
++                         help='refresh this exclusion only (repeatable); default: every stale one')
+     decide = commands.add_parser('decision', help='record a reuse decision for named files')
+     decide.add_argument('--file', action='append', required=True)
+     decide.add_argument('--receipt', action='append', required=True)
+@@ -3944,6 +4033,8 @@ def main(argv: list[str] | None = None) -> int:
+             print(f'wrote {BASE}COMPONENTS.md: add one entry per component, then run `{shlex.quote(sys.executable)} {LABEL} write`')
+             if args.command == 'init':
+                 return 0
++        if args.command == 'scope-refresh':
++            return scope_refresh(args.root, tuple(args.exclusion))
+         if args.command == 'decision':
+             if not args.reason.strip():
+                 raise ValueError('a decision needs a reason')
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index 67edeb62..30a86504 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.103",
++  "version": "0.2.104",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/components/references/build.md b/plugins/dvtp/skills/components/references/build.md
+index b6cc859a..334f8eda 100644
+--- a/plugins/dvtp/skills/components/references/build.md
++++ b/plugins/dvtp/skills/components/references/build.md
+@@ -57,13 +57,35 @@ vendored copy, is kept out only by an owner's exclusion. Three things must agree
+ - **`scope.json`** in the docs folder: `{"version": 1, "exclusions": [ROW, ...]}`,
+   rows sorted by `root`. Each row has `root` (a folder, clear of the source roots
+   and the docs folder), `reason`, `ruling` (the path of the ruling file),
+-  `ruling_sha256` (the SHA-256 of that file's bytes) and `inventory_sha256`.
++  `ruling_sha256` (the SHA-256 of that file's bytes) and `inventory_sha256`. A
++  row may also have `"pin": "paths"`; no other value is accepted.
+ - **The ruling file**: `{"version": 1, "decision": "exclude", "owner": OWNER,
+-  "root": ..., "reason": ..., "inventory_sha256": ...}`, repeating the row.
++  "root": ..., "reason": ..., "inventory_sha256": ...}`, repeating the row,
++  including `"pin": "paths"` when the row has it. A row and ruling that disagree
++  on the pin, or where only one of them has it, are refused.
+ - **`inventory_sha256`**: the SHA-256 of the compact, key-sorted JSON list of
+   `[path, sha256]` for every source file under the root, plus a newline. Adding
+   or editing any of those files changes it, so the row, the ruling and the
+   approval are renewed together.
++- **With `"pin": "paths"`** the list holds the sorted paths only. Editing a file
++  under the root leaves the pin as it was. Adding, removing or renaming one changes
++  it, and the approval is renewed as above. Use it only for a folder whose bytes
++  another committed check already proves, such as a generated folder checked
++  against its generator in CI. The index does not read those bytes, so a hand
++  edit inside the folder passes it. Readers older than the release that added
++  the pin refuse a row that has one.
++
++A pin that no longer matches is recomputed by command. The command needs a
++committed `scope.json` that the clone's approval names, checks everything the
++index checks, and refuses anything other than a stale pin without writing:
++
++```bash
++python3 components_index.py scope-refresh [--exclusion ROOT ...]
++```
++
++With no `--exclusion` it refreshes every stale row. It rewrites the rulings and
++`scope.json` together, or none of them, and prints the new `scope.json` digest.
++It approves nothing: add the digest to the approval as described below.
+ 
+ The approval is `{"owner": OWNER, "scope_sha256": DIGEST}`, where `DIGEST` is the
+ SHA-256 of the committed `scope.json`, or a list of such digests. It is never
+diff --git a/plugins/dvtp/skills/components/scripts/components_index.py b/plugins/dvtp/skills/components/scripts/components_index.py
+index 96ff295c..190ec3fc 100644
+--- a/plugins/dvtp/skills/components/scripts/components_index.py
++++ b/plugins/dvtp/skills/components/scripts/components_index.py
+@@ -3310,7 +3310,10 @@ def committed_scope_file(root, name):
+     return data
+ 
+ 
+-def authorized_exclusions(root, docs, candidates, modules, aliases):
++def authorized_exclusions(root, docs, candidates, modules, aliases, stale=None):
++    """The members of each owner-approved exclusion, each row pinned by its members' paths and bytes.
++    With "pin": "paths" (repeated in its ruling) a row pins the paths only. With stale, a dict, an inventory
++    that no longer matches is collected there for scope-refresh instead of held; every other check holds."""
+     name = BASE + 'scope.json'
+     if not safe_index_path(root, name).exists():
+         return set(), {}
+@@ -3339,9 +3342,12 @@ def authorized_exclusions(root, docs, candidates, modules, aliases):
+         raise IndexHold('ambiguous_scope', name)
+     excluded, roots = set(), []
+     for row in scope['exclusions']:
+-        if (not isinstance(row, dict) or set(row) != {'root', 'reason', 'ruling', 'ruling_sha256', 'inventory_sha256'}
+-                or not all(isinstance(v, str) and v.strip() for v in row.values())):
++        fields = {'root', 'reason', 'ruling', 'ruling_sha256', 'inventory_sha256'}
++        if (not isinstance(row, dict) or set(row) not in (fields, fields | {'pin'})
++                or not all(isinstance(v, str) and v.strip() for v in row.values())
++                or row.get('pin', 'paths') != 'paths'):
+             raise IndexHold('ambiguous_scope', name)
++        pin = {'pin': row['pin']} if 'pin' in row else {}
+         directory = safe_index_path(root, row['root'])
+         for alias, target in aliases.items():
+             if overlaps(alias, directory) or overlaps(target, directory):
+@@ -3360,18 +3366,97 @@ def authorized_exclusions(root, docs, candidates, modules, aliases):
+             raise IndexHold('ambiguous_scope', ruling) from exc
+         digest = hashlib.sha256(data).hexdigest()
+         expected = dict(version=1, decision='exclude', owner=approval['owner'], root=row['root'],
+-                        reason=row['reason'], inventory_sha256=row['inventory_sha256'])
++                        reason=row['reason'], **pin, inventory_sha256=row['inventory_sha256'])
+         if (digest != row['ruling_sha256'] or not version_one(decision, 'decision', 'owner', 'root', 'reason',
+-                                                              'inventory_sha256') or decision != expected):
++                                                              *pin, 'inventory_sha256') or decision != expected):
+             raise IndexHold('ambiguous_scope', ruling)
+-        rows = [[p, hashlib.sha256(safe_index_path(root, p).read_bytes()).hexdigest()] for p in members]
+-        if index_digest(rows) != row['inventory_sha256']:
+-            raise IndexHold('ambiguous_scope', row['root'])
++        inventory = exclusion_inventory(root, members, row.get('pin'))
++        if inventory != row['inventory_sha256']:
++            if stale is None:
++                raise IndexHold('ambiguous_scope', row['root'])
++            stale[row['root']] = inventory
+         excluded.update(members)
+         digests[ruling] = digest
+     return excluded, digests
+ 
+ 
++def scope_json(value):
++    """The layout of a scope file or ruling: two-space JSON in insertion order, with a final newline."""
++    return (json.dumps(value, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
++
++
++def scope_refresh(root, names=()):
++    """Recompute the pins of stale exclusions, in place, after the reader's every other check holds.
++    It needs a committed scope.json that the clone's approval names, and it never writes an approval."""
++    stale = {}
++    try:
++        _, routing = workflow_route(root, None)
++        workflow_scope(root, routing, stale=stale)
++        name = BASE + 'scope.json'
++        scope = index_json(committed_scope_file(root, name))
++        rows = {row['root']: row for row in scope['exclusions']}
++        unknown = sorted(set(names) - set(rows))
++        if unknown:
++            raise IndexHold('ambiguous_scope', unknown[0])
++    except IndexHold as error:
++        print(f'scope-refresh: {error.cause} at {error}; nothing written', file=sys.stderr)
++        return 2
++    chosen = [r for r in (names or sorted(stale)) if r in stale]
++    if not chosen:
++        print('nothing to refresh')
++        return 0
++    writes, lines = {}, []
++    for exclusion in chosen:
++        row = rows[exclusion]
++        ruling = index_json(safe_index_path(root, row['ruling']).read_bytes())
++        ruling['inventory_sha256'] = stale[exclusion]
++        data = scope_json(ruling)
++        writes[row['ruling']] = data
++        lines.append(f"refreshed {exclusion}: {row['inventory_sha256']} -> {stale[exclusion]}")
++        row['inventory_sha256'], row['ruling_sha256'] = stale[exclusion], hashlib.sha256(data).hexdigest()
++    writes[name] = scope_json(scope)  # last, so an interrupted run leaves the old scope refusing new rulings
++    try:
++        replace_all(root, writes)
++    except OSError as error:
++        print(f'scope-refresh: {error}; every file restored', file=sys.stderr)
++        return 2
++    print('\n'.join(lines))
++    print('scope.json sha256', hashlib.sha256(writes[name]).hexdigest())
++    print('approve it beside the digests already approved, in devtools.componentScopeApproval '
++          'and, for CI, DEVTOOLS_COMPONENT_SCOPE_APPROVAL; this command approves nothing')
++    return 0
++
++
++def replace_all(root, writes):
++    """Write every file or none: stage each beside its target, replace in order, restore on failure."""
++    staged, done = {}, []
++    try:
++        for name, data in writes.items():
++            path = safe_index_path(root, name, kind='file')
++            fd, temporary = tempfile.mkstemp(dir=path.parent, prefix='.scope-refresh-')
++            staged[name] = (path, Path(temporary), path.read_bytes())
++            with os.fdopen(fd, 'wb') as stream:
++                stream.write(data)
++        for name, (path, temporary, _) in staged.items():
++            os.replace(temporary, path)
++            done.append(name)
++    except BaseException:
++        for name in done:
++            path, _, before = staged[name]
++            path.write_bytes(before)
++        raise
++    finally:
++        for path, temporary, _ in staged.values():
++            temporary.unlink(missing_ok=True)
++
++
++def exclusion_inventory(root, members, pin=None):
++    """An exclusion's pin: its sorted member paths, with each member's SHA-256 unless pinned by paths."""
++    if pin == 'paths':
++        return index_digest(list(members))
++    return index_digest([[p, hashlib.sha256(safe_index_path(root, p).read_bytes()).hexdigest()] for p in members])
++
++
+ def overlaps(left, right):
+     return left.is_relative_to(right) or right.is_relative_to(left)
+ 
+@@ -3433,7 +3518,7 @@ def directory_aliases(root, names, tracked, roots, docs, boundaries):
+     return aliases, bindings
+ 
+ 
+-def workflow_scope(root, routing=None):
++def workflow_scope(root, routing=None, *, stale=None):
+     top = git_bytes(root, 'rev-parse', '--show-toplevel', repository_view=True).removesuffix(b'\n')
+     if Path(os.fsdecode(top)).resolve() != root:
+         raise IndexHold('ambiguous_scope', str(root))
+@@ -3515,7 +3600,7 @@ def workflow_scope(root, routing=None):
+             elif name in equipment or delivered_source(root, name, records, units):
+                 continue
+         candidates.add(name)
+-    excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases)
++    excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases, stale)
+     for name in sorted(candidates - excluded - modules):
+         raise IndexHold('unsupported_source' if Path(name).suffix.lower() in unsupported else 'ambiguous_scope', name)
+     return sorted(modules), {**authority, **equipment, **bindings}
+@@ -3825,6 +3910,10 @@ def main(argv: list[str] | None = None) -> int:
+     find.add_argument('--explain', action='store_true', help='show the query words each hit matched')
+     find.add_argument('--ontology', metavar='PATH', help='look up an exact ID in a current ontology snapshot')
+     find.add_argument('--no-cache', action='store_true', help='the same as --no-cache before the command')
++    refresh = commands.add_parser('scope-refresh', allow_abbrev=False,
++                                  help='recompute the pins of stale scope exclusions; approves nothing')
++    refresh.add_argument('--exclusion', action='append', default=[], metavar='ROOT',
++                         help='refresh this exclusion only (repeatable); default: every stale one')
+     decide = commands.add_parser('decision', help='record a reuse decision for named files')
+     decide.add_argument('--file', action='append', required=True)
+     decide.add_argument('--receipt', action='append', required=True)
+@@ -3944,6 +4033,8 @@ def main(argv: list[str] | None = None) -> int:
+             print(f'wrote {BASE}COMPONENTS.md: add one entry per component, then run `{shlex.quote(sys.executable)} {LABEL} write`')
+             if args.command == 'init':
+                 return 0
++        if args.command == 'scope-refresh':
++            return scope_refresh(args.root, tuple(args.exclusion))
+         if args.command == 'decision':
+             if not args.reason.strip():
+                 raise ValueError('a decision needs a reason')
+diff --git a/skills/components/references/build.md b/skills/components/references/build.md
+index 579257da..d32fbfa3 100644
+--- a/skills/components/references/build.md
++++ b/skills/components/references/build.md
+@@ -57,13 +57,35 @@ vendored copy, is kept out only by an owner's exclusion. Three things must agree
+ - **`scope.json`** in the docs folder: `{"version": 1, "exclusions": [ROW, ...]}`,
+   rows sorted by `root`. Each row has `root` (a folder, clear of the source roots
+   and the docs folder), `reason`, `ruling` (the path of the ruling file),
+-  `ruling_sha256` (the SHA-256 of that file's bytes) and `inventory_sha256`.
++  `ruling_sha256` (the SHA-256 of that file's bytes) and `inventory_sha256`. A
++  row may also have `"pin": "paths"`; no other value is accepted.
+ - **The ruling file**: `{"version": 1, "decision": "exclude", "owner": OWNER,
+-  "root": ..., "reason": ..., "inventory_sha256": ...}`, repeating the row.
++  "root": ..., "reason": ..., "inventory_sha256": ...}`, repeating the row,
++  including `"pin": "paths"` when the row has it. A row and ruling that disagree
++  on the pin, or where only one of them has it, are refused.
+ - **`inventory_sha256`**: the SHA-256 of the compact, key-sorted JSON list of
+   `[path, sha256]` for every source file under the root, plus a newline. Adding
+   or editing any of those files changes it, so the row, the ruling and the
+   approval are renewed together.
++- **With `"pin": "paths"`** the list holds the sorted paths only. Editing a file
++  under the root leaves the pin as it was. Adding, removing or renaming one changes
++  it, and the approval is renewed as above. Use it only for a folder whose bytes
++  another committed check already proves, such as a generated folder checked
++  against its generator in CI. The index does not read those bytes, so a hand
++  edit inside the folder passes it. Readers older than the release that added
++  the pin refuse a row that has one.
++
++A pin that no longer matches is recomputed by command. The command needs a
++committed `scope.json` that the clone's approval names, checks everything the
++index checks, and refuses anything other than a stale pin without writing:
++
++```bash
++python3 components_index.py scope-refresh [--exclusion ROOT ...]
++```
++
++With no `--exclusion` it refreshes every stale row. It rewrites the rulings and
++`scope.json` together, or none of them, and prints the new `scope.json` digest.
++It approves nothing: add the digest to the approval as described below.
+ 
+ The approval is `{"owner": OWNER, "scope_sha256": DIGEST}`, where `DIGEST` is the
+ SHA-256 of the committed `scope.json`, or a list of such digests. It is never
+diff --git a/skills/components/scripts/components_index.py b/skills/components/scripts/components_index.py
+index 96ff295c..190ec3fc 100644
+--- a/skills/components/scripts/components_index.py
++++ b/skills/components/scripts/components_index.py
+@@ -3310,7 +3310,10 @@ def committed_scope_file(root, name):
+     return data
+ 
+ 
+-def authorized_exclusions(root, docs, candidates, modules, aliases):
++def authorized_exclusions(root, docs, candidates, modules, aliases, stale=None):
++    """The members of each owner-approved exclusion, each row pinned by its members' paths and bytes.
++    With "pin": "paths" (repeated in its ruling) a row pins the paths only. With stale, a dict, an inventory
++    that no longer matches is collected there for scope-refresh instead of held; every other check holds."""
+     name = BASE + 'scope.json'
+     if not safe_index_path(root, name).exists():
+         return set(), {}
+@@ -3339,9 +3342,12 @@ def authorized_exclusions(root, docs, candidates, modules, aliases):
+         raise IndexHold('ambiguous_scope', name)
+     excluded, roots = set(), []
+     for row in scope['exclusions']:
+-        if (not isinstance(row, dict) or set(row) != {'root', 'reason', 'ruling', 'ruling_sha256', 'inventory_sha256'}
+-                or not all(isinstance(v, str) and v.strip() for v in row.values())):
++        fields = {'root', 'reason', 'ruling', 'ruling_sha256', 'inventory_sha256'}
++        if (not isinstance(row, dict) or set(row) not in (fields, fields | {'pin'})
++                or not all(isinstance(v, str) and v.strip() for v in row.values())
++                or row.get('pin', 'paths') != 'paths'):
+             raise IndexHold('ambiguous_scope', name)
++        pin = {'pin': row['pin']} if 'pin' in row else {}
+         directory = safe_index_path(root, row['root'])
+         for alias, target in aliases.items():
+             if overlaps(alias, directory) or overlaps(target, directory):
+@@ -3360,18 +3366,97 @@ def authorized_exclusions(root, docs, candidates, modules, aliases):
+             raise IndexHold('ambiguous_scope', ruling) from exc
+         digest = hashlib.sha256(data).hexdigest()
+         expected = dict(version=1, decision='exclude', owner=approval['owner'], root=row['root'],
+-                        reason=row['reason'], inventory_sha256=row['inventory_sha256'])
++                        reason=row['reason'], **pin, inventory_sha256=row['inventory_sha256'])
+         if (digest != row['ruling_sha256'] or not version_one(decision, 'decision', 'owner', 'root', 'reason',
+-                                                              'inventory_sha256') or decision != expected):
++                                                              *pin, 'inventory_sha256') or decision != expected):
+             raise IndexHold('ambiguous_scope', ruling)
+-        rows = [[p, hashlib.sha256(safe_index_path(root, p).read_bytes()).hexdigest()] for p in members]
+-        if index_digest(rows) != row['inventory_sha256']:
+-            raise IndexHold('ambiguous_scope', row['root'])
++        inventory = exclusion_inventory(root, members, row.get('pin'))
++        if inventory != row['inventory_sha256']:
++            if stale is None:
++                raise IndexHold('ambiguous_scope', row['root'])
++            stale[row['root']] = inventory
+         excluded.update(members)
+         digests[ruling] = digest
+     return excluded, digests
+ 
+ 
++def scope_json(value):
++    """The layout of a scope file or ruling: two-space JSON in insertion order, with a final newline."""
++    return (json.dumps(value, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
++
++
++def scope_refresh(root, names=()):
++    """Recompute the pins of stale exclusions, in place, after the reader's every other check holds.
++    It needs a committed scope.json that the clone's approval names, and it never writes an approval."""
++    stale = {}
++    try:
++        _, routing = workflow_route(root, None)
++        workflow_scope(root, routing, stale=stale)
++        name = BASE + 'scope.json'
++        scope = index_json(committed_scope_file(root, name))
++        rows = {row['root']: row for row in scope['exclusions']}
++        unknown = sorted(set(names) - set(rows))
++        if unknown:
++            raise IndexHold('ambiguous_scope', unknown[0])
++    except IndexHold as error:
++        print(f'scope-refresh: {error.cause} at {error}; nothing written', file=sys.stderr)
++        return 2
++    chosen = [r for r in (names or sorted(stale)) if r in stale]
++    if not chosen:
++        print('nothing to refresh')
++        return 0
++    writes, lines = {}, []
++    for exclusion in chosen:
++        row = rows[exclusion]
++        ruling = index_json(safe_index_path(root, row['ruling']).read_bytes())
++        ruling['inventory_sha256'] = stale[exclusion]
++        data = scope_json(ruling)
++        writes[row['ruling']] = data
++        lines.append(f"refreshed {exclusion}: {row['inventory_sha256']} -> {stale[exclusion]}")
++        row['inventory_sha256'], row['ruling_sha256'] = stale[exclusion], hashlib.sha256(data).hexdigest()
++    writes[name] = scope_json(scope)  # last, so an interrupted run leaves the old scope refusing new rulings
++    try:
++        replace_all(root, writes)
++    except OSError as error:
++        print(f'scope-refresh: {error}; every file restored', file=sys.stderr)
++        return 2
++    print('\n'.join(lines))
++    print('scope.json sha256', hashlib.sha256(writes[name]).hexdigest())
++    print('approve it beside the digests already approved, in devtools.componentScopeApproval '
++          'and, for CI, DEVTOOLS_COMPONENT_SCOPE_APPROVAL; this command approves nothing')
++    return 0
++
++
++def replace_all(root, writes):
++    """Write every file or none: stage each beside its target, replace in order, restore on failure."""
++    staged, done = {}, []
++    try:
++        for name, data in writes.items():
++            path = safe_index_path(root, name, kind='file')
++            fd, temporary = tempfile.mkstemp(dir=path.parent, prefix='.scope-refresh-')
++            staged[name] = (path, Path(temporary), path.read_bytes())
++            with os.fdopen(fd, 'wb') as stream:
++                stream.write(data)
++        for name, (path, temporary, _) in staged.items():
++            os.replace(temporary, path)
++            done.append(name)
++    except BaseException:
++        for name in done:
++            path, _, before = staged[name]
++            path.write_bytes(before)
++        raise
++    finally:
++        for path, temporary, _ in staged.values():
++            temporary.unlink(missing_ok=True)
++
++
++def exclusion_inventory(root, members, pin=None):
++    """An exclusion's pin: its sorted member paths, with each member's SHA-256 unless pinned by paths."""
++    if pin == 'paths':
++        return index_digest(list(members))
++    return index_digest([[p, hashlib.sha256(safe_index_path(root, p).read_bytes()).hexdigest()] for p in members])
++
++
+ def overlaps(left, right):
+     return left.is_relative_to(right) or right.is_relative_to(left)
+ 
+@@ -3433,7 +3518,7 @@ def directory_aliases(root, names, tracked, roots, docs, boundaries):
+     return aliases, bindings
+ 
+ 
+-def workflow_scope(root, routing=None):
++def workflow_scope(root, routing=None, *, stale=None):
+     top = git_bytes(root, 'rev-parse', '--show-toplevel', repository_view=True).removesuffix(b'\n')
+     if Path(os.fsdecode(top)).resolve() != root:
+         raise IndexHold('ambiguous_scope', str(root))
+@@ -3515,7 +3600,7 @@ def workflow_scope(root, routing=None):
+             elif name in equipment or delivered_source(root, name, records, units):
+                 continue
+         candidates.add(name)
+-    excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases)
++    excluded, authority = authorized_exclusions(root, docs, candidates, modules, aliases, stale)
+     for name in sorted(candidates - excluded - modules):
+         raise IndexHold('unsupported_source' if Path(name).suffix.lower() in unsupported else 'ambiguous_scope', name)
+     return sorted(modules), {**authority, **equipment, **bindings}
+@@ -3825,6 +3910,10 @@ def main(argv: list[str] | None = None) -> int:
+     find.add_argument('--explain', action='store_true', help='show the query words each hit matched')
+     find.add_argument('--ontology', metavar='PATH', help='look up an exact ID in a current ontology snapshot')
+     find.add_argument('--no-cache', action='store_true', help='the same as --no-cache before the command')
++    refresh = commands.add_parser('scope-refresh', allow_abbrev=False,
++                                  help='recompute the pins of stale scope exclusions; approves nothing')
++    refresh.add_argument('--exclusion', action='append', default=[], metavar='ROOT',
++                         help='refresh this exclusion only (repeatable); default: every stale one')
+     decide = commands.add_parser('decision', help='record a reuse decision for named files')
+     decide.add_argument('--file', action='append', required=True)
+     decide.add_argument('--receipt', action='append', required=True)
+@@ -3944,6 +4033,8 @@ def main(argv: list[str] | None = None) -> int:
+             print(f'wrote {BASE}COMPONENTS.md: add one entry per component, then run `{shlex.quote(sys.executable)} {LABEL} write`')
+             if args.command == 'init':
+                 return 0
++        if args.command == 'scope-refresh':
++            return scope_refresh(args.root, tuple(args.exclusion))
+         if args.command == 'decision':
+             if not args.reason.strip():
+                 raise ValueError('a decision needs a reason')
+diff --git a/tests/fixtures/plugin-parity/cells.json b/tests/fixtures/plugin-parity/cells.json
+index dde8fa2a..273a11fb 100644
+--- a/tests/fixtures/plugin-parity/cells.json
++++ b/tests/fixtures/plugin-parity/cells.json
+@@ -437,7 +437,7 @@
+       "dvtm": "741ce0b5e8e194c3de9907151099761baff6a0eb0590d11ac0e96e5daff2923d",
+       "dvtp": "9752cc86f088998e0304b11472509fd758b19c31b62d6cb3a27cb76e58bea800"
+     },
+-    "skills/components/references/build.md": "65cd92fa4e89baefde3840f33b7a94a857d2c6fa35c60d1bf579a53a14340f47",
++    "skills/components/references/build.md": "ea0e0bcae64024b21cb961464514ec902216d151dbf0871f555061269e478f1f",
+     "skills/components/references/handoff-rules.json": "26da6739871846eb779e1f56d52ab02f7f84656e7468ba3364caa95756548a36",
+     "skills/components/references/phase-branch-rules.json": "865f3fcc94c6dc29457c0d40e8d37550eb302bc695bcc15fe758e6d49274c6f9",
+     "skills/components/references/phase-prerequisite-rules.json": "f4d99ee2a0ace2b7e835b3e50ecb26942b878a2f27c02d722a872f109c1c2051",
+diff --git a/tests/test_commit_checks.py b/tests/test_commit_checks.py
+index b89e485f..9b334712 100644
+--- a/tests/test_commit_checks.py
++++ b/tests/test_commit_checks.py
+@@ -2712,23 +2712,33 @@ def scope_sha(data):
+     return hashlib.sha256(data).hexdigest()
+ 
+ 
+-def ruled(root, folder, name, reason):
+-    """Rule a folder out of the index: its ruling file and its scope.json row."""
++def ruled(root, folder, name, reason, pin=..., ruling_pin=...):
++    """Rule a folder out of the index: its ruling file and its scope.json row. pin="paths" pins the
++    members' paths only; any other value is written as given (None as null), and ... leaves it out.
++    ruling_pin, when given, forges a ruling whose pin differs from the row's."""
+     members = sorted(p.relative_to(root).as_posix() for p in (root / folder).rglob("*.py"))
+-    inventory = scope_sha(scope_wire([[p, scope_sha((root / p).read_bytes())] for p in members]))
++    rows = members if pin == "paths" else [[p, scope_sha((root / p).read_bytes())] for p in members]
++    inventory = scope_sha(scope_wire(rows))
++    marks = {} if pin is ... else {"pin": pin}
++    said = marks if ruling_pin is ... else ({} if ruling_pin is False else {"pin": ruling_pin})
+     ruling = scope_wire(dict(version=1, decision="exclude", owner="maintainer", root=folder, reason=reason,
+-                             inventory_sha256=inventory))
++                             **said, inventory_sha256=inventory))
+     (root / "rulings").mkdir(exist_ok=True)
+     (root / f"rulings/{name}.json").write_bytes(ruling)
+     return dict(root=folder, reason=reason, ruling=f"rulings/{name}.json", ruling_sha256=scope_sha(ruling),
+-                inventory_sha256=inventory)
++                inventory_sha256=inventory, **marks)
+ 
+ 
+-def exclude(root, body):
+-    """Write a generated folder outside the package, the rulings and scope.json; return the scope digest."""
++def exclude(root, body, **paths_pin):
++    """Write a generated folder outside the package, the rulings and scope.json; return the scope digest.
++    vendor/paths is pinned by its file list (generated-scope-pins); paths_pin forges that row's pins."""
+     put(root, "vendor/gen/a.py", body)
++    if not (root / "vendor/paths/b.py").exists():
++        put(root, "vendor/paths/b.py", "y = 1\n")
+     rows = [ruled(root, ".devtools/commit-checks", "hook", "Installed hook copy"),
+-            ruled(root, "plugin", "plugin", "Delivered plugin copy"), ruled(root, "vendor/gen", "gen", "Generated copy")]
++            ruled(root, "plugin", "plugin", "Delivered plugin copy"), ruled(root, "vendor/gen", "gen", "Generated copy"),
++            ruled(root, "vendor/paths", "paths", "Generated copy a build check proves",
++                  **(paths_pin or {"pin": "paths"}))]
+     scope = scope_wire(dict(version=1, exclusions=rows))
+     (root / "catalog/scope.json").write_bytes(scope)
+     return scope_sha(scope)
+@@ -2911,6 +2921,153 @@ def test_scope_approval_fresh_clone_ci_job(scoped, tmp_path):
+     assert "ambiguous_scope" in run(clone, "bash", "-e", "-c", script, code=1, env=job)
+ 
+ 
++def workflow_check(root):
++    """The reader's milestone entry against the committed scope: its exit and cause."""
++    done = subprocess.run([sys.executable, root / SCOPED_INDEX, "workflow-check", "--workflow", "milestone",
++                           "--target", "demo"], cwd=root, capture_output=True, text=True)
++    return done.returncode, json.loads(done.stdout)["cause"]
++
++
++# generated-scope-pins phase 1: an exclusion pinned by its file list.
++def test_scope_pin_byte_edit_keeps_the_scope_and_its_proof(scoped):
++    root, base, old = scoped
++    before = (root / "catalog/scope.json").read_bytes()
++    put(root, "vendor/paths/b.py", "y = 2\n")
++    assert workflow_check(root) == (0, "verified")
++    assert (root / "catalog/scope.json").read_bytes() == before and scope_sha(before) == old
++
++
++def test_scope_pin_hand_edit_passes(scoped):
++    """The documented limit: a paths pin does not see a member's bytes."""
++    root, base, old = scoped
++    put(root, "vendor/paths/b.py", "y = 1\n\n\ndef hidden():\n    return y\n")
++    assert workflow_check(root) == (0, "verified")
++
++
++@pytest.mark.parametrize("change", ["add", "remove", "rename"])
++def test_scope_pin_member_set_changes_are_refused(scoped, change):
++    root, base, old = scoped
++    if change == "add":
++        put(root, "vendor/paths/c.py", "z = 1\n")
++    elif change == "remove":
++        (root / "vendor/paths/b.py").unlink()
++    else:
++        (root / "vendor/paths/b.py").rename(root / "vendor/paths/d.py")
++    assert workflow_check(root) == (2, "ambiguous_scope")
++
++
++@pytest.mark.parametrize("pins", [{"pin": "content"}, {"pin": None}, {"pin": 1}, {"pin": "paths", "ruling_pin": False},
++                                  {"pin": ..., "ruling_pin": "paths"}, {"pin": "paths", "ruling_pin": "content"}],
++                         ids=["content", "null", "number", "row-only", "ruling-only", "differing"])
++def test_scope_pin_forged_pins_are_refused(scoped, pins):
++    root, base, old = scoped
++    forged = exclude(root, "x = 1\n", **pins)
++    approve(root, scope_approval(forged))
++    commit(root, "forge the pin", bypass=True)
++    assert workflow_check(root) == (2, "ambiguous_scope")
++
++
++def test_scope_pin_content_control_is_refused(scoped):
++    root, base, old = scoped
++    put(root, "vendor/gen/a.py", "x = 3\n")
++    assert workflow_check(root) == (2, "ambiguous_scope")
++
++
++def test_scope_pin_staged_hook_accepts_a_member_byte_change(scoped):
++    root, base, old = scoped
++    put(root, "vendor/paths/b.py", "y = 2\n")
++    git(root, "add", ".")
++    assert "component index exited 0" in check(root, "--staged", env=scope_env())
++    git(root, "commit", "-qm", "regenerate", env=scope_env())
++    assert git(root, "rev-parse", "HEAD") != base
++
++
++def test_scope_pin_reader_is_the_same_in_both_plugins():
++    """Both plugins ship these exact bytes, so the cases above judge the dvtp reader too."""
++    source = (ROOT / "skills/components/scripts/components_index.py").read_bytes()
++    for plugin in ("dvtm", "dvtp"):
++        assert (ROOT / f"plugins/{plugin}/skills/components/scripts/components_index.py").read_bytes() == source
++
++
++# generated-scope-pins phase 2: scope-refresh recomputes stale pins and approves nothing.
++def scope_files(root):
++    return {p.relative_to(root).as_posix(): p.read_bytes()
++            for p in [root / "catalog/scope.json", *sorted((root / "rulings").glob("*.json"))]}
++
++
++def refresh(root, *args, code=0):
++    return run(root, sys.executable, root / SCOPED_INDEX, "--root", root, "scope-refresh", *args, code=code,
++               env=scope_env())
++
++
++@pytest.mark.parametrize("stale", ["paths", "content"])
++def test_scope_refresh_rewrites_a_stale_pin(scoped, stale):
++    root, base, old = scoped
++    approval = git(root, "config", "--local", "--get-all", SCOPE_KEY)
++    if stale == "paths":
++        put(root, "vendor/paths/c.py", "z = 1\n")
++    else:
++        put(root, "vendor/gen/a.py", "x = 9\n")
++    before = scope_files(root)
++    out = refresh(root)
++    digest = out.split("scope.json sha256 ", 1)[1].split()[0]
++    folder = "paths" if stale == "paths" else "gen"
++    assert f"refreshed vendor/{folder}:" in out and out.count("refreshed ") == 1, out
++    assert scope_sha((root / "catalog/scope.json").read_bytes()) == digest != old
++    changed = {k for k, v in scope_files(root).items() if before[k] != v}
++    assert changed == {"catalog/scope.json", f"rulings/{folder}.json"}
++    assert git(root, "config", "--local", "--get-all", SCOPE_KEY) == approval
++    approve(root, scope_approval(old, digest))
++    prove(root)
++
++
++def test_scope_refresh_with_nothing_stale_writes_nothing(scoped):
++    root, base, old = scoped
++    before = scope_files(root)
++    assert refresh(root) == "nothing to refresh"
++    assert refresh(root, "--exclusion", "vendor/gen") == "nothing to refresh"
++    assert scope_files(root) == before
++
++
++@pytest.mark.parametrize("case", ["unknown", "tampered", "mismatch", "unapproved"])
++def test_scope_refresh_refusals_write_nothing(scoped, case):
++    root, base, old = scoped
++    if case == "tampered":
++        ruling = json.loads((root / "rulings/gen.json").read_bytes())
++        (root / "rulings/gen.json").write_bytes(scope_wire(dict(ruling, reason="Edited without its digest")))
++        commit(root, "edit a ruling", bypass=True)
++    elif case == "mismatch":
++        approve(root, scope_approval(exclude(root, "x = 1\n", pin="paths", ruling_pin=False)))
++        commit(root, "forge the pin", bypass=True)
++    elif case == "unapproved":
++        approve(root, scope_approval(scope_sha(b"another scope")))
++    put(root, "vendor/paths/c.py", "z = 1\n")
++    put(root, "vendor/gen/a.py", "x = 9\n")
++    before = scope_files(root)
++    args = ("--exclusion", "nope") if case == "unknown" else ()
++    assert "ambiguous_scope" in refresh(root, *args, code=2)
++    assert scope_files(root) == before
++
++
++def test_scope_refresh_rolls_back_a_failed_write(scoped):
++    root, base, old = scoped
++    put(root, "vendor/paths/c.py", "z = 1\n")
++    before = scope_files(root)
++    script = (
++        "import os, runpy, sys\n"
++        "real = os.replace\n"
++        "def failing(src, dst, *a, **k):\n"
++        "    if str(dst).endswith('scope.json'):\n"
++        "        raise OSError('injected failure')\n"
++        "    return real(src, dst, *a, **k)\n"
++        "os.replace = failing\n"
++        "module = runpy.run_path(sys.argv[1])\n"
++        "sys.exit(module['main'](['--root', sys.argv[2], 'scope-refresh']))\n")
++    assert "injected failure" in run(root, sys.executable, "-c", script, root / SCOPED_INDEX, root, code=2)
++    assert scope_files(root) == before
++    assert not list(root.rglob(".scope-refresh-*"))
++
++
+ def test_scope_approval_plugin_job_admission_wiring(tmp_path):
+     """PR 241: the Plugin checks admission step takes the approval from the repository variable alone."""
+     import textwrap

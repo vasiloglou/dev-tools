@@ -1,0 +1,112 @@
+{
+  "base": "b312457fa2974be89566363a3ee6a4d71a7d236a",
+  "base_commit": "b312457fa2974be89566363a3ee6a4d71a7d236a",
+  "claims": [
+    "A paths pin accepts byte edits only; adding, removing or renaming a member, any other pin value, or a pin on one side only is ambiguous_scope",
+    "scope-refresh writes nothing unless every check other than the inventory holds, and writes all files or none"
+  ],
+  "created": "2026-12-21T16:59:50.593577+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/generated-scope-pins/notes/reviews/phase-1-r1/diff.patch",
+      "sha256": "4c4e9790429069d2462fb0dd64e6a4a023217ee3791dc0518cfdfe4a92f067f1"
+    },
+    {
+      "path": ".devtools/components/COMPONENTS.md",
+      "sha256": "29e452faaca173b58b4049da761d7a978ed716ac606559cf4e93108dc430830f"
+    },
+    {
+      "path": ".devtools/components/modules/skills.md",
+      "sha256": "09e2a96763934dff9291cda91d5812d2bf81f6d6c51988127c5d424d7ef78f4d"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/ci-local.json",
+      "sha256": "52d4da4103d897c921d13e09ea657154ba6c9eab3eeceed308118d6a71dcd341"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtm.json",
+      "sha256": "fee94a3ba63e17433f8ad4844e1cf511f7d154746d1dd529a91b639f9d053fe6"
+    },
+    {
+      "path": ".devtools/components/scope-rulings/generated-dvtp.json",
+      "sha256": "3530a4dfd54bed6cfde6a19ed208afcc179946a48027387fef2caf931e07274e"
+    },
+    {
+      "path": ".devtools/components/scope.json",
+      "sha256": "dd03819e3db2019855b5099be32ea797795094c31a7983be36001de2084b0121"
+    },
+    {
+      "path": ".devtools/components/verification.json",
+      "sha256": "670e35d68a260483426cd542477c1ce3d967ce4b27ddc5d40b52c96fe2a55a14"
+    },
+    {
+      "path": "devtools/PLUGIN_VERSION",
+      "sha256": "5c4a143e5b3305de27e0a1415e559b392899dedb99bc2f0d12286ac8e45b1a48"
+    },
+    {
+      "path": "devtools/ci_local.sh",
+      "sha256": "e7b7db2d734c95b5c19b34f295866b03d58962a34343ff86c5cc58d643e57c89"
+    },
+    {
+      "path": "devtools/plugin_parity.py",
+      "sha256": "435e44f2c82e7f7d934f283c96a126ce7d82780e4caf0c728352c24a6c153036"
+    },
+    {
+      "path": "devtools/release_plugins.py",
+      "sha256": "96620a84a9e6d0dc27bda4a4d64a6f3f6e485a264d78e86c171c4c3f280aeb69"
+    },
+    {
+      "path": "plugins/dvtm/.claude-plugin/plugin.json",
+      "sha256": "343fc0bf38da3cff260ebcfad710a0264f5583852d0717ef405751b8d72cec72"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/references/build.md",
+      "sha256": "ea0e0bcae64024b21cb961464514ec902216d151dbf0871f555061269e478f1f"
+    },
+    {
+      "path": "plugins/dvtm/skills/components/scripts/components_index.py",
+      "sha256": "07b6943f193b2693bec3a167f45ee644b7b76d91954ec9b144ecba9f376ea9e8"
+    },
+    {
+      "path": "plugins/dvtp/.claude-plugin/plugin.json",
+      "sha256": "f8027d74c874ac0766d475f680b3ff67af7a41b1a3245ee9a4f88e485bc978ae"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/references/build.md",
+      "sha256": "ea0e0bcae64024b21cb961464514ec902216d151dbf0871f555061269e478f1f"
+    },
+    {
+      "path": "plugins/dvtp/skills/components/scripts/components_index.py",
+      "sha256": "07b6943f193b2693bec3a167f45ee644b7b76d91954ec9b144ecba9f376ea9e8"
+    },
+    {
+      "path": "skills/components/references/build.md",
+      "sha256": "9248ef3504ad56d0ca9936c39a99395e8c659ddb012d476036f0d6d686820059"
+    },
+    {
+      "path": "skills/components/scripts/components_index.py",
+      "sha256": "07b6943f193b2693bec3a167f45ee644b7b76d91954ec9b144ecba9f376ea9e8"
+    },
+    {
+      "path": "tests/fixtures/plugin-parity/cells.json",
+      "sha256": "d049a7c94188c9ac40a79ac663aedd476ba0875be68905008cf09659e384bae5"
+    },
+    {
+      "path": "tests/test_commit_checks.py",
+      "sha256": "af18645461e00ebde65723d284d9fc6444fe112587d0335a034f7d099839468d"
+    },
+    {
+      "path": ".planning/milestones/generated-scope-pins/notes/phase-1-spec.md",
+      "sha256": "2a90a8d94d796487c41b770d931a2421b49a88d52a8ff6af2cb5640f2087fa99"
+    }
+  ],
+  "head": "db938cbe5a336b8789aa21c97786d5895798a3ce",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Can any scope row, ruling or member change that the spec says must be refused (ambiguous_scope) be accepted by the new reader, and can scope-refresh write any file when its checks refuse, or leave a partial write after a failure?",
+  "subject": "phase",
+  "version": 1
+}
