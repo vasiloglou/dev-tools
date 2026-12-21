@@ -19,8 +19,8 @@ Prior repair is none or the previous fixed row, e.g. plan-r1/claude/F1.
 
 | Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes | Seat | Action | Obligation | Target | Why now | Prior repair |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| F1 | Direct scope controls omitted | yes | hardening | open | pending | tests/test_tools.py line 476 is outside the selector. | claude | add | O2 | phase-1 | Track existing controls. | none |
-| F2 | Missing export comparison | yes | hardening | open | pending | build_plugins.py line 991 exposes a separate option. | claude | add | O4 | phase-1 | Freeze actual commands. | none |
-| F3 | Unspecified alternate layouts | yes | completeness | open | pending | Plan section 2 specifies only milestones under .planning. | claude | add | O2 | phase-1 | State the limits before coding. | none |
-| F4 | Source overlap reads one way | yes | hardening | open | pending | Section 2 permits an ancestor reading while overlaps checks both directions. | claude | add | O2 | phase-1 | Protect nested roots. | none |
-| F5 | Missing fixture location and digest | yes | completeness | open | pending | Section 1 gives a relative script path without a digest. | claude | add | O1 | phase-1 | Avoid a new census exclusion. | none |
+| F1 | Direct scope controls omitted | yes | hardening | fixed | 032b970a | tests/test_tools.py line 476 is outside the selector. | claude | add | O2 | phase-1 | Track existing controls. | none |
+| F2 | Missing export comparison | yes | hardening | fixed | 032b970a | build_plugins.py line 991 exposes a separate option. | claude | add | O4 | phase-1 | Freeze actual commands. | none |
+| F3 | Unspecified alternate layouts | yes | completeness | fixed | 032b970a | Plan section 2 specifies only milestones under .planning. | claude | add | O2 | phase-1 | State the limits before coding. | none |
+| F4 | Source overlap reads one way | yes | hardening | fixed | 032b970a | Section 2 permits an ancestor reading while overlaps checks both directions. | claude | add | O2 | phase-1 | Protect nested roots. | none |
+| F5 | Missing fixture location and digest | yes | completeness | fixed | 032b970a | Section 1 gives a relative script path without a digest. | claude | add | O1 | phase-1 | Avoid a new census exclusion. | none |
