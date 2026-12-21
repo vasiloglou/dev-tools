@@ -323,16 +323,23 @@ disposable copy of the policy with the existing mappings, rulings and exclusions
 Bring the live mode change to the owner after release. Restore the previous
 policy before rolling back a reader. [Ownership policy](docs/ontology.html#policy)
 
-### A release changes the component scope
+### A release changes the component scope only when its file list changes
 
-Every version bump changes the generated folders under `plugins/`, which
-`.devtools/components/scope.json` excludes by inventory, so a release changes
-`scope.json` and needs the owner's approval of its new digest
+`.devtools/components/scope.json` excludes the generated folders `plugins/dvtm`
+and `plugins/dvtp` by their file list (`"pin": "paths"`), because
+`build_plugins.py --check` already proves their bytes. A version bump or a skill
+or agent edit with its rebuild therefore leaves `scope.json` unchanged and needs
+no approval. Adding, removing or renaming a delivered Python file changes those
+rows: run `components_index.py scope-refresh`, commit what it rewrites, and the
+owner approves the digest it prints
 ([the format](skills/components/references/build.md#scope-exclusions-and-their-approval)).
-The owner adds the new digest beside the old one, in the clone's
+`devtools/ci_local.sh` keeps its content pin, so editing it also needs a refresh
+and an approval.
+
+The owner adds a new digest beside the old one, in the clone's
 `devtools.componentScopeApproval` and in the repository variable
 `DEVTOOLS_COMPONENT_SCOPE_APPROVAL`, before dispatching the manual PR checks, so
-`main` and other open pull requests keep passing. After the release merges, the
+`main` and other open pull requests keep passing. After the change merges, the
 owner removes the old digest from both. A clone shared by several worktrees has
 one approval for all of them: list every digest its open branches need.
 
