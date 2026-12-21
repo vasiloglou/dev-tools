@@ -2659,3 +2659,509 @@ def test_a_help_flag_after_the_name_is_still_an_invalid_option(tmp_path, capsys)
     os.chdir(tmp_path)
     assert main([NAME, "--help"]) == 2
     assert capsys.readouterr().err == "error invalid-option\n"
+
+
+# Issue 248, P01–P02. The project and expected rows are independent of milestone files.
+NUMBERED = tuple(f"17.{i}" for i in range(1, 7))
+PHASE_LIST = ",".join(NUMBERED)
+BASE_PHASE = "16.5"
+
+
+def phase_block(key, deps, title="Example", slug=None, status="not_started"):
+    return (f"\n## Phase {key}: {title}\n\n- **Slug:** {slug or 'example-' + key.split('.')[-1]}\n"
+            f"- **Status:** {status}\n- **Depends on:** {deps}\n")
+
+
+def phase_proof(s, path):
+    return dict(kind="ordinary", transition=s.head, revision=s.head,
+                report_sha256=digest(s.roadmap.read_bytes()),
+                outputs={path: ["100644", git(s.root, "rev-parse", f"{s.head}:{path}")]})
+
+
+@pytest.fixture
+def numbered(tmp_path, monkeypatch, story, capsysbinary):
+    def build(provider="dvtp", harness="codex", planning=".planning", variant=None):
+        root = tmp_path / "home/project"
+        root.mkdir(parents=True)
+        monkeypatch.setenv("HOME", str(root.parent))
+        monkeypatch.chdir(root)
+        git(root, "init", "--template=", "-qb", "main")
+        git(root, "config", "gc.auto", "0")
+        route = dict(version=1, workflow="phase", providers={harness: provider},
+                     delivery={k: "plugin" if k == harness else "disabled" for k in ("codex", "claude")})
+        config = write(root, ".devtools/workflow-routing.json", json.dumps(route))
+        write(root, ".devtools/phase_tool.settings.json", json.dumps(dict(planning_dir=planning)))
+        deps = (BASE_PHASE, BASE_PHASE, "17.2", BASE_PHASE, BASE_PHASE, ", ".join(NUMBERED[:5]))
+        body = "# Roadmap\n" + phase_block(BASE_PHASE, "none", "Baseline", "baseline")
+        roadmap = write(root, f"{planning}/ROADMAP.md", body + "".join(map(phase_block, NUMBERED, deps)))
+        state = write(root, f"{planning}/STATE.md", '---\ncompleted_phases: ""\ncurrent_phase: 17.1\n'
+                      'phase_status: not_started\nbase_branch: main\n---\n')
+        native = variant in ("native", "governed")
+        removed = write(root, "src/removed.py", "old") if variant == "deleted" else None
+        commit(root, "before baseline")
+        if removed:
+            removed.unlink()
+        project = git(root, "rev-parse", "HEAD")
+        roadmap_text, state_text = roadmap.read_text(), state.read_text()
+        write(root, "src/base.py", "base\n")
+        if native:
+            # The observer replays the checks. Retain their public Git bindings here.
+            unit = dict(project=project, planning_dir=planning, phase=BASE_PHASE)
+            marker = write(roadmap.parent, "16.5-DVT-VERIFICATION.json",
+                           json.dumps(dict(unit, format="roadmap-verification/1")))
+            roadmap.write_text(roadmap_text.replace("not_started", "verified", 1))
+            state.write_text(state_text.replace("17.1", BASE_PHASE).replace("not_started", "verified"))
+            if variant == "governed":
+                write(root, ".devtools/governed-completion.json", "{}\n")
+            commit(root, "verify baseline")
+            parent = git(root, "rev-parse", "HEAD")
+            report = dict(unit, format="phase-verification/1", scope="phase-16.5", revision=parent,
+                          approval_sha256=digest(marker.read_bytes()))
+            receipt = write(roadmap.parent, "phases/16.5-baseline/16.5-EVIDENCE/attestation.json",
+                            json.dumps(report))
+            if variant == "governed":
+                write(roadmap.parent, "16.5-DVT-COMPLETION.json", json.dumps(dict(
+                    format="governed-completion/1", revision=parent, attestation_sha256=digest(receipt.read_bytes()))))
+        roadmap.write_text(roadmap_text.replace("not_started", "complete", 1))
+        state.write_text(state_text.replace('""', BASE_PHASE))
+        commit(root, "complete baseline")
+        s = SimpleNamespace(root=root, project=project, head=git(root, "rev-parse", "HEAD"),
+                            roadmap=roadmap, state=state, config=config, harness=harness, cap=capsysbinary)
+        s.entry = refresh_install(SimpleNamespace(root=root.parent), provider)
+        s.api = runpy.run_path(str(s.entry))
+        proofs = {BASE_PHASE: phase_proof(s, "src/base.py")}
+        if native:
+            s.marker, s.receipt = marker, receipt
+            proofs[BASE_PHASE].update(kind="native", revision=parent, report_sha256=digest(receipt.read_bytes()))
+
+        # The verifier binds an ordinary approval to the root commit, phase, transition and observation tip.
+        def verify(phase, transition, tip):
+            if phase in proofs and tip == s.head and proofs[phase]["transition"] == transition:
+                return dict(project=project, phase=phase, transition=transition, tip=tip, decision="approved")
+
+        s.host = dict(head=s.head, proofs=proofs, verify=verify, gates=dict.fromkeys(NUMBERED, "clear"),
+                      scopes={key: [f"src/p{i}/"] for i, key in enumerate(NUMBERED, 1)},
+                      live=dict(status="current", free=4, active=[], held=[], paths=[]))
+        return s
+    return build
+
+
+def phase_call(s, *args, selection=PHASE_LIST, host=None, error=None, prefix=(), launcher=False):
+    global GUARD
+    import subprocess
+    from unittest.mock import Mock
+
+    argv = [*prefix, "--phases", selection, *args, "--harness", s.harness]
+    before = feature_snapshot(s.root.parent)
+    attempted, supervisor = [], Mock()
+    if not getattr(audit, "installed", False):
+        sys.addaudithook(audit)
+        audit.installed = True
+    try:
+        if launcher:
+            result = subprocess.run([s.entry.parents[3] / "bin/dvt-python", "-I", "-B", s.entry, *argv],
+                                    capture_output=True, env=dict(os.environ, DVT_PYTHON=sys.executable))
+            code, out, err = result.returncode, result.stdout, result.stderr
+        else:
+            GUARD = (s.root.parent, attempted)
+            code = s.api["main"](argv, observer=host, supervisor=supervisor)
+            out, err = s.cap.readouterr()
+    finally:
+        GUARD = None
+        assert not attempted and not supervisor.mock_calls
+        assert feature_snapshot(s.root.parent) == before
+    assert PRIVATE.encode() not in out + err and b"../escape" not in out + err
+    assert (code, err) == ((2, f"error {error}\n".encode()) if error else (0, b"")), out
+    assert not error or not out
+    return out.decode()
+
+
+@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+@pytest.mark.parametrize("harness", ["codex", "claude"])
+def test_selected_phase_preview(numbered, provider, harness):
+    s = numbered(provider, harness)
+    header = f"preview phases={PHASE_LIST} head={s.head} live=unavailable free=? authority=unchecked\n"
+    root = "state=not_started graph=eligible recorded=16.5 verified=- waiting=-"
+    wait = "state=not_started graph=waiting recorded=- verified=- waiting="
+    unknown = " scope=? conflict=- slot=? worker=? holds="
+    early = root + unknown + "proof,scope,capacity next=verify\n"
+    late = unknown + "dependency,scope,capacity next=wait\n"
+    ordinary = (header + f"17.1 {early}17.2 {early}17.3 {wait}17.2{late}17.4 {early}17.5 {early}"
+                f"17.6 {wait}17.1,17.2,17.3,17.4,17.5{late}")
+    assert phase_call(s, "preview", launcher=True) == ordinary
+    assert phase_call(s, "preview") == phase_call(s) == ordinary
+    assert phase_call(s, "status") == ordinary.replace("preview", "status", 1)
+
+    def offer(n, slot):
+        return (f"17.{n} state=not_started graph=eligible recorded=16.5 verified=16.5@{s.head} waiting=- "
+                f"scope=src/p{n}/ conflict=- slot={slot} worker=idle holds=- next=request-authority\n")
+
+    current = header.replace("unavailable free=?", "current free=4")
+    blocked = " conflict=- slot=- worker=idle holds=dependency next=wait\n"
+    third = f"17.3 {wait}17.2 scope=src/p3/{blocked}"
+    last = f"17.6 {wait}17.1,17.2,17.3,17.4,17.5 scope=src/p6/{blocked}"
+    expected = current + offer(1, 1) + offer(2, 2) + third + offer(4, 3) + offer(5, 4) + last
+    assert phase_call(s, host=s.host) == expected
+    assert phase_call(s, "status", host=s.host) == expected.replace("preview", "status", 1)
+    for ids in (PHASE_LIST, ",".join(reversed(NUMBERED))):
+        assert phase_call(s, "preview", selection=ids, host=s.host) == expected
+    assert phase_call(s, "preview", selection="17.3,17.2", host=s.host) == (
+        current.replace(PHASE_LIST, "17.2,17.3") + offer(2, 1) + third)
+
+
+def phase_rows(output):
+    return {key: dict(field.split("=", 1) for field in fields)
+            for key, *fields in (line.split() for line in output.splitlines()[1:])}
+
+
+def phase_save(s, message):
+    commit(s.root, message)
+    s.host["head"] = s.head = git(s.root, "rev-parse", "HEAD")
+
+
+@pytest.mark.parametrize("case", ["selection", "dependencies", "nested", "relocated", "unrelated"])
+def test_selected_phase_graph(numbered, case):
+    s = numbered(planning=".gnd-planning" if case == "relocated" else ".planning")
+    body = s.roadmap.read_text()
+    if case == "selection":  # P10–P11
+        for ids in ("17.3", "17.1,17.2,17.3,17.4,17.6"):
+            phase_call(s, selection=ids, error="missing-prerequisite")
+        for ids in ("", "17.1,", "17.1,,17.2", "-1", "1.2.3.4.5", "17.1,17.1", "17.1,017.01"):
+            phase_call(s, selection=ids, error="invalid-selection")
+        phase_call(s, "--phases", "17.1", error="invalid-option")
+        phase_call(s, selection="17.9", error="unknown-phase")
+        s.harness = "other"
+        phase_call(s, error="invalid-harness")
+        s.harness = "codex"
+        s.roadmap.write_text("# Roadmap\n\n" + body[body.index("## Phase 17.1:"):])
+        phase_save(s, "remove predecessor")
+        phase_call(s, error="unknown-phase")
+    elif case == "dependencies":  # P12
+        for dep in ("17.3", "17.2", "19.1", "16.5, 016.05", "16.5\n- **Depends on:** 16.5",
+                    "17.1 through 17.5", "16.5\n- **Status:** not_started", "16.5" + phase_block("017.02", "none")):
+            s.roadmap.write_text(body.replace(phase_block("17.2", "16.5"), phase_block("17.2", dep)))
+            phase_save(s, "change dependency declaration")
+            code = {"17.3": "cycle", "17.2": "cycle", "19.1": "unknown-phase"}.get(dep, "invalid-roadmap")
+            phase_call(s, error=code)
+    else:  # P13, P18
+        if case == "unrelated":
+            body = "# Release\n" + phase_block("02", "none", "Seed", status="complete")
+            body += phase_block("03.2.1", "02", "Compile", "compile") + phase_block("04", "03.2.1", "Ship")
+            s.state.write_text(s.state.read_text().replace("16.5", '"02"').replace("17.1", "03.2.1"))
+            ids, order, base = "04,3.2.1", ["03.2.1", "04"], "02"
+        else:
+            body += phase_block("17.10", "16.5") + phase_block("17.10.1", "17.10", slug="child")
+            body = body.replace("Example", "Packaging" if case == "relocated" else "Example")
+            ids, order, base = "17.10.1,17.10,17.1", ["17.1", "17.10", "17.10.1"], "16.5"
+        s.roadmap.write_text(body)
+        phase_save(s, "select nested phases")
+        rows = phase_rows(phase_call(s, selection=ids))
+        assert list(rows) == order
+        assert all(rows[k]["graph"] == "eligible" and rows[k]["recorded"] == base for k in order[:-1])
+        assert rows[order[-1]]["graph"] == "waiting" and rows[order[-1]]["waiting"] == order[-2]
+
+
+@pytest.mark.parametrize("case", ("capacity paths owners scopes one-done five-done reopened native governed "
+                                  "foreign deleted unverified").split())
+def test_selected_phase_readiness(numbered, case):
+    s = numbered(variant=case)
+    host, proofs, scopes = s.host, s.host["proofs"], s.host["scopes"]
+    a, b, c, d, e, f = NUMBERED
+
+    def observe(*slots, **changes):
+        sample = deepcopy(host)
+        for name, value in changes.items():
+            sample[name] = {**sample[name], **value} if isinstance(value, dict) else value
+        output = phase_call(s, host=sample)
+        rows = phase_rows(output)
+        assert list(rows) == list(NUMBERED)
+        if rows[a]["slot"] == "?":
+            assert " free=? " in output.splitlines()[0]
+        assert {k: r["slot"] for k, r in rows.items() if r["slot"] not in ("?", "-")} == {
+            k: str(i) for i, k in enumerate(slots, 1)}
+        return rows
+
+    def complete(*keys):
+        body = s.roadmap.read_text()
+        for k in keys:
+            start = body.index(f"## Phase {k}:")
+            body = body[:start] + body[start:].replace("not_started", "complete", 1)
+            write(s.root, f"src/p{k[-1]}/out", k)
+        s.roadmap.write_text(body)
+        done = ",".join([*proofs, *keys])
+        s.state.write_text(re.sub("completed_phases: .*", f'completed_phases: "{done}"', s.state.read_text()))
+        phase_save(s, "complete " + done)
+        proofs.update({k: phase_proof(s, f"src/p{k[-1]}/out") for k in keys})
+
+    if case == "capacity":  # P03, P17
+        for slots in ([a], []):
+            rows = observe(*slots, live=dict(free=len(slots)))
+            assert all(rows[k]["holds"] == "capacity" for k in (a, b, d, e) if k not in slots)
+        for change in (dict(live=dict(status="stale")), dict(live=dict(free=True)),
+                       dict(live=dict(paths=["../escape"])), dict(head=s.project)):
+            rows = observe(**change)
+            assert all(rows[k]["slot"] == "?" and "capacity" in rows[k]["holds"] for k in (a, b, d, e))
+    elif case == "paths":  # P04
+        for first, second in (("src/p1/", "src/P1/unit.py"), ("src/café/", "src/cafe\u0301/unit.py")):
+            row = observe(a, d, e, scopes={a: [first], b: [second]})[b]
+            assert (row["holds"], row["conflict"]) == ("conflict", f"{a}:{first}")
+        observe(a, b, d, e, scopes={b: ["src/p10/"]})
+    elif case == "owners":  # P05, P17
+        row = observe(b, d, e, live=dict(active=["other"], paths=["src/p1/a.py"]))[a]
+        assert (row["holds"], row["conflict"]) == ("conflict", "other:src/p1/a.py")
+        nested = "src/p1/nested.py"
+        for role in ("active", "held"):
+            busy = {role: [e], "paths": []}
+            rows = observe(b, d, live=busy, scopes={e: [nested]})
+            assert (rows[a]["holds"], rows[a]["conflict"]) == ("conflict", f"{e}:{nested}")
+            assert rows[e]["worker"] == role
+            sample = dict(host, live=dict(host["live"], **busy), scopes={**scopes, e: [nested]})
+            for paths in ([], [nested]):
+                sample["live"]["paths"] = paths
+                row = phase_rows(phase_call(s, selection=a, host=sample))[a]
+                assert (row["slot"], row["conflict"]) == ("-", f"{e}:{nested}")
+            assert observe(live=busy, scopes={e: None})[a]["slot"] == "?"
+        assert observe(live=dict(active=["other"]))[a]["slot"] == "?"
+        row = observe(a, d, e, live=dict(held=[b]))[b]
+        assert (row["holds"], row["worker"]) == ("worker", "held")
+        row = observe(a, b, e, gates={d: "pending"})[d]
+        assert (row["holds"], row["next"], row["verified"]) == ("gate", "request-gate", f"16.5@{s.head}")
+        observe(a, b, d, e, diagnostic=PRIVATE)
+    elif case == "scopes":  # P06
+        del scopes[a]
+        assert observe(b, d, e)[a]["holds"] == "scope"
+        assert observe(b, d, e, scopes={a: ["../escape"]})[a]["holds"] == "scope"
+        write(s.roadmap.parent, "phases/17.1-example-1/17.1-01-PLAN.md",
+              "<tasks>\n### build\n- **files:** src/p1/\n- **unit_tests:** tests/p1.py\n</tasks>\n")
+        for path in (s.roadmap, s.state):
+            path.write_text(path.read_text().replace("not_started", "plan_approved", 1))
+        phase_save(s, "approve scope")
+        assert observe(a, b, d, e)[a]["scope"] == "src/p1/,tests/p1.py"
+        assert observe(b, d, e, scopes={a: ["src/p1/"]})[a]["holds"] == "scope"
+        plan = s.roadmap.parent / "phases/17.1-example-1/17.1-01-PLAN.md"
+        tasks = plan.read_text()
+        plan.write_text("---\nphase: 17.1\nphase: 17.1\nplan: 17.1-01\nwave: 1\n---\n" + tasks)
+        phase_save(s, "duplicate plan header")
+        assert observe(b, d, e)[a]["holds"] == "scope"
+        plan.write_text(tasks)
+        for path in (s.roadmap, s.state):
+            path.write_text(path.read_text().replace("plan_approved", "gaps_found"))
+        phase_save(s, "gap plan awaiting approval")
+        assert observe(b, d, e)[a]["scope"] == "?"
+    elif case == "one-done":  # P07
+        complete(b)
+        host["live"]["active"] = [a]
+        rows = observe(c, d, e)
+        assert rows[a]["worker"] == "active" and rows[b]["graph"] == "complete"
+        assert rows[c]["verified"] == f"{b}@{s.head}" and rows[f]["waiting"] == "17.1,17.3,17.4,17.5"
+        fact = proofs.pop(b)
+        missing = observe(d, e)[c]
+        proofs[b] = fact
+        write(s.root, "src/p2/out", "changed")
+        phase_save(s, "change completed output")
+        for row in (missing, observe(d, e)[c]):
+            assert (row["graph"], row["recorded"], row["verified"], row["holds"]) == ("eligible", b, "-", "proof")
+    elif case == "five-done":  # P08
+        complete(*NUMBERED[:5])
+        assert observe(f)[f]["graph"] == "eligible"
+        for key in NUMBERED[:5]:
+            fact = proofs.pop(key)
+            row = observe()[f]
+            assert row["holds"] == "proof" and row["recorded"] == ",".join(NUMBERED[:5])
+            assert row["verified"] == ",".join(f"{k}@{s.head}" for k in NUMBERED[:5] if k != key)
+            proofs[key] = fact
+        complete(f)
+        assert all(r["graph"] == "complete" and r["holds"] == "-" and r["next"] == "done" for r in observe().values())
+    elif case == "reopened":
+        roadmap, state = s.roadmap.read_text(), s.state.read_text()
+        s.roadmap.write_text(roadmap.replace("complete", "not_started", 1))
+        s.state.write_text(state.replace(BASE_PHASE, '""'))
+        phase_save(s, "reopen baseline")
+        s.roadmap.write_text(roadmap)
+        s.state.write_text(state)
+        phase_save(s, "complete baseline again")
+        rows = observe()
+        assert all(rows[k]["holds"] == "proof" and rows[k]["verified"] == "-" for k in (a, b, d, e))
+    elif case in ("native", "governed"):  # P09
+        approved = host["verify"]
+        proof = proofs[BASE_PHASE]
+        replay = dict(decision="replayed", report_sha256=proof["report_sha256"], governed=case == "governed")
+
+        def verify(*args):
+            return dict(approved(*args), **replay)
+
+        host["verify"] = verify
+        assert observe(a, b, d, e)[a]["verified"] == f"16.5@{proof['revision']}"
+        ordinary = phase_proof(s, "src/base.py")
+        assert observe(verify=approved, proofs={BASE_PHASE: ordinary})[a]["holds"] == "proof"
+        for wrong in (dict(report_sha256="0" * 64), dict(transition=s.project), dict(decision="approved")):
+            assert observe(verify=lambda *args: {**verify(*args), **wrong})[a]["holds"] == "proof"
+        target = s.receipt
+        if case == "governed":
+            assert observe(verify=lambda *args: dict(verify(*args), governed=False))[a]["holds"] == "proof"
+            target = s.roadmap.parent / "16.5-DVT-COMPLETION.json"
+        original = target.read_bytes()
+        target.write_bytes(original + b"\n")
+        phase_save(s, "change retained evidence")
+        assert observe()[a]["holds"] == "proof"
+        target.write_bytes(original)
+        phase_save(s, "restore changed evidence")
+        assert observe()[a]["holds"] == "proof"
+        target.unlink()
+        phase_save(s, "remove retained evidence")
+        assert all(observe()[k]["holds"] == "proof" for k in (a, b, d, e))
+        s.marker.unlink()
+        phase_save(s, "strip opt-in")
+        assert observe(verify=approved, proofs={BASE_PHASE: ordinary})[a]["holds"] == "proof"
+    else:  # P17 unbound or unusable proof
+        if case == "foreign":
+            git(s.root, "switch", "-qc", "foreign", s.project)
+            git(s.root, "restore", "--source", s.head, "--", ".")
+            commit(s.root, "unrelated transition")
+            proofs[BASE_PHASE]["revision"] = git(s.root, "rev-parse", "HEAD")
+            git(s.root, "switch", "-q", "main")
+        elif case == "deleted":
+            proofs[BASE_PHASE]["outputs"]["src/removed.py"] = None
+            assert observe(a, b, d, e)[a]["holds"] == "-"
+            write(s.root, "src/removed.py", "back")
+            phase_save(s, "restore deleted output")
+        elif case == "unverified":
+            del host["verify"]
+        rows = observe()
+        assert all(rows[k]["graph"] == "eligible" and rows[k]["holds"] == "proof" for k in (a, b, d, e))
+
+
+@pytest.mark.parametrize("case", ["options", "workflow", "provider", "mixed", "local", "once", "twice",
+                                  "symlink", "missing", "duplicate", "contradiction"])
+def test_selected_phase_effects(numbered, case, monkeypatch):
+    s = numbered()
+    if case == "options":  # P14
+        phase_call(s, prefix=(NAME,), error="invalid-option")
+        for args in ("--select name", "--workers 2", "--auto", "run", "resume", "status --run-id id"):
+            phase_call(s, *args.split(), error="invalid-option")
+    elif case in ("workflow", "provider", "mixed"):
+        if case == "mixed":
+            s.config.unlink()
+            write(s.roadmap.parent, "milestones/topic/001-plan.md", "# Plan\n")
+        else:
+            old, new = ("phase", "milestone") if case == "workflow" else ("dvtp", "dvtm")
+            s.config.write_text(s.config.read_text().replace(old, new))
+        phase_save(s, case)
+        phase_call(s, error="workflow-conflict")
+    elif case == "local":  # P15
+        before = phase_call(s)
+        s.roadmap.write_text(s.roadmap.read_text().replace("on:** 17.2", "on:** none"))
+        assert phase_call(s) == before
+        git(s.root, "add", s.roadmap.relative_to(s.root))
+        assert phase_call(s) == before
+    elif case in ("once", "twice"):
+        # Feed real committed tips at the pin and recheck boundaries without allowing Git writes.
+        advances = 1 if case == "once" else 2
+        for _ in range(advances):
+            s.roadmap.write_text(s.roadmap.read_text().replace("on:** 17.2", "on:** 16.5") + "\n")
+            commit(s.root, "advance")
+        snapshot = s.api["Snapshot"]
+        read = snapshot.git
+
+        def moving(db, *args, fresh=False):
+            nonlocal advances
+            if args[-1] == "HEAD^{commit}":
+                advances = max(0, advances - int(fresh))
+                args = (*args[:-1], f"HEAD~{advances}^{{commit}}")
+            return read(db, *args, fresh=fresh)
+
+        monkeypatch.setattr(snapshot, "git", moving)
+        out = phase_call(s, host=s.host, error="moving-ref" if case == "twice" else None)
+        assert not advances
+        if case == "once":
+            assert f"head={git(s.root, 'rev-parse', 'HEAD')} live=stale free=?" in out
+            rows = phase_rows(out)
+            assert rows["17.3"]["graph"] == "eligible" and all(r["slot"] == "?" for r in rows.values())
+    else:
+        if case == "missing":
+            s.state.unlink()
+        elif case == "symlink":
+            s.state.rename(s.state.with_name("target"))
+            s.state.symlink_to("target")
+        else:
+            value = '""' if case == "contradiction" else "16.5\ncompleted_phases: 16.5"
+            s.state.write_text(s.state.read_text().replace("16.5", value))
+        phase_save(s, case)
+        phase_call(s, error="invalid-roadmap")
+
+
+@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+def test_selected_phase_model(numbered, provider):
+    s = numbered(provider)
+    first, last = "03.2.1", "04"
+    body = "# Release\n" + phase_block("02", "none", "Seed")
+    body += phase_block(first, "02", "Compile", "compile") + phase_block(last, first, "Ship")
+    s.roadmap.write_text(body)
+    state = s.state.read_text().replace(BASE_PHASE, '""').replace("17.1", first)
+    s.state.write_text(state)
+    phase_save(s, "define release phases")
+    s.roadmap.write_text(body.replace("not_started", "complete", 1))
+    s.state.write_text(state.replace('""', '"02"'))
+    write(s.root, "src/seed", "seed\n")
+    phase_save(s, "complete seed")
+    s.host["proofs"]["02"] = phase_proof(s, "src/seed")
+    s.host.update(scopes={first: ["src/compiler"], last: ["dist/"]}, gates={first: "clear", last: "clear"})
+    s.host["live"]["free"] = 1
+    path = s.entry.parents[1] / "phase-preview/model.orm.json"
+    model = json.loads(path.read_bytes())
+
+    def preview(control, error=None, host=s.host):
+        path.write_bytes(encoded(control))
+        return phase_rows(phase_call(s, selection="04,3.2.1", host=host, error=error))
+
+    rows = preview(model)
+    assert list(rows) == [first, last]
+    assert (rows[first]["graph"], rows[first]["verified"], rows[first]["slot"]) == ("eligible", f"02@{s.head}", "1")
+    assert (rows[last]["graph"], rows[last]["waiting"], rows[last]["slot"]) == ("waiting", first, "-")
+    assert preview(model, host=None)[first]["slot"] == "?"
+    assert preview(model, host=dict(s.host, proofs={}))[first]["holds"] == "proof"
+    assert preview(model, host=dict(s.host, gates={}))[first]["holds"] == "gate"
+
+    # No slot has been asserted when any of the three operations runs.
+    for index, operation in enumerate(model["operations"]):
+        control = deepcopy(model)
+        terms = control["operations"][index]["preconditions"][0]["require"]
+        terms.append(dict(fact_type="slot_available", bind={"phase": "$phase"}))
+        if operation["id"] == "phase_selection_valid":
+            preview(control, "invalid-selection")
+        else:
+            row = preview(control)[first]
+            hold = "proof" if operation["id"] == "phase_inputs_ready" else "capacity"
+            assert (row["graph"], row["slot"], row["holds"]) == ("eligible", "-", hold)
+        for term in range(len(terms) - 1):
+            weakened = deepcopy(model)
+            del weakened["operations"][index]["preconditions"][0]["require"][term]
+            preview(weakened, "invalid-model", host=None)
+    for change in (dict(fact_type="unknown"), dict(bind={"phase": "$other"})):
+        bad = deepcopy(model)
+        bad["operations"][0]["preconditions"][0]["require"][0].update(change)
+        preview(bad, "invalid-model")
+    for change in (dict(effects=[]), dict(status="draft"), dict(preconditions=[None])):
+        bad = deepcopy(model)
+        bad["operations"][1].update(change)
+        preview(bad, "invalid-model")
+    assert preview(model) == rows
+    rule = s.api["phase_model"]()["phase_selection_valid"]
+    for facts in ({"unknown": True}, {"definitions_known": 1}):
+        with pytest.raises(s.api["Invalid"], match="invalid-model"):
+            s.api["phase_decide"](rule, facts)
+
+
+@pytest.mark.parametrize("old,new", [
+    ("## Phase 17.1:", "##  Phase 17.1: Alias\n## Phase 17.1:"),
+    ("- **Status:** complete", "- **Status:** complete\n- **Status**: complete"),
+    ("- **Status:** complete", "- **Status:** unsupported"),
+    ("phase_status: not_started", "phase_status: invalid"),
+    ("completed_phases: 16.5", "completed_phases: 16.5\n'completed_phases': 16.5"),
+])
+def test_selected_phase_graph_headers(numbered, old, new):
+    s = numbered()
+    path = s.roadmap if old.startswith(("#", "-")) else s.state
+    path.write_text(path.read_text().replace(old, new, 1))
+    phase_save(s, "malformed phase declaration")
+    phase_call(s, error="invalid-roadmap")

@@ -59,7 +59,7 @@ POLICY = "skills/process-phase/agents/openai.yaml"
 CANONICAL = {"dvtp": "process-roadmap-phase", "dvtm": "process-milestone-phase"}
 WORKFLOWS = {CANONICAL["dvtp"]: "phase", CANONICAL["dvtm"]: "milestone",
              "dependency-exposure": "phase",
-             "start-milestone": "milestone", "process-milestone": "milestone", "process-roadmap": "milestone"}
+             "start-milestone": "milestone", "process-milestone": "milestone", "process-roadmap": "roadmap"}
 REPOSITORY_ONLY = {"skills/adopt-devtools/SKILL.md", "skills/move-from-gsd/SKILL.md"}
 
 # From the reviewed 0.1.111 rows of file-inventory.csv. Paired additions
@@ -160,13 +160,27 @@ def note(plugin: str) -> str:
 
 def workflow_guard(mode: str) -> str:
     """Check the installed entry's workflow before its native protocol starts."""
+    resolve = ('"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/workflow-routing/scripts/setup.py" '
+               "resolve --project . --harness HARNESS --requested")
+    if mode == "roadmap":
+        return (
+            "\nBefore any protocol activity, choose exactly one read-only check by argument form.\n"
+            "Reject mixed forms before running either check. Never run both or retry with the other.\n"
+            "Keep the original arguments verbatim. From the project root replace HARNESS with\n"
+            "`claude` or `codex` for this client and use its selected provider.\n\n"
+            "For `phases=LIST` (`--phases LIST`) with optional `preview` or `status` only, require `phase`.\n\n"
+            f"```sh\n{resolve} phase\n```\n\n"
+            "For NAME without a phase list, require `milestone`.\n\n"
+            f"```sh\n{resolve} milestone\n```\n\n"
+            "Continue only on exit 0 with the required workflow as output. Otherwise report the\n"
+            "conflict or error and stop without writing. Keep all invocation restrictions and owner gates.\n"
+        )
     return (
         "\nRun this read-only check from the project root before any protocol activity,\n"
         "including intake, admission, capture or writes. Replace HARNESS with `claude`\n"
         "or `codex` for the current client. Keep the original arguments verbatim.\n\n"
         "```sh\n"
-        '"${CLAUDE_PLUGIN_ROOT}/bin/dvt-python" "${CLAUDE_PLUGIN_ROOT}/skills/workflow-routing/scripts/setup.py" '
-        f"resolve --project . --harness HARNESS --requested {mode}\n"
+        f"{resolve} {mode}\n"
         "```\n\n"
         f"Continue only on exit 0 with output `{mode}`. Otherwise report the conflict\n"
         "or error and stop without writing. Keep all invocation restrictions and owner gates.\n"
@@ -248,7 +262,7 @@ def build_plugin(name: str, spec: dict, hits: dict, toolchain_files: dict[Path, 
                     raise SystemExit(f"{source}: no frontmatter")
                 body = text[head.end():]
                 mode = WORKFLOWS.get(Path(dest).parent.name)
-                if mode == "milestone":
+                if mode in ("milestone", "roadmap"):
                     # Installed coordinators and the phase itself use the canonical
                     # entry. Keep direct script and reference paths stable.
                     body = re.sub(r"\bprocess-phase\b(?!/(?:scripts|references)/)", CANONICAL["dvtm"], body)

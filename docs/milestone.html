@@ -60,6 +60,17 @@
 
 <section id="roadmap-preview"><div class="wrap">
   <h2>Which milestones can proceed together?</h2>
+  <p>Use NAME on the milestone workflow. For a project using the phase workflow, ask its selected provider
+    for a <a href="phase.html#phase-preview">numbered phase preview</a> separately.</p>
+  <pre class="code">/dvtm:process-roadmap phases=17.2,17.3 preview
+/dvtp:process-roadmap phases=17.2,17.3 status</pre>
+  <p>Both forms read committed dependencies without writing or launching workers. Exit 0 includes
+    <code>graph</code>, <code>holds</code> and a provisional or unknown <code>slot</code>.
+    Standalone status cannot see private holds or verify free capacity. A missing unfinished prerequisite,
+    wrong provider or mixed NAME and phase list exits 2 without rows.
+    Use the selected installation’s <code>bin/dvt-python</code> or the synced <code>.devtools/bin/dvt-python</code>
+    with the matching <a href="https://github.com/vasiloglou/dev-tools/blob/main/skills/milestone/process-roadmap/references/preview.md#selected-roadmap-phases">phase reader</a>.</p>
+  <h3>Preview a named milestone manifest</h3>
   <p>Commit a named manifest under <code>roadmaps/</code> in the configured planning folder.
     It names topic branches, phase write scopes and outputs consumed by later phases.
     Ask explicitly in either plugin, or use <code>process-roadmap</code> by name in a synced client.</p>

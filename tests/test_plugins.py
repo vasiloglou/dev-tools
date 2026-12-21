@@ -157,6 +157,34 @@ def test_roadmap_preview_invocations(installed, plugin):
         assert (denied.returncode, denied.stdout, denied.stderr) == (
             2, "", "error supply a trusted roadmap supervisor\n")
 
+    from test_commit_install import feature_snapshot
+    cases = ROOT / ".planning/milestones/parallel-roadmap-phases/notes/phase-1-cases"
+    planning = project / ".planning"
+    planning.mkdir()
+    for name in ("ROADMAP.md", "STATE.md"):
+        shutil.copyfile(cases / name, planning / name)
+    commit(project, "Numbered phases")
+    expected = (cases / "ordinary.txt").read_bytes().replace(b"{HEAD}", git(project, "rev-parse", "HEAD").encode())
+    selection = "17.1,17.2,17.3,17.4,17.5,17.6"
+    assert f"/{plugin}:process-roadmap phases={selection}" in instructions
+    examples = [shlex.split(line) for line in instructions.splitlines()
+                if "roadmap.py" in line and "--phases" in line and " preview " in line]
+    for argv, client, prefix in zip(examples, ("claude", "codex"), ("${CLAUDE_PLUGIN_ROOT}", "RELEASE"), strict=True):
+        assert argv == [prefix + "/bin/dvt-python", "-I", "-B", prefix + "/skills/process-roadmap/scripts/roadmap.py",
+                        "--phases", selection, "preview", "--harness", client]
+        command = [arg.replace(prefix, str(release)) for arg in argv]
+        for saved, provider, error in (("phase", plugin, None), ("milestone", plugin, "workflow-conflict"),
+                                       ("phase", next(p for p in PLUGINS if p != plugin), "workflow-conflict")):
+            route = dict(version=1, workflow=saved, providers={client: provider},
+                         delivery={"claude": "plugin", "codex": "plugin"})
+            (project / ".devtools/workflow-routing.json").write_text(json.dumps(route))
+            before = feature_snapshot(project)
+            done = subprocess.run(command, cwd=project, env=dict(os.environ, DVT_PYTHON=sys.executable),
+                                  capture_output=True, timeout=30)
+            answer = (2, b"", f"error {error}\n".encode()) if error else (0, expected, b"")
+            assert (done.returncode, done.stdout, done.stderr) == answer
+            assert feature_snapshot(project) == before
+
 
 @pytest.mark.parametrize("plugin", PLUGINS)
 def test_feature_instructions(installed, plugin):
@@ -1752,7 +1780,7 @@ def test_paired_hint_from_header_only(tmp_path, monkeypatch):
     ("process-roadmap-phase", "phase"), ("process-milestone-phase", "milestone"),
     ("dependency-exposure", "phase"),
     ("start-milestone", "milestone"), ("process-milestone", "milestone"),
-    ("process-roadmap", "milestone"),
+    ("process-roadmap", "phase"), ("process-roadmap", "milestone"),
 ])
 def test_paired_workflow_guard(installed, side, entry, mode):
     plugin, root = installed(side)
@@ -1763,7 +1791,14 @@ def test_paired_workflow_guard(installed, side, entry, mode):
     assert "stop" in guard and "without writing" in guard and "verbatim" in guard
     assert ("allowed-tools" in fields) == (entry == "process-roadmap-phase")
     assert (fields.get("disable-model-invocation") == "true") == (mode == "phase" or entry == "process-roadmap")
-    command, = re.findall(r"^(.+setup\.py.* resolve .+)$", guard, re.M)
+    commands = re.findall(r"^(.+setup\.py.* resolve .+)$", guard, re.M)
+    if entry == "process-roadmap":
+        choice = guard.split(commands[0])[0]
+        assert "phases=LIST" in choice and "Reject mixed forms" in choice and "Never run both" in choice
+        assert [shlex.split(line)[-1] for line in commands] == ["phase", "milestone"]
+        command, = [line for line in commands if shlex.split(line)[-1] == mode]
+    else:
+        command, = commands
     args = shlex.split(command)
     assert args == ["${CLAUDE_PLUGIN_ROOT}/bin/dvt-python",
                     "${CLAUDE_PLUGIN_ROOT}/skills/workflow-routing/scripts/setup.py",
