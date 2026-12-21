@@ -1,0 +1,13 @@
+{
+  "action": "adapt",
+  "reason": "Adapt routing.prompt to read the optional selection already bound by phase.state plan_set_id. Keep the hook standalone and exercise the writer in regression tests.",
+  "files": [
+    "skills/workflow-routing/scripts/prompt.py"
+  ],
+  "receipts": [
+    "c9aa48ae953f432bb6bc35eb3b47641f",
+    "e16b2a49cb3449e1a8f4001d15e9058b"
+  ],
+  "version": 1,
+  "id": "28d1d552202f4beb8d8cf7f5b8db2310"
+}

@@ -12289,6 +12289,23 @@
         "stdout": ""
       }
     },
+    "17ca8136c1d4db3e405330b54448afb19056ca91c5d17cf901c21a2725f721c9": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 244, roadmap_gate at base line 801. Retain the approved plan inventory and committed byte checks for both manifest formats. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "17cb32e92474383c11e48fc313243732a7fde0381a4dc21ae9fbc6f850e9b380": {
       "base": {
         "argv": [
@@ -60308,6 +60325,23 @@
         "stdout": ""
       }
     },
+    "73fdd8845a4829676d33ca409033a2489f27964dd0adf741bd3e7040d3c57ed2": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 244, roadmap_gate at base line 789. Retain committed roadmap fact lookup and branch checks before reading the plan-set pointer. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "740dcb96342b85e89538ebf38e41c346e59f523bec0fb7f96a8987840cbe5fa2": {
       "base": {
         "argv": [
@@ -76555,6 +76589,23 @@
         "stdout": ""
       }
     },
+    "921122e3166792976fcf5dfa7685e64f594b8334d735342d969512ccb1e5617e": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 244, roadmap_gate at base line 836. Validate the pointer before reading its manifest and compare it with the identity recomputed from the plans and optional prerequisite digest. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
     "9212a6526d407e71200f0bcd9c2b0de069cf6fd097bd92135b9c64413d5c5a0d": {
       "base": {
         "argv": [
@@ -78199,6 +78250,23 @@
     },
     "955037e3ad26f5bba42000b69ecb61fedc1af26700820d729e5605b2a99834b5": {
       "disposition": "Probes.install at 1183, diagnose. Send an absent revision through the installed CLI. Require exit 2, no report and the fixed target diagnostic. The build checks package output. The dvtp preview_install scenario exercises the installed doctor separately.",
+      "head": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      }
+    },
+    "955041f42737548788dd4eba74497dda104530fcf24e12f396fb4062e5e9abe0": {
+      "base": {
+        "argv": [
+          "--check"
+        ],
+        "expect": 0,
+        "stdout": ""
+      },
+      "disposition": "Issue 244, roadmap_gate at base line 841. Keep exact manifest fields and require integer version 1. Accept prerequisites_sha256 only as a lowercase SHA-256 digest bound to the pointer. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
       "head": {
         "argv": [
           "--check"
