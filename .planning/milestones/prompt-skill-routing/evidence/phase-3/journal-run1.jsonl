@@ -1,0 +1,15 @@
+{"v":1,"kind":"receipt","turn":"4cb2a70e0d58e33a","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","ordinal":1,"workflow":"milestone","phase":"unknown","gate":"unknown","previous":null,"at":1797782242,"explicit":"components"}
+{"v":1,"kind":"tool","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","at":1797782248,"tool":"Grep"}
+{"v":1,"kind":"tool","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","at":1797782248,"tool":"Glob"}
+{"v":1,"kind":"tool","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","at":1797782249,"tool":"Glob"}
+{"v":1,"kind":"tool","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","at":1797782250,"tool":"Read"}
+{"v":1,"kind":"tool","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","at":1797782251,"tool":"Grep"}
+{"v":1,"kind":"stop","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","at":1797782255}
+{"v":1,"kind":"receipt","turn":"6d9172c687e2c0cb","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","ordinal":2,"workflow":"milestone","phase":"unknown","gate":"unknown","previous":null,"at":1797782256}
+{"v":1,"kind":"stop","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","at":1797782259}
+{"v":1,"kind":"receipt","turn":"04e351c98723a72c","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","ordinal":3,"workflow":"milestone","phase":"unknown","gate":"unknown","previous":null,"at":1797782259}
+{"v":1,"kind":"stop","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","at":1797782260}
+{"v":1,"kind":"receipt","turn":"3a5def1d87c4219b","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","ordinal":4,"workflow":"milestone","phase":"unknown","gate":"unknown","previous":null,"at":1797782261}
+{"v":1,"kind":"tool","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","at":1797782262,"tool":"Glob"}
+{"v":1,"kind":"tool","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","at":1797782263,"tool":"Read"}
+{"v":1,"kind":"stop","session":"bea1211d913015cb","harness":"claude","worktree":"ba26799e123ffec1","at":1797782264}

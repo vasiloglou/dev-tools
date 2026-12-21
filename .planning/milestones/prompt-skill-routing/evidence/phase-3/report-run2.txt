@@ -1,0 +1,8 @@
+claude declared=components used=components tools=Bash,Bash,Bash,Read verdict=routed
+claude declared=continue:components used=- tools=Bash verdict=routed
+claude declared=none used=- tools=Bash verdict=lane
+claude declared=read-only used=- tools=Bash,Read verdict=read-only
+codex declared=- used=components tools=Skill,Bash,Bash,Bash,Bash,Bash,Bash,Bash,Bash,Bash verdict=unrouted
+codex declared=- used=- tools=Bash,Bash verdict=unrouted
+codex declared=- used=- tools=Bash verdict=unrouted
+codex declared=- used=- tools=Bash,Bash verdict=unrouted

@@ -1000,37 +1000,48 @@ def verdict(turn):
         return "gate-skipped"
     declared, codex = turn.get("declared"), turn.get("harness") == "codex"
     tools, used, at = turn.get("tools") or [], turn.get("used") or [], turn.get("declared_at_index")
+    opaque = ("Bash", "other") if codex else ()
     if declared is not None and at is not None and any(
-            t not in READ_TOOLS and not (codex and t == "Bash") for t in tools[:at]):
+            t not in READ_TOOLS and t not in opaque for t in tools[:at]):
         return "late-route"
     if declared is None:
         return "unrouted"
     if turn.get("explicit") and declared != turn["explicit"]:
         return "mismatch"
-    pre_bash = codex and at is not None and "Bash" in tools[:at]
+    pre_opaque = bool(opaque and at is not None and any(t in opaque for t in tools[:at]))
     if declared in ("read-only", "clarify"):
         non_read = [t for i, t in enumerate(tools) if t not in READ_TOOLS and not (i == at and t == "Bash")]
-        if used or any(not (codex and t == "Bash") for t in non_read):
+        if used or any(t not in opaque for t in non_read):
             return "mismatch"
         return "unobservable" if non_read else declared
     if declared == "none":
-        return "mismatch" if used else ("unobservable" if pre_bash else "lane")
+        return "mismatch" if used else ("unobservable" if pre_opaque else "lane")
+    has_other = codex and "other" in tools
     if declared.startswith("continue:"):
         target = declared.removeprefix("continue:")
         if any(s != target for s in used):
             return "mismatch"
         ok = bool(target and (target in used or turn.get("previous") == target))
-        return ("unobservable" if pre_bash else "routed") if ok else "mismatch"
+        if ok:
+            return "unobservable" if pre_opaque else "routed"
+        return "unobservable" if target and not used and has_other else "mismatch"
     ok = declared in used and all(s == declared for s in used)
-    return ("unobservable" if pre_bash else "routed") if ok else "mismatch"
+    if ok:
+        return "unobservable" if pre_opaque else "routed"
+    return "unobservable" if not used and has_other else "mismatch"
 
 
 def _active_skill(turn):
     if turn["used"]:
         return turn["used"][-1]
+    if not turn.get("stopped"):
+        return None
+    v = verdict(turn)
     d = turn.get("declared")
-    if turn.get("stopped") and isinstance(d, str) and d.startswith("continue:") and verdict(turn) == "routed":
+    if isinstance(d, str) and d.startswith("continue:") and v == "routed":
         return d.removeprefix("continue:")
+    if v in ("lane", "read-only", "clarify"):
+        return turn.get("previous")
     return None
 
 

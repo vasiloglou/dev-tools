@@ -1095,7 +1095,7 @@ def test_p2_r1_f5_codex_receipt_without_observers_issues_no_token_or_journal(pro
 
 
 def test_p2_r1_f6_codex_skills_read_journaled_as_other(project, install):  # noqa: F811
-    """P2-R1 F6: a Codex tool named skills.read is journaled as other."""
+    """P2-R1 F6 / close-r1 F5: Codex skills.read is journaled as other; because Codex cannot observe what other did, read-only and pre-declare turns report unobservable instead of mismatch or late-route."""
     s = codex_opted_in(project, install)
     codex_declare(s, s.submit("What does this module do?"), "read-only")
     s.tool("skills.read", {"skill": ISSUE})
@@ -1113,8 +1113,8 @@ def test_p2_r1_f6_codex_skills_read_journaled_as_other(project, install):  # noq
     assert tool_names.count("other") == 2
     turns = report(project)["turns"]
     assert [(t["tools"], t["verdict"]) for t in turns] == [
-        (["Bash", "other"], "mismatch"),
-        (["other", "Bash", "Skill"], "late-route"),
+        (["Bash", "other"], "unobservable"),
+        (["other", "Bash", "Skill"], "unobservable"),
     ]
 
 
@@ -1225,3 +1225,102 @@ def test_directive_requires_every_turn_and_uses_dvt_python(project, install, har
     check_common(ctx3["route"])
     assert f"--route continue:{ISSUE} (default for follow-up; or <skill|read-only|clarify|none>)." in ctx3["route"]
     s.stop()
+
+
+# --- Close review round close-r1: F10 and F5 -------------------------------------
+
+
+def test_close_r1_f10_follow_up_keeps_active_skill_across_no_skill_turns(project, install):  # noqa: F811
+    """Close-r1 F10: lane, read-only and clarify turns keep previous active skill; mismatch drops it."""
+    s_none = opted_in(project, install)
+    declare(s_none, s_none.submit("File an issue."), ISSUE)
+    s_none.tool("Skill", {"skill": ISSUE})
+    s_none.stop()
+    declare(s_none, s_none.submit("Keep going."), f"continue:{ISSUE}")
+    s_none.stop()
+    declare(s_none, s_none.submit("ok, thanks"), "none")
+    s_none.stop()
+    tok_after_none = s_none.submit("Now finish the issue.")
+    declare(s_none, tok_after_none, f"continue:{ISSUE}")
+    s_none.stop()
+
+    s_ro = Session(project)
+    declare(s_ro, s_ro.submit("File an issue."), ISSUE)
+    s_ro.tool("Skill", {"skill": ISSUE})
+    s_ro.stop()
+    declare(s_ro, s_ro.submit("Keep going."), f"continue:{ISSUE}")
+    s_ro.stop()
+    declare(s_ro, s_ro.submit("What does this do?"), "read-only")
+    s_ro.tool("Read", {"file_path": "README.md"})
+    s_ro.stop()
+    tok_after_ro = s_ro.submit("Now finish the issue.")
+    declare(s_ro, tok_after_ro, f"continue:{ISSUE}")
+    s_ro.stop()
+
+    s_clarify = Session(project)
+    declare(s_clarify, s_clarify.submit("File an issue."), ISSUE)
+    s_clarify.tool("Skill", {"skill": ISSUE})
+    s_clarify.stop()
+    declare(s_clarify, s_clarify.submit("Which file?"), "clarify")
+    s_clarify.stop()
+    tok_after_clarify = s_clarify.submit("That one.")
+    declare(s_clarify, tok_after_clarify, f"continue:{ISSUE}")
+    s_clarify.stop()
+
+    s_mismatch = Session(project)
+    declare(s_mismatch, s_mismatch.submit("File an issue."), ISSUE)
+    s_mismatch.tool("Skill", {"skill": ISSUE})
+    s_mismatch.stop()
+    declare(s_mismatch, s_mismatch.submit("What does this do?"), "read-only")
+    s_mismatch.tool("Edit", {"file_path": "README.md"})
+    s_mismatch.stop()
+    tok_after_mismatch = s_mismatch.submit("Keep going.")
+    declare(s_mismatch, tok_after_mismatch, f"continue:{ISSUE}")
+    s_mismatch.stop()
+
+    rows = [json.loads(line) for line in (journal(project) / "turns.jsonl").read_text().splitlines()]
+    receipts = {r["turn"]: r["previous"] for r in rows if r["kind"] == "receipt"}
+    assert receipts[tok_after_none] == ISSUE
+    assert receipts[tok_after_ro] == ISSUE
+    assert receipts[tok_after_clarify] == ISSUE
+    assert receipts[tok_after_mismatch] is None
+    assert verdicts(project) == [
+        "routed", "routed", "lane", "routed",
+        "routed", "routed", "read-only", "routed",
+        "routed", "clarify", "routed",
+        "routed", "mismatch", "mismatch",
+    ]
+
+
+def test_close_r1_f5_codex_other_tool_unobservable(project, install):  # noqa: F811
+    """Close-r1 F5: Codex other tool reports unobservable on skill, continue and read-only turns; Claude stays mismatch."""
+    args, locators = install("milestone", "plugin", "plugin")
+    check_exit(setup(project, "apply", *args), 0)
+    plugin_root = locators[locators.index("--codex-plugin-root") + 1]
+    codex_s, claude_s = CodexSession(project, plugin_root), Session(project)
+
+    tok1 = codex_s.submit("File an issue.")
+    check_exit(codex_route(project, "declare", "--token", tok1, "--route", ISSUE, thread=codex_s.id), 0)
+    codex_s.tool("skills.read", {"skill": ISSUE})
+    codex_s.stop()
+
+    tok2 = codex_s.submit("Keep going.")
+    codex_declare(codex_s, tok2, f"continue:{ISSUE}")
+    codex_s.tool("bad tool!", {})
+    codex_s.stop()
+
+    codex_declare(codex_s, codex_s.submit("What does this module do?"), "read-only")
+    codex_s.tool("bad tool!", {})
+    codex_s.stop()
+
+    declare(claude_s, claude_s.submit("File an issue."), ISSUE)
+    claude_s.tool("bad tool!", {})
+    claude_s.stop()
+
+    turns = report(project)["turns"]
+    assert [(t["harness"], t["declared"], t["tools"], t["verdict"]) for t in turns] == [
+        ("codex", ISSUE, ["other"], "unobservable"),
+        ("codex", f"continue:{ISSUE}", ["Bash", "other"], "unobservable"),
+        ("codex", "read-only", ["Bash", "other"], "unobservable"),
+        ("claude", ISSUE, ["Bash", "other"], "mismatch"),
+    ]

@@ -1,0 +1,2 @@
+claude declared=- used=components tools=Grep,Grep,Read,Grep verdict=unrouted
+claude declared=- used=- tools=- verdict=unrouted

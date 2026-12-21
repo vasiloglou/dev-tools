@@ -1,0 +1,53 @@
+{
+  "base": null,
+  "base_commit": null,
+  "claims": [],
+  "created": "2026-12-21T00:15:03.589244+00:00",
+  "deleted": [],
+  "dirty": false,
+  "files": [
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/prompt-skill-routing-plan.md",
+      "sha256": "8287e4e3487e7a25cdd7861eca188441b30e377cda5ebda3e5741dcfc5d8aa6e"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/001-plan.md",
+      "sha256": "c80080f1181b6edab49e65b3ee87419d4dd2c67f13c931be192d1d3aab6614c8"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/002-phase-1.md",
+      "sha256": "7f7264e472e480702b45141bcd154ace9de3087c2ac21cfa08dfcc42a4fe5a3c"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/003-phase-2.md",
+      "sha256": "96d7a829f96da3111039cfd60ec4b3a5dd08cb74552688b5f4ce1000e4347d0c"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/004-phase-3.md",
+      "sha256": "5064fe0fce8d047e1e75ba5e75215be4020ed1f5453df29dcc856d136eed8883"
+    },
+    {
+      "path": ".planning/milestones/prompt-skill-routing/notes/auto-intake.md",
+      "sha256": "3cd231259d1d8649ebe9dff0af6d07f2b70102e33f6ca179186d554fe54b1133"
+    },
+    {
+      "path": "skills/workflow-routing/scripts/prompt.py",
+      "sha256": "eb5c07c34c11a4fc6cc21cc15b464cf28760d39a52af86c3b4d9f8a5363546ac"
+    },
+    {
+      "path": "skills/workflow-routing/SKILL.md",
+      "sha256": "c4f7308a77c91e18318207a5f79ddfdd5cd166f4a299daae821763788d38f712"
+    },
+    {
+      "path": "docs/adopt.html",
+      "sha256": "5f31cb524cc9dbefaa1221f08dee8b018ef302f3a3726ffb4085d32be0e6b162"
+    }
+  ],
+  "head": "8da45d41899377709ef864e92ccdc947f2fbbd5b",
+  "left_out": [],
+  "notes": [],
+  "pr": null,
+  "question": "Against the plan's completion predicates, obligations O1 to O10 and C1, as narrowed by the owner's rulings in auto-intake.md, does the code at this revision and the evidence in the four records establish that issue 233 is met: every prompt gets a turn token and route directive, the journal judges whether the declared route matched the observed skill use in Claude Code and Codex without keeping prompt text, and the live rehearsal shows follow-ups and read-only questions routed? Name any record claim the code or evidence does not support, and any obligation left without a check.",
+  "subject": "close",
+  "version": 1
+}

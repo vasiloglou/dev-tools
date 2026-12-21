@@ -1,0 +1,4 @@
+codex declared=- used=components tools=Skill,Bash,Bash,Bash,Bash,Bash,Bash,Bash,Bash,Bash verdict=unrouted
+codex declared=continue:components used=- tools=Bash,Bash verdict=routed
+codex declared=none used=- tools=Bash verdict=lane
+codex declared=read-only used=- tools=Bash,Bash verdict=unobservable
