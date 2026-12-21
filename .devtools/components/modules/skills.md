@@ -2693,12 +2693,12 @@ Read worktree-bound context, guard native writes, and maintain the turn-route le
 | `commit_file(root, revision, path)` | function | 1336 | Read bounded regular blob bytes from a Git revision. |
 | `plan_approval_revision(root, planning, head, phase)` | function | 1349 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
 | `roadmap_gate(root, planning, head)` | function | 1385 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
-| `milestone_gate(root, planning, head)` | function | 1449 | Recognize the existing revision-scoped delegated spec gate convention. |
-| `patch_targets(command)` | function | 1502 | Validate the full native patch structure before accepting any target. |
-| `native_targets(root, event, harness)` | function | 1534 | (no docstring) |
-| `write_guard(event, harness, script)` | function | 1570 | (no docstring) |
-| `timeout(_signal, _frame)` | function | 1621 | (no docstring) |
-| `main(argv)` | function | 1625 | (no docstring) |
+| `milestone_gate(root, planning, head)` | function | 1461 | Recognize the existing revision-scoped delegated spec gate convention. |
+| `patch_targets(command)` | function | 1514 | Validate the full native patch structure before accepting any target. |
+| `native_targets(root, event, harness)` | function | 1546 | (no docstring) |
+| `write_guard(event, harness, script)` | function | 1582 | (no docstring) |
+| `timeout(_signal, _frame)` | function | 1633 | (no docstring) |
+| `main(argv)` | function | 1637 | (no docstring) |
 
 ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
 Components: routing.setup

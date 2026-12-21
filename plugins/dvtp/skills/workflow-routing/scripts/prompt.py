@@ -1433,13 +1433,25 @@ def roadmap_gate(root, planning, head):
                 return message, planning_files, phase
             files[path.name] = hashlib.sha256(body).hexdigest()
         if phase in pointers:
-            digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
-            if pointers[phase] != digest:
+            digest = pointers[phase]
+            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
                 return message, planning_files, phase
             manifest = next(iter(paths)).parent / f"{phase}-EVIDENCE" / "dedup" / "plan-sets" / f"{digest}.json"
             raw = committed(root, manifest)
-            if (bounded_file(root, manifest) != raw or json.loads(raw, object_pairs_hook=unique_object)
-                    != {"version": 1, "phase": phase, "files": files}):
+            if bounded_file(root, manifest) != raw:
+                return message, planning_files, phase
+            record = json.loads(raw, object_pairs_hook=unique_object)
+            # Match phase_tool.plan_set_id in this standalone hook. Older approvals bind only files.
+            expected = {"version": 1, "phase": phase, "files": files}
+            bound = files
+            if isinstance(record, dict) and "prerequisites_sha256" in record:
+                selection = record["prerequisites_sha256"]
+                if not isinstance(selection, str) or not re.fullmatch(r"[0-9a-f]{64}", selection):
+                    return message, planning_files, phase
+                expected["prerequisites_sha256"] = selection
+                bound = {"files": files, "prerequisites_sha256": selection}
+            if (record != expected or type(record["version"]) is not int
+                    or hashlib.sha256(json.dumps(bound, sort_keys=True).encode()).hexdigest() != digest):
                 return message, planning_files, phase
     except LOOKUP_ERRORS:
         return message, planning_files, phase

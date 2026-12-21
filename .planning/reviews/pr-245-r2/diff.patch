@@ -1,0 +1,1578 @@
+diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
+index e8d24fc6..537c5e1d 100644
+--- a/.devtools/components/COMPONENTS.md
++++ b/.devtools/components/COMPONENTS.md
+@@ -869,7 +869,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
+ - reread: 2026-12-17. Ask for the decision or procedural scope before coding and verified outcomes at completion.
+ 
+ ### routing.prompt
+-- does: Report historical closes from private verifier receipts, explicit legacy rulings or owner-approved procedural closes bound to the plan digest while keeping current phase authority independent. Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Accept paired backticks around auto=true in delegated approvals and diagnose guard inputs over 1 MiB. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Resolve committed roadmap plan and delegated milestone spec gates for PreToolUse. Guard supported native write destinations and permit complete planning-only operations while a known approval is pending. Keep model text out of policy inputs and results. Verify the committed plan-set digest when present, otherwise bind the plan inventory to the original approval transition across progress updates. Recognize registered branches and later roadmap statuses, workspace aliases and wrapped milestone approvals. Match each delegated ruling to its own added lines in the current revision. Read branch registrations as plain, single-quoted or double-quoted JSON with optional comments. Decode quoted branch values, validate registration comments and reject quoted scalar gates and require complete items in inline gate lists while preserving quoted hashes. Resolve phase ownership with phase_branch_owner using Unicode decimal segments and a Git-validated prefix. Enforce explicit registrations even when the primary branch is absent or empty.
++- does: Report historical closes from private verifier receipts, explicit legacy rulings or owner-approved procedural closes bound to the plan digest while keeping current phase authority independent. Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Accept paired backticks around auto=true in delegated approvals and diagnose guard inputs over 1 MiB. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Resolve committed roadmap plan and delegated milestone spec gates for PreToolUse. Guard supported native write destinations and permit complete planning-only operations while a known approval is pending. Keep model text out of policy inputs and results. Verify the committed plan-set digest against the files and any prerequisite selection. Without a plan-set pointer, bind the plan inventory to the original approval transition across progress updates. Recognize registered branches and later roadmap statuses, workspace aliases and wrapped milestone approvals. Match each delegated ruling to its own added lines in the current revision. Read branch registrations as plain, single-quoted or double-quoted JSON with optional comments. Decode quoted branch values, validate registration comments and reject quoted scalar gates and require complete items in inline gate lists while preserving quoted hashes. Resolve phase ownership with phase_branch_owner using Unicode decimal segments and a Git-validated prefix. Enforce explicit registrations even when the primary branch is absent or empty.
+ - verbs: read prompt hook context, bind worktree state, observe milestone record, verify committed phase approval, guard native write destinations, check callback provider
+ - status: canonical
+ - modules: skills/workflow-routing/scripts/prompt.py
+diff --git a/.devtools/components/decisions/28d1d552202f4beb8d8cf7f5b8db2310.json b/.devtools/components/decisions/28d1d552202f4beb8d8cf7f5b8db2310.json
+new file mode 100644
+index 00000000..12621ba7
+--- /dev/null
++++ b/.devtools/components/decisions/28d1d552202f4beb8d8cf7f5b8db2310.json
+@@ -0,0 +1,13 @@
++{
++  "action": "adapt",
++  "reason": "Adapt routing.prompt to read the optional selection already bound by phase.state plan_set_id. Keep the hook standalone and exercise the writer in regression tests.",
++  "files": [
++    "skills/workflow-routing/scripts/prompt.py"
++  ],
++  "receipts": [
++    "c9aa48ae953f432bb6bc35eb3b47641f",
++    "e16b2a49cb3449e1a8f4001d15e9058b"
++  ],
++  "version": 1,
++  "id": "28d1d552202f4beb8d8cf7f5b8db2310"
++}
+diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
+index 5142c130..878ad046 100644
+--- a/.devtools/components/modules/skills.md
++++ b/.devtools/components/modules/skills.md
+@@ -2673,12 +2673,12 @@ Read worktree-bound context and guard supported native write requests.
+ | `commit_file(root, revision, path)` | function | 734 | Read bounded regular blob bytes from a Git revision. |
+ | `plan_approval_revision(root, planning, head, phase)` | function | 747 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
+ | `roadmap_gate(root, planning, head)` | function | 783 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
+-| `milestone_gate(root, planning, head)` | function | 847 | Recognize the existing revision-scoped delegated spec gate convention. |
+-| `patch_targets(command)` | function | 900 | Validate the full native patch structure before accepting any target. |
+-| `native_targets(root, event, harness)` | function | 932 | (no docstring) |
+-| `write_guard(event, harness, script)` | function | 968 | (no docstring) |
+-| `timeout(_signal, _frame)` | function | 1013 | (no docstring) |
+-| `main()` | function | 1017 | (no docstring) |
++| `milestone_gate(root, planning, head)` | function | 859 | Recognize the existing revision-scoped delegated spec gate convention. |
++| `patch_targets(command)` | function | 912 | Validate the full native patch structure before accepting any target. |
++| `native_targets(root, event, harness)` | function | 944 | (no docstring) |
++| `write_guard(event, harness, script)` | function | 980 | (no docstring) |
++| `timeout(_signal, _frame)` | function | 1025 | (no docstring) |
++| `main()` | function | 1029 | (no docstring) |
+ 
+ ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
+ Components: routing.setup
+diff --git a/.devtools/components/receipts/c9aa48ae953f432bb6bc35eb3b47641f.json b/.devtools/components/receipts/c9aa48ae953f432bb6bc35eb3b47641f.json
+new file mode 100644
+index 00000000..c3458b4d
+--- /dev/null
++++ b/.devtools/components/receipts/c9aa48ae953f432bb6bc35eb3b47641f.json
+@@ -0,0 +1,81 @@
++{
++  "query": "roadmap gate prompt guard plan approval",
++  "time": "2026-12-21T05:01:21.886977+00:00",
++  "head": "3215b1d28d1f0c27a2ec017c5e8fa95af6d464c9",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/ci_matrix.py",
++    "devtools/comparison_dashboard.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/codex_hooks.py",
++    "skills/coders/scripts/trial_comparison.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/audit.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/feature_choices.py",
++    "skills/commit-checks/scripts/governed.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/commit-checks/scripts/regex_review.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dependency-exposure/scripts/partition_forecast.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/local_review.py",
++    "skills/milestone/process-phase/scripts/milestone_grants.py",
++    "skills/milestone/process-phase/scripts/milestone_intake.py",
++    "skills/milestone/process-phase/scripts/milestone_permissions.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/milestone/process-roadmap/scripts/dispatch.py",
++    "skills/milestone/process-roadmap/scripts/roadmap.py",
++    "skills/milestone/process-roadmap/scripts/worker.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "component",
++      "id": "routing.prompt"
++    },
++    {
++      "kind": "module",
++      "id": "skills/workflow-routing/scripts/prompt.py",
++      "symbols": [
++        "skills.workflow-routing.scripts.prompt.roadmap_gate",
++        "skills.workflow-routing.scripts.prompt.plan_approval_revision",
++        "skills.workflow-routing.scripts.prompt.roadmap_facts",
++        "skills.workflow-routing.scripts.prompt._record_pairs",
++        "skills.workflow-routing.scripts.prompt.opt_in"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "c9aa48ae953f432bb6bc35eb3b47641f"
++}
+diff --git a/.devtools/components/receipts/e16b2a49cb3449e1a8f4001d15e9058b.json b/.devtools/components/receipts/e16b2a49cb3449e1a8f4001d15e9058b.json
+new file mode 100644
+index 00000000..9afbc8fb
+--- /dev/null
++++ b/.devtools/components/receipts/e16b2a49cb3449e1a8f4001d15e9058b.json
+@@ -0,0 +1,77 @@
++{
++  "query": "roadmap_gate plan_set_id manifest prerequisites",
++  "time": "2026-12-21T05:01:11.806437+00:00",
++  "head": "3215b1d28d1f0c27a2ec017c5e8fa95af6d464c9",
++  "modules": [
++    "devtools/build_plugins.py",
++    "devtools/ci_matrix.py",
++    "devtools/comparison_dashboard.py",
++    "devtools/from_gsd.py",
++    "devtools/ontology_snapshot.py",
++    "devtools/plugin_parity.py",
++    "devtools/release_plugins.py",
++    "devtools/sync.py",
++    "skills/coders/scripts/coders_tool.py",
++    "skills/coders/scripts/codex_hooks.py",
++    "skills/coders/scripts/trial_comparison.py",
++    "skills/coders/scripts/usage_accounting.py",
++    "skills/coders/scripts/usage_capture.py",
++    "skills/coders/scripts/usage_controller.py",
++    "skills/commit-checks/scripts/audit.py",
++    "skills/commit-checks/scripts/check.py",
++    "skills/commit-checks/scripts/feature_choices.py",
++    "skills/commit-checks/scripts/governed.py",
++    "skills/commit-checks/scripts/install.py",
++    "skills/commit-checks/scripts/python_contracts.py",
++    "skills/commit-checks/scripts/reach_adopt.py",
++    "skills/commit-checks/scripts/reach_changes.py",
++    "skills/commit-checks/scripts/reach_evidence.py",
++    "skills/commit-checks/scripts/reach_gate.py",
++    "skills/commit-checks/scripts/reach_probe.py",
++    "skills/commit-checks/scripts/reach_upgrade.py",
++    "skills/commit-checks/scripts/regex_review.py",
++    "skills/components/scripts/components_index.py",
++    "skills/components/scripts/ontology_admission.py",
++    "skills/components/scripts/ontology_snapshot.py",
++    "skills/components/scripts/python_reach.py",
++    "skills/components/scripts/rules_check.py",
++    "skills/dependency-exposure/scripts/partition_forecast.py",
++    "skills/dev-handoff/scripts/handoff.py",
++    "skills/disk-cleanup/scripts/disk_cleanup.py",
++    "skills/milestone/process-phase/scripts/local_review.py",
++    "skills/milestone/process-phase/scripts/milestone_grants.py",
++    "skills/milestone/process-phase/scripts/milestone_intake.py",
++    "skills/milestone/process-phase/scripts/milestone_permissions.py",
++    "skills/milestone/process-phase/scripts/review_tool.py",
++    "skills/milestone/process-roadmap/scripts/dispatch.py",
++    "skills/milestone/process-roadmap/scripts/roadmap.py",
++    "skills/milestone/process-roadmap/scripts/worker.py",
++    "skills/phase/process-phase/scripts/coder_pool.py",
++    "skills/phase/process-phase/scripts/codex_gate.py",
++    "skills/phase/process-phase/scripts/milestone_execution.py",
++    "skills/phase/process-phase/scripts/milestone_state.py",
++    "skills/phase/process-phase/scripts/milestone_tests.py",
++    "skills/phase/process-phase/scripts/phase_tool.py",
++    "skills/phase/process-phase/scripts/phase_verification.py",
++    "skills/phase/process-phase/scripts/review_tool.py",
++    "skills/phase/pytest/phase_selection.py",
++    "skills/workflow-routing/scripts/hook_setup.py",
++    "skills/workflow-routing/scripts/prompt.py",
++    "skills/workflow-routing/scripts/setup.py"
++  ],
++  "hits": [
++    {
++      "kind": "module",
++      "id": "skills/phase/process-phase/scripts/phase_tool.py",
++      "symbols": [
++        "skills.phase.process-phase.scripts.phase_tool.plan_set_id",
++        "skills.phase.process-phase.scripts.phase_tool.check_plans",
++        "skills.phase.process-phase.scripts.phase_tool.wave_approved_plan_additions",
++        "skills.phase.process-phase.scripts.phase_tool.roadmap_prerequisites",
++        "skills.phase.process-phase.scripts.phase_tool.pre_catalog_mode"
++      ]
++    }
++  ],
++  "version": 1,
++  "id": "e16b2a49cb3449e1a8f4001d15e9058b"
++}
+diff --git a/.devtools/components/scope-rulings/generated-dvtm.json b/.devtools/components/scope-rulings/generated-dvtm.json
+index fca4a473..c376651a 100644
+--- a/.devtools/components/scope-rulings/generated-dvtm.json
++++ b/.devtools/components/scope-rulings/generated-dvtm.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "plugins/dvtm",
+   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-  "inventory_sha256": "902ff55d9220e4557a34a866ed6d14e3a098678a3c5899bffa5c155efd0df60e"
++  "inventory_sha256": "e94abcc676145ecdde842ac2fb6843d50727f00a0c396213514fdd517946e776"
+ }
+diff --git a/.devtools/components/scope-rulings/generated-dvtp.json b/.devtools/components/scope-rulings/generated-dvtp.json
+index a135e997..99014cd1 100644
+--- a/.devtools/components/scope-rulings/generated-dvtp.json
++++ b/.devtools/components/scope-rulings/generated-dvtp.json
+@@ -4,5 +4,5 @@
+   "owner": "Nikolaos Vasiloglou",
+   "root": "plugins/dvtp",
+   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-  "inventory_sha256": "e3ba18d861fbb6a033d13b131abc639fda85cc63df9d9cc4025d8ce4bca69fc6"
++  "inventory_sha256": "1e1ffde3e4e3bbc0e02104b85aecf9e9b473482cfdcb91b6d2252834e2ce7e01"
+ }
+diff --git a/.devtools/components/scope.json b/.devtools/components/scope.json
+index 5bc9f96f..a1900276 100644
+--- a/.devtools/components/scope.json
++++ b/.devtools/components/scope.json
+@@ -137,16 +137,16 @@
+     {
+       "root": "plugins/dvtm",
+       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-      "inventory_sha256": "902ff55d9220e4557a34a866ed6d14e3a098678a3c5899bffa5c155efd0df60e",
++      "inventory_sha256": "e94abcc676145ecdde842ac2fb6843d50727f00a0c396213514fdd517946e776",
+       "ruling": ".devtools/components/scope-rulings/generated-dvtm.json",
+-      "ruling_sha256": "ce278f3c9835f7b3790aefb892f5c1e1b50102edee0fa0f8e0de46c7cef843d3"
++      "ruling_sha256": "9baf1b670fb06e1b42ac047fd2f4707a49c6c9c69cfdca2ca8e5d81df2e32ede"
+     },
+     {
+       "root": "plugins/dvtp",
+       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
+-      "inventory_sha256": "e3ba18d861fbb6a033d13b131abc639fda85cc63df9d9cc4025d8ce4bca69fc6",
++      "inventory_sha256": "1e1ffde3e4e3bbc0e02104b85aecf9e9b473482cfdcb91b6d2252834e2ce7e01",
+       "ruling": ".devtools/components/scope-rulings/generated-dvtp.json",
+-      "ruling_sha256": "52be20d1583226ea9dfe8a456d012e94663f56b9ab333887c6d7992bbe6cece1"
++      "ruling_sha256": "012f3e9f227f577f3ffb004de8983a7ff6ddb1a346107ce4f7c522c5560b200f"
+     }
+   ]
+ }
+diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
+index 74807f9b..212273bf 100644
+--- a/.devtools/components/verification.json
++++ b/.devtools/components/verification.json
+@@ -1 +1 @@
+-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"ba406987e98bdeed0d34ce38edf04c338ab2d493fae7311412e9d944a309f2f6"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"a2a75caf0c4976b61096640ec6ed871b576f350b04b02d107c44f5d87fa5523c"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"0a2895741d4517afcd7827f9166401c0108d2bce49aed10c0a9ab995e91c64fa"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.dashboard","commits.check","milestone.preview","phase.state","phase.test_selection","plugins.parity","coders.attribution","coders.controller","commits.install","components.index","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"a4cbe14ac190bafeb3590d1c3e2e6508d25aee2988873caff7859e76817396a4"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","cleanup.scan","coders.attribution","commits.install","components.index","components.ontology","components.reach","handoff.notes","milestone.preview","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","plugins.parity","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"8003f57882aaafe1717c2369ad084343ad7018b6ce7514a5cedbe1456705435e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"8dcc20e4f43d3cbdcd5cb9a211b2ad7ce99e8df625e78edf55b6736e6322e840"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.capture","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"ed3553a7d8869f5468d3f8fa2eafef454e8bb206fef2afbed1a523427d2d22ea"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","commits.check","phase.state","coders.capture","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","phase.state","cleanup.scan","components.index","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.ontology","milestone.intake","milestone.preview","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.usage","commits.audit","commits.install","components.reach","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","milestone.grants","plugins.parity","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"18b24fe17930af46181e6b03b69fbc2ea830bc08bdbaf0928c27c3af0f6ebd20"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","routing.setup","cleanup.scan","coders.attribution","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","phase.coder_pool","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.capture","coders.usage","components.reach","handoff.notes","migrate.from_gsd","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"749c6ca8ce8c768404c999422099fb6da762b8ba857de77dc8cba623dd2070eb"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"fcad8a7aa9850f9da934c6bfa7e3fdddf69b6cb73c2721474b40eb1ffaed4ecd"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","phase.test_selection","review.rounds","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"371bd4444dc2fd456a359d521cc40bdc139546a1f89416c5e106664234384bd0"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"51ef664b70becc88ad90e5b308dd4c840342ed5406965abcf524763f91601e3f"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"e6e9ec857d00f2366405579c64c9c28f9475e233f19636e469a3b3c91b8e11b1"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"effe5400500210398a069a6818404110274c5fd82ed1bc07f28ee9b7d5cb292e"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"9d043be718a141e56d13e10422b9953f23f756b29bc1f6467c27690fb12eac72","version":1}
++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"ba406987e98bdeed0d34ce38edf04c338ab2d493fae7311412e9d944a309f2f6"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"a2a75caf0c4976b61096640ec6ed871b576f350b04b02d107c44f5d87fa5523c"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"0a2895741d4517afcd7827f9166401c0108d2bce49aed10c0a9ab995e91c64fa"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.dashboard","commits.check","milestone.preview","phase.state","phase.test_selection","plugins.parity","coders.attribution","coders.controller","commits.install","components.index","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"a4cbe14ac190bafeb3590d1c3e2e6508d25aee2988873caff7859e76817396a4"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","cleanup.scan","coders.attribution","commits.install","components.index","components.ontology","components.reach","handoff.notes","milestone.preview","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","plugins.parity","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"8003f57882aaafe1717c2369ad084343ad7018b6ce7514a5cedbe1456705435e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"8dcc20e4f43d3cbdcd5cb9a211b2ad7ce99e8df625e78edf55b6736e6322e840"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"5bedf23e94f83bdc4186d42b055d8f4ef7d5a4f9660f5f69c87eac06fe482347"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","commits.check","commits.install","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.capture","coders.usage","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"ed3553a7d8869f5468d3f8fa2eafef454e8bb206fef2afbed1a523427d2d22ea"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","commits.check","phase.state","coders.capture","commits.install","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","phase.state","cleanup.scan","components.index","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.ontology","milestone.intake","milestone.preview","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.usage","commits.audit","commits.install","components.reach","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","milestone.grants","plugins.parity","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"18b24fe17930af46181e6b03b69fbc2ea830bc08bdbaf0928c27c3af0f6ebd20"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","routing.setup","cleanup.scan","coders.attribution","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","phase.coder_pool","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.capture","coders.usage","components.reach","handoff.notes","migrate.from_gsd","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"749c6ca8ce8c768404c999422099fb6da762b8ba857de77dc8cba623dd2070eb"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"fcad8a7aa9850f9da934c6bfa7e3fdddf69b6cb73c2721474b40eb1ffaed4ecd"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","phase.test_selection","review.rounds","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"371bd4444dc2fd456a359d521cc40bdc139546a1f89416c5e106664234384bd0"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"51ef664b70becc88ad90e5b308dd4c840342ed5406965abcf524763f91601e3f"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"14153b7d39c306dbcc2001262bc9e97c82fe65c12900e37b7bb1b37a2777e2ef"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"effe5400500210398a069a6818404110274c5fd82ed1bc07f28ee9b7d5cb292e"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"8cc72888f092972c1eda401096c78a6d5480ba7c37fecc9c2bced97ca4702135","version":1}
+diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
+index fe574919..7b077b79 100644
+--- a/.devtools/reach-evidence.json
++++ b/.devtools/reach-evidence.json
+@@ -10389,6 +10389,23 @@
+         "stdout": ""
+       }
+     },
++    "14126b783f5abf83adcfdea9b15a1e1b856bb79f6aa9e7f149c81e91f6715867": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Issue 244, roadmap_gate at 9a98cf00 line 789. Retain committed roadmap fact lookup and branch checks before reading the plan-set pointer. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "1418bc1cbd508370b80c31b11a38e9fdb22e4801b4f92dd55bee8175a0c291f2": {
+       "base": {
+         "argv": [
+@@ -12238,6 +12255,23 @@
+         "stdout": ""
+       }
+     },
++    "17ab2c9689ee8e0c3e28845761aaf1e5d65c9da9931e2e9e0ebc266d1e2a3e27": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Issue 244, roadmap_gate at 9a98cf00 line 836. Validate the pointer before reading its manifest and compare it with the identity recomputed from the plans and optional prerequisite digest. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "17b4ba6c2e9cc8a8ff3c4ceb74a01031ecb7c6228780f490b7f8beeae01de5cf": {
+       "base": {
+         "argv": [
+@@ -12289,6 +12323,23 @@
+         "stdout": ""
+       }
+     },
++    "17ca8136c1d4db3e405330b54448afb19056ca91c5d17cf901c21a2725f721c9": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Issue 244, roadmap_gate at base line 801. Retain the approved plan inventory and committed byte checks for both manifest formats. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "17cb32e92474383c11e48fc313243732a7fde0381a4dc21ae9fbc6f850e9b380": {
+       "base": {
+         "argv": [
+@@ -60308,6 +60359,23 @@
+         "stdout": ""
+       }
+     },
++    "73fdd8845a4829676d33ca409033a2489f27964dd0adf741bd3e7040d3c57ed2": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Issue 244, roadmap_gate at base line 789. Retain committed roadmap fact lookup and branch checks before reading the plan-set pointer. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "740dcb96342b85e89538ebf38e41c346e59f523bec0fb7f96a8987840cbe5fa2": {
+       "base": {
+         "argv": [
+@@ -76555,6 +76623,23 @@
+         "stdout": ""
+       }
+     },
++    "921122e3166792976fcf5dfa7685e64f594b8334d735342d969512ccb1e5617e": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Issue 244, roadmap_gate at base line 836. Validate the pointer before reading its manifest and compare it with the identity recomputed from the plans and optional prerequisite digest. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "9212a6526d407e71200f0bcd9c2b0de069cf6fd097bd92135b9c64413d5c5a0d": {
+       "base": {
+         "argv": [
+@@ -78207,6 +78292,23 @@
+         "stdout": ""
+       }
+     },
++    "955041f42737548788dd4eba74497dda104530fcf24e12f396fb4062e5e9abe0": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Issue 244, roadmap_gate at base line 841. Keep exact manifest fields and require integer version 1. Accept prerequisites_sha256 only as a lowercase SHA-256 digest bound to the pointer. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "9551d3b7ea50405c61fe6a78ea06fcc2c772960eeb6b1259401e7081cc4d0ac3": {
+       "base": {
+         "argv": [
+@@ -114471,6 +114573,23 @@
+         "stdout": ""
+       }
+     },
++    "d9f29640547b1ed3ddf5a6914592a57ebf521d307b668353acbba9ad3f378dd7": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Issue 244, roadmap_gate at 9a98cf00 line 801. Retain the approved plan inventory and committed byte checks for both manifest formats. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "d9fb90fff10372eedb0b7b3938136afceb64a48c952f513f740c024fbf067fd0": {
+       "base": {
+         "argv": [
+@@ -125351,6 +125470,23 @@
+         "stdout": ""
+       }
+     },
++    "eec4f7a28bd9caf67632616852de360488aeed8837d33e26b561ea2994e1a17f": {
++      "base": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      },
++      "disposition": "Issue 244, roadmap_gate at 9a98cf00 line 841. Keep exact manifest fields and require integer version 1. Accept prerequisites_sha256 only as a lowercase SHA-256 digest bound to the pointer. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
++      "head": {
++        "argv": [
++          "--check"
++        ],
++        "expect": 0,
++        "stdout": ""
++      }
++    },
+     "eec5407bd9f3def80846a9ed3dcbb2c40367108c980358bf32f99599573e1dc9": {
+       "base": {
+         "argv": [
+diff --git a/.planning/reviews/pr-245-r1/BRIEF.md b/.planning/reviews/pr-245-r1/BRIEF.md
+new file mode 100644
+index 00000000..48d39145
+--- /dev/null
++++ b/.planning/reviews/pr-245-r1/BRIEF.md
+@@ -0,0 +1,99 @@
++# Review brief: a pull request
++
++You are an independent reviewer, working in a different tool from the one that produced
++this work. Nothing here asks you to agree with it. Answer from the files themselves, not
++from any summary of them, including this brief's.
++
++## The question
++
++Does the roadmap write guard implement the approval contract for both plan-set formats in issue #244, and what regressions or omissions does this change introduce? Read only. Run no tests or project code on this Mac. Describe concrete inputs for the driver to reproduce on beast-3.
++
++## Claims to test
++
++The author claims what follows. For each, try to show where it is false: a claim is
++met only if you looked for the case that breaks it and did not find one.
++
++- C1. The guard now validates the committed manifest and recomputes the identity using the optional prerequisite digest.
++- C2. It retains branch and committed-file checks and requires integer version 1.
++- C3. Both formats now allow the write.
++- C4. Updated the adoption guide and rebuilt both plugins at 0.2.100.
++- C5. Both installed plugins rejected valid prerequisite-bound approvals.
++
++## The change under review
++
++Pull request #245, https://github.com/vasiloglou/dev-tools/pull/245, at head `f0902fa62634322b2298b965129e5e91035560f1` (base `3215b1d28d1f0c27a2ec017c5e8fa95af6d464c9`). Its diff is `.planning/reviews/pr-245-r1/diff.patch`.
++Your checkout is at that head, so the files in it are the PR's.
++
++## What to read
++
++Paths are relative to the repository root, the directory you start in. Before you rely
++on a file, check its SHA-256 (`shasum -a 256 <path>`); if one differs, say so first in
++your answer: you are not reading the bytes this brief names.
++
++| File | SHA-256 |
++|---|---|
++| `.planning/reviews/pr-245-r1/diff.patch` | `3f1b37fd3aca18ae6289eedeaaac0de8cff8d28b29e77683b761dd14b5ac0212` |
++| `skills/phase/process-phase/scripts/phase_tool.py` | `97bd12936e8436e25abbc84e3a932ff40d1de17a5c1f36bdc07b51daf4192e92` |
++
++You may read anything else in the repository that helps you answer.
++
++## A standing check: code fitted to its examples
++
++Whatever the question above, also look in the code this change adds or changes for a
++solution that handles the examples in its tests and fixtures, and not the whole class of
++input it is given:
++
++- a regular expression, string split, slice or index over structured text (JSON, YAML,
++  TOML, source code, paths, command lines) that a parser or an existing reader in this
++  repository already reads;
++- a pattern over output this project renders itself (a report, a table, a log line), where
++  the code could have been handed the data instead;
++- a pattern fitted to the fixtures: it matches every committed example and fails on a
++  legal input with other whitespace, quoting, casing, nesting, Unicode or a line break;
++- a branch on one literal name, file or message, added to make one case pass;
++- a second matcher for something an existing helper already does.
++
++A regular expression is not a finding in itself: one that states the whole grammar of a
++flat token (an identifier, a version number, a hex digest) is the right tool. For each
++suspect, build a legal input that the tests and fixtures lack and run the code on it.
++Report a finding only with that input: what the code returned and what it should have
++returned. A suspicion with no breaking input is style: label it so. In your list of what
++you checked, name each matcher you tried and the input you tried it with.
++
++Form your initial opinion independently. Compare the diff with its approved baseline.
++For each material new or changed decision, check the following evidence.
++
++- GND-first. Name the decision owner and guarded rule for each changed public outcome.
++  Trace facts to sources. Unless Legacy applies, compare the diff with the declarations
++  even when checks are clean. Challenge a procedural claim. Flag an undeclared policy or
++  ignored verdict with an input and consumer. For an external predicate, inspect the unsupported
++  capability, input and result contracts, unavailable case, scoped ruling and regression.
++- MVP-first. Identify the first real input, public action, expected output and checkpoint.
++  Challenge each prerequisite with an omission result or a scoped constraint.
++- Structured inputs. Follow the existing reader from source bytes to typed values
++  and check each consumer for a second parse of rendered output.
++- General repairs. State the failed invariant. Reproduce the original case, then vary
++  a legal input with the model fixed. For a modeled decision, try a changed model
++  with the original input fixed. Show which public result changes in each challenge.
++- Reuse first. Name the existing component, the search or implementation evidence,
++  and what the change reuses, adapts or adds.
++- Executable evidence. Record independent expected and observed public outcomes for
++  the allowed case, refusal and bypass control. Report missing proof, a second decision
++  owner or a reproduced failure against the affected change in the existing ledger.
++
++## Rules
++
++- Read only. Do not edit, create, stage, commit, push or post anything.
++- Do not open `.env` files, keys, tokens, `auth.json` or any other credential file, and do
++  not print environment variables. If you need one, name it and go on without it.
++- A finding names its file and line and the consequence someone would observe. Run what
++  you can to show it; where you only read, say so.
++
++## What to return
++
++1. Findings, each with an id (F1, F2, ...), file and line, what is wrong, the observable
++   consequence, and how to reproduce it. A finding with no observable consequence is
++   style: label it so.
++2. What you checked and found true.
++3. What you could not check, and why.
++4. A last line: `VERDICT: APPROVE` or `VERDICT: CHANGES_REQUESTED`.
+diff --git a/.planning/reviews/pr-245-r1/FINDINGS.md b/.planning/reviews/pr-245-r1/FINDINGS.md
+new file mode 100644
+index 00000000..e51e9511
+--- /dev/null
++++ b/.planning/reviews/pr-245-r1/FINDINGS.md
+@@ -0,0 +1,22 @@
++# Findings ledger: pr-245-r1
++
++One row per finding the review returned, under the reviewer's own id. Fill every cell:
++
++- Reproduced: yes or no. A finding is believed only once it is reproduced against the bytes.
++- Class: blocking, hardening or completeness, assigned here, not by the reviewer
++  (review-convergence.md).
++- Disposition: fixed, deferred, rejected or open.
++- Repaired at: for a fixed finding, the commit or tag that holds the repaired bytes. Those
++  bytes are unreviewed until a later round reads them; `review_tool.py status` says which.
++- Notes: the regression test for a fixed finding, the target for a deferred one, the reason
++  for a rejected one.
++
++If the review returned no findings, replace the table with the line: No findings.
++
++| Id | Finding | Reproduced | Class | Disposition | Repaired at | Notes |
++|---|---|---|---|---|---|---|
++| F1 | GitHub scope approval omits the PR inventory | yes | blocking | fixed | b2563f5e | At f0902fa6 a clean clone using the repository variable returned ambiguous_scope. The owner approved the original, restored and merged inventories. After appending all three digests, the same admission command with the GitHub list admitted the merged revision. The component checks also accepted the two earlier revisions. |
++| F2 | Missing GND-first classification | no | completeness | rejected | | The driver declared Procedural in the fast-lane response before coding, as components/references/rules.md allows. The approval rule already binds the committed branch and plan set. The standalone reader now decodes both existing identities defined by phase_tool.plan_set_id. The two-plan 16.5 example must allow both formats. No new policy or Boolean binding was introduced. The repair commit repeats the classification. |
++| F3 | The fixture hand-writes approval bytes | yes | completeness | fixed | 44209860 | The compact fixture differed from dedup_publish output. test_guard_plan_set_identity now uses update_frontmatter, dedup_publish and dedup_bytes from each installed plugin. Both prerequisite cases failed at 3215b1d2 for the reported reason. The 101-test guard file exited 0 on beast-3 after integration. |
++| F4 | Guide leaves the digest check ambiguous | yes | completeness | fixed | 44209860 | The two-plan example allowed a bound manifest without CONTEXT.md. The guide now describes the recorded digest and makes clear that the guard does not reconstruct the selection. test_guard_plan_set_identity covers that case. |
++| F5 | Unrelated JSON punctuation was escaped | yes | completeness | fixed | 44209860 | Restored the original UTF-8 apostrophe in the CI shell runner reason. Compared the line with the base and checked parsed JSON equality before regenerating the proof. The merged scope keeps that line and the new inventory from main. |
+diff --git a/.planning/reviews/pr-245-r1/brief.json b/.planning/reviews/pr-245-r1/brief.json
+new file mode 100644
+index 00000000..c5faa506
+--- /dev/null
++++ b/.planning/reviews/pr-245-r1/brief.json
+@@ -0,0 +1,37 @@
++{
++  "base": null,
++  "base_commit": null,
++  "claims": [
++    "The guard now validates the committed manifest and recomputes the identity using the optional prerequisite digest.",
++    "It retains branch and committed-file checks and requires integer version 1.",
++    "Both formats now allow the write.",
++    "Updated the adoption guide and rebuilt both plugins at 0.2.100.",
++    "Both installed plugins rejected valid prerequisite-bound approvals."
++  ],
++  "created": "2026-12-21T05:38:47.893423+00:00",
++  "deleted": [],
++  "dirty": false,
++  "files": [
++    {
++      "path": ".planning/reviews/pr-245-r1/diff.patch",
++      "sha256": "3f1b37fd3aca18ae6289eedeaaac0de8cff8d28b29e77683b761dd14b5ac0212"
++    },
++    {
++      "path": "skills/phase/process-phase/scripts/phase_tool.py",
++      "sha256": "97bd12936e8436e25abbc84e3a932ff40d1de17a5c1f36bdc07b51daf4192e92"
++    }
++  ],
++  "head": "f0902fa62634322b2298b965129e5e91035560f1",
++  "left_out": [],
++  "notes": [],
++  "pr": {
++    "base": "3215b1d28d1f0c27a2ec017c5e8fa95af6d464c9",
++    "head": "f0902fa62634322b2298b965129e5e91035560f1",
++    "number": 245,
++    "title": "Honor prerequisite-bound roadmap approvals in the write guard",
++    "url": "https://github.com/vasiloglou/dev-tools/pull/245"
++  },
++  "question": "Does the roadmap write guard implement the approval contract for both plan-set formats in issue #244, and what regressions or omissions does this change introduce? Read only. Run no tests or project code on this Mac. Describe concrete inputs for the driver to reproduce on beast-3.",
++  "subject": "pr",
++  "version": 1
++}
+diff --git a/.planning/reviews/pr-245-r1/diff.patch b/.planning/reviews/pr-245-r1/diff.patch
+new file mode 100644
+index 00000000..d13c02a9
+--- /dev/null
++++ b/.planning/reviews/pr-245-r1/diff.patch
+@@ -0,0 +1,592 @@
++diff --git a/.devtools/components/COMPONENTS.md b/.devtools/components/COMPONENTS.md
++index 9e01f7f6..0f07aad9 100644
++--- a/.devtools/components/COMPONENTS.md
+++++ b/.devtools/components/COMPONENTS.md
++@@ -868,7 +868,7 @@ a `uses` line; where one script runs another, the subsystems at the end say so.
++ - reread: 2026-12-17. Ask for the decision or procedural scope before coding and verified outcomes at completion.
++ 
++ ### routing.prompt
++-- does: Report historical closes from private verifier receipts, explicit legacy rulings or owner-approved procedural closes bound to the plan digest while keeping current phase authority independent. Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Accept paired backticks around auto=true in delegated approvals and diagnose guard inputs over 1 MiB. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Resolve committed roadmap plan and delegated milestone spec gates for PreToolUse. Guard supported native write destinations and permit complete planning-only operations while a known approval is pending. Keep model text out of policy inputs and results. Verify the committed plan-set digest when present, otherwise bind the plan inventory to the original approval transition across progress updates. Recognize registered branches and later roadmap statuses, workspace aliases and wrapped milestone approvals. Match each delegated ruling to its own added lines in the current revision. Read branch registrations as plain, single-quoted or double-quoted JSON with optional comments. Decode quoted branch values, validate registration comments and reject quoted scalar gates and require complete items in inline gate lists while preserving quoted hashes. Resolve phase ownership with phase_branch_owner using Unicode decimal segments and a Git-validated prefix. Enforce explicit registrations even when the primary branch is absent or empty.
+++- does: Report historical closes from private verifier receipts, explicit legacy rulings or owner-approved procedural closes bound to the plan digest while keeping current phase authority independent. Emit bounded read-only UserPromptSubmit context for the opted-in Git worktree. Accept paired backticks around auto=true in delegated approvals and diagnose guard inputs over 1 MiB. Project roadmap state and revision-scoped milestone records into identifiers and statuses. Resolve committed roadmap plan and delegated milestone spec gates for PreToolUse. Guard supported native write destinations and permit complete planning-only operations while a known approval is pending. Keep model text out of policy inputs and results. Verify the committed plan-set digest against the files and any prerequisite selection. Without a plan-set pointer, bind the plan inventory to the original approval transition across progress updates. Recognize registered branches and later roadmap statuses, workspace aliases and wrapped milestone approvals. Match each delegated ruling to its own added lines in the current revision. Read branch registrations as plain, single-quoted or double-quoted JSON with optional comments. Decode quoted branch values, validate registration comments and reject quoted scalar gates and require complete items in inline gate lists while preserving quoted hashes. Resolve phase ownership with phase_branch_owner using Unicode decimal segments and a Git-validated prefix. Enforce explicit registrations even when the primary branch is absent or empty.
++ - verbs: read prompt hook context, bind worktree state, observe milestone record, verify committed phase approval, guard native write destinations, check callback provider
++ - status: canonical
++ - modules: skills/workflow-routing/scripts/prompt.py
++diff --git a/.devtools/components/decisions/28d1d552202f4beb8d8cf7f5b8db2310.json b/.devtools/components/decisions/28d1d552202f4beb8d8cf7f5b8db2310.json
++new file mode 100644
++index 00000000..12621ba7
++--- /dev/null
+++++ b/.devtools/components/decisions/28d1d552202f4beb8d8cf7f5b8db2310.json
++@@ -0,0 +1,13 @@
+++{
+++  "action": "adapt",
+++  "reason": "Adapt routing.prompt to read the optional selection already bound by phase.state plan_set_id. Keep the hook standalone and exercise the writer in regression tests.",
+++  "files": [
+++    "skills/workflow-routing/scripts/prompt.py"
+++  ],
+++  "receipts": [
+++    "c9aa48ae953f432bb6bc35eb3b47641f",
+++    "e16b2a49cb3449e1a8f4001d15e9058b"
+++  ],
+++  "version": 1,
+++  "id": "28d1d552202f4beb8d8cf7f5b8db2310"
+++}
++diff --git a/.devtools/components/modules/skills.md b/.devtools/components/modules/skills.md
++index 9cc513a8..0e029fda 100644
++--- a/.devtools/components/modules/skills.md
+++++ b/.devtools/components/modules/skills.md
++@@ -2672,12 +2672,12 @@ Read worktree-bound context and guard supported native write requests.
++ | `commit_file(root, revision, path)` | function | 734 | Read bounded regular blob bytes from a Git revision. |
++ | `plan_approval_revision(root, planning, head, phase)` | function | 747 | Find the start of the current approval, ignoring metadata and later lifecycle updates. |
++ | `roadmap_gate(root, planning, head)` | function | 783 | Bind a roadmap plan gate to the status revision, branch and plan bytes. |
++-| `milestone_gate(root, planning, head)` | function | 847 | Recognize the existing revision-scoped delegated spec gate convention. |
++-| `patch_targets(command)` | function | 900 | Validate the full native patch structure before accepting any target. |
++-| `native_targets(root, event, harness)` | function | 932 | (no docstring) |
++-| `write_guard(event, harness, script)` | function | 968 | (no docstring) |
++-| `timeout(_signal, _frame)` | function | 1013 | (no docstring) |
++-| `main()` | function | 1017 | (no docstring) |
+++| `milestone_gate(root, planning, head)` | function | 859 | Recognize the existing revision-scoped delegated spec gate convention. |
+++| `patch_targets(command)` | function | 912 | Validate the full native patch structure before accepting any target. |
+++| `native_targets(root, event, harness)` | function | 944 | (no docstring) |
+++| `write_guard(event, harness, script)` | function | 980 | (no docstring) |
+++| `timeout(_signal, _frame)` | function | 1025 | (no docstring) |
+++| `main()` | function | 1029 | (no docstring) |
++ 
++ ## skills.workflow-routing.scripts.setup — `skills/workflow-routing/scripts/setup.py`
++ Components: routing.setup
++diff --git a/.devtools/components/receipts/c9aa48ae953f432bb6bc35eb3b47641f.json b/.devtools/components/receipts/c9aa48ae953f432bb6bc35eb3b47641f.json
++new file mode 100644
++index 00000000..c3458b4d
++--- /dev/null
+++++ b/.devtools/components/receipts/c9aa48ae953f432bb6bc35eb3b47641f.json
++@@ -0,0 +1,81 @@
+++{
+++  "query": "roadmap gate prompt guard plan approval",
+++  "time": "2026-12-21T05:01:21.886977+00:00",
+++  "head": "3215b1d28d1f0c27a2ec017c5e8fa95af6d464c9",
+++  "modules": [
+++    "devtools/build_plugins.py",
+++    "devtools/ci_matrix.py",
+++    "devtools/comparison_dashboard.py",
+++    "devtools/from_gsd.py",
+++    "devtools/ontology_snapshot.py",
+++    "devtools/plugin_parity.py",
+++    "devtools/release_plugins.py",
+++    "devtools/sync.py",
+++    "skills/coders/scripts/coders_tool.py",
+++    "skills/coders/scripts/codex_hooks.py",
+++    "skills/coders/scripts/trial_comparison.py",
+++    "skills/coders/scripts/usage_accounting.py",
+++    "skills/coders/scripts/usage_capture.py",
+++    "skills/coders/scripts/usage_controller.py",
+++    "skills/commit-checks/scripts/audit.py",
+++    "skills/commit-checks/scripts/check.py",
+++    "skills/commit-checks/scripts/feature_choices.py",
+++    "skills/commit-checks/scripts/governed.py",
+++    "skills/commit-checks/scripts/install.py",
+++    "skills/commit-checks/scripts/python_contracts.py",
+++    "skills/commit-checks/scripts/reach_adopt.py",
+++    "skills/commit-checks/scripts/reach_changes.py",
+++    "skills/commit-checks/scripts/reach_evidence.py",
+++    "skills/commit-checks/scripts/reach_gate.py",
+++    "skills/commit-checks/scripts/reach_probe.py",
+++    "skills/commit-checks/scripts/reach_upgrade.py",
+++    "skills/commit-checks/scripts/regex_review.py",
+++    "skills/components/scripts/components_index.py",
+++    "skills/components/scripts/ontology_admission.py",
+++    "skills/components/scripts/ontology_snapshot.py",
+++    "skills/components/scripts/python_reach.py",
+++    "skills/components/scripts/rules_check.py",
+++    "skills/dependency-exposure/scripts/partition_forecast.py",
+++    "skills/dev-handoff/scripts/handoff.py",
+++    "skills/disk-cleanup/scripts/disk_cleanup.py",
+++    "skills/milestone/process-phase/scripts/local_review.py",
+++    "skills/milestone/process-phase/scripts/milestone_grants.py",
+++    "skills/milestone/process-phase/scripts/milestone_intake.py",
+++    "skills/milestone/process-phase/scripts/milestone_permissions.py",
+++    "skills/milestone/process-phase/scripts/review_tool.py",
+++    "skills/milestone/process-roadmap/scripts/dispatch.py",
+++    "skills/milestone/process-roadmap/scripts/roadmap.py",
+++    "skills/milestone/process-roadmap/scripts/worker.py",
+++    "skills/phase/process-phase/scripts/coder_pool.py",
+++    "skills/phase/process-phase/scripts/codex_gate.py",
+++    "skills/phase/process-phase/scripts/milestone_execution.py",
+++    "skills/phase/process-phase/scripts/milestone_state.py",
+++    "skills/phase/process-phase/scripts/milestone_tests.py",
+++    "skills/phase/process-phase/scripts/phase_tool.py",
+++    "skills/phase/process-phase/scripts/phase_verification.py",
+++    "skills/phase/process-phase/scripts/review_tool.py",
+++    "skills/phase/pytest/phase_selection.py",
+++    "skills/workflow-routing/scripts/hook_setup.py",
+++    "skills/workflow-routing/scripts/prompt.py",
+++    "skills/workflow-routing/scripts/setup.py"
+++  ],
+++  "hits": [
+++    {
+++      "kind": "component",
+++      "id": "routing.prompt"
+++    },
+++    {
+++      "kind": "module",
+++      "id": "skills/workflow-routing/scripts/prompt.py",
+++      "symbols": [
+++        "skills.workflow-routing.scripts.prompt.roadmap_gate",
+++        "skills.workflow-routing.scripts.prompt.plan_approval_revision",
+++        "skills.workflow-routing.scripts.prompt.roadmap_facts",
+++        "skills.workflow-routing.scripts.prompt._record_pairs",
+++        "skills.workflow-routing.scripts.prompt.opt_in"
+++      ]
+++    }
+++  ],
+++  "version": 1,
+++  "id": "c9aa48ae953f432bb6bc35eb3b47641f"
+++}
++diff --git a/.devtools/components/receipts/e16b2a49cb3449e1a8f4001d15e9058b.json b/.devtools/components/receipts/e16b2a49cb3449e1a8f4001d15e9058b.json
++new file mode 100644
++index 00000000..9afbc8fb
++--- /dev/null
+++++ b/.devtools/components/receipts/e16b2a49cb3449e1a8f4001d15e9058b.json
++@@ -0,0 +1,77 @@
+++{
+++  "query": "roadmap_gate plan_set_id manifest prerequisites",
+++  "time": "2026-12-21T05:01:11.806437+00:00",
+++  "head": "3215b1d28d1f0c27a2ec017c5e8fa95af6d464c9",
+++  "modules": [
+++    "devtools/build_plugins.py",
+++    "devtools/ci_matrix.py",
+++    "devtools/comparison_dashboard.py",
+++    "devtools/from_gsd.py",
+++    "devtools/ontology_snapshot.py",
+++    "devtools/plugin_parity.py",
+++    "devtools/release_plugins.py",
+++    "devtools/sync.py",
+++    "skills/coders/scripts/coders_tool.py",
+++    "skills/coders/scripts/codex_hooks.py",
+++    "skills/coders/scripts/trial_comparison.py",
+++    "skills/coders/scripts/usage_accounting.py",
+++    "skills/coders/scripts/usage_capture.py",
+++    "skills/coders/scripts/usage_controller.py",
+++    "skills/commit-checks/scripts/audit.py",
+++    "skills/commit-checks/scripts/check.py",
+++    "skills/commit-checks/scripts/feature_choices.py",
+++    "skills/commit-checks/scripts/governed.py",
+++    "skills/commit-checks/scripts/install.py",
+++    "skills/commit-checks/scripts/python_contracts.py",
+++    "skills/commit-checks/scripts/reach_adopt.py",
+++    "skills/commit-checks/scripts/reach_changes.py",
+++    "skills/commit-checks/scripts/reach_evidence.py",
+++    "skills/commit-checks/scripts/reach_gate.py",
+++    "skills/commit-checks/scripts/reach_probe.py",
+++    "skills/commit-checks/scripts/reach_upgrade.py",
+++    "skills/commit-checks/scripts/regex_review.py",
+++    "skills/components/scripts/components_index.py",
+++    "skills/components/scripts/ontology_admission.py",
+++    "skills/components/scripts/ontology_snapshot.py",
+++    "skills/components/scripts/python_reach.py",
+++    "skills/components/scripts/rules_check.py",
+++    "skills/dependency-exposure/scripts/partition_forecast.py",
+++    "skills/dev-handoff/scripts/handoff.py",
+++    "skills/disk-cleanup/scripts/disk_cleanup.py",
+++    "skills/milestone/process-phase/scripts/local_review.py",
+++    "skills/milestone/process-phase/scripts/milestone_grants.py",
+++    "skills/milestone/process-phase/scripts/milestone_intake.py",
+++    "skills/milestone/process-phase/scripts/milestone_permissions.py",
+++    "skills/milestone/process-phase/scripts/review_tool.py",
+++    "skills/milestone/process-roadmap/scripts/dispatch.py",
+++    "skills/milestone/process-roadmap/scripts/roadmap.py",
+++    "skills/milestone/process-roadmap/scripts/worker.py",
+++    "skills/phase/process-phase/scripts/coder_pool.py",
+++    "skills/phase/process-phase/scripts/codex_gate.py",
+++    "skills/phase/process-phase/scripts/milestone_execution.py",
+++    "skills/phase/process-phase/scripts/milestone_state.py",
+++    "skills/phase/process-phase/scripts/milestone_tests.py",
+++    "skills/phase/process-phase/scripts/phase_tool.py",
+++    "skills/phase/process-phase/scripts/phase_verification.py",
+++    "skills/phase/process-phase/scripts/review_tool.py",
+++    "skills/phase/pytest/phase_selection.py",
+++    "skills/workflow-routing/scripts/hook_setup.py",
+++    "skills/workflow-routing/scripts/prompt.py",
+++    "skills/workflow-routing/scripts/setup.py"
+++  ],
+++  "hits": [
+++    {
+++      "kind": "module",
+++      "id": "skills/phase/process-phase/scripts/phase_tool.py",
+++      "symbols": [
+++        "skills.phase.process-phase.scripts.phase_tool.plan_set_id",
+++        "skills.phase.process-phase.scripts.phase_tool.check_plans",
+++        "skills.phase.process-phase.scripts.phase_tool.wave_approved_plan_additions",
+++        "skills.phase.process-phase.scripts.phase_tool.roadmap_prerequisites",
+++        "skills.phase.process-phase.scripts.phase_tool.pre_catalog_mode"
+++      ]
+++    }
+++  ],
+++  "version": 1,
+++  "id": "e16b2a49cb3449e1a8f4001d15e9058b"
+++}
++diff --git a/.devtools/components/scope-rulings/generated-dvtm.json b/.devtools/components/scope-rulings/generated-dvtm.json
++index e686b7e4..eaf3672a 100644
++--- a/.devtools/components/scope-rulings/generated-dvtm.json
+++++ b/.devtools/components/scope-rulings/generated-dvtm.json
++@@ -4,5 +4,5 @@
++   "owner": "Nikolaos Vasiloglou",
++   "root": "plugins/dvtm",
++   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
++-  "inventory_sha256": "a24036349b24556fdee9d6e43973177f7a6b4677e9ca71fdb8c4e3a82f943499"
+++  "inventory_sha256": "b5945727723b5489fb90f01a98346aafda522b2b73a6ca424852e6f5291b9977"
++ }
++diff --git a/.devtools/components/scope-rulings/generated-dvtp.json b/.devtools/components/scope-rulings/generated-dvtp.json
++index fb0ba23a..d182afbc 100644
++--- a/.devtools/components/scope-rulings/generated-dvtp.json
+++++ b/.devtools/components/scope-rulings/generated-dvtp.json
++@@ -4,5 +4,5 @@
++   "owner": "Nikolaos Vasiloglou",
++   "root": "plugins/dvtp",
++   "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
++-  "inventory_sha256": "0bd5eed6799dc1041ff611c73bb19c713bb9fdbf19cfe764d3c8d9793a0d32d1"
+++  "inventory_sha256": "448b631252a94b8c182073385a5d1d2322ded3e463eb131dbbaa2ab086c4e047"
++ }
++diff --git a/.devtools/components/scope.json b/.devtools/components/scope.json
++index ee58b5a5..2a67af71 100644
++--- a/.devtools/components/scope.json
+++++ b/.devtools/components/scope.json
++@@ -94,7 +94,7 @@
++     },
++     {
++       "root": "devtools/ci_local.sh",
++-      "reason": "The local CI shell runner is outside the Python reader’s language coverage.",
+++      "reason": "The local CI shell runner is outside the Python reader\u2019s language coverage.",
++       "inventory_sha256": "2670cf19da4056d9f67026d75fa9ea993ba7fd148d6fc5319c0e0196870676e3",
++       "ruling": ".devtools/components/scope-rulings/ci-local.json",
++       "ruling_sha256": "e208fef3d33d0040e2e4095eb213fc4be263948c18d9f12a045119d24abec2ca"
++@@ -137,16 +137,16 @@
++     {
++       "root": "plugins/dvtm",
++       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
++-      "inventory_sha256": "a24036349b24556fdee9d6e43973177f7a6b4677e9ca71fdb8c4e3a82f943499",
+++      "inventory_sha256": "b5945727723b5489fb90f01a98346aafda522b2b73a6ca424852e6f5291b9977",
++       "ruling": ".devtools/components/scope-rulings/generated-dvtm.json",
++-      "ruling_sha256": "b92f0c5a879a6cf12fb9d7cf2e53176719895495c4e1051015998eda32da412c"
+++      "ruling_sha256": "eae6b699379cbe4f0e4b8a8b84c4a1bfea4f85864c4ae0113cc42fa0b1fdcca0"
++     },
++     {
++       "root": "plugins/dvtp",
++       "reason": "The plugin builder verifies these generated copies against the indexed skill sources.",
++-      "inventory_sha256": "0bd5eed6799dc1041ff611c73bb19c713bb9fdbf19cfe764d3c8d9793a0d32d1",
+++      "inventory_sha256": "448b631252a94b8c182073385a5d1d2322ded3e463eb131dbbaa2ab086c4e047",
++       "ruling": ".devtools/components/scope-rulings/generated-dvtp.json",
++-      "ruling_sha256": "07506927a552fcd13ebe2953e38e5d5020d075149a1c723f287d9af0be1b1916"
+++      "ruling_sha256": "b444bd6510d528593b756c64cdbf1781db4cf3bf3b3c65afe26092041c28240d"
++     }
++   ]
++ }
++diff --git a/.devtools/components/verification.json b/.devtools/components/verification.json
++index d98e5217..0f208fd5 100644
++--- a/.devtools/components/verification.json
+++++ b/.devtools/components/verification.json
++@@ -1 +1 @@
++-{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"ba406987e98bdeed0d34ce38edf04c338ab2d493fae7311412e9d944a309f2f6"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"a2a75caf0c4976b61096640ec6ed871b576f350b04b02d107c44f5d87fa5523c"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"0a2895741d4517afcd7827f9166401c0108d2bce49aed10c0a9ab995e91c64fa"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.dashboard","commits.check","milestone.preview","phase.state","phase.test_selection","plugins.parity","coders.attribution","coders.controller","commits.install","components.index","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"a4cbe14ac190bafeb3590d1c3e2e6508d25aee2988873caff7859e76817396a4"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","cleanup.scan","coders.attribution","commits.install","components.index","components.ontology","components.reach","handoff.notes","milestone.preview","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","plugins.parity","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"8003f57882aaafe1717c2369ad084343ad7018b6ce7514a5cedbe1456705435e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"8dcc20e4f43d3cbdcd5cb9a211b2ad7ce99e8df625e78edf55b6736e6322e840"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"a49f3235ef7abbf3b86a8742f4f91685905e7bca9ab19c60a2e9bd48e950826d"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","commits.check","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.capture","coders.usage","commits.install","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"ed3553a7d8869f5468d3f8fa2eafef454e8bb206fef2afbed1a523427d2d22ea"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","commits.check","phase.state","coders.capture","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","phase.state","cleanup.scan","components.index","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.ontology","milestone.intake","milestone.preview","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.usage","commits.audit","commits.install","components.reach","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","milestone.grants","plugins.parity","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"18b24fe17930af46181e6b03b69fbc2ea830bc08bdbaf0928c27c3af0f6ebd20"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","routing.setup","cleanup.scan","coders.attribution","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","phase.coder_pool","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.capture","coders.usage","components.reach","handoff.notes","migrate.from_gsd","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"749c6ca8ce8c768404c999422099fb6da762b8ba857de77dc8cba623dd2070eb"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"fcad8a7aa9850f9da934c6bfa7e3fdddf69b6cb73c2721474b40eb1ffaed4ecd"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","phase.test_selection","review.rounds","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"9c8f544b2cc0c24d6ac2a0153f89b191c3dbbdd36dc9e0768b1043d91c7798e6"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"36b3bc9e4ff4140e1dc83f97bbcf38bdfd67e8405ccd8ab171eec97ede392503"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"e6e9ec857d00f2366405579c64c9c28f9475e233f19636e469a3b3c91b8e11b1"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"effe5400500210398a069a6818404110274c5fd82ed1bc07f28ee9b7d5cb292e"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"e02a7a87b08cb6fba872b05ceba1179b0c9b7bf8fbf9ebaab06743021fe987cf","version":1}
+++{"cases":[{"component":"ci.matrix","negative":"resample audio","observed_negative":[],"observed_positive":["ci.matrix","commits.check","phase.state","phase.test_selection"],"positive":"balance pytest shards","source_sha256":"637fc69dd6ee35edf3f75e5a45141f498130b928995f4fc0c7b98682264518a6"},{"component":"cleanup.scan","negative":"cancel flight","observed_negative":[],"observed_positive":["cleanup.scan","phase.state"],"positive":"free disk space","source_sha256":"3c59593571459f42902610c920dd83d7e12c241a7f51c5f22142b0332caa1a1b"},{"component":"coders.attribution","negative":"rainfall radar","observed_negative":[],"observed_positive":["coders.attribution","cleanup.scan","components.index","phase.codex_gate","phase.state","routing.prompt","sync.copies"],"positive":"who wrote these lines","source_sha256":"ba406987e98bdeed0d34ce38edf04c338ab2d493fae7311412e9d944a309f2f6"},{"component":"coders.capture","negative":"book hotel","observed_negative":[],"observed_positive":["coders.capture","coders.usage","commits.check","phase.state","ci.matrix","coders.dashboard","commits.install","milestone.grants","milestone.preview","phase.codex_gate","plugins.build","routing.setup","sync.copies"],"positive":"measure tokens from a live trace","source_sha256":"a2a75caf0c4976b61096640ec6ed871b576f350b04b02d107c44f5d87fa5523c"},{"component":"coders.controller","negative":"align telescope","observed_negative":[],"observed_positive":["coders.controller","coders.capture","phase.state","coders.usage","milestone.grants","plugins.parity","review.rounds"],"positive":"supervise measured implementation driver","source_sha256":"0a2895741d4517afcd7827f9166401c0108d2bce49aed10c0a9ab995e91c64fa"},{"component":"coders.dashboard","negative":"knit sweater","observed_negative":[],"observed_positive":["coders.dashboard","coders.attribution","commits.check","phase.forecast","plugins.parity"],"positive":"anonymous comparison dashboard","source_sha256":"9cd2c1e899db7288d6c51cc72736cc63f8e6fdea5c672afe995d6b0dcd2b06f7"},{"component":"coders.usage","negative":"rotate bitmap","observed_negative":[],"observed_positive":["coders.usage","coders.capture","coders.dashboard","commits.check","milestone.preview","phase.state","phase.test_selection","plugins.parity","coders.attribution","coders.controller","commits.install","components.index","components.ontology","milestone.grants","milestone.intake","milestone.permissions","plugins.build","plugins.release","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"roll up token usage by milestone","source_sha256":"a4cbe14ac190bafeb3590d1c3e2e6508d25aee2988873caff7859e76817396a4"},{"component":"commits.audit","negative":"mortgage amortization","observed_negative":[],"observed_positive":["commits.audit","commits.install","components.ontology","phase.state","cleanup.scan","commits.check","components.index","milestone.intake","plugins.parity","review.rounds","routing.setup"],"positive":"audit repository adoption","source_sha256":"cd98b6fe72f8c259fb763f5015e9bb8c04931333096e5c0dc16b1b20af9ea6e9"},{"component":"commits.check","negative":"aircraft altitude","observed_negative":[],"observed_positive":["commits.check","cleanup.scan","coders.attribution","commits.install","components.index","components.ontology","components.reach","handoff.notes","milestone.preview","phase.state","sync.copies","coders.capture","coders.controller","commits.audit","commits.choices","milestone.grants","plugins.release","review.rounds","routing.setup","components.rules","phase.codex_gate","plugins.build","plugins.parity","routing.prompt"],"positive":"check staged changes before commit","source_sha256":"8003f57882aaafe1717c2369ad084343ad7018b6ce7514a5cedbe1456705435e"},{"component":"commits.choices","negative":"restaurant menu","observed_negative":[],"observed_positive":["commits.choices","commits.check","commits.install","plugins.parity","routing.setup","components.index","components.ontology","components.reach","components.rules","milestone.intake","phase.coder_pool","phase.codex_gate","phase.state","review.rounds","routing.prompt","sync.copies"],"positive":"resolve feature choices","source_sha256":"8dcc20e4f43d3cbdcd5cb9a211b2ad7ce99e8df625e78edf55b6736e6322e840"},{"component":"commits.install","negative":"orchid pollination","observed_negative":[],"observed_positive":["commits.install","coders.capture","commits.check","commits.choices","handoff.notes","milestone.grants","routing.setup","sync.copies","coders.attribution","commits.audit","migrate.from_gsd","milestone.preview","plugins.parity","routing.prompt"],"positive":"install commit hook","source_sha256":"a49f3235ef7abbf3b86a8742f4f91685905e7bca9ab19c60a2e9bd48e950826d"},{"component":"components.index","negative":"rotate bitmap","observed_negative":[],"observed_positive":["components.index","commits.check","handoff.notes","review.rounds","sync.copies","cleanup.scan","coders.capture","coders.usage","commits.install","components.reach","components.rules","migrate.from_gsd","phase.codex_gate","phase.state","plugins.parity","routing.prompt"],"positive":"does the project already have a function for this","source_sha256":"ed3553a7d8869f5468d3f8fa2eafef454e8bb206fef2afbed1a523427d2d22ea"},{"component":"components.ontology","negative":"translate latin","observed_negative":[],"observed_positive":["components.ontology","coders.usage","commits.audit","commits.choices","components.index","milestone.preview","phase.state","routing.setup"],"positive":"reconcile architecture ontology","source_sha256":"2d2ffdada5ebfc1f93c223be0006c43c6e534a4b0a16c0cda272a3e569e720ce"},{"component":"components.reach","negative":"orbital gravity","observed_negative":[],"observed_positive":["components.reach","components.index","cleanup.scan","commits.check","phase.coder_pool","review.rounds","sync.copies","coders.attribution","commits.install","components.rules","handoff.notes","phase.state"],"positive":"which python functions are reachable","source_sha256":"1914c7e8c559c57d688cf03c345c672250e405349728852e24cc9be82180364b"},{"component":"components.rules","negative":"steer bicycle","observed_negative":[],"observed_positive":["components.rules","components.index","components.reach","commits.check","phase.coder_pool","cleanup.scan","coders.attribution","coders.usage","milestone.grants","phase.state","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"enforce which areas may import which","source_sha256":"93b76c1e214daac46b2bd5e740d8ec35c3071adf0be00985753b1fbc7f8429bd"},{"component":"handoff.notes","negative":"crop portrait","observed_negative":[],"observed_positive":["handoff.notes","commits.check","phase.state","coders.capture","components.index","components.reach","components.rules","routing.prompt"],"positive":"continue this branch on another machine","source_sha256":"a3cd06ec327f2c474983ccd2f32d1ab309b0fbb01ee269751494f79b25efa5ba"},{"component":"migrate.from_gsd","negative":"humidity sensor","observed_negative":[],"observed_positive":["migrate.from_gsd","phase.state","cleanup.scan","components.index","components.rules","handoff.notes","milestone.intake","plugins.build","plugins.parity","review.rounds","routing.prompt","routing.setup","sync.copies"],"positive":"move my planning folder off GSD","source_sha256":"6e8ebc14d08a8fcad8e9c4448ba9819a62f25edb1ad2795886780fb9dd5fed8a"},{"component":"milestone.grants","negative":"celsius fahrenheit","observed_negative":[],"observed_positive":["milestone.grants","plugins.parity","commits.check","milestone.permissions","phase.state","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","components.ontology","milestone.intake","milestone.preview","phase.test_selection"],"positive":"enforce milestone action grants","source_sha256":"83cb68218f0e3342be7dbf1033632c9d65679082199ab4123be36453d7959a36"},{"component":"milestone.intake","negative":"animate sprite","observed_negative":[],"observed_positive":["milestone.intake","milestone.grants","plugins.parity","routing.prompt","coders.attribution","coders.capture","coders.controller","coders.usage","commits.check","components.ontology","milestone.permissions","milestone.preview","phase.state","phase.test_selection","routing.setup"],"positive":"decide milestone auto intake","source_sha256":"aee96140eb4fda60bd07c30e7f68a631814adb74fd267b63677fc3b81fb34189"},{"component":"milestone.permissions","negative":"weigh parcel","observed_negative":[],"observed_positive":["milestone.permissions","plugins.parity","commits.check","components.index","milestone.grants","milestone.intake","phase.state","routing.setup","ci.matrix","coders.attribution","coders.capture","coders.usage","commits.audit","commits.install","components.reach","phase.codex_gate","plugins.build","review.rounds","sync.copies"],"positive":"compare permission scope","source_sha256":"a2e352756b65c0aa4c39ae4d935513203121e1f4802d5d98ff053084197011ba"},{"component":"milestone.preview","negative":"bake sourdough","observed_negative":[],"observed_positive":["milestone.preview","coders.capture","milestone.grants","plugins.parity","coders.attribution","coders.controller","coders.usage","commits.check","commits.install","components.ontology","milestone.intake","milestone.permissions","phase.coder_pool","phase.state","phase.test_selection","review.rounds","routing.prompt"],"positive":"parallel milestone dispatch","source_sha256":"18b24fe17930af46181e6b03b69fbc2ea830bc08bdbaf0928c27c3af0f6ebd20"},{"component":"phase.coder_pool","negative":"adjust saturation","observed_negative":[],"observed_positive":["phase.coder_pool","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","milestone.grants","milestone.preview","plugins.build","plugins.parity"],"positive":"detect available coder accounts","source_sha256":"5e536e506e3a6f6f2b2e7b32ae3151d666027b041619a3933c0cea0b393a531e"},{"component":"phase.codex_gate","negative":"dietary calories","observed_negative":[],"observed_positive":["phase.codex_gate","coders.capture","milestone.grants","review.rounds","coders.controller","coders.usage","commits.check","commits.install","components.index","components.reach","components.rules","phase.state","plugins.parity","routing.setup","cleanup.scan","coders.attribution","commits.audit","commits.choices","components.ontology","handoff.notes","milestone.permissions","phase.coder_pool","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"check codex scope violations","source_sha256":"07e9ddbd29c548771761b36cc1bc024fdec026b823fafd996aa054dd5a8923c8"},{"component":"phase.forecast","negative":"zodiac constellation","observed_negative":[],"observed_positive":["phase.forecast","coders.usage","plugins.parity"],"positive":"forecast partition overlap","source_sha256":"48abaa6b37d435f05a54f53ab5ebc0c4bbfdd43983cdfcf1a68d48032caec721"},{"component":"phase.state","negative":"brew coffee","observed_negative":[],"observed_positive":["phase.state","review.rounds","coders.controller","commits.check","components.index","components.rules","phase.coder_pool","ci.matrix","cleanup.scan","coders.capture","coders.usage","components.reach","handoff.notes","migrate.from_gsd","phase.codex_gate","phase.forecast","phase.test_selection","plugins.build","plugins.parity","plugins.release","routing.prompt","routing.setup"],"positive":"which phase is next and can it advance","source_sha256":"749c6ca8ce8c768404c999422099fb6da762b8ba857de77dc8cba623dd2070eb"},{"component":"phase.test_selection","negative":"flower taxonomy","observed_negative":[],"observed_positive":["phase.test_selection","commits.check","phase.state","ci.matrix","components.rules","review.rounds","handoff.notes","plugins.parity","plugins.release","routing.setup","coders.attribution","coders.capture","coders.controller","coders.dashboard","coders.usage","commits.install","components.reach","migrate.from_gsd","phase.coder_pool","phase.codex_gate","phase.forecast","plugins.build","routing.prompt"],"positive":"select pytest tests for completed phases","source_sha256":"94960f6771ac4fd130b610f3807ee8cf01130ee845778ca6c40c2e9c7b014efb"},{"component":"plugins.build","negative":"postage rates","observed_negative":[],"observed_positive":["plugins.build","phase.state","review.rounds","cleanup.scan","commits.check","commits.choices","commits.install","components.index","migrate.from_gsd","phase.test_selection","plugins.parity","plugins.release","routing.setup","sync.copies"],"positive":"regenerate the plugins folder","source_sha256":"fcad8a7aa9850f9da934c6bfa7e3fdddf69b6cb73c2721474b40eb1ffaed4ecd"},{"component":"plugins.parity","negative":"compress photograph","observed_negative":[],"observed_positive":["plugins.parity","commits.check","plugins.build","plugins.release","routing.setup","phase.state","ci.matrix","coders.attribution","coders.controller","coders.dashboard","commits.audit","commits.choices","commits.install","components.index","milestone.grants","milestone.intake","milestone.permissions","phase.test_selection","review.rounds","sync.copies"],"positive":"compare installed plugin behavior","source_sha256":"9c8f544b2cc0c24d6ac2a0153f89b191c3dbbdd36dc9e0768b1043d91c7798e6"},{"component":"plugins.release","negative":"transcribe speech","observed_negative":[],"observed_positive":["plugins.release","commits.check","commits.choices","commits.install","plugins.build","plugins.parity","routing.setup","coders.attribution","coders.usage","phase.state","phase.test_selection","review.rounds","sync.copies"],"positive":"bump the plugin version and tag a release","source_sha256":"36b3bc9e4ff4140e1dc83f97bbcf38bdfd67e8405ccd8ab171eec97ede392503"},{"component":"review.rounds","negative":"restaurant gratuity","observed_negative":[],"observed_positive":["review.rounds","phase.state","coders.controller","commits.check","plugins.parity","ci.matrix","coders.usage","components.ontology","phase.codex_gate","phase.forecast","routing.prompt","cleanup.scan","coders.capture","components.index","components.reach","components.rules","handoff.notes","migrate.from_gsd","milestone.grants","phase.coder_pool","phase.test_selection","plugins.build","plugins.release","routing.setup"],"positive":"get an independent review of a phase diff","source_sha256":"607736accf4efb20cc8b8f40cc05fd5371617d5e5f5ee24cfc39fa6932c582f4"},{"component":"routing.prompt","negative":"tune guitar","observed_negative":[],"observed_positive":["routing.prompt","routing.setup","phase.state","coders.capture","coders.controller","components.reach","commits.install","components.index","components.rules","handoff.notes","plugins.build","plugins.parity","review.rounds","sync.copies"],"positive":"native prompt write guard","source_sha256":"14153b7d39c306dbcc2001262bc9e97c82fe65c12900e37b7bb1b37a2777e2ef"},{"component":"routing.setup","negative":"predict tides","observed_negative":[],"observed_positive":["routing.setup","commits.check","commits.choices","plugins.parity","coders.controller","commits.install","components.index","components.ontology","migrate.from_gsd","phase.state","plugins.build","plugins.release","routing.prompt","sync.copies"],"positive":"configure workflow routing","source_sha256":"effe5400500210398a069a6818404110274c5fd82ed1bc07f28ee9b7d5cb292e"},{"component":"sync.copies","negative":"foreign forex rates","observed_negative":[],"observed_positive":["sync.copies","commits.check","commits.install","components.rules","phase.codex_gate","phase.state","plugins.build","coders.usage","components.index","handoff.notes","migrate.from_gsd","plugins.parity","review.rounds","routing.prompt","routing.setup"],"positive":"copy the skills into my project","source_sha256":"949179e0611061e25648d38f46a2dfd3dbc014fb3dd289f6ba4e1bf6a26cc312"}],"inventory_sha256":"e84ca71af4560bb25a307af05ff1afe070b398c75871054b349e4c869aabfa36","version":1}
++diff --git a/.devtools/reach-evidence.json b/.devtools/reach-evidence.json
++index fe574919..33fd20a5 100644
++--- a/.devtools/reach-evidence.json
+++++ b/.devtools/reach-evidence.json
++@@ -12289,6 +12289,23 @@
++         "stdout": ""
++       }
++     },
+++    "17ca8136c1d4db3e405330b54448afb19056ca91c5d17cf901c21a2725f721c9": {
+++      "base": {
+++        "argv": [
+++          "--check"
+++        ],
+++        "expect": 0,
+++        "stdout": ""
+++      },
+++      "disposition": "Issue 244, roadmap_gate at base line 801. Retain the approved plan inventory and committed byte checks for both manifest formats. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
+++      "head": {
+++        "argv": [
+++          "--check"
+++        ],
+++        "expect": 0,
+++        "stdout": ""
+++      }
+++    },
++     "17cb32e92474383c11e48fc313243732a7fde0381a4dc21ae9fbc6f850e9b380": {
++       "base": {
++         "argv": [
++@@ -60308,6 +60325,23 @@
++         "stdout": ""
++       }
++     },
+++    "73fdd8845a4829676d33ca409033a2489f27964dd0adf741bd3e7040d3c57ed2": {
+++      "base": {
+++        "argv": [
+++          "--check"
+++        ],
+++        "expect": 0,
+++        "stdout": ""
+++      },
+++      "disposition": "Issue 244, roadmap_gate at base line 789. Retain committed roadmap fact lookup and branch checks before reading the plan-set pointer. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
+++      "head": {
+++        "argv": [
+++          "--check"
+++        ],
+++        "expect": 0,
+++        "stdout": ""
+++      }
+++    },
++     "740dcb96342b85e89538ebf38e41c346e59f523bec0fb7f96a8987840cbe5fa2": {
++       "base": {
++         "argv": [
++@@ -76555,6 +76589,23 @@
++         "stdout": ""
++       }
++     },
+++    "921122e3166792976fcf5dfa7685e64f594b8334d735342d969512ccb1e5617e": {
+++      "base": {
+++        "argv": [
+++          "--check"
+++        ],
+++        "expect": 0,
+++        "stdout": ""
+++      },
+++      "disposition": "Issue 244, roadmap_gate at base line 836. Validate the pointer before reading its manifest and compare it with the identity recomputed from the plans and optional prerequisite digest. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
+++      "head": {
+++        "argv": [
+++          "--check"
+++        ],
+++        "expect": 0,
+++        "stdout": ""
+++      }
+++    },
++     "9212a6526d407e71200f0bcd9c2b0de069cf6fd097bd92135b9c64413d5c5a0d": {
++       "base": {
++         "argv": [
++@@ -78207,6 +78258,23 @@
++         "stdout": ""
++       }
++     },
+++    "955041f42737548788dd4eba74497dda104530fcf24e12f396fb4062e5e9abe0": {
+++      "base": {
+++        "argv": [
+++          "--check"
+++        ],
+++        "expect": 0,
+++        "stdout": ""
+++      },
+++      "disposition": "Issue 244, roadmap_gate at base line 841. Keep exact manifest fields and require integer version 1. Accept prerequisites_sha256 only as a lowercase SHA-256 digest bound to the pointer. Replay the build at both revisions for package consistency. test_guard_plan_set_identity exercises the installed guard in both plugins.",
+++      "head": {
+++        "argv": [
+++          "--check"
+++        ],
+++        "expect": 0,
+++        "stdout": ""
+++      }
+++    },
++     "9551d3b7ea50405c61fe6a78ea06fcc2c772960eeb6b1259401e7081cc4d0ac3": {
++       "base": {
++         "argv": [
++diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
++index 556f9e2c..0b466845 100644
++--- a/devtools/PLUGIN_VERSION
+++++ b/devtools/PLUGIN_VERSION
++@@ -1 +1 @@
++-0.2.99
+++0.2.100
++diff --git a/docs/adopt.html b/docs/adopt.html
++index 6e6ab4b1..df222f22 100644
++--- a/docs/adopt.html
+++++ b/docs/adopt.html
++@@ -1079,7 +1079,10 @@ <h3 id="provider-upgrade">Upgrade or switch a provider</h3>
++     recorded state and branch before proceeding. The owner still invokes
++     roadmap execution explicitly.</p>
++   <p>The roadmap write guard checks plan files on the primary and registered
++-    branches through completion. It abstains on detached HEAD. Planning edits
+++    branches through completion. When an approved plan set includes a prerequisite
+++    digest (<code>prerequisites_sha256</code>), the guard checks it together with
+++    the plan files. Earlier approvals that bind only the files still work.
+++    It abstains on detached HEAD. Planning edits
++     may use a workspace alias. Links inside the worktree remain restricted.
++     In milestone mode commit the entire delegated ruling, including any
++     wrapped digest, in the first paragraph under its phase heading.</p>
++diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
++index a86672b1..73005a32 100644
++--- a/plugins/dvtm/.claude-plugin/plugin.json
+++++ b/plugins/dvtm/.claude-plugin/plugin.json
++@@ -1,6 +1,6 @@
++ {
++   "name": "dvtm",
++-  "version": "0.2.99",
+++  "version": "0.2.100",
++   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
++   "author": {
++     "name": "vasiloglou",
++diff --git a/plugins/dvtm/skills/workflow-routing/scripts/prompt.py b/plugins/dvtm/skills/workflow-routing/scripts/prompt.py
++index f8fc5ad0..107bf76d 100644
++--- a/plugins/dvtm/skills/workflow-routing/scripts/prompt.py
+++++ b/plugins/dvtm/skills/workflow-routing/scripts/prompt.py
++@@ -831,13 +831,25 @@ def committed(checkout, path):
++                 return message, planning_files, phase
++             files[path.name] = hashlib.sha256(body).hexdigest()
++         if phase in pointers:
++-            digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
++-            if pointers[phase] != digest:
+++            digest = pointers[phase]
+++            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
++                 return message, planning_files, phase
++             manifest = next(iter(paths)).parent / f"{phase}-EVIDENCE" / "dedup" / "plan-sets" / f"{digest}.json"
++             raw = committed(root, manifest)
++-            if (bounded_file(root, manifest) != raw or json.loads(raw, object_pairs_hook=unique_object)
++-                    != {"version": 1, "phase": phase, "files": files}):
+++            if bounded_file(root, manifest) != raw:
+++                return message, planning_files, phase
+++            record = json.loads(raw, object_pairs_hook=unique_object)
+++            # Match phase_tool.plan_set_id in this standalone hook. Older approvals bind only files.
+++            expected = {"version": 1, "phase": phase, "files": files}
+++            bound = files
+++            if isinstance(record, dict) and "prerequisites_sha256" in record:
+++                selection = record["prerequisites_sha256"]
+++                if not isinstance(selection, str) or not re.fullmatch(r"[0-9a-f]{64}", selection):
+++                    return message, planning_files, phase
+++                expected["prerequisites_sha256"] = selection
+++                bound = {"files": files, "prerequisites_sha256": selection}
+++            if (record != expected or type(record["version"]) is not int
+++                    or hashlib.sha256(json.dumps(bound, sort_keys=True).encode()).hexdigest() != digest):
++                 return message, planning_files, phase
++     except LOOKUP_ERRORS:
++         return message, planning_files, phase
++diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
++index 995e2f7a..b3372e0c 100644
++--- a/plugins/dvtp/.claude-plugin/plugin.json
+++++ b/plugins/dvtp/.claude-plugin/plugin.json
++@@ -1,6 +1,6 @@
++ {
++   "name": "dvtp",
++-  "version": "0.2.99",
+++  "version": "0.2.100",
++   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
++   "author": {
++     "name": "vasiloglou",
++diff --git a/plugins/dvtp/skills/workflow-routing/scripts/prompt.py b/plugins/dvtp/skills/workflow-routing/scripts/prompt.py
++index f8fc5ad0..107bf76d 100644
++--- a/plugins/dvtp/skills/workflow-routing/scripts/prompt.py
+++++ b/plugins/dvtp/skills/workflow-routing/scripts/prompt.py
++@@ -831,13 +831,25 @@ def committed(checkout, path):
++                 return message, planning_files, phase
++             files[path.name] = hashlib.sha256(body).hexdigest()
++         if phase in pointers:
++-            digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
++-            if pointers[phase] != digest:
+++            digest = pointers[phase]
+++            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
++                 return message, planning_files, phase
++             manifest = next(iter(paths)).parent / f"{phase}-EVIDENCE" / "dedup" / "plan-sets" / f"{digest}.json"
++             raw = committed(root, manifest)
++-            if (bounded_file(root, manifest) != raw or json.loads(raw, object_pairs_hook=unique_object)
++-                    != {"version": 1, "phase": phase, "files": files}):
+++            if bounded_file(root, manifest) != raw:
+++                return message, planning_files, phase
+++            record = json.loads(raw, object_pairs_hook=unique_object)
+++            # Match phase_tool.plan_set_id in this standalone hook. Older approvals bind only files.
+++            expected = {"version": 1, "phase": phase, "files": files}
+++            bound = files
+++            if isinstance(record, dict) and "prerequisites_sha256" in record:
+++                selection = record["prerequisites_sha256"]
+++                if not isinstance(selection, str) or not re.fullmatch(r"[0-9a-f]{64}", selection):
+++                    return message, planning_files, phase
+++                expected["prerequisites_sha256"] = selection
+++                bound = {"files": files, "prerequisites_sha256": selection}
+++            if (record != expected or type(record["version"]) is not int
+++                    or hashlib.sha256(json.dumps(bound, sort_keys=True).encode()).hexdigest() != digest):
++                 return message, planning_files, phase
++     except LOOKUP_ERRORS:
++         return message, planning_files, phase
++diff --git a/skills/workflow-routing/scripts/prompt.py b/skills/workflow-routing/scripts/prompt.py
++index f8fc5ad0..107bf76d 100644
++--- a/skills/workflow-routing/scripts/prompt.py
+++++ b/skills/workflow-routing/scripts/prompt.py
++@@ -831,13 +831,25 @@ def committed(checkout, path):
++                 return message, planning_files, phase
++             files[path.name] = hashlib.sha256(body).hexdigest()
++         if phase in pointers:
++-            digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
++-            if pointers[phase] != digest:
+++            digest = pointers[phase]
+++            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
++                 return message, planning_files, phase
++             manifest = next(iter(paths)).parent / f"{phase}-EVIDENCE" / "dedup" / "plan-sets" / f"{digest}.json"
++             raw = committed(root, manifest)
++-            if (bounded_file(root, manifest) != raw or json.loads(raw, object_pairs_hook=unique_object)
++-                    != {"version": 1, "phase": phase, "files": files}):
+++            if bounded_file(root, manifest) != raw:
+++                return message, planning_files, phase
+++            record = json.loads(raw, object_pairs_hook=unique_object)
+++            # Match phase_tool.plan_set_id in this standalone hook. Older approvals bind only files.
+++            expected = {"version": 1, "phase": phase, "files": files}
+++            bound = files
+++            if isinstance(record, dict) and "prerequisites_sha256" in record:
+++                selection = record["prerequisites_sha256"]
+++                if not isinstance(selection, str) or not re.fullmatch(r"[0-9a-f]{64}", selection):
+++                    return message, planning_files, phase
+++                expected["prerequisites_sha256"] = selection
+++                bound = {"files": files, "prerequisites_sha256": selection}
+++            if (record != expected or type(record["version"]) is not int
+++                    or hashlib.sha256(json.dumps(bound, sort_keys=True).encode()).hexdigest() != digest):
++                 return message, planning_files, phase
++     except LOOKUP_ERRORS:
++         return message, planning_files, phase
++diff --git a/tests/test_workflow_routing_guard.py b/tests/test_workflow_routing_guard.py
++index 56068e74..485ba253 100644
++--- a/tests/test_workflow_routing_guard.py
+++++ b/tests/test_workflow_routing_guard.py
++@@ -1,6 +1,7 @@
++ """Frozen phase 3 corpus for the delivered setup and callback boundary."""
++ import hashlib
++ import json
+++import runpy
++ from pathlib import Path
++ import subprocess
++ import sys
++@@ -454,6 +455,42 @@ def test_approval_survives_metadata_but_never_rebinds_a_changed_plan(project, in
++     decision(guard(project, harness))
++ 
++ 
+++@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
+++@pytest.mark.parametrize("selection", [None, "a" * 64, "invalid"], ids=["files", "prerequisites", "malformed"])
+++def test_guard_plan_set_identity(project, tmp_path, provider, selection):
+++    from test_workflow_routing_setup import installed_setup, paired_plugin
+++
+++    plugin = paired_plugin(tmp_path, provider)
+++    check_exit(installed_setup(project, plugin, "apply", "--workflow", "phase", "--codex", "plugin",
+++                               "--codex-plugin-root", plugin, "--write-guard"), 0)
+++    plan_set_id = runpy.run_path(str(plugin / "skills/process-phase/scripts/phase_tool.py"))["plan_set_id"]
+++    roadmap_gate(project, True)
+++    folder = project / PLANNING / "phases/01-fixture"
+++    second = write(folder, "01-02-PLAN.md", "# Second plan\n")
+++    files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.glob("*-PLAN.md")}
+++    digest = plan_set_id(files, selection)
+++    state = project / PLANNING / "STATE.md"
+++    state.write_text(state.read_text().replace("current_phase:", f'dedup_plan_sets: {{"01":"{digest}"}}\ncurrent_phase:'))
+++    catalog = dict(version=1, phase="01", files=files)
+++    if selection is not None:
+++        catalog["prerequisites_sha256"] = selection
+++    manifest = write(folder, f"01-EVIDENCE/dedup/plan-sets/{digest}.json", json.dumps(catalog))
+++    commit(project, "record the two-plan approval")
+++    if selection == "invalid":
+++        # Even an internally consistent pointer cannot make this a SHA-256 digest.
+++        decision(guard(project, "codex"), "approval")
+++        return
+++    decision(guard(project, "codex"))
+++    for change in ({"prerequisites_sha256": "b" * 64}, {"unexpected": True}, {"version": True}):
+++        manifest.write_text(json.dumps({**catalog, **change}))
+++        commit(project, "alter the manifest without updating the approved pointer")
+++        decision(guard(project, "codex"), "approval")
+++    manifest.write_text(json.dumps(catalog))
+++    second.write_text("Changed second plan\n")
+++    commit(project, "change the second plan after approval")
+++    decision(guard(project, "codex"), "approval")
+++
+++
++ def test_guard_reapproval_uses_committed_plan_set(project, install):
++     args, _ = install("phase", "plugin", "disabled")
++     check_exit(setup(project, "apply", *args, "--write-guard"), 0)
+diff --git a/.planning/reviews/pr-245-r1/review.md b/.planning/reviews/pr-245-r1/review.md
+new file mode 100644
+index 00000000..5ba1bab7
+--- /dev/null
++++ b/.planning/reviews/pr-245-r1/review.md
+@@ -0,0 +1,65 @@
++Review of PR #245 at `f0902fa6` (read only; nothing executed except `shasum`, `git`, read-only `gh`, and a key listing of one JSON file). Both SHA-256 values in the brief match.
++
++I found no defect in the changed guard code. Two items need action before merge, and neither changes the guard logic: an owner approval that is not yet in place (F1) and a missing GND-first declaration (F2).
++
++## 1. Findings
++
++**F1. The head `scope.json` digest is not in the owner's CI approval.** `.devtools/components/scope.json` (whole file; rows at lines 137-150 changed).
++- Head digest is `5dcd2523e7cffb4dcd67371d8d38da3c818097b8fdf8b0b2d7e7905a71184742`.
++- The repository variable `DEVTOOLS_COMPONENT_SCOPE_APPROVAL` lists five digests, including the base `b1ded702…`, but not this one.
++- `components_index.py:3334-3339` raises `IndexHold('ambiguous_scope')` when the committed digest is not in the list.
++- Consequence (by reading): the manually dispatched "Plugin checks" admission step (`gates.yml:97-106`) and "Commit checks" (`gates.yml:126-128`) would fail at this head. Both are currently skipped, so GitHub has not exercised this.
++- `CONTRIBUTING.md:326-337` makes adding the digest the owner's step before dispatch. The PR body says ownership admission exited 0 on beast-3, which needs that clone's local approval to hold `5dcd…`; who added it there is worth confirming.
++- Reproduce on beast-3: `shasum -a 256 .devtools/components/scope.json`, then `gh variable get DEVTOOLS_COMPONENT_SCOPE_APPROVAL` and `git config --local --no-includes --get-all devtools.componentScopeApproval`. With only the variable's value in the config, run the admission command from `gates.yml:106`.
++
++**F2. No GND-first declaration for the changed decision is in the files.**
++- Changed public outcome: the guard's allow or deny for a prerequisite-bound plan set.
++- Decision owner: `roadmap_gate` (`skills/workflow-routing/scripts/prompt.py:833-853`), mirroring `phase_tool.plan_set_id` (`phase_tool.py:2126-2128`).
++- Guarded rule: none. The project is Incremental (`.devtools/gnd-adoption.json`), `.devtools/gnd-decisions/` does not exist, and neither the commit message nor the PR body says "Procedural" or records an owner ruling that this decision stays in the standalone hook.
++- The substance is there: issue #244 gives the consumer, the input and the expected result. What is missing is the classification that `rules.md:336-345` and `:379-383` ask for.
++- Consequence: no `adoption --verify` can replay it, and the static check does not cover a three-argument function.
++- Input and consumer: the issue's 16.5 two-plan example with `prerequisites_sha256`, against `prompt.py:roadmap_gate`.
++
++**F3 (style, missing proof). No test feeds the guard the bytes the writer produces.** `tests/test_workflow_routing_guard.py:466-477`.
++- The test takes only `plan_set_id` from the installed plugin. The manifest is compact `json.dumps(catalog)` and the pointer line is hand-written `{"01":"…"}`.
++- The writer produces `indent=2` plus a newline (`phase_tool.py:2510-2512`) and `{"01": "…"}` with a space (`:7992`).
++- By reading, both parse correctly, so I have no breaking input. The decision record's "exercise the writer in regression tests" overstates what is run.
++- Driver input: in the same fixture, write the manifest as `json.dumps(catalog, sort_keys=True, indent=2) + "\n"` and the pointer with default `json.dumps`; expect allow.
++
++**F4 (style). The adoption guide sentence can be read as more than the guard does.** `docs/adopt.html:1081-1084` says the guard "checks it together with the plan files".
++- The guard checks that the digest is 64 lowercase hex and is bound into the pointer. It does not compare it with the `dvt-prerequisites` declaration in `NN-CONTEXT.md`.
++- The PR's own allowed case shows this: `"a" * 64` with no `CONTEXT.md` is allowed.
++- This matches the issue's scope; only the wording is loose.
++
++**F5 (style). An unrelated row of `scope.json` was re-encoded.** `.devtools/components/scope.json:97` changed `’` to `\u2019`. It parses identically, and the digest changes anyway because of the plugin inventories.
++
++**Outside the diff.** `prompt.py:795` and `:817` accept two-digit plan numbers only, while the writer accepts `\d+` (`phase_tool.py:2987`, `:7792`). A third plan `01-100-PLAN.md` included in the plan set would be denied at head and at base. `plan.md:26` documents two digits, so the writer is the loose side. This is not a regression of this change.
++
++## 2. Checked and found true (by reading)
++
++- **C1.** The manifest is read from HEAD and must equal the worktree bytes (`prompt.py:838-840`). The identity is recomputed at `:852` with the same expression as `plan_set_id`. The writer's selection is `None` or a SHA-256 hex (`phase_tool.py:2098`), so its truthiness test at `:7986` agrees with `is not None`.
++- **C2.** Lines 783-832 are unchanged: branch check, `phase_branch`, inventory, and committed against worktree bytes. `type(record["version"]) is not int` is evaluated only after equality, so it rejects `true` and `1.0`.
++- **C3.** Tracing the issue's script through head: both formats return `""`.
++- **C4.** The three `prompt.py` copies are byte-identical (`40ffeb02…`). `PLUGIN_VERSION` and both `plugin.json` files say 0.2.100. The line numbers in `modules/skills.md` match the file. The automatic "Phase checks" job ran the generated-plugin and strict index checks at this head and succeeded.
++- **C5.** At base, all three copies were blob `f8fc5ad0`, hashed files only, and required exactly three fields, so a prerequisite-bound pointer was denied. The base also accepted `"version": true`, so the new files-only case fails there too.
++
++Matchers I tried, none executed:
++
++| Matcher | Inputs | Result |
++|---|---|---|
++| Pointer, `[0-9a-f]{64}` fullmatch (`:835`) | `5`, `null`, uppercase hex, 63 and 65 characters, `"../x"` | Deny before the path is built |
++| Selection, same pattern (`:847`) | `"invalid"`, `null`, uppercase, integer | Deny; same result as `phase_tool.py:960-965` |
++| `record != expected` (`:851`) | list, `{}`, extra key, missing key, duplicate key | Deny |
++| `frontmatter` reader on the pointer line | writer's spacing, several phases | Parses |
++| Format confusion | files-only manifest with a bound pointer, and the reverse | Deny |
++
++No second parse of rendered output was added. The duplicated identity rule is inherent to a standalone hook, and the parity test ties it to the installed `plan_set_id`.
++
++## 3. Could not check
++
++- Any test run, `build_plugins.py --check`, or the claims of 101 tests and exit 0 on beast-3: the brief forbids running project code here.
++- The inventory digests in the scope rulings and the new `verification.json` hash: these need the index tool. Only the CI "Phase checks" result supports them.
++- beast-3's local scope approval, and any fast-lane declaration made in the driver's conversation.
++- The manual macOS PR checks: skipped at this head.
++
++VERDICT: APPROVE
+diff --git a/.planning/reviews/pr-245-r1/run.json b/.planning/reviews/pr-245-r1/run.json
+new file mode 100644
+index 00000000..c219ec45
+--- /dev/null
++++ b/.planning/reviews/pr-245-r1/run.json
+@@ -0,0 +1,45 @@
++{
++  "argv": [
++    "claude",
++    "-p",
++    "--model",
++    "claude-fable-5-2",
++    "--permission-mode",
++    "plan",
++    "--effort",
++    "high",
++    "--settings",
++    "{\"maxEffortLevel\":\"high\"}",
++    "--disable-slash-commands",
++    "--no-chrome",
++    "--strict-mcp-config",
++    "--mcp-config",
++    "{\"mcpServers\":{}}",
++    "--tools",
++    "Read,Grep,Glob,Bash",
++    "--output-format",
++    "json",
++    "--add-dir",
++    "{dir}",
++    "--",
++    "Read {dir}/BRIEF.md and follow it."
++  ],
++  "brief_sha256": "7fbcf199d0752d1cc87ed32dde7fab8251af726004fe4532a47bc2ac13b33d69",
++  "claude_session": "start",
++  "effort": "high",
++  "exit": 0,
++  "finished": "2026-12-21T05:45:07+00:00",
++  "model": "claude-fable-5-2",
++  "pid": 82538,
++  "review_sha256": "59b196a00820deb30581f335c5a4cd8cef7b283956bdcdc73fa048e512745575",
++  "reviewer": "claude",
++  "started": "2026-12-21T05:38:48+00:00",
++  "state": "done",
++  "stdout": "review.md",
++  "timeout_minutes": 60,
++  "turn_usage": {
++    "cached_input_tokens": 2889982,
++    "input_tokens": 3045514,
++    "output_tokens": 37717
++  }
++}
+diff --git a/devtools/PLUGIN_VERSION b/devtools/PLUGIN_VERSION
+index 0b466845..d8a838a1 100644
+--- a/devtools/PLUGIN_VERSION
++++ b/devtools/PLUGIN_VERSION
+@@ -1 +1 @@
+-0.2.100
++0.2.101
+diff --git a/docs/adopt.html b/docs/adopt.html
+index 6e6ab4b1..8927b01c 100644
+--- a/docs/adopt.html
++++ b/docs/adopt.html
+@@ -1079,7 +1079,12 @@ <h3 id="provider-upgrade">Upgrade or switch a provider</h3>
+     recorded state and branch before proceeding. The owner still invokes
+     roadmap execution explicitly.</p>
+   <p>The roadmap write guard checks plan files on the primary and registered
+-    branches through completion. It abstains on detached HEAD. Planning edits
++    branches through completion. It recomputes the plan-set ID from the plan
++    file hashes and, when present, the committed manifest’s
++    <code>prerequisites_sha256</code> digest. The guard does not reread
++    <code>CONTEXT.md</code> to reconstruct the prerequisite selection.
++    Approvals that bind only the files still work.
++    It abstains on detached HEAD. Planning edits
+     may use a workspace alias. Links inside the worktree remain restricted.
+     In milestone mode commit the entire delegated ruling, including any
+     wrapped digest, in the first paragraph under its phase heading.</p>
+diff --git a/plugins/dvtm/.claude-plugin/plugin.json b/plugins/dvtm/.claude-plugin/plugin.json
+index 73005a32..c6cb758f 100644
+--- a/plugins/dvtm/.claude-plugin/plugin.json
++++ b/plugins/dvtm/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtm",
+-  "version": "0.2.100",
++  "version": "0.2.101",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to milestones in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtm/skills/workflow-routing/scripts/prompt.py b/plugins/dvtm/skills/workflow-routing/scripts/prompt.py
+index f8fc5ad0..107bf76d 100644
+--- a/plugins/dvtm/skills/workflow-routing/scripts/prompt.py
++++ b/plugins/dvtm/skills/workflow-routing/scripts/prompt.py
+@@ -831,13 +831,25 @@ def committed(checkout, path):
+                 return message, planning_files, phase
+             files[path.name] = hashlib.sha256(body).hexdigest()
+         if phase in pointers:
+-            digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+-            if pointers[phase] != digest:
++            digest = pointers[phase]
++            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                 return message, planning_files, phase
+             manifest = next(iter(paths)).parent / f"{phase}-EVIDENCE" / "dedup" / "plan-sets" / f"{digest}.json"
+             raw = committed(root, manifest)
+-            if (bounded_file(root, manifest) != raw or json.loads(raw, object_pairs_hook=unique_object)
+-                    != {"version": 1, "phase": phase, "files": files}):
++            if bounded_file(root, manifest) != raw:
++                return message, planning_files, phase
++            record = json.loads(raw, object_pairs_hook=unique_object)
++            # Match phase_tool.plan_set_id in this standalone hook. Older approvals bind only files.
++            expected = {"version": 1, "phase": phase, "files": files}
++            bound = files
++            if isinstance(record, dict) and "prerequisites_sha256" in record:
++                selection = record["prerequisites_sha256"]
++                if not isinstance(selection, str) or not re.fullmatch(r"[0-9a-f]{64}", selection):
++                    return message, planning_files, phase
++                expected["prerequisites_sha256"] = selection
++                bound = {"files": files, "prerequisites_sha256": selection}
++            if (record != expected or type(record["version"]) is not int
++                    or hashlib.sha256(json.dumps(bound, sort_keys=True).encode()).hexdigest() != digest):
+                 return message, planning_files, phase
+     except LOOKUP_ERRORS:
+         return message, planning_files, phase
+diff --git a/plugins/dvtp/.claude-plugin/plugin.json b/plugins/dvtp/.claude-plugin/plugin.json
+index b3372e0c..b5c2b0f6 100644
+--- a/plugins/dvtp/.claude-plugin/plugin.json
++++ b/plugins/dvtp/.claude-plugin/plugin.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "dvtp",
+-  "version": "0.2.100",
++  "version": "0.2.101",
+   "description": "Dev-tools for roadmap phases and milestones. Defaults to roadmap phases in unbound projects. Includes test planning, helper agents, review, commit checks and the component index.",
+   "author": {
+     "name": "vasiloglou",
+diff --git a/plugins/dvtp/skills/workflow-routing/scripts/prompt.py b/plugins/dvtp/skills/workflow-routing/scripts/prompt.py
+index f8fc5ad0..107bf76d 100644
+--- a/plugins/dvtp/skills/workflow-routing/scripts/prompt.py
++++ b/plugins/dvtp/skills/workflow-routing/scripts/prompt.py
+@@ -831,13 +831,25 @@ def committed(checkout, path):
+                 return message, planning_files, phase
+             files[path.name] = hashlib.sha256(body).hexdigest()
+         if phase in pointers:
+-            digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+-            if pointers[phase] != digest:
++            digest = pointers[phase]
++            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                 return message, planning_files, phase
+             manifest = next(iter(paths)).parent / f"{phase}-EVIDENCE" / "dedup" / "plan-sets" / f"{digest}.json"
+             raw = committed(root, manifest)
+-            if (bounded_file(root, manifest) != raw or json.loads(raw, object_pairs_hook=unique_object)
+-                    != {"version": 1, "phase": phase, "files": files}):
++            if bounded_file(root, manifest) != raw:
++                return message, planning_files, phase
++            record = json.loads(raw, object_pairs_hook=unique_object)
++            # Match phase_tool.plan_set_id in this standalone hook. Older approvals bind only files.
++            expected = {"version": 1, "phase": phase, "files": files}
++            bound = files
++            if isinstance(record, dict) and "prerequisites_sha256" in record:
++                selection = record["prerequisites_sha256"]
++                if not isinstance(selection, str) or not re.fullmatch(r"[0-9a-f]{64}", selection):
++                    return message, planning_files, phase
++                expected["prerequisites_sha256"] = selection
++                bound = {"files": files, "prerequisites_sha256": selection}
++            if (record != expected or type(record["version"]) is not int
++                    or hashlib.sha256(json.dumps(bound, sort_keys=True).encode()).hexdigest() != digest):
+                 return message, planning_files, phase
+     except LOOKUP_ERRORS:
+         return message, planning_files, phase
+diff --git a/skills/workflow-routing/scripts/prompt.py b/skills/workflow-routing/scripts/prompt.py
+index f8fc5ad0..107bf76d 100644
+--- a/skills/workflow-routing/scripts/prompt.py
++++ b/skills/workflow-routing/scripts/prompt.py
+@@ -831,13 +831,25 @@ def committed(checkout, path):
+                 return message, planning_files, phase
+             files[path.name] = hashlib.sha256(body).hexdigest()
+         if phase in pointers:
+-            digest = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+-            if pointers[phase] != digest:
++            digest = pointers[phase]
++            if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+                 return message, planning_files, phase
+             manifest = next(iter(paths)).parent / f"{phase}-EVIDENCE" / "dedup" / "plan-sets" / f"{digest}.json"
+             raw = committed(root, manifest)
+-            if (bounded_file(root, manifest) != raw or json.loads(raw, object_pairs_hook=unique_object)
+-                    != {"version": 1, "phase": phase, "files": files}):
++            if bounded_file(root, manifest) != raw:
++                return message, planning_files, phase
++            record = json.loads(raw, object_pairs_hook=unique_object)
++            # Match phase_tool.plan_set_id in this standalone hook. Older approvals bind only files.
++            expected = {"version": 1, "phase": phase, "files": files}
++            bound = files
++            if isinstance(record, dict) and "prerequisites_sha256" in record:
++                selection = record["prerequisites_sha256"]
++                if not isinstance(selection, str) or not re.fullmatch(r"[0-9a-f]{64}", selection):
++                    return message, planning_files, phase
++                expected["prerequisites_sha256"] = selection
++                bound = {"files": files, "prerequisites_sha256": selection}
++            if (record != expected or type(record["version"]) is not int
++                    or hashlib.sha256(json.dumps(bound, sort_keys=True).encode()).hexdigest() != digest):
+                 return message, planning_files, phase
+     except LOOKUP_ERRORS:
+         return message, planning_files, phase
+diff --git a/tests/test_workflow_routing_guard.py b/tests/test_workflow_routing_guard.py
+index 56068e74..e06f5b3d 100644
+--- a/tests/test_workflow_routing_guard.py
++++ b/tests/test_workflow_routing_guard.py
+@@ -1,6 +1,7 @@
+ """Frozen phase 3 corpus for the delivered setup and callback boundary."""
+ import hashlib
+ import json
++import runpy
+ from pathlib import Path
+ import subprocess
+ import sys
+@@ -454,6 +455,43 @@ def test_approval_survives_metadata_but_never_rebinds_a_changed_plan(project, in
+     decision(guard(project, harness))
+ 
+ 
++@pytest.mark.parametrize("provider", ["dvtp", "dvtm"])
++@pytest.mark.parametrize("selection", [None, "a" * 64, "invalid"], ids=["files", "prerequisites", "malformed"])
++def test_guard_plan_set_identity(project, tmp_path, provider, selection):
++    from test_workflow_routing_setup import installed_setup, paired_plugin
++
++    plugin = paired_plugin(tmp_path, provider)
++    check_exit(installed_setup(project, plugin, "apply", "--workflow", "phase", "--codex", "plugin",
++                               "--codex-plugin-root", plugin, "--write-guard"), 0)
++    phase_tool = runpy.run_path(str(plugin / "skills/process-phase/scripts/phase_tool.py"))
++    roadmap_gate(project, True)
++    folder = project / PLANNING / "phases/01-fixture"
++    second = write(folder, "01-02-PLAN.md", "# Second plan\n")
++    files = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.glob("*-PLAN.md")}
++    digest = phase_tool["plan_set_id"](files, selection)
++    state = project / PLANNING / "STATE.md"
++    phase_tool["update_frontmatter"](state, {"dedup_plan_sets": json.dumps({"01": digest}, sort_keys=True)})
++    catalog = dict(version=1, phase="01", files=files)
++    if selection is not None:
++        catalog["prerequisites_sha256"] = selection
++    manifest = folder / f"01-EVIDENCE/dedup/plan-sets/{digest}.json"
++    phase_tool["dedup_publish"](project, manifest, catalog)
++    commit(project, "record the two-plan approval")
++    if selection == "invalid":
++        # Even an internally consistent pointer cannot make this a SHA-256 digest.
++        decision(guard(project, "codex"), "approval")
++        return
++    decision(guard(project, "codex"))
++    for change in ({"prerequisites_sha256": "b" * 64}, {"unexpected": True}, {"version": True}):
++        manifest.write_bytes(phase_tool["dedup_bytes"]({**catalog, **change}))
++        commit(project, "alter the manifest without updating the approved pointer")
++        decision(guard(project, "codex"), "approval")
++    manifest.write_bytes(phase_tool["dedup_bytes"](catalog))
++    second.write_text("Changed second plan\n")
++    commit(project, "change the second plan after approval")
++    decision(guard(project, "codex"), "approval")
++
++
+ def test_guard_reapproval_uses_committed_plan_set(project, install):
+     args, _ = install("phase", "plugin", "disabled")
+     check_exit(setup(project, "apply", *args, "--write-guard"), 0)
