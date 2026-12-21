@@ -1,0 +1,88 @@
+{
+  "format": "milestone-phase/2",
+  "project_sha256": "efbf7a82c0ffed64b334c7058cbc185a3db121162b1a169e66d1ef8d41bb85fd",
+  "plan_record": "001-plan.md",
+  "plan_record_sha256": "7b664b68825e9d1134bad5784b5154ba0c438c39d4103d3aef0c884f5356ba32",
+  "branch": "codex/parallel-roadmap-phases",
+  "project": "e8a08fc66fcb11b91cdd3c46d2256863f9997e4a",
+  "planning_dir": ".planning",
+  "milestone": "parallel-roadmap-phases",
+  "phase": "phase-2",
+  "plan_sha256": "bde1c3bd43e3687da647b87128bdf0b5a1491a0879a1561a1746aaa67c617862",
+  "spec_sha256": "ecc44f306a6915401b4530e961f7ee0e504f1e60d7e8256ccf1a803d0322c79f",
+  "decision": "owner approved",
+  "delegation_sha256": null,
+  "hook_exception": null,
+  "base_branch": "main",
+  "paths": [
+    "skills/milestone/process-roadmap",
+    "devtools/build_plugins.py",
+    "devtools/plugin_parity.py",
+    "devtools/plugin_inventory.json",
+    "devtools/PLUGIN_VERSION",
+    "docs/phase.html",
+    "docs/milestone.html",
+    "plugins/dvtm",
+    "plugins/dvtp",
+    ".claude-plugin/marketplace.json",
+    ".devtools/components",
+    ".devtools/reach-evidence.json",
+    "tests/test_process_roadmap.py",
+    "tests/test_plugins.py",
+    "tests/test_dispatch_delivery.py",
+    "tests/test_plugin_parity.py",
+    "tests/fixtures/plugin-parity/cells.json",
+    "docs/coders.html",
+    "skills/phase/process-phase",
+    "skills/milestone/process-milestone-phase",
+    "skills/coders/scripts/usage_controller.py",
+    "skills/commit-checks/scripts/check.py",
+    "devtools/ci_local.sh",
+    "devtools/release_plugins.py",
+    "tests/test_tools.py",
+    "tests/test_release_plugins.py"
+  ],
+  "ruling_sha256": "94012f1cf2581c66955d450476200cdf86bef9c29b4029798d166fcbd5f89f8d",
+  "previous": null,
+  "dependencies": {
+    "phase-1": "d00e508a372ecf38c7ed8b6a812389ae9ffe706fb8e3025e2edce9018528bf04"
+  },
+  "obligations": {
+    "O2": [
+      "dispatch"
+    ],
+    "O3": [
+      "dispatch",
+      "components_index.py"
+    ],
+    "O4": [
+      "dispatch"
+    ],
+    "O5": [
+      "dispatch"
+    ],
+    "O6": [
+      "delivery",
+      "test_tools.py",
+      "selected_phase_probe",
+      "build_plugins.py",
+      "components_index.py"
+    ]
+  },
+  "requirements": {
+    "dispatch": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py -k 'selected_phase_dispatch or selected_phase_ownership or selected_phase_history or selected_phase_integration or selected_phase_regression or selected_phase_recovery or selected_phase_stale'",
+    "delivery": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_process_roadmap.py -k 'selected_phase_preview or selected_phase_delivery or early_duckdb_preview or resume_journey'",
+    "test_tools.py": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_tools.py -k 'another_phase_can_be_activated_once_the_roadmap_was_finished or progress_roadmap_restart_and_complete'",
+    "selected_phase_probe": "uv run --no-project --python 3.11 --with pytest python -m pytest -q tests/test_plugin_parity.py -k selected_phase_probe",
+    "build_plugins.py": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check --parity-base origin/main",
+    "components_index.py": "uv run --no-project --python 3.11 python plugins/dvtm/skills/components/scripts/components_index.py --check --strict"
+  },
+  "verification": {
+    "driver": "codex",
+    "slow": {
+      "command": "uv run --no-project --python 3.11 python devtools/build_plugins.py --check",
+      "trigger": "After each plugin rebuild and at close on beast-3",
+      "reason": "Verify generated delivery independently of controlled workers"
+    }
+  }
+}
